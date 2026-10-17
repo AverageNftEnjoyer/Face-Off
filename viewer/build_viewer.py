@@ -44,7 +44,9 @@ import event_art as EA  # noqa: E402  (generated per-tournament key art)
 import events as E  # noqa: E402
 import notes_data as ND  # noqa: E402  (the page's copy of the matchup notes)
 import predictor as pr  # noqa: E402
+import lineup_features as LF  # noqa: E402  (data/lineups.json reader)
 import roster_flags as RF  # noqa: E402
+import stats_build as SB  # noqa: E402  (data.stats: records, maps, sides, eras, players)
 import team_colors as TC  # noqa: E402
 import veto_cache as vc  # noqa: E402
 import walkforward as wf  # noqa: E402  (fit date + calibration buckets for the track record)
@@ -708,6 +710,13 @@ def build_data():
 
     rflags = roster_flag_data(all_matches, events, teams, players, as_of)
 
+    # records, map/side stats, Elo history, lineup eras, player histories (counting only)
+    with open(os.path.join(paths.DATA, "vrs.json"), encoding="utf-8") as f:
+        vrs_raw = json.load(f)
+    stats = SB.build(events, teams, all_matches, LF.load(), vrs_raw, trace, as_of, players=players)
+    print(f"data.stats: {len(stats['teams'])} teams, {len(stats['players'])} players, "
+          f"{len(json.dumps(stats, separators=(',', ':'), ensure_ascii=False).encode('utf-8')) // 1024} KB")
+
     h2h = defaultdict(list)
     for m in reversed(all_matches):
         a, b = m["team_a"], m["team_b"]
@@ -772,6 +781,8 @@ def build_data():
         "rflags": rflags,
         # Elo weight of lower-tier series (bt.LOWER_TIER_ELO_WEIGHT; 0 = shown, not rated)
         "lower_w": bt.LOWER_TIER_ELO_WEIGHT,
+        # (v2, optional) counted stats for the team, player, rankings and stats pages (stats_build.py)
+        "stats": stats,
     }
     info = {
         "assets": assets, "names": names, "events": events, "teams": teams,

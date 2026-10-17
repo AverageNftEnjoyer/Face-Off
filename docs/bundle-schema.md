@@ -153,6 +153,7 @@ The complete computed state. Key sections:
 | `track` | Labels and grading rules for the Stats page's call history (below). Added in v2. |
 | `pool`, `vmaps`, `vcfg`, `factors`, `map_info` | Map pool, veto coding tables, factor order. |
 | `lower_w` | (v2, optional addition) Elo weight of lower-tier series, `backtest.LOWER_TIER_ELO_WEIGHT`. `0` = they are shown on team pages but do not move any rating (see [Lower-tier results](#lower-tier-results-v2-optional)). |
+| `stats` | (v2, optional addition) Counted stats for the team, player, rankings and stats pages, built by `viewer/stats_build.py` (see [data.stats](#datastats-v2-optional)). |
 | `rflags` | (v2) Roster caution flags for the matchup tools: `now` = `{team: [flag]}` as of `as_of` with no event; `ev` = `{event slug: {team: [flag]}}` per tournament (finished: as of its first day; live/upcoming: as of `as_of`, with its stand-in list). Teams without a flag are left out. |
 
 The compact per-match `pred` inside `data.events[].matches[]` uses short keys;
@@ -206,7 +207,7 @@ Additive only. Added: `data.track` and per-match `pred.q` (track record);
 `fixtures[].roster_flags`, `results[].roster_flags`, per-match `m.rf` and
 `data.rflags` (roster caution flags, display only); later, still v2 and
 optional: `data.teams[].lower`, the trace's third element and `data.lower_w`
-(lower-tier results); top-level `notes` (matchup notes, display only). Nothing was removed or renamed. A v1 page refuses a v2 bundle by the contract rule; the
+(lower-tier results); top-level `notes` (matchup notes, display only); `data.stats` (counted stats, `stats_build.py`). Nothing was removed or renamed. A v1 page refuses a v2 bundle by the contract rule; the
 template's `PAGE_BUNDLE_VERSION` must equal `build_viewer.SUPPORTED_BUNDLE_VERSION`
 (the build's drift check fails otherwise).
 
@@ -304,6 +305,100 @@ functions over this snapshot.
 Point-in-time: a note as of cutoff C uses series and lineup rows dated
 before C's day and facts observed before C (`evaluation/leakage_check.py`,
 test 8).
+
+## data.stats (v2, optional)
+
+Additive within v2: a page that ignores it renders as before, and the bundle
+version is unchanged. Built by `viewer/stats_build.py` `build()` inside
+`build_data()`. It only counts: no model math, no estimate. Deterministic for
+identical inputs.
+
+Sources (one per number, so no series counts twice): series and map results,
+records, streaks, scorelines and player results come from `data/matches.json`
+(S/A series since 2023); round and side numbers come from the parsed 2026 event
+pages (`data.events[].matches[].maps[]`); lineups from `data/lineups.json`
+(series since 2024-02); Elo from the same per-series trace as
+`data.teams[].trace`, without its 40-point cap; Valve tables from `data/vrs.json`.
+
+```
+{
+  "v": 1, "as_of": "YYYY-MM-DD", "window_days": 180,
+  "teams": { "<team>": {                       # every key of data.teams
+      "rec":    {"all": [w, l], "d90": [w, l], "maps90": [w, l]},
+      "streak": ["W" | "L", n] | null,
+      "best":   n,
+      "sl":     {"20": n, "21": n, "12": n, "02": n},
+      "ot":     [ot_maps, maps_with_round_data],
+      "peak":   [rank, "YYYY-MM-DD"] | null,
+      "top10w": n,
+      "recent": [["YYYY-MM-DD", opp, own_maps, opp_maps, opp_elo | null, event, bo], ...],
+      "maps":   { "<map>": {"n", "w", "rn", "rd", "ct": [won, played], "t": [won, played],
+                            "hw", "hl", "last"} },
+      "elo":    [["YYYY-MM-DD", elo], ...],
+      "eras":   [{"p": [player keys], "from", "to", "n", "w"}, ...]
+  }},
+  "players": { "<player key>": {
+      "teams": [{"team", "from", "to", "n", "w", "mw", "ml"}, ...],
+      "n", "w", "ev",
+      "mates": [[player key, n], ...]
+  }},
+  "maps":     { "<map>": {"n", "ct", "rounds", "ot", "close"} },
+  "elo_rank": [[team, elo, rank_now, rank_30d_ago | null], ...],
+  "vrs":      {"date", "global": [[rank, name, points]], "europe": [...], "americas": [...], "asia": [...]}
+}
+```
+
+Teams (window = the last `window_days` days before `as_of`):
+
+- `rec.all`: every series in matches.json; `d90`: series in the last 90 days;
+  `maps90`: maps won/lost in the last 90 days.
+- `streak`: current series streak over all series (`null` with none);
+  `best`: longest win streak inside the window.
+- `sl`: Bo3 series in the window by map score (own first; a forfeit or
+  unfinished Bo3 with another score is not counted).
+- `ot`: maps in the window that went to overtime, of maps with round data.
+- `peak` / `top10w`: Elo rank among the teams of `data.teams` at weekly samples
+  (`as_of`, `as_of - 7`, ... back 364 days; a sample day D ranks Elo before
+  D; ties break by name). `peak` is the best rank and the first sample date at
+  that rank; `top10w` counts samples ranked 1-10.
+- `recent`: the newest 12 series in the window, newest first; `opp_elo` is the
+  opponent's Elo before that day (`null` with no earlier series); `bo` from
+  matches.json `best_of`.
+- `maps[m]` (window): `n`/`w` maps played/won and `last` (latest date) from
+  matches.json; from the event round data: `rn` maps with round scores, `rd`
+  round difference over them, `ct`/`t` = [rounds won, rounds played] on that
+  side in regulation (overtime excluded; t1's CT rounds played =
+  `side1.ct + side2.t`), `hw` = average rounds conceded in maps won, `hl` =
+  average rounds won in maps lost (`null` without such maps; 2 decimals).
+  A map with round data but no matches.json row would have `n = 0` (none today).
+- `elo`: the last trace point of each 7-day bucket counted back from `as_of`,
+  over the last 365 days, oldest first. Integers.
+- `eras`: runs of consecutive series with the same five (as a set), newest
+  first, at most 6. A series where exactly one player differs and the next
+  series is back to the era's five is a stand-in and stays in the era.
+
+Players:
+
+- Key: the **lowercased handle**. `data.players` is keyed by `id.lower()` and
+  `data/lineups.json` stores lowercase handles, so the two meet directly. A
+  handle without a `data.players` row still has an entry (the page shows the key).
+- Included: every handle in a lineup that is in `data.players` or played a
+  series in the last 365 days. (`data.players` rows with no lineup have no entry.)
+- `teams`: stints of consecutive series for the same team, newest first (a
+  return to a team after playing for another is a new stint); `mw`/`ml` maps
+  won/lost. `n`/`w` series and wins in total, `ev` distinct events.
+- `mates`: top 5 teammates by series together (ties by key).
+
+Global:
+
+- `maps[m]` (window, event round data): `n` maps, `ct` share of regulation
+  rounds won by the CT side, `rounds` average regulation rounds (2 decimals),
+  `ot` share of maps that went to overtime, `close` share decided by <= 3 rounds.
+- `elo_rank`: every `data.teams` team with an Elo, by current Elo (ties by
+  name); `rank_30d_ago` is the rank among them by Elo before `as_of - 30`.
+- `vrs`: `data/vrs.json` standings as `[rank, name, points]` rows by rank.
+
+Shares have 4 decimals. Size about 250 KB of the bundle.
 
 ## Staleness contract
 

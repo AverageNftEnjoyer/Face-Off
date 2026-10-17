@@ -95,7 +95,9 @@ and the layout above.
  viewer/build_bundle.py ─► viewer/data-bundle.json  (Elo, form, pools, H2H,
           │                                          predictions, veto, track record,
           │                                          notes: viewer/notes_data.py + model/notes.py
-          │                                          over data/notes_facts.json, display only)
+          │                                          over data/notes_facts.json, display only;
+          │                                          stats: viewer/stats_build.py over matches,
+          │                                          events, lineups.json, vrs.json, Elo trace)
           ▼
  viewer/build_viewer.py ─► public/index.html + public/img/   (renders only from the bundle)
           │                 + public/notes/inputs-<v>.json   (static copy of the notes snapshot)
@@ -183,6 +185,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `viewer/build_bundle.py` | Emits `viewer/data-bundle.json`, the single versioned derived-data bundle. |
 | `viewer/notes_data.py` | The bundle's `notes` section = the notes snapshot: engine inputs from `data/`, cleaned web facts, freshness, next fixtures, `inputs_version`; `write_inputs` writes `viewer/notes-inputs.json`; `page_payload` is the page's small `NOTES` (no notes: the page asks `api/notes_api.py`). |
 | `viewer/build_viewer.py` | Computes everything from the data (`build_data`) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
+| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement, Valve tables. Pure counting over matches.json, the parsed events, lineups.json, vrs.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
 | `viewer/events.py` | Tournament discovery and parsing from cached pages (infobox, format, brackets, schedule). |
 | `viewer/event_art.py` | Generated per-tournament key art: a small seeded SVG per event (beams, glow, pattern) in its logo's colours. |
 | `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`. |
@@ -274,6 +277,10 @@ python pipeline/daily_refresh.py --live          # backstop refresh from a home 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
+  streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
+  histories, global map meta, Elo rank movement and the Valve tables, counted from matches.json, the event pages,
+  lineups.json, vrs.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
 - **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
   VRS, lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
   lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for

@@ -2502,6 +2502,14 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
   .tz-st > div + div { border-left: 0; }
   .tz-tt { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* ===== FE-A css ===== */
+/* ===== end FE-A css ===== */
+/* ===== FE-B css ===== */
+/* ===== end FE-B css ===== */
+/* ===== FE-C css ===== */
+/* ===== end FE-C css ===== */
+/* ===== FE-D css ===== */
+/* ===== end FE-D css ===== */
 </style>
 
 <header class="top" id="top">
@@ -2513,7 +2521,9 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
     <span class="tsep" aria-hidden="true"></span>
     <nav class="tabs" aria-label="Sections">
       <a href="#home" data-tab="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="7.5" height="13" rx="2"/><rect x="14" y="5.5" width="7.5" height="13" rx="2"/><path d="M12 3v18"/></svg>Matchups</a>
+      <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
+      <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
       <a href="#teams" data-tab="teams"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.2c0 4.4-3.1 7.9-7.5 9.8-4.4-1.9-7.5-5.4-7.5-9.8V6z"/></svg>Teams</a>
       <a href="#record" data-tab="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V12M12 19.5V5M18.5 19.5v-9M3 19.5h18"/></svg>Stats</a>
     </nav>
@@ -5549,6 +5559,21 @@ function viewRecord() {
 </div>`;
 }
 
+/* ================= FE-A: #matches (Live / Upcoming / Results, importance stars, pick'em) ================= */
+function viewMatches(sub) { return `<div class="empty">Matches</div>`; }
+/* ================= end FE-A ================= */
+
+/* ================= FE-B: #rankings and #p-<player> ================= */
+function viewRankings(sub) { return `<div class="empty">Rankings</div>`; }
+function viewPlayer(key) { return `<div class="empty">Player</div>`; }
+/* ================= end FE-B ================= */
+
+/* ================= FE-C: team page helpers and the matchup Analytics tab ================= */
+/* ================= end FE-C ================= */
+
+/* ================= FE-D: Stats hub sections (map meta, leaderboards, backtest) ================= */
+/* ================= end FE-D ================= */
+
 /* ---------------- router + interactions ---------------- */
 function route() {
   const h = decodeURIComponent((location.hash || "#home").slice(1));
@@ -5557,15 +5582,19 @@ function route() {
   if (h === "" || h === "home" || h === "compare") { html = viewHome(); }
   else if (h === "events") { html = viewEvents(); tab = "events"; }
   else if (h === "teams") { html = viewTeams(); tab = "teams"; }
-  else if (h === "record") { html = viewRecord(); tab = "record"; }
+  else if (h === "record" || h.startsWith("record.")) { html = viewRecord(h.split(".")[1] || ""); tab = "record"; }
+  else if (h === "matches" || h.startsWith("matches.")) { html = viewMatches(h.split(".")[1] || ""); tab = "matches"; }
+  else if (h === "rankings" || h.startsWith("rankings.")) { html = viewRankings(h.split(".")[1] || ""); tab = "rankings"; }
+  else if (h.startsWith("p-")) { html = viewPlayer(h.slice(2)); tab = "teams"; }
   else if (h.startsWith("m-")) { html = viewMatch(h.slice(2)); tab = "events"; }
   else if (h.startsWith("t-")) { html = viewTeam(h.slice(2)); tab = "teams"; }
   else if (h.startsWith("e-")) { const [slug, sub = ""] = h.slice(2).split("."); html = viewEvent(slug, sub); tab = "events"; }
   else html = viewHome();
   $("#view").classList.toggle("wide", !h || h === "home" || h === "compare");
-  $("#view").classList.toggle("rwide", h === "record");
+  const hubWide = tab === "matches" || tab === "rankings" || h.startsWith("p-");
+  $("#view").classList.toggle("rwide", tab === "record" || hubWide);
   // the top bar follows the page width so its edges line up with the content
-  document.body.dataset.w = h === "record" ? "rwide" : (!h || h === "home" || h === "compare") ? "wide" : "";
+  document.body.dataset.w = (tab === "record" || hubWide) ? "rwide" : (!h || h === "home" || h === "compare") ? "wide" : "";
   // tournament pages use the home page's width and grid
   const evWide = h === "events" || h.startsWith("e-"); $("#view").classList.toggle("ewide", evWide); if (evWide) document.body.dataset.w = "wide";
   const v = $("#view");
