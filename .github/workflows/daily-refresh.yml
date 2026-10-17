@@ -36,7 +36,10 @@ jobs:
           python-version: "3.12"
 
       - name: Refresh Liquipedia data and Valve standings (rate-limited, cached)
-        run: python pipeline/daily_refresh.py
+        id: refresh
+        run: |
+          set -o pipefail
+          python pipeline/daily_refresh.py 2>&1 | tee /tmp/steplog-refresh.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call in collectors/vrs.py (shared with collectors/lineups.py)
 
@@ -47,13 +50,16 @@ jobs:
         id: gates
         run: |
           set -o pipefail
-          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json
+          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
 
       # The viewer renders exclusively from the bundle (gitignored; Vercel
       # rebuilds it via buildCommand). Building it here validates the bundle
       # before the site-build check below, which consumes it.
       - name: Build the derived data bundle
-        run: python viewer/build_bundle.py viewer/data-bundle.json
+        id: bundle
+        run: |
+          set -o pipefail
+          python viewer/build_bundle.py viewer/data-bundle.json 2>&1 | tee /tmp/steplog-bundle.txt
 
       # Code tests never block fresh data: the data gates above and the site build below
       # are what protect what users see. A red test still opens an issue (step below).
@@ -62,18 +68,21 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          python -m unittest discover -s tests 2>&1 | tee /tmp/tests.txt
+          python -m unittest discover -s tests 2>&1 | tee /tmp/tests.txt /tmp/steplog-tests.txt
 
       - name: Check the site builds
+        id: site
         run: |
-          python viewer/build_viewer.py public/index.html
-          python checks/page_smoke.py public/index.html
+          set -o pipefail
+          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html; } 2>&1 | tee /tmp/steplog-site.txt
 
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py
 
       - name: Commit and push changed data
+        id: push
         run: |
+          exec > >(tee /tmp/steplog-push.txt) 2>&1
           git config user.name "faceoff-refresh-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data viewer/assets.json
@@ -160,7 +169,10 @@ jobs:
       # healed by the 15-minute live refresh (validate.yml also starts it at once),
       # so a red run means Liquipedia kept refusing (the data is still committed above)
       - name: Fail loudly if a live page could not be refreshed
-        run: python pipeline/daily_refresh.py --check-status --max-stale-minutes 30
+        id: stale
+        run: |
+          set -o pipefail
+          python pipeline/daily_refresh.py --check-status --max-stale-minutes 30 2>&1 | tee /tmp/steplog-stale.txt
 
       # Valve standings must be as new as Valve published them. vrs.py never
       # fails the refresh itself (S/A data must still publish); it records a
@@ -172,7 +184,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
-          python collectors/vrs.py --check 2>&1 | tee /tmp/vrs.txt
+          python collectors/vrs.py --check 2>&1 | tee /tmp/vrs.txt /tmp/steplog-vrs.txt
 
       - name: Open an issue when the Valve standings are stale
         if: ${{ !cancelled() && steps.vrs.outcome == 'failure' }}
@@ -197,3 +209,12 @@ jobs:
             gh issue create --title "Valve standings stale ($(date -u +%Y-%m-%d))" \
               --body-file /tmp/issue.md --label data-pipeline
           fi
+
+      # Why the run is red, on the run page (no admin log access needed): failed steps
+      # with their last output lines, and any step the refresh skipped.
+      - name: Write the run summary
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          RUN_TITLE: "Daily data refresh"
+        run: python checks/run_summary.py

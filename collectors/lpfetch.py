@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import os
+import random
 import sys
 import time
 import urllib.error
@@ -108,6 +109,7 @@ def query(params, offline=False, refresh=False):
                 pause = min(MAX_RETRY_AFTER, max(backoff, int(e.headers.get("Retry-After", "0"))))
             except ValueError:
                 pause = backoff
+            pause = round(pause * random.uniform(0.85, 1.25))   # jitter: retries do not land in lockstep
             print(f"lpfetch: Liquipedia answered {e.code}; waiting {pause}s before retry {attempt + 1}", file=sys.stderr)
             time.sleep(pause)
         except urllib.error.URLError:

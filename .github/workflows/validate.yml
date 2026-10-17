@@ -14,16 +14,18 @@ on:
 
 permissions:
   contents: read
-  actions: write      # to start the live refresh
+  actions: write      # to start the live refresh and watch it
+  issues: write       # the one "Freshness check failures" tracking issue
 
 concurrency:
   group: validate
-  cancel-in-progress: true
+  # queue, never cancel: a run waiting on the refresh it started must reach its verdict
+  cancel-in-progress: false
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30     # room to wait for the live refresh it starts (usually 2-8 min)
     steps:
       - uses: actions/checkout@v5
 
@@ -34,7 +36,9 @@ jobs:
       - name: Compare Liquipedia, the repo and the deployed site
         id: check
         continue-on-error: true
-        run: python checks/validate_freshness.py
+        run: |
+          set -o pipefail
+          python checks/validate_freshness.py 2>&1 | tee /tmp/check.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call that reads Valve's tree
 
@@ -47,14 +51,77 @@ jobs:
           GH_REPO: ${{ github.repository }}
 
       - name: Start the live refresh when the data is behind
+        id: dispatch
         if: steps.check.outputs.needs_refresh == 'true'
-        run: gh workflow run live-refresh.yml -f force=${{ steps.check.outputs.force_refresh }}
+        run: |
+          echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          gh workflow run live-refresh.yml -f force=${{ steps.check.outputs.force_refresh || 'false' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
 
-      - name: Fail the run when anything is behind
-        if: steps.check.outcome == 'failure'
+      # Healable (a live page a little behind, a fresh refusal): wait for the refresh just
+      # started, then check again. A behind-check that the refresh heals is the system
+      # working, not an incident: only a refresh that fails or does not heal turns this red.
+      - name: Wait for that refresh, then check again
+        id: recheck
+        if: steps.check.outcome == 'failure' && steps.check.outputs.hard != 'true' && steps.dispatch.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SINCE: ${{ steps.dispatch.outputs.since }}
         run: |
-          echo "Something is behind: see the check step above (exit code ${{ steps.check.outputs.code }})."
+          set -o pipefail
+          id=""
+          for i in $(seq 1 24); do      # the dispatched run appears within seconds; allow 2 min
+            id=$(gh run list --workflow live-refresh.yml --event workflow_dispatch --limit 5 \
+                   --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$SINCE\")] | last | .databaseId // empty")
+            [ -n "$id" ] && break
+            sleep 5
+          done
+          if [ -z "$id" ]; then echo "the live refresh run did not appear" | tee /tmp/recheck.txt; exit 1; fi
+          echo "watching live refresh run $id"
+          if ! gh run watch "$id" --exit-status --interval 20 > /dev/null; then
+            echo "the live refresh it started failed: run $id" | tee /tmp/recheck.txt
+            exit 1
+          fi
+          git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard FETCH_HEAD   # the data that refresh pushed
+          python checks/validate_freshness.py 2>&1 | tee /tmp/recheck.txt
+
+      - name: Fail the run when anything is behind
+        id: verdict
+        if: steps.check.outcome == 'failure' && (steps.check.outputs.hard == 'true' || steps.recheck.outcome != 'success')
+        run: |
+          echo "Behind (exit code ${{ steps.check.outputs.code }}; hard: ${{ steps.check.outputs.hard }}; re-check: ${{ steps.recheck.outcome }})."
+          grep -E "^(FAIL|NOTE):" /tmp/check.txt /tmp/recheck.txt 2>/dev/null || true
           exit 1
+
+      - name: Note a healed behind-check in the summary
+        if: steps.check.outcome == 'failure' && steps.recheck.outcome == 'success'
+        run: |
+          echo "Healed: the live refresh it started brought the data current." >> "$GITHUB_STEP_SUMMARY"
+
+      # One tracking issue for every red check (a comment per new failure), never one issue per run.
+      - name: Record the failure in the tracking issue
+        if: failure() && steps.verdict.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          {
+            echo "**$(date -u +%Y-%m-%dT%H:%MZ)**: freshness check red (exit code ${{ steps.check.outputs.code }}, hard: ${{ steps.check.outputs.hard }}, re-check: ${{ steps.recheck.outcome || 'skipped' }}). Run: $RUN_URL"
+            echo
+            echo '```'
+            grep -hE "^(FAIL|NOTE):|the live refresh" /tmp/check.txt /tmp/recheck.txt 2>/dev/null | head -40
+            echo '```'
+          } > /tmp/issue.md
+          existing=$(gh issue list --label data-pipeline --state open --search "Freshness check failures in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Freshness check failures" --body-file /tmp/issue.md --label data-pipeline
+          fi

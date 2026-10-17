@@ -74,8 +74,20 @@ def minutes_since_data_commit(path="data/matches.json"):
 
 
 def live_pages_behind(live):
-    """Live pages whose Liquipedia content differs from the repo's cached copy.
-    Fetched into a scratch cache so the repo's cache is untouched."""
+    """Live pages whose Liquipedia content differs from the repo's cached copy, or
+    None when Liquipedia could not be read this run (HTTP 429 / 5xx, a timeout,
+    no network): the pages are then unverified, which is not a failure (the next
+    check, 30 min later, asks again). Fetched into a scratch cache so the repo's
+    cache is untouched."""
+    try:
+        return _live_pages_behind(live)
+    except (OSError, ValueError) as e:     # urllib's HTTPError / URLError are OSErrors
+        print(f"::warning::could not read Liquipedia ({type(e).__name__}: {e}); "
+              f"the live pages are unverified this run", file=sys.stderr)
+        return None
+
+
+def _live_pages_behind(live):
     import lpfetch
     have = lpfetch.cached_pages()
     saved = lpfetch.CACHE
@@ -129,6 +141,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     url = argv[argv.index("--site") + 1] if "--site" in argv else SITE
     problems, site_only = [], []
+    hard = []         # real staleness: red at once (the workflow still starts a refresh)
+    notes = []        # worth knowing, never red: unverified pages, steps the refresh skipped
     heal = False      # B: a fresh refusal -> start the live refresh without failing the run
 
     # A. live pages against Liquipedia
@@ -141,7 +155,11 @@ def main(argv=None):
             print(f"data was refreshed {recent:.0f} min ago: not asking Liquipedia again")
         elif live:
             behind = live_pages_behind(live)
-            if behind:
+            if behind is None:
+                notes.append(f"Liquipedia could not be read; live pages unverified this run: {sorted(live)}")
+            elif behind:
+                # healable: a live match moves faster than the 15-min refresh; the workflow
+                # starts the live refresh and only goes red if that does not fix it
                 problems.append(f"Liquipedia has newer content than the repo for: {behind}")
             else:
                 print(f"live pages current with Liquipedia: {sorted(live)}")
@@ -152,7 +170,9 @@ def main(argv=None):
     # started 12+ hours ago and is still unfinished in the data (2026-10-15: Legacy-FURIA)
     overdue = dr.overdue_matches() if "--no-liquipedia" not in argv else []
     for o in overdue:
-        problems.append(f"no result recorded for a match that started 12+ hours ago: {o}")
+        msg = f"no result recorded for a match that started 12+ hours ago: {o}"
+        problems.append(msg)
+        hard.append(msg)
 
     # B. what the last refresh reported
     try:
@@ -167,11 +187,16 @@ def main(argv=None):
             except (TypeError, ValueError):
                 age = float("inf")
             if age >= STALE_FAIL_MIN:
-                problems.append(f"the last refresh could not update {st['stale_pages']} for {age:.0f} min")
+                msg = f"the last refresh could not update {st['stale_pages']} for {age:.0f} min"
+                problems.append(msg)
+                hard.append(msg)
             else:
                 heal = True
                 print(f"::warning::Liquipedia refused {st['stale_pages']} {age:.0f} min ago; starting the live "
                       f"refresh now (fails only after {STALE_FAIL_MIN} min)")
+        for e in st.get("errors") or []:
+            notes.append(f"the last refresh skipped step '{e.get('step')}' at {e.get('at')}: "
+                         f"{e.get('error_type')}: {e.get('message')}")
     except (OSError, ValueError):
         pass
 
@@ -180,6 +205,7 @@ def main(argv=None):
     if "--no-valve" not in argv:
         vrs_bad = vrs_problems()
         problems.extend(vrs_bad)
+        hard.extend(vrs_bad)
 
     # C. the deployed site against the repo
     try:
@@ -195,15 +221,40 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         site_only.append(f"could not read the site at {url}: {e}")
 
+    hard.extend(site_only)
     for p in problems + site_only:
         print("FAIL:", p, file=sys.stderr)
+    for n in notes:
+        print("NOTE:", n, file=sys.stderr)
     code = 1 if problems else 2 if site_only else 0
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"code={code}\nneeds_refresh={'true' if heal or len(problems) > len(vrs_bad) else 'false'}\n")
             f.write(f"needs_vrs_refresh={'true' if vrs_bad else 'false'}\n")
+            f.write(f"force_refresh={'true' if overdue else 'false'}\n")
+            f.write(f"hard={'true' if hard else 'false'}\n")
+    write_summary(code, problems + site_only, hard, notes, heal)
     return code
+
+
+def write_summary(code, fails, hard, notes, heal):
+    """The verdict and every reason on the run page ($GITHUB_STEP_SUMMARY), so nobody
+    has to open the logs (or have admin access) to know why a run is red."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    verdict = ("current" if code == 0 else "behind: hard (red)" if hard
+               else "behind: healable (the live refresh was started; the run re-checks after it)")
+    lines = [f"### Freshness check: {verdict}", ""]
+    lines += [f"- **FAIL{' (hard)' if f in hard else ''}:** {f}" for f in fails]
+    if heal and not fails:
+        lines.append("- a fresh Liquipedia refusal: the live refresh was started")
+    lines += [f"- note: {n}" for n in notes]
+    if len(lines) == 2:
+        lines.append("- Liquipedia, the repo and the deployed site agree.")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n\n")
 
 
 if __name__ == "__main__":

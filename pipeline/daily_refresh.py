@@ -290,6 +290,27 @@ def stale_titles(today):
 
 
 STATUS_FILE = os.path.join(ROOT, "data", "refresh_status.json")
+# Steps that failed this run: {"step", "error_type", "message", "at"}. Written into
+# refresh_status.json ("errors") so the freshness check and the run summary can say
+# exactly what went wrong without anyone opening the logs.
+STEP_ERRORS = []
+
+
+def record_error(step, e):
+    STEP_ERRORS.append({"step": step, "error_type": type(e).__name__, "message": str(e)[:300],
+                        "at": _now().strftime("%Y-%m-%dT%H:%M:%SZ")})
+    print(f"WARNING {step}: refresh skipped ({type(e).__name__}: {e})", file=sys.stderr)
+
+
+def soft_step(step, fn, *args, **kwargs):
+    """Run an optional step: a failure (Liquipedia refusing a page with no cached
+    copy, a network error, a parser bug) is recorded and the run goes on, so the
+    data that did refresh still publishes. Returns fn's result, or None."""
+    try:
+        return fn(*args, **kwargs)
+    except (Exception, SystemExit) as e:   # noqa: BLE001
+        record_error(step, e)
+        return None
 LIVE_WINDOW_DAYS = 1       # a tournament counts as live this many days before it starts / after it ends
 RETRY_PAUSES = (120,)      # full daily run: wait this long (seconds) before asking Liquipedia again for refused pages
 # Live runs fire every 10 minutes, so the next run IS the retry: one short try,
@@ -415,7 +436,7 @@ def _load_status():
         return None
 
 
-def write_status(stale, live):
+def write_status(stale, live, errors=None):
     """data/refresh_status.json: {ok, stale_pages, stale_since}. `stale_since` is
     when the pages FIRST went stale and stays put while they are stale, so the
     file changes (and commits) only when an outage starts or ends, never on every
@@ -428,6 +449,9 @@ def write_status(stale, live):
                "stale_since": since or _now().strftime("%Y-%m-%dT%H:%M:%SZ")}
     else:
         new = {"ok": True, "stale_pages": [], "stale_since": None}
+    errors = STEP_ERRORS if errors is None else errors
+    if errors:
+        new["errors"] = list(errors)
     if old != new:
         with open(STATUS_FILE, "w", encoding="utf-8") as f:
             json.dump(new, f, indent=1)
@@ -477,7 +501,9 @@ def main(argv=None):
         # one short retry, no waiting loop: the next scheduled run is the retry
         lpfetch.RETRY_BACKOFF[:] = LIVE_RETRY_BACKOFF
         lpfetch.MAX_RETRY_AFTER = LIVE_MAX_RETRY_AFTER
-        stale = refresh_live(live, collect_liquipedia.main, pauses=())
+        stale = soft_step("live pages", refresh_live, live, collect_liquipedia.main, pauses=())
+        if stale is None:
+            stale = sorted(live)
         write_status(stale, live)
         print(f"live refresh done; Liquipedia API requests sent: {lpfetch.NETWORK_REQUESTS[0]}")
         return
@@ -504,36 +530,24 @@ def main(argv=None):
     # 1) the live tournament pages alone, first, while Liquipedia's rate budget is
     #    untouched: on 2026-10-14 the bulk refresh got rate-limited and the live page,
     #    fetched in the same batch, was refused with it
-    stale = refresh_live(live, collect_liquipedia.main, pauses=()) if live else []
-    # 2) then every other tracked tournament and team page
+    stale = []
+    if live:
+        stale = soft_step("live pages", refresh_live, live, collect_liquipedia.main, pauses=())
+        stale = sorted(live) if stale is None else stale
+    # 2) then every other tracked tournament and team page (matches.json is written at
+    #    the end of a successful collect, so a crash here leaves the last good file)
     lpfetch.FRESH_TITLES |= titles | teams
     lpfetch._THROTTLED[0] = False
-    collect_liquipedia.main()
+    soft_step("tournament and team pages", collect_liquipedia.main)
     # 3) a live page refused in step 1 gets the full retry (pause, ask again) at the end
     if stale:
         lpfetch._THROTTLED[0] = False
-        stale = refresh_live(set(stale), collect_liquipedia.main)
+        again = soft_step("live pages (retry)", refresh_live, set(stale), collect_liquipedia.main)
+        stale = stale if again is None else again
     write_status(stale, live)
 
-    import rosters
-    rosters.OFFLINE = False
-    # SUPERVISED roster flow: the refresh only stages a candidate; a human
-    # promotes it after reviewing the roster_watch diff. Auto-applying roster
-    # changes corrupts every downstream prediction.
-    rosters.CANDIDATE = True
-    rosters.main()
-
-    import roster_watch
-    rc = roster_watch.main()
-    if rc == 1:
-        print("roster changes need human review: see data/roster_diff.md "
-              "(the live roster_events.json is unchanged)", file=sys.stderr)
-    elif rc == 2:
-        print("roster_watch found no candidate to diff", file=sys.stderr)
-
-    import fetch_assets
-    fetch_assets.OFFLINE = False
-    fetch_assets.main()
+    soft_step("rosters", refresh_rosters)
+    soft_step("assets", refresh_assets)
 
     import vrs          # Valve Regional Standings (GitHub; new file roughly monthly)
     vrs.OFFLINE = False
@@ -541,7 +555,8 @@ def main(argv=None):
     # data/vrs_status.json says so (ok=false). The run goes on so S/A data still
     # publishes, and the workflow's `vrs.py --check` step plus the data gate
     # turn it into a red run and an issue: never silent.
-    vstat = vrs.refresh()
+    vstat = soft_step("vrs", vrs.refresh) or {"ok": False, "error": "refresh crashed (see vrs in errors)",
+                                               "stored": None, "published": None}
     print(f"VRS stored {vstat.get('stored')}, newest published by Valve {vstat.get('published')}"
           + ("" if vstat["ok"] else f" (REFRESH FAILED: {vstat['error']})"))
 
@@ -552,8 +567,8 @@ def main(argv=None):
         lineups.OFFLINE = False
         lineups.main(incremental=True)
     except (Exception, SystemExit) as e:   # noqa: BLE001
-        print(f"lineups: refresh skipped ({type(e).__name__}: {e}); data/lineups.json unchanged",
-              file=sys.stderr)
+        record_error("lineups", e)
+        print("lineups: data/lineups.json unchanged", file=sys.stderr)
 
     # second results source (Valve's standings match rows) for the cross_source
     # gate: read-only cross-check, so an outage only warns; the committed file
@@ -562,10 +577,39 @@ def main(argv=None):
         import valve_results
         valve_results.main(offline=False, incremental=True)
     except (Exception, SystemExit) as e:   # noqa: BLE001
-        print(f"WARNING valve_results: refresh skipped ({type(e).__name__}: {e}); "
-              "data/valve_results.json unchanged", file=sys.stderr)
+        record_error("valve_results", e)
+        print("valve_results: data/valve_results.json unchanged", file=sys.stderr)
     refresh_lower()
-    print(f"refresh done; Liquipedia API requests sent: {lpfetch.NETWORK_REQUESTS[0]}")
+    if not vstat.get("ok") and not any(e["step"] == "vrs" for e in STEP_ERRORS):
+        STEP_ERRORS.append({"step": "vrs", "error_type": "VRSRefreshFailed", "message": str(vstat.get("error"))[:300],
+                            "at": _now().strftime("%Y-%m-%dT%H:%M:%SZ")})
+    # the final status carries every step error of the run (written again only if it changed)
+    write_status(stale, live)
+    print(f"refresh done; Liquipedia API requests sent: {lpfetch.NETWORK_REQUESTS[0]}"
+          + (f"; {len(STEP_ERRORS)} step(s) failed and were skipped: {[e['step'] for e in STEP_ERRORS]}" if STEP_ERRORS else ""))
+
+
+def refresh_rosters():
+    import rosters
+    rosters.OFFLINE = False
+    # SUPERVISED roster flow: the refresh only stages a candidate; a human
+    # promotes it after reviewing the roster_watch diff. Auto-applying roster
+    # changes corrupts every downstream prediction.
+    rosters.CANDIDATE = True
+    rosters.main()
+    import roster_watch
+    rc = roster_watch.main()
+    if rc == 1:
+        print("roster changes need human review: see data/roster_diff.md "
+              "(the live roster_events.json is unchanged)", file=sys.stderr)
+    elif rc == 2:
+        print("roster_watch found no candidate to diff", file=sys.stderr)
+
+
+def refresh_assets():
+    import fetch_assets
+    fetch_assets.OFFLINE = False
+    fetch_assets.main()
 
 
 def refresh_lower(run=None):
@@ -583,9 +627,9 @@ def refresh_lower(run=None):
             print(f"WARNING lower tier: {w}", file=sys.stderr)
         return rep
     except (Exception, SystemExit) as e:   # noqa: BLE001
-        print(f"WARNING lower tier: refresh skipped ({type(e).__name__}: {e}); data/matches_lower.json "
-              f"unchanged; {lpfetch.NETWORK_REQUESTS[0] - s0} Liquipedia requests sent by this step",
-              file=sys.stderr)
+        record_error("lower tier", e)
+        print(f"lower tier: data/matches_lower.json unchanged; {lpfetch.NETWORK_REQUESTS[0] - s0} "
+              f"Liquipedia requests sent by this step", file=sys.stderr)
         return None
 
 

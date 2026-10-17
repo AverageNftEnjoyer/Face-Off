@@ -186,8 +186,12 @@ class TestRefreshStep(unittest.TestCase):
             def bad():
                 raise exc
             err, out = io.StringIO(), io.StringIO()
-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
-                got = dr.refresh_lower(run=bad)
+            saved = list(dr.STEP_ERRORS)
+            try:
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+                    got = dr.refresh_lower(run=bad)
+            finally:
+                dr.STEP_ERRORS[:] = saved      # the recorded error must not leak into other tests
             self.assertIsNone(got)
             self.assertIn("WARNING lower tier: refresh skipped", err.getvalue())
 

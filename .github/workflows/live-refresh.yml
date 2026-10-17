@@ -50,7 +50,10 @@ jobs:
           python-version: "3.12"
 
       - name: Refresh the live tournament pages (1 to 3 requests; exits at once when nothing is live)
-        run: python pipeline/daily_refresh.py --live ${{ inputs.force && '--force' || '' }}
+        id: refresh
+        run: |
+          set -o pipefail
+          python pipeline/daily_refresh.py --live ${{ inputs.force && '--force' || '' }} 2>&1 | tee /tmp/steplog-refresh.txt
 
       - name: Data quality gates
         id: gates
@@ -61,13 +64,15 @@ jobs:
             exit 0
           fi
           set -o pipefail
-          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json
+          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
 
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py
 
       - name: Commit and push changed data
+        id: push
         run: |
+          exec > >(tee /tmp/steplog-push.txt) 2>&1
           git config user.name "faceoff-refresh-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
@@ -107,4 +112,16 @@ jobs:
       # a refused page is retried by the next scheduled run (15 min); the run only turns red once
       # pages have been stale for 30 minutes, so one refusal does not email you every 15 minutes
       - name: Fail loudly if a live page could not be refreshed
-        run: python pipeline/daily_refresh.py --check-status --max-stale-minutes 30
+        id: stale
+        run: |
+          set -o pipefail
+          python pipeline/daily_refresh.py --check-status --max-stale-minutes 30 2>&1 | tee /tmp/steplog-stale.txt
+
+      # Why the run is red, on the run page (no admin log access needed): failed steps
+      # with their last output lines, and any step the refresh skipped.
+      - name: Write the run summary
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          RUN_TITLE: "Live tournament refresh"
+        run: python checks/run_summary.py

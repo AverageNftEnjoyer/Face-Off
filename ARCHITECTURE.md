@@ -171,9 +171,10 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `checks/data_gates.py` | Gates a rebuilt `matches.json` against the published one; blocks the publish on failure. |
 | `checks/cross_source_check.py` | Agreement report between `matches.json` and `valve_results.json`. |
-| `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. |
+| `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. Splits problems into hard (overdue results, long-stale pages, VRS, site) and healable (a live page behind); a Liquipedia refusal means unverified, not a failure. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, and the page script parses (`node --check`). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
+| `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
 
 ### `viewer/`: the site
 
@@ -223,7 +224,7 @@ this document and the layout in step.
 | `event_lineups.json` | `collectors/event_lineups.py` | |
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
 | `vrs.json`, `vrs_status.json` | `collectors/vrs.py` | |
-| `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`. |
+| `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). |
 | `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
 | `backtest_report.json`, `walkforward_report.json` | `backtest`, `walkforward` | Read by the viewer's track record. |
 | `veto_fixtures.json` | by hand | Test fixtures for the veto engine. |
@@ -249,7 +250,7 @@ fill-in candidates, research reports.
 | `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → commit + push → roster-review issue → `--check-status` → `collectors/vrs.py --check` |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI "why" summaries) → tests → commit the `notes_*` data files + push; issue on failure |
-| `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind |
+| `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
 | `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; the code gate (branch protection can require it) |
 
 Both refresh workflows share one concurrency group, so two runs never write
@@ -273,6 +274,11 @@ python pipeline/daily_refresh.py --live          # backstop refresh from a home 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
+  VRS, lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
+  lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for
+  the refresh it starts before turning red, and keeps one tracking issue; refresh runs write
+  `checks/run_summary.py` to the run page.
 - **2026-10-17**: Refresh workflows (daily, live, notes) check out the branch tip, not the triggering
   commit, and rebase with `-X theirs` (a run's own fresh fetch wins a data-file conflict): a run queued
   behind another refresh no longer fails to push.
