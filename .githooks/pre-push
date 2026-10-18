@@ -1,16 +1,12 @@
 #!/bin/sh
-# Face-Off pre-push check: nothing leaves this machine unless the tests pass and
-# the page builds and parses. Enabled per clone with:
-#   git config core.hooksPath .githooks
-# Emergency bypass (not for normal use): git push --no-verify
+# Face-Off pre-push check: a quick page build + parse check (a few seconds), so a page that
+# would break the site never leaves this machine. The full test suite runs on GitHub (ci.yml)
+# after the push, and Vercel re-checks the page before every deploy.
+# Enabled per clone with: git config core.hooksPath .githooks
 set -e
 cd "$(git rev-parse --show-toplevel)"
-echo "pre-push: running the test suite..."
-python -m unittest discover -s tests -q
-echo "pre-push: building the page..."
 [ -f viewer/data-bundle.json ] || python viewer/build_bundle.py viewer/data-bundle.json
 tmp="$(mktemp -d)"
 python viewer/build_viewer.py "$tmp/index.html" > /dev/null
 python checks/page_smoke.py "$tmp/index.html"
 rm -rf "$tmp"
-echo "pre-push: OK"
