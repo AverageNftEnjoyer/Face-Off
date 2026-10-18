@@ -2503,134 +2503,256 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
   .tz-tt { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* ===== FE-A css ===== */
-/* #matches hub: dense HLTV-style day panels, every row with the model's split bar */
-.mx { display: grid; gap: .8rem; min-width: 0; }
-.mx > .tz-hd { padding-top: .6rem; }
-.mx-tabs { margin-bottom: .1rem; }
-.mx-f { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; padding: .5rem .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: .78rem; color: var(--dim); }
-.mx-f label { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.mx-f select { background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; padding: .22rem .4rem; font: inherit; font-size: .8rem; cursor: pointer; }
-.mx-f select:focus-visible, .mx-f input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.mx-ck { cursor: pointer; color: var(--text); }
-.mx-ck input { accent-color: var(--acc); margin: 0; width: .95rem; height: .95rem; }
-.mx-n { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mx-n b { color: var(--text); }
-.mx-day.ho-p { gap: .35rem; padding: .7rem .8rem .55rem; }
-.mx-day .ho-h h2 { font-size: 1.12rem; }
-.mx-day .ho-h h2 small { font-size: .7rem; color: var(--acc); }
-.mx-cnt { margin-left: auto; font-size: .74rem; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mx-live { border-color: color-mix(in srgb, var(--loss) 45%, var(--line)); }
-.mx-live .ho-h h2 { color: var(--loss); }
-.mx-rows { display: grid; }
-.mx-r { position: relative; display: grid; align-items: center; gap: .3rem .75rem; padding: .42rem .45rem; border-top: 1px solid var(--line); border-radius: 4px; font-size: .86rem; color: inherit; text-decoration: none; min-width: 0; }
-.mx-rows > .mx-r:first-child, .mx-rows > .mx-pkr:first-child { border-top-color: transparent; }
-.mx-r:hover { background: var(--raise); }
-.mx-r.up { grid-template-columns: 4rem minmax(0, 1fr) 9.5rem minmax(0, 1fr) minmax(0, 1.1fr) 2.4rem 3rem; grid-template-areas: "tm t1 pr t2 ev bo st"; }
-.mx-r.rs { grid-template-columns: 4rem minmax(0, 1fr) 4.6rem minmax(0, 1fr) minmax(0, 1.1fr) 7.6rem 2.4rem 1.7rem; grid-template-areas: "tm t1 sc t2 ev pc bo tg" "mp mp mp mp mp mp mp mp"; }
-.mx-a { position: absolute; inset: 0; z-index: 0; border-radius: 4px; }
-.mx-a:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
-.mx-tm { grid-area: tm; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; font-size: .84rem; }
-.mx-tm.live { color: var(--loss); text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; font-weight: 700; display: grid; line-height: 1.15; }
-.mx-tm.live em { font-style: normal; color: var(--text); font-size: .86rem; letter-spacing: 0; }
-.mx-t { display: flex; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; }
-.mx-t.a { grid-area: t1; justify-content: flex-end; text-align: right; }
-.mx-t.b { grid-area: t2; }
-.mx-t .logo { width: 1.55rem; height: 1.55rem; }
-.mx-t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-t i { font-style: normal; font-size: .7rem; font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; flex: none; }
-.mx-t.won b { font-weight: 800; }
-.mx-t.lost { color: var(--dim); }
-.mx-t.lost b { font-weight: 400; }
-.mx-t.lost .logo { opacity: .7; }
-.mx-pr { grid-area: pr; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) 2.3rem; align-items: center; gap: .35rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
-.mx-pr b { font-weight: 500; color: var(--dim); }
-.mx-pr b:last-child { text-align: right; }
-.mx-pr b.fav { font-weight: 700; color: var(--text); }
-.mx-pr .ho-fxbar { grid-column: auto; margin: 0; height: 5px; }
-.mx-ev { grid-area: ev; display: grid; min-width: 0; line-height: 1.25; }
-.mx-ev > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-ev b { color: var(--acc); font-weight: 600; font-size: .8rem; }
-.mx-ev span { font-size: .72rem; color: var(--dim); }
-.mx-ev em { font-style: normal; }
-.mx-bom { display: none; }
-.mx-bo { grid-area: bo; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); text-align: center; }
-.mx-st { grid-area: st; display: flex; gap: 1px; justify-content: flex-end; }
-.mx-st svg { width: .85rem; height: .85rem; fill: var(--line2); }
-.mx-st svg.on { fill: var(--acc); }
-.mx-sc { grid-area: sc; display: flex; justify-content: center; gap: .3rem; font-stretch: 75%; font-weight: 600; font-size: 1.08rem; font-variant-numeric: tabular-nums; color: var(--dim); }
-.mx-sc b { font-weight: 600; }
-.mx-sc b.w { color: var(--text); font-weight: 800; }
-.mx-sc i { font-style: normal; }
-.mx-rev { grid-area: sc; position: relative; z-index: 1; justify-self: center; border: 1px solid var(--line2); background: var(--bg); color: var(--dim); border-radius: 5px; font: inherit; font-size: .7rem; font-weight: 600; padding: .15rem .4rem; cursor: pointer; white-space: nowrap; }
-.mx-rev:hover { color: var(--text); border-color: var(--acc); }
-.mx-pc { grid-area: pc; display: flex; align-items: center; justify-content: flex-end; gap: .35rem; font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mx-pc .logo, .mx-fo .logo, .mx-tb .logo { width: 1.35rem; height: 1.35rem; }
-.mx-hm { font-weight: 800; width: .9rem; text-align: center; }
-.mx-hm.hit, .mx-sbn b.hit { color: var(--win); }
-.mx-hm.miss, .mx-sbn b.miss { color: var(--loss); }
-.mx-up { font-style: normal; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin-right: .15rem; }
-.mx-tg { grid-area: tg; position: relative; z-index: 1; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--dim); cursor: pointer; }
-button.mx-tg:hover { color: var(--acc); background: var(--bg); }
-.mx-tg .ico { width: .95rem; height: .95rem; }
-.mx-mp { grid-area: mp; position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.2rem; padding: .15rem 0 .1rem; font-size: .78rem; color: var(--dim); font-variant-numeric: tabular-nums; }
-.mx-mp b.w { color: var(--text); }
-.mx-mp i { font-style: normal; font-size: .66rem; color: var(--amber); }
-.mx-more { justify-self: center; }
-/* pick'em */
-.mx-pkp .ho-h .mx-clr { margin-left: auto; }
-.mx-sb { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2.2rem; padding: .2rem .2rem .1rem; }
-.mx-sb p { margin: 0; font-size: .85rem; }
-.mx-sbn { display: grid; gap: .05rem; }
-.mx-sbn span { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.mx-sbn b { font-stretch: 62.5%; font-weight: 800; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.mx-sbn:first-child b { color: var(--acc); }
-.mx-note { margin: 0; font-size: .74rem; }
-.mx-pkr { display: grid; grid-template-columns: 6rem minmax(0, 15rem) 1.6rem minmax(0, 15rem) minmax(0, 1fr) 9rem; grid-template-areas: "tm a vs b ev fo"; align-items: center; gap: .3rem .6rem; padding: .38rem .45rem; border-top: 1px solid var(--line); }
-.mx-pkw { grid-area: tm; display: grid; line-height: 1.2; min-width: 0; color: inherit; }
-.mx-pkr .mx-ev { padding-left: .6rem; }
-.mx-pkw > span.mx-pke { display: none; }
-.mx-pkw b { white-space: nowrap; font-size: .84rem; font-variant-numeric: tabular-nums; }
-.mx-pkw span { font-size: .7rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-pkw em { font-style: normal; color: var(--loss); }
-.mx-pkw:hover b { color: var(--acc); }
-.mx-pk { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .3rem .55rem; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .86rem; cursor: pointer; }
-.mx-pk.a { grid-area: a; justify-content: flex-end; }
-.mx-pk.b { grid-area: b; }
-.mx-pk .logo { width: 1.45rem; height: 1.45rem; }
-.mx-pk b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-pk:hover:not(:disabled) { border-color: color-mix(in srgb, var(--acc) 55%, var(--line2)); }
-.mx-pk.on { border-color: var(--acc); background: var(--acc-deep); box-shadow: inset 0 0 0 1px var(--acc); }
-.mx-pk:disabled { cursor: default; opacity: .55; }
-.mx-pk.on:disabled { opacity: .85; }
-.mx-vs { grid-area: vs; text-align: center; font-size: .72rem; color: var(--dim); }
-.mx-fo { grid-area: fo; display: flex; align-items: center; justify-content: flex-end; gap: .4rem; font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mx-tbw { overflow-x: auto; }
-.mx-tb { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
-.mx-tb th { text-align: left; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
-.mx-tb td { padding: .35rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.mx-tb td .logo { vertical-align: middle; margin-right: .35rem; }
-.mx-tb .r { text-align: right; }
+/* Match Center + Simulate: large flat panels, uppercase micro-labels, tabular numbers */
+.mc { display: grid; gap: .9rem; min-width: 0; padding-top: .4rem; }
+.mc-hdr { display: flex; align-items: center; gap: .7rem; padding: .3rem 0 .1rem; }
+.mc-hdr > .ico { width: 2.1rem; height: 2.1rem; color: var(--acc); stroke-width: 1.6; }
+.mc-hdr h1 { margin: 0; font-family: var(--face); font-style: italic; font-weight: 800; font-size: 2.15rem; letter-spacing: .01em; text-transform: uppercase; line-height: 1; }
+.mc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; align-items: start; }
+.mc-main { display: grid; gap: .9rem; min-width: 0; }
+.mc-p { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.mc-p .empty { padding: 1.4rem 1.1rem; margin: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+/* date strip + status tabs */
+.mc-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; }
+.mc-ds { display: flex; align-items: center; gap: .35rem; padding: .55rem .6rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.mc-ds::-webkit-scrollbar { display: none; }
+.mc-dar { flex: none; width: 2rem; height: 2.7rem; display: grid; place-items: center; background: none; border: 0; color: var(--text); cursor: pointer; border-radius: 6px; }
+.mc-dar:hover:not(:disabled) { background: var(--raise); color: var(--acc); }
+.mc-dar:disabled { opacity: .3; cursor: default; }
+.mc-dar .ico { width: 1rem; height: 1rem; }
+.mc-dc { flex: none; min-width: 4.7rem; padding: .42rem .6rem; display: grid; justify-items: center; gap: .1rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); cursor: pointer; font: inherit; }
+.mc-dc b { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.mc-dc span { font-size: .7rem; color: var(--dim); }
+.mc-dc:hover { border-color: var(--line2); }
+.mc-dc.on { border-color: var(--acc); background: var(--acc-deep); box-shadow: inset 0 0 0 1px var(--acc); }
+.mc-dc.on span { color: var(--text); }
+.mc-st { display: flex; border-left: 1px solid var(--line); }
+.mc-st a { display: flex; align-items: center; gap: .5rem; padding: 0 1.6rem; color: var(--dim); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-bottom: 2px solid transparent; white-space: nowrap; }
+.mc-st a:hover { color: var(--text); }
+.mc-st a.on { color: var(--acc); border-bottom-color: var(--acc); background: linear-gradient(0deg, color-mix(in srgb, var(--acc) 10%, transparent), transparent 70%); }
+.mc-st em { font-style: normal; font-size: .7rem; font-weight: 600; min-width: 1.5rem; padding: .08rem .4rem; text-align: center; border-radius: 4px; background: var(--raise); color: var(--text); }
+.mc-st a.on em { background: var(--acc-deep); color: var(--acc); }
+.mc-st .mc-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--loss); }
+
+/* filter boxes */
+.mc-fb { padding: .7rem .75rem; display: grid; gap: .6rem; }
+.mc-boxes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.mc-boxes > .mc-box { flex: 1 1 9.5rem; }
+.mc-boxes > .mc-q { flex: 1.4 1 11rem; }
+.mc-boxes > .mc-reset { flex: 0 0 auto; }
+.mc-box { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 3.05rem; padding: .35rem .7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; min-width: 0; }
+.mc-box:hover, .mc-box:focus-within { border-color: var(--line2); }
+.mc-box.set { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); }
+.mc-box > .ico { width: 1.15rem; height: 1.15rem; color: var(--dim); flex: none; }
+.mc-bx { display: grid; min-width: 0; flex: 1; }
+.mc-bx small { font-size: .68rem; color: var(--dim); letter-spacing: .02em; }
+.mc-bx b { font-size: .82rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-dd { width: .7rem; height: .5rem; fill: none; stroke: var(--dim); stroke-width: 1.6; flex: none; }
+.mc-box select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.mc-q { display: flex; align-items: center; gap: .5rem; min-height: 3.05rem; padding: 0 .7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.mc-q:focus-within { border-color: var(--acc); }
+.mc-q .ico { width: 1rem; height: 1rem; color: var(--dim); flex: none; }
+.mc-q input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font: inherit; font-size: .85rem; }
+.mc-nof { font-size: .75rem; color: var(--dim); }
+.mc-reset:disabled { opacity: .4; cursor: default; }
+.mc-reset:disabled:hover { color: var(--dim); }
+.mc-reset { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 1.9rem; padding: 0 .8rem; background: none; border: 0; color: var(--dim); font: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+.mc-reset:hover { color: var(--acc); }
+.mc-reset .ico { width: .95rem; height: .95rem; }
+.mc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+.mc-chip { display: inline-flex; align-items: center; gap: .55rem; padding: .3rem .55rem .3rem .7rem; background: var(--acc-deep); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); border-radius: 5px; color: var(--text); font: inherit; font-size: .75rem; cursor: pointer; }
+.mc-chip span { color: var(--dim); font-size: .95rem; line-height: 1; }
+.mc-chip:hover span { color: var(--loss); }
+.mc-ck { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--dim); margin-left: .4rem; cursor: pointer; }
+.mc-ck input { accent-color: var(--acc); }
+
+/* the table */
+.mc-tb { overflow: hidden; }
+.mc-hd, .mc-r { display: grid; grid-template-columns: 5.2rem minmax(19rem, 2.2fr) minmax(10rem, 1fr) minmax(12rem, 1fr) minmax(9rem, 1fr) 3rem 6rem 1.4rem; align-items: center; gap: 0 .9rem; padding: 0 1rem; }
+.mc-hd.rs, .mc-r.rs { grid-template-columns: 5.4rem minmax(17rem, 2fr) minmax(11rem, 1.1fr) minmax(9rem, 1fr) 3.6rem 6.4rem 1.6rem; }
+.mc-hd { min-height: 2.7rem; border-bottom: 1px solid var(--line); font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.mc-hd button { display: inline-flex; align-items: center; gap: .35rem; padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-align: left; }
+.mc-hd button:hover, .mc-hd button.on { color: var(--text); }
+.mc-so { width: .45rem; height: .65rem; fill: currentColor; opacity: .7; }
+.mc-dh { display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem .45rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.mc-dg + .mc-dg .mc-dh { border-top: 1px solid var(--line); }
+.mc-dh b { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.mc-dh em { font-style: normal; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .12rem .45rem; border-radius: 4px; background: var(--raise); color: var(--dim); }
+.mc-tw { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acc); }
+.mc-r { position: relative; min-height: 3.25rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); font-size: .85rem; }
+.mc-dg .mc-r:last-child { border-bottom: 0; }
+a.mc-r:hover, .mc-r.rs:hover { background: var(--raise); }
+.mc-a { position: absolute; inset: 0; }
+.mc-r .mc-rev, .mc-r .mc-tg, .mc-r a:not(.mc-a) { position: relative; z-index: 1; }
+.mc-s { font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+.mc-s.live { display: flex; align-items: baseline; gap: .4rem; }
+.mc-s.live b { color: var(--loss); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.mc-s.live em { font-style: normal; font-weight: 700; }
+.mc-s em { display: block; font-style: normal; font-size: .64rem; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; }
+.mc-mu { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .6rem; min-width: 0; }
+.mc-tm { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.mc-tm .logo { width: 1.55rem; height: 1.55rem; flex: none; }
+.mc-tm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-tm i { font-style: normal; font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mc-tm.lost { opacity: .55; }
+.mc-tm.won b { color: var(--text); }
+.mc-vs { font-size: .68rem; color: var(--dim); text-transform: lowercase; }
+.mc-pr { display: grid; grid-template-columns: 2.4rem minmax(3rem, 1fr) 2.4rem; align-items: center; gap: .55rem; font-variant-numeric: tabular-nums; font-size: .82rem; }
+.mc-pr b { font-weight: 500; color: var(--dim); }
+.mc-pr b:last-child { text-align: right; }
+.mc-pr b.fav { color: var(--text); font-weight: 700; }
+.mc-bar { position: relative; height: .42rem; border-radius: 3px; background: color-mix(in srgb, var(--dim) 30%, var(--bg)); overflow: hidden; }
+.mc-bar i { position: absolute; inset: 0 auto 0 0; background: var(--acc); border-radius: 3px 0 0 3px; }
+.mc-pr.none .mc-bar { opacity: .4; }
+.mc-cf { display: flex; align-items: baseline; gap: .4rem; font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+.mc-cf b { font-weight: 700; }
+.mc-cf .dim { font-size: .78rem; }
+.mc-rec { font-size: .72rem; color: var(--dim); }
+.mc-tier { font-style: normal; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .1rem .38rem; border-radius: 4px; }
+.mc-tier.strong { color: var(--acc); background: var(--acc-deep); }
+.mc-tier.lean { color: var(--text); background: var(--raise); }
+.mc-tier.tu { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.mc-ev { display: grid; min-width: 0; line-height: 1.25; }
+.mc-ev b { font-size: .8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-ev span { font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-bo { font-size: .76rem; font-weight: 600; color: var(--dim); text-transform: uppercase; }
+.mc-imp { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--dim); }
+.mc-imp svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.mc-imp svg.on { fill: var(--amber); stroke: var(--amber); }
+.mc-imp.i2, .mc-imp.i3 { color: var(--amber); }
+.mc-imp.i1 { color: var(--text); }
+.mc-chv { display: grid; place-items: center; color: var(--dim); }
+.mc-chv .ico { width: .95rem; height: .95rem; }
+.mc-tg { background: none; border: 0; cursor: pointer; padding: .3rem; border-radius: 5px; }
+.mc-tg:hover { color: var(--acc); background: var(--bg); }
+.mc-tg .ico { transform: rotate(90deg); transition: transform .15s; }
+.mc-tg.on .ico { transform: rotate(-90deg); }
+.mc-sc { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--face); font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--dim); }
+.mc-sc b { font-weight: 700; }
+.mc-sc b.w { color: var(--text); }
+.mc-rev { padding: .25rem .55rem; background: var(--bg); border: 1px solid var(--line2); border-radius: 5px; color: var(--text); font: inherit; font-size: .72rem; cursor: pointer; white-space: nowrap; }
+.mc-rev:hover { border-color: var(--acc); }
+.mc-pc { display: flex; align-items: center; gap: .45rem; white-space: nowrap; font-size: .82rem; }
+.mc-pc .logo { width: 1.3rem; height: 1.3rem; }
+.mc-hm { font-size: .72rem; font-weight: 700; }
+.mc-hm.hit { color: var(--win); }
+.mc-hm.miss { color: var(--loss); }
+.mc-up { font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+.mc-mp { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; padding: 0 0 .7rem; font-size: .78rem; color: var(--dim); position: relative; z-index: 1; }
+.mc-mp b.w { color: var(--text); }
+.mc-mp i { font-style: normal; color: var(--amber); font-size: .68rem; }
+.mc-sum { margin: 0; font-size: .85rem; color: var(--dim); }
+.mc-sum b { color: var(--text); }
+.mc-moreb { justify-self: center; }
+
+/* right column */
+.mc-side { display: grid; gap: .9rem; position: sticky; top: calc(var(--toph) + .8rem); }
+.mc-sp { padding: .9rem 1rem 1rem; display: grid; gap: .6rem; }
+.mc-sh { display: flex; align-items: flex-start; gap: .7rem; }
+.mc-sh > .ico { width: 1.35rem; height: 1.35rem; color: var(--acc); flex: none; margin-top: .1rem; }
+.mc-sh > div { flex: 1; min-width: 0; }
+.mc-sh h2 { margin: 0; font-size: .92rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mc-sh p { margin: .25rem 0 0; font-size: .76rem; color: var(--dim); line-height: 1.45; }
+.mc-sh p b { color: var(--acc); }
+.mc-tp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; padding: .65rem .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
+.mc-tp:hover { border-color: var(--line2); background: var(--raise); }
+.mc-tpt { display: flex; align-items: center; gap: .4rem; min-width: 0; font-size: .82rem; white-space: nowrap; overflow: hidden; }
+.mc-tpt .logo { width: 1.35rem; height: 1.35rem; flex: none; }
+.mc-tpt span:last-child { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.mc-tp strong { font-family: var(--face); font-size: 1.2rem; color: var(--acc); font-variant-numeric: tabular-nums; }
+.mc-tpm { font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-tpb { grid-column: 1 / -1; height: .25rem; border-radius: 2px; background: var(--line); overflow: hidden; }
+.mc-tpb i { display: block; height: 100%; background: var(--acc); }
+.mc-rt { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mc-rt th { text-align: left; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: .35rem .3rem; border-bottom: 1px solid var(--line); }
+.mc-rt td { padding: .45rem .3rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.mc-rt .r { text-align: right; }
+.mc-rt tr:last-child td { border-bottom: 0; }
+.mc-more { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--acc); justify-self: start; }
+.mc-more .ico { width: .9rem; height: .9rem; }
+
+/* Simulate */
+.sm-head { padding: .95rem 1.1rem 1rem; display: grid; gap: .8rem; }
+.sm-head .mc-clr { margin-left: auto; align-self: center; }
+.sm-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; align-items: center; }
+.sm-t { display: grid; gap: .2rem; padding: .65rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.sm-t span { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.sm-t b { font-family: var(--face); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.sm-t b.hit { color: var(--win); }
+.sm-t b.miss { color: var(--loss); }
+.sm-note { margin: 0; font-size: .74rem; }
+.mc-hd.sm, .sm-r { display: grid; grid-template-columns: 5.4rem minmax(9rem, 1fr) 1.6rem minmax(9rem, 1fr) 9rem 8.5rem minmax(9rem, 1fr); align-items: center; gap: 0 .7rem; padding: 0 1rem; }
+.sm-r { min-height: 3.4rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.mc-dg .sm-r:last-child { border-bottom: 0; }
+.sm-pk { display: flex; align-items: center; gap: .55rem; min-height: 2.35rem; padding: 0 .65rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; font-size: .84rem; cursor: pointer; min-width: 0; }
+.sm-pk .logo { width: 1.4rem; height: 1.4rem; flex: none; }
+.sm-pk b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-pk:hover:not(:disabled) { border-color: var(--line2); }
+.sm-pk.on { border-color: var(--acc); background: var(--acc-deep); box-shadow: inset 0 0 0 1px var(--acc); }
+.sm-pk:disabled { cursor: default; opacity: .6; }
+.sm-sc { display: inline-flex; gap: .25rem; }
+.sm-sc button { min-width: 2.5rem; min-height: 2rem; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; color: var(--text); font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.sm-sc button.on { border-color: var(--acc); color: var(--acc); background: var(--acc-deep); }
+.sm-sc button:disabled { opacity: .35; cursor: default; }
+.sm-fo { display: flex; align-items: center; gap: .4rem; font-size: .82rem; white-space: nowrap; }
+.sm-fo .logo { width: 1.3rem; height: 1.3rem; }
+.sm-tbw { overflow-x: auto; }
+.sm-tb td .logo { width: 1.2rem; height: 1.2rem; vertical-align: middle; margin-right: .3rem; }
+.sm-sim { padding: .9rem 1.1rem; }
+.sm-sim .btn { margin-left: auto; align-self: center; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; }
+.sm-sim .btn .ico { width: .9rem; height: .9rem; }
+
+@media (max-width: 1280px) {
+  .mc-grid { grid-template-columns: minmax(0, 1fr); }
+  .mc-side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-hd, .mc-r { grid-template-columns: 4.8rem minmax(17rem, 2.2fr) minmax(9rem, 1fr) minmax(11rem, 1fr) minmax(8rem, 1fr) 2.8rem 5.4rem 1.2rem; gap: 0 .7rem; }
+}
+@media (max-width: 1000px) {
+  .mc-hd > :nth-child(5), .mc-r:not(.rs) > .mc-ev { display: none; }
+  .mc-hd:not(.rs), .mc-r:not(.rs) { grid-template-columns: 4.6rem minmax(15rem, 2fr) minmax(8rem, 1fr) minmax(10rem, 1fr) 2.6rem 5.2rem 1.2rem; }
+  .sm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mc-hd.sm > :last-child, .sm-r > .mc-ev { display: none; }
+  .mc-hd.sm, .sm-r { grid-template-columns: 4.6rem minmax(7rem, 1fr) 1.4rem minmax(7rem, 1fr) 8rem 7rem; }
+}
 @media (max-width: 760px) {
-  .mx-f { gap: .4rem .7rem; padding: .5rem .6rem; }
-  .mx-n { margin-left: 0; width: 100%; }
-  .mx-day.ho-p { padding: .6rem .5rem .45rem; }
-  .mx-r { gap: .25rem .5rem; padding: .45rem .3rem; }
-  .mx-r.up { grid-template-columns: 4rem minmax(0, 1fr) 6.2rem minmax(0, 1fr) auto; grid-template-areas: "tm ev ev ev st" "t1 t1 pr t2 t2"; }
-  .mx-r.rs .mx-tm { display: none; }
-  .mx-r.rs { grid-template-columns: minmax(0, 1fr) 3.6rem minmax(0, 1fr) auto; grid-template-areas: "ev ev pc pc" "t1 sc t2 tg" "mp mp mp mp"; }
-  .mx-bo { display: none; }
-  .mx-bom { display: inline; }
-  .mx-ev { display: flex; gap: .45rem; align-items: baseline; }
-  .mx-ev span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .mx-pr { grid-template-columns: 1.9rem minmax(0, 1fr) 1.9rem; gap: .25rem; font-size: .74rem; }
-  .mx-t { gap: .35rem; font-size: .84rem; }
-  .mx-t i { display: none; }
-  .mx-pkr { grid-template-columns: minmax(0, 1fr) 1.4rem minmax(0, 1fr); grid-template-areas: "tm tm fo" "a vs b"; }
-  .mx-pkw { display: flex; gap: .5rem; align-items: baseline; }
-  .mx-pkw > span.mx-pke { display: inline; }
-  .mx-pkr .mx-ev { display: none; }
-  .mx-sb { gap: .6rem 1.4rem; }
-  .mx-sbn b { font-size: 1.5rem; }
+  .mc-hdr h1 { font-size: 1.7rem; }
+  .mc-boxes > .mc-box { flex: 1 1 40%; }
+  .mc-boxes > .mc-q { flex: 1 1 100%; }
+  .mc-r > .mc-cf .mc-rec { display: none; }
+  .mc-top { grid-template-columns: minmax(0, 1fr); }
+  .mc-st { border-left: 0; border-top: 1px solid var(--line); }
+  .mc-st a { flex: 1; justify-content: center; padding: .75rem .4rem; }
+  .mc-dc { min-width: 4.1rem; }
+  .mc-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-q { grid-column: 1 / -1; }
+  .mc-side { grid-template-columns: minmax(0, 1fr); }
+  /* rows: time + importance on top, the matchup, then the bar and the confidence */
+  .mc-hd { display: none; }
+  .mc-r, .mc-r.rs { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "s imp" "mu mu" "pr cf"; gap: .4rem .6rem; padding: .7rem .8rem; }
+  .mc-r.rs { grid-template-areas: "s imp" "mu mu" "pc pc"; }
+  .mc-r > .mc-s { grid-area: s; }
+  .mc-r > .mc-imp { grid-area: imp; }
+  .mc-r > .mc-mu { grid-area: mu; }
+  .mc-r > .mc-pr { grid-area: pr; }
+  .mc-r > .mc-cf { grid-area: cf; justify-self: end; }
+  .mc-r > .mc-pc { grid-area: pc; }
+  .mc-r > .mc-ev, .mc-r > .mc-bo, .mc-r > .mc-chv { display: none; }
+  .mc-r > .mc-mp { grid-column: 1 / -1; }
+  .mc-r.rs > .mc-tg { display: grid; position: absolute; right: .5rem; bottom: .5rem; }
+  .mc-dh { padding: .6rem .8rem .4rem; }
+  .sm-head .mc-sh { flex-wrap: wrap; }
+  .sm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-hd.sm { display: none; }
+  .sm-r { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "s s s" "a vs b" "sc sc fo"; gap: .45rem .5rem; padding: .7rem .8rem; }
+  .sm-r > .mc-s { grid-area: s; display: flex; gap: .5rem; align-items: baseline; }
+  .sm-r > .sm-pk:nth-of-type(1) { grid-area: a; }
+  .sm-r > .mc-vs { grid-area: vs; }
+  .sm-r > .sm-pk:nth-of-type(2) { grid-area: b; }
+  .sm-r > .sm-sc { grid-area: sc; }
+  .sm-r > .sm-fo { grid-area: fo; justify-self: end; }
+  .sm-sim .mc-sh { flex-wrap: wrap; }
+  .sm-sim .btn { margin-left: 0; }
 }
 /* ===== end FE-A css ===== */
 /* ===== FE-B css ===== */
@@ -2958,7 +3080,7 @@ a.sx-tm:hover > span { color: var(--acc); }
       <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
       <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
-      <a href="#teams" data-tab="teams"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.2c0 4.4-3.1 7.9-7.5 9.8-4.4-1.9-7.5-5.4-7.5-9.8V6z"/></svg>Teams</a>
+      <a href="#simulate" data-tab="simulate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-2.2 2.4a2 2 0 0 1-3.4-.9l-.8-3.6A4 4 0 0 1 7 8zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>Simulate</a>
       <a href="#record" data-tab="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V12M12 19.5V5M18.5 19.5v-9M3 19.5h18"/></svg>Stats</a>
     </nav>
     <div class="qwrap" id="qwrap">
@@ -5666,14 +5788,14 @@ function activePool() {
 }
 function viewTeam(slugv) {
   const n = BY_SLUG[slugv];
-  if (!n) return `<p>Team not found. <a class="btn" href="#teams">All teams</a></p>`;
+  if (!n) return `<p>Team not found. <a class="btn" href="#rankings">All teams</a></p>`;
   const t = T[n];
   const maps = Object.entries(t.maps).filter(([, v]) => v[1] > 0).sort((x, y) => y[1][1] - x[1][1]);
   const evs = t.events.map(s => EV_BY[s]).filter(Boolean).sort((a, b) => b.start.localeCompare(a.start));
   const latest = evs.find(e => e.status !== "upcoming") || evs[0];
   const s = scT(n);
   return `
-  <nav class="crumb"><a href="#teams">Teams</a><span>/</span><span>${esc(n)}</span></nav>
+  <nav class="crumb"><a href="#rankings">Rankings</a><span>/</span><span>${esc(n)}</span></nav>
   <section class="thead">${logo(n, "xl")}
     <div><h1 class="cond">${esc(n)}</h1><p class="dim small">${esc(t.location)}${t.region ? `, region ${esc(t.region.toUpperCase())}` : ""}</p>
       ${CMP_NAMES.includes(n) ? `<div class="links" style="margin-top:.6rem"><a class="btn" href="#home" data-cmp="${esc(n)}">Put in a matchup</a></div>` : ""}</div>
@@ -6007,54 +6129,67 @@ function viewRecord(sub = "") {
 </div>`;
 }
 
-/* ================= FE-A: #matches (Live / Upcoming / Results, importance stars, pick'em) ================= */
-// The matches hub. Filter state lives in MX.f (localStorage "fo.mx"); the spoiler-free
-// setting in "fo.spoil" (also read by hoResults); pick'em picks in "fo.picks"
-// {matchId: team}. Everything is kept in this browser only.
+/* ================= FE-A: #matches (Match Center: Live / Upcoming / Results) and #simulate (pick'em) ================= */
+// Match Center state: filters in MX.f (localStorage "fo.mx"), spoiler-free setting "fo.spoil" (also read by
+// hoResults). Simulate: picks "fo.picks" {matchId: team} and score calls "fo.pscore" {matchId: "2-1"}.
+// All of it lives in this browser's storage only: every visitor (browser) has their own picks, nothing is shared.
+const MX_F0 = { tour: "", rg: "", tier: "", bo: "", imp: 0, q: "", map: "", miss: false };
 const MX = (() => {
-  const f = { tier: "", bo: "", rg: "", stars: 0, mine: false, rtier: "", rbo: "", rstage: "", rmap: "", miss: false };
+  const f = { ...MX_F0 };
   let spoil = false;
   try {
     const v = JSON.parse(localStorage.getItem("fo.mx") || "null");
     if (v && typeof v === "object") for (const k in f) if (typeof v[k] === typeof f[k]) f[k] = v[k];
     spoil = localStorage.getItem("fo.spoil") === "1";
   } catch (_) { /* defaults */ }
-  return { f, spoil, rlim: 40, open: new Set(), rev: new Set() };
+  return { f, spoil, day: "", win: 0, sort: { k: "start", d: 1 }, rlim: 60, open: new Set(), rev: new Set() };
 })();
-const PICKS = (() => {
-  try { const v = JSON.parse(localStorage.getItem("fo.picks") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
-  catch (_) { return {}; }
-})();
+const mxLoad = k => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
+const PICKS = mxLoad("fo.picks"), PSCORE = mxLoad("fo.pscore");
 function mxSave() {
-  try { localStorage.setItem("fo.mx", JSON.stringify(MX.f)); localStorage.setItem("fo.spoil", MX.spoil ? "1" : "0"); localStorage.setItem("fo.picks", JSON.stringify(PICKS)); }
-  catch (_) { /* not kept */ }
+  try {
+    localStorage.setItem("fo.mx", JSON.stringify(MX.f)); localStorage.setItem("fo.spoil", MX.spoil ? "1" : "0");
+    localStorage.setItem("fo.picks", JSON.stringify(PICKS)); localStorage.setItem("fo.pscore", JSON.stringify(PSCORE));
+  } catch (_) { /* not kept */ }
 }
 // spoiler-free mode: a finished series' score stays hidden until its "Show score" is clicked
 function mxHidden(m) { return MX.spoil && !!m && m.finished && !MX.rev.has(m.id); }
 
 const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const mxDay = m => localDay(m.when) || m.day;
 const mxT = m => { const d = whenDate(m.when); return d ? d.getTime() : Date.parse(m.day + "T23:59:00Z"); };
-const mxDayHead = d => { const w = dayWord(d); return `${WDL[dObj(d).getUTCDay()]} · ${fmtDay(d)}${/^To/.test(w) ? ` <small>${w}</small>` : ""}`; };
 const mxReg = t => T[t]?.vrs ? REGION[T[t].vrs.region] || "" : "";
 const mxRank = t => T[t]?.vrs ? T[t].vrs.rank : null;
 const MX_STAR = on => `<svg viewBox="0 0 24 24" class="${on ? "on" : ""}" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>`;
+const MC_I = {
+  target: svgI(`<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>`),
+  trophy: svgI(`<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7"/>`),
+  globe: svgI(`<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>`),
+  layers: svgI(`<path d="M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>`),
+  pad: svgI(`<path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-2.2 2.4a2 2 0 0 1-3.4-.9l-.8-3.6A4 4 0 0 1 7 8zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/>`),
+  star: svgI(`<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/>`),
+  map: svgI(`<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/>`),
+  search: svgI(`<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>`),
+  reset: svgI(`<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/>`),
+  chart: svgI(`<path d="M4 20V14M9.5 20V9M15 20v-6M20.5 20V5"/>`),
+  sort: `<svg class="mc-so" viewBox="0 0 10 14" aria-hidden="true"><path d="M5 1l3.5 4.5h-7zM5 13L1.5 8.5h7z"/></svg>`,
+};
 
-// The model's pre-match chance for t1 in this series' own format (as home's Coming up:
-// pFor(decode(m.pred), bo)); a match without a stored call falls back to the pair's call.
-function mxP(m) {
+// The model's pre-match chance for t1 in this series' own format, and its likely range
+// (as home's Coming up: pFor(decode(m.pred), bo)); a match without a stored call falls back to the pair's call.
+function mxPB(m) {
   let pred = m.pred ? decode(m.pred) : null;
   if (!pred && T[m.t1] && T[m.t2]) pred = matchupPred(EV_BY[m.ev], m.t1, m.t2);
-  return pred ? pFor(pred, boOf(m)).p : null;
+  return pred ? pFor(pred, boOf(m)) : null;
 }
-// Importance, 0-3 stars. Points, summed then rounded down and capped at 3:
+const mxP = m => { const r = mxPB(m); return r ? r.p : null; };
+// Importance, 0-3. Points, summed then rounded down and capped at 3:
 //   +1    the event is S-Tier;
 //   +1    a bracket (playoff) round: kind "playoffs" whose stage is not a plain "Matches, round n" list day;
 //   +1    the grand final (on top of the playoff point);
 //   +1    both teams in the Valve top 10 (the worse-ranked of the two decides),
 //   +0.5  both in the Valve top 20 (an unranked team counts as outside both).
-// So an S-Tier group match between two top-10 teams is 2 stars, an S-Tier final between
-// top-20 teams 3, an A-Tier list match between mid-table teams 0.
 function mxStars(m) {
   const e = EV_BY[m.ev], st = m.stage || "";
   let pts = e && e.tl === "S" ? 1 : 0;
@@ -6064,12 +6199,21 @@ function mxStars(m) {
   pts += worst <= 10 ? 1 : worst <= 20 ? .5 : 0;
   return Math.min(3, Math.floor(pts));
 }
-const mxStarsHtml = n => `<span class="mx-st" title="Importance ${n} of 3 (tier, stage, Valve ranks)" aria-label="Importance ${n} of 3">${[0, 1, 2].map(i => MX_STAR(i < n)).join("")}</span>`;
-// the followed teams (alert settings) and starred tournaments (FAVS): the "For you" filter
-function mxMine() {
-  let teams = [];
-  try { teams = ((window.FO_ALERTS && window.FO_ALERTS.load()) || {}).teams || []; } catch (_) { /* none */ }
-  return { teams: new Set(teams), any: teams.length > 0 || FAVS.size > 0 };
+const MX_IMP = ["Low", "Medium", "High", "Top"];
+const mxImp = m => { const n = mxStars(m); return `<span class="mc-imp i${n}" title="Importance ${n} of 3: tier, stage and the teams' Valve ranks">${MX_STAR(n >= 2)}${MX_IMP[n]}</span>`; };
+// confidence tiers of the model's favourite, and the record the model has at each tier (its own calls)
+const MX_TIERS = [[.7, "Strong"], [.6, "Lean"], [0, "Toss-up"]];
+const mxTier = fp => MX_TIERS.find(([lo]) => fp >= lo)[1];
+let MX_REC = null;
+function mxRecord() {
+  if (MX_REC) return MX_REC;
+  const r = { all: [0, 0] }; for (const [, l] of MX_TIERS) r[l] = [0, 0];
+  for (const m of Object.values(MATCH)) {
+    const c = m.w1 !== m.w2 ? callOf(m) : null;
+    if (!c) continue;
+    const t = r[mxTier(c.fp)]; t[1]++; r.all[1]++; if (c.hit) { t[0]++; r.all[0]++; }
+  }
+  return (MX_REC = r);
 }
 
 function mxUpcoming() {
@@ -6081,165 +6225,279 @@ function mxResults() {
   return Object.values(MATCH).filter(m => m.finished && m.t1 && m.t2 && m.day && m.day >= from && m.w1 !== m.w2).sort((a, b) => mxT(b) - mxT(a));
 }
 
-const mxTeam = (t, side, cls = "") => {
-  const r = mxRank(t), rk = r ? `<i>#${r}</i>` : "";
-  const nm = `<b title="${esc(t)}">${esc(shortName(t))}</b>`;
-  return `<span class="mx-t ${side} ${cls}">${side === "a" ? `${rk}${nm}${logo(t, "sm")}` : `${logo(t, "sm")}${nm}${rk}`}</span>`;
+/* ---- filters ---- */
+function mxFilter(list, tab) {
+  const f = MX.f, q = f.q.trim().toLowerCase();
+  return list.filter(m => (!f.tour || m.ev === f.tour) && (!f.tier || EV_BY[m.ev].tl === f.tier) && (!f.bo || boOf(m) === +f.bo)
+    && (!f.rg || mxReg(m.t1) === f.rg || mxReg(m.t2) === f.rg) && mxStars(m) >= f.imp
+    && (!q || m.t1.toLowerCase().includes(q) || m.t2.toLowerCase().includes(q) || shortName(m.t1).toLowerCase().includes(q) || shortName(m.t2).toLowerCase().includes(q))
+    && (tab !== "results" || ((!f.map || m.maps.some(x => x.map === f.map)) && (!f.miss || ((c => c && !c.hit)(callOf(m)))))));
+}
+const mxBox = (k, icon, label, opts) => {
+  const cur = opts.find(([v]) => String(v) === String(MX.f[k])) || opts[0];
+  return `<label class="mc-box${String(MX.f[k]) !== String(opts[0][0]) ? " set" : ""}">${icon}<span class="mc-bx"><small>${label}</small><b>${esc(cur[1])}</b></span>
+    <svg class="mc-dd" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
+    <select data-mxf="${k}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${esc(String(v))}"${String(MX.f[k]) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
 };
-function mxBar(m, p) {
-  if (p == null) return `<span class="mx-pr" title="No model call for this match"><b>–</b><span class="ho-fxbar none"></span><b>–</b></span>`;
-  const [sa, sb] = displayPercent([p, 1 - p], 0), [c1, c2] = pairColors(m.t1, m.t2);
-  const fav = p >= .5 ? m.t1 : m.t2;
-  return `<span class="mx-pr" style="--c1:${c1};--c2:${c2};--p:${(p * 100).toFixed(1)}%" title="${esc(`Face-Off: ${fav} ${p >= .5 ? sa : sb}% to win`)}">`
-    + `<b class="${p >= .5 ? "fav" : ""}">${sa}%</b><span class="ho-fxbar"><i></i><i></i></span><b class="${p < .5 ? "fav" : ""}">${sb}%</b></span>`;
-}
-const mxEv = m => { const e = EV_BY[m.ev]; return `<span class="mx-ev"><b>${esc(shortEv(e.name))}</b><span>${esc(m.stage || "")}<em class="mx-bom"> · Bo${boOf(m)}</em></span></span>`; };
-
-function mxRow(m) {
-  const live = isLive(m), p = mxP(m);
-  const tm = live ? `<span class="mx-tm live">Live<em>${m.w1}:${m.w2}</em></span>` : `<span class="mx-tm">${esc(clock(m.when) || "TBA")}</span>`;
-  return `<a class="mx-r up" href="#m-${m.id}" aria-label="${esc(`${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}, ${m.stage}`)}">
-    ${tm}${mxTeam(m.t1, "a")}${mxBar(m, p)}${mxTeam(m.t2, "b")}${mxEv(m)}<span class="mx-bo">Bo${boOf(m)}</span>${mxStarsHtml(mxStars(m))}</a>`;
-}
-
-const mxSel = (k, label, opts) => `<label><span>${label}</span><select data-mxf="${k}">${opts.map(([v, l]) => `<option value="${esc(String(v))}"${String(MX.f[k]) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
-const mxChk = (k, label, on, tip = "") => `<label class="mx-ck"${tip ? ` title="${esc(tip)}"` : ""}><input type="checkbox" data-mxf="${k}"${on ? " checked" : ""}><span>${label}</span></label>`;
-const MX_TIER = [["", "All"], ["S", "S-Tier"], ["A", "A-Tier"]];
-const MX_BO = [["", "All"], ["1", "Bo1"], ["3", "Bo3"], ["5", "Bo5"]];
-
-function mxUpFilter(list) {
-  const f = MX.f, mine = mxMine();
-  return list.filter(m => (!f.tier || EV_BY[m.ev].tl === f.tier) && (!f.bo || boOf(m) === +f.bo)
-    && (!f.rg || mxReg(m.t1) === f.rg || mxReg(m.t2) === f.rg) && mxStars(m) >= f.stars
-    && (!f.mine || mine.teams.has(m.t1) || mine.teams.has(m.t2) || FAVS.has(m.ev)));
-}
-function mxDayPanels(list, rowFn, cls = "") {
-  const days = [];
-  for (const m of list) { const d = mxDay(m); if (!days.length || days[days.length - 1][0] !== d) days.push([d, []]); days[days.length - 1][1].push(m); }
-  return `<section class="ho-p mx-day mx-big ${cls}">${days.map(([d, ms]) => `<div class="mx-dg"><header class="mx-dgh"><h2>${mxDayHead(d)}</h2><span class="mx-cnt">${ms.length} ${ms.length === 1 ? "match" : "matches"}</span></header>
-    <div class="mx-rows">${ms.map(rowFn).join("")}</div></div>`).join("")}</section>`;
-}
-const mxEmpty = msg => `<section class="ho-p"><p class="empty">${esc(msg)}<button type="button" class="btn" data-mxreset="1">Clear filters</button></p></section>`;
-
-function mxViewUpcoming() {
-  const all = mxUpcoming(), list = mxUpFilter(all), mine = mxMine();
+function mxFilterBar(all, tab) {
+  const f = MX.f;
+  const tours = [...new Set(all.map(m => m.ev))].map(s => EV_BY[s]).sort((a, b) => a.start < b.start ? 1 : -1);
   const regs = Object.values(REGION).filter(r => all.some(m => mxReg(m.t1) === r || mxReg(m.t2) === r));
-  const live = list.filter(isLive), rest = list.filter(m => !isLive(m));
-  const bar = `<div class="mx-f" role="group" aria-label="Filter the matches">
-    ${mxSel("tier", "Tier", MX_TIER)}${mxSel("bo", "Format", MX_BO)}${mxSel("rg", "Region", [["", "All"], ...regs.map(r => [r, r])])}
-    ${mxSel("stars", "Importance", [[0, "Any"], [1, "1+ star"], [2, "2+ stars"], [3, "3 stars"]])}
-    ${mxChk("mine", "For you", MX.f.mine, mine.any ? "Only matches of the teams you follow (alert settings) and the tournaments you starred" : "Follow teams in alert settings or star a tournament to use this")}
-    <span class="mx-n">${list.length} of ${all.length}</span></div>`;
-  const liveP = live.length ? `<section class="ho-p mx-day mx-live"><header class="ho-h"><div><h2>Live now</h2></div><span class="mx-cnt">${live.length}</span></header>
-    <div class="mx-rows">${live.map(mxRow).join("")}</div></section>` : "";
-  const body = list.length ? liveP + mxDayPanels(rest, mxRow)
-    : mxEmpty(MX.f.mine && !mine.any ? "You follow nothing yet: star a tournament or follow teams in alert settings." : all.length ? "No matches fit these filters." : "No matches scheduled in this snapshot.");
-  return bar + body;
+  const maps = tab === "results" ? [...new Set(all.flatMap(m => m.maps.map(x => x.map)))].sort() : [];
+  const box = [
+    mxBox("tour", MC_I.trophy, "Tournament", [["", "All tournaments"], ...tours.map(e => [e.slug, shortEv(e.name)])]),
+    mxBox("rg", MC_I.globe, "Region", [["", "All regions"], ...regs.map(r => [r, r])]),
+    mxBox("tier", MC_I.layers, "Tier", [["", "All tiers"], ["S", "S-Tier"], ["A", "A-Tier"]]),
+    mxBox("bo", MC_I.pad, "Match format", [["", "All formats"], ["1", "Bo1"], ["3", "Bo3"], ["5", "Bo5"]]),
+    mxBox("imp", MC_I.star, "Importance", [[0, "All importance"], [1, "Medium and up"], [2, "High and up"], [3, "Top only"]]),
+    tab === "results" ? mxBox("map", MC_I.map, "Map", [["", "All maps"], ...maps.map(x => [x, x])]) : "",
+  ].join("");
+  const chips = [];
+  const lab = { tour: v => `Tournament: ${shortEv(EV_BY[v].name)}`, rg: v => `Region: ${v}`, tier: v => `Tier: ${v}-Tier`, bo: v => `Format: Bo${v}`,
+    imp: v => `Importance: ${MX_IMP[v]}+`, map: v => `Map: ${v}`, q: v => `Team: ${v}` };
+  if (MX.day) chips.push([`day`, `Date: ${fmtDay(MX.day)}`]);
+  for (const k of ["tour", "rg", "tier", "bo", "imp", "q", ...(tab === "results" ? ["map"] : [])]) if (f[k] && (k !== "tour" || EV_BY[f[k]])) chips.push([k, lab[k](f[k])]);
+  const extra = tab === "results" ? `<label class="mc-ck"><input type="checkbox" data-mxf="miss"${f.miss ? " checked" : ""}><span>Misses only</span></label>
+    <label class="mc-ck"><input type="checkbox" data-mxf="spoil"${MX.spoil ? " checked" : ""}><span>Hide scores</span></label>` : "";
+  return `<section class="mc-p mc-fb"><div class="mc-boxes">${box}
+      <label class="mc-q">${MC_I.search}<input type="search" data-mxq="1" value="${esc(f.q)}" placeholder="Search teams…" aria-label="Search teams"></label></div>
+    <div class="mc-chips">${chips.length ? chips.map(([k, l]) => `<button type="button" class="mc-chip" data-mxx="${k}" aria-label="Remove ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join("") : `<span class="mc-nof">No filters applied</span>`}${extra}
+      <button type="button" class="mc-reset" data-mxreset="1"${chips.length ? "" : " disabled"}>${MC_I.reset}Reset filters</button></div></section>`;
 }
 
+/* ---- the date strip and the status tabs ---- */
+function mxDateStrip(list) {
+  const days = [...new Set(list.map(mxDay))].sort();
+  if (MX.day && !days.includes(MX.day)) MX.day = "";
+  const per = 7, maxW = Math.max(0, days.length - per);
+  MX.win = Math.min(Math.max(0, MX.win), maxW);
+  const shown = days.slice(MX.win, MX.win + per);
+  const chip = d => { const o = dObj(d); return `<button type="button" class="mc-dc${MX.day === d ? " on" : ""}" data-mxday="${d}"><b>${MON[o.getUTCMonth()]} ${o.getUTCDate()}</b><span>${WDL[o.getUTCDay()].slice(0, 3)}</span></button>`; };
+  return `<div class="mc-ds"><button type="button" class="mc-dar" data-mxwin="-1"${MX.win ? "" : " disabled"} aria-label="Earlier days">${HI.prev}</button>
+    <button type="button" class="mc-dc all${MX.day ? "" : " on"}" data-mxday=""><b>All</b><span>${days.length} days</span></button>${shown.map(chip).join("")}
+    <button type="button" class="mc-dar" data-mxwin="1"${MX.win < maxW ? "" : " disabled"} aria-label="Later days">${HI.next}</button></div>`;
+}
+function mxStatusTabs(s, n) {
+  const t = [["live", "Live", n.live], ["", "Upcoming", n.up], ["results", "Results", n.res]];
+  return `<nav class="mc-st" aria-label="Match status">${t.map(([k, l, c]) => `<a href="#matches${k ? "." + k : ""}" class="${s === k ? "on" : ""}${k === "live" ? " lv" : ""}"${s === k ? ' aria-current="page"' : ""}>${k === "live" && c ? '<i class="mc-dot"></i>' : ""}${l}<em>${c}</em></a>`).join("")}</nav>`;
+}
+
+/* ---- rows ---- */
+const mxTeamCell = (t, w = "") => {
+  const r = mxRank(t);
+  return `<span class="mc-tm ${w}">${logo(t, "sm")}<b title="${esc(t)}">${esc(shortName(t))}</b>${r ? `<i>#${r}</i>` : ""}</span>`;
+};
+function mxProb(m, pb) {
+  if (!pb) return `<span class="mc-pr none" title="No model call for this match"><b>–</b><span class="mc-bar"></span><b>–</b></span>`;
+  const p = pb.p, [sa, sb] = displayPercent([p, 1 - p], 0);
+  return `<span class="mc-pr" title="${esc(`Face-Off: ${m.t1} ${sa}%, ${m.t2} ${sb}%`)}"><b class="${p >= .5 ? "fav" : ""}">${sa}%</b><span class="mc-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span><b class="${p < .5 ? "fav" : ""}">${sb}%</b></span>`;
+}
+function mxConf(m, pb) {
+  if (!pb) return `<span class="mc-cf dim">No call</span>`;
+  const t1 = pb.p >= .5, fp = t1 ? pb.p : 1 - pb.p, b = pb.band || [pb.p, pb.p];
+  const lo = t1 ? b[0] : 1 - b[1], hi = t1 ? b[1] : 1 - b[0], tier = mxTier(fp), rec = mxRecord()[tier];
+  const tip = `${tier}: the model's favourites at this confidence have won ${rec[1] ? Math.round(rec[0] / rec[1] * 100) : "–"}% (${rec[0]} of ${rec[1]})`;
+  return `<span class="mc-cf" title="${esc(tip)}"><em class="mc-tier ${tier === "Toss-up" ? "tu" : tier.toLowerCase()}">${tier}</em><span class="dim">${Math.round(lo * 100)}–${Math.round(hi * 100)}%</span><span class="mc-rec">${rec[1] ? `${Math.round(rec[0] / rec[1] * 100)}% won` : ""}</span></span>`;
+}
+const mxEvCell = m => { const e = EV_BY[m.ev]; return `<span class="mc-ev"><b title="${esc(e.name)}">${esc(shortEv(e.name))}</b><span>${esc(m.stage || "")}</span></span>`; };
+const MC_CHEV = `<span class="mc-chv">${HI.next}</span>`;
+
+function mxUpRow(m) {
+  const live = isLive(m), pb = mxPB(m);
+  const st = live ? `<span class="mc-s live"><b>Live</b><em>${m.w1}:${m.w2}</em></span>` : `<span class="mc-s">${esc(clock(m.when) || "TBA")}</span>`;
+  return `<a class="mc-r" href="#m-${m.id}" aria-label="${esc(`${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}, ${m.stage}`)}">
+    ${st}<span class="mc-mu">${mxTeamCell(m.t1)}<span class="mc-vs">vs</span>${mxTeamCell(m.t2)}</span>${mxProb(m, pb)}${mxConf(m, pb)}${mxEvCell(m)}<span class="mc-bo">Bo${boOf(m)}</span>${mxImp(m)}${MC_CHEV}</a>`;
+}
 function mxResRow(m) {
   const c = callOf(m), hid = mxHidden(m), w = hid ? null : winnerOf(m);
   const side = t => !w ? "" : w === t ? "won" : "lost";
-  const mapsTip = m.maps.map(x => `${x.map} ${x.s1}-${x.s2}`).join(", ");
-  const sc = hid ? `<button type="button" class="mx-rev" data-mxrev="${esc(m.id)}">Show score</button>`
-    : `<span class="mx-sc" title="${esc(mapsTip)}"><b class="${w === m.t1 ? "w" : ""}">${m.w1}</b><i>:</i><b class="${w === m.t2 ? "w" : ""}">${m.w2}</b></span>`;
-  let pc = `<span class="mx-pc dim">No call</span>`;
+  const sc = hid ? `<button type="button" class="mc-rev" data-mxrev="${esc(m.id)}">Show score</button>`
+    : `<span class="mc-sc" title="${esc(m.maps.map(x => `${x.map} ${x.s1}-${x.s2}`).join(", "))}"><b class="${w === m.t1 ? "w" : ""}">${m.w1}</b><i>:</i><b class="${w === m.t2 ? "w" : ""}">${m.w2}</b></span>`;
+  let pc = `<span class="mc-pc dim">No call</span>`;
   if (c) {
-    const wp = c.hit ? c.fp : 1 - c.fp, upset = !hid && wp < .35;
-    const fp = Math.round(c.fp * 100);
-    pc = `<span class="mx-pc" title="${esc(`Face-Off picked ${c.fav} at ${fp}%${hid ? "" : c.hit ? ": hit" : ": miss"}`)}">${upset ? `<em class="mx-up">Upset</em>` : ""}${logo(c.fav, "sm")}<span>${fp}%</span>`
-      + `${hid ? `<span class="mx-hm dim">?</span>` : c.hit ? `<span class="mx-hm hit" aria-label="hit">✓</span>` : `<span class="mx-hm miss" aria-label="miss">✗</span>`}</span>`;
+    const wp = c.hit ? c.fp : 1 - c.fp, fp = Math.round(c.fp * 100);
+    pc = `<span class="mc-pc">${logo(c.fav, "sm")}<b>${fp}%</b>${hid ? `<span class="mc-hm dim">?</span>` : c.hit ? `<span class="mc-hm hit" aria-label="hit">✓ Hit</span>` : `<span class="mc-hm miss" aria-label="miss">✗ Miss</span>`}${!hid && wp < .35 ? `<em class="mc-up">Upset</em>` : ""}</span>`;
   }
   const open = !hid && MX.open.has(m.id) && m.maps.length;
-  const tg = hid || !m.maps.length ? `<span class="mx-tg"></span>`
-    : `<button type="button" class="mx-tg" data-mxmaps="${esc(m.id)}" aria-expanded="${!!open}" aria-label="Map scores">${open ? HI.prev.replace("<path", '<path transform="rotate(90 12 12)"') : HI.next.replace("<path", '<path transform="rotate(90 12 12)"')}</button>`;
-  const maps = open ? `<div class="mx-mp">${m.maps.map(x => `<span>${esc(x.map)} <b class="${x.s1 > x.s2 ? "w" : ""}">${x.s1}</b>-<b class="${x.s2 > x.s1 ? "w" : ""}">${x.s2}</b>${x.ot ? " <i>OT</i>" : ""}</span>`).join("")}</div>` : "";
-  return `<div class="mx-r rs"><a class="mx-a" href="#m-${m.id}" aria-label="${esc(`${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}, ${m.stage}`)}"></a>
-    <span class="mx-tm dim">${esc(clock(m.when) || "")}</span>${mxTeam(m.t1, "a", side(m.t1))}${sc}${mxTeam(m.t2, "b", side(m.t2))}${mxEv(m)}${pc}<span class="mx-bo">Bo${boOf(m)}</span>${tg}${maps}</div>`;
-}
-function mxViewResults() {
-  const f = MX.f, all = mxResults();
-  const maps = [...new Set(all.flatMap(m => m.maps.map(x => x.map)))].sort();
-  const list = all.filter(m => (!f.rtier || EV_BY[m.ev].tl === f.rtier) && (!f.rbo || boOf(m) === +f.rbo)
-    && (!f.rstage || (f.rstage === "p" ? m.kind === "playoffs" : m.kind !== "playoffs")) && (!f.rmap || m.maps.some(x => x.map === f.rmap))
-    && (!f.miss || ((c => c && !c.hit)(callOf(m)))));
-  const calls = list.map(callOf).filter(Boolean), hits = calls.filter(c => c.hit).length;
-  const bar = `<div class="mx-f" role="group" aria-label="Filter the results">
-    ${mxSel("rtier", "Tier", MX_TIER)}${mxSel("rbo", "Format", MX_BO)}${mxSel("rstage", "Stage", [["", "All"], ["p", "Playoffs"], ["g", "Group"]])}
-    ${mxSel("rmap", "Map", [["", "All"], ...maps.map(x => [x, x])])}
-    ${mxChk("miss", "Misses only", f.miss, "Only the series the model called wrong")}
-    ${mxChk("spoil", "Hide results", MX.spoil, "Spoiler-free: scores and winners stay hidden until you click Show score (also on the home page)")}
-    <span class="mx-n">${MX.spoil ? `${list.length} series` : calls.length ? `Face-Off <b>${hits}/${calls.length}</b> (${Math.round(hits / calls.length * 100)}%)` : `${list.length} series`}</span></div>`;
-  if (!list.length) return bar + mxEmpty(all.length ? "No results fit these filters." : "No finished series in the last 30 days.");
-  const shown = list.slice(0, MX.rlim);
-  const more = list.length > shown.length ? `<button type="button" class="btn mx-more" data-mxmore="1">Show more (${list.length - shown.length} left)</button>` : "";
-  return bar + mxDayPanels(shown, mxResRow, "res") + more;
+  const tg = hid || !m.maps.length ? `<span class="mc-chv"></span>`
+    : `<button type="button" class="mc-chv mc-tg${open ? " on" : ""}" data-mxmaps="${esc(m.id)}" aria-expanded="${!!open}" aria-label="Map scores">${HI.next}</button>`;
+  const maps = open ? `<div class="mc-mp">${m.maps.map(x => `<span>${esc(x.map)} <b class="${x.s1 > x.s2 ? "w" : ""}">${x.s1}</b>-<b class="${x.s2 > x.s1 ? "w" : ""}">${x.s2}</b>${x.ot ? " <i>OT</i>" : ""}</span>`).join("")}</div>` : "";
+  return `<div class="mc-r rs"><a class="mc-a" href="#m-${m.id}" aria-label="${esc(`${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}, ${m.stage}`)}"></a>
+    <span class="mc-s dim">${esc(clock(m.when) || "")}</span><span class="mc-mu">${mxTeamCell(m.t1, side(m.t1))}${sc}${mxTeamCell(m.t2, side(m.t2))}</span>${pc}${mxEvCell(m)}<span class="mc-bo">Bo${boOf(m)}</span>${mxImp(m)}${tg}${maps}</div>`;
 }
 
-/* pick'em: upcoming matches in the next 7 days; settled picks scored against the model's */
-function mxViewPickem() {
-  const now = Date.now(), today = new Date().toLocaleDateString("en-CA");
-  const open = mxUpcoming().filter(m => { const d = mxDay(m), k = dayDiff(today, d); return k >= -1 && k <= 7; });
-  const settled = Object.keys(PICKS).map(id => MATCH[id]).filter(m => m && m.finished && m.w1 !== m.w2).sort((a, b) => mxT(a) - mxT(b));
-  const pending = Object.keys(PICKS).filter(id => MATCH[id] && !MATCH[id].finished).length;
-  const row = m => {
-    const p = mxP(m), locked = isLive(m) || (whenDate(m.when) && whenDate(m.when).getTime() <= now), mine = PICKS[m.id];
-    const fav = p == null ? null : p >= .5 ? m.t1 : m.t2, favPct = p == null ? null : displayPercent([p, 1 - p], 0)[p >= .5 ? 0 : 1];
-    const btn = (t, side) => `<button type="button" class="mx-pk ${side}${mine === t ? " on" : ""}" data-pk="${esc(m.id)}" data-pt="${esc(t)}" aria-pressed="${mine === t}"${locked ? " disabled" : ""}>${side === "b" ? logo(t, "sm") : ""}<b>${esc(shortName(t))}</b>${side === "a" ? logo(t, "sm") : ""}</button>`;
-    return `<div class="mx-pkr"><a class="mx-pkw" href="#m-${m.id}"><b>${esc(clock(m.when) || "TBA")}</b>${locked ? `<span><em>Locked</em></span>` : ""}<span class="mx-pke">${esc(shortEv(EV_BY[m.ev].name))}</span></a>
-      ${btn(m.t1, "a")}<span class="mx-vs">vs</span>${btn(m.t2, "b")}${mxEv(m)}
-      <span class="mx-fo">${fav ? `<span class="dim">Face-Off</span>${logo(fav, "sm")}<b>${favPct}%</b>` : `<span class="dim">No call</span>`}</span></div>`;
+/* ---- the table: sortable headers, one section per day ---- */
+const MX_SORT = {
+  start: m => mxT(m),
+  prob: m => { const p = mxP(m); return p == null ? -1 : Math.max(p, 1 - p); },
+  conf: m => { const p = mxP(m); return p == null ? -1 : Math.max(p, 1 - p); },
+  event: m => EV_BY[m.ev].name,
+  imp: m => mxStars(m),
+};
+function mxTable(list, tab) {
+  const res = tab === "results", s = MX.sort;
+  const cols = res ? [["start", "Start"], ["", "Matchup"], ["conf", "Model call"], ["event", "Event"], ["", "Format"], ["imp", "Importance"]]
+    : [["start", "Start"], ["", "Matchup"], ["prob", "Model win probability"], ["conf", "Confidence · range · record"], ["event", "Event"], ["", "Format"], ["imp", "Importance"]];
+  const head = `<div class="mc-hd${res ? " rs" : ""}" role="row">${cols.map(([k, l]) => k ? `<button type="button" data-mxsort="${k}" class="${s.k === k ? "on" : ""}">${l}${MC_I.sort}</button>` : `<span>${l}</span>`).join("")}<span></span></div>`;
+  const key = MX_SORT[s.k] || MX_SORT.start, dir = res && s.k === "start" ? -s.d : s.d;
+  const days = [];
+  for (const m of list) { const d = mxDay(m); let g = days.find(x => x[0] === d); if (!g) days.push(g = [d, []]); g[1].push(m); }
+  days.sort((a, b) => res ? (a[0] < b[0] ? 1 : -1) : (a[0] < b[0] ? -1 : 1));
+  const row = res ? mxResRow : mxUpRow;
+  const body = days.map(([d, ms]) => {
+    ms.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || mxT(a) - mxT(b); });
+    const o = dObj(d), w = dayWord(d);
+    return `<div class="mc-dg"><div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}, ${o.getUTCFullYear()}</b>${/^To/.test(w) ? `<span class="mc-tw">${w}</span>` : ""}<em>${ms.length} ${ms.length === 1 ? "match" : "matches"}</em></div>${ms.map(row).join("")}</div>`;
+  }).join("");
+  return `<section class="mc-p mc-tb">${head}${body}</section>`;
+}
+
+/* ---- right column: top model picks, shown only while the record backs them ---- */
+// The claim it makes is checked live against the model's own calls: favourites at 70%+ must have
+// won clearly more often than the model's overall rate (the 95% Wilson range's low end above it),
+// on at least 30 calls. If the record ever stops backing that, the panel disappears.
+function mxSide(up) {
+  const r = mxRecord(), st = r.Strong, all = r.all;
+  if (st[1] < 30 || !all[1]) return "";
+  const [lo, hi] = wilsonJS(st[0], st[1], 1.96), base = all[0] / all[1];
+  if (lo <= base) return "";
+  const picks = up.filter(m => !isLive(m)).map(m => [m, mxP(m)]).filter(([, p]) => p != null && Math.max(p, 1 - p) >= .7)
+    .sort((a, b) => Math.max(b[1], 1 - b[1]) - Math.max(a[1], 1 - a[1])).slice(0, 6);
+  const pct = x => `${Math.round(x * 100)}%`;
+  const recRows = MX_TIERS.map(([, l]) => { const t = r[l], [a, b] = wilsonJS(t[0], t[1], 1.96); return `<tr><td>${l}</td><td class="r">${t[1]}</td><td class="r"><b>${t[1] ? pct(t[0] / t[1]) : "–"}</b></td><td class="r dim">${t[1] ? `${pct(a)}–${pct(b)}` : ""}</td></tr>`; }).join("");
+  const pick = ([m, p]) => {
+    const fav = p >= .5 ? m.t1 : m.t2, opp = fav === m.t1 ? m.t2 : m.t1, fp = Math.max(p, 1 - p);
+    return `<a class="mc-tp" href="#m-${m.id}"><span class="mc-tpt">${logo(fav, "sm")}<b>${esc(shortName(fav))}</b><span class="dim">vs</span>${logo(opp, "sm")}<span>${esc(shortName(opp))}</span></span>
+      <strong>${pct(fp)}</strong><span class="mc-tpm">${esc(dayWord(mxDay(m)))} · ${esc(clock(m.when) || "TBA")} · ${esc(shortEv(EV_BY[m.ev].name))}</span><span class="mc-tpb"><i style="width:${(fp * 100).toFixed(1)}%"></i></span></a>`;
   };
-  const ok = m => winnerOf(m) === PICKS[m.id];
-  const you = settled.filter(ok).length, fc = settled.map(callOf), fo = fc.filter(c => c && c.hit).length, fn = fc.filter(Boolean).length;
-  let streak = 0;
-  for (let i = settled.length - 1; i >= 0 && ok(settled[i]) === ok(settled[settled.length - 1]); i--) streak++;
-  const hideRes = MX.spoil && !MX.rev.has("pk");
-  const board = hideRes ? `<div class="mx-sb"><p class="dim">Spoiler-free mode is on: your score is hidden.</p><button type="button" class="btn" data-mxrev="pk">Show my results</button></div>`
-    : `<div class="mx-sb"><div class="mx-sbn"><span>You</span><b>${you}/${settled.length}</b></div><div class="mx-sbn"><span>Face-Off</span><b>${fo}/${fn}</b></div>
-      <div class="mx-sbn"><span>Streak</span><b class="${settled.length ? ok(settled[settled.length - 1]) ? "hit" : "miss" : ""}">${settled.length ? `${streak} ${ok(settled[settled.length - 1]) ? "right" : "wrong"}` : "–"}</b></div>
-      <div class="mx-sbn"><span>Waiting</span><b>${pending}</b></div></div>`;
-  const tick = h => h ? `<span class="mx-hm hit">✓</span>` : `<span class="mx-hm miss">✗</span>`;
-  const table = hideRes || !settled.length ? "" : `<div class="mx-tbw"><table class="mx-tb"><thead><tr><th>Day</th><th>Match</th><th class="r">Score</th><th>Your pick</th><th>Face-Off</th></tr></thead><tbody>
-    ${settled.slice().reverse().map(m => { const c = callOf(m); return `<tr><td class="dim">${fmtDay(m.day)}</td><td><a href="#m-${m.id}">${esc(shortName(m.t1))} vs ${esc(shortName(m.t2))}</a></td><td class="r num">${m.w1}:${m.w2}</td>
-      <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))} ${tick(ok(m))}</td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
-  return `<section class="ho-p mx-pkp"><header class="ho-h"><div><h2>Your pick'em <small>you vs the model</small></h2></div>
-      <button type="button" class="btn mx-clr" data-mxclear="1"${Object.keys(PICKS).length ? "" : ` style="visibility:hidden" tabindex="-1" aria-hidden="true"`}>Clear picks</button></header>
-    ${board}${table}
-    <p class="mx-note dim">Picks are kept in this browser only: no account, nothing leaves your device. A pick locks when the match starts.</p></section>
-    ${open.length ? mxDayPanels(open, row, "pk") : `<section class="ho-p"><p class="empty">No matches in the next 7 days to pick.</p></section>`}`;
+  return `<aside class="mc-side">
+    <section class="mc-p mc-sp"><header class="mc-sh">${MC_I.chart}<div><h2>Top model picks</h2><p>Favourites at 70%+ have won <b>${pct(st[0] / st[1])}</b> of ${st[1]} calls (95% range ${pct(lo)}–${pct(hi)}), against ${pct(base)} for all calls.</p></div></header>
+      ${picks.length ? picks.map(pick).join("") : `<p class="empty">No upcoming match has a 70%+ favourite right now.</p>`}</section>
+    <section class="mc-p mc-sp"><header class="mc-sh">${MC_I.target}<div><h2>Record by confidence</h2><p>Every finished call, by how sure the model was.</p></div></header>
+      <table class="mc-rt"><thead><tr><th>Confidence</th><th class="r">Calls</th><th class="r">Won</th><th class="r">95% range</th></tr></thead><tbody>${recRows}</tbody></table>
+      <a class="mc-more" href="#record">Full track record ${HI.arrow}</a></section></aside>`;
 }
 
 function viewMatches(sub) {
-  const s = ["results", "pickem"].includes(sub) ? sub : "";
-  const tabs = [["", "Upcoming"], ["results", "Results"], ["pickem", "Pick'em"]];
-  const body = s === "results" ? mxViewResults() : s === "pickem" ? mxViewPickem() : mxViewUpcoming();
-  return `<div class="mx">
-    <header class="tz-hd"><div><h1>Matches</h1><p>Every series with the model's win chance, importance and track record</p></div></header>
-    <nav class="tz-tabs mx-tabs" aria-label="Matches sections">${tabs.map(([k, l]) => `<a href="#matches${k ? "." + k : ""}" class="${s === k ? "on" : ""}"${s === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-    ${body}</div>`;
+  if (sub === "pickem") return viewSimulate();
+  const s = ["results", "live"].includes(sub) ? sub : "";
+  const up = mxUpcoming(), live = up.filter(isLive), soon = up.filter(m => !isLive(m)), res = mxResults();
+  const all = s === "results" ? res : s === "live" ? live : soon;
+  const fl = mxFilter(all, s), list = MX.day ? fl.filter(m => mxDay(m) === MX.day) : fl;
+  const empty = msg => `<section class="mc-p"><p class="empty">${esc(msg)} ${fl.length !== all.length || MX.day ? `<button type="button" class="btn" data-mxreset="1">Reset filters</button>` : ""}</p></section>`;
+  let body;
+  if (!list.length) body = empty(s === "live" ? "No match is live right now." : all.length ? "No matches fit these filters." : s === "results" ? "No finished series in the last 30 days." : "No matches scheduled in this snapshot.");
+  else if (s === "results") {
+    const shown = list.slice(0, MX.rlim), calls = list.map(callOf).filter(Boolean), hits = calls.filter(c => c.hit).length;
+    body = `${!MX.spoil && calls.length ? `<p class="mc-sum">Face-Off called <b>${hits} of ${calls.length}</b> of these right (${Math.round(hits / calls.length * 100)}%).</p>` : ""}${mxTable(shown, s)}`
+      + (list.length > shown.length ? `<button type="button" class="btn mc-moreb" data-mxmore="1">Show more (${list.length - shown.length} left)</button>` : "");
+  } else body = mxTable(list, s);
+  return `<div class="mc">
+    <header class="mc-hdr">${MC_I.target}<h1>Match center</h1></header>
+    <div class="mc-grid"><div class="mc-main">
+      <section class="mc-p mc-top">${mxDateStrip(fl)}${mxStatusTabs(s, { live: live.length, up: soon.length, res: res.length })}</section>
+      ${mxFilterBar(all, s)}${body}</div>${mxSide(up)}</div></div>`;
 }
+
+/* ================= #simulate: pick'em, you against the model ================= */
+// Pick a winner (1 point) and, for a Bo3/Bo5, the exact score (1 more). The model plays the same game
+// with its favourite and its most likely scoreline. Picks lock when a match starts.
+function mxModelScore(m) {
+  const pb = m.pred ? decode(m.pred) : null;
+  if (!pb) return null;
+  const bo = boOf(m), sc = bo === 5 ? pb.score5 : bo === 3 ? pb.score : null;
+  if (!sc) return null;
+  const [k] = Object.entries(sc).sort((a, b) => b[1] - a[1])[0];
+  const [a, b] = k.slice(2).split("_").map(Number);
+  return { w: a > b ? m.t1 : m.t2, s: `${Math.max(a, b)}-${Math.min(a, b)}` };
+}
+const MX_SCORES = { 3: ["2-0", "2-1"], 5: ["3-0", "3-1", "3-2"] };
+function viewSimulate() {
+  const now = Date.now(), today = new Date().toLocaleDateString("en-CA");
+  const open = mxUpcoming().filter(m => { const k = dayDiff(today, mxDay(m)); return k >= -1 && k <= 7; });
+  const ids = Object.keys(PICKS);
+  const settled = ids.map(id => MATCH[id]).filter(m => m && m.finished && m.w1 !== m.w2).sort((a, b) => mxT(a) - mxT(b));
+  const pending = ids.filter(id => MATCH[id] && !MATCH[id].finished).length;
+  const realScore = m => `${Math.max(m.w1, m.w2)}-${Math.min(m.w1, m.w2)}`;
+  const pts = (w, s, m) => (w === winnerOf(m) ? 1 + (s && s === realScore(m) ? 1 : 0) : 0);
+  let you = 0, fo = 0, youW = 0, foW = 0, fn = 0;
+  for (const m of settled) {
+    you += pts(PICKS[m.id], PSCORE[m.id], m); youW += PICKS[m.id] === winnerOf(m) ? 1 : 0;
+    const ms = mxModelScore(m), c = callOf(m);
+    if (c) { fn++; foW += c.hit ? 1 : 0; fo += pts(c.fav, ms && ms.w === c.fav ? ms.s : null, m); }
+  }
+  const okW = m => PICKS[m.id] === winnerOf(m);
+  let streak = 0;
+  for (let i = settled.length - 1; i >= 0 && okW(settled[i]) === okW(settled[settled.length - 1]); i--) streak++;
+  const hideRes = MX.spoil && !MX.rev.has("pk");
+  const tile = (l, v, cls = "") => `<div class="sm-t"><span>${l}</span><b class="${cls}">${v}</b></div>`;
+  const board = hideRes ? `<div class="sm-tiles"><p class="dim">Spoiler-free mode is on: your score is hidden.</p><button type="button" class="btn" data-mxrev="pk">Show my results</button></div>`
+    : `<div class="sm-tiles">${tile("Your points", you, you > fo ? "hit" : "")}${tile("Face-Off points", fo)}${tile("Winners right", `${youW}/${settled.length}`)}${tile("Face-Off winners", `${foW}/${fn}`)}
+      ${tile("Streak", settled.length ? `${streak} ${okW(settled[settled.length - 1]) ? "right" : "wrong"}` : "–", settled.length ? okW(settled[settled.length - 1]) ? "hit" : "miss" : "")}${tile("Waiting", pending)}</div>`;
+  const row = m => {
+    const pb = mxPB(m), locked = isLive(m) || (whenDate(m.when) && whenDate(m.when).getTime() <= now), mine = PICKS[m.id], bo = boOf(m);
+    const ms = mxModelScore(m), fav = pb ? (pb.p >= .5 ? m.t1 : m.t2) : null, fp = pb ? Math.round(Math.max(pb.p, 1 - pb.p) * 100) : null;
+    const btn = t => `<button type="button" class="sm-pk${mine === t ? " on" : ""}" data-pk="${esc(m.id)}" data-pt="${esc(t)}" aria-pressed="${mine === t}"${locked ? " disabled" : ""}>${logo(t, "sm")}<b>${esc(shortName(t))}</b></button>`;
+    const scs = MX_SCORES[bo] ? `<span class="sm-sc" role="group" aria-label="Your score call">${MX_SCORES[bo].map(x => `<button type="button" class="${PSCORE[m.id] === x ? "on" : ""}" data-psc="${esc(m.id)}" data-pv="${x}"${locked || !mine ? " disabled" : ""}>${x}</button>`).join("")}</span>` : `<span class="sm-sc dim">Bo1</span>`;
+    return `<div class="sm-r"><span class="mc-s">${esc(clock(m.when) || "TBA")}${locked ? "<em>Locked</em>" : ""}</span>${btn(m.t1)}<span class="mc-vs">vs</span>${btn(m.t2)}${scs}
+      <span class="sm-fo">${fav ? `${logo(fav, "sm")}<b>${fp}%</b>${ms ? `<span class="dim">${ms.s}</span>` : ""}` : `<span class="dim">No call</span>`}</span>${mxEvCell(m)}</div>`;
+  };
+  const days = [];
+  for (const m of open) { const d = mxDay(m); let g = days.find(x => x[0] === d); if (!g) days.push(g = [d, []]); g[1].push(m); }
+  const list = days.map(([d, ms]) => { const o = dObj(d); return `<div class="mc-dg"><div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}</b><em>${ms.length} ${ms.length === 1 ? "match" : "matches"}</em></div>${ms.map(row).join("")}</div>`; }).join("");
+  const tick = h => h ? `<span class="mc-hm hit">✓</span>` : `<span class="mc-hm miss">✗</span>`;
+  const table = hideRes || !settled.length ? "" : `<section class="mc-p"><header class="mc-sh">${MC_I.chart}<div><h2>Settled picks</h2></div></header><div class="sm-tbw"><table class="mc-rt sm-tb"><thead><tr><th>Day</th><th>Match</th><th class="r">Score</th><th>Your pick</th><th class="r">Pts</th><th>Face-Off</th></tr></thead><tbody>
+    ${settled.slice().reverse().map(m => { const c = callOf(m); return `<tr><td class="dim">${fmtDay(m.day)}</td><td><a href="#m-${m.id}">${esc(shortName(m.t1))} vs ${esc(shortName(m.t2))}</a></td><td class="r num">${m.w1}:${m.w2}</td>
+      <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))}${PSCORE[m.id] ? ` <span class="dim">${PSCORE[m.id]}</span>` : ""} ${tick(okW(m))}</td><td class="r"><b>${pts(PICKS[m.id], PSCORE[m.id], m)}</b></td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div></section>`;
+  return `<div class="mc sm">
+    <header class="mc-hdr">${MC_I.target}<h1>Simulate</h1></header>
+    <section class="mc-p sm-head"><header class="mc-sh">${MC_I.trophy}<div><h2>Pick'em: you against the model</h2><p>Pick each winner (1 point) and the exact score (1 more). A pick locks when the match starts.</p></div>
+      <button type="button" class="btn mc-clr" data-mxclear="1"${ids.length ? "" : ` style="visibility:hidden" tabindex="-1" aria-hidden="true"`}>Clear picks</button></header>
+      ${board}
+      <p class="sm-note dim">Your picks are saved in this browser's own storage. Each visitor has their own; nothing is sent anywhere or shared with anyone else.</p></section>
+    <section class="mc-p mc-tb sm-list"><div class="mc-hd sm" role="row"><span>Start</span><span>Team 1</span><span></span><span>Team 2</span><span>Score call</span><span>Face-Off</span><span>Event</span></div>
+      ${open.length ? list : `<p class="empty">No matches in the next 7 days to pick.</p>`}</section>
+    ${table}
+    <section class="mc-p sm-sim"><header class="mc-sh">${MC_I.pad}<div><h2>Simulate any matchup</h2><p>Put any two teams head to head in any format and see the model's call, veto and scorelines.</p></div>
+      <a class="btn" href="#home">Open the matchup simulator ${HI.arrow}</a></header></section></div>`;
+}
+
 document.addEventListener("click", e => {
   const pk = e.target.closest("[data-pk]");
-  if (pk && !pk.disabled) { const id = pk.dataset.pk; if (PICKS[id] === pk.dataset.pt) delete PICKS[id]; else PICKS[id] = pk.dataset.pt; mxSave(); rerender(); return; }
+  if (pk && !pk.disabled) { const id = pk.dataset.pk; if (PICKS[id] === pk.dataset.pt) { delete PICKS[id]; delete PSCORE[id]; } else PICKS[id] = pk.dataset.pt; mxSave(); rerender(); return; }
+  const ps = e.target.closest("[data-psc]");
+  if (ps && !ps.disabled) { const id = ps.dataset.psc; if (PSCORE[id] === ps.dataset.pv) delete PSCORE[id]; else PSCORE[id] = ps.dataset.pv; mxSave(); rerender(); return; }
   const rv = e.target.closest("[data-mxrev]");
   if (rv) { e.preventDefault(); MX.rev.add(rv.dataset.mxrev); rerender(); return; }
   const mp = e.target.closest("[data-mxmaps]");
   if (mp) { e.preventDefault(); const id = mp.dataset.mxmaps; if (MX.open.has(id)) MX.open.delete(id); else MX.open.add(id); rerender(); return; }
-  if (e.target.closest("[data-mxmore]")) { MX.rlim += 40; rerender(); return; }
-  if (e.target.closest("[data-mxclear]")) { if (confirm("Clear all your pick'em picks in this browser?")) { for (const k in PICKS) delete PICKS[k]; mxSave(); rerender(); } return; }
-  if (e.target.closest("[data-mxreset]")) {
-    Object.assign(MX.f, { tier: "", bo: "", rg: "", stars: 0, mine: false, rtier: "", rbo: "", rstage: "", rmap: "", miss: false });
-    mxSave(); rerender();
-  }
+  const dy = e.target.closest("[data-mxday]");
+  if (dy) { MX.day = dy.dataset.mxday; rerender(); return; }
+  const wn = e.target.closest("[data-mxwin]");
+  if (wn && !wn.disabled) { MX.win += +wn.dataset.mxwin * 3; rerender(); return; }
+  const so = e.target.closest("[data-mxsort]");
+  if (so) { const k = so.dataset.mxsort; MX.sort = MX.sort.k === k ? { k, d: -MX.sort.d } : { k, d: k === "start" || k === "event" ? 1 : -1 }; rerender(); return; }
+  const x = e.target.closest("[data-mxx]");
+  if (x) { const k = x.dataset.mxx; if (k === "day") MX.day = ""; else MX.f[k] = MX_F0[k]; mxSave(); rerender(); return; }
+  if (e.target.closest("[data-mxmore]")) { MX.rlim += 60; rerender(); return; }
+  if (e.target.closest("[data-mxclear]")) { if (confirm("Clear all your pick'em picks in this browser?")) { for (const k in PICKS) delete PICKS[k]; for (const k in PSCORE) delete PSCORE[k]; mxSave(); rerender(); } return; }
+  if (e.target.closest("[data-mxreset]")) { Object.assign(MX.f, MX_F0); MX.day = ""; mxSave(); rerender(); }
 });
 document.addEventListener("change", e => {
   const el = e.target.closest && e.target.closest("[data-mxf]");
   if (!el) return;
   const k = el.dataset.mxf;
   if (k === "spoil") { MX.spoil = el.checked; MX.rev.clear(); }
-  else MX.f[k] = el.type === "checkbox" ? el.checked : k === "stars" ? +el.value : el.value;
-  MX.rlim = 40; mxSave(); rerender();
+  else MX.f[k] = el.type === "checkbox" ? el.checked : k === "imp" ? +el.value : el.value;
+  MX.rlim = 60; mxSave(); rerender();
+});
+// team search: re-render as the user types, keeping the caret in the box
+document.addEventListener("input", e => {
+  const el = e.target.closest && e.target.closest("[data-mxq]");
+  if (!el) return;
+  MX.f.q = el.value; mxSave(); rerender();
+  const n = document.querySelector("[data-mxq]");
+  if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
 });
 /* ================= end FE-A ================= */
 
@@ -6366,7 +6624,7 @@ function plCurrentTeam(key) {
 function viewPlayer(raw) {
   const key = pkey(raw), S = DATA.stats || {}, d = DATA.players[key], st = (S.players || {})[key];
   const cur = key ? plCurrentTeam(key) : null;
-  if (!key || (!d && !st && !cur)) return `<div class="rk"><nav class="crumb"><a href="#teams">Teams</a><span>/</span><span>Player</span></nav>
+  if (!key || (!d && !st && !cur)) return `<div class="rk"><nav class="crumb"><a href="#rankings">Rankings</a><span>/</span><span>Player</span></nav>
     <section class="ho-p"><p class="empty">We have no player called “${esc(raw)}” in the data. Try the search box, or open a team's page to see its lineup.</p><p><a class="btn" href="#rankings">Rankings</a></p></section></div>`;
   const handle = d?.id || (cur && (T[cur].roster.find(p => pkey(p.id) === key) || {}).id) || raw;
   const teams = st?.teams || [];
@@ -6403,7 +6661,7 @@ function viewPlayer(raw) {
   const lu = cur ? `<section class="ho-p"><div class="ho-h">${ICON.roster}<div><h2>Current lineup <small>${esc(cur)}</small></h2></div></div>
     <ul class="pl-ml">${now.map(p => `${person(pkey(p.id))}${(DATA.players[pkey(p.id)] || {}).igl ? `<span class="pl-igl">IGL</span>` : "<b></b>"}</li>`).join("") || `<li class="empty">No teammates listed.</li>`}</ul></section>` : "";
   return `<div class="rk pl">
-    <nav class="crumb"><a href="#teams">Teams</a><span>/</span>${cur ? `<a href="#t-${T[cur].slug}">${esc(cur)}</a><span>/</span>` : ""}<span>${esc(handle)}</span></nav>
+    <nav class="crumb"><a href="#rankings">Rankings</a><span>/</span>${cur ? `<a href="#t-${T[cur].slug}">${esc(cur)}</a><span>/</span>` : ""}<span>${esc(handle)}</span></nav>
     ${head}
     ${st ? "" : `<section class="ho-p"><p class="empty">No series with a known lineup for ${esc(handle)} in the data yet.</p></section>`}
     ${hist}
@@ -6781,17 +7039,18 @@ function route() {
   PAIR = null;
   if (h === "" || h === "home" || h === "compare") { html = viewHome(); }
   else if (h === "events") { html = viewEvents(); tab = "events"; }
-  else if (h === "teams") { html = viewTeams(); tab = "teams"; }
+  else if (h === "teams") { html = viewTeams(); tab = "rankings"; }
+  else if (h === "simulate") { html = viewSimulate(); tab = "simulate"; }
   else if (h === "record" || h.startsWith("record.")) { html = viewRecord(h.split(".")[1] || ""); tab = "record"; }
   else if (h === "matches" || h.startsWith("matches.")) { html = viewMatches(h.split(".")[1] || ""); tab = "matches"; }
   else if (h === "rankings" || h.startsWith("rankings.")) { html = viewRankings(h.split(".")[1] || ""); tab = "rankings"; }
-  else if (h.startsWith("p-")) { html = viewPlayer(h.slice(2)); tab = "teams"; }
+  else if (h.startsWith("p-")) { html = viewPlayer(h.slice(2)); tab = "rankings"; }
   else if (h.startsWith("m-")) { html = viewMatch(h.slice(2)); tab = "events"; }
-  else if (h.startsWith("t-")) { html = viewTeam(h.slice(2)); tab = "teams"; }
+  else if (h.startsWith("t-")) { html = viewTeam(h.slice(2)); tab = "rankings"; }
   else if (h.startsWith("e-")) { const [slug, sub = ""] = h.slice(2).split("."); html = viewEvent(slug, sub); tab = "events"; }
   else html = viewHome();
   $("#view").classList.toggle("wide", !h || h === "home" || h === "compare");
-  const hubWide = tab === "matches" || tab === "rankings" || h.startsWith("p-");
+  const hubWide = tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-");
   $("#view").classList.toggle("rwide", tab === "record" || hubWide);
   // the top bar follows the page width so its edges line up with the content
   document.body.dataset.w = (tab === "record" || hubWide) ? "rwide" : (!h || h === "home" || h === "compare") ? "wide" : "";
