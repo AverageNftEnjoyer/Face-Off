@@ -2920,6 +2920,30 @@ a.sx-tm:hover > span { color: var(--acc); }
   .sx-mt { width: 5.6rem; height: 2.3rem; }
 }
 /* ===== end FE-D css ===== */
+/* one large panel; each day is a section inside it */
+.mx-big.ho-p { gap: 0; padding: .4rem 1rem .6rem; }
+.mx-dg + .mx-dg { border-top: 1px solid var(--line); margin-top: .35rem; }
+.mx-dgh { display: flex; align-items: baseline; gap: .7rem; padding: .7rem 0 .35rem; }
+.mx-dgh h2 { margin: 0; font-family: var(--face); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 1.12rem; letter-spacing: .01em; }
+.mx-dgh h2 small { font-size: .7rem; color: var(--acc); margin-left: .35rem; }
+.mx-dgh .mx-cnt { margin-left: auto; }
+/* phones: brand, search and the three actions share one row; the six sections scroll as one row */
+@media (max-width: 640px) {
+  .top-in { gap: 0 .3rem; }
+  .brand { margin-right: auto; min-width: 0; }
+  .brand svg { width: 1.55rem; height: 1.55rem; }
+  .bw b { font-size: 1.3rem; }
+  .hact, #qOpen { width: 2.35rem; height: 2.35rem; }
+  .hav { width: 2.2rem; height: 2.2rem; }
+  .hacts { gap: .15rem; }
+  .tabs { display: flex; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -.55rem; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: 0 0 auto; min-height: 44px; padding: 0 .7rem; font-size: .92rem; }
+  .tabs a .ico { display: none; }
+  /* coming up: exactly one match per view */
+  .ho-cards { grid-auto-columns: 100%; }
+  .mx-big.ho-p { padding: .3rem .7rem .5rem; }
+}
 </style>
 
 <header class="top" id="top">
@@ -5813,7 +5837,9 @@ function timeChart(calls) {
     <linearGradient id="rcFill" gradientUnits="userSpaceOnUse" x1="0" y1="${Tp}" x2="0" y2="${H - B}"><stop offset="0" stop-color="var(--win)" stop-opacity=".24"/><stop offset="${fifty}" stop-color="var(--win)" stop-opacity=".06"/><stop offset="${fifty}" stop-color="var(--loss)" stop-opacity=".16"/><stop offset="1" stop-color="var(--loss)" stop-opacity=".22"/></linearGradient></defs>`;
   g += `<polygon points="${x(0)},${H - B} ${line} ${x(pts.length - 1)},${H - B}" fill="url(#rcFill)"/>`;
   g += `<line x1="${L}" x2="${W - R}" y1="${y(.5)}" y2="${y(.5)}" stroke="var(--loss)" stroke-opacity=".35"/>`;
-  g += `<polyline points="${line}" fill="none" stroke="url(#rcLine)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  { const y50 = y(.5).toFixed(1), pl = c => `<polyline points="${line}" fill="none" stroke="var(--${c})" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"`;
+    g += `<clipPath id="rcUp"><rect x="0" y="0" width="${W}" height="${y50}"/></clipPath><clipPath id="rcDn"><rect x="0" y="${y50}" width="${W}" height="${H}"/></clipPath>`;
+    g += `${pl("win")} clip-path="url(#rcUp)"/>${pl("loss")} clip-path="url(#rcDn)"/>`; }
   if (pts.length <= 60) g += pts.map((p, k) => `<circle cx="${x(k).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.8" fill="${p.c.hit ? "var(--win)" : "var(--loss)"}"/>`).join("");
   const lp = pts[pts.length - 1];
   g += `<circle cx="${x(pts.length - 1)}" cy="${y(lp.v)}" r="3" fill="var(--win)" stroke="var(--panel)" stroke-width="1.5"/>`;
@@ -6090,8 +6116,8 @@ function mxUpFilter(list) {
 function mxDayPanels(list, rowFn, cls = "") {
   const days = [];
   for (const m of list) { const d = mxDay(m); if (!days.length || days[days.length - 1][0] !== d) days.push([d, []]); days[days.length - 1][1].push(m); }
-  return days.map(([d, ms]) => `<section class="ho-p mx-day ${cls}"><header class="ho-h"><div><h2>${mxDayHead(d)}</h2></div><span class="mx-cnt">${ms.length} ${ms.length === 1 ? "match" : "matches"}</span></header>
-    <div class="mx-rows">${ms.map(rowFn).join("")}</div></section>`).join("");
+  return `<section class="ho-p mx-day mx-big ${cls}">${days.map(([d, ms]) => `<div class="mx-dg"><header class="mx-dgh"><h2>${mxDayHead(d)}</h2><span class="mx-cnt">${ms.length} ${ms.length === 1 ? "match" : "matches"}</span></header>
+    <div class="mx-rows">${ms.map(rowFn).join("")}</div></div>`).join("")}</section>`;
 }
 const mxEmpty = msg => `<section class="ho-p"><p class="empty">${esc(msg)}<button type="button" class="btn" data-mxreset="1">Clear filters</button></p></section>`;
 
@@ -6178,7 +6204,7 @@ function mxViewPickem() {
     ${settled.slice().reverse().map(m => { const c = callOf(m); return `<tr><td class="dim">${fmtDay(m.day)}</td><td><a href="#m-${m.id}">${esc(shortName(m.t1))} vs ${esc(shortName(m.t2))}</a></td><td class="r num">${m.w1}:${m.w2}</td>
       <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))} ${tick(ok(m))}</td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
   return `<section class="ho-p mx-pkp"><header class="ho-h"><div><h2>Your pick'em <small>you vs the model</small></h2></div>
-      ${Object.keys(PICKS).length ? `<button type="button" class="btn mx-clr" data-mxclear="1">Clear picks</button>` : ""}</header>
+      <button type="button" class="btn mx-clr" data-mxclear="1"${Object.keys(PICKS).length ? "" : ` style="visibility:hidden" tabindex="-1" aria-hidden="true"`}>Clear picks</button></header>
     ${board}${table}
     <p class="mx-note dim">Picks are kept in this browser only: no account, nothing leaves your device. A pick locks when the match starts.</p></section>
     ${open.length ? mxDayPanels(open, row, "pk") : `<section class="ho-p"><p class="empty">No matches in the next 7 days to pick.</p></section>`}`;
