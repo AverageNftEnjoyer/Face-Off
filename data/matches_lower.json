@@ -219078,5 +219078,147 @@
   "ext_match_id": "2399269",
   "tier": "B",
   "kind": "main"
+ },
+ {
+  "match_id": "e4ec661b2b15",
+  "date": "2026-10-18",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Team ACES",
+  "team_b": "Saint Sinners",
+  "winner": "Team ACES",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "Team ACES"
+   },
+   {
+    "map": "Inferno",
+    "winner": "Saint Sinners"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team ACES"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399314",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "dbc312095465",
+  "date": "2026-10-18",
+  "event": "Logitech G Pro Series 2026",
+  "team_a": "FlyQuest",
+  "team_b": "NEXVOID",
+  "winner": "NEXVOID",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "NEXVOID"
+   },
+   {
+    "map": "Dust2",
+    "winner": "FlyQuest"
+   },
+   {
+    "map": "Inferno",
+    "winner": "NEXVOID"
+   }
+  ],
+  "event_page": "Logitech G Pro Series/2026",
+  "ext_match_id": "2399548",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "99ea5c7ac961",
+  "date": "2026-10-18",
+  "event": "Logitech G Pro Series 2026",
+  "team_a": "NEXVOID",
+  "team_b": "Off Chops",
+  "winner": "NEXVOID",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "NEXVOID"
+   },
+   {
+    "map": "Inferno",
+    "winner": "NEXVOID"
+   }
+  ],
+  "event_page": "Logitech G Pro Series/2026",
+  "ext_match_id": "2399547",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "d954d9b308c1",
+  "date": "2026-10-18",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "100RA",
+  "team_b": "theONE 1337",
+  "winner": "100RA",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "100RA"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "1d88cd7c8931",
+  "date": "2026-10-18",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "5star eSports",
+  "team_b": "Enjoyers",
+  "winner": "5star eSports",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "5star eSports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "e69fb5c5f749",
+  "date": "2026-10-18",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "5star eSports",
+  "team_b": "100RA",
+  "winner": "5star eSports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "100RA"
+   },
+   {
+    "map": "Inferno",
+    "winner": "5star eSports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "5star eSports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
  }
 ]
