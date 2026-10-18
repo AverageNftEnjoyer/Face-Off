@@ -1,5 +1,23 @@
 {
  "ok": true,
  "stale_pages": [],
- "stale_since": null
+ "stale_since": null,
+ "postgres": {
+  "ok": true,
+  "at": "2026-10-18T05:08:08Z",
+  "rows": {
+   "series": 11556,
+   "maps": 25888,
+   "player_map_stats": 0,
+   "predictions": 2149,
+   "schema_migrations": 1,
+   "series.main": 2416,
+   "series.lower": 9140
+  },
+  "error": null,
+  "synced": {
+   "main": "5fb0e157acff",
+   "lower": "96872c7dec2d"
+  }
+ }
 }
