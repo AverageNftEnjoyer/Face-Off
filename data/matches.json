@@ -55392,6 +55392,40 @@
   "tier": "S"
  },
  {
+  "match_id": "10d597f031f3",
+  "date": "2026-10-18",
+  "event": "Thunderpick World Championship 2026",
+  "team_a": "BetBoom Team",
+  "team_b": "FURIA",
+  "winner": "FURIA",
+  "best_of": 5,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "FURIA"
+   },
+   {
+    "map": "Ancient",
+    "winner": "BetBoom Team"
+   },
+   {
+    "map": "Nuke",
+    "winner": "BetBoom Team"
+   },
+   {
+    "map": "Mirage",
+    "winner": "FURIA"
+   },
+   {
+    "map": "Cache",
+    "winner": "FURIA"
+   }
+  ],
+  "event_page": "Thunderpick/World Championship/2026",
+  "ext_match_id": "2399417",
+  "tier": "S"
+ },
+ {
   "match_id": "ef11479b4987",
   "date": "2026-10-18",
   "event": "Thunderpick World Championship 2026",
