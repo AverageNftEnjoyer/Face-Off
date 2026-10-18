@@ -277,6 +277,13 @@ python pipeline/daily_refresh.py --live          # backstop refresh from a home 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
+- **2026-10-17**: `#rankings` (Face-Off Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup; Valve standings by region; "Model vs Valve" disagreements with a reason line) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
+- **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.
+- **2026-10-17**: New `#matches` hub (`viewMatches` in `viewer/template.html`): Upcoming (live pinned, grouped by local day,
+  model win % split bar, 0-3 importance stars from tier/stage/Valve ranks; filters tier, format, region, stars, "For you"),
+  Results (last 30 days, model hit/miss, UPSET under 35%, map scores, filters incl. misses only) and Pick'em (picks in
+  localStorage `fo.picks`, scored vs the model). Spoiler-free "Hide results" (`fo.spoil`) also hides home's latest results.
 - **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
   streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
   histories, global map meta, Elo rank movement and the Valve tables, counted from matches.json, the event pages,
