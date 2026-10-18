@@ -3066,6 +3066,157 @@ a.sx-tm:hover > span { color: var(--acc); }
   .ho-cards { grid-auto-columns: 100%; }
   .mx-big.ho-p { padding: .3rem .7rem .5rem; }
 }
+/* team page: clean header, fixed-size tab panel, constant right column */
+.tp { display: grid; gap: 1rem; padding-top: .6rem; min-width: 0; }
+.tp-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; padding: 1.2rem 1.4rem; background: linear-gradient(100deg, var(--tcd, var(--panel)) 0%, var(--panel) 55%); border: 1px solid var(--line); border-radius: 10px; position: relative; overflow: hidden; }
+.tp-hd::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tc, var(--acc)); }
+.tp-id { display: flex; align-items: center; gap: 1.4rem; min-width: 0; }
+.tp-id .logo.xl { width: 6.2rem; height: 6.2rem; flex: none; }
+.tp-id > div { min-width: 0; display: grid; gap: .3rem; }
+.tp-kick { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.tp-id h1 { margin: 0; font-family: var(--face); font-style: italic; font-weight: 800; font-size: 2.6rem; line-height: 1; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-loc { margin: 0; display: flex; align-items: center; gap: .55rem; font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.tp-loc i { font-style: normal; opacity: .6; }
+.tp-acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.tp-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; padding: 0 .9rem; background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tp-btn .ico { width: .95rem; height: .95rem; }
+.tp-btn:hover { border-color: var(--acc); color: var(--acc); }
+.tp-btn.on { border-color: var(--acc); color: var(--acc); background: var(--acc-deep); }
+.tp-btn.on .ico { fill: var(--acc); }
+.tp-tiles { display: flex; gap: .7rem; }
+.tp-tile { display: grid; gap: .25rem; align-content: start; min-width: 10.5rem; padding: .85rem 1rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.tp-tile > span { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.tp-tile > b { font-family: var(--face); font-style: italic; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: .45rem; }
+.tp-tile > b small { font-size: 1.1rem; color: var(--dim); }
+.tp-tile > b em { font-style: normal; font-family: inherit; font-size: .85rem; }
+.tp-tile > small { font-size: .74rem; color: var(--dim); }
+.tp-tile > small strong { color: var(--acc); font-size: .9rem; }
+.tp-tile.rank { border-left: 3px solid var(--acc); }
+.tp-eb { display: block; height: .25rem; margin-top: .3rem; border-radius: 2px; background: var(--line); overflow: hidden; }
+.tp-eb i { display: block; height: 100%; background: var(--acc); }
+.tp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; align-items: start; }
+.tp-main { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tp-tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tp-tabs::-webkit-scrollbar { display: none; }
+.tp-tabs button { flex: none; padding: .95rem 1.4rem .85rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.tp-tabs button:hover { color: var(--text); }
+.tp-tabs button.on { color: var(--acc); border-bottom-color: var(--acc); }
+/* every tab gets the same panel: a fixed height, content scrolls inside it */
+.tp-body { height: clamp(34rem, calc(100vh - 21rem), 50rem); overflow-y: auto; padding: 1rem; display: grid; gap: 1rem; align-content: start; scrollbar-gutter: stable; }
+.tp-body > .ho-p, .tp-body > .panel, .tp-body .tc-tiles, .tp-body > .tnx { margin: 0; }
+.tp-c { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; display: grid; gap: .7rem; min-width: 0; align-content: start; }
+.tp-ch { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.tp-ch h2 { margin: 0; font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tp-ch small { font-size: .7rem; color: var(--dim); }
+.tp-all { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; color: var(--acc); }
+.tp-all .ico { width: .85rem; height: .85rem; }
+.tp-ov { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr); gap: 1rem; align-items: stretch; }
+.tp-info { display: flex; align-items: center; gap: .8rem; }
+.tp-info .logo.lg { width: 3.2rem; height: 3.2rem; }
+.tp-info div { display: grid; gap: .15rem; }
+.tp-info b { font-size: 1rem; text-transform: uppercase; letter-spacing: .03em; }
+.tp-info span { font-size: .78rem; color: var(--dim); }
+.tp-dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: .7rem; }
+.tp-dl div + div { border-left: 1px solid var(--line); padding-left: .7rem; }
+.tp-dl dt { font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.tp-dl dd { margin: .2rem 0 0; font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tp-dl dd small { font-size: .7rem; color: var(--dim); font-weight: 500; }
+.tp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.tp-k { display: grid; justify-items: center; text-align: center; gap: .1rem; padding: .7rem .4rem; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--acc); border-radius: 6px; }
+.tp-k b { font-family: var(--face); font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.tp-k span { font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.tp-k small { font-size: .7rem; color: var(--dim); }
+.tp-mini svg { width: 100%; height: auto; display: block; }
+.tp-sub { margin: .2rem 0 0; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.tp-l5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
+.tp-l5c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .1rem .5rem; padding: .5rem .55rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
+.tp-l5c:hover { border-color: var(--line2); }
+.tp-l5c .logo { width: 1.6rem; height: 1.6rem; grid-row: span 2; }
+.tp-l5c span { display: flex; align-items: center; gap: .35rem; }
+.tp-l5c em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .82rem; }
+.tp-l5c small { font-size: .68rem; color: var(--dim); }
+.tp-l5c .wl { width: 1.15rem; height: 1.15rem; font-size: .65rem; }
+.tp-tb { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.tp-tb th { text-align: left; font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); padding: .35rem .45rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tp-tb td { padding: .5rem .45rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.tp-tb tr:last-child td { border-bottom: 0; }
+.tp-tb .n { text-align: right; }
+.tp-tb tr.few { opacity: .55; }
+.tp-pl { display: flex; align-items: center; gap: .55rem; color: var(--text); }
+.tp-pl:hover b { color: var(--acc); }
+.tp-pl span { display: grid; line-height: 1.2; }
+.tp-pl b { font-weight: 700; }
+.tp-pl small { font-size: .68rem; color: var(--dim); }
+.tp-role { font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.tp-role.igl { color: var(--acc); }
+.tp-role.si { color: var(--amber); }
+.tp-wr { display: grid; grid-template-columns: 3.2rem minmax(3rem, 1fr); align-items: center; gap: .5rem; }
+.tp-bar { height: .4rem; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tp-bar b { display: block; height: 100%; border-radius: 3px; }
+.tp-bar b.up { background: var(--win); }
+.tp-bar b.dn { background: var(--loss); }
+.tp-foot { margin: 0; font-size: .74rem; color: var(--dim); }
+.tp-foot b { color: var(--text); }
+/* right column */
+.tp-side { display: grid; gap: 1rem; position: sticky; top: calc(var(--toph) + .8rem); }
+.tp-side .tp-c { background: var(--panel); }
+.tp-rkt { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); }
+.tp-rkt button { padding: .45rem .7rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
+.tp-rkt button.on { color: var(--acc); border-bottom-color: var(--acc); }
+.tp-rks { display: grid; gap: .15rem; }
+.tp-rk { display: grid; grid-template-columns: 2.3rem 1.5rem minmax(0, 1fr) auto 2.4rem; align-items: center; gap: .5rem; padding: .45rem .55rem; border-radius: 6px; color: var(--text); font-size: .82rem; font-variant-numeric: tabular-nums; }
+a.tp-rk:hover { background: var(--raise); }
+.tp-rk.me { background: var(--acc-deep); box-shadow: inset 2px 0 0 var(--acc); }
+.tp-rk b { color: var(--dim); font-weight: 700; }
+.tp-rk.me b { color: var(--acc); }
+.tp-rk .logo { width: 1.4rem; height: 1.4rem; }
+.tp-rk span:not(.tp-ini) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.tp-rk i { font-style: normal; color: var(--dim); font-size: .78rem; }
+.tp-rk em { font-style: normal; font-size: .72rem; text-align: right; }
+.tp-ini { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--raise); font-size: .6rem; font-weight: 700; text-transform: uppercase; color: var(--dim); }
+.tp-ini.lg { width: 3rem; height: 3rem; font-size: 1rem; }
+.tp-nxw { margin: 0; font-size: .82rem; font-weight: 600; }
+.tp-nxe { margin: -.4rem 0 0; font-size: .74rem; color: var(--dim); }
+.tp-nxm { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: .8rem .6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.tp-nxm > span { display: grid; justify-items: center; gap: .3rem; text-align: center; min-width: 0; }
+.tp-nxm .logo.lg { width: 3rem; height: 3rem; }
+.tp-nxm b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tp-nxm em { font-style: normal; font-family: var(--face); font-size: 1.05rem; font-weight: 700; }
+.tp-nxm > i { font-style: normal; font-size: .72rem; color: var(--dim); }
+.tp-nxc .tp-btn { justify-content: center; }
+.tp-up { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); align-items: center; gap: .6rem; padding: .5rem .3rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); color: var(--text); }
+.tp-up:last-child { border-bottom: 0; }
+.tp-up:hover { background: var(--raise); }
+.tp-upd { display: grid; font-variant-numeric: tabular-nums; }
+.tp-upd b { font-size: .8rem; }
+.tp-upd small, .tp-upo small { font-size: .68rem; color: var(--dim); }
+.tp-upo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 .45rem; min-width: 0; }
+.tp-upo .logo { width: 1.4rem; height: 1.4rem; grid-row: span 2; }
+.tp-upo b, .tp-upo small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) {
+  .tp-grid { grid-template-columns: minmax(0, 1fr); }
+  .tp-side { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .tp-ov { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .tp-hd { grid-template-columns: minmax(0, 1fr); }
+  .tp-tiles { flex-wrap: wrap; }
+  .tp-tile { flex: 1 1 9rem; min-width: 0; }
+  .tp-side { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .tp-hd { padding: 1rem; }
+  .tp-id { gap: .9rem; }
+  .tp-id .logo.xl { width: 4rem; height: 4rem; }
+  .tp-id h1 { font-size: 1.75rem; white-space: normal; }
+  .tp-tile > b { font-size: 1.7rem; }
+  .tp-body { height: auto; overflow: visible; padding: .7rem; }
+  .tp-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tp-l5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tp-dl { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .tp-dl div + div { border-left: 0; padding-left: 0; }
+  .tp-tabs button { padding: .8rem .9rem .7rem; }
+}
 </style>
 
 <header class="top" id="top">
@@ -5786,45 +5937,164 @@ function activePool() {
   const e = [...EV].filter(x => x.pool && x.pool.length && x.start <= DATA.as_of).sort((p, q) => q.start.localeCompare(p.start))[0];
   return e && e.pool.length ? e.pool : DATA.pool;
 }
+/* ---------- team page: clean header, one fixed-size tab panel, a constant right column ---------- */
+// Everything is read from the bundle (DATA.teams, DATA.stats, the events), which every deploy rebuilds after the
+// refresh workflows push new data, so the page is never older than the latest refresh.
+const TP = { tab: "overview" };
+const TP_TABS = [["overview", "Overview"], ["history", "Match history"], ["roster", "Roster"], ["maps", "Maps"], ["stats", "Stats"]];
+const tpFollowed = n => { try { return ((window.FO_ALERTS && window.FO_ALERTS.load()) || {}).teams?.includes(n); } catch (_) { return false; } };
+const tpCard = (title, body, extra = "", cls = "") => `<section class="tp-c ${cls}"><header class="tp-ch"><h2>${title}</h2>${extra}</header>${body}</section>`;
+
+function tpLast5(s) {
+  const rows = (s && s.recent || []).slice(0, 5);
+  if (!rows.length) return `<p class="empty">No series in the last 180 days.</p>`;
+  return `<div class="tp-l5">${rows.map(([d, opp, a, b]) => { const w = a > b;
+    return `<a class="tp-l5c" ${T[opp] ? `href="#t-${T[opp].slug}"` : ""} title="${esc(`${opp}, ${fmtDate(d)}`)}">${logo(opp, "sm")}<span><b class="wl ${w ? "W" : "L"}">${w ? "W" : "L"}</b><em>${a}-${b}</em></span><small>${fmtDay(d)}</small></a>`; }).join("")}</div>`;
+}
+function tpRosterRows(n, full) {
+  const L = lineupOf(n, null), S = (DATA.stats || {}).players || {};
+  if (!L.players.length) return `<p class="empty">Lineup not announced yet.</p>`;
+  const rows = L.players.map(p => {
+    const k = pkey(p.id), st = (S[k] || {}).teams || [], cur = st.find(x => x.team === n), all = S[k] || {};
+    return `<tr><td><a class="tp-pl" href="#p-${encodeURIComponent(k)}">${flag(p.flag)}<span><b>${esc(p.id)}</b><small>${esc(p.name || "")}</small></span></a></td>
+      <td>${p.igl ? `<span class="tp-role igl">IGL</span>` : p.standin ? `<span class="tp-role si">Stand-in</span>` : `<span class="tp-role">Player</span>`}</td>
+      <td class="n">${cur ? cur.n : "-"}</td><td class="n">${cur ? tcPct(cur.w, cur.n) : "-"}</td><td class="n dim">${cur ? fmtDate(cur.from) : "-"}</td>
+      ${full ? `<td class="n">${all.n || "-"}</td><td class="n">${all.n ? tcPct(all.w, all.n) : "-"}</td><td class="n">${all.ev || "-"}</td>` : ""}</tr>`;
+  }).join("");
+  return `<div class="tc-scroll"><table class="tp-tb"><thead><tr><th>Player</th><th>Role</th><th class="n" title="Series with this team">Series</th><th class="n" title="Series won with this team">Won</th><th class="n">Since</th>
+    ${full ? `<th class="n" title="Series in the whole career on record">Career</th><th class="n">Career won</th><th class="n">Events</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${L.coach.length ? `<p class="tp-foot">Coach: ${L.coach.map(c => `<b>${esc(c.id)}</b>`).join(", ")}${L.subs.length ? ` · Bench: ${L.subs.map(x => plink(x.id)).join(", ")}` : ""}</p>` : ""}`;
+}
+function tpMapsMini(s) {
+  const rows = Object.entries(s && s.maps || {}).sort((p, q) => q[1].n - p[1].n).slice(0, 7);
+  if (!rows.length) return `<p class="empty">No maps in the last 180 days.</p>`;
+  return `<table class="tp-tb"><thead><tr><th>Map</th><th class="n">Played</th><th class="n">W-L</th><th>Win rate</th></tr></thead><tbody>${rows.map(([m, v]) => { const wr = v.n ? v.w / v.n : 0;
+    return `<tr${v.n < 3 ? ` class="few"` : ""}><td><span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b></span></td><td class="n">${v.n}</td><td class="n">${v.w}-${v.n - v.w}</td>
+      <td><span class="tp-wr"><span>${tcPct(v.w, v.n, 1)}</span><span class="tp-bar"><b class="${wr >= .5 ? "up" : "dn"}" style="width:${(wr * 100).toFixed(1)}%"></b></span></span></td></tr>`; }).join("")}</tbody></table>`;
+}
+function tpKey(n, s) {
+  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null;
+  const [w9, l9] = s ? s.rec.d90 : [0, 0], [mw, ml] = s ? s.rec.maps90 : [0, 0], st = s && s.streak;
+  const k = (big, lbl, sub, cls = "") => `<div class="tp-k"><b class="${cls}">${big}</b><span>${lbl}</span><small>${sub}</small></div>`;
+  return `<div class="tp-keys">${[
+    k(r ? `#${r.now}` : "-", "Elo rank", mv == null ? (r ? "new" : "") : mv > 0 ? `<span class="win">▲ ${mv}</span> in 30 days` : mv < 0 ? `<span class="loss">▼ ${-mv}</span> in 30 days` : "no change"),
+    k(tcPct(w9, w9 + l9, 1), "Series won", `${w9}W - ${l9}L, 90 days`),
+    k(tcPct(mw, mw + ml, 1), "Maps won", `${mw}-${ml}, 90 days`),
+    k(st ? `${st[0]}${st[1]}` : "-", "Streak", s ? `best run ${Math.max(s.best, st && st[0] === "W" ? st[1] : 0)}` : "", st ? (st[0] === "W" ? "win" : "loss") : ""),
+  ].join("")}</div>`;
+}
+function tpBody(n, t, s, evs) {
+  const tab = TP_TABS.some(([k]) => k === TP.tab) ? TP.tab : "overview";
+  if (tab === "history") {
+    return `${s ? tpCard("Recent series", tcRecent(s.recent, t.elo), `<small>newest 12 in 180 days · opponent Elo before the day</small>`) : ""}
+      ${tpCard("All recent results", `<div class="res">${teamResults(t).map(r => `<div class="r">
+      <span class="wl ${r.won ? "W" : "L"}">${r.won ? "W" : "L"}</span>
+      <span style="min-width:0"><span class="opp">${logo(r.opp, "sm")}<span>${esc(r.opp)}</span></span><span class="ev">${r.tier ? `<span class="chip plain lt" title="${esc(lowerNote())}">${esc(r.tier)}</span>` : ""}${esc(r.event)}, ${fmtDate(r.date)}</span></span>
+      <span>${esc(r.score)}</span></div>`).join("") || `<p class="empty">No results in the data.</p>`}</div>`, (t.lower || []).length ? `<small>events not tracked here are labelled by tier</small>` : "")}`;
+  }
+  if (tab === "roster") {
+    return `${tpCard("Active roster", tpRosterRows(n, true), `<small>series and wins with ${esc(shortName(n))}, from published lineups</small>`)}
+      ${rfPanel(rfSides(rfTool(null, n, null), n, null))}
+      ${s ? tpCard("Lineup eras", tcEras(s.eras), `<small>the same five, newest first; new players highlighted</small>`) : ""}`;
+  }
+  if (tab === "maps") {
+    return s ? `${tcMapTable(s)}${tpCard("Series scorelines", tcScorelines(s.sl), `<small>best of three, 180 days</small>`)}` : `<p class="empty">No map data for this team.</p>`;
+  }
+  if (tab === "stats") {
+    return `${s ? tcTiles(n, s) : ""}
+      ${tpCard("Elo history", s ? tcEloChart(s.elo) : spark(t.trace), `<small>${s ? "weekly, last 52 weeks; hover a point" : "last series"}</small>`)}
+      ${evs.length ? teamFinishes(n, evs) : ""}
+      <div class="tnx">${teamNotes(n)}</div>`;
+  }
+  // overview
+  const loc = [t.location, t.vrs ? REGION[t.vrs.region] : t.region ? t.region.toUpperCase() : ""].filter(Boolean).join(" · ");
+  return `<div class="tp-ov">
+    ${tpCard("Team info", `<div class="tp-info">${logo(n, "lg")}<div><b>${esc(n)}</b><span>${esc(loc)}</span></div></div>
+      <dl class="tp-dl"><div><dt>Valve rank</dt><dd>${t.vrs ? `#${t.vrs.rank} <small>${t.vrs.points} pts</small>` : "-"}</dd></div>
+        <div><dt>Region rank</dt><dd>${t.vrs && t.vrs.region_rank ? `#${t.vrs.region_rank} <small>${esc(REGION[t.vrs.region] || "")}</small>` : "-"}</dd></div>
+        <div><dt>Series on record</dt><dd>${s ? `${s.rec.all[0] + s.rec.all[1]} <small>since 2023</small>` : t.series}</dd></div></dl>
+      ${s && s.elo && s.elo.length > 1 ? `<h3 class="tp-sub">Elo, last 52 weeks</h3><div class="tp-mini">${tcEloChart(s.elo)}</div>` : ""}`, "", "tp-infoc")}
+    ${tpCard("Key stats", tpKey(n, s) + `<h3 class="tp-sub">Last 5 series</h3>${tpLast5(s)}`, "", "tp-keyc")}
+    ${tpCard("Roster", tpRosterRows(n, false), `<a class="tp-all" href="#t-${t.slug}" data-tpt="roster">Full roster ${HI.arrow}</a>`, "tp-rosc")}
+    ${tpCard("Maps", tpMapsMini(s), `<small>last 180 days, by maps played</small><a class="tp-all" href="#t-${t.slug}" data-tpt="maps">All maps ${HI.arrow}</a>`, "tp-mapc")}
+  </div>`;
+}
+// right column: rankings around the team, its next match and the matches after it (the same on every tab)
+function tpRankings(n, t) {
+  const er = ((DATA.stats || {}).elo_rank || []).slice().sort((a, b) => a[2] - b[2]);
+  const i = er.findIndex(x => x[0] === n);
+  const win = (arr, j) => arr.slice(Math.max(0, Math.min(j - 2, arr.length - 5)), Math.max(0, Math.min(j - 2, arr.length - 5)) + 5);
+  const mv = x => x == null ? "" : x > 0 ? `<em class="win">▲${x}</em>` : x < 0 ? `<em class="loss">▼${-x}</em>` : `<em class="dim">–</em>`;
+  const world = i < 0 ? `<p class="empty">Not in the Elo ranking.</p>` : win(er, i).map(([tm, elo, now, ago]) => `<a class="tp-rk${tm === n ? " me" : ""}" href="#t-${T[tm] ? T[tm].slug : ""}"><b>#${now}</b>${logo(tm, "sm")}<span>${esc(shortName(tm))}</span><i>${elo}</i>${mv(ago == null ? null : ago - now)}</a>`).join("");
+  let region = "";
+  const rg = t.vrs && t.vrs.region, tab = ((DATA.stats || {}).vrs || {})[rg] || [];
+  if (rg && tab.length) {
+    const j = tab.findIndex(r => r[1] === t.vrs.name);
+    const byV = nm => Object.keys(T).find(k => T[k].vrs && T[k].vrs.name === nm);
+    region = j < 0 ? "" : win(tab, j).map(([rk, nm, pts]) => { const tm = byV(nm);
+      return `<${tm ? `a href="#t-${T[tm].slug}"` : "span"} class="tp-rk${nm === t.vrs.name ? " me" : ""}"><b>#${rk}</b>${tm ? logo(tm, "sm") : `<span class="tp-ini">${esc(nm.slice(0, 2))}</span>`}<span>${esc(tm ? shortName(tm) : nm)}</span><i>${pts}</i></${tm ? "a" : "span"}>`; }).join("");
+  }
+  const which = TP.rk === "region" && region ? "region" : "world";
+  return tpCard("Team rankings", `<nav class="tp-rkt"><button type="button" data-tprk="world" class="${which === "world" ? "on" : ""}">World (Elo)</button>${region ? `<button type="button" data-tprk="region" class="${which === "region" ? "on" : ""}">${esc(REGION[rg] || rg)} (Valve)</button>` : ""}</nav>
+    <div class="tp-rks">${which === "region" ? region : world}</div>`, "", "tp-rkc");
+}
+function tpNext(n) {
+  const key = m => mxT(m);
+  const list = Object.values(MATCH).filter(m => !m.finished && (m.t1 === n || m.t2 === n) && m.day && m.day >= daysBefore(DATA.as_of, 1)).sort((a, b) => key(a) - key(b));
+  const nx = list[0];
+  let next = `<p class="empty">No scheduled match in the data.</p>`;
+  if (nx) {
+    const opp = nx.t1 === n ? nx.t2 : nx.t1, pb = isTeamSlot(nx.t1) && isTeamSlot(nx.t2) ? mxPB(nx) : null, q = pb ? (nx.t1 === n ? pb.p : 1 - pb.p) : null;
+    next = `<p class="tp-nxw">${isLive(nx) ? `<b class="tc-live">LIVE</b>` : esc(dayTime(nx))}</p><p class="tp-nxe">${esc(EV_BY[nx.ev].name)} · ${esc(nx.stage || "")} · Bo${boOf(nx)}</p>
+      <div class="tp-nxm"><span>${logo(n, "lg")}<b>${esc(shortName(n))}</b>${q != null ? `<em class="${q >= .5 ? "win" : "loss"}">${displayPercent([q, 1 - q], 0)[0]}%</em>` : ""}</span><i>vs</i>
+        <span>${isTeamSlot(opp) ? logo(opp, "lg") : `<span class="tp-ini lg">?</span>`}<b>${esc(isTeamSlot(opp) ? shortName(opp) : "TBD")}</b>${q != null ? `<em class="${q < .5 ? "win" : "loss"}">${displayPercent([q, 1 - q], 0)[1]}%</em>` : ""}</span></div>
+      <a class="tp-btn" href="#m-${nx.id}">View match details ${HI.arrow}</a>`;
+  }
+  const rest = list.slice(1, 6);
+  const up = rest.length ? rest.map(m => { const opp = m.t1 === n ? m.t2 : m.t1;
+    return `<a class="tp-up" href="#m-${m.id}"><span class="tp-upd"><b>${esc(fmtDay(mxDay(m)))}</b><small>${esc(clock(m.when) || "TBA")}</small></span><span class="tp-upo">${isTeamSlot(opp) ? logo(opp, "sm") : ""}<b>${esc(isTeamSlot(opp) ? shortName(opp) : "TBD")}</b><small>${esc(shortEv(EV_BY[m.ev].name))}</small></span></a>`; }).join("")
+    : `<p class="empty">Nothing else scheduled yet.</p>`;
+  return tpCard("Next match", next, "", "tp-nxc") + tpCard("Upcoming matches", up, "", "tp-upc");
+}
+
 function viewTeam(slugv) {
   const n = BY_SLUG[slugv];
   if (!n) return `<p>Team not found. <a class="btn" href="#rankings">All teams</a></p>`;
-  const t = T[n];
-  const maps = Object.entries(t.maps).filter(([, v]) => v[1] > 0).sort((x, y) => y[1][1] - x[1][1]);
-  const evs = t.events.map(s => EV_BY[s]).filter(Boolean).sort((a, b) => b.start.localeCompare(a.start));
-  const latest = evs.find(e => e.status !== "upcoming") || evs[0];
-  const s = scT(n);
-  return `
-  <nav class="crumb"><a href="#rankings">Rankings</a><span>/</span><span>${esc(n)}</span></nav>
-  <section class="thead">${logo(n, "xl")}
-    <div><h1 class="cond">${esc(n)}</h1><p class="dim small">${esc(t.location)}${t.region ? `, region ${esc(t.region.toUpperCase())}` : ""}</p>
-      ${CMP_NAMES.includes(n) ? `<div class="links" style="margin-top:.6rem"><a class="btn" href="#home" data-cmp="${esc(n)}">Put in a matchup</a></div>` : ""}</div>
-    <div class="big">${t.vrs
-        ? `<span class="small dim">Valve Regional Standings</span><b class="cond">#${t.vrs.rank}</b><span class="small dim">${t.vrs.points} points${t.vrs.region ? `, ${REGION[t.vrs.region] || t.vrs.region} #${t.vrs.region_rank}` : ""}</span>`
-        : `<span class="small dim">Valve Regional Standings</span><b class="cond">-</b><span class="small dim">not in the current standings</span>`}
-      <span class="small dim" style="margin-top:.4rem">${t.series ? `Elo ${t.elo}${t.rank ? `, ${ordinal(t.rank)} of active teams` : `, ${t.series} series in the data`}` : "No series in the data yet"}</span></div>
-  </section>
-  ${s ? tcTiles(n, s) : ""}
-  <div class="tnx">${teamNotes(n)}</div>
-  ${rfPanel(rfSides(rfTool(null, n, null), n, null))}
-  <div class="${s ? "tc-lay" : "tlay"}">
-    ${lineup(n, "a", null)}
-    ${s ? `<section class="ho-p tc-elop">${tcHead("Elo history", "weekly, last 52 weeks; hover a point")}${tcEloChart(s.elo)}` : `<section class="panel tl-elo"><h2>Elo over the last ${t.trace.length} series <span class="dim">hover to read</span></h2>${spark(t.trace)}`}
-      <p class="small dim">${t.form30 == null ? "No series in the last 30 days." : `Won ${pct(t.form30)} of ${t.n30} series in the last 30 days.`} Volatility ${t.vol.toFixed(2)} (how far results have strayed from what Elo expected).</p></section>
-    ${s ? `${tcMapTable(s)}
-    <section class="ho-p tc-recent">${tcHead("Recent series", "newest 12 in 180 days; opponent Elo before the day", HI.clock)}${tcRecent(s.recent, t.elo)}</section>
-    <div class="tc-side"><section class="ho-p">${tcHead("Upcoming matches", "", HI.arrow)}${tcUpcoming(n)}</section>
-      <section class="ho-p">${tcHead("Series scorelines", "best of three, 180 days")}${tcScorelines(s.sl)}</section></div>
-    <section class="ho-p tc-erasp">${tcHead("Lineup eras", "the same five, newest first; new players highlighted", ICON.lineups)}${tcEras(s.eras)}</section>` : ""}
-  ${evs.length ? teamFinishes(n, evs) : ""}
-    ${s ? "" : `<section class="panel tl-pool"><h2>Map pool <span class="dim">last 90 days, line marks 50%</span></h2>
-      <div class="poolbars">${[...maps, ...activePool().filter(m => !maps.some(([x]) => x === m)).map(m => [m, null])].map(([m, v]) => `<div class="pb"><span class="thumb" style="${mapBg(m)}"><span class="cond">${esc(m)}</span></span><span class="trk">${v ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></span><span${v ? "" : ` class="dim" title="Not played in the last 90 days"`}>${v ? `${pct(v[0])} of ${v[1]}` : "N/A"}</span></div>`).join("")}</div></section>`}
-    <section class="panel tl-res tc-resp"><h2>Recent results${(t.lower || []).length ? ` <span class="dim">events not tracked here are labelled by tier</span>` : ""}</h2><div class="res">${teamResults(t).map(r => `<div class="r">
-      <span class="wl ${r.won ? "W" : "L"}">${r.won ? "W" : "L"}</span>
-      <span style="min-width:0"><span class="opp">${logo(r.opp, "sm")}<span>${esc(r.opp)}</span></span><span class="ev">${r.tier ? `<span class="chip plain lt" title="${esc(lowerNote())}">${esc(r.tier)}</span>` : ""}${esc(r.event)}, ${fmtDate(r.date)}</span></span>
-      <span>${esc(r.score)}</span></div>`).join("") || `<p class="empty">No results in the data.</p>`}</div></section>
-  </div>`;
+  const t = T[n], s = scT(n);
+  const evs = t.events.map(x => EV_BY[x]).filter(Boolean).sort((a, b) => b.start.localeCompare(a.start));
+  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null;
+  const w30 = t.form30 == null ? null : Math.round(t.form30 * t.n30);
+  const L = lineupOf(n, null), fol = tpFollowed(n);
+  const loc = [t.location, t.vrs ? REGION[t.vrs.region] : ""].filter(Boolean);
+  const eloBar = r ? Math.max(4, Math.min(100, (r.elo - 1200) / 7)) : 0;
+  return `<div class="tp" style="${tcVars(n)}">
+  <header class="tp-hd">
+    <div class="tp-id">${logo(n, "xl")}<div><span class="tp-kick">Team</span><h1>${esc(n)}</h1>
+      <p class="tp-loc">${loc.map(esc).join(`<i>•</i>`)}</p>
+      <div class="tp-acts"><button type="button" class="tp-btn${fol ? " on" : ""}" data-tpfol="${esc(n)}" aria-pressed="${!!fol}">${MC_I.star}${fol ? "Following" : "Follow team"}</button>
+        ${CMP_NAMES.includes(n) ? `<a class="tp-btn" href="#home" data-cmp="${esc(n)}">${MC_I.pad}Put in a matchup</a>` : ""}</div></div></div>
+    <div class="tp-tiles">
+      <div class="tp-tile rank"><span>World rank</span><b>${r ? `#${r.now}` : "-"}${mv ? `<em class="${mv > 0 ? "win" : "loss"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</em>` : ""}</b><small>Elo ${t.elo}${t.vrs ? ` · Valve #${t.vrs.rank}` : ""}</small><i class="tp-eb"><i style="width:${eloBar.toFixed(0)}%"></i></i></div>
+      <div class="tp-tile"><span>Record, last 30 days</span><b>${w30 == null ? "-" : `${w30} - ${t.n30 - w30}`}</b><small>${w30 == null ? "no series" : `<strong>${pct(t.form30)}</strong> win rate`}</small></div>
+      <div class="tp-tile"><span>Active roster</span><b>${L.players.length}<small>/ 5</small></b><small>players</small></div>
+    </div>
+  </header>
+  <div class="tp-grid">
+    <div class="tp-main">
+      <nav class="tp-tabs" aria-label="Team sections">${TP_TABS.map(([k, l]) => `<button type="button" data-tpt="${k}" class="${TP.tab === k ? "on" : ""}"${TP.tab === k ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</nav>
+      <div class="tp-body" id="tpBody">${tpBody(n, t, s, evs)}</div>
+    </div>
+    <aside class="tp-side">${tpRankings(n, t)}${tpNext(n)}</aside>
+  </div></div>`;
 }
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tpt]");
+  if (tb) { e.preventDefault(); TP.tab = tb.dataset.tpt; rerender(); const b = $("#tpBody"); if (b) b.scrollTop = 0; return; }
+  const rk = e.target.closest("[data-tprk]");
+  if (rk) { TP.rk = rk.dataset.tprk; rerender(); return; }
+  const fo = e.target.closest("[data-tpfol]");
+  if (fo && window.FO_ALERTS && window.FO_ALERTS.toggle) { window.FO_ALERTS.toggle(fo.dataset.tpfol); rerender(); }
+});
 
 /* ---------------- track record ----------------
    Built only from finished matches on this site that carry the model's
@@ -8056,7 +8326,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
   });
   el("setOpen").addEventListener("click", openSettings);
   // the header bell reads the alert set-up and opens these settings on a tab
-  window.FO_ALERTS = { load: alLoad, open: async tab => { await openSettings(); if (dlg.open) { showTab(tab === "al" ? "al" : "ai"); el(tab === "al" ? "tabAl" : "tabAi").focus(); } } };
+  window.FO_ALERTS = { load: alLoad, toggle: n => { const a = alLoad(), ts = new Set(a.teams || []); if (ts.has(n)) ts.delete(n); else ts.add(n); alSave({ ...a, teams: [...ts] }); }, open: async tab => { await openSettings(); if (dlg.open) { showTab(tab === "al" ? "al" : "ai"); el(tab === "al" ? "tabAl" : "tabAi").focus(); } } };
 
   /* ---------- alerts ---------- */
   async function deliver(a, hook, title, body) {
