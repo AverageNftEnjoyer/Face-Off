@@ -1833,6 +1833,7 @@ a.ho-tr:hover { background: var(--raise); }
 
 /* latest results */
 .ho-res.ho-p { gap: .2rem; }
+.ho-res .ho-rr[hidden] { display: none; }
 .ho-res .ho-h { margin-bottom: .45rem; }
 .ho-rr { display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; gap: .2rem .6rem; align-items: center; padding: .6rem .35rem; border-top: 1px solid var(--line); border-radius: 4px; }
 .ho-rr:hover { background: var(--raise); }
@@ -2396,7 +2397,10 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .tz-art { --ec: var(--acc); position: relative; isolation: isolate; overflow: hidden; background: var(--raise) center / cover no-repeat; }
 .tz-art::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--scrim, 1);
   background: linear-gradient(90deg, color-mix(in srgb, var(--ec) 45%, transparent), transparent 70%), linear-gradient(90deg, rgba(5, 9, 22, .82), rgba(5, 9, 22, .4)); }
-.evl-list { display: grid; gap: .9rem; min-width: 0; }
+.evl-list { display: grid; gap: .9rem; min-width: 0; align-content: start; }
+.evrows { align-content: start; }
+/* every row the same height (room for the three-line rows), so any filter fills the same panel */
+@media (min-width: 1101px) { .evrows > .evr { min-height: 7.9rem; } }
 .tz-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 1.6rem; }
 .tz-hd h1, .tz-ttl b, .tz-h { font-stretch: 62.5%; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
 .tz-hd h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
@@ -2582,7 +2586,10 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .mc-tw { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acc); }
 .mc-r { position: relative; min-height: 3.25rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); font-size: .85rem; }
 .mc-dg .mc-r:last-child { border-bottom: 0; }
-a.mc-r:hover, .mc-r.rs:hover { background: var(--raise); }
+a.mc-r:hover, .mc-r.rs:hover { box-shadow: inset 2px 0 0 var(--acc); }
+a.mc-r:hover .mc-tm b, .mc-r.rs:hover .mc-tm b { color: var(--acc); }
+a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: translateX(2px); }
+.mc-chv { transition: transform .12s, color .12s; }
 .mc-a { position: absolute; inset: 0; }
 .mc-r .mc-rev, .mc-r .mc-tg, .mc-r a:not(.mc-a) { position: relative; z-index: 1; }
 .mc-s { font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
@@ -3217,6 +3224,226 @@ a.tp-rk:hover { background: var(--raise); }
   .tp-dl div + div { border-left: 0; padding-left: 0; }
   .tp-tabs button { padding: .8rem .9rem .7rem; }
 }
+/* the shared page title (pageHead): identical on every section page */
+.pg-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; min-height: 2.9rem; }
+.pg-hd h1 { margin: 0; font-family: var(--face); font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: 2.75rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+.mc, .rk, .recpg, .tzp { padding-top: 0 !important; margin-top: 0 !important; }
+.rk-tabrow { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap; }
+.rk-tabrow .rk-tabs { margin: 0; }
+.rk-line { margin: 0 0 .45rem; font-size: .76rem; color: var(--dim); }
+.pg-hd .ho-pg { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; white-space: nowrap; margin-bottom: .1rem; }
+/* the section sub-tabs (Tournaments status, Rankings, Stats): one look, one starting point */
+.tz-tabs a, .rk-tabs a, .sx-tabs a { padding: .55rem .95rem; font-size: .95rem; font-weight: 500; }
+.tz-tabs a:first-child, .rk-tabs a:first-child, .sx-tabs a:first-child { padding-left: .2rem; }
+.tz-tabs a.on, .rk-tabs a.on, .sx-tabs a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--acc); }
+.rk-tabs { margin-top: 0; }
+@media (max-width: 640px) { .pg-hd { min-height: 2.3rem; } .pg-hd h1 { font-size: 2.05rem; } }
+/* Match Center / Simulate: one continuous panel, sections divided by rules */
+.mc-one { display: grid; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+.mc-one > .mc-p { border: 0; border-radius: 0; background: none; }
+.mc-one > * + * { border-top: 1px solid var(--line); }
+.mc-one > .mc-sum { padding: .65rem 1rem; }
+.mc-one > .mc-moreb { margin: .7rem auto; }
+/* fixed-height day blocks */
+.mc-db { display: grid; grid-auto-rows: 3.25rem; height: calc(3.25rem * 5); overflow-y: auto; }
+.mc-db > .mc-r, .mc-db > .sm-r { min-height: 0; }
+.mc-db > .mc-r.rs:has(.mc-mp) { grid-row: span 2; }
+.mc-pad { border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent) !important; pointer-events: none; }
+.mc-pad:last-child { border-bottom: 0 !important; }
+.sm-list .mc-db { grid-auto-rows: 3.4rem; height: calc(3.4rem * 5); }
+.mc-dpg { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; }
+.mc-dpg span { font-size: .7rem; color: var(--dim); font-variant-numeric: tabular-nums; margin-right: .3rem; }
+.mc-dpg button { width: 1.7rem; height: 1.6rem; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; color: var(--text); cursor: pointer; }
+.mc-dpg button:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+.mc-dpg button:disabled { opacity: .3; cursor: default; }
+.mc-dpg .ico { width: .8rem; height: .8rem; }
+
+@media (max-width: 760px) {
+  .mc-db { grid-auto-rows: 7.2rem; height: calc(7.2rem * 5); }
+  .sm-list .mc-db { grid-auto-rows: 8.6rem; height: calc(8.6rem * 5); }
+}
+/* ---- the verdict badge: Hit / Miss / Upset ---- */
+.vd { display: inline-flex; align-items: center; gap: .35rem; min-width: 4.4rem; font-size: .78rem; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: .01em; }
+.vd.hit { color: var(--win); }
+.vd.miss { color: var(--loss); }
+.vd.upset { color: #C23B48; }
+.vd i { flex: none; display: inline-grid; place-items: center; width: .95rem; height: .95rem; }
+.vd svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vd.upset svg { fill: currentColor; stroke-width: 1.5; }
+.vdl { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .82rem; }
+/* ---- Match Center v3: fixed 8-slot list, home-page arrows/chips/hover, equal-height side ---- */
+.mc-db { grid-auto-rows: 3.25rem; height: calc(3.25rem * 8); overflow: hidden; }
+.mc-db > .mc-dh { border-top: 0; border-bottom: 1px solid var(--line); padding: 0 1rem; align-items: center; }
+.mc-db > .mc-dh:not(:first-child) { border-top: 1px solid var(--line); }
+.mc-db > .mc-r.rs:has(.mc-mp) { grid-row: span 2; }
+.sm-list .mc-db { grid-auto-rows: 3.4rem; height: calc(3.4rem * 8); }
+.mc-ft { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .55rem 1rem; border-top: 1px solid var(--line); font-size: .74rem; color: var(--dim); }
+.mc-pgr { display: flex; gap: .35rem; }
+.mc-arw { flex: none; display: grid; place-items: center; width: 1.85rem; height: 1.85rem; padding: 0; cursor: pointer; border-radius: 6px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line2); color: var(--text); transition: border-color .12s, color .12s; }
+.mc-arw .ico { width: .95rem; height: .95rem; }
+.mc-arw:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+.mc-arw:disabled { opacity: .35; cursor: default; }
+.mc-ds { gap: .45rem; }
+.mc-dc { border-radius: 7px; background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent), var(--bg); transition: border-color .12s, background .12s; }
+.mc-dc:hover { border-color: var(--line2); background: linear-gradient(180deg, rgba(255, 255, 255, .04), transparent), var(--raise); }
+.mc-dc.on { border-color: var(--acc); box-shadow: none; background: linear-gradient(180deg, rgba(47, 212, 162, .14), transparent), var(--bg); }
+.mc-dc.on b { color: var(--acc); }
+/* row hover: the home page's quiet lift, no colour wash */
+a.mc-r:hover, .mc-r.rs:hover { box-shadow: none; background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent), var(--raise); }
+a.mc-r:hover .mc-tm b, .mc-r.rs:hover .mc-tm b { color: inherit; }
+a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: translateX(2px); }
+/* the side column is exactly as tall as the main panel; its picks scroll inside */
+.mc-grid { align-items: stretch; }
+.mc-side { position: relative; top: auto; display: block; }
+.mc-side-in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .9rem; }
+.mc-side-in > .mc-sp:first-child { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
+.mc-side-in > .mc-sp:last-child { flex: none; }
+/* Simulate: compact columns, each pick button hovers on its own */
+.mc-hd.sm, .sm-r { grid-template-columns: 5rem minmax(8rem, 12rem) 1.4rem minmax(8rem, 12rem) 8.5rem 8rem minmax(9rem, 1fr); gap: 0 .8rem; }
+.sm-pk { min-height: 2.2rem; transition: border-color .12s, background .12s; }
+.sm-pk:hover:not(:disabled):not(.on) { border-color: var(--acc); background: linear-gradient(180deg, rgba(47, 212, 162, .08), transparent), var(--bg); }
+.sm-sc button { transition: border-color .12s, color .12s; }
+.sm-sc button:hover:not(:disabled):not(.on) { border-color: var(--acc); color: var(--acc); }
+@media (max-width: 1280px) {
+  .mc-side { position: static; }
+  .mc-side-in { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-side-in > .mc-sp:first-child { overflow: visible; }
+}
+@media (max-width: 1000px) {
+  .mc-hd.sm, .sm-r { grid-template-columns: 4.6rem minmax(7rem, 1fr) 1.2rem minmax(7rem, 1fr) 7.5rem 7rem; }
+}
+@media (max-width: 760px) {
+  .mc-side-in { grid-template-columns: minmax(0, 1fr); }
+  .mc-db, .sm-list .mc-db { grid-auto-rows: auto; height: auto; }
+  .mc-db > .mc-dh { min-height: 2.4rem; }
+  .mc-db > .mc-pad { display: none; }
+  .mc-hd.sm, .sm-r { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+}
+/* home: every tab opens in the same fixed panel; Latest results matches its height */
+@media (min-width: 1101px) {
+  .ho > .ho-body { height: 29rem; overflow-y: auto; scrollbar-gutter: stable; padding-right: .2rem; display: flex; flex-direction: column; }
+  /* the tab's content fills the panel: the last block grows, and the overview's columns stretch with it */
+  .ho > .ho-body > :last-child { flex: 1 0 auto; }
+  .ho > .ho-body > .grid2 { align-items: stretch; }
+  .ho > .ho-res { align-self: stretch; height: 0; min-height: 100%; overflow: hidden; }
+}
+/* home overview: veto, "what moves the number" and the score spread in ONE panel, divided by rules */
+.ho-one { gap: 0; align-items: stretch; background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 18px 36px -26px rgba(0, 0, 0, .9); overflow: hidden; }
+.ho-one .ho-p { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; gap: .6rem; }
+.ho-one > .ho-col { gap: 0; border-left: 1px solid var(--line); align-content: start; }
+.ho-one > .ho-col.l { border-left: 0; }
+.ho-one > .ho-col > * + * { border-top: 1px solid var(--line); }
+/* compact cards: a short picture band, no stretching */
+.ho-one .ho-maps { align-items: start; gap: .45rem; }
+.ho-one .ho-map { grid-template-rows: 4.6rem auto auto; }
+.ho-one .ho-mart b { font-size: 1.05rem; }
+.ho-one .ho-mst { padding: .35rem .5rem .3rem; font-size: .72rem; }
+.ho-one .ho-fac .ho-h p, .ho-one .ho-veto .ho-h p { font-size: .74rem; }
+@media (max-width: 1500px) { .ho-one > .ho-col.l { grid-template-columns: minmax(0, 1fr); } .ho-one > .ho-col:not(.l) { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr); } }
+/* the overview fills whatever height the tab panel has: map pictures and factor rows grow with it */
+@media (min-width: 1101px) {
+  .ho > .ho-body > .ho-one { flex: 1 0 auto; grid-template-rows: minmax(0, 1fr); }
+  .ho-one > .ho-col { align-content: stretch; }
+  .ho-one > .ho-col.l { grid-template-rows: minmax(0, 1fr) auto; }
+  .ho-one > .ho-col:not(.l) { grid-template-rows: minmax(0, 1fr); }
+  .ho-one .ho-veto { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .ho-one .ho-maps { align-items: stretch; }
+  .ho-one .ho-map { grid-template-rows: minmax(4.6rem, 1fr) auto auto; }
+  .ho-one .ho-fac { align-content: space-between; }
+}
+/* ---- home tabs v3: the tab bar and its panel are one box; overview = veto over (factors | scorelines) ---- */
+.ho-ov2 { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ho-ov2 .ho-veto { grid-template-rows: auto auto; }
+.ho-ov2 .ho-maps { align-items: start; }
+.ho-ov2 .ho-map { grid-template-rows: 4.6rem auto auto; }
+.ho-ovb { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-top: 1px solid var(--line); align-items: stretch; }
+.ho-ovb > * + * { border-left: 1px solid var(--line); }
+.ho-ovb .ho-fac { align-content: start; }
+.ho-ovb .ho-dist { align-content: start; }
+/* head-to-head: the two lineups, compact, side by side */
+.h2h-lu .panel { padding: .7rem .85rem; }
+.h2h-lu .lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+.h2h-lu .player { display: grid; justify-items: center; text-align: center; gap: .15rem; padding: .45rem .3rem; }
+.h2h-lu .player .nick { font-size: .9rem; }
+.h2h-lu .player .real { font-size: .66rem; max-width: 100%; }
+.h2h-lu .coach { font-size: .74rem; margin-top: .3rem; }
+@media (min-width: 1101px) {
+  .ho > .ho-tabs { border-radius: 8px 8px 0 0; }
+  .ho > .ho-body { margin-top: -.65rem; padding: .8rem; background: var(--panel); border: 1px solid var(--line); border-top: 0;
+    border-radius: 0 0 8px 8px; scrollbar-gutter: auto; }
+  .ho > .ho-body:has(> .ho-one:only-child) { padding: 0; }
+  .ho > .ho-body > .ho-one { border: 0; border-radius: 0 0 8px 8px; box-shadow: none; background: none; }
+  .ho > .ho-body > .ho-one.ho-ov2 { grid-template-rows: auto minmax(0, 1fr); }
+}
+@media (max-width: 1100px) { .ho-ovb { grid-template-columns: minmax(0, 1fr); } .ho-ovb > * + * { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 760px) { .h2h-lu .lineup { grid-template-columns: minmax(0, 1fr); } .h2h-lu .player { display: flex; justify-items: start; text-align: left; } }
+/* ---- home v4 ---- */
+.ho > .ho-body { height: 36rem; }
+.ho-ovb { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.ho-ovl { display: grid; align-content: start; min-width: 0; }
+.ho-ovl > * + * { border-top: 1px solid var(--line); }
+.ho-ovr { min-width: 0; overflow-y: auto; }
+.ho-ovr .fx-story { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; }
+.ho-ovr .fx-story .fx-foot { display: none; }
+.ho-played { padding: .75rem .9rem .8rem; }
+.ho-one .ho-played { background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* head-to-head: compact two-column meeting list */
+.h2h-p { padding: .65rem .85rem; }
+.h2h-res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; }
+.h2h-res .r { padding: .32rem 0; }
+.h2h-res .r .ev { font-size: .7rem; }
+.h2h-lu .player { padding: .35rem .3rem; }
+.h2h-lu .panel h2 { margin-bottom: .35rem; }
+/* veto spotlight: an unmodelled map keeps the same layout */
+.mchance .odds.none { background: var(--line); }
+@media (max-width: 1100px) { .h2h-res { grid-template-columns: minmax(0, 1fr); } .ho-ovr { overflow: visible; } }
+.an-pages { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+.an-pages > [hidden] { display: none !important; }
+.an-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--line); font-size: .74rem; color: var(--dim); }
+.an-nav[hidden] { display: none; }
+.ho > .ho-body:has(> .an-pages) { overflow: hidden; }
+.ho > .ho-body > .an-pages { flex: 1 1 auto; }
+.ho > .ho-body > .an-nav { flex: none; }
+@media (max-width: 1100px) { .ho > .ho-body:has(> .an-pages) { overflow: visible; } }
+/* Analytics sub-tabs: compact sections that fit the panel */
+.an-tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); margin: -.2rem 0 .7rem; flex: none; }
+.an-tabs button { padding: .45rem .9rem; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--dim); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.an-tabs button:hover { color: var(--text); }
+.an-tabs button.on { color: var(--acc); border-bottom-color: var(--acc); }
+.an-sec { display: grid; gap: .7rem; align-content: start; min-width: 0; }
+.an-sec .ho-p { padding: .65rem .85rem; gap: .5rem; }
+.an-sec .tc-tbl td, .an-sec .tc-tbl th { padding-top: .3rem; padding-bottom: .3rem; }
+.an-sec .tc-tbl { font-size: .8rem; }
+.an-past .tc-tbl .wl { width: 1.1rem; height: 1.1rem; font-size: .62rem; }
+.an-past .tc-tm .logo { width: 1.15rem; height: 1.15rem; }
+/* head-to-head: one clean row per meeting */
+.h2h-p { display: grid; gap: .5rem; }
+.h2-hd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.h2-hd h2 { margin: 0; }
+.h2-hd h2 small { font-size: .74rem; color: var(--dim); font-weight: 500; margin-left: .4rem; }
+.h2-sum { display: flex; align-items: center; gap: .6rem; min-width: 16rem; }
+.h2-sum > span { display: inline-flex; align-items: center; gap: .4rem; }
+.h2-sum b { font-family: var(--face); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.h2-bar { flex: 1; height: .45rem; border-radius: 3px; background: color-mix(in srgb, var(--t) 70%, var(--bg)); overflow: hidden; min-width: 7rem; }
+.h2-bar i { display: block; height: 100%; background: var(--ct); }
+.h2-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+.h2-r { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 4.2rem minmax(0, 1fr) 1.3rem; align-items: center; gap: .6rem; padding: .42rem 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.h2-d { display: grid; line-height: 1.2; min-width: 0; }
+.h2-d b { font-size: .78rem; font-weight: 600; }
+.h2-d small { font-size: .68rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h2-t { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; min-width: 0; font-size: .84rem; }
+.h2-t.r { justify-content: flex-start; }
+.h2-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.h2-t .logo { width: 1.35rem; height: 1.35rem; flex: none; }
+.h2-t.lost { opacity: .45; }
+.h2-t.lost b { font-weight: 500; }
+.h2-s { display: flex; align-items: center; justify-content: center; gap: .3rem; font-family: var(--face); font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: .12rem 0; }
+.h2-s i { font-style: normal; font-weight: 700; }
+.h2-s i.w { color: var(--text); }
+.h2-s em { font-style: normal; opacity: .6; }
+.h2-r .wl { width: 1.2rem; height: 1.2rem; font-size: .62rem; }
+@media (max-width: 1280px) { .h2-list { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <header class="top" id="top">
@@ -3227,7 +3454,7 @@ a.tp-rk:hover { background: var(--raise); }
     </a>
     <span class="tsep" aria-hidden="true"></span>
     <nav class="tabs" aria-label="Sections">
-      <a href="#home" data-tab="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="7.5" height="13" rx="2"/><rect x="14" y="5.5" width="7.5" height="13" rx="2"/><path d="M12 3v18"/></svg>Matchups</a>
+      <a href="#home" data-tab="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9v10.5h4.5v-6h3v6H18V9"/></svg>Home</a>
       <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
       <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
@@ -3522,7 +3749,19 @@ function applyPair(el) {
 }
 // A miss is only an "Upset" when the losing side was a clear favourite.
 const UPSET_AT = 0.75;
-const missLabel = (hit, favP) => hit ? "Correct" : favP >= UPSET_AT ? "Upset" : "Incorrect";
+const missLabel = (hit, favP) => hit ? "Hit" : favP >= UPSET_AT ? "Upset" : "Miss";
+// The model's call on a finished series, as one badge used on every page: a hit, a miss, or an upset
+// (a miss where the model's favourite was at UPSET_AT or more).
+// three icons drawn on the same 24px grid and stroke, so Hit / Miss / Upset line up in any list
+const VD_I = {
+  hit: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>`,
+  miss: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  upset: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5L5.5 13.5h6l-1 8 8-11h-6z"/></svg>`,
+};
+function verdict(hit, favP) {
+  const k = hit ? "hit" : favP >= UPSET_AT ? "upset" : "miss";
+  return `<span class="vd ${k}"><i aria-hidden="true">${VD_I[k]}</i>${missLabel(hit, favP)}</span>`;
+}
 
 function logo(team, cls = "") {
   const src = IMG.logos[team];
@@ -3895,16 +4134,21 @@ function formList(team) {
 }
 
 function h2hList(a, b) {
-  const list = DATA.h2h[[a, b].sort().join("|")] || [];
+  const list = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 10);
   const aw = list.filter(x => x.winner === a).length, bw = list.length - aw;
-  return `<div class="panel"><h2>Head-to-head <span class="dim">${list.length ? `<span class="ct">${esc(a)} ${aw}</span> to <span class="t">${bw} ${esc(b)}</span> in the last ${list.length}` : "no meetings in the data"}</span></h2>
-    <div class="res">${list.map(x => {
-      const sc = x.score ? (x.winner === x.a ? x.score : x.score.split("-").reverse().join("-")) : "";
-      const loser = x.winner === x.a ? x.b : x.a;
-      return `<div class="r"><span class="wl ${x.winner === a ? "W" : "L"}">${x.winner === a ? "W" : "L"}</span>
-        <span style="min-width:0"><span class="opp">${logo(x.winner, "sm")}<span>${esc(x.winner)} beat ${esc(loser)}</span></span><span class="ev">${esc(x.event)}, ${fmtDate(x.date)}</span></span>
-        <span>${esc(sc)}</span></div>`;
-    }).join("")}</div></div>`;
+  if (!list.length) return `<div class="panel h2h-p"><h2>Head-to-head</h2><p class="empty">These two have not met in the data.</p></div>`;
+  // every row reads left = ${a}, right = ${b}: the winner bright, the loser dimmed, the score between them
+  const row = x => {
+    const sc = x.score ? (x.a === a ? x.score : x.score.split("-").reverse().join("-")).split("-") : null;
+    const wa = x.winner === a;
+    const side = (t, won, r) => `<span class="h2-t ${r ? "r" : ""} ${won ? "won" : "lost"}">${r ? `${logo(t, "sm")}<b>${esc(shortName(t))}</b>` : `<b>${esc(shortName(t))}</b>${logo(t, "sm")}`}</span>`;
+    return `<div class="h2-r"><span class="h2-d"><b>${esc(fmtDate(x.date))}</b><small title="${esc(x.event)}">${esc(shortEv(x.event))}</small></span>
+      ${side(a, wa, false)}<span class="h2-s">${sc ? `<i class="${wa ? "w" : ""}">${esc(sc[0])}</i><em>:</em><i class="${wa ? "" : "w"}">${esc(sc[1])}</i>` : `<i class="w">${wa ? "W" : "L"}</i>`}</span>${side(b, !wa, true)}
+      <span class="wl ${wa ? "W" : "L"}" title="${esc(wa ? `${a} won` : `${b} won`)}">${wa ? "W" : "L"}</span></div>`;
+  };
+  return `<div class="panel h2h-p"><div class="h2-hd"><h2>Head-to-head <small>last ${list.length} meetings</small></h2>
+      <div class="h2-sum"><span class="ct">${logo(a, "sm")}<b>${aw}</b></span><span class="h2-bar"><i style="width:${(aw / list.length * 100).toFixed(1)}%"></i></span><span class="t"><b>${bw}</b>${logo(b, "sm")}</span></div></div>
+    <div class="h2-list">${list.map(row).join("")}</div></div>`;
 }
 
 /* ---------------- series math (mirrors predictor.series_scorelines / flat_map_prob) ---------------- */
@@ -4030,7 +4274,13 @@ function spotlight(pred, a, b, bo = 3) {
   const n = V.maps.length;
   const m = desk.spot, i = V.veto.findIndex(s => s.map === m), s = V.veto[i];
   const who = s.side === "A" ? a : s.side === "B" ? b : null;
-  const k = V.maps.indexOf(m), pm = k >= 0 ? V.map_p[k] : null;
+  const k = V.maps.indexOf(m);
+  // a map not played in this format's veto: its chance from another format's veto that plays it
+  let pm = k >= 0 ? V.map_p[k] : null, pmFrom = "";
+  if (pm === null) for (const [mm, pp, lbl] of [[pred.maps5, pred.map_p5, "best-of-five"], [pred.maps, pred.map_p, "best-of-three"], [pred.maps1, pred.map_p1, "best-of-one"]]) {
+    const j = (mm || []).indexOf(m);
+    if (j >= 0 && pp && pp[j] != null) { pm = pp[j]; pmFrom = lbl; break; }
+  }
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
   const role = s.verb === "decider" ? (n === 1 ? `The map left after the bans: the only map played.`
       : `The map left after the bans: played ${nth} if it goes the distance.`)
@@ -4040,9 +4290,12 @@ function spotlight(pred, a, b, bo = 3) {
   if (pm !== null) {
     const pair = displayPercent([pm, 1 - pm]);
     const fav = pm >= .5 ? a : b;
-    chance = `<div class="mchance"><div class="small dim">Map win chance, ${esc(fav)} favoured</div>
+    chance = `<div class="mchance"><div class="small dim">${pmFrom ? `Map win chance if it were played (from the ${pmFrom} veto)` : "Map win chance"}, ${esc(fav)} favoured</div>
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
       <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`;
+  } else {
+    chance = `<div class="mchance"><div class="small dim">Map win chance: not modelled, this map is banned in every format's veto</div>
+      <div class="nums"><span class="cond ct dim">–</span><span class="cond t dim">–</span></div><div class="odds none" aria-hidden="true"></div></div>`;
   }
   const rec = (t, cls) => {
     const v = mapRec(pred, t, m);
@@ -4099,8 +4352,7 @@ function vetoBody(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   if (!V) return `<p class="empty">This tournament's map pool has fewer than five maps, so there is no best-of-five veto to simulate. Every map gets the same win chance.</p>`;
   const pool = [...new Set(V.veto.map(s => s.map))];
-  return `${vetoNotes(pred, a, b, bo, V)}${tape(pred, a, b, bo)}${spotlight(pred, a, b, bo)}
-    <p class="small dim vpool">Simulated with ${esc(a)} banning first, from the pool of ${pool.length}: ${pool.map(esc).sort().join(", ")}.</p>`;
+  return `${vetoNotes(pred, a, b, bo, V)}${tape(pred, a, b, bo)}${spotlight(pred, a, b, bo)}`;
 }
 function matchDesk(pred, a, b, o = {}) {
   const key = `${a}|${b}`;
@@ -4158,7 +4410,7 @@ function verdictFor(m, pred) {
   const p = pFor(pred, [1, 3, 5].includes(m.bo) ? m.bo : 3).p;
   const fav = p >= .5 ? m.t1 : m.t2, w = winnerOf(m);
   const pair = displayPercent([p, 1 - p]), fp = p >= .5 ? pair[0] : pair[1];
-  return `<span class="chip ${fav === w ? "hit" : "miss"}">${missLabel(fav === w, Math.max(p, 1 - p))}: ${fav === w ? "" : "model had "}${esc(fav)} at ${fp}%</span>`;
+  return `<span class="vdl">${verdict(fav === w, Math.max(p, 1 - p))}<span class="dim">${fav === w ? "" : "model had "}${esc(fav)} at ${fp}%</span></span>`;
 }
 
 const builderTiles = () => {
@@ -4229,13 +4481,13 @@ function homeLists() {
   const next = soon.filter(m => picked.has(m)).slice(0, 10);
   // latest finished series, each with whether the model's pre-match pick won
   const done = Object.values(MATCH).filter(m => m.t1 && m.t2 && m.finished && m.day && m.w1 !== m.w2)
-    .sort((x, y) => keyOf(y).localeCompare(keyOf(x))).slice(0, 5);
+    .sort((x, y) => keyOf(y).localeCompare(keyOf(x))).slice(0, 14);   // as many as fit are shown (hoFitRes)
   const doneRow = m => {
     const w = winnerOf(m), p = m.pred ? decode(m.pred).p : null, fav = p == null ? null : p >= .5 ? m.t1 : m.t2;
     return `<a class="nextm" href="#m-${m.id}">
       <span class="small dim">${esc(EV_BY[m.ev].name)}, ${fmtDay(m.day)}${rfBadge(rfSides(m.rf, m.t1, m.t2))}</span>
       <span class="tt"><span${w === m.t1 ? "" : ' class="lost"'}>${logo(m.t1, "sm")}<em>${esc(m.t1)}</em></span><b class="rsc cond">${m.w1}<i class="dim">:</i>${m.w2}</b><span${w === m.t2 ? "" : ' class="lost"'}><em>${esc(m.t2)}</em>${logo(m.t2, "sm")}</span></span>
-      ${fav ? `<span class="rtag ${fav === w ? "hit" : "miss"}">${missLabel(fav === w, Math.max(p, 1 - p))}</span>` : ""}</a>`;
+      ${fav ? verdict(fav === w, Math.max(p, 1 - p)) : ""}</a>`;
   };
   // a coming match as one fixture: when and where on the left, the two teams on a split
   // line (each half in its team's colour, the favoured half drawn full strength)
@@ -4301,7 +4553,7 @@ ICON.veto = HI.veto;
 // a shorter team name for tight spots (cards, map tiles); the full name stays in titles and links
 const shortName = t => String(t || "").replace(/^Team\s+/i, "").replace(/\s+(Esports|eSports|Gaming|Team|Club)$/i, "").trim() || String(t || "");
 const dayTime = m => { const d = localDay(m.when) || m.day; return `${d ? dayWord(d) : "Date to be announced"}${m.when ? ` • ${clock(m.when)} ${tz(m.when)}` : ""}`; };
-const HTABS = [["overview", "Overview"], ["analytics", "Analytics"], ["lineups", "Lineups"], ["h2h", "Head-to-head"], ["veto", "Veto simulation"], ["notes", "Notes"]];
+const HTABS = [["overview", "Overview"], ["analytics", "Analytics"], ["h2h", "Head-to-head"], ["veto", "Veto simulation"]];
 const homeUi = { cuScroll: 0 };
 
 // the fixtures the court's arrows step through: Coming up's list, where both teams have a call
@@ -4500,7 +4752,7 @@ function hoResults(done, empty = "No finished series in this snapshot.") {
     return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} ${m.w1}, ${m.t2} ${m.w2}${fav ? `. Model call ${missLabel(fav === w, Math.max(p, 1 - p)).toLowerCase()}` : ""}`)}">
       <span class="ho-rm"><b>${esc(shortEv(e.name))}</b><span>${fmtDay(m.day)}</span>${rfBadge(rfSides(m.rf, m.t1, m.t2), true)}</span>
       <span class="ho-rt"><span${w === m.t1 ? "" : ' class="lost"'}>${logo(m.t1, "sm")}<em>${esc(shortName(m.t1))}</em></span><b class="ho-rsc">${m.w1} - ${m.w2}</b><span${w === m.t2 ? "" : ' class="lost"'}>${logo(m.t2, "sm")}<em>${esc(shortName(m.t2))}</em></span></span>
-      ${fav ? `<span class="ho-chip ${fav === w ? "hit" : "miss"}">${missLabel(fav === w, Math.max(p, 1 - p))}</span>` : `<span class="ho-chip none">No call</span>`}
+      ${fav ? verdict(fav === w, Math.max(p, 1 - p)) : `<span class="ho-chip none">No call</span>`}
       <span class="ho-chev" aria-hidden="true">${HI.next}</span></a>`;
   };
   return `<section class="ho-res ho-p" aria-labelledby="hoResT"><header class="ho-h">${HI.clock}<div><h2 id="hoResT">Latest results</h2></div></header>
@@ -4511,14 +4763,16 @@ function hoBody(pred, a, b, o, bo) {
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
   const caution = rfPanel(rfSides(o.rf, a, b), { [a]: "ct", [b]: "t" });
   const none = `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
-  if (desk.tab === "lineups") return `${caution}<div class="grid2">${lineup(a, "a", o.ev)}${lineup(b, "b", o.ev)}</div>`;
+  if (desk.tab === "lineups") desk.tab = "h2h";   // the lineups now sit in the Head-to-head tab
+  // Analytics never scrolls: its sections are split into pages that fit the panel (anPaginate), with arrows
   if (desk.tab === "analytics") return `${caution}${anBody(pred, a, b, o, bo, pool)}`;
-  if (desk.tab === "h2h") return `${h2hList(a, b)}<div class="grid2">${formList(a)}${formList(b)}</div>`;
+  if (desk.tab === "h2h") return `<div class="grid2 h2h-lu">${lineup(a, "a", o.ev)}${lineup(b, "b", o.ev)}</div>${h2hList(a, b)}`;
   if (desk.tab === "pools") return poolCompare(a, b, pool);
-  if (desk.tab === "notes") return o.notes || "";
-  if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}${chances(pred, a, b, bo)}</section>` : none;
-  const played = o.played ? `<section class="panel"><h2>Maps played <span class="dim">tap a map for CT and T halves</span></h2>${o.played}</section>` : "";
-  return pred ? `${caution}${played}<div class="ho-ovw">${hoVeto(pred, a, b, bo)}<div class="ho-col">${hoFactors(pred, a, b)}${hoDist(pred, a, b, bo)}</div></div>` : none;
+  if (desk.tab === "notes") desk.tab = "overview";   // the model's read now sits in Overview
+  if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}</section>` : none;
+  // a finished series shows the maps it was actually played on instead of the simulated veto
+  const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its CT and T halves", HI.veto)}${o.played}</section>` : hoVeto(pred, a, b, bo);
+  return pred ? `${caution}<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoFactors(pred, a, b)}${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
 function viewHome() {
@@ -4541,7 +4795,7 @@ function viewHome() {
   PAIR = [desk.a, desk.b];
   const bo = desk.bo, L = homeLists();
   o.nav = hoNav(L.next);
-  return `<h1 class="sr-only">FaceOff Analytics: CS2 matchups</h1><div class="ho">
+  return `${pageHead("Home")}<div class="ho">
     ${hoComing(L.next)}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, desk.a, desk.b, o, bo)}</div>
     ${hoResults(L.done)}
@@ -4657,7 +4911,7 @@ window.addEventListener("hashchange", () => closePop(false));
 
 /* ---------------- tournaments index ---------------- */
 /* v6: tier filter (Tournaments page only). e.tl is the event's own tier
-   (S / A); both on by default. The choice is kept in
+   (S / A): S-tier always shows, A-tier can be hidden (on by default). The choice is kept in
    localStorage when the browser allows it; events without a tier always show. */
 const TIERS = [["S", "S-tier"], ["A", "A-tier"]];
 const TIER_DEFAULT = { S: true, A: true };
@@ -4667,6 +4921,7 @@ const tierOn = (() => {
     const v = JSON.parse(localStorage.getItem("faceoff.tiers") || "null");
     if (v && typeof v === "object") for (const [k] of TIERS) if (typeof v[k] === "boolean") on[k] = v[k];
   } catch (_) { /* no storage: defaults */ }
+  on.S = true;   // S-tier events always show (a choice saved before this rule is ignored)
   return on;
 })();
 function saveTiers() { try { localStorage.setItem("faceoff.tiers", JSON.stringify(tierOn)); } catch (_) { /* not kept */ } }
@@ -4674,7 +4929,8 @@ const tierShown = e => !(e.tl in tierOn) || tierOn[e.tl];
 const tierTag = e => e.tl ? `<i class="tier t${e.tl}" title="${e.tl}-tier event">${e.tl}</i>` : "";
 function tierBar() {
   const n = k => EV.filter(e => e.tl === k).length;
-  return `<fieldset class="tierbar"><legend>Show tiers</legend>${TIERS.map(([k, l]) => `<label class="tierbox t${k}">
+  // only A-tier can be hidden: S-tier events are always listed
+  return `<fieldset class="tierbar"><legend>Show tiers</legend>${TIERS.filter(([k]) => k !== "S").map(([k, l]) => `<label class="tierbox t${k}">
     <input type="checkbox" data-tier="${k}"${tierOn[k] ? " checked" : ""}><span>${l}</span><b>${n(k)}</b></label>`).join("")}
     <span class="dim">Tier of each event</span></fieldset>`;
 }
@@ -4899,8 +5155,21 @@ function tzFitTeams() {
   items.forEach(a => { if (a.offsetTop + a.offsetHeight > h + 1) { a.hidden = true; hid++; } });
   if (more && hid) more.textContent = `+${hid} more`;
 }
+// The list always takes the height of a full page of rows (TZ_PER), measured from a real row, so a
+// filter that leaves one event (Ongoing) keeps the big list panel and the full preview beside it.
+let TZ_ROWH = 0;
+function tzHoldHeight() {
+  const ul = $("#tzList");
+  if (!ul) return;
+  if (matchMedia("(max-width: 1100px)").matches) { ul.style.minHeight = ""; return; }
+  const row = ul.querySelector(".evr");
+  if (row && row.offsetHeight) TZ_ROWH = Math.max(TZ_ROWH, row.offsetHeight);
+  const gap = parseFloat(getComputedStyle(ul).rowGap) || 0, h = TZ_ROWH || 96;
+  ul.style.minHeight = `${Math.round(TZ_PER * h + (TZ_PER - 1) * gap)}px`;
+}
 // show as many team logos as the row's width allows, the rest as "+N more" (runs after each render / resize)
 function tzFitStrips() {
+  tzHoldHeight();
   document.querySelectorAll("#tzList .evr-tm[data-n]").forEach(el => {
     const logos = [...el.querySelectorAll(".logo")], more = el.querySelector(".evr-more"), n = +el.dataset.n;
     if (!logos.length || !more) return;
@@ -4966,7 +5235,7 @@ function viewEvents() {
   const rows = tzListHtml(), n = all.filter(tzShown).length, pages = Math.ceil(n / TZ_PER);
   return `<div class="tzp">
     <section class="evl-list" aria-labelledby="evlT">
-      <header class="tz-hd"><div><h1 id="evlT">Tournaments</h1><p>Choose a tournament to explore matchups, brackets and stats</p></div>
+      <header class="pg-hd"><h1 id="evlT">Tournaments</h1>
         <div class="ho-pg" role="group" aria-label="Page through the tournaments"><span class="evl-n" id="tzCnt">${tzCount(n)}</span>
           <button type="button" id="tzPrev" data-tzpg="-1" aria-label="Previous tournaments"${tzPage <= 0 ? " disabled" : ""}>${HI.prev}</button>
           <button type="button" id="tzNext" data-tzpg="1" aria-label="Next tournaments"${tzPage >= pages - 1 ? " disabled" : ""}>${HI.next}</button></div></header>
@@ -4982,7 +5251,7 @@ function viewEvents() {
   </div>`;
 }
 // list-page updates in place: the rows and the right column change, the page and the search box stay put
-function tzRefreshList() { const l = $("#tzList"); if (l) { l.innerHTML = tzListHtml(); tzFitStrips(); } }
+function tzRefreshList() { const l = $("#tzList"); if (l) { l.innerHTML = tzListHtml(); tzFitStrips(); tzFitTeams(); } }
 function tzSelect(slug) {
   const e = EV_BY[slug];
   if (!e) return;
@@ -5077,7 +5346,7 @@ function matchRow(m) {
     const fav = pred.p >= .5 ? a : b;
     const pair = displayPercent([pred.p, 1 - pred.p]);
     const favPct = pred.p >= .5 ? pair[0] : pair[1];
-    tag = `<span class="chip ${fav === w ? "hit" : "miss"}" title="Model favored ${esc(fav)} at ${favPct}%">${missLabel(fav === w, Math.max(pred.p, 1 - pred.p))}</span>`;
+    tag = `<span title="Model favored ${esc(fav)} at ${favPct}%">${verdict(fav === w, Math.max(pred.p, 1 - pred.p))}</span>`;
   }
   const team = (t, side) => {
     const src = !t ? slotSource(m, side ? 1 : 0) : null;   // an open slot names the match that fills it
@@ -5592,30 +5861,47 @@ const fxMsg = (title, html) => `<section class="ho-p fx-box">${fxHead(esc(title)
    (collectors/notes_summarize.py, NOTES.sum, scheduled matches) replaces it while the model's call
    still matches the one it was written from (same favourite, within 5 points). */
 const WHY_DRIFT = 0.05;
-const WHY_SIZE = pp => pp < 1 ? "slightly" : pp < 4 ? "modestly" : pp < 8 ? "clearly" : "strongly";
+const WHY_SIZE = pp => pp < 1 ? 0 : pp < 4 ? 1 : pp < 8 ? 2 : 3;   // slight, modest, clear, strong
+// "a", "a and b", "a, b and c"
+const whyList = xs => xs.length < 2 ? (xs[0] || "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+const whyCap = t => t.charAt(0).toUpperCase() + t.slice(1);
+// one sentence per counted factor, worded by how much it moves the number (index = WHY_SIZE)
+const WHY_SAY = {
+  base_strength: [t => `${t} hold a small edge in overall rating`, t => `${t} rate a little higher on paper`,
+    t => `${t} are clearly the stronger side on rating`, t => `${t} are simply the better-rated team by a distance`],
+  form_30d: [t => `${t} have been a touch better than their rating suggests this past month`, t => `${t} have been winning more than their rating would predict over the last month`,
+    t => `${t} have been in genuinely good form this month, well ahead of what their rating expects`, t => `${t} are in outstanding form, beating their rating week after week`],
+  form_last5: [t => `${t} come in with a slightly better run of recent results`, t => `${t} have the better of the two runs across their last five series`,
+    t => `${t} arrive on a much stronger run over their last five series`, t => `${t} have been dominant across their last five series`],
+  head_to_head: [t => `${t} have nicked a few more of the meetings between these two this past year`, t => `${t} have had the better of it when these two have met this past year`,
+    t => `${t} have clearly had the upper hand in their recent meetings`, t => `${t} have owned this matchup over the past year`],
+  roster: [t => `${t} face an opponent that is not quite at full strength`, t => `${t} face an opponent missing a regular, with a stand-in or no in-game leader`,
+    t => `${t} benefit from the other side playing without a regular`, t => `${t} face a badly weakened lineup, playing without a regular or their in-game leader`],
+};
 function whyModel(pred, a, b, bo) {
   const F = pFor(pred, bo), fav = F.p >= 0.5 ? a : b, dog = fav === a ? b : a;
   const pf = fav === a ? F.p : 1 - F.p, width = F.band[1] - F.band[0];
-  const lean = pf < 0.53 ? `sees this as a coin flip, with only the faintest lean toward ${fav}`
-    : pf < 0.58 ? `has ${fav} as a slight favourite` : pf < 0.68 ? `has ${fav} as the favourite`
-    : pf < 0.8 ? `has ${fav} as a clear favourite` : `has ${fav} as a strong favourite`;
-  const sure = width > 0.35 ? "but it is unsure: the range of likely outcomes is wide"
-    : width > 0.22 ? "with moderate confidence" : "and is fairly confident in that read";
-  const say = {
-    base_strength: t => `${t} are the stronger team on rating`,
-    form_30d: t => `${t} have done better than their rating expects over the last month`,
-    form_last5: t => `${t} have the better run over their last five series`,
-    head_to_head: t => `${t} have had the better of their meetings over the past year`,
-    roster: t => `${t === a ? b : a} are dealing with a stand-in or a missing in-game leader`,
-  };
-  const rows = pred.factors.filter(f => say[f.factor] && Math.abs(f.pp) >= 0.05 && (!pred.fx || factFor(f.factor, pred.fx, a, b).kind === "data"))
-    .map(f => ({ toward: f.pp > 0 ? a : b, txt: `${say[f.factor](f.pp > 0 ? a : b)} (${WHY_SIZE(Math.abs(f.pp))} in their favour)`, pp: Math.abs(f.pp) }))
+  const open = pf < 0.53 ? `${a} and ${b} look almost dead even, and the model gives ${fav} only the barest of edges`
+    : pf < 0.58 ? `This one leans slightly toward ${fav}, but it is close enough that either side can take it`
+    : pf < 0.68 ? `The model has ${fav} as the favourite, with ${dog} very much in with a chance`
+    : pf < 0.8 ? `${fav} go in as clear favourites, and the model expects them to come through more often than not`
+    : `${fav} are strong favourites here, and the model would be surprised to see them lose`;
+  const sure = width > 0.35 ? `It is not very sure of that read, though: the range of likely outcomes is wide.`
+    : width > 0.22 ? `It holds that view with moderate confidence.` : `It is fairly confident in that read.`;
+  const rows = pred.factors.filter(f => WHY_SAY[f.factor] && Math.abs(f.pp) >= 0.05 && (!pred.fx || factFor(f.factor, pred.fx, a, b).kind === "data"))
+    .map(f => ({ toward: f.pp > 0 ? a : b, say: WHY_SAY[f.factor][WHY_SIZE(Math.abs(f.pp))], pp: Math.abs(f.pp) }))
     .sort((x, y) => y.pp - x.pp);
-  const pro = rows.filter(r => r.toward === fav), con = rows.filter(r => r.toward === dog);
-  let t = `The model ${lean}, ${sure}. `;
-  t += pro.length ? `In ${fav}'s favour: ${pro.map(r => r.txt).join("; ")}. ` : `No single factor pushes hard for ${fav}; the edge is small. `;
-  if (con.length) t += `For ${dog}: ${con.map(r => r.txt).join("; ")}. `;
-  if (pred.warn && pred.warn.some(w => /VOLATIL/i.test(w))) t += `Recent results have strayed from what the ratings expect, so an upset is more likely than usual. `;
+  // the team is named once per list; the reasons after the first say "they"
+  const side = t => rows.filter(r => r.toward === t).map((r, i) => r.say(i ? "they" : t));
+  const pro = side(fav), con = side(dog);
+  let t = `${open}. ${sure} `;
+  t += pro.length ? `What tips it toward ${fav}: ${whyList(pro)}. ` : `No single thing pushes hard for ${fav}; the edge comes from a lot of small margins. `;
+  if (con.length) t += `What keeps ${dog} in it: ${whyList(con)}. `;
+  else if (pf < 0.68) t += `${dog} do not lead on any one count, but the gap on each is small. `;
+  if (pred.warn && pred.warn.some(w => /VOLATIL/i.test(w))) t += `Results lately have strayed from what the ratings expect, so an upset is more likely than usual. `;
+  t += pf < 0.58 ? `Expect it to be settled on the day, by the maps and by who starts better.`
+    : pf < 0.8 ? `Anything other than a ${fav} win would be a mild surprise, not a shock.`
+    : `A ${dog} win would count as a real upset.`;
   return { fav, dog, text: t.trim() };
 }
 // everything else, from the fact sheet and the simulated veto: context, not counted
@@ -5702,7 +5988,7 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const body = fresh
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>`
-    : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>Beyond the model:</b> ${esc(cap(ctx.join("; ")))}.</p>` : ""}`;
+    : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>Beyond the model:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}`;
   return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span>${fresh ? `<em>AI</em>` : ""}</h3>${body}
     <p class="fx-src">${fresh ? `Written by AI (${esc(ai.model)}) from the model's data, ${esc(fmtDate(String(ai.generated_at).slice(0, 10)))}` : `From the model's factors and the facts${bo !== 3 ? ` for a best of ${bo}` : ""}`}.</p></div>`;
 }
@@ -5783,22 +6069,15 @@ document.addEventListener("click", e => {
   NX_DONE.delete(b.dataset.nxRetry);
   if (sec) sec.outerHTML = nxSlotHtml(b.dataset.nxKind, b.dataset.nxRetry, b.dataset.a, b.dataset.b);
 });
-// the match page: a played match as of its own day, an unplayed one as of now (rest counted to its day)
+// The Notes tab: the model's read (and, after a match, the recap), drawn straight from the page's
+// own data. The on-request facts panel is gone, so nothing here waits on the notes API or retries.
 function matchNotes(m, e, pred, bo = 3) {
-  return nxSlot("match", { a: m.t1, b: m.t2, asof: m.finished ? m.day : "latest", day: m.day, event: e && e.name, limit: 24 }, m.t1, m.t2,
-    pred ? { pred, mid: m.id, bo, m } : null);
+  return pred ? storyPanel({ pred, mid: m.id, bo, m }, m.t1, m.t2, null, "") : "";
 }
-// any two teams: today (home), or inside an event (a finished one as of its first day)
 function pairNotes(a, b, e, pred, bo = 3) {
-  const why = pred ? { pred, mid: null, bo } : null;
-  if (!e) return nxSlot("match", { a, b, asof: "latest", limit: 24 }, a, b, why);
-  const fin = e.status === "finished";
-  return nxSlot("match", { a, b, asof: fin ? e.start : "latest", day: fin ? e.start : null, event: e.name, limit: 24 }, a, b, why);
+  return pred ? storyPanel({ pred, mid: null, bo }, a, b, null, "") : "";
 }
-function teamNotes(name) {
-  const nx = NOTES && NOTES.next && NOTES.next[name];
-  return nxSlot("team", { team: name, asof: "latest", day: nx && nx.day, event: nx && nx.event, limit: 24 }, name);
-}
+function teamNotes(name) { return ""; }
 const nxDays = n => n == null ? "" : n <= 0 ? "same day" : n === 1 ? "1 day" : `${n} days`;
 const nxRow = (k, v, sub = "") => `<div class="fx-r"><dt>${k}</dt><dd>${v}${sub ? `<span class="fx-s">${sub}</span>` : ""}</dd></div>`;
 // one team's fact sheet (notes.team_sheet): always filled
@@ -5871,7 +6150,7 @@ function viewMatch(id) {
   const keyOf = x => (x.day || "") + (x.when || "");
   const evMs = e.matches.map(x => MATCH[x.id] || Object.assign({}, x, { ev: e.slug })).filter(x => isTeamSlot(x.t1) && isTeamSlot(x.t2) && x.day).sort((x, y) => keyOf(x).localeCompare(keyOf(y)));
   const up = evMs.filter(x => !x.finished && x.day >= daysBefore(DATA.as_of, 1));
-  const done = evMs.filter(x => x.finished && x.w1 !== x.w2).reverse().slice(0, 6);
+  const done = evMs.filter(x => x.finished && x.w1 !== x.w2).reverse().slice(0, 14);
   const navList = evMs.filter(x => x.pred), j = navList.findIndex(x => x.id === id);
   const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, notes: matchNotes(m, e, pred, bo),
     played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
@@ -6303,7 +6582,7 @@ function callHistory(calls) {
   return `<section class="panel chist"><h2>Call history <span class="dim">latest first, ${shown} of ${calls.length}</span></h2>
     <ul class="hlist">${newest.map(c => `<li><a href="#m-${c.id}" class="hmatch">${tl(c.a, c.w === c.a)}${tl(c.b, c.w === c.b)}</a>
       <span class="hpick"><span class="small dim">${isoDate(c.day)}</span><b>${esc(c.pick)}</b><span class="small dim">${c.pickShown}%</span></span>
-      <span class="hm ${c.hit ? "h" : "m"}">${c.hit ? "Right" : "Wrong"}</span></li>`).join("")}</ul>
+      ${verdict(c.hit, c.pickShown / 100)}</li>`).join("")}</ul>
     <div class="fbtns">${shown < calls.length ? `<button type="button" class="btn" data-hmore="1">Show 8 more</button>` : ""}<button type="button" class="btn" data-golog="1">See every call</button></div>
   </section>`;
 }
@@ -6337,7 +6616,7 @@ function teamTable(calls) {
 function viewRecord(sub = "") {
   if (sub === "maps" || sub === "leaders") return statsHub(sub);
   const calls = callLog();
-  if (!calls.length) return `<div class="recpg">${statsTabs("")}<section class="panel"><h2>Stats</h2><p class="empty">No finished matches with a model call in this snapshot yet. Calls appear here as soon as results come in.</p></section>${backtestPanel()}</div>`;
+  if (!calls.length) return `<div class="recpg">${pageHead("Stats")}${statsTabs("")}<section class="panel"><h2>Stats</h2><p class="empty">No finished matches with a model call in this snapshot yet. Calls appear here as soon as results come in.</p></section>${backtestPanel()}</div>`;
   const n = calls.length, hits = calls.filter(c => c.hit).length;
   let k = n - 1, run = 0;
   const lastHit = calls[k].hit;
@@ -6357,7 +6636,7 @@ function viewRecord(sub = "") {
   const anyFilter = FILTER_KEYS.some(f => rec[f]);
   const eloPct = c => c.qPick == null ? "" : `<span class="elo"> · Elo ${(c.qPick * 100).toFixed(1)}%</span>`;
   return `<div class="recpg">
-  ${statsTabs("")}
+  ${pageHead("Stats")}${statsTabs("")}
   <section class="board" aria-label="Headline numbers">
     <div class="first"><div class="bstat"><span class="lbl">Winners called right</span><span class="num cond ${pcc(acc2(hits, n))}">${bigPct(acc2(hits, n))}</span></div>
       <div class="bstat second"><span class="lbl">Scores predicted accurately</span><span class="num cond">${bigPct(acc2(ex, n))}</span></div></div>
@@ -6377,7 +6656,7 @@ function viewRecord(sub = "") {
         <td><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span><span class="ev">${c.pickShown}%${eloPct(c)}</span></td>
         <td>${esc(c.predTeam)} ${c.predScore}${c.exact ? ` <span class="chip hit" title="The exact score also happened">exact</span>` : ""}</td>
         <td>${esc(c.w)} ${c.score}</td>
-        <td><span class="hm ${c.hit ? "h" : "m"}">${c.hit ? "Right" : "Wrong"}</span></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
+        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
     </tbody></table></div>
   </section>
     <section class="panel"><h2>Through the season</h2>${timeChart(calls)}</section>
@@ -6412,7 +6691,7 @@ const MX = (() => {
     if (v && typeof v === "object") for (const k in f) if (typeof v[k] === typeof f[k]) f[k] = v[k];
     spoil = localStorage.getItem("fo.spoil") === "1";
   } catch (_) { /* defaults */ }
-  return { f, spoil, day: "", win: 0, sort: { k: "start", d: 1 }, rlim: 60, open: new Set(), rev: new Set() };
+  return { f, spoil, day: "", win: 0, sort: { k: "start", d: 1 }, rlim: 60, open: new Set(), rev: new Set(), pg: {} };
 })();
 const mxLoad = k => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
 const PICKS = mxLoad("fo.picks"), PSCORE = mxLoad("fo.pscore");
@@ -6536,19 +6815,20 @@ function mxFilterBar(all, tab) {
 }
 
 /* ---- the date strip and the status tabs ---- */
-function mxDateStrip(list) {
+function mxDateStrip(list, newestFirst = false) {
   const days = [...new Set(list.map(mxDay))].sort();
+  if (newestFirst) days.reverse();
   if (MX.day && !days.includes(MX.day)) MX.day = "";
-  const per = 7, maxW = Math.max(0, days.length - per);
+  const per = 5, maxW = Math.max(0, days.length - per);
   MX.win = Math.min(Math.max(0, MX.win), maxW);
   const shown = days.slice(MX.win, MX.win + per);
   const chip = d => { const o = dObj(d); return `<button type="button" class="mc-dc${MX.day === d ? " on" : ""}" data-mxday="${d}"><b>${MON[o.getUTCMonth()]} ${o.getUTCDate()}</b><span>${WDL[o.getUTCDay()].slice(0, 3)}</span></button>`; };
-  return `<div class="mc-ds"><button type="button" class="mc-dar" data-mxwin="-1"${MX.win ? "" : " disabled"} aria-label="Earlier days">${HI.prev}</button>
+  return `<div class="mc-ds"><button type="button" class="mc-arw" data-mxwin="-1"${MX.win ? "" : " disabled"} aria-label="Earlier days">${HI.prev}</button>
     <button type="button" class="mc-dc all${MX.day ? "" : " on"}" data-mxday=""><b>All</b><span>${days.length} days</span></button>${shown.map(chip).join("")}
-    <button type="button" class="mc-dar" data-mxwin="1"${MX.win < maxW ? "" : " disabled"} aria-label="Later days">${HI.next}</button></div>`;
+    <button type="button" class="mc-arw" data-mxwin="1"${MX.win < maxW ? "" : " disabled"} aria-label="Later days">${HI.next}</button></div>`;
 }
 function mxStatusTabs(s, n) {
-  const t = [["live", "Live", n.live], ["", "Upcoming", n.up], ["results", "Results", n.res]];
+  const t = [["", "Upcoming", n.up], ["results", "Results", n.res]];
   return `<nav class="mc-st" aria-label="Match status">${t.map(([k, l, c]) => `<a href="#matches${k ? "." + k : ""}" class="${s === k ? "on" : ""}${k === "live" ? " lv" : ""}"${s === k ? ' aria-current="page"' : ""}>${k === "live" && c ? '<i class="mc-dot"></i>' : ""}${l}<em>${c}</em></a>`).join("")}</nav>`;
 }
 
@@ -6586,7 +6866,7 @@ function mxResRow(m) {
   let pc = `<span class="mc-pc dim">No call</span>`;
   if (c) {
     const wp = c.hit ? c.fp : 1 - c.fp, fp = Math.round(c.fp * 100);
-    pc = `<span class="mc-pc">${logo(c.fav, "sm")}<b>${fp}%</b>${hid ? `<span class="mc-hm dim">?</span>` : c.hit ? `<span class="mc-hm hit" aria-label="hit">✓ Hit</span>` : `<span class="mc-hm miss" aria-label="miss">✗ Miss</span>`}${!hid && wp < .35 ? `<em class="mc-up">Upset</em>` : ""}</span>`;
+    pc = `<span class="mc-pc">${logo(c.fav, "sm")}<b>${fp}%</b>${hid ? `<span class="mc-hm dim">?</span>` : verdict(c.hit, c.fp)}</span>`;
   }
   const open = !hid && MX.open.has(m.id) && m.maps.length;
   const tg = hid || !m.maps.length ? `<span class="mc-chv"></span>`
@@ -6594,6 +6874,36 @@ function mxResRow(m) {
   const maps = open ? `<div class="mc-mp">${m.maps.map(x => `<span>${esc(x.map)} <b class="${x.s1 > x.s2 ? "w" : ""}">${x.s1}</b>-<b class="${x.s2 > x.s1 ? "w" : ""}">${x.s2}</b>${x.ot ? " <i>OT</i>" : ""}</span>`).join("")}</div>` : "";
   return `<div class="mc-r rs"><a class="mc-a" href="#m-${m.id}" aria-label="${esc(`${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}, ${m.stage}`)}"></a>
     <span class="mc-s dim">${esc(clock(m.when) || "")}</span><span class="mc-mu">${mxTeamCell(m.t1, side(m.t1))}${sc}${mxTeamCell(m.t2, side(m.t2))}</span>${pc}${mxEvCell(m)}<span class="mc-bo">Bo${boOf(m)}</span>${mxImp(m)}${tg}${maps}</div>`;
+}
+
+/* ---- the list: always MX_ROWS slots tall (a day heading takes one slot), paged with arrows ----
+   However many matches there are (3 or 30), the panel keeps one size; a page that starts in the
+   middle of a day repeats that day's heading. */
+const MX_ROWS = 8;
+function mxDayHead(d, n) {
+  const o = dObj(d), w = dayWord(d);
+  return `<div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}, ${o.getUTCFullYear()}</b>${/^To/.test(w) ? `<span class="mc-tw">${w}</span>` : ""}<em>${n} ${n === 1 ? "match" : "matches"}</em></div>`;
+}
+function mxPaged(days, row, scope, padCls, noun = "matches") {
+  const R = MX_ROWS, pages = [];
+  let cur = [];
+  const close = () => { if (cur.length) pages.push(cur); cur = []; };
+  for (const [d, ms] of days) {
+    if (cur.length >= R - 1) close();
+    cur.push(mxDayHead(d, ms.length));
+    for (const m of ms) {
+      if (cur.length >= R) { close(); cur.push(mxDayHead(d, ms.length)); }
+      cur.push(row(m));
+    }
+  }
+  close();
+  const n = days.reduce((a, [, ms]) => a + ms.length, 0), np = Math.max(1, pages.length);
+  const pg = Math.min(Math.max(0, MX.pg[scope] || 0), np - 1), slots = pages[pg] || [];
+  const body = `<div class="mc-db">${slots.join("")}${`<div class="${padCls} mc-pad" aria-hidden="true"></div>`.repeat(Math.max(0, R - slots.length))}</div>`;
+  const foot = `<div class="mc-ft"><span>${n} ${noun}${np > 1 ? ` · page ${pg + 1} of ${np}` : ""}</span><span class="mc-pgr">
+    <button type="button" class="mc-arw" data-mxpg="${scope}" data-dir="-1"${pg ? "" : " disabled"} aria-label="Previous page">${HI.prev}</button>
+    <button type="button" class="mc-arw" data-mxpg="${scope}" data-dir="1"${pg < np - 1 ? "" : " disabled"} aria-label="Next page">${HI.next}</button></span></div>`;
+  return body + foot;
 }
 
 /* ---- the table: sortable headers, one section per day ---- */
@@ -6614,12 +6924,8 @@ function mxTable(list, tab) {
   for (const m of list) { const d = mxDay(m); let g = days.find(x => x[0] === d); if (!g) days.push(g = [d, []]); g[1].push(m); }
   days.sort((a, b) => res ? (a[0] < b[0] ? 1 : -1) : (a[0] < b[0] ? -1 : 1));
   const row = res ? mxResRow : mxUpRow;
-  const body = days.map(([d, ms]) => {
-    ms.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || mxT(a) - mxT(b); });
-    const o = dObj(d), w = dayWord(d);
-    return `<div class="mc-dg"><div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}, ${o.getUTCFullYear()}</b>${/^To/.test(w) ? `<span class="mc-tw">${w}</span>` : ""}<em>${ms.length} ${ms.length === 1 ? "match" : "matches"}</em></div>${ms.map(row).join("")}</div>`;
-  }).join("");
-  return `<section class="mc-p mc-tb">${head}${body}</section>`;
+  for (const [, ms] of days) ms.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || mxT(a) - mxT(b); });
+  return `<section class="mc-p mc-tb">${head}${mxPaged(days, row, tab || "up", res ? "mc-r rs" : "mc-r")}</section>`;
 }
 
 /* ---- right column: top model picks, shown only while the record backs them ---- */
@@ -6632,7 +6938,7 @@ function mxSide(up) {
   const [lo, hi] = wilsonJS(st[0], st[1], 1.96), base = all[0] / all[1];
   if (lo <= base) return "";
   const picks = up.filter(m => !isLive(m)).map(m => [m, mxP(m)]).filter(([, p]) => p != null && Math.max(p, 1 - p) >= .7)
-    .sort((a, b) => Math.max(b[1], 1 - b[1]) - Math.max(a[1], 1 - a[1])).slice(0, 6);
+    .sort((a, b) => Math.max(b[1], 1 - b[1]) - Math.max(a[1], 1 - a[1])).slice(0, 4);
   const pct = x => `${Math.round(x * 100)}%`;
   const recRows = MX_TIERS.map(([, l]) => { const t = r[l], [a, b] = wilsonJS(t[0], t[1], 1.96); return `<tr><td>${l}</td><td class="r">${t[1]}</td><td class="r"><b>${t[1] ? pct(t[0] / t[1]) : "–"}</b></td><td class="r dim">${t[1] ? `${pct(a)}–${pct(b)}` : ""}</td></tr>`; }).join("");
   const pick = ([m, p]) => {
@@ -6640,32 +6946,33 @@ function mxSide(up) {
     return `<a class="mc-tp" href="#m-${m.id}"><span class="mc-tpt">${logo(fav, "sm")}<b>${esc(shortName(fav))}</b><span class="dim">vs</span>${logo(opp, "sm")}<span>${esc(shortName(opp))}</span></span>
       <strong>${pct(fp)}</strong><span class="mc-tpm">${esc(dayWord(mxDay(m)))} · ${esc(clock(m.when) || "TBA")} · ${esc(shortEv(EV_BY[m.ev].name))}</span><span class="mc-tpb"><i style="width:${(fp * 100).toFixed(1)}%"></i></span></a>`;
   };
-  return `<aside class="mc-side">
+  return `<aside class="mc-side"><div class="mc-side-in">
     <section class="mc-p mc-sp"><header class="mc-sh">${MC_I.chart}<div><h2>Top model picks</h2><p>Favourites at 70%+ have won <b>${pct(st[0] / st[1])}</b> of ${st[1]} calls (95% range ${pct(lo)}–${pct(hi)}), against ${pct(base)} for all calls.</p></div></header>
       ${picks.length ? picks.map(pick).join("") : `<p class="empty">No upcoming match has a 70%+ favourite right now.</p>`}</section>
     <section class="mc-p mc-sp"><header class="mc-sh">${MC_I.target}<div><h2>Record by confidence</h2><p>Every finished call, by how sure the model was.</p></div></header>
       <table class="mc-rt"><thead><tr><th>Confidence</th><th class="r">Calls</th><th class="r">Won</th><th class="r">95% range</th></tr></thead><tbody>${recRows}</tbody></table>
-      <a class="mc-more" href="#record">Full track record ${HI.arrow}</a></section></aside>`;
+      <a class="mc-more" href="#record">Full track record ${HI.arrow}</a></section></div></aside>`;
 }
 
 function viewMatches(sub) {
   if (sub === "pickem") return viewSimulate();
-  const s = ["results", "live"].includes(sub) ? sub : "";
-  const up = mxUpcoming(), live = up.filter(isLive), soon = up.filter(m => !isLive(m)), res = mxResults();
-  const all = s === "results" ? res : s === "live" ? live : soon;
+  const s = sub === "results" ? "results" : "";   // live matches sit at the top of Upcoming (no separate tab)
+  if (MX.tab !== s) { MX.tab = s; MX.win = 0; MX.day = ""; MX.pg = {}; }
+  const up = mxUpcoming(), res = mxResults();
+  const all = s === "results" ? res : up;
   const fl = mxFilter(all, s), list = MX.day ? fl.filter(m => mxDay(m) === MX.day) : fl;
   const empty = msg => `<section class="mc-p"><p class="empty">${esc(msg)} ${fl.length !== all.length || MX.day ? `<button type="button" class="btn" data-mxreset="1">Reset filters</button>` : ""}</p></section>`;
   let body;
-  if (!list.length) body = empty(s === "live" ? "No match is live right now." : all.length ? "No matches fit these filters." : s === "results" ? "No finished series in the last 30 days." : "No matches scheduled in this snapshot.");
+  if (!list.length) body = empty(all.length ? "No matches fit these filters." : s === "results" ? "No finished series in the last 30 days." : "No matches scheduled in this snapshot.");
   else if (s === "results") {
-    const shown = list.slice(0, MX.rlim), calls = list.map(callOf).filter(Boolean), hits = calls.filter(c => c.hit).length;
+    const shown = list, calls = list.map(callOf).filter(Boolean), hits = calls.filter(c => c.hit).length;
     body = `${!MX.spoil && calls.length ? `<p class="mc-sum">Face-Off called <b>${hits} of ${calls.length}</b> of these right (${Math.round(hits / calls.length * 100)}%).</p>` : ""}${mxTable(shown, s)}`
       + (list.length > shown.length ? `<button type="button" class="btn mc-moreb" data-mxmore="1">Show more (${list.length - shown.length} left)</button>` : "");
   } else body = mxTable(list, s);
   return `<div class="mc">
-    <header class="mc-hdr">${MC_I.target}<h1>Match center</h1></header>
-    <div class="mc-grid"><div class="mc-main">
-      <section class="mc-p mc-top">${mxDateStrip(fl)}${mxStatusTabs(s, { live: live.length, up: soon.length, res: res.length })}</section>
+    ${pageHead("Match center")}
+    <div class="mc-grid"><div class="mc-main mc-one">
+      <section class="mc-p mc-top">${mxDateStrip(fl, s === "results")}${mxStatusTabs(s, { up: up.length, res: res.length })}</section>
       ${mxFilterBar(all, s)}${body}</div>${mxSide(up)}</div></div>`;
 }
 
@@ -6714,13 +7021,13 @@ function viewSimulate() {
   };
   const days = [];
   for (const m of open) { const d = mxDay(m); let g = days.find(x => x[0] === d); if (!g) days.push(g = [d, []]); g[1].push(m); }
-  const list = days.map(([d, ms]) => { const o = dObj(d); return `<div class="mc-dg"><div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}</b><em>${ms.length} ${ms.length === 1 ? "match" : "matches"}</em></div>${ms.map(row).join("")}</div>`; }).join("");
-  const tick = h => h ? `<span class="mc-hm hit">✓</span>` : `<span class="mc-hm miss">✗</span>`;
+  const list = mxPaged(days, row, "pk", "sm-r");
+  const tick = (h, fp = 0) => verdict(h, fp);
   const table = hideRes || !settled.length ? "" : `<section class="mc-p"><header class="mc-sh">${MC_I.chart}<div><h2>Settled picks</h2></div></header><div class="sm-tbw"><table class="mc-rt sm-tb"><thead><tr><th>Day</th><th>Match</th><th class="r">Score</th><th>Your pick</th><th class="r">Pts</th><th>Face-Off</th></tr></thead><tbody>
     ${settled.slice().reverse().map(m => { const c = callOf(m); return `<tr><td class="dim">${fmtDay(m.day)}</td><td><a href="#m-${m.id}">${esc(shortName(m.t1))} vs ${esc(shortName(m.t2))}</a></td><td class="r num">${m.w1}:${m.w2}</td>
-      <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))}${PSCORE[m.id] ? ` <span class="dim">${PSCORE[m.id]}</span>` : ""} ${tick(okW(m))}</td><td class="r"><b>${pts(PICKS[m.id], PSCORE[m.id], m)}</b></td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div></section>`;
+      <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))}${PSCORE[m.id] ? ` <span class="dim">${PSCORE[m.id]}</span>` : ""} ${tick(okW(m))}</td><td class="r"><b>${pts(PICKS[m.id], PSCORE[m.id], m)}</b></td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit, c.fp)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div></section>`;
   return `<div class="mc sm">
-    <header class="mc-hdr">${MC_I.target}<h1>Simulate</h1></header>
+    ${pageHead("Simulate")}<div class="mc-one">
     <section class="mc-p sm-head"><header class="mc-sh">${MC_I.trophy}<div><h2>Pick'em: you against the model</h2><p>Pick each winner (1 point) and the exact score (1 more). A pick locks when the match starts.</p></div>
       <button type="button" class="btn mc-clr" data-mxclear="1"${ids.length ? "" : ` style="visibility:hidden" tabindex="-1" aria-hidden="true"`}>Clear picks</button></header>
       ${board}
@@ -6729,7 +7036,7 @@ function viewSimulate() {
       ${open.length ? list : `<p class="empty">No matches in the next 7 days to pick.</p>`}</section>
     ${table}
     <section class="mc-p sm-sim"><header class="mc-sh">${MC_I.pad}<div><h2>Simulate any matchup</h2><p>Put any two teams head to head in any format and see the model's call, veto and scorelines.</p></div>
-      <a class="btn" href="#home">Open the matchup simulator ${HI.arrow}</a></header></section></div>`;
+      <a class="btn" href="#home">Open the matchup simulator ${HI.arrow}</a></header></section></div></div>`;
 }
 
 document.addEventListener("click", e => {
@@ -6741,17 +7048,19 @@ document.addEventListener("click", e => {
   if (rv) { e.preventDefault(); MX.rev.add(rv.dataset.mxrev); rerender(); return; }
   const mp = e.target.closest("[data-mxmaps]");
   if (mp) { e.preventDefault(); const id = mp.dataset.mxmaps; if (MX.open.has(id)) MX.open.delete(id); else MX.open.add(id); rerender(); return; }
+  const pgb = e.target.closest("[data-mxpg]");
+  if (pgb && !pgb.disabled) { const k = pgb.dataset.mxpg; MX.pg[k] = (MX.pg[k] || 0) + +pgb.dataset.dir; rerender(); return; }
   const dy = e.target.closest("[data-mxday]");
-  if (dy) { MX.day = dy.dataset.mxday; rerender(); return; }
+  if (dy) { MX.day = dy.dataset.mxday; MX.pg = {}; rerender(); return; }
   const wn = e.target.closest("[data-mxwin]");
   if (wn && !wn.disabled) { MX.win += +wn.dataset.mxwin * 3; rerender(); return; }
   const so = e.target.closest("[data-mxsort]");
-  if (so) { const k = so.dataset.mxsort; MX.sort = MX.sort.k === k ? { k, d: -MX.sort.d } : { k, d: k === "start" || k === "event" ? 1 : -1 }; rerender(); return; }
+  if (so) { MX.pg = {}; const k = so.dataset.mxsort; MX.sort = MX.sort.k === k ? { k, d: -MX.sort.d } : { k, d: k === "start" || k === "event" ? 1 : -1 }; rerender(); return; }
   const x = e.target.closest("[data-mxx]");
-  if (x) { const k = x.dataset.mxx; if (k === "day") MX.day = ""; else MX.f[k] = MX_F0[k]; mxSave(); rerender(); return; }
+  if (x) { MX.pg = {}; const k = x.dataset.mxx; if (k === "day") MX.day = ""; else MX.f[k] = MX_F0[k]; mxSave(); rerender(); return; }
   if (e.target.closest("[data-mxmore]")) { MX.rlim += 60; rerender(); return; }
   if (e.target.closest("[data-mxclear]")) { if (confirm("Clear all your pick'em picks in this browser?")) { for (const k in PICKS) delete PICKS[k]; for (const k in PSCORE) delete PSCORE[k]; mxSave(); rerender(); } return; }
-  if (e.target.closest("[data-mxreset]")) { Object.assign(MX.f, MX_F0); MX.day = ""; mxSave(); rerender(); }
+  if (e.target.closest("[data-mxreset]")) { Object.assign(MX.f, MX_F0); MX.day = ""; MX.pg = {}; mxSave(); rerender(); }
 });
 document.addEventListener("change", e => {
   const el = e.target.closest && e.target.closest("[data-mxf]");
@@ -6759,13 +7068,13 @@ document.addEventListener("change", e => {
   const k = el.dataset.mxf;
   if (k === "spoil") { MX.spoil = el.checked; MX.rev.clear(); }
   else MX.f[k] = el.type === "checkbox" ? el.checked : k === "imp" ? +el.value : el.value;
-  MX.rlim = 60; mxSave(); rerender();
+  MX.rlim = 60; MX.pg = {}; mxSave(); rerender();
 });
 // team search: re-render as the user types, keeping the caret in the box
 document.addEventListener("input", e => {
   const el = e.target.closest && e.target.closest("[data-mxq]");
   if (!el) return;
-  MX.f.q = el.value; mxSave(); rerender();
+  MX.f.q = el.value; MX.pg = {}; mxSave(); rerender();
   const n = document.querySelector("[data-mxq]");
   if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
 });
@@ -6803,7 +7112,7 @@ function rkHead(sub) {
   const line = sub === "valve" ? `Valve Regional Standings${vd ? `, published ${fmtDate(vd)}` : ""}`
     : sub === "diff" ? "Where our Elo and Valve's standings disagree, and why"
     : `Elo from every tracked series${S.as_of ? `, as of ${fmtDate(S.as_of)}` : ""}`;
-  return `<header class="tz-hd rk-hd"><div><h1>Rankings</h1><p>${esc(line)}</p></div></header>${rkTabs(sub)}`;
+  return `${pageHead("Rankings")}<div class="rk-tabrow">${rkTabs(sub)}<p class="rk-line">${esc(line)}</p></div>`;
 }
 function rkElo() {
   const S = DATA.stats || {}, rows = S.elo_rank || [];
@@ -7186,20 +7495,26 @@ function anH2H(a, b) {
 }
 function anPast(n, s, cls) {
   const from = daysBefore(DATA.as_of, 90), all = s.recent || [], rows = all.filter(r => r[0] >= from);
-  const list = rows.length ? rows : all, w = list.filter(r => r[2] > r[3]).length, es = list.map(r => r[4]).filter(v => v != null);
+  const list = (rows.length ? rows : all).slice(0, 10), w = list.filter(r => r[2] > r[3]).length, es = list.map(r => r[4]).filter(v => v != null);
   const avg = es.length ? Math.round(es.reduce((x, v) => x + v, 0) / es.length) : null;
   return `<section class="ho-p an-past ${cls}"><header class="ho-h">${logo(n, "sm")}<div><h2>${esc(shortName(n))} <small>${rows.length ? "last 3 months" : "latest series"}</small></h2>
     <p>Won ${w} of ${list.length}${avg ? `, average opponent Elo ${avg}` : ""}${T[n] && T[n].elo ? ` (own Elo ${T[n].elo})` : ""}</p></div></header>${tcRecent(list, T[n] ? T[n].elo : null)}</section>`;
 }
+const AN_SUBS = [["why", "Matchup"], ["maps", "Map pool"], ["past", "Recent form"]];
+document.addEventListener("click", e => { const b = e.target.closest("[data-ansub]"); if (b) { desk.anSub = b.dataset.ansub; rerender(); } });
 function anBody(pred, a, b, o, bo, pool) {
   const sa = scT(a), sb = scT(b);
   if (!sa || !sb) return `<p class="empty">No counted stats for one of these teams yet.</p>`;
   const V = pred ? vetoFor(pred, bo) : null;
   const mm = desk.key.startsWith("m:") ? MATCH[desk.key.slice(2)] : desk.feat && MATCH[desk.feat] && MATCH[desk.feat].t1 === a ? MATCH[desk.feat] : null;
   const note = mm && mm.finished ? `<p class="an-note">This series is finished. The model's numbers are from before it; the counted stats below are as of ${fmtDate((DATA.stats || {}).as_of || DATA.as_of)}, so they include it and everything since.</p>` : "";
-  return `${note}${anWhy(pred, a, b, sa, sb, o, bo, pool)}${anMaps(a, b, sa, sb, pool, V)}
-    <div class="grid2 an-2">${anScores(pred, a, b, sa, sb)}${anH2H(a, b)}</div>
-    <div class="grid2 an-2">${anPast(a, sa, "an-a")}${anPast(b, sb, "an-b")}</div>`;
+  // one section per sub-tab, each sized to fit the tab panel (no scrolling, no paging)
+  const k = AN_SUBS.some(([x]) => x === desk.anSub) ? desk.anSub : "why";
+  const nav = `<nav class="an-tabs" aria-label="Analytics sections">${AN_SUBS.map(([x, l]) => `<button type="button" data-ansub="${x}" class="${k === x ? "on" : ""}"${k === x ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</nav>`;
+  const body = k === "maps" ? anMaps(a, b, sa, sb, pool, V)
+    : k === "past" ? `<div class="grid2 an-2">${anPast(a, sa, "an-a")}${anPast(b, sb, "an-b")}</div>`
+    : `${note}${anWhy(pred, a, b, sa, sb, o, bo, pool)}<div class="grid2 an-2">${anScores(pred, a, b, sa, sb)}${anH2H(a, b)}</div>`;
+  return `${nav}<div class="an-sec an-${k}">${body}</div>`;
 }
 /* ================= end FE-C ================= */
 
@@ -7217,7 +7532,7 @@ function statsHub(sub) {
   const S = DATA.stats || {};
   const body = !S.teams ? `<section class="panel"><h2>Stats</h2><p class="empty">Counted stats are not in this snapshot.</p></section>`
     : sub === "maps" ? sxMapMeta(S) : sxLeaders(S);
-  return `<div class="recpg sxpg">${statsTabs(sub)}${body}</div>`;
+  return `<div class="recpg sxpg">${pageHead("Stats")}${statsTabs(sub)}${body}</div>`;
 }
 
 // walk-forward backtest of the shipped engine against Elo alone (only when the report matches fit_end)
@@ -7302,6 +7617,10 @@ function sxLeaders(S) {
 }
 /* ================= end FE-D ================= */
 
+// The one page title every section page uses (Tournaments, Matches, Rankings, Simulate, Stats): same size,
+// same place, so nothing jumps when moving between tabs. `right` is optional content at the far end.
+const pageHead = (title, right = "", id = "") => `<header class="pg-hd"><h1${id ? ` id="${id}"` : ""}>${esc(title)}</h1>${right}</header>`;
+
 /* ---------------- router + interactions ---------------- */
 function route() {
   const h = decodeURIComponent((location.hash || "#home").slice(1));
@@ -7323,7 +7642,7 @@ function route() {
   const hubWide = tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-");
   $("#view").classList.toggle("rwide", tab === "record" || hubWide);
   // the top bar follows the page width so its edges line up with the content
-  document.body.dataset.w = (tab === "record" || hubWide) ? "rwide" : (!h || h === "home" || h === "compare") ? "wide" : "";
+  document.body.dataset.w = (tab === "record" || hubWide || !h || h === "home" || h === "compare") ? "wide" : "";
   // tournament pages use the home page's width and grid
   const evWide = h === "events" || h.startsWith("e-"); $("#view").classList.toggle("ewide", evWide); if (evWide) document.body.dataset.w = "wide";
   const v = $("#view");
@@ -7333,10 +7652,59 @@ function route() {
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   updateBell();
   applyPair(v);
+  hoFitRes(); anPaginate(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v);
   return h;
 }
+// Analytics pages: group the tab's sections into pages that fit the fixed panel; arrows step through them
+function anPaginate() {
+  const box = document.getElementById("anPages"), body = document.getElementById("hoBody");
+  if (!box || !body) return;
+  const kids = [...box.children];
+  kids.forEach(k => { k.hidden = false; });
+  const nav = body.querySelector(".an-nav");
+  if (matchMedia("(max-width: 1100px)").matches) { if (nav) nav.hidden = true; return; }
+  const cs = getComputedStyle(body), gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+  const room = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (nav ? nav.offsetHeight + 8 : 0);
+  const pages = [];
+  let cur = [], h = 0;
+  for (const k of kids) {
+    const kh = k.offsetHeight;
+    if (cur.length && h + gap + kh > room) { pages.push(cur); cur = []; h = 0; }
+    cur.push(k); h += (cur.length > 1 ? gap : 0) + kh;
+  }
+  if (cur.length) pages.push(cur);
+  desk.anPage = Math.min(Math.max(0, desk.anPage || 0), pages.length - 1);
+  pages.forEach((pg, i) => pg.forEach(k => { k.hidden = i !== desk.anPage; }));
+  if (nav) {
+    nav.hidden = pages.length < 2;
+    $("#anPgN").textContent = `Page ${desk.anPage + 1} of ${pages.length}`;
+    nav.querySelector('[data-anpg="-1"]').disabled = desk.anPage <= 0;
+    nav.querySelector('[data-anpg="1"]').disabled = desk.anPage >= pages.length - 1;
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-anpg]");
+  if (!b || b.disabled) return;
+  desk.anPage = (desk.anPage || 0) + +b.dataset.anpg; anPaginate();
+});
+addEventListener("resize", () => anPaginate());
+// Latest results on the home page runs exactly as tall as the tabs + tab panel beside it: rows that
+// would not fit whole are hidden (re-checked on resize)
+function hoFitRes() {
+  const r = document.querySelector(".ho > .ho-res");
+  if (!r) return;
+  const rows = [...r.querySelectorAll(".ho-rr")];
+  rows.forEach(x => { x.hidden = false; });
+  if (matchMedia("(max-width: 1100px)").matches) { rows.slice(5).forEach(x => { x.hidden = true; }); return; }
+  const lim = r.getBoundingClientRect().bottom - parseFloat(getComputedStyle(r).paddingBottom || 0);
+  rows.forEach(x => { if (x.getBoundingClientRect().bottom > lim + 1) x.hidden = true; });
+}
+addEventListener("resize", () => hoFitRes());
+// rows measure taller before the web font arrives: fit again once it has
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); });
+
 let lastHash = null;
 function go() {
   const h = route();
@@ -7418,7 +7786,7 @@ document.addEventListener("click", e => {
     return;
   }
   const dt = e.target.closest("[data-dtab]");
-  if (dt) { desk.tab = dt.dataset.dtab; rerender(); return; }
+  if (dt) { desk.tab = dt.dataset.dtab; desk.anPage = 0; rerender(); return; }
   const sp = e.target.closest("[data-spot]");
   if (sp) {
     const step = sp.classList.contains("snext");
@@ -7977,7 +8345,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
   }
   const SYSTEM = style => [
     "You are Ask FaceOff, the assistant inside FaceOff Analytics, a fan-analytics site for professional Counter-Strike 2.",
-    "Answer only from the CONTEXT block below. If it does not hold the answer, say so plainly and point to the page that would (Matchups, Tournaments, Teams or Stats). Never invent results, rosters, ranks, maps or probabilities.",
+    "Answer only from the CONTEXT block below. If it does not hold the answer, say so plainly and point to the page that would (Home, Matches, Tournaments, Rankings, Simulate or Stats). Never invent results, rosters, ranks, maps or probabilities.",
     "Probabilities are the model's pre-match win chances: estimates with uncertainty, never certainties. Say 'win chance'. Do not give betting advice, wager picks, odds or stake suggestions; if asked for them, decline in one sentence and offer the analysis instead.",
     style === "detailed"
       ? "Be thorough but organised: short paragraphs or bullet points, naming the maps, scores and dates you rely on."

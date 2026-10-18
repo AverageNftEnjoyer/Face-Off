@@ -105,6 +105,17 @@ series row).
   changes; `updated_at` moves only on change.
 - **Written by**: `db/pgsync.py` (live picks from `viewer/data-bundle.json`, results), `db/backfill.py` (walk-forward picks)
 - **Read by**: `queries.prediction_history`
+- **Live picks** (`source = 'live'`, `db/pgsync.py`): one row per event match
+  with a `pred` in the bundle, recorded as the page published it. The bundle
+  rounds the pick (`build_viewer.PAGE_DECIMALS` = 9 decimals; `pf` 6), so
+  `predicted_prob` / `interval_*` / `elo_prob` are those rounded values, not
+  the engine's full precision. BO3: `p`, `b`, modal of `s`; BO1: `pf[0]`,
+  `bf[0]`, `1-0` / `0-1`; BO5: `pf[1]`, `bf[1]`, modal of `s5`; `elo_prob` =
+  `q` (the Elo expectation, as published, not converted to the format).
+  `series_id` = the id `collect_liquipedia` gives the series, found from the
+  cached event page (`pgsync.series_index`); a pick with no or several
+  candidate ids is skipped and counted. `actual_winner` uses the pick's own
+  team spelling; `actual_scoreline` is from `team_a`'s view.
 
 | column | type | meaning |
 |---|---|---|

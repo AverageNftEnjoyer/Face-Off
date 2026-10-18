@@ -239,6 +239,45 @@ class TestConnection(unittest.TestCase):
         self.assertNotIn("xyz", out)
         self.assertIn("password=***", out)
 
+    def test_redact_short_password_leaves_ordinary_words(self):
+        self.env_file("")
+        url = "postgresql://u:p@ep-x.example.com/db"
+        with mock.patch.dict(os.environ, {"DATABASE_URL": url}):
+            text = "token expired: please reconnect; postgres upstream ping"
+            self.assertEqual(pgconn.redact(text), text)
+            out = pgconn.redact("dsn postgresql://u:p@other-host/db password=p PGPASSWORD=p")
+            self.assertEqual(out, "dsn postgresql://***@other-host/db password=*** PGPASSWORD=***")
+            self.assertEqual(pgconn.redact(f"x {url} y"), "x <DATABASE_URL> y")
+
+    def test_redact_real_password_never_survives(self):
+        self.env_file("")
+        pw = "npg_Zq9xK2secret"
+        url = f"postgresql://neondb_owner:{pw}@ep-cool-1-pooler.c-2.aws.neon.tech/neondb?sslmode=require"
+        direct = pgconn._unpooled(url)
+        with mock.patch.dict(os.environ, {"DATABASE_URL": url}):
+            for text in (f"failed {url}", f"failed {direct}", f"auth for {pw} failed", f"pw='{pw}'",
+                         f"password: {pw}", f"connect(password={pw!r})", f"{pw}{pw}", f"a{pw}b"):
+                out = pgconn.redact(text)
+                self.assertNotIn(pw, out, text)
+                self.assertNotIn("Zq9xK2", out, text)
+        # percent-encoded in the URL, decoded in a message
+        enc = "postgresql://u:s3cr%40t!pw@h.example.com/db"
+        with mock.patch.dict(os.environ, {"DATABASE_URL": enc}):
+            self.assertNotIn("s3cr@t!pw", pgconn.redact("bad password s3cr@t!pw"))
+            self.assertNotIn("s3cr%40t!pw", pgconn.redact("raw s3cr%40t!pw"))
+
+    def test_redact_strips_credentials_from_any_url(self):
+        self.env_file("")
+        with mock.patch.dict(os.environ, {"DATABASE_URL": ""}):
+            for text, secret in (("postgres://alice:wonder@db.example.com:5432/x", "wonder"),
+                                 ("postgresql://bob:p@ss@h/x?sslmode=require", "p@ss"),
+                                 ("mysql+driver://only_user@h/x", "only_user"),
+                                 ("see (postgresql://c:d@h/x) now", "c:d")):
+                out = pgconn.redact(text)
+                self.assertNotIn(secret, out, text)
+                self.assertIn("://***@", out)
+            self.assertEqual(pgconn.redact("https://example.com/a@b"), "https://example.com/a@b")
+
     def test_schema_selection(self):
         with mock.patch.dict(os.environ, {"FACEOFF_PG_SCHEMA": ""}):
             self.assertEqual(pgconn.schema_name(), "public")

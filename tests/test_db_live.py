@@ -4,7 +4,8 @@ DATABASE_URL is configured (environment or .env).
 
 Covers: migrate twice (second applies nothing), a changed applied migration
 is refused, upsert_series twice for both sources (second run writes
-nothing), load_records == json.load of each file, snapshot reconcile
+nothing), load_records == json.load of each file, per-source row counts and
+50 random series spot-checked column by column with plain SQL, snapshot reconcile
 (update / delete / insert, maps shrinking, date-scoped deletes), the
 predictions upsert rule, player_map_stats and both views.
 """
@@ -87,6 +88,52 @@ class TestMigrateAndSync(LiveCase):
         self.assertEqual(counts["series"], counts["series.main"] + counts["series.lower"])
         self.assertEqual(counts["series.main"], len(load("matches.json")))
         print("\n  upsert timings: " + ", ".join(f"{k} {v:.1f}s" for k, v in timings.items()), file=sys.stderr)
+
+    def test_row_counts_and_50_random_rows_spot_checked(self):
+        """After a full load: per-source series / maps counts equal the files,
+        and 50 random series (seeded, both sources) read back with plain SQL
+        (not through pgrows) match their JSON record column by column, type
+        included."""
+        import datetime
+        import random
+        recs = {source: load(name) for name, source in FILES}
+        for source, records in recs.items():
+            queries.upsert_series(self.conn, source, records)
+        self.conn.commit()
+        counts = queries.table_counts(self.conn)
+        for source, records in recs.items():
+            self.assertEqual(counts[f"series.{source}"], len(records))
+            self.assertEqual(self.sql("SELECT count(*) FROM maps m JOIN series s USING (series_id) "
+                                      "WHERE s.source = %s", (source,))[0][0],
+                             sum(len(r["maps"]) for r in records), source)
+        self.assertEqual(counts["series"], sum(map(len, recs.values())))
+
+        pool = [(s, i) for s, records in recs.items() for i in range(len(records))]
+        picked = random.Random(20261018).sample(pool, 50)
+        self.assertEqual({s for s, _ in picked}, {"main", "lower"})
+        cols = ("series_id", "source", "ord", "date", "event", "event_page", "tier", "kind", "best_of",
+                "team_a", "team_b", "winner", "ext_match_id", "extra")
+        for source, i in picked:
+            rec = recs[source][i]
+            rows = self.sql(f"SELECT {', '.join(cols)} FROM series WHERE series_id = %s", (rec["match_id"],))
+            self.assertEqual(len(rows), 1, rec["match_id"])
+            row = dict(zip(cols, rows[0]))
+            want = {"series_id": rec["match_id"], "source": source, "ord": i,
+                    "date": datetime.date.fromisoformat(rec["date"]), "kind": rec.get("kind"),
+                    **{k: rec.get(k) for k in ("event", "event_page", "tier", "best_of", "team_a", "team_b",
+                                               "winner", "ext_match_id")}}
+            for c, v in want.items():
+                self.assertEqual(row[c], v, (rec["match_id"], c))
+                self.assertIs(type(row[c]), type(v), (rec["match_id"], c))
+            if row["extra"] is not None:      # only unusual key order / unknown keys
+                extra = dict(row["extra"])
+                self.assertEqual(extra.pop("__keys__", list(rec)), list(rec), rec["match_id"])
+                self.assertEqual(extra, {k: rec[k] for k in extra}, rec["match_id"])
+            maps = self.sql("SELECT map_number, map_name, winner, score_a, score_b FROM maps "
+                            "WHERE series_id = %s ORDER BY map_number", (rec["match_id"],))
+            self.assertEqual(maps, [(n, mp["map"], mp["winner"], None, None)
+                                    for n, mp in enumerate(rec["maps"], 1)], rec["match_id"])
+        self.conn.rollback()
 
     def test_reconcile_updates_deletes_inserts(self):
         records = load("matches.json")

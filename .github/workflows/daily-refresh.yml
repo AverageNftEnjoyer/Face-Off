@@ -35,6 +35,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      # psycopg for the Postgres copy (db/pgsync.py) only; the refresh itself is stdlib,
+      # so a PyPI outage costs one skipped sync, never the run
+      - name: Install the Postgres driver
+        run: |
+          python -m pip install -r requirements.txt || echo "::warning::psycopg not installed: postgres sync skipped"
+
       - name: Refresh Liquipedia data and Valve standings (rate-limited, cached)
         id: refresh
         run: |
@@ -78,6 +84,16 @@ jobs:
 
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py
+
+      # Dual-write to Postgres (Neon): series, maps, the published picks (from the bundle
+      # built above) and their results. Never blocks the commit: always exits 0, and a
+      # failure is a ::warning:: plus "postgres": {"ok": false} in data/refresh_status.json.
+      # Without the DATABASE_URL secret it prints one line and writes nothing.
+      - name: Sync the Postgres copy
+        continue-on-error: true
+        run: python db/pgsync.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Commit and push changed data
         id: push

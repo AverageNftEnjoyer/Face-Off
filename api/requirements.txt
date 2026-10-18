@@ -1,0 +1,4 @@
+# The notes function (api/notes_api.py) is stdlib only. This file keeps Vercel's
+# Python runtime from bundling the repo-root requirements.txt (psycopg, used only
+# by the build's optional Postgres source) into the function: the runtime reads
+# the requirements.txt next to the entrypoint before the root one.

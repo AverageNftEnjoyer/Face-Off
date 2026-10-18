@@ -75,18 +75,32 @@ def schema_name():
     return (os.environ.get("FACEOFF_PG_SCHEMA") or "").strip() or DEFAULT_SCHEMA
 
 
+MIN_BARE_SECRET = 6   # a configured password shorter than this is masked only in URL / keyword form
+_URL_USERINFO_RE = re.compile(r"([a-z][a-z0-9+.-]*://)[^/\s?#]*@", re.I)
+_KEYWORD_RE = re.compile(r"(password\s*[=:]\s*)('[^']*'|\"[^\"]*\"|\S+)", re.I)
+
+
 def redact(text):
-    """`text` with the URL, its password and any user:password@ / password=
-    pieces masked."""
+    """`text` with database credentials masked: the configured URL as a whole,
+    the userinfo of any URL (scheme://user:password@ -> scheme://***@), any
+    password=... / password: ... value, and the configured password wherever
+    it appears bare (raw and percent-decoded) when it is at least
+    MIN_BARE_SECRET characters long. A shorter password is masked only in
+    those URL / keyword forms, so ordinary words that happen to contain it
+    stay readable."""
     text = str(text)
     url = database_url()
     if url:
         text = text.replace(url, "<DATABASE_URL>")
-        m = re.match(r"^[a-z][a-z0-9+.-]*://[^:/@]*:([^@]*)@", url, re.I)
-        if m and m.group(1):
-            text = text.replace(m.group(1), "***")
-    text = re.sub(r"([a-z][a-z0-9+.-]*://[^:/@\s]*):[^@\s]*@", r"\1:***@", text, flags=re.I)
-    text = re.sub(r"(password\s*=\s*)('[^']*'|\S+)", r"\1***", text, flags=re.I)
+    text = _URL_USERINFO_RE.sub(r"\1***@", text)
+    text = _KEYWORD_RE.sub(r"\1***", text)
+    if url:
+        from urllib.parse import unquote
+        m = re.match(r"^[a-z][a-z0-9+.-]*://[^/\s?#]*?:([^/\s?#]*)@", url, re.I)
+        if m:
+            for secret in {m.group(1), unquote(m.group(1))}:
+                if len(secret) >= MIN_BARE_SECRET:
+                    text = text.replace(secret, "***")
     return text
 
 

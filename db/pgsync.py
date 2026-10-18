@@ -155,11 +155,13 @@ def resolve_id(index, event_name, day, t1, t2, known=()):
     """(series_id, None) or (None, reason) for one event match. Several
     candidates resolve only when exactly one of them is a known series id."""
     cands = index.get(_key(event_name, day, t1, t2), set())
+    if not cands:
+        return None, "unmatched"
     if len(cands) > 1:
         cands = cands & set(known)
     if len(cands) == 1:
         return next(iter(cands)), None
-    return None, "unmatched" if not cands else "ambiguous"
+    return None, "ambiguous"
 
 
 def live_rows(bundle, index, version, known=()):

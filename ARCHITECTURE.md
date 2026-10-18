@@ -92,6 +92,9 @@ and the layout above.
           ▼ pass
  pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
           │
+ db/pgsync.py ─► Postgres (Neon) copy: series, maps, live picks from the bundle, results;
+          │      never fails the run; "postgres" key in data/refresh_status.json
+          │      (skipped without the DATABASE_URL secret)
           ▼  commit data/ + push  ─►  Vercel build (vercel.json)
  viewer/build_bundle.py ─► viewer/data-bundle.json  (Elo, form, pools, H2H,
           │                                          predictions, veto, track record,
@@ -138,7 +141,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 
 | File | Role |
 |---|---|
-| `evaluation/walkforward.py` | Walk-forward fit and evaluation of factor weights; writes `data/walkforward_report.json` (the site's track record). |
+| `evaluation/walkforward.py` | Walk-forward fit and evaluation of factor weights; writes `data/walkforward_report.json` (the site's track record). `oof_picks()` exposes the per-series out-of-fold picks through the same fold loop (`fold_fits`) as `run()` (read by `db/backfill.py`). |
 | `evaluation/fit_weights.py` | Fits factor multipliers on the train split. |
 | `evaluation/leakage_check.py` | Proves every feature is strictly pre-match (scramble / truncate tests with canaries); test 8 covers the matchup notes. |
 | `evaluation/notes_eval.py` | Fire rate of each matchup-notes rule over the last 12 months and its threshold sweep (informational, not a signal test); writes `data/notes_eval_report.json`. |
@@ -213,14 +216,20 @@ Optional: the only code that needs a package outside the stdlib (`psycopg`,
 `requirements.txt`), imported lazily in `db/pgconn.py` only, so every module
 imports without it and callers fall back to the JSON files. Contracts:
 `docs/postgres-migration.md`; tables and columns: `db/DATA_DICTIONARY.md`.
+The model reads Postgres only when `FACEOFF_DATA_SOURCE=postgres`
+(`backtest.load_matches` / `read_lower`, real files only): it compares
+`queries.load_records` with the JSON in the checkout and uses it only when
+equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 
 | File | Role |
 |---|---|
 | `db/pgconn.py` | `connect()` (URL from `DATABASE_URL` or `.env`, one retry for a Neon cold start, `FACEOFF_PG_SCHEMA` -> search_path, non-public schemas on the direct host because the pooler drops `SET search_path`), `DBError` / `DBUnavailable`, `redact()`, `drop_schema()` for test schemas. |
 | `db/migrate.py` | Applies `db/schema.sql` (version 0001) then `db/migrations/NNNN_*.sql`, each in its own transaction, recorded with a checksum in `schema_migrations`; re-run = no-op, a changed applied file is an error. `--status`. |
-| `db/queries.py` | The only SQL used by the model, refresh and build: `load_records`, `series_since`, `maps_for_series`, `upsert_series` (COPY into temp tables, snapshot reconcile, `IS DISTINCT FROM`), `table_counts`, `record_prediction(s)`, `prediction_history`, `player_form`, `team_form_delta`, `upsert_player_map_stats`. |
+| `db/queries.py` | The only SQL used by the model, refresh and build: `load_records`, `series_since`, `maps_for_series`, `upsert_series` (COPY into temp tables, snapshot reconcile, `IS DISTINCT FROM`), `table_counts`, `record_prediction(s)`, `prediction_history`, `player_form`, `team_form_delta`, `upsert_player_map_stats`; for the backfill `records_between`, `window_counts`, `delete_predictions`. |
 | `db/pgrows.py` | Pure, lossless JSON record <-> `series` / `maps` row mapping (`SERIES_COLS`, `MAP_COLS`, `to_rows`, `from_rows`); byte-identical round trip of both match files. |
 | `db/scoreboard.py` | `PlayerMapStat` shape, `parse_scoreboard()` stub (no per-player K-D source yet: returns []), `validate()` for `player_map_stats` rows. |
+| `db/backfill.py` | CLI loader + verification report: `--since/--until/--month/--all` (default: 90 days to the newest series), `--table`, `--dry-run`, `--report PATH`; migrate first, one transaction per (table, source, month chunk), failed chunks rolled back and reported, re-run resumes (idempotent upserts). Loads series/maps from both match files, player_map_stats via `scoreboard.parse_scoreboard` over cached event pages (0 rows today), predictions = `walkforward.oof_picks()` as `walkforward-<SHIPPED_FIT_END>`; compares every id of the window JSON vs Postgres field by field. |
+| `db/pgsync.py` | Dual-write after a refresh (workflow step after `build_db.py`), always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
 
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
 `db/migrations/` (later migrations, none yet), `db/DATA_DICTIONARY.md`.
@@ -246,7 +255,7 @@ this document and the layout in step.
 | `event_lineups.json` | `collectors/event_lineups.py` | |
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
 | `vrs.json`, `vrs_status.json` | `collectors/vrs.py` | |
-| `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). |
+| `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
 | `backtest_report.json`, `walkforward_report.json` | `backtest`, `walkforward` | Read by the viewer's track record. |
 | `veto_fixtures.json` | by hand | Test fixtures for the veto engine. |
@@ -269,8 +278,8 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → commit + push → roster-review issue → `--check-status` → `collectors/vrs.py --check` |
-| `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → push |
+| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `collectors/vrs.py --check` |
+| `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI "why" summaries) → tests → commit the `notes_*` data files + push; issue on failure |
 | `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
 | `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; the code gate (branch protection can require it) |
@@ -278,7 +287,9 @@ fill-in candidates, research reports.
 Both refresh workflows share one concurrency group, so two runs never write
 the cache together (`notes-facts.yml` has its own: it writes only the
 `data/notes_*` files). Vercel rebuilds on every push using `vercel.json`'s
-`buildCommand`; nothing needs installing (stdlib only).
+`buildCommand`; its `installCommand` installs `requirements.txt` (psycopg, for the optional
+Postgres source) and falls back to an echo, so the build never depends on it. The refresh
+workflows install it the same way (`|| echo ::warning::`).
 
 ## Running locally
 
@@ -289,6 +300,9 @@ python viewer/build_viewer.py out/index.html     # open out/index.html
 python pipeline/daily_refresh.py --live          # backstop refresh from a home connection
 python db/migrate.py [--status]                  # Postgres schema (needs DATABASE_URL + requirements.txt)
 FACEOFF_PG_TESTS=1 python -m unittest tests.test_db_live   # live database tests in a scratch schema
+python db/backfill.py [--all] [--dry-run]        # load the JSON history into Postgres + verification report
+python db/pgsync.py [--status-file PATH]         # the refresh's dual-write (exits 0; no URL -> skipped)
+FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgres (falls back to JSON)
 ```
 
 ---
@@ -299,7 +313,7 @@ Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
 - **2026-10-17**: `.githooks/pre-push` drops the test suite (CI runs it on GitHub after the push); it keeps only the quick page build + `page_smoke` check.
-- **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative.
+- **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative. `db/backfill.py` loads the history (month-chunked, resumable, with a JSON-vs-Postgres verification report) and stores the walk-forward out-of-fold picks (`walkforward.oof_picks()`, same fold loop as `run()`, report unchanged) as predictions `walkforward-<SHIPPED_FIT_END>`. `db/pgsync.py` dual-writes after both refresh workflows (new step after the SQLite copy; `requirements.txt` installed with a warning fallback, also as Vercel's `installCommand`; `api/requirements.txt` keeps the notes function stdlib): series, maps, the bundle's live picks and their results; `refresh_status.json` gains a `postgres` key (kept by `daily_refresh.write_status`). `FACEOFF_DATA_SOURCE=postgres` makes `backtest.load_matches` / `read_lower` read Postgres when it equals the JSON.
 - **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
 - **2026-10-17**: `#rankings` (Face-Off Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup; Valve standings by region; "Model vs Valve" disagreements with a reason line) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
 - **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.
