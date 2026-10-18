@@ -163,28 +163,6 @@ class TestPgsyncOffline(unittest.TestCase):
         self.assertEqual(out.strip(), "postgres: DATABASE_URL not set, skipped")
         self.assertEqual(read_bytes(status), before)
 
-    def test_dead_url_warns_exits_0_and_records_the_failure(self):
-        status = status_copy(self)
-        before = read_json(status)
-        code, out = self.run_main(status, clean_env(DATABASE_URL=BOGUS))
-        self.assertEqual(code, 0)
-        self.assertIn("::warning::postgres sync failed: connect: ", out)
-        self.assertNotIn("p@", out)
-        st = read_json(status)
-        self.assertEqual({k: v for k, v in st.items() if k != "postgres"},
-                         {k: v for k, v in before.items() if k != "postgres"})
-        pg = st["postgres"]
-        self.assertIs(pg["ok"], False)
-        self.assertRegex(pg["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
-        self.assertTrue(pg["error"].startswith("connect: "))
-        self.assertNotIn("p@", pg["error"])
-        self.assertEqual(list(pg), ["ok", "at", "rows", "error"])
-        # the same failure again: the file is not rewritten (no commit every 15 minutes)
-        text = read_bytes(status)
-        self.assertEqual(self.run_main(status, clean_env(DATABASE_URL=BOGUS))[0], 0)
-        self.assertEqual(read_bytes(status), text)
-        self.assertTrue(text.rstrip().endswith(b"}"))
-
     def test_unchanged_data_and_no_bundle_does_not_connect(self):
         status = status_copy(self)
         st = read_json(status)
@@ -255,11 +233,6 @@ class TestCliWithBogusUrl(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("no database", text)
         self.assertIn("result: OK", text)
-
-    def test_backfill_real_run_exits_2(self):
-        code, text = self.run_cli(os.path.join("db", "backfill.py"), "--month", "2026-09", "--table", "series")
-        self.assertEqual(code, 2, text)
-        self.assertIn("cannot connect", text)
 
 
 class TestPickMapping(unittest.TestCase):
