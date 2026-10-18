@@ -86,6 +86,8 @@ CFG_SHIPPED = copy.deepcopy(pr.CONFIG)
 FAV_BUCKETS = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.0001)]
 CAL_MAX_GAP = 0.10      # A3: a bucket passes when stated and actual are this close ...
 CAL_MIN_N = 30          # ... and only buckets with at least this many series are scored
+MIN_TRAIN = 400         # eval rows before the first test block (main()'s --min-train default)
+BLOCK_DAYS = 91         # test block length (main()'s --block-days default)
 
 
 def label(r):
@@ -239,13 +241,22 @@ def blocks(ev, min_train, block_days):
     return out
 
 
-def run(min_train, block_days, verbose=True):
+def eval_rows():
+    """The walk-forward's eval rows: BO3 series with >= MIN_HISTORY prior
+    series on both sides, by date (point-in-time features, lower tier folded in)."""
     rows = bt.build_dataset(bt.load_matches(), bt.load_lower())
     ev, _ = bt.select_eval(rows, bt.MIN_HISTORY)
-    folds = blocks(ev, min_train, block_days)
-    oof = {"elo_only": [], "elo_platt": [], "shipped": [], "wf_fit": []}
-    oof_rows, fold_log = [], []
-    for start, end, tr, te in folds:
+    return ev
+
+
+def fold_fits(ev, min_train, block_days, want=None):
+    """The fold loop shared by run() and oof_picks(): yields (start, end,
+    train, test, lam, w) per test block, lam picked on the last 20% of train
+    and w refit on all of train with it. want(test) -> False skips fitting a
+    block (oof_picks outside its date window); run() passes none."""
+    for start, end, tr, te in blocks(ev, min_train, block_days):
+        if want is not None and not want(te):
+            continue
         fit_part, val_part = bt.chrono_split(tr, 0.8)
         yv = [label(r) for r in val_part]
         scores = []
@@ -254,6 +265,14 @@ def run(min_train, block_days, verbose=True):
             scores.append((ll, lam))
         best_lam = min(scores)[1]
         w = fit_weights(tr, best_lam)
+        yield start, end, tr, te, best_lam, w
+
+
+def run(min_train=MIN_TRAIN, block_days=BLOCK_DAYS, verbose=True):
+    ev = eval_rows()
+    oof = {"elo_only": [], "elo_platt": [], "shipped": [], "wf_fit": []}
+    oof_rows, fold_log = [], []
+    for start, end, tr, te, best_lam, w in fold_fits(ev, min_train, block_days):
         a = fit_platt(tr)
         yt = [label(r) for r in te]
         p_wf = predict(te, w)
@@ -302,6 +321,63 @@ def run(min_train, block_days, verbose=True):
     return rep
 
 
+PICK_BY_BO = {1: ("p_a_bo1_exact", "confidence_interval_bo1"), 3: ("p_a_exact", "confidence_interval"),
+              5: ("p_a_bo5_exact", "confidence_interval_bo5")}
+
+
+def _modal(res, best_of):
+    if best_of == 5:
+        sp = res["series_probs_bo5_exact"]
+        k = max(pr.BO5_KEYS, key=lambda k: sp[k])
+        return f"{k[2]}-{k[4]}"
+    if best_of == 1:
+        return "1-0" if res["p_a_bo1_exact"] >= 0.5 else "0-1"
+    return bt.modal_scoreline(res)
+
+
+def _actual(m):
+    bo = m.get("best_of")
+    if bo == 3:
+        return bt.actual_scoreline(m)
+    if bo not in (1, 5) or not m.get("maps"):
+        return None
+    a = sum(1 for x in m["maps"] if x["winner"] == m["team_a"])
+    b = sum(1 for x in m["maps"] if x["winner"] == m["team_b"])
+    return f"{a}-{b}" if max(a, b) == (bo + 1) // 2 and a + b <= bo else None
+
+
+def oof_picks(min_train=MIN_TRAIN, block_days=BLOCK_DAYS, since=None, until=None, progress=None):
+    """The out-of-fold picks of run(): every test-block series predicted by
+    predictor.predict_match under that fold's walk-forward weights (the same
+    fold_fits loop, so p == run()'s wf_fit OOF probability). One dict per
+    series, by date: match_id, date, event, team_a, team_b, best_of,
+    p (P(team_a) at its best_of), interval [lo, hi], scoreline (modal),
+    p_elo (point-in-time Elo expectation), winner, actual_scoreline, block.
+    since / until ('YYYY-MM-DD', inclusive) keep only picks dated in range
+    and skip fitting blocks with none. progress(text) is called per block."""
+    def inside(r):
+        d = r["match"]["date"]
+        return (since is None or d >= since) and (until is None or d <= until)
+
+    ev = eval_rows()
+    out = []
+    for start, end, tr, te, lam, w in fold_fits(ev, min_train, block_days, want=lambda te: any(map(inside, te))):
+        te = [r for r in te if inside(r)]
+        res = with_config(final_cfg(w), lambda: [pr.predict_match(dict(r["input"])) for r in te])
+        for r, x in zip(te, res):
+            m = r["match"]
+            pk, ck = PICK_BY_BO.get(m.get("best_of"), PICK_BY_BO[3])
+            out.append({"match_id": m.get("match_id"), "date": m["date"], "event": m.get("event"),
+                        "team_a": m["team_a"], "team_b": m["team_b"], "best_of": m.get("best_of"),
+                        "p": x[pk], "interval": list(x[ck]), "scoreline": _modal(x, m.get("best_of")),
+                        "p_elo": r["meta"]["p_elo"], "winner": m["winner"], "actual_scoreline": _actual(m),
+                        "block": start.isoformat()})
+        if progress:
+            progress(f"block {start.isoformat()}..{(end - timedelta(days=1)).isoformat()}: "
+                     f"train {len(tr)}, lambda {lam}, {len(te)} picks")
+    return out
+
+
 def render(rep):
     L = [f"OOF {rep['oof_range'][0]}..{rep['oof_range'][1]}: n={rep['n_oof']} "
          f"(clean window after {rep['clean_window_start_after']}: n={rep['n_clean']})", ""]
@@ -331,8 +407,8 @@ def render(rep):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="walk-forward weight fit")
-    ap.add_argument("--min-train", type=int, default=400)
-    ap.add_argument("--block-days", type=int, default=91)
+    ap.add_argument("--min-train", type=int, default=MIN_TRAIN)
+    ap.add_argument("--block-days", type=int, default=BLOCK_DAYS)
     a = ap.parse_args(argv)
     rep = run(a.min_train, a.block_days)
     print()

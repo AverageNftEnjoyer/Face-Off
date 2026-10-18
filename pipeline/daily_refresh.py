@@ -452,6 +452,8 @@ def write_status(stale, live, errors=None):
     errors = STEP_ERRORS if errors is None else errors
     if errors:
         new["errors"] = list(errors)
+    if "postgres" in old:   # db/pgsync.py's own key: it runs after this and keeps it current
+        new["postgres"] = old["postgres"]
     if old != new:
         with open(STATUS_FILE, "w", encoding="utf-8") as f:
             json.dump(new, f, indent=1)

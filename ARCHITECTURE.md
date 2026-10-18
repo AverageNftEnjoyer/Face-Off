@@ -30,6 +30,7 @@ Face-Off/
 ├── checks/             data-quality gates and freshness / consistency checks
 ├── viewer/             bundle + static page builder, page template, site media
 ├── api/                Vercel serverless functions: the on-demand notes endpoint
+├── db/                 Postgres (Neon) copy: schema, migrations, connection, the only SQL
 ├── tests/              unittest suite (python -m unittest discover -s tests)
 ├── data/               inputs, caches and committed outputs: data only, no code
 ├── assets/             source art (full-size originals; the site uses viewer/media/)
@@ -206,6 +207,24 @@ with no logo falls back to map art from its pool.
 |---|---|
 | `api/notes_api.py` | `GET /api/notes_api`: matchup / team notes on request from the snapshot `viewer/notes-inputs.json` via `model/notes.py`; structured errors, version pinning (409), CDN cache headers, in-instance LRU; `--serve` runs it locally. Decision record: `docs/notes-contracts.md` section 4. |
 
+### `db/`: Postgres (Neon) copy
+
+Optional: the only code that needs a package outside the stdlib (`psycopg`,
+`requirements.txt`), imported lazily in `db/pgconn.py` only, so every module
+imports without it and callers fall back to the JSON files. Contracts:
+`docs/postgres-migration.md`; tables and columns: `db/DATA_DICTIONARY.md`.
+
+| File | Role |
+|---|---|
+| `db/pgconn.py` | `connect()` (URL from `DATABASE_URL` or `.env`, one retry for a Neon cold start, `FACEOFF_PG_SCHEMA` -> search_path, non-public schemas on the direct host because the pooler drops `SET search_path`), `DBError` / `DBUnavailable`, `redact()`, `drop_schema()` for test schemas. |
+| `db/migrate.py` | Applies `db/schema.sql` (version 0001) then `db/migrations/NNNN_*.sql`, each in its own transaction, recorded with a checksum in `schema_migrations`; re-run = no-op, a changed applied file is an error. `--status`. |
+| `db/queries.py` | The only SQL used by the model, refresh and build: `load_records`, `series_since`, `maps_for_series`, `upsert_series` (COPY into temp tables, snapshot reconcile, `IS DISTINCT FROM`), `table_counts`, `record_prediction(s)`, `prediction_history`, `player_form`, `team_form_delta`, `upsert_player_map_stats`. |
+| `db/pgrows.py` | Pure, lossless JSON record <-> `series` / `maps` row mapping (`SERIES_COLS`, `MAP_COLS`, `to_rows`, `from_rows`); byte-identical round trip of both match files. |
+| `db/scoreboard.py` | `PlayerMapStat` shape, `parse_scoreboard()` stub (no per-player K-D source yet: returns []), `validate()` for `player_map_stats` rows. |
+
+Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
+`db/migrations/` (later migrations, none yet), `db/DATA_DICTIONARY.md`.
+
 ### `tests/`
 
 One `test_<area>.py` per area, `unittest` only. `test_architecture.py` keeps
@@ -268,6 +287,8 @@ python -m unittest discover -s tests            # full suite
 python viewer/build_bundle.py viewer/data-bundle.json
 python viewer/build_viewer.py out/index.html     # open out/index.html
 python pipeline/daily_refresh.py --live          # backstop refresh from a home connection
+python db/migrate.py [--status]                  # Postgres schema (needs DATABASE_URL + requirements.txt)
+FACEOFF_PG_TESTS=1 python -m unittest tests.test_db_live   # live database tests in a scratch schema
 ```
 
 ---
@@ -277,6 +298,7 @@ python pipeline/daily_refresh.py --live          # backstop refresh from a home 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative.
 - **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
 - **2026-10-17**: `#rankings` (Face-Off Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup; Valve standings by region; "Model vs Valve" disagreements with a reason line) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
 - **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.

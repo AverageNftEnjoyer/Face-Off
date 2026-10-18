@@ -1,0 +1,187 @@
+# Postgres data dictionary
+
+Every table and view of the Face-Off Postgres database (Neon, Postgres 18,
+no extensions). The DDL is `db/schema.sql` (migration 0001) plus
+`db/migrations/NNNN_*.sql`; this file must list exactly the tables, views and
+columns defined there. Contracts: `docs/postgres-migration.md`.
+
+The JSON files in `data/` stay authoritative until cutover; the database is a
+copy written after each refresh (`db/pgsync.py`) or by the backfill
+(`db/backfill.py`). All SQL lives in `db/queries.py`; the JSON record <-> row
+mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
+`public`), see `db/pgconn.py`.
+
+## Tables
+
+### series
+
+One row per series of `data/matches.json` (source `main`) and
+`data/matches_lower.json` (source `lower`).
+
+- **PK**: `series_id`
+- **Indexes**: `(source, ord)`, `(date)`, `(team_a, date)`, `(team_b, date)`, `(event_page)`
+- **Upsert rule**: `queries.upsert_series`: snapshot reconcile per source.
+  `ON CONFLICT (series_id) DO UPDATE ... WHERE (cols) IS DISTINCT FROM
+  (excluded cols)`, so unchanged rows are not rewritten and `updated_at` moves
+  only on change; rows of that source missing from the snapshot are deleted
+  (only inside `date_from..date_to` for a chunked backfill).
+- **Written by**: `db/pgsync.py`, `db/backfill.py` (via `queries.upsert_series`)
+- **Read by**: `queries.load_records` / `series_since` (the model source switch in `backtest`), the views
+
+| column | type | meaning |
+|---|---|---|
+| `series_id` | text NOT NULL | The record's `match_id` (12-hex, `collect_liquipedia.stable_match_id`). |
+| `source` | text NOT NULL | `main` (matches.json) or `lower` (matches_lower.json); CHECK. |
+| `ord` | integer NOT NULL | Index of the record in its file; `load_records` orders by it (file order matters to the model). |
+| `date` | date NOT NULL | Match day (event-local, no start time). |
+| `event` | text | Event name. |
+| `event_page` | text | Liquipedia page the series was read from (stage pages included). |
+| `tier` | text | Event tier (`S`, `A`; lower also `B`, `C`). |
+| `kind` | text | Lower only: `main`, `qualifier` or `sa_gap`; NULL for main. |
+| `best_of` | smallint | 1, 3 or 5. |
+| `team_a` | text NOT NULL | First team as listed (not a home side). |
+| `team_b` | text NOT NULL | Second team. |
+| `winner` | text NOT NULL | Series winner. |
+| `ext_match_id` | text | Match number printed on the event page; NULL when none. |
+| `extra` | jsonb | Record keys not listed above, plus `__keys__` (the record's own key order) whenever its keys differ from the standard set or order. NULL normally. |
+| `updated_at` | timestamptz NOT NULL | When the row last changed (default `now()`). |
+
+### maps
+
+One row per map of a series, in play order.
+
+- **PK**: `(series_id, map_number)`; `series_id` FK -> `series` ON DELETE CASCADE
+- **Indexes**: the PK only
+- **Upsert rule**: as `series`, in the same `queries.upsert_series` call:
+  `IS DISTINCT FROM` on `(map_name, winner, score_a, score_b)`; maps of a
+  snapshot series beyond its current map list are deleted.
+- **Written by**: `db/pgsync.py`, `db/backfill.py` (via `queries.upsert_series`)
+- **Read by**: `queries.load_records` / `series_since` / `maps_for_series`
+
+| column | type | meaning |
+|---|---|---|
+| `series_id` | text NOT NULL | Series (`series.series_id`). |
+| `map_number` | smallint NOT NULL | 1-based position in the series. |
+| `map_name` | text NOT NULL | Map name (the record's `maps[].map`). |
+| `winner` | text | Team that won the map. |
+| `score_a` | smallint | Rounds won by team_a; NULL (the JSON has no round scores yet). |
+| `score_b` | smallint | Rounds won by team_b; NULL for now. |
+
+### player_map_stats
+
+Per-player kills and deaths per map. Empty until a data source exists (no
+fetched page carries per-player K-D; `db/scoreboard.py` is the stub parser).
+
+- **PK**: `(series_id, map_number, player)`; FK `(series_id, map_number)` -> `maps` ON DELETE CASCADE
+- **Indexes**: `(player)`, `(team)`
+- **Upsert rule**: `queries.upsert_player_map_stats`: rows checked by
+  `scoreboard.validate` first; `ON CONFLICT DO UPDATE` of `team, kills,
+  deaths` only when they differ.
+- **Written by**: nothing yet (a future scoreboard loader via `queries.upsert_player_map_stats`)
+- **Read by**: views `player_form_90d`, `team_form_delta`; `queries.player_form`
+
+| column | type | meaning |
+|---|---|---|
+| `series_id` | text NOT NULL | Series of the map. |
+| `map_number` | smallint NOT NULL | Map within the series (`maps.map_number`). |
+| `player` | text NOT NULL | Lowercased handle (the `stats_build` player key); CHECK `player = lower(player)`. |
+| `team` | text NOT NULL | Team the player played for in that series. |
+| `kills` | smallint NOT NULL | Kills on the map; CHECK >= 0. |
+| `deaths` | smallint NOT NULL | Deaths on the map; CHECK >= 0. |
+| `plus_minus` | smallint | Generated: `kills - deaths` (stored). |
+
+### predictions
+
+One pick per series and model version: live published picks and
+walk-forward out-of-fold picks. No FK to `series` (a pick can precede its
+series row).
+
+- **PK**: `(series_id, model_version)`
+- **Indexes**: `(model_version, date)`, `(date)`, `(team_a)`, `(team_b)`
+- **Upsert rule**: `queries.record_prediction(s)`: while `actual_winner IS
+  NULL` the pick fields (`source` .. `elo_prob`) update to the newest
+  published pick; once a result is attached they are frozen and only
+  `actual_*` may be written (a NULL never clears one). `created_at` never
+  changes; `updated_at` moves only on change.
+- **Written by**: `db/pgsync.py` (live picks from `viewer/data-bundle.json`, results), `db/backfill.py` (walk-forward picks)
+- **Read by**: `queries.prediction_history`
+
+| column | type | meaning |
+|---|---|---|
+| `series_id` | text NOT NULL | Series (`series.series_id` once it exists; for a live pick, the event match's id). |
+| `model_version` | text NOT NULL | `live-<SHIPPED_FIT_END>-<sha1(json(predictor.CONFIG, sort_keys))[:8]>` or `walkforward-<SHIPPED_FIT_END>`. |
+| `source` | text NOT NULL | `walkforward` or `live`; CHECK. |
+| `date` | date NOT NULL | Match day. |
+| `event` | text | Event name. |
+| `team_a` | text NOT NULL | First team. |
+| `team_b` | text NOT NULL | Second team. |
+| `best_of` | smallint | Format the pick is for. |
+| `predicted_prob` | double precision NOT NULL | P(team_a wins) at the match's best_of, full precision. |
+| `predicted_scoreline` | text | Modal scoreline, e.g. `2-0`. |
+| `interval_lo` | double precision | Lower end of the pick's interval. |
+| `interval_hi` | double precision | Upper end of the pick's interval. |
+| `elo_prob` | double precision | Elo-only P(team_a). |
+| `actual_winner` | text | Series winner once known. |
+| `actual_scoreline` | text | Actual scoreline once known. |
+| `created_at` | timestamptz NOT NULL | First recorded (default `now()`; never changes). |
+| `updated_at` | timestamptz NOT NULL | Last change (default `now()`). |
+
+### schema_migrations
+
+Applied migrations.
+
+- **PK**: `version`
+- **Indexes**: the PK only
+- **Upsert rule**: insert only, one row per applied migration; a changed file of an applied migration is an error.
+- **Written by**: `db/migrate.py`
+- **Read by**: `db/migrate.py` (`--status`), `queries.table_counts`
+
+| column | type | meaning |
+|---|---|---|
+| `version` | text NOT NULL | `0001` (`db/schema.sql`) or the `NNNN` of `db/migrations/NNNN_<name>.sql`. |
+| `name` | text NOT NULL | `schema` or the file's `<name>`. |
+| `checksum` | text NOT NULL | sha1 of the file (`\r\n` normalised). |
+| `applied_at` | timestamptz NOT NULL | When it was applied (default `now()`). |
+
+## Views
+
+Both are empty while `player_map_stats` is empty.
+
+### player_form_90d
+
+Each player's mean plus_minus per map over the 90 days to the anchor date
+`(SELECT max(date) FROM series)`, against their mean over the 365 days
+before that window. Recent window `(anchor - 90, anchor]`, base window
+`(anchor - 455, anchor - 90]`. Only players with a map in the recent window.
+
+- **Read by**: `queries.player_form` (same numbers for `days=90`)
+
+| column | type | meaning |
+|---|---|---|
+| `player` | text | Lowercased handle. |
+| `team` | text | The player's team on their newest map in the recent window. |
+| `maps_90d` | bigint | Maps in the recent window. |
+| `pm_90d` | double precision | Mean plus_minus per map in the recent window. |
+| `maps_base` | bigint | Maps in the base window. |
+| `pm_base` | double precision | Mean plus_minus per map in the base window (NULL with no maps). |
+| `form_delta` | double precision | `pm_90d - pm_base` (NULL without a base). |
+
+### team_form_delta
+
+Per team and event: the five players with the most maps for that team in
+that event (ties by player name) and the sum of their form deltas going in.
+`event_start` = the event page's first series date. Point in time: only
+series dated before `event_start` are used; recent window
+`[event_start - 90, event_start)`, base window
+`[event_start - 455, event_start - 90)`. A starter without maps in both
+windows adds nothing to the sum.
+
+- **Read by**: `queries.team_form_delta`
+
+| column | type | meaning |
+|---|---|---|
+| `team` | text | Team. |
+| `event_page` | text | Event page (`series.event_page`). |
+| `event_start` | date | First series date of that event page. |
+| `starters` | text[] | The (up to) five players, most maps first. |
+| `form_delta` | double precision | Sum over the starters of recent mean minus base mean plus_minus (NULL when no starter has both). |

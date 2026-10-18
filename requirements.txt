@@ -1,0 +1,2 @@
+# Optional: only db/ (the Postgres copy) uses it; without it everything falls back to the JSON files.
+psycopg[binary]==3.3.6

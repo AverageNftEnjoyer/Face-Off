@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""
+queries.py -- every SQL statement the model, the refresh and the build run
+against Postgres. Nothing else in the repo writes SQL for these tables.
+
+Each function takes an optional `conn` (a pgconn.connect() connection). With
+conn=None it opens its own, commits on success and closes it. With a conn
+passed in it never commits: the caller owns the transaction. Failures raise
+pgconn.DBUnavailable (no usable database) or pgconn.DBError (anything else),
+with redacted messages; a function never returns a silent None. Bad input
+(an unknown source, an invalid record) raises ValueError before any SQL.
+
+The record <-> row mapping lives in db/pgrows.py (SERIES_COLS / MAP_COLS).
+Schema and column meanings: db/schema.sql, db/DATA_DICTIONARY.md.
+"""
+import contextlib
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+
+import pgconn  # noqa: E402
+import pgrows  # noqa: E402
+import scoreboard  # noqa: E402
+from pgconn import DBError, DBUnavailable  # noqa: E402,F401  (re-exported for callers)
+
+S_COLS = pgrows.SERIES_COLS
+M_COLS = pgrows.MAP_COLS
+PRED_KEY = ("series_id", "model_version")
+PRED_PICK = ("source", "date", "event", "team_a", "team_b", "best_of", "predicted_prob",
+             "predicted_scoreline", "interval_lo", "interval_hi", "elo_prob")
+PRED_ACTUAL = ("actual_winner", "actual_scoreline")
+PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
+PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
+PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
+TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations")
+
+
+@contextlib.contextmanager
+def _session(conn):
+    own = conn is None
+    c = None
+    try:
+        c = pgconn.connect() if own else conn
+        yield c
+        if own:
+            c.commit()
+    except Exception as e:
+        if own and c is not None:
+            try:
+                c.rollback()
+            except Exception:
+                pass
+        raise pgconn.as_db_error(e) from None
+    finally:
+        if own and c is not None:
+            c.close()
+
+
+def _cols(cols, prefix=""):
+    return ", ".join(prefix + c for c in cols)
+
+
+def _source(source):
+    if source not in pgrows.SOURCES:
+        raise ValueError(f"source must be one of {pgrows.SOURCES}, not {source!r}")
+    return source
+
+
+def _iso(v):
+    return v.isoformat() if hasattr(v, "isoformat") and not isinstance(v, str) else v
+
+
+def _returning_flags(cur):
+    """The boolean first column of every result set of an executemany(returning=True)."""
+    out = []
+    while True:
+        if cur.pgresult is not None and cur.description is not None:
+            out += [r[0] for r in cur.fetchall()]
+        if not cur.nextset():
+            break
+    return out
+
+
+# ---------------------------------------------------------------- series / maps
+
+def _records(cur, conds, params):
+    """conds: [(series column, SQL condition on it)], ANDed."""
+    where = " AND ".join(f"s.{col} {cond}" for col, cond in conds)
+    cur.execute(f"SELECT {_cols(S_COLS, 's.')} FROM series s WHERE {where} ORDER BY s.ord, s.series_id", params)
+    srows = cur.fetchall()
+    cur.execute(f"SELECT {_cols(M_COLS, 'm.')} FROM maps m JOIN series s ON s.series_id = m.series_id"
+                f" WHERE {where} ORDER BY s.ord, m.map_number", params)
+    return pgrows.from_rows(srows, cur.fetchall())
+
+
+def load_records(source, conn=None):
+    """The JSON records of one source in file order, == json.load of
+    data/matches.json (source "main") or data/matches_lower.json ("lower").
+
+    SQL: SELECT <pgrows.SERIES_COLS> FROM series WHERE source = %s ORDER BY ord;
+         SELECT <pgrows.MAP_COLS> FROM maps JOIN series ... WHERE source = %s
+         ORDER BY ord, map_number; then pgrows.from_rows.
+    Rows: one record per series of that source (2,416 main / 9,140 lower on
+    2026-10-17); [] on an empty table. Raises DBUnavailable / DBError."""
+    _source(source)
+    with _session(conn) as c, c.cursor() as cur:
+        return _records(cur, [("source", "= %s")], (source,))
+
+
+def series_since(date, source="main", conn=None):
+    """JSON records of `source` dated on or after `date` ('YYYY-MM-DD'), in
+    file order (same shape as load_records).
+
+    SQL: as load_records with AND date >= %s.
+    Rows: 0..all of the source. Raises DBUnavailable / DBError."""
+    _source(source)
+    with _session(conn) as c, c.cursor() as cur:
+        return _records(cur, [("source", "= %s"), ("date", ">= %s::date")], (source, str(date)))
+
+
+def records_between(source, date_from=None, date_to=None, conn=None):
+    """JSON records of `source` dated in [date_from, date_to] ('YYYY-MM-DD',
+    inclusive; None = open end), in file order (same shape as load_records).
+    The backfill's verification read.
+
+    SQL: as load_records with AND date >= %s::date AND date <= %s::date.
+    Rows: 0..all of the source. Raises DBUnavailable / DBError."""
+    _source(source)
+    conds, params = [("source", "= %s")], [source]
+    if date_from is not None:
+        conds.append(("date", ">= %s::date"))
+        params.append(str(date_from))
+    if date_to is not None:
+        conds.append(("date", "<= %s::date"))
+        params.append(str(date_to))
+    with _session(conn) as c, c.cursor() as cur:
+        return _records(cur, conds, tuple(params))
+
+
+def window_counts(date_from=None, date_to=None, model_version=None, conn=None):
+    """Row counts of every data table restricted to series / picks dated in
+    [date_from, date_to] (inclusive; None = open end).
+
+    SQL: SELECT source, count(*) FROM series WHERE <window> GROUP BY source;
+         the same over maps JOIN series; SELECT count(*) FROM player_map_stats
+         JOIN series WHERE <window>; SELECT count(*) FROM predictions WHERE
+         <window> [AND model_version = %s].
+    Returns {"series.main", "series.lower", "maps.main", "maps.lower",
+    "player_map_stats", "predictions"}: ints, 0 when empty.
+    Raises DBUnavailable / DBError."""
+    p = {"lo": date_from, "hi": date_to, "mv": model_version}
+    win = "(%(lo)s::date IS NULL OR {d} >= %(lo)s::date) AND (%(hi)s::date IS NULL OR {d} <= %(hi)s::date)"
+    sw = win.format(d="s.date")
+    out = {}
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT s.source, count(*) FROM series s WHERE {sw} GROUP BY s.source", p)
+        by = dict(cur.fetchall())
+        cur.execute(f"SELECT s.source, count(*) FROM maps m JOIN series s ON s.series_id = m.series_id"
+                    f" WHERE {sw} GROUP BY s.source", p)
+        bym = dict(cur.fetchall())
+        for s in pgrows.SOURCES:
+            out[f"series.{s}"] = by.get(s, 0)
+            out[f"maps.{s}"] = bym.get(s, 0)
+        cur.execute(f"SELECT count(*) FROM player_map_stats x JOIN series s ON s.series_id = x.series_id"
+                    f" WHERE {sw}", p)
+        out["player_map_stats"] = cur.fetchone()[0]
+        cur.execute(f"SELECT count(*) FROM predictions WHERE {win.format(d='date')}"
+                    " AND (%(mv)s::text IS NULL OR model_version = %(mv)s::text)", p)
+        out["predictions"] = cur.fetchone()[0]
+    return out
+
+
+def maps_for_series(series_id, conn=None):
+    """The maps of one series as dicts keyed by pgrows.MAP_COLS, in play order.
+
+    SQL: SELECT <MAP_COLS> FROM maps WHERE series_id = %s ORDER BY map_number.
+    Rows: 0 (unknown series, or no map list) to 5. Raises DBUnavailable / DBError."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT {_cols(M_COLS)} FROM maps WHERE series_id = %s ORDER BY map_number", (series_id,))
+        return [dict(zip(M_COLS, r)) for r in cur.fetchall()]
+
+
+def upsert_series(conn, source, records, date_from=None, date_to=None):
+    """Reconcile `series` and `maps` of one source with a snapshot.
+
+    `records` is the WHOLE file in file order (ord = index in it). With
+    date_from / date_to ('YYYY-MM-DD', inclusive) only records in that range
+    are written and only rows of that source in that range can be deleted (a
+    chunked backfill); without them the whole source is reconciled.
+
+    SQL (one transaction; the caller commits when it passed conn):
+      COPY the rows into temp tables _fo_series / _fo_maps;
+      DELETE FROM series WHERE source = %s [AND date in range] AND series_id
+        not in the snapshot (their maps go by ON DELETE CASCADE);
+      DELETE FROM maps of snapshot series whose map_number is not in the snapshot;
+      INSERT INTO series SELECT ... ON CONFLICT (series_id) DO UPDATE SET ...,
+        updated_at = now() WHERE (cols) IS DISTINCT FROM (excluded cols);
+      the same for maps on (series_id, map_number).
+    Unchanged rows are not rewritten. Returns {"series": {"inserted",
+    "updated", "deleted", "unchanged"}, "maps": {...}} (row counts; maps
+    "deleted" includes cascaded ones). Raises ValueError for records pgrows
+    cannot map, DBUnavailable / DBError otherwise."""
+    _source(source)
+    srows, mrows = pgrows.to_rows(records, source)
+    di = S_COLS.index("date")
+    if date_from or date_to:
+        lo, hi = str(date_from or "0000-00-00"), str(date_to or "9999-99-99")
+        srows = [r for r in srows if lo <= r[di] <= hi]
+        keep = {r[0] for r in srows}
+        mrows = [r for r in mrows if r[0] in keep]
+    ei = S_COLS.index("extra")
+    srows = [r[:ei] + (None if r[ei] is None else json.dumps(r[ei], ensure_ascii=False),) + r[ei + 1:]
+             for r in srows]
+    upd_s = [c for c in S_COLS if c != "series_id"]
+    upd_m = [c for c in M_COLS if c not in ("series_id", "map_number")]
+    counts = {}
+    with _session(conn) as c, c.cursor() as cur:
+        for t, like, cols, rows in (("_fo_series", "series", S_COLS, srows), ("_fo_maps", "maps", M_COLS, mrows)):
+            cur.execute(f"DROP TABLE IF EXISTS pg_temp.{t}")
+            cur.execute(f"CREATE TEMP TABLE {t} (LIKE {like} INCLUDING DEFAULTS) ON COMMIT DROP")
+            with cur.copy(f"COPY {t} ({_cols(cols)}) FROM STDIN") as cp:
+                for r in rows:
+                    cp.write_row(r)
+            cur.execute(f"ANALYZE {t}")
+
+        cur.execute(
+            "WITH gone AS (DELETE FROM series s WHERE s.source = %(src)s"
+            " AND (%(lo)s::date IS NULL OR s.date >= %(lo)s::date)"
+            " AND (%(hi)s::date IS NULL OR s.date <= %(hi)s::date)"
+            " AND NOT EXISTS (SELECT 1 FROM _fo_series t WHERE t.series_id = s.series_id)"
+            " RETURNING s.series_id)"
+            " SELECT (SELECT count(*) FROM gone),"
+            " (SELECT count(*) FROM maps m WHERE m.series_id IN (SELECT series_id FROM gone))",
+            {"src": source, "lo": date_from, "hi": date_to})
+        s_del, m_cascade = cur.fetchone()
+        cur.execute("DELETE FROM maps m USING _fo_series t WHERE m.series_id = t.series_id"
+                    " AND NOT EXISTS (SELECT 1 FROM _fo_maps x"
+                    " WHERE x.series_id = m.series_id AND x.map_number = m.map_number)")
+        m_del = cur.rowcount + m_cascade
+
+        for name, t, cols, key, upd, n, deleted in (
+                ("series", "_fo_series", S_COLS, ("series_id",), upd_s, len(srows), s_del),
+                ("maps", "_fo_maps", M_COLS, ("series_id", "map_number"), upd_m, len(mrows), m_del)):
+            sets = ", ".join(f"{x} = excluded.{x}" for x in upd)
+            if name == "series":
+                sets += ", updated_at = now()"
+            cur.execute(f"INSERT INTO {name} ({_cols(cols)}) SELECT {_cols(cols)} FROM {t}"
+                        f" ON CONFLICT ({_cols(key)}) DO UPDATE SET {sets}"
+                        f" WHERE ({_cols(upd, name + '.')}) IS DISTINCT FROM ({_cols(upd, 'excluded.')})"
+                        " RETURNING (xmax = 0)")
+            flags = [r[0] for r in cur.fetchall()]
+            ins = sum(1 for f in flags if f)
+            counts[name] = {"inserted": ins, "updated": len(flags) - ins, "deleted": deleted,
+                            "unchanged": n - len(flags)}
+        cur.execute("DROP TABLE IF EXISTS pg_temp._fo_series, pg_temp._fo_maps")
+    return counts
+
+
+def table_counts(conn=None):
+    """Row count of every table, plus series per source.
+
+    SQL: SELECT count(*) FROM <each table>; SELECT source, count(*) FROM
+    series GROUP BY source.
+    Returns {"series", "series.main", "series.lower", "maps",
+    "player_map_stats", "predictions", "schema_migrations"}: ints, 0 when
+    empty. Raises DBUnavailable / DBError (a missing table: run db/migrate.py)."""
+    with _session(conn) as c, c.cursor() as cur:
+        out = {}
+        for t in TABLES:
+            cur.execute(f"SELECT count(*) FROM {t}")
+            out[t] = cur.fetchone()[0]
+        cur.execute("SELECT source, count(*) FROM series GROUP BY source")
+        by = dict(cur.fetchall())
+        for s in pgrows.SOURCES:
+            out[f"series.{s}"] = by.get(s, 0)
+        return out
+
+
+# ---------------------------------------------------------------- player form
+
+def upsert_player_map_stats(conn, rows):
+    """Write scoreboard rows (scoreboard.PlayerMapStat or dicts) to
+    player_map_stats.
+
+    SQL: INSERT INTO player_map_stats (series_id, map_number, player, team,
+    kills, deaths) VALUES ... ON CONFLICT (series_id, map_number, player) DO
+    UPDATE SET team, kills, deaths WHERE (...) IS DISTINCT FROM (excluded ...)
+    (executemany). Returns {"inserted", "updated", "unchanged"} row counts.
+    Raises ValueError when scoreboard.validate finds problems (nothing is
+    written), DBUnavailable / DBError otherwise (a row whose map is not in
+    `maps` fails the FK)."""
+    rows = list(rows)
+    problems = scoreboard.validate(rows)
+    if problems:
+        raise ValueError(f"{len(problems)} invalid player_map_stats rows: " + "; ".join(problems[:10]))
+    if not rows:
+        return {"inserted": 0, "updated": 0, "unchanged": 0}
+    params = [tuple(scoreboard.as_dict(r)[c] for c in PMS_COLS) for r in rows]
+    upd = ("team", "kills", "deaths")
+    q = (f"INSERT INTO player_map_stats ({_cols(PMS_COLS)}) VALUES ({', '.join(['%s'] * len(PMS_COLS))})"
+         " ON CONFLICT (series_id, map_number, player) DO UPDATE SET "
+         + ", ".join(f"{x} = excluded.{x}" for x in upd)
+         + f" WHERE ({_cols(upd, 'player_map_stats.')}) IS DISTINCT FROM ({_cols(upd, 'excluded.')})"
+         " RETURNING (xmax = 0)")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.executemany(q, params, returning=True)
+        flags = _returning_flags(cur)
+    ins = sum(1 for f in flags if f)
+    return {"inserted": ins, "updated": len(flags) - ins, "unchanged": len(params) - len(flags)}
+
+
+def player_form(player, days=90, conn=None):
+    """One player's form: mean plus_minus per map over the `days` days to the
+    anchor (newest series date) minus their mean over the 365 days before.
+    days=90 gives the same numbers as the view player_form_90d.
+
+    SQL: WITH anchor AS (SELECT max(date) FROM series) SELECT team (newest
+    recent map), count / avg(plus_minus) FILTER (recent), count / avg FILTER
+    (base) FROM player_map_stats JOIN series WHERE player = %s AND date in
+    (anchor - days - 365, anchor].
+    Rows: always one dict {player, days, anchor, team, maps_recent,
+    pm_recent, maps_base, pm_base, form_delta}; with no maps the counts are
+    0 and the means None (player_map_stats is empty until a source exists).
+    Raises DBUnavailable / DBError."""
+    days = int(days)
+    if days < 1:
+        raise ValueError("days must be >= 1")
+    q = ("WITH anchor AS (SELECT max(date) AS d FROM series),"
+         " pm AS (SELECT p.team, p.plus_minus, s.date, s.series_id, p.map_number,"
+         "        s.date > a.d - %(days)s::integer AS recent"
+         "        FROM player_map_stats p JOIN series s ON s.series_id = p.series_id CROSS JOIN anchor a"
+         "        WHERE p.player = %(player)s AND s.date > a.d - (%(days)s::integer + 365) AND s.date <= a.d)"
+         " SELECT (SELECT d FROM anchor),"
+         " (array_agg(team ORDER BY date DESC, series_id DESC, map_number DESC) FILTER (WHERE recent))[1],"
+         " count(*) FILTER (WHERE recent), avg(plus_minus) FILTER (WHERE recent)::double precision,"
+         " count(*) FILTER (WHERE NOT recent), avg(plus_minus) FILTER (WHERE NOT recent)::double precision"
+         " FROM pm")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(q, {"days": days, "player": str(player).lower()})
+        anchor, team, n_r, pm_r, n_b, pm_b = cur.fetchone()
+    return {"player": str(player).lower(), "days": days, "anchor": _iso(anchor), "team": team,
+            "maps_recent": n_r, "pm_recent": pm_r, "maps_base": n_b, "pm_base": pm_b,
+            "form_delta": None if pm_r is None or pm_b is None else pm_r - pm_b}
+
+
+def team_form_delta(team, event_page, conn=None):
+    """A team's summed starter form delta going into an event (view
+    team_form_delta; point in time: nothing on or after event_start).
+
+    SQL: SELECT team, event_page, event_start, starters, form_delta FROM
+    team_form_delta WHERE team = %s AND event_page = %s.
+    Rows: 0 or 1; returns that row as a dict (event_start 'YYYY-MM-DD',
+    starters a list), or {..., event_start: None, starters: [], form_delta:
+    None} when the team has no scoreboard rows in that event.
+    Raises DBUnavailable / DBError."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT team, event_page, event_start, starters, form_delta FROM team_form_delta"
+                    " WHERE team = %s AND event_page = %s", (team, event_page))
+        r = cur.fetchone()
+    if r is None:
+        return {"team": team, "event_page": event_page, "event_start": None, "starters": [], "form_delta": None}
+    return {"team": r[0], "event_page": r[1], "event_start": _iso(r[2]), "starters": list(r[3] or []),
+            "form_delta": r[4]}
+
+
+# ---------------------------------------------------------------- predictions
+
+def _pred_sql():
+    pick = [f"CASE WHEN predictions.actual_winner IS NULL THEN excluded.{x} ELSE predictions.{x} END"
+            for x in PRED_PICK]
+    actual = [f"COALESCE(excluded.{x}, predictions.{x})" for x in PRED_ACTUAL]
+    new = pick + actual
+    old = [f"predictions.{x}" for x in PRED_PICK + PRED_ACTUAL]
+    sets = ", ".join(f"{x} = {v}" for x, v in zip(PRED_PICK + PRED_ACTUAL, new))
+    return (f"INSERT INTO predictions ({_cols(PRED_COLS)}) VALUES ({', '.join(['%s'] * len(PRED_COLS))})"
+            f" ON CONFLICT (series_id, model_version) DO UPDATE SET {sets}, updated_at = now()"
+            f" WHERE ({', '.join(old)}) IS DISTINCT FROM ({', '.join(new)})"
+            " RETURNING (xmax = 0)")
+
+
+def record_predictions(rows, conn=None):
+    """Upsert picks (dicts keyed by PRED_COLS; PRED_REQUIRED must be present).
+
+    Rule: while a row's actual_winner IS NULL its pick fields (PRED_PICK)
+    update to the newest pick; once a result is attached they are frozen and
+    only actual_winner / actual_scoreline change (a None never clears one).
+    created_at never changes; updated_at moves only when something changed.
+
+    SQL: INSERT INTO predictions (...) VALUES (...) ON CONFLICT (series_id,
+    model_version) DO UPDATE SET pick = CASE WHEN predictions.actual_winner
+    IS NULL THEN excluded.pick ELSE predictions.pick END, actual =
+    COALESCE(excluded.actual, predictions.actual) WHERE (old) IS DISTINCT
+    FROM (new) RETURNING (xmax = 0)  (executemany).
+    Returns {"inserted", "updated", "unchanged"}. Raises ValueError for a
+    row missing a required field, DBUnavailable / DBError otherwise."""
+    params = []
+    for i, r in enumerate(rows):
+        missing = [k for k in PRED_REQUIRED if r.get(k) is None]
+        unknown = [k for k in r if k not in PRED_COLS]
+        if missing or unknown:
+            raise ValueError(f"prediction {i}: missing {missing}, unknown {unknown}")
+        params.append(tuple(str(r[k]) if k == "date" else r.get(k) for k in PRED_COLS))
+    if not params:
+        return {"inserted": 0, "updated": 0, "unchanged": 0}
+    with _session(conn) as c, c.cursor() as cur:
+        cur.executemany(_pred_sql(), params, returning=True)
+        flags = _returning_flags(cur)
+    ins = sum(1 for f in flags if f)
+    return {"inserted": ins, "updated": len(flags) - ins, "unchanged": len(params) - len(flags)}
+
+
+def record_prediction(series_id, model_version, *, source, date, team_a, team_b, predicted_prob,
+                      event=None, best_of=None, predicted_scoreline=None, interval_lo=None,
+                      interval_hi=None, elo_prob=None, actual_winner=None, actual_scoreline=None,
+                      conn=None):
+    """Upsert one pick under the predictions rule (see record_predictions).
+
+    SQL: the record_predictions statement for one row.
+    Returns "inserted", "updated" or "unchanged". Raises ValueError /
+    DBUnavailable / DBError."""
+    row = {"series_id": series_id, "model_version": model_version, "source": source, "date": date,
+           "event": event, "team_a": team_a, "team_b": team_b, "best_of": best_of,
+           "predicted_prob": predicted_prob, "predicted_scoreline": predicted_scoreline,
+           "interval_lo": interval_lo, "interval_hi": interval_hi, "elo_prob": elo_prob,
+           "actual_winner": actual_winner, "actual_scoreline": actual_scoreline}
+    n = record_predictions([row], conn=conn)
+    return next(k for k in ("inserted", "updated", "unchanged") if n[k])
+
+
+def delete_predictions(conn, model_version, keep_ids, date_from=None, date_to=None):
+    """Snapshot reconcile of one model_version's picks: delete its rows dated
+    in [date_from, date_to] (inclusive; None = open end) whose series_id is
+    not in `keep_ids` (the backfill drops walk-forward picks that are no
+    longer out-of-fold picks).
+
+    SQL: DELETE FROM predictions WHERE model_version = %s AND <window> AND
+    NOT (series_id = ANY(%s)).
+    Returns the number of rows deleted. Raises DBUnavailable / DBError."""
+    if not model_version:
+        raise ValueError("model_version is required")
+    p = {"mv": model_version, "lo": date_from, "hi": date_to, "keep": sorted(set(keep_ids))}
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("DELETE FROM predictions WHERE model_version = %(mv)s"
+                    " AND (%(lo)s::date IS NULL OR date >= %(lo)s::date)"
+                    " AND (%(hi)s::date IS NULL OR date <= %(hi)s::date)"
+                    " AND NOT (series_id = ANY(%(keep)s::text[]))", p)
+        return cur.rowcount
+
+
+def prediction_history(model_version=None, conn=None):
+    """Stored picks, optionally of one model_version, as dicts (every
+    predictions column; date 'YYYY-MM-DD'), ordered by date, series_id,
+    model_version.
+
+    SQL: SELECT * FROM predictions [WHERE model_version = %s] ORDER BY date,
+    series_id, model_version.
+    Rows: 0..all. Raises DBUnavailable / DBError."""
+    cols = PRED_COLS + ("created_at", "updated_at")
+    q = f"SELECT {_cols(cols)} FROM predictions"
+    params = ()
+    if model_version is not None:
+        q += " WHERE model_version = %s"
+        params = (model_version,)
+    q += " ORDER BY date, series_id, model_version"
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(q, params)
+        out = [dict(zip(cols, r)) for r in cur.fetchall()]
+    for d in out:
+        d["date"] = _iso(d["date"])
+    return out

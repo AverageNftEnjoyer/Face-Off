@@ -246,10 +246,39 @@ def fit_temperature(logits, ys, lo=0.01, hi=5.0, iters=100):
 # ============================================================================
 # data + point-in-time features
 # ============================================================================
+def _postgres_source(source, json_records):
+    """FACEOFF_DATA_SOURCE=postgres only: the Postgres copy of one data file
+    (queries.load_records) when it equals the JSON records read from the
+    checkout, else the JSON records with a WARNING on stderr. The JSON files
+    stay authoritative until cutover (docs/postgres-migration.md)."""
+    try:
+        import queries   # db/: imported only here, so the default path loads nothing new
+    except ImportError as e:
+        print(f"WARNING data source: postgres unavailable ({type(e).__name__}: {e}); "
+              f"using the JSON {source} records", file=sys.stderr)
+        return json_records
+    try:
+        records = queries.load_records(source)
+    except Exception as e:  # DBUnavailable / DBError, or anything else: never break a build
+        import pgconn
+        print(f"WARNING data source: postgres unavailable ({pgconn.redact(f'{type(e).__name__}: {e}')}); "
+              f"using the JSON {source} records", file=sys.stderr)
+        return json_records
+    if records != json_records:
+        print(f"WARNING data source: postgres {source} series differ from the JSON ({len(records)} vs "
+              f"{len(json_records)} records); using the JSON records", file=sys.stderr)
+        return json_records
+    print(f"data source: postgres ({len(records)} {source} series, matches the JSON)")
+    return records
+
+
 def load_matches(path=None):
+    real = not path
     path = path or os.path.join(DATA, "matches.json")
     with open(path, encoding="utf-8") as f:
         ms = json.load(f)
+    if real and os.environ.get("FACEOFF_DATA_SOURCE") == "postgres":
+        ms = _postgres_source("main", ms)
     for i, m in enumerate(ms):
         m.setdefault("id", i)
     return sorted(ms, key=lambda m: (m["date"], m["id"]))
@@ -279,6 +308,7 @@ def read_lower(path=None):
     id ("L", i). [] when the file is missing or unreadable (a warning:
     lower-tier data is optional and must never break a build). Records that
     fail valid_lower are skipped and counted in the warning."""
+    real = not path
     path = path or LOWER_PATH
     try:
         with open(path, encoding="utf-8") as f:
@@ -289,6 +319,8 @@ def read_lower(path=None):
         print(f"WARNING lower-tier data unavailable ({type(e).__name__}: {e}); ratings use S/A series only",
               file=sys.stderr)
         return []
+    if real and os.environ.get("FACEOFF_DATA_SOURCE") == "postgres":
+        ms = _postgres_source("lower", ms)
     out = []
     for i, m in enumerate(ms):
         if isinstance(m, dict) and valid_lower(m):
