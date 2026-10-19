@@ -219512,5 +219512,249 @@
   "ext_match_id": null,
   "tier": "C",
   "kind": "qualifier"
+ },
+ {
+  "match_id": "67fce43fc449",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "ASTRAL Esports",
+  "team_b": "Leo Team",
+  "winner": "ASTRAL Esports",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "ASTRAL Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399597",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "e246a5ed6e9e",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Aimclub (Romanian team)",
+  "team_b": "BASEMENT BOYS",
+  "winner": "BASEMENT BOYS",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BASEMENT BOYS"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399591",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "4afb7d870d7e",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "BC.Game Esports",
+  "team_b": "Drama Esports",
+  "winner": "BC.Game Esports",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BC.Game Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399592",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "886562f299ac",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "INFINITE",
+  "team_b": "Insiders Esport",
+  "winner": "INFINITE",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "INFINITE"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399590",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "0116618f2c04",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "INFINITE",
+  "team_b": "BASEMENT BOYS",
+  "winner": "INFINITE",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "INFINITE"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399598",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "f891d7f04bdf",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Iberian Soul",
+  "team_b": "HYPERSPIRIT",
+  "winner": "Iberian Soul",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "Iberian Soul"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399594",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b8c6920d7e43",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "SAW",
+  "team_b": "Bayankhongor",
+  "winner": "SAW",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "SAW"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399596",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "fd7ce27e4593",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Sashi Esport",
+  "team_b": "MOUZ NXT",
+  "winner": "Sashi Esport",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "Sashi Esport"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399595",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "61933d4ed899",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "WhiteBIT Team",
+  "team_b": "Nexus Gaming",
+  "winner": "WhiteBIT Team",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "WhiteBIT Team"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399593",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "04e668fc684d",
+  "date": "2026-10-19",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "GenOne",
+  "team_b": "FORZE Reload",
+  "winner": "FORZE Reload",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "FORZE Reload"
+   },
+   {
+    "map": "Anubis",
+    "winner": "FORZE Reload"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399095",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "519a615c647b",
+  "date": "2026-10-19",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "Team ACES",
+  "team_b": "BAKS Esports",
+  "winner": "Team ACES",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Team ACES"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team ACES"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399096",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b19fe1bdddb7",
+  "date": "2026-10-19",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "Betclic Apogee Esports",
+  "team_b": "Team Spirit Academy",
+  "winner": "Betclic Apogee Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "Team Spirit Academy"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Betclic Apogee Esports"
+   },
+   {
+    "map": "Cache",
+    "winner": "Betclic Apogee Esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399772",
+  "tier": "B",
+  "kind": "qualifier"
  }
 ]
