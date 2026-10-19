@@ -219514,6 +219514,60 @@
   "kind": "qualifier"
  },
  {
+  "match_id": "c14443dfc233",
+  "date": "2026-10-19",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Bushido Wildcats",
+  "team_b": "Saint Sinners",
+  "winner": "Saint Sinners",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "Saint Sinners"
+   },
+   {
+    "map": "Inferno",
+    "winner": "Bushido Wildcats"
+   },
+   {
+    "map": "Inferno",
+    "winner": "Saint Sinners"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399318",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "33fce2319eeb",
+  "date": "2026-10-19",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "G2 Ares",
+  "team_b": "mellren",
+  "winner": "G2 Ares",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "G2 Ares"
+   },
+   {
+    "map": "Ancient",
+    "winner": "mellren"
+   },
+   {
+    "map": "Inferno",
+    "winner": "G2 Ares"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399319",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "67fce43fc449",
   "date": "2026-10-19",
   "event": "DraculaN Season 7",
@@ -219529,6 +219583,33 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399597",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "d0128cf1d246",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "ASTRAL Esports",
+  "team_b": "Leo Team",
+  "winner": "ASTRAL Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "ASTRAL Esports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Leo Team"
+   },
+   {
+    "map": "Cache",
+    "winner": "ASTRAL Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399609",
   "tier": "B",
   "kind": "main"
  },
@@ -219552,6 +219633,29 @@
   "kind": "main"
  },
  {
+  "match_id": "58f11393e54d",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "BASEMENT BOYS",
+  "team_b": "Aimclub (Romanian team)",
+  "winner": "BASEMENT BOYS",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BASEMENT BOYS"
+   },
+   {
+    "map": "Dust2",
+    "winner": "BASEMENT BOYS"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399606",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "4afb7d870d7e",
   "date": "2026-10-19",
   "event": "DraculaN Season 7",
@@ -219567,6 +219671,98 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399592",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "5ce388c9fbf7",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "BC.Game Esports",
+  "team_b": "WhiteBIT Team",
+  "winner": "BC.Game Esports",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "BC.Game Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399599",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "49c04cdf9bb0",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Bayankhongor",
+  "team_b": "Leo Team",
+  "winner": "Leo Team",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Leo Team"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Leo Team"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399605",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "9b912b59b542",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Drama Esports",
+  "team_b": "Nexus Gaming",
+  "winner": "Nexus Gaming",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Drama Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Nexus Gaming"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Nexus Gaming"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399603",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b95a1c231f21",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "HYPERSPIRIT",
+  "team_b": "MOUZ NXT",
+  "winner": "HYPERSPIRIT",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "HYPERSPIRIT"
+   },
+   {
+    "map": "Cache",
+    "winner": "HYPERSPIRIT"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399604",
   "tier": "B",
   "kind": "main"
  },
@@ -219628,6 +219824,52 @@
   "kind": "main"
  },
  {
+  "match_id": "3c2a7edd0890",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Iberian Soul",
+  "team_b": "Sashi Esport",
+  "winner": "Iberian Soul",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "Iberian Soul"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399600",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "3c19ff9124c9",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Insiders Esport",
+  "team_b": "Aimclub (Romanian team)",
+  "winner": "Aimclub (Romanian team)",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Aimclub (Romanian team)"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Insiders Esport"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Aimclub (Romanian team)"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399602",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "b8c6920d7e43",
   "date": "2026-10-19",
   "event": "DraculaN Season 7",
@@ -219643,6 +219885,25 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399596",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "a3eda9216ca8",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "SAW",
+  "team_b": "ASTRAL Esports",
+  "winner": "SAW",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "SAW"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399601",
   "tier": "B",
   "kind": "main"
  },
@@ -219666,6 +219927,29 @@
   "kind": "main"
  },
  {
+  "match_id": "1020399ac060",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "Sashi Esport",
+  "team_b": "HYPERSPIRIT",
+  "winner": "HYPERSPIRIT",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "HYPERSPIRIT"
+   },
+   {
+    "map": "Mirage",
+    "winner": "HYPERSPIRIT"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399608",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "61933d4ed899",
   "date": "2026-10-19",
   "event": "DraculaN Season 7",
@@ -219681,6 +219965,33 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399593",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "7817630aa14f",
+  "date": "2026-10-19",
+  "event": "DraculaN Season 7",
+  "team_a": "WhiteBIT Team",
+  "team_b": "Nexus Gaming",
+  "winner": "Nexus Gaming",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Nexus Gaming"
+   },
+   {
+    "map": "Dust2",
+    "winner": "WhiteBIT Team"
+   },
+   {
+    "map": "Anubis",
+    "winner": "Nexus Gaming"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399607",
   "tier": "B",
   "kind": "main"
  },
@@ -219731,11 +220042,142 @@
   "kind": "main"
  },
  {
+  "match_id": "de9c476f2780",
+  "date": "2026-10-19",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "ex-Zero Tenacity",
+  "team_b": "Bushido Wildcats",
+  "winner": "ex-Zero Tenacity",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "ex-Zero Tenacity"
+   },
+   {
+    "map": "Inferno",
+    "winner": "ex-Zero Tenacity"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399097",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "1bd181f0d077",
+  "date": "2026-10-19",
+  "event": "PGL Bucharest 2027: Closed Qualifier",
+  "team_a": "BBL Esports",
+  "team_b": "Betclic Apogee Esports",
+  "winner": "BBL Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "BBL Esports"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Betclic Apogee Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "BBL Esports"
+   }
+  ],
+  "event_page": "PGL/2027/Bucharest/Qualifier",
+  "ext_match_id": "2399664",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "62ca5bfb9138",
+  "date": "2026-10-19",
+  "event": "PGL Bucharest 2027: Closed Qualifier",
+  "team_a": "Team Nemesis",
+  "team_b": "Nuclear TigeRES",
+  "winner": "Team Nemesis",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Team Nemesis"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Nuclear TigeRES"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team Nemesis"
+   }
+  ],
+  "event_page": "PGL/2027/Bucharest/Qualifier",
+  "ext_match_id": "2399665",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "c95289a950b5",
+  "date": "2026-10-19",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "BRUTE",
+  "team_b": "Phantom Esports",
+  "winner": "BRUTE",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "Phantom Esports"
+   },
+   {
+    "map": "Inferno",
+    "winner": "BRUTE"
+   },
+   {
+    "map": "Dust2",
+    "winner": "BRUTE"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399774",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "2e7bb839a122",
+  "date": "2026-10-19",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "GenOne",
+  "team_b": "OMEGA",
+  "winner": "GenOne",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "OMEGA"
+   },
+   {
+    "map": "Ancient",
+    "winner": "GenOne"
+   },
+   {
+    "map": "Cache",
+    "winner": "GenOne"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399773",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
   "match_id": "b19fe1bdddb7",
   "date": "2026-10-19",
   "event": "Stake Ranked Episode 6: Closed Qualifier",
-  "team_a": "Betclic Apogee Esports",
-  "team_b": "Team Spirit Academy",
+  "team_a": "Team Spirit Academy",
+  "team_b": "Betclic Apogee Esports",
   "winner": "Betclic Apogee Esports",
   "best_of": 3,
   "maps": [
@@ -219755,6 +220197,94 @@
   "event_page": "Stake Ranked/Episode 6/Qualifier",
   "ext_match_id": "2399772",
   "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "c729c8b150cd",
+  "date": "2026-10-19",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "SPACE",
+  "team_b": "The Grey Esports",
+  "winner": "SPACE",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "SPACE"
+   },
+   {
+    "map": "Ancient",
+    "winner": "SPACE"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "f00f8c068712",
+  "date": "2026-10-19",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "The Audacity",
+  "team_b": "The Grey Esports",
+  "winner": "The Audacity",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "The Audacity"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "c93cab191938",
+  "date": "2026-10-19",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "The Huns Esports",
+  "team_b": "SPACE",
+  "winner": "The Huns Esports",
+  "best_of": 1,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "The Huns Esports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "a0194a9cb9b8",
+  "date": "2026-10-19",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "The Huns Esports",
+  "team_b": "The Audacity",
+  "winner": "The Huns Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "The Huns Esports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "The Audacity"
+   },
+   {
+    "map": "Inferno",
+    "winner": "The Huns Esports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
   "kind": "qualifier"
  }
 ]
