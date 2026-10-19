@@ -219080,6 +219080,29 @@
   "kind": "main"
  },
  {
+  "match_id": "920c0fb5fcdf",
+  "date": "2026-10-18",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "FORZE Reload",
+  "team_b": "BAKS Esports",
+  "winner": "FORZE Reload",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "FORZE Reload"
+   },
+   {
+    "map": "Cache",
+    "winner": "FORZE Reload"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399317",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "e4ec661b2b15",
   "date": "2026-10-18",
   "event": "CCT Europe 2026 Series #11",
@@ -219107,6 +219130,33 @@
   "kind": "main"
  },
  {
+  "match_id": "c66cc569b513",
+  "date": "2026-10-18",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Team Spirit Academy",
+  "team_b": "mellren",
+  "winner": "Team Spirit Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "Team Spirit Academy"
+   },
+   {
+    "map": "Mirage",
+    "winner": "mellren"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team Spirit Academy"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399316",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "8cd9ee19802d",
   "date": "2026-10-18",
   "event": "CCT Europe 2026 Series #11",
@@ -219127,6 +219177,75 @@
   "event_page": "CCT/2026/Europe/Series 11",
   "ext_match_id": "2399315",
   "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "295913e2c0a0",
+  "date": "2026-10-18",
+  "event": "CCT South America 2026 Series #7",
+  "team_a": "DAMAJUANA",
+  "team_b": "A NATA",
+  "winner": "DAMAJUANA",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "DAMAJUANA"
+   },
+   {
+    "map": "Ancient",
+    "winner": "DAMAJUANA"
+   }
+  ],
+  "event_page": "CCT/2026/South America/Series 7",
+  "ext_match_id": "2399791",
+  "tier": "C",
+  "kind": "main"
+ },
+ {
+  "match_id": "a42099507867",
+  "date": "2026-10-18",
+  "event": "CCT South America 2026 Series #7",
+  "team_a": "Procyon Team",
+  "team_b": "your end",
+  "winner": "Procyon Team",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Procyon Team"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Procyon Team"
+   }
+  ],
+  "event_page": "CCT/2026/South America/Series 7",
+  "ext_match_id": "2399793",
+  "tier": "C",
+  "kind": "main"
+ },
+ {
+  "match_id": "7b17200a506e",
+  "date": "2026-10-18",
+  "event": "CCT South America 2026 Series #7",
+  "team_a": "QUINTESSÊNCIA",
+  "team_b": "RED Canids Academy",
+  "winner": "RED Canids Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "RED Canids Academy"
+   },
+   {
+    "map": "Ancient",
+    "winner": "RED Canids Academy"
+   }
+  ],
+  "event_page": "CCT/2026/South America/Series 7",
+  "ext_match_id": "2399792",
+  "tier": "C",
   "kind": "main"
  },
  {
@@ -219180,6 +219299,29 @@
   "kind": "main"
  },
  {
+  "match_id": "2d9a26a4fb4f",
+  "date": "2026-10-18",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "BRUTE",
+  "team_b": "33",
+  "winner": "BRUTE",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "BRUTE"
+   },
+   {
+    "map": "Mirage",
+    "winner": "BRUTE"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399093",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "728baa252359",
   "date": "2026-10-18",
   "event": "NODWIN Clutch Series #13",
@@ -219205,6 +219347,79 @@
   "ext_match_id": "2399091",
   "tier": "B",
   "kind": "main"
+ },
+ {
+  "match_id": "6d8d7cd4ff97",
+  "date": "2026-10-18",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "UNiTY esports",
+  "team_b": "mellren",
+  "winner": "UNiTY esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "UNiTY esports"
+   },
+   {
+    "map": "Inferno",
+    "winner": "UNiTY esports"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399094",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "8a3e81d04a1f",
+  "date": "2026-10-18",
+  "event": "PGL Bucharest 2027: Closed Qualifier",
+  "team_a": "Team Nemesis",
+  "team_b": "EYEBALLERS",
+  "winner": "Team Nemesis",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "EYEBALLERS"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team Nemesis"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Team Nemesis"
+   }
+  ],
+  "event_page": "PGL/2027/Bucharest/Qualifier",
+  "ext_match_id": "2399662",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "55d9220d43a8",
+  "date": "2026-10-18",
+  "event": "PGL Bucharest 2027: Closed Qualifier",
+  "team_a": "ex-RUSTEC",
+  "team_b": "Nuclear TigeRES",
+  "winner": "Nuclear TigeRES",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "Nuclear TigeRES"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Nuclear TigeRES"
+   }
+  ],
+  "event_page": "PGL/2027/Bucharest/Qualifier",
+  "ext_match_id": "2399663",
+  "tier": "B",
+  "kind": "qualifier"
  },
  {
   "match_id": "d954d9b308c1",
@@ -219264,6 +219479,33 @@
    {
     "map": "Ancient",
     "winner": "5star eSports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "2a5653dcfe25",
+  "date": "2026-10-18",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "Enjoyers",
+  "team_b": "theONE 1337",
+  "winner": "theONE 1337",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "theONE 1337"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Enjoyers"
+   },
+   {
+    "map": "Nuke",
+    "winner": "theONE 1337"
    }
   ],
   "event_page": "EXTREMESLAND/2026/Mongolia",
