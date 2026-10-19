@@ -33,6 +33,7 @@ REC_DAYS = 90           # d90 / maps90 records
 ELO_DAYS = 365          # Elo history span
 ELO_STEP = 7            # at most one Elo point per this many days
 RANK_BACK = 30          # rank movement compares with this many days ago
+RANK_ACTIVE_DAYS = 90   # ranked only with a series this recent (build_viewer's teams[t]["rank"] uses the same 90)
 PLAYER_DAYS = 365       # a player outside DATA.players needs a lineup this recent
 MAX_ERAS = 6
 MAX_MATES = 5
@@ -248,13 +249,20 @@ def _team_stats(t, series, emaps, trace, era_rows, as_of, all_trace, ranks):
 
 
 def _elo_rank(teams, trace, as_of):
-    back = (as_of - timedelta(days=RANK_BACK)).isoformat()
-    now = sorted(((t, v["elo"]) for t, v in teams.items() if v.get("elo") is not None),
+    """The site's one ranking: series Elo, among teams with a series in the RANK_ACTIVE_DAYS
+    before the day (a team idle longer keeps its rating but drops out, the rule build_viewer's
+    teams[t]["rank"] uses). The rank 30 days ago is among the teams active then."""
+    back_day = as_of - timedelta(days=RANK_BACK)
+    back = back_day.isoformat()
+    since_now = (as_of - timedelta(days=RANK_ACTIVE_DAYS)).isoformat()
+    since_then = (back_day - timedelta(days=RANK_ACTIVE_DAYS)).isoformat()
+    now = sorted(((t, v["elo"]) for t, v in teams.items()
+                  if v.get("elo") is not None and trace.get(t) and trace[t][-1][0] >= since_now),
                  key=lambda r: (-r[1], r[0]))
     then = {}
-    for t, _ in now:
+    for t in teams:
         prior = [p for p in trace.get(t, ()) if p[0] < back]
-        if prior:
+        if prior and prior[-1][0] >= since_then:
             then[t] = prior[-1][1]
     rank_then = {t: i + 1 for i, t in enumerate(sorted(then, key=lambda t: (-then[t], t)))}
     return [[t, round(e), i + 1, rank_then.get(t)] for i, (t, e) in enumerate(now)]

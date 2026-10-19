@@ -582,6 +582,11 @@ def main(argv=None):
         record_error("valve_results", e)
         print("valve_results: data/valve_results.json unchanged", file=sys.stderr)
     refresh_lower()
+    # derived files the site reads that no other step rewrites: without these the
+    # Stats page's backtest / track-record boxes and the notes' squad tenure stay at
+    # the day someone last ran them by hand (2026-10-19: frozen since 10-07 / 10-08)
+    soft_step("event lineups", refresh_event_lineups)
+    soft_step("evaluation reports", refresh_reports)
     if not vstat.get("ok") and not any(e["step"] == "vrs" for e in STEP_ERRORS):
         STEP_ERRORS.append({"step": "vrs", "error_type": "VRSRefreshFailed", "message": str(vstat.get("error"))[:300],
                             "at": _now().strftime("%Y-%m-%dT%H:%M:%SZ")})
@@ -612,6 +617,21 @@ def refresh_assets():
     import fetch_assets
     fetch_assets.OFFLINE = False
     fetch_assets.main()
+
+
+def refresh_event_lineups():
+    """data/event_lineups.json from the pages cached above (no network, ~3 s)."""
+    import event_lineups
+    event_lineups.main()
+
+
+def refresh_reports():
+    """data/backtest_report.json and data/walkforward_report.json on today's data
+    (~3 min). Evaluation only: both score the shipped engine and change no weight."""
+    import backtest
+    import walkforward
+    backtest.main(["--quiet"])
+    walkforward.main([])
 
 
 def refresh_lower(run=None):

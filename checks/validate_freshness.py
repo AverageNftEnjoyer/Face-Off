@@ -18,6 +18,10 @@ old data. This script looks from the outside and answers three questions.
                  than the newest file in Valve's repository, or older than
                  Valve's measured cadence allows? (one GitHub API call; the
                  verdict starts the DAILY refresh, which fetches standings)
+  E. REPORTS     Do the evaluation reports the Stats page shows (backtest,
+                 walk-forward track record) cover the newest series? They are
+                 rewritten by the DAILY refresh, which the verdict starts.
+                 (no network)
   C. SITE        Is the deployed site built from the repo's current
                  data/matches.json? (its page carries a data_hash; a mismatch
                  right after a push is a deploy in progress, not a failure)
@@ -48,6 +52,7 @@ SITE = "https://cs2faceoffanalytics.vercel.app/"
 RECENT_REFRESH_MIN = 25      # a data commit younger than this means the refresh is working; skip the Liquipedia request
 DEPLOY_GRACE_MIN = 20      # a data commit younger than this may still be building on the host
 STALE_FAIL_MIN = 30        # a live page refused this long fails the run; before that the live refresh is started (heal)
+REPORT_LAG_DAYS = 3        # a report may trail the newest series by this much (its last eval row is a BO3 with history)
 
 
 def local_hash():
@@ -137,6 +142,33 @@ def vrs_problems(tree_obj=None, today=None):
     return vrs.assess(stored, status, today or date.today())
 
 
+def report_problems(data_dir=None):
+    """Evaluation reports the site shows that end more than REPORT_LAG_DAYS before
+    the newest series in data/matches.json (2026-10-19: both had sat at 10-07 for
+    twelve days while results kept coming in). A missing or unreadable report is a
+    problem too: the Stats page would lose its panel."""
+    data_dir = data_dir or os.path.join(ROOT, "data")
+    try:
+        with open(os.path.join(data_dir, "matches.json"), encoding="utf-8") as f:
+            newest = max(m["date"] for m in json.load(f))
+    except (OSError, ValueError, KeyError):
+        return []          # no series data: the data gates report that, not this check
+    out = []
+    for name, field in (("backtest_report.json", lambda r: r["data"]["test_range"][1]),
+                        ("walkforward_report.json", lambda r: r["oof_range"][1])):
+        try:
+            with open(os.path.join(data_dir, name), encoding="utf-8") as f:
+                through = field(json.load(f))
+            lag = (date.fromisoformat(newest) - date.fromisoformat(through)).days
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
+            out.append(f"data/{name} could not be read ({type(e).__name__}); the Stats page loses its panel")
+            continue
+        if lag > REPORT_LAG_DAYS:
+            out.append(f"data/{name} covers series to {through}, the data to {newest} ({lag} days behind): "
+                       f"the Stats page shows old scores")
+    return out
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     url = argv[argv.index("--site") + 1] if "--site" in argv else SITE
@@ -207,6 +239,12 @@ def main(argv=None):
         problems.extend(vrs_bad)
         hard.extend(vrs_bad)
 
+    # E. evaluation reports against the series data (the daily refresh rewrites them)
+    rep_bad = report_problems()
+    problems.extend(rep_bad)
+    hard.extend(rep_bad)
+    daily_bad = vrs_bad + rep_bad          # what only the daily refresh can fix
+
     # C. the deployed site against the repo
     try:
         theirs, mine = site_hash(url), local_hash()
@@ -230,8 +268,9 @@ def main(argv=None):
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"code={code}\nneeds_refresh={'true' if heal or len(problems) > len(vrs_bad) else 'false'}\n")
+            f.write(f"code={code}\nneeds_refresh={'true' if heal or len(problems) > len(daily_bad) else 'false'}\n")
             f.write(f"needs_vrs_refresh={'true' if vrs_bad else 'false'}\n")
+            f.write(f"needs_daily_refresh={'true' if daily_bad else 'false'}\n")
             f.write(f"force_refresh={'true' if overdue else 'false'}\n")
             f.write(f"hard={'true' if hard else 'false'}\n")
     write_summary(code, problems + site_only, hard, notes, heal)

@@ -187,12 +187,26 @@
 "blamef",
 "faven"
 ],
+"Fnatic": [
+"fear",
+"jambo",
+"jackasmo",
+"cairne",
+"mazay"
+],
 "PARIVISION": [
 "jame",
 "xielo",
 "zweih",
 "fl1t",
 "hobbit"
+],
+"PRIVATE": [
+"1eer",
+"sh1nejezzz",
+"sowalio",
+"h4san4tor",
+"z1k4"
 ],
 "Team Liquid": [
 "naf",
@@ -275,7 +289,7 @@
 ],
 "Nuclear TigeRES": [
 "senka",
-"flouzer",
+"m1quse",
 "ayuki",
 "tronic",
 "djon8"
@@ -300,13 +314,6 @@
 "kisserek",
 "stressarn",
 "modo"
-],
-"Sashi Esport": [
-"zyphon",
-"acor",
-"anlelele",
-"tjp",
-"hatz"
 ],
 "Team Nemesis": [
 "sellter",
@@ -1512,13 +1519,6 @@
 "alex666",
 "kensizor"
 ],
-"BESTIA": [
-"noktse",
-"luchov",
-"tomaszin",
-"cass1n",
-"timo"
-],
 "BetBoom Team": [
 "s1ren",
 "zorte",
@@ -2118,13 +2118,6 @@
 ]
 },
 "BLAST/Open/2025/Lisbon": {
-"ATOX Esports": [
-"dobu",
-"kabal",
-"miq",
-"accuracytg",
-"zesta"
-],
 "Astralis": [
 "dev1ce",
 "staehr",
@@ -2283,13 +2276,6 @@
 ]
 },
 "BLAST/Open/2025/Spring": {
-"ATOX Esports": [
-"dobu",
-"kabal",
-"miq",
-"accuracytg",
-"zesta"
-],
 "Astralis": [
 "dev1ce",
 "staehr",
@@ -2417,13 +2403,6 @@
 "woxic",
 "jimpphat",
 "kyxsan"
-],
-"BetBoom Team": [
-"s1ren",
-"zorte",
-"magnojez",
-"boombl4",
-"d1ledez"
 ],
 "DENDELE CS": [
 "gafolo",
@@ -3249,13 +3228,6 @@
 "sapec",
 "l00m1"
 ],
-"NRG": [
-"osee",
-"brehze",
-"hext",
-"autimatic",
-"nitr0"
-],
 "Ninjas in Pyjamas": [
 "rez",
 "alex",
@@ -3935,26 +3907,12 @@
 "drox",
 "vision"
 ],
-"Lynn Vision Gaming": [
-"westmelon",
-"z4kr",
-"emiliaqaq",
-"starry",
-"c4llm3su3"
-],
 "SemperFi Esports": [
 "savage",
 "valiance",
 "keen",
 "shadiy",
 "alistair"
-],
-"TYLOO": [
-"attacker",
-"jamyoung",
-"moseyuh",
-"mercury",
-"jee"
 ],
 "The Huns Esports": [
 "nin9",
@@ -4682,20 +4640,13 @@
 "nitzie",
 "forester"
 ],
-"CYBERSHOKE Esports": [
-"alpha",
-"mokuj1n",
-"alkaren",
-"nota",
-"yiksrezo"
-],
 "Enjoy": [
 "nbl",
 "sh1geo",
 "kurosa",
 "reyoz",
-"c0ldzy",
-"flawix"
+"flawix",
+"c0ldzy"
 ],
 "Esport Academy Copenhagen": [
 "bekker",
@@ -4716,7 +4667,7 @@
 "ryujin",
 "get_jeka",
 "m2",
-"zehnas"
+"tokyoshi"
 ],
 "Iberian Soul": [
 "mopoz",
@@ -4794,7 +4745,8 @@
 "jakekes",
 "youka",
 "shalfey",
-"glowiing"
+"glowiing",
+"bl1x1"
 ],
 "ex-Zero Tenacity": [
 "brutmonster",
@@ -4818,6 +4770,173 @@
 "jayzar",
 "siz",
 "ariant0"
+]
+},
+"CCT/2026/Europe/Series 11": {
+"BAKS Esports": [
+"xdeniszera",
+"turbo",
+"whisper",
+"danistzz",
+"norwi"
+],
+"BRUTE": [
+"hfah",
+"nbqq",
+"aidkit",
+"zedko",
+"tak"
+],
+"Bushido Wildcats": [
+"darendeli",
+"vej",
+"cadnyx",
+"cacan",
+"muk0s"
+],
+"Butterfly (Russian team)": [
+"k1ssly",
+"ayano",
+"kurama",
+"nitzie",
+"forester"
+],
+"FORZE Reload": [
+"kusme",
+"heckbnk",
+"yumsan",
+"lack1",
+"relaxxie",
+"nickelback"
+],
+"G2 Ares": [
+"hitori",
+"junyme",
+"yksjupe",
+"shine",
+"tmkj"
+],
+"GenOne": [
+"brooxsy",
+"djoko",
+"keoz",
+"bl4sez",
+"sixer"
+],
+"ILLYRIANS": [
+"ammar",
+"bledard",
+"cerber",
+"lewis",
+"rosoneriii",
+"dementor"
+],
+"INOX Division": [
+"k1slll",
+"k0s",
+"finw",
+"gooddeph",
+"el1an"
+],
+"Nuclear TigeRES": [
+"senka",
+"flouzer",
+"ayuki",
+"tronic",
+"djon8"
+],
+"Rune Eaters Esports": [
+"forkyz",
+"her1tage",
+"noni",
+"demente",
+"dukefissura"
+],
+"Saint Sinners": [
+"pavlysha666",
+"deb0",
+"caleyy",
+"halfjix",
+"irv1ng"
+],
+"Sökerorg": [
+"dottie",
+"flaw",
+"sapec",
+"l00m1",
+"mann3n"
+],
+"Team ACES": [
+"4x1s",
+"salazar",
+"karnez",
+"topo-",
+"mrcreed"
+],
+"Team Spirit Academy": [
+"kiryasoo",
+"vilby",
+"s1nside",
+"k0gass",
+"netrix"
+],
+"The Last Resort": [
+"artist",
+"extinct",
+"vacancy",
+"bevve",
+"girafffe"
+],
+"ex-6666 Esports": [
+"skch",
+"rendysky",
+"amster",
+"kl1o",
+"stefienson"
+],
+"ex-RUSTEC": [
+"brilliance",
+"youka",
+"shalfey",
+"bl1x1",
+"yiksrezo"
+],
+"ex-Zero Tenacity": [
+"brutmonster",
+"cjoffo",
+"kind0",
+"dragon",
+"vldn"
+],
+"lavked": [
+"1nvisiblee",
+"xm1nd",
+"azukay",
+"k4nfuz",
+"jakekes"
+],
+"mellren": [
+"shootic",
+"maksilvl",
+"mdl",
+"lollipop21k",
+"ves111"
+]
+},
+"CCT/2026/Europe/Series 12": {
+"ILLYRIANS": [
+"ammar",
+"bledard",
+"cerber",
+"dementor",
+"rosoneriii"
+],
+"ex-6666 Esports": [
+"skch",
+"rendysky",
+"amster",
+"kl1o",
+"stefienson"
 ]
 },
 "CCT/2026/Europe/Series 2": {
@@ -6270,13 +6389,6 @@
 "poppins",
 "olga"
 ],
-"ODDIK Academy": [
-"ceruttera",
-"premium",
-"ghost1",
-"lipshawty",
-"mello"
-],
 "Players": [
 "mithputtini",
 "xns",
@@ -7116,6 +7228,171 @@
 "lukita"
 ]
 },
+"CCT/2026/South America/Series 7": {
+"A NATA": [
+"straafer",
+"badran",
+"veroneze",
+"rzk",
+"r99"
+],
+"ARK E-sports": [
+"aker",
+"kaiserzy",
+"terran",
+"mrd",
+"raybamgod"
+],
+"Alianza Lima Esports": [
+"zockie",
+"babyrage",
+"slayerhz",
+"antuanette",
+"notjuanjo"
+],
+"Alka Esports": [
+"puni",
+"proshow",
+"vinaabeast",
+"cerolzin",
+"bnc"
+],
+"BESTIA Academy": [
+"lekzi",
+"agt",
+"jotag3",
+"f4qq",
+"lezy"
+],
+"BORRACHEIROS": [
+"zock9",
+"lacerda",
+"trindade",
+"fl4sh",
+"k9izer"
+],
+"DAMAJUANA": [
+"r4n",
+"dunn",
+"leo268",
+"nikito",
+"gon"
+],
+"EXODIA (South American team)": [
+"torito",
+"spamzzy",
+"points",
+"oteb",
+"jardani"
+],
+"Grêmio Esports": [
+"balencyy",
+"yeda",
+"s1lent",
+"mithputtini",
+"souz4h"
+],
+"Hacha Esports": [
+"lucasye",
+"superex",
+"toto-m",
+"busan",
+"r1vo"
+],
+"Isurus": [
+"deco",
+"atarax1a",
+"hezz",
+"dott1",
+"rzk"
+],
+"Joga de terno": [
+"vzn",
+"alennncar",
+"khowy",
+"tineu",
+"ntx"
+],
+"Los Niños": [
+"angelo",
+"protado",
+"reix",
+"premium",
+"space"
+],
+"MEIA NOITE": [
+"abr",
+"bsd",
+"jerr1",
+"jota",
+"freq"
+],
+"Martians": [
+"bpg",
+"ght",
+"dexter",
+"fhz",
+"guh",
+"pazini"
+],
+"Procyon Team": [
+"pavv+",
+"lenci",
+"nex7",
+"maxoff",
+"laser"
+],
+"QUINTESSÊNCIA": [
+"n0page",
+"prozin",
+"cz1k4",
+"edv",
+"lipshawty"
+],
+"RED Canids Academy": [
+"gtw",
+"sanc",
+"rafa",
+"n1cks",
+"faster"
+],
+"SUKEBAN": [
+"thpp",
+"k1st",
+"pml",
+"rayquaza",
+"thoth",
+"bielzyy"
+],
+"Tropa do KinGui": [
+"lash",
+"xureba",
+"ckzao",
+"drg",
+"alle"
+],
+"Yawara E-Sports": [
+"j0w",
+"tele",
+"deemo",
+"brn$",
+"revoltz"
+],
+"realgotis22": [
+"guizo",
+"extazzy",
+"shrr",
+"ianzin",
+"ruan pablo"
+],
+"your end": [
+"rx",
+"cr1a",
+"ghost1",
+"lcs",
+"lukita"
+]
+},
 "CCT/Season 2/Europe/Series 16": {
 "9INE": [
 "raalz",
@@ -7874,13 +8151,6 @@
 "fineshine",
 "lack1"
 ],
-"GamerLegion": [
-"sl3nd",
-"ztr",
-"tauson",
-"pr",
-"rez"
-],
 "Iberian Soul": [
 "mopoz",
 "dav1g",
@@ -8618,20 +8888,6 @@
 "prt",
 "nolkz",
 "slashzz"
-],
-"KRÜ Esports": [
-"atarax1a",
-"chshekin",
-"reversive",
-"righi",
-"deco"
-],
-"MIBR Academy": [
-"card",
-"mlhzin",
-"brn$",
-"renanzin",
-"stormzyn"
 ],
 "Nitro.GG": [
 "beg0d",
@@ -12133,13 +12389,6 @@
 "koala",
 "maxxkor"
 ],
-"GamerLegion": [
-"tauson",
-"pr",
-"rez",
-"hypex",
-"snax"
-],
 "HEROIC": [
 "yxngstxr",
 "xfl0ud",
@@ -12281,13 +12530,6 @@
 "chjna4q",
 "valulu",
 "flossie"
-],
-"O Plano": [
-"s1non",
-"bokor",
-"lyttlez",
-"sofiaxyz",
-"regiane"
 ],
 "ODDIK": [
 "naitte",
@@ -12819,13 +13061,6 @@
 "nardes",
 "lacerda",
 "teled"
-],
-"ex-Elevate": [
-"zede",
-"lash",
-"diozera",
-"bnc",
-"ckzao"
 ]
 },
 "CCT/Season 3/South America/Series 4": {
@@ -13777,13 +14012,6 @@
 "extazzy",
 "spinnie"
 ],
-"Metanoia Wolves": [
-"spinnie",
-"angelz",
-"lcs",
-"extazzy",
-"lipshawty"
-],
 "Players": [
 "mithputtini",
 "prisma",
@@ -13898,13 +14126,6 @@
 "nilo",
 "hades"
 ],
-"Imperial Esports": [
-"vini",
-"noway",
-"try",
-"chelo",
-"skullz"
-],
 "Legacy": [
 "latto",
 "dumau",
@@ -13969,13 +14190,6 @@
 "maka",
 "graviti",
 "misutaaa"
-],
-"Aurora Gaming": [
-"xantares",
-"maj3r",
-"wicadia",
-"woxic",
-"soulfly"
 ],
 "B8": [
 "npl",
@@ -14432,13 +14646,6 @@
 "chelo",
 "levi",
 "decenty"
-],
-"MIBR": [
-"brnz4n",
-"insani",
-"kl1m",
-"lnz",
-"venomzera"
 ],
 "MIBR Academy": [
 "brn$",
@@ -15782,6 +15989,13 @@
 "gxx-",
 "swiz"
 ],
+"Aimclub (Romanian team)": [
+"zewts",
+"wazz",
+"ragga",
+"mhn1",
+"xellow"
+],
 "BASEMENT BOYS": [
 "tr0uble",
 "owner",
@@ -15794,7 +16008,7 @@
 "salazar",
 "nickyb",
 "iceberg",
-"boye"
+"mistr"
 ],
 "BC.Game Esports": [
 "s1mple",
@@ -15806,9 +16020,9 @@
 "Bayankhongor": [
 "gl0ss",
 "poloolpp",
-"denten",
 "wenyt",
-"m9-"
+"m9-",
+"ithlin"
 ],
 "Drama Esports": [
 "choiv7",
@@ -15852,12 +16066,26 @@
 "q-q",
 "scr0b"
 ],
+"INFINITE": [
+"sl3nd",
+"blytz",
+"volt",
+"kyuubii",
+"scrunk"
+],
+"Iberian Soul": [
+"mopoz",
+"dav1g",
+"sausol",
+"alex",
+"ag1l"
+],
 "Insiders Esport": [
 "bitu",
 "bogi",
 "vlady",
-"ciordalesss",
-"intex_max"
+"zypwiz",
+"adron"
 ],
 "JiJieHao": [
 "m1n1",
@@ -15910,10 +16138,10 @@
 ],
 "Sashi Esport": [
 "zyphon",
-"acor",
 "anlelele",
 "hatz",
-"tjp"
+"tjp",
+"acor"
 ],
 "WhiteBIT Team": [
 "psycho",
@@ -16038,13 +16266,6 @@
 ]
 },
 "ESL/Challenger League/Season 49/Europe": {
-"3DMAX": [
-"lucky",
-"djoko",
-"ex3rcice",
-"maka",
-"graviti"
-],
 "500": [
 "shipz",
 "rainwaker",
@@ -16122,13 +16343,6 @@
 "polo",
 "nestee"
 ],
-"HEROIC": [
-"sunpayus",
-"lnz",
-"yxngstxr",
-"xfl0ud",
-"tn1r"
-],
 "Iberian Soul": [
 "mopoz",
 "dav1g",
@@ -16184,13 +16398,6 @@
 "innocent",
 "tomiko",
 "sobol"
-],
-"SAW": [
-"mutiris",
-"rmn",
-"story",
-"ag1l",
-"shr"
 ],
 "SINNERS Esports": [
 "beastik",
@@ -16292,13 +16499,6 @@
 "n1ssim",
 "lux"
 ],
-"M80": [
-"swisher",
-"reck",
-"slaxz-",
-"s1n",
-"lake"
-],
 "Marsborne": [
 "chop",
 "motm",
@@ -16341,13 +16541,6 @@
 "brett",
 "consti"
 ],
-"Wildcard": [
-"stanislaw",
-"jba",
-"sonic",
-"susp",
-"phzy"
-],
 "Worms": [
 "karv3r",
 "s1renaa",
@@ -16363,13 +16556,6 @@
 "malta",
 "sterling",
 "brace"
-],
-"FlyQuest": [
-"ins",
-"liazz",
-"vexite",
-"dexter",
-"regali"
 ],
 "Housebets": [
 "damyo",
@@ -16471,26 +16657,12 @@
 "prt",
 "ricioli"
 ],
-"Imperial Esports": [
-"vini",
-"felps",
-"noway",
-"decenty",
-"try"
-],
 "KRÜ Esports": [
 "atarax1a",
 "chshekin",
 "reversive",
 "righi",
 "honda"
-],
-"MIBR": [
-"exit",
-"insani",
-"drop",
-"saffee",
-"lucaozy"
 ],
 "Nitro.GG": [
 "rem1x",
@@ -16533,13 +16705,6 @@
 "revoltz",
 "nardes",
 "lacerda"
-],
-"paiN Gaming": [
-"biguzera",
-"kauez",
-"nqz",
-"snow",
-"dav1deus"
 ]
 },
 "ESL/Challenger League/Season 50/Asia": {
@@ -20361,13 +20526,6 @@
 "corn",
 "th0r"
 ],
-"Life's A Game": [
-"sandman",
-"consti",
-"djay",
-"kmrn",
-"cryptic"
-],
 "Reign Above": [
 "sercera",
 "cobalt",
@@ -20432,13 +20590,6 @@
 "chelo",
 "levi",
 "decenty"
-],
-"MIBR": [
-"brnz4n",
-"insani",
-"kl1m",
-"lnz",
-"venomzera"
 ],
 "ShindeN": [
 "abizz",
@@ -21193,21 +21344,21 @@
 "chante",
 "carn",
 "crepow",
-"feral"
+"refuzr"
 ],
 "Day Traders": [
 "frogtrappa",
 "electrician",
 "thejelly",
 "malfik",
-"rhydar"
+"supa"
 ],
 "Desi Boyz": [
 "momo",
-"pluto",
 "mason",
 "shooter",
-"taqi"
+"taqi",
+"jsfeltner"
 ],
 "EMPIRE (American team)": [
 "c0c0",
@@ -21220,7 +21371,9 @@
 "beakie",
 "signal",
 "calamity",
+"s3rum",
 "sleepz0rk",
+"umar",
 "n2o"
 ],
 "Iowa Stormboar": [
@@ -21234,7 +21387,7 @@
 "majesticzz",
 "4taylor",
 "cruzn",
-"kezz",
+"angekk",
 "stage"
 ],
 "Overtake Sector": [
@@ -21242,7 +21395,8 @@
 "learsi",
 "jason",
 "corim",
-"farg"
+"umar",
+"ayy"
 ],
 "Villainous": [
 "dylan",
@@ -21277,7 +21431,8 @@
 "sasha",
 "grape",
 "fuzenko",
-"z0mb1e"
+"z0mb1e",
+"spud"
 ]
 },
 "ESL/Challenger League/Season 52/North America/Cup 4": {
@@ -21557,17 +21712,19 @@
 ],
 "BORRACHEIROS": [
 "zock9",
-"neozix",
+"k9izer",
 "lacerda",
 "trindade",
-"fl4sh"
+"fl4sh",
+"neozix"
 ],
 "Bounty Hunters Esports": [
 "kaiser",
 "zock",
 "ponter",
 "pepe",
-"urban0"
+"urban0",
+"jlk"
 ],
 "Galorys": [
 "tomate",
@@ -21586,9 +21743,16 @@
 "Isurus": [
 "deco",
 "atarax1a",
-"hezz",
 "dott1",
-"rzk"
+"rzk",
+"pino"
+],
+"LargadosyPelados": [
+"happ",
+"zmb",
+"divine",
+"alisson",
+"pancc"
 ],
 "Low Cortisol": [
 "stormzyn",
@@ -21599,10 +21763,10 @@
 ],
 "MEIA NOITE": [
 "abr",
-"nyezin",
 "bsd",
-"cutzmeretz",
-"jerr1"
+"jerr1",
+"jota",
+"freq"
 ],
 "Metanoia Wolves": [
 "vzn",
@@ -21623,21 +21787,29 @@
 "prozin",
 "cz1k4",
 "edv",
-"luffyk"
+"lipshawty"
 ],
 "Turma do Pagode": [
 "naitte",
 "wood7",
-"ksloks",
 "tuurtle",
-"matios"
+"matios",
+"pesadelo",
+"ceruttera"
+],
+"Yawara E-Sports": [
+"j0w",
+"tele",
+"deemo",
+"brn$",
+"revoltz"
 ],
 "ex-Keyd Stars": [
 "lash",
 "xureba",
-"zede",
 "ckzao",
-"drg"
+"drg",
+"alle"
 ]
 },
 "ESL/Impact League/Season 7": {
@@ -21712,13 +21884,6 @@
 "astra",
 "kyossa",
 "vicu"
-],
-"Fingers Crossed Fe": [
-"v1spel",
-"sosya",
-"irbitka",
-"margo",
-"k175un4"
 ],
 "FlyQuest RED": [
 "goosebreeder",
@@ -21805,13 +21970,6 @@
 "s1ren",
 "zorte",
 "magnojez"
-],
-"Cloud9": [
-"ax1le",
-"hobbit",
-"electronic",
-"perfecto",
-"boombl4"
 ],
 "Complexity Gaming": [
 "jt",
@@ -22499,13 +22657,6 @@
 "n1ssim",
 "lux"
 ],
-"Lynn Vision Gaming": [
-"westmelon",
-"z4kr",
-"emiliaqaq",
-"starry",
-"c4llm3su3"
-],
 "M80": [
 "swisher",
 "slaxz-",
@@ -22568,13 +22719,6 @@
 "910",
 "mzinho",
 "senzu"
-],
-"Virtus.pro": [
-"fl1t",
-"fame",
-"icy",
-"perfecto",
-"to0ro"
 ]
 },
 "ESL/Pro League/Season 22/Asia": {
@@ -23267,13 +23411,6 @@
 "n1ssim",
 "art"
 ],
-"Lynn Vision Gaming": [
-"westmelon",
-"z4kr",
-"emiliaqaq",
-"starry",
-"c4llm3su3"
-],
 "M80": [
 "swisher",
 "slaxz-",
@@ -23558,13 +23695,6 @@
 "zumss",
 "w1nt3r"
 ],
-"The Huns Esports": [
-"nin9",
-"bart4k",
-"cobrazera",
-"xerolte",
-"sk0r"
-],
 "VTM Esports": [
 "baby4",
 "hatred",
@@ -23574,6 +23704,13 @@
 ]
 },
 "EXTREMESLAND/2026": {
+"6yuBoJlbl": [
+"pump",
+"tasman",
+"nealan",
+"icy",
+"stratefly"
+],
 "FlyQuest": [
 "ins",
 "vexite",
@@ -23617,6 +23754,64 @@
 "deadlyyy",
 "28ddeiv",
 "prooff"
+]
+},
+"EXTREMESLAND/2026/Mongolia": {
+"100RA": [
+"ryuujin",
+"diff",
+"mandakhry",
+"kyle",
+"ensury"
+],
+"5star eSports": [
+"hoolig4n",
+"clouden",
+"ariucle",
+"neuz",
+"rate"
+],
+"Enjoyers": [
+"m4k",
+"kal1sto",
+"darko",
+"tatvar",
+"starix"
+],
+"SPACE": [
+"viscera",
+"tsukimi",
+"dnz",
+"qsentra",
+"paranormal"
+],
+"The Audacity": [
+"yami",
+"henx",
+"anotherrr",
+"aceari",
+"efire"
+],
+"The Grey Esports": [
+"aapestt",
+"oceana",
+"wonderzce",
+"sideffect",
+"hanji"
+],
+"The Huns Esports": [
+"bart4k",
+"controlez",
+"bexyz",
+"cozen",
+"darkmeister"
+],
+"theONE 1337": [
+"kamui",
+"grizzly",
+"felsadia",
+"dobo",
+"wexde"
 ]
 },
 "EXTREMESLAND/2026/Oceania": {
@@ -26609,13 +26804,6 @@
 "molodoy",
 "yekindar"
 ],
-"FUT Esports": [
-"dem0n",
-"krabeni",
-"cmtry",
-"dziugss",
-"xfl0ud"
-],
 "FaZe Clan": [
 "frozen",
 "jcobbb",
@@ -26792,13 +26980,6 @@
 "hext",
 "nemanha",
 "cxzi"
-],
-"Zomblers": [
-"coolcoms",
-"cajun",
-"pose1donn",
-"hambooga",
-"fxre"
 ]
 },
 "FRAG/2025/Philadelphia/2": {
@@ -26913,6 +27094,92 @@
 "phzy",
 "peeping",
 "f1ku"
+]
+},
+"FRAG/2026/Syracuse/2": {
+"DENDELE CS": [
+"gafolo",
+"rdnzao",
+"doc",
+"koala",
+"maxxkor"
+],
+"Elusive (American team)": [
+"austin",
+"jonji",
+"frizzy",
+"treehen",
+"littlebeer"
+],
+"Holy Cannoli": [
+"bird1337",
+"themayor",
+"ramino94",
+"donut",
+"werydan1"
+],
+"Imperial Esports": [
+"vini",
+"noway",
+"chelo",
+"decenty",
+"saadzin"
+],
+"Last Dance (American team)": [
+"fezera",
+"aeroj",
+"slugy",
+"s3rum",
+"dave"
+],
+"Marsborne": [
+"grizz",
+"ogwizard",
+"freshie",
+"wumbo",
+"nicx"
+],
+"NRG": [
+"nitr0",
+"sonic",
+"grim",
+"jeorge",
+"hallzerk"
+],
+"SportsBetExpert": [
+"peeping",
+"infinite",
+"consti",
+"shane",
+"motm"
+],
+"Team Fathom Gaming": [
+"cinna",
+"atom",
+"armoredharp",
+"tripp",
+"no1nx"
+],
+"Unreal Nightmare": [
+"brawckzz",
+"sharpie",
+"j3nni",
+"roo",
+"sarkasm"
+],
+"Wildcard": [
+"reck",
+"hext",
+"nemanha",
+"cxzi",
+"fr3nd"
+],
+"Without a Roof": [
+"stewie2k",
+"brehze",
+"autimatic",
+"fang",
+"cerq"
 ]
 },
 "FiReCONTER/2026/Season 1": {
@@ -27966,13 +28233,6 @@
 "sp1nt",
 "sn0w-dll"
 ],
-"SINNERS Esports": [
-"beastik",
-"shock",
-"pepo",
-"kisserek",
-"stressarn"
-],
 "SPARTA Esports": [
 "djon8",
 "solb",
@@ -28199,13 +28459,6 @@
 "sp1nt",
 "sn0w-dll"
 ],
-"SINNERS Esports": [
-"beastik",
-"shock",
-"pepo",
-"kisserek",
-"stressarn"
-],
 "SPARTA Esports": [
 "djon8",
 "solb",
@@ -28431,13 +28684,6 @@
 "drowranger",
 "sp1nt",
 "sn0w-dll"
-],
-"SINNERS Esports": [
-"beastik",
-"shock",
-"pepo",
-"kisserek",
-"stressarn"
 ],
 "SPARTA Esports": [
 "djon8",
@@ -29184,20 +29430,6 @@
 ]
 },
 "Hero Esports/Asian Champions League/2025": {
-"ATOX Esports": [
-"dobu",
-"kabal",
-"miq",
-"accuracytg",
-"zesta"
-],
-"Chinggis Warriors": [
-"controlez",
-"ariucle",
-"roux",
-"efire",
-"cool4st"
-],
 "FlyQuest": [
 "ins",
 "liazz",
@@ -29562,13 +29794,6 @@
 "xellow",
 "adron",
 "s0und"
-],
-"OG": [
-"f1ku",
-"modo",
-"chr1zn",
-"buzz",
-"spooke"
 ],
 "Sashi Esport": [
 "iceberg",
@@ -30035,13 +30260,6 @@
 "bart4k",
 "annihilation",
 "hasteka"
-],
-"Virtus.pro": [
-"qikert",
-"jame",
-"fl1t",
-"fame",
-"kair0n-"
 ]
 },
 "Intel Extreme Masters/2023/Sydney": {
@@ -30180,13 +30398,6 @@
 "perfecto",
 "boombl4"
 ],
-"Complexity Gaming": [
-"jt",
-"floppy",
-"grim",
-"hallzerk",
-"elige"
-],
 "FURIA Esports": [
 "yuurih",
 "art",
@@ -30235,13 +30446,6 @@
 "siuhy",
 "jimpphat",
 "brollan"
-],
-"Monte": [
-"woro2k",
-"demqq",
-"krasnal",
-"gizmy",
-"ryu"
 ],
 "Nemiga Gaming": [
 "1eer",
@@ -30321,13 +30525,6 @@
 "syrson",
 "jdc",
 "rigon"
-],
-"BetBoom Team": [
-"nafany",
-"kair0n-",
-"s1ren",
-"zorte",
-"magnojez"
 ],
 "Complexity Gaming": [
 "jt",
@@ -30655,13 +30852,6 @@
 "im",
 "w0nderful"
 ],
-"Rare Atom": [
-"somebody",
-"summer",
-"childking",
-"l1hang",
-"kaze"
-],
 "Team Liquid": [
 "naf",
 "yekindar",
@@ -30945,13 +31135,6 @@
 "jl",
 "im",
 "w0nderful"
-],
-"Rare Atom": [
-"somebody",
-"summer",
-"childking",
-"l1hang",
-"kaze"
 ],
 "Team Liquid": [
 "naf",
@@ -31559,13 +31742,6 @@
 "peeping",
 "cryptic",
 "clasia"
-],
-"Party Astronauts": [
-"ben1337",
-"fang",
-"ogwizard",
-"viz",
-"walco"
 ]
 },
 "Intel Extreme Masters/2025/Dallas/South America": {
@@ -31791,13 +31967,6 @@
 "cxzi",
 "nicx"
 ],
-"Eternal Fire": [
-"xantares",
-"maj3r",
-"wicadia",
-"woxic",
-"jottaaa"
-],
 "FaZe Clan": [
 "rain",
 "broky",
@@ -31860,13 +32029,6 @@
 "ultimate",
 "nertz",
 "siuhy"
-],
-"Team Spirit": [
-"chopper",
-"magixx",
-"zont1x",
-"donk",
-"sh1ro"
 ],
 "Team Vitality": [
 "apex",
@@ -31919,13 +32081,6 @@
 "cxzi",
 "nicx"
 ],
-"Eternal Fire": [
-"xantares",
-"maj3r",
-"wicadia",
-"woxic",
-"jottaaa"
-],
 "FaZe Clan": [
 "rain",
 "broky",
@@ -31989,13 +32144,6 @@
 "nertz",
 "siuhy"
 ],
-"Team Spirit": [
-"chopper",
-"magixx",
-"zont1x",
-"donk",
-"sh1ro"
-],
 "Team Vitality": [
 "apex",
 "zywoo",
@@ -32026,13 +32174,6 @@
 ]
 },
 "Intel Extreme Masters/2026/Atlanta": {
-"33": [
-"kinqie",
-"executor",
-"kiro",
-"z1nny",
-"bluewh1te"
-],
 "Astralis": [
 "staehr",
 "jabbi",
@@ -32826,13 +32967,6 @@
 "jackasmo",
 "maden"
 ],
-"GamerLegion": [
-"tauson",
-"pr",
-"rez",
-"hypex",
-"snax"
-],
 "GenOne": [
 "chuckyy",
 "brooxsy",
@@ -32846,13 +32980,6 @@
 "sausol",
 "alex",
 "martinez"
-],
-"HEROIC": [
-"xfl0ud",
-"nilo",
-"alkaren",
-"chr1zn",
-"susp"
 ],
 "HOTU": [
 "mizu",
@@ -32881,13 +33008,6 @@
 "z1k4",
 "m1quse",
 "ayuki"
-],
-"PARIVISION": [
-"belchonokk",
-"jame",
-"nota",
-"xielo",
-"zweih"
 ],
 "Sangal Esports": [
 "danistzz",
@@ -33820,13 +33940,6 @@
 "jackasmo",
 "maden"
 ],
-"GamerLegion": [
-"tauson",
-"pr",
-"rez",
-"hypex",
-"snax"
-],
 "GenOne": [
 "chuckyy",
 "brooxsy",
@@ -33840,13 +33953,6 @@
 "sausol",
 "alex",
 "martinez"
-],
-"HEROIC": [
-"xfl0ud",
-"nilo",
-"alkaren",
-"chr1zn",
-"susp"
 ],
 "HOTU": [
 "mizu",
@@ -33875,13 +33981,6 @@
 "z1k4",
 "m1quse",
 "ayuki"
-],
-"PARIVISION": [
-"belchonokk",
-"jame",
-"nota",
-"xielo",
-"zweih"
 ],
 "Sangal Esports": [
 "danistzz",
@@ -34567,13 +34666,6 @@
 "cronuss",
 "goody"
 ],
-"9Pandas": [
-"d1ledez",
-"shalfey",
-"r3salt",
-"alv",
-"krad"
-],
 "ARCRED": [
 "dssj",
 "shg",
@@ -34587,13 +34679,6 @@
 "clax",
 "gr1ks",
 "patsi"
-],
-"CYBERSHOKE Esports": [
-"fenomen",
-"lov1kus",
-"notineki",
-"bl1x1",
-"glowiing"
 ],
 "Chimera Esports": [
 "bluewh1te",
@@ -34615,13 +34700,6 @@
 "tasman",
 "forkyz",
 "nealan"
-],
-"Nemiga Gaming": [
-"1eer",
-"khan",
-"riskyb0b",
-"xant3r",
-"zweih"
 ],
 "PARIVISION": [
 "belchonokk",
@@ -35302,6 +35380,28 @@
 ]
 },
 "Logitech G Pro Series/2026": {
+"FlyQuest": [
+"ins",
+"vexite",
+"nettik",
+"jks",
+"alistair"
+],
+"Ground Zero Gaming": [
+"apocdud",
+"vision",
+"omichella",
+"hazr",
+"sliimey"
+],
+"Mindfreak (Australian team)": [
+"kairo",
+"phoebe",
+"lawlkay",
+"bay",
+"74lor",
+"foggers"
+],
 "NEXVOID": [
 "erkast",
 "accuracytg",
@@ -35309,12 +35409,19 @@
 "miq",
 "xerolte"
 ],
-"Rare Atom": [
-"summer",
-"l1hang",
-"childking",
-"3gl",
-"trash"
+"Off Chops": [
+"dexter",
+"liazz",
+"gratisfaction",
+"viridian",
+"damyo"
+],
+"Rooster": [
+"chelleos",
+"rekonz",
+"skull",
+"adk",
+"cookie"
 ],
 "Team Abyssal": [
 "danger",
@@ -35374,13 +35481,6 @@
 "azuwu",
 "cej0t"
 ],
-"TYLOO": [
-"jamyoung",
-"moseyuh",
-"mercury",
-"jee",
-"attacker"
-],
 "The Huns Esports": [
 "nin9",
 "bart4k",
@@ -35403,13 +35503,6 @@
 "ariucle",
 "neuz",
 "rate"
-],
-"Alter Ego": [
-"bntet",
-"gratisfaction",
-"pokemon",
-"adex",
-"laxiee"
 ],
 "HOTU": [
 "mizu",
@@ -36113,6 +36206,155 @@
 "youka",
 "yiksrezo",
 "shalfey"
+]
+},
+"NODWIN Gaming/Clutch Series/13": {
+"33": [
+"executor",
+"z1nny",
+"bluewh1te",
+"raijin",
+"patsi"
+],
+"BAKS Esports": [
+"xdeniszera",
+"turbo",
+"whisper",
+"danistzz",
+"norwi"
+],
+"BRUTE": [
+"nbqq",
+"aidkit",
+"zedko",
+"tak",
+"oontoma"
+],
+"Bushido Wildcats": [
+"darendeli",
+"vej",
+"cadnyx",
+"cacan",
+"muk0s"
+],
+"Butterfly (Russian team)": [
+"k1ssly",
+"ayano",
+"kurama",
+"nitzie",
+"forester"
+],
+"FOKUS": [
+"matheos",
+"banjo",
+"ztr",
+"podi",
+"jocab"
+],
+"FORZE Reload": [
+"kusme",
+"heckbnk",
+"yumsan",
+"lack1",
+"relaxxie"
+],
+"Fire Flux Esports": [
+"cizzx",
+"quality",
+"xeternalxx",
+"zemix",
+"zer0uky"
+],
+"GenOne": [
+"brooxsy",
+"djoko",
+"keoz",
+"bl4sez",
+"sixer"
+],
+"INFINITE": [
+"sl3nd",
+"blytz",
+"volt",
+"kyuubii",
+"scrunk"
+],
+"INOX Division": [
+"k1slll",
+"k0s",
+"finw",
+"gooddeph",
+"el1an"
+],
+"Just Players": [
+"sstinix",
+"sm3t",
+"h1te",
+"temny prince",
+"wh1teout"
+],
+"Metizport": [
+"plopski",
+"mail09",
+"forsyy",
+"stanislaw",
+"f1ku"
+],
+"Nuclear TigeRES": [
+"senka",
+"flouzer",
+"ayuki",
+"tronic",
+"djon8"
+],
+"Team ACES": [
+"4x1s",
+"salazar",
+"karnez",
+"topo-",
+"mrcreed"
+],
+"Team Nemesis": [
+"sellter",
+"sdaim",
+"tex1y",
+"mag1k3y",
+"r3salt"
+],
+"UNiTY esports": [
+"m1key",
+"kwertzz",
+"2high",
+"sn0w",
+"dytor"
+],
+"ex-6666 Esports": [
+"skch",
+"rendysky",
+"amster",
+"kl1o",
+"stefienson"
+],
+"ex-RUSTEC": [
+"brilliance",
+"youka",
+"shalfey",
+"bl1x1",
+"glowiing"
+],
+"ex-Zero Tenacity": [
+"brutmonster",
+"cjoffo",
+"kind0",
+"dragon",
+"vldn"
+],
+"mellren": [
+"shootic",
+"maksilvl",
+"mdl",
+"menddel",
+"lollipop21k"
 ]
 },
 "NODWIN Gaming/Clutch Series/2": {
@@ -37483,13 +37725,6 @@
 "zumss",
 "w1nt3r"
 ],
-"VTM Esports": [
-"darling",
-"kjtrenlua",
-"kaorihazu",
-"sunnie",
-"maxim"
-],
 "WOLFGANG": [
 "jaytzy",
 "tonypopony",
@@ -37727,13 +37962,6 @@
 ]
 },
 "PGL/2024/Copenhagen": {
-"9Pandas": [
-"seized",
-"d1ledez",
-"clax",
-"idisbalance",
-"glowiing"
-],
 "AMKAL ESPORTS": [
 "travis",
 "forester",
@@ -38157,13 +38385,6 @@
 "rekonz",
 "skull"
 ],
-"Mindfreak (Australian team)": [
-"tucks",
-"gump",
-"pain",
-"texta",
-"crunchy"
-],
 "Only One Word": [
 "viridian",
 "ban4na",
@@ -38293,13 +38514,6 @@
 "magnojez",
 "ax1le",
 "boombl4"
-],
-"Betclic Apogee": [
-"prism",
-"hypex",
-"demho",
-"hfah",
-"jcobbb"
 ],
 "CYBERSHOKE Esports": [
 "fenomen",
@@ -39172,13 +39386,6 @@
 ]
 },
 "PGL/2025/Bucharest/Asia": {
-"ATOX Esports": [
-"dobu",
-"kabal",
-"miq",
-"accuracytg",
-"zesta"
-],
 "Chinggis Warriors": [
 "neuz",
 "controlez",
@@ -39234,13 +39441,6 @@
 "valiance",
 "keen",
 "shadiy"
-],
-"TALON": [
-"hazr",
-"addict",
-"nettik",
-"malta",
-"sterling"
 ]
 },
 "PGL/2025/Bucharest/Europe": {
@@ -39314,13 +39514,6 @@
 "bl1x1",
 "glowiing"
 ],
-"Chimera Esports": [
-"bluewh1te",
-"vilby",
-"m1quse",
-"z3nder",
-"sh1nejezzz"
-],
 "Dynamo Eclot": [
 "nbqq",
 "dytor",
@@ -39334,27 +39527,6 @@
 "podi",
 "xkacpersky",
 "neityu"
-],
-"ESC Gaming": [
-"maaryy",
-"masked",
-"bajmi",
-"samey",
-"amsalem"
-],
-"FAVBET Team": [
-"bondik",
-"smash",
-"t3ns1on",
-"j3kie",
-"marix"
-],
-"Fire Flux Esports": [
-"paz",
-"soulfly",
-"s3nsey",
-"scrunk",
-"banjo"
 ],
 "Fnatic": [
 "krimz",
@@ -39752,13 +39924,6 @@
 "proshow",
 "reix"
 ],
-"Atrix Esports": [
-"s1non",
-"bokor",
-"lyttlez",
-"sofiaxyz",
-"regiane"
-],
 "BESTIA": [
 "noktse",
 "luchov",
@@ -39836,13 +40001,6 @@
 "nolkz",
 "slashzz"
 ],
-"Imperial Esports": [
-"vini",
-"noway",
-"decenty",
-"try",
-"chayjesus"
-],
 "KRÜ Esports": [
 "atarax1a",
 "chshekin",
@@ -39863,13 +40021,6 @@
 "renanzin",
 "stormzyn",
 "perez"
-],
-"MIBR Female": [
-"dani",
-"gabi",
-"yungher",
-"goddess",
-"poppins"
 ],
 "ODDIK": [
 "naitte",
@@ -40006,13 +40157,6 @@
 "woxic",
 "jottaaa"
 ],
-"FURIA Esports": [
-"yuurih",
-"kscerato",
-"fallen",
-"chelo",
-"skullz"
-],
 "FaZe Clan": [
 "rain",
 "broky",
@@ -40126,13 +40270,6 @@
 "wicadia",
 "woxic",
 "jottaaa"
-],
-"FURIA Esports": [
-"yuurih",
-"kscerato",
-"fallen",
-"chelo",
-"skullz"
 ],
 "FaZe Clan": [
 "rain",
@@ -40508,13 +40645,6 @@
 "omichella",
 "sliimey"
 ],
-"SemperFi Esports": [
-"savage",
-"keen",
-"shadiy",
-"hazr",
-"addict"
-],
 "Team Abyssal": [
 "foggers",
 "gump",
@@ -40551,13 +40681,6 @@
 "gthug",
 "nesh",
 "nurssss"
-],
-"XOM9KI": [
-"akyl",
-"wooooooooooooop",
-"soltero",
-"reppster",
-"quanetteo"
 ]
 },
 "PGL/2026/Astana/Europe": {
@@ -41087,26 +41210,12 @@
 "cptkurtka023",
 "headtr1ck"
 ],
-"Imperial Esports": [
-"vini",
-"noway",
-"chelo",
-"levi",
-"decenty"
-],
 "Legacy": [
 "latto",
 "dumau",
 "saadzin",
 "n1ssim",
 "art"
-],
-"M80": [
-"swisher",
-"slaxz-",
-"s1n",
-"lake",
-"jba"
 ],
 "MIBR": [
 "brnz4n",
@@ -41136,13 +41245,6 @@
 "jeorge",
 "retchy"
 ],
-"The Huns Esports": [
-"nin9",
-"bart4k",
-"xerolte",
-"sk0r",
-"controlez"
-],
 "The MongolZ": [
 "blitz",
 "techno4k",
@@ -41156,13 +41258,6 @@
 "mhl",
 "hext",
 "nemanha"
-],
-"paiN Gaming": [
-"biguzera",
-"nqz",
-"snow",
-"piriajr",
-"v$m"
 ]
 },
 "PGL/2026/Bucharest/Asia": {
@@ -41408,13 +41503,6 @@
 "f4stzin",
 "mello",
 "xureba"
-],
-"Fluxo W7M": [
-"zevy",
-"kye",
-"decenty",
-"lucaozy",
-"exit"
 ],
 "Galorys": [
 "tomate",
@@ -41882,13 +41970,6 @@
 "zoot",
 "mingovi",
 "junn"
-],
-"StaQued": [
-"w0mbat",
-"lzj",
-"xelja",
-"kasze",
-"alexiek"
 ]
 },
 "PGL/2026/Masters/Asia/West Asia": {
@@ -42094,6 +42175,64 @@
 "piriajr",
 "saffee",
 "rkzinho"
+]
+},
+"PGL/2027/Bucharest/Qualifier": {
+"BBL Esports": [
+"leakz",
+"salazar",
+"nickyb",
+"iceberg",
+"mistr"
+],
+"Betclic Apogee Esports": [
+"prism",
+"demho",
+"qlocuu",
+"ex1st",
+"ultimate"
+],
+"EYEBALLERS": [
+"jw",
+"dex",
+"ro1f",
+"maxster",
+"krimz"
+],
+"Eternal Fire": [
+"jottaaa",
+"regali",
+"mistem",
+"kvem",
+"soulfly"
+],
+"GamerLegion": [
+"tauson",
+"rez",
+"hypex",
+"snax",
+"fl4mus"
+],
+"Nuclear TigeRES": [
+"senka",
+"flouzer",
+"ayuki",
+"tronic",
+"djon8"
+],
+"Team Nemesis": [
+"sellter",
+"sdaim",
+"tex1y",
+"mag1k3y",
+"r3salt"
+],
+"ex-RUSTEC": [
+"brilliance",
+"youka",
+"shalfey",
+"bl1x1",
+"relaxxie"
 ]
 },
 "PLAYzone/Conquest of Prague/2025": {
@@ -42459,13 +42598,6 @@
 ]
 },
 "RLG/RES/Showdown/2025/Fall": {
-"Astralis": [
-"dev1ce",
-"staehr",
-"stavn",
-"jabbi",
-"hooxi"
-],
 "ECSTATIC": [
 "kristou",
 "anlelele",
@@ -42486,13 +42618,6 @@
 "fear",
 "jambo",
 "cypher"
-],
-"Ninjas in Pyjamas": [
-"r1nkle",
-"ewjerkz",
-"sjuush",
-"snappi",
-"xkacpersky"
 ],
 "OG": [
 "chr1zn",
@@ -43398,13 +43523,6 @@
 "ex1st",
 "ultimate"
 ],
-"EYEBALLERS": [
-"jw",
-"dex",
-"ro1f",
-"maxster",
-"krimz"
-],
 "Esport Academy Copenhagen": [
 "bekker",
 "n1xen",
@@ -43439,13 +43557,6 @@
 "susp",
 "martinez",
 "brollan"
-],
-"INFINITE": [
-"kreaz",
-"dytor",
-"sl3nd",
-"blytz",
-"volt"
 ],
 "JiJieHao": [
 "m1n1",
@@ -43498,33 +43609,19 @@
 "dev1ce",
 "gizmy"
 ],
-"Alliance": [
-"avid",
-"twist",
-"upe",
-"eraa",
-"bobeksde"
-],
 "Astralis": [
 "staehr",
-"jabbi",
-"hooxi",
 "phzy",
-"ryu"
-],
-"B8": [
-"npl",
-"esenthial",
-"alex666",
-"kensizor",
-"s1zzi"
+"ryu",
+"siuhy",
+"cmtry"
 ],
 "BBL Esports": [
 "leakz",
 "salazar",
 "nickyb",
 "iceberg",
-"boye"
+"mistr"
 ],
 "BC.Game Esports": [
 "s1mple",
@@ -43607,8 +43704,8 @@
 "zyphon",
 "acor",
 "anlelele",
-"hatz",
-"tjp"
+"tjp",
+"hatz"
 ],
 "Team Liquid": [
 "naf",
@@ -44296,17 +44393,10 @@
 "Stake Ranked/Episode 5": {
 "Astralis": [
 "staehr",
-"jabbi",
-"hooxi",
 "phzy",
-"ryu"
-],
-"B8": [
-"npl",
-"esenthial",
-"alex666",
-"kensizor",
-"s1zzi"
+"ryu",
+"siuhy",
+"cmtry"
 ],
 "BIG": [
 "tabsen",
@@ -44463,6 +44553,164 @@
 "sowalio",
 "h4san4tor",
 "z1k4"
+],
+"ex-Zero Tenacity": [
+"brutmonster",
+"cjoffo",
+"kind0",
+"dragon",
+"vldn"
+]
+},
+"Stake Ranked/Episode 6": {
+"Alliance": [
+"avid",
+"twist",
+"upe",
+"eraa",
+"bobeksde"
+],
+"BIG": [
+"tabsen",
+"jdc",
+"gr1ks",
+"blamef",
+"faven"
+],
+"GamerLegion": [
+"tauson",
+"rez",
+"hypex",
+"snax",
+"fl4mus"
+],
+"IC Esports": [
+"onic",
+"dawy",
+"zerrofix",
+"cptkurtka023",
+"headtr1ck"
+],
+"Luminosity Gaming": [
+"afro",
+"azuwu",
+"rainwaker",
+"lux",
+"yxngstxr"
+],
+"Ninjas in Pyjamas": [
+"sjuush",
+"xkacpersky",
+"stavn",
+"krimbo",
+"adamb"
+]
+},
+"Stake Ranked/Episode 6/Qualifier": {
+"9INE": [
+"raalz",
+"kraghen",
+"flayy",
+"rim3",
+"b1elany"
+],
+"Aimclub (Romanian team)": [
+"zewts",
+"wazz",
+"ragga",
+"mhn1",
+"xellow"
+],
+"Aurora Young Blud": [
+"meetyoxanaji",
+"re1gn",
+"sa1nty",
+"fluffy",
+"ms2180"
+],
+"BRUTE": [
+"hfah",
+"nbqq",
+"aidkit",
+"zedko",
+"tak"
+],
+"Betclic Apogee Esports": [
+"prism",
+"demho",
+"qlocuu",
+"ex1st",
+"ultimate"
+],
+"FOKUS": [
+"matheos",
+"banjo",
+"ztr",
+"podi",
+"jocab"
+],
+"GenOne": [
+"brooxsy",
+"djoko",
+"keoz",
+"bl4sez",
+"sixer"
+],
+"Metizport": [
+"plopski",
+"mail09",
+"forsyy",
+"stanislaw",
+"f1ku"
+],
+"Nice Try": [
+"ta9z",
+"woro2k",
+"fakerealityy",
+"notineki",
+"br4tko"
+],
+"OMEGA": [
+"dan4o",
+"botpa1",
+"adai",
+"aldikon",
+"def1zer"
+],
+"Phantom Esports": [
+"kylar",
+"kei",
+"tmb",
+"nicoodoz",
+"kunai"
+],
+"Sangal Esports": [
+"r4dyx",
+"joey",
+"puuha",
+"adams",
+"bnox"
+],
+"Team Spirit Academy": [
+"kiryasoo",
+"vilby",
+"s1nside",
+"k0gass",
+"netrix"
+],
+"UNiTY esports": [
+"m1key",
+"kwertzz",
+"2high",
+"sn0w",
+"dytor"
+],
+"ex-RUSTEC": [
+"brilliance",
+"youka",
+"yiksrezo",
+"bl1x1",
+"relaxxie"
 ],
 "ex-Zero Tenacity": [
 "brutmonster",
@@ -45273,26 +45521,12 @@
 "mistr",
 "acor"
 ],
-"TYLOO": [
-"jamyoung",
-"moseyuh",
-"mercury",
-"jee",
-"zero"
-],
 "Walczaki": [
 "bajmi",
 "samey",
 "olimp",
 "moonwalk",
 "sk1tt"
-],
-"Wildcard": [
-"reck",
-"mhl",
-"hext",
-"nemanha",
-"cxzi"
 ]
 },
 "Svenska Cupen/2025": {
@@ -45337,13 +45571,6 @@
 "jackinho",
 "nawwk",
 "dragon"
-],
-"Panama": [
-"phenom",
-"xype",
-"tiirex",
-"m1kketye",
-"case"
 ],
 "megoshort": [
 "twinkey",
@@ -45452,13 +45679,6 @@
 "aaron",
 "rezst"
 ],
-"Wildcard Academy": [
-"ssen",
-"d0nii",
-"mhl",
-"leen",
-"nolen"
-],
 "boomerang": [
 "suonko",
 "frontsiderr",
@@ -45502,13 +45722,6 @@
 "grim",
 "hallzerk",
 "elige"
-],
-"ENCE": [
-"snappi",
-"dycha",
-"maden",
-"sunpayus",
-"nertz"
 ],
 "FURIA Esports": [
 "yuurih",
@@ -46350,13 +46563,6 @@
 "lake",
 "hext"
 ],
-"Natus Vincere Junior": [
-"dem0n",
-"krabeni",
-"cmtry",
-"dziugss",
-"makazze"
-],
 "Nemiga Gaming": [
 "1eer",
 "khan",
@@ -46615,6 +46821,13 @@
 "art",
 "try"
 ],
+"Ninjas in Pyjamas": [
+"sjuush",
+"xkacpersky",
+"stavn",
+"krimbo",
+"adamb"
+],
 "PARIVISION": [
 "jame",
 "xielo",
@@ -46628,13 +46841,6 @@
 "m0nesy",
 "kyousuke",
 "karrigan"
-],
-"Virtus.pro": [
-"to0ro",
-"b1st",
-"mir",
-"aquars",
-"f0r3ver"
 ]
 },
 "Thunderpick/World Championship/2026/Europe/1": {
@@ -47537,13 +47743,6 @@
 "slaxejezzz",
 "eightz"
 ],
-"RAGE": [
-"r3lifwow",
-"for2na",
-"elaydzha",
-"oxygen",
-"dan1q"
-],
 "RUBY": [
 "kaide",
 "h4san4tor",
@@ -47909,13 +48108,6 @@
 "narone",
 "jiejie"
 ],
-"Chinggis Warriors": [
-"neuz",
-"controlez",
-"ariucle",
-"roux",
-"efire"
-],
 "JiJieHao": [
 "m1n1",
 "dennyslaw",
@@ -47974,13 +48166,6 @@
 ]
 },
 "YaLLa Compass/2025/Qatar": {
-"3DMAX": [
-"lucky",
-"ex3rcice",
-"maka",
-"graviti",
-"bodyy"
-],
 "9Pandas": [
 "d1ledez",
 "shalfey",
@@ -47988,33 +48173,12 @@
 "krad",
 "mo0n"
 ],
-"Astralis": [
-"dev1ce",
-"staehr",
-"stavn",
-"jabbi",
-"cadian"
-],
-"Aurora Gaming": [
-"xantares",
-"maj3r",
-"wicadia",
-"woxic",
-"jottaaa"
-],
 "BetBoom Team": [
 "s1ren",
 "zorte",
 "magnojez",
 "ax1le",
 "boombl4"
-],
-"Complexity": [
-"jt",
-"grim",
-"hallzerk",
-"cxzi",
-"nicx"
 ],
 "Dynamo Eclot": [
 "nbqq",
@@ -48043,13 +48207,6 @@
 "sdaim",
 "fineshine",
 "lack1"
-],
-"MIBR": [
-"exit",
-"brnz4n",
-"insani",
-"saffee",
-"lucaozy"
 ],
 "Metizport": [
 "adamb",
@@ -48086,26 +48243,12 @@
 "kind0",
 "vldn"
 ],
-"Passion UA": [
-"jackasmo",
-"topa",
-"kvem",
-"woro2k",
-"demqq"
-],
 "Team Spirit Academy": [
 "robo",
 "mokuj1n",
 "alkarenn",
 "kyousuke",
 "syph0"
-],
-"Virtus.pro": [
-"fl1t",
-"fame",
-"electronic",
-"fl4mus",
-"icy"
 ]
 },
 "YaLLa Compass/2025/Spring": {
@@ -48279,13 +48422,6 @@
 ]
 },
 "YaLLa Compass/2025/Winter": {
-"500": [
-"shipz",
-"rainwaker",
-"oxygen",
-"cerq",
-"spellan"
-],
 "9INE": [
 "raalz",
 "mantuu",
@@ -48300,13 +48436,6 @@
 "gr1ks",
 "patsi"
 ],
-"BC.Game Esports": [
-"cacanito",
-"pr1metapz",
-"lekr0",
-"jkaem",
-"guardian"
-],
 "BIG": [
 "tabsen",
 "krimbo",
@@ -48320,13 +48449,6 @@
 "juanflatroo",
 "sinnopsyy",
 "rigon"
-],
-"Betclic Apogee Esports": [
-"prism",
-"hypex",
-"demho",
-"hfah",
-"jcobbb"
 ],
 "CYBERSHOKE Esports": [
 "fenomen",
@@ -48356,20 +48478,6 @@
 "the elive",
 "m1key"
 ],
-"ECSTATIC": [
-"kristou",
-"anlelele",
-"nut nut",
-"tmb",
-"sirah"
-],
-"ENCE": [
-"gla1ve",
-"sdy",
-"podi",
-"xkacpersky",
-"neityu"
-],
 "ESC Gaming": [
 "maaryy",
 "masked",
@@ -48383,13 +48491,6 @@
 "poiii",
 "dex",
 "delle"
-],
-"FAVBET Team": [
-"bondik",
-"smash",
-"t3ns1on",
-"j3kie",
-"marix"
 ],
 "FORZE Reload": [
 "spirit",
@@ -48405,20 +48506,6 @@
 "linko",
 "ddias"
 ],
-"GUN5 Esports": [
-"xielo",
-"sellter",
-"sdaim",
-"fineshine",
-"dako"
-],
-"Into The Breach": [
-"smooya",
-"sinnopsyy",
-"keoz",
-"redstar",
-"reiko"
-],
 "JANO Esports": [
 "allu",
 "aerial",
@@ -48426,54 +48513,12 @@
 "jelo",
 "sm1llee"
 ],
-"Metizport": [
-"adamb",
-"plopski",
-"l00m1",
-"isak",
-"hampus"
-],
-"Monte": [
-"demqq",
-"dycha",
-"hades",
-"ryu",
-"gizmy"
-],
 "NIP Impact": [
 "qiyarah",
 "nayomy",
 "aim",
 "ramziin",
 "vilga"
-],
-"Nexus Gaming": [
-"btn",
-"ragga",
-"xellow",
-"adron",
-"s0und"
-],
-"OG": [
-"f1ku",
-"modo",
-"chr1zn",
-"buzz",
-"spooke"
-],
-"PARIVISION": [
-"belchonokk",
-"qikert",
-"jame",
-"travis",
-"nota"
-],
-"Partizan Esports": [
-"dragon",
-"emi",
-"c0llins",
-"kind0",
-"vldn"
 ],
 "Passion UA": [
 "jambo",
@@ -48488,13 +48533,6 @@
 "tex1y",
 "kiro",
 "z1nny"
-],
-"SINNERS Esports": [
-"beastik",
-"shock",
-"moriisko",
-"zedko",
-"pepo"
 ],
 "Sashi Esport": [
 "iceberg",
@@ -48916,7 +48954,7 @@
 [
 "synyx",
 "2026-08-18",
-""
+"2026-10-12"
 ],
 [
 "kinqie",
@@ -51713,16 +51751,6 @@
 ""
 ],
 [
-"jabbi",
-"2023-11-24",
-""
-],
-[
-"hooxi",
-"2025-06-18",
-""
-],
-[
 "phzy",
 "2026-01-08",
 ""
@@ -51731,6 +51759,26 @@
 "ryu",
 "2026-01-08",
 ""
+],
+[
+"siuhy",
+"2026-10-13",
+""
+],
+[
+"cmtry",
+"2026-10-13",
+""
+],
+[
+"jabbi",
+"2023-11-24",
+"2026-10-09"
+],
+[
+"hooxi",
+"2025-06-18",
+"2026-10-09"
 ],
 [
 "stavn",
@@ -53414,14 +53462,14 @@
 ""
 ],
 [
-"dr3nquu",
-"2026-01-09",
-"2026-07-09"
-],
-[
 "melavi",
 "2025-10-01",
 "2025-11-28"
+],
+[
+"dr3nquu",
+"2026-01-09",
+"2026-07-09"
 ],
 [
 "hades",
@@ -55739,6 +55787,183 @@
 "2024-01-05"
 ]
 ],
+"ENVY": [
+[
+"lucky",
+"2026-09-29",
+""
+],
+[
+"maka",
+"2026-09-29",
+""
+],
+[
+"graviti",
+"2026-09-29",
+""
+],
+[
+"misutaaa",
+"2026-09-29",
+""
+],
+[
+"kursy",
+"2026-09-29",
+""
+],
+[
+"nifty",
+"2018-09-27",
+"2021-01-11"
+],
+[
+"legija",
+"2020-08-06",
+"2021-01-11"
+],
+[
+"thomas",
+"2020-09-10",
+"2021-01-11"
+],
+[
+"calyx",
+"2020-01-31",
+"2021-01-11"
+],
+[
+"michu",
+"2020-01-31",
+"2021-01-11"
+],
+[
+"ryann",
+"2019-09-27",
+"2020-08-06"
+],
+[
+"moose",
+"2020-01-31",
+"2020-08-06"
+],
+[
+"android",
+"2019-03-22",
+"2020-01-01"
+],
+[
+"fugly",
+"2019-03-22",
+"2020-01-15"
+],
+[
+"s0m",
+"2019-03-22",
+"2019-12-09"
+],
+[
+"sonic",
+"2019-06-02",
+"2019-09-12"
+],
+[
+"jdm64",
+"2018-09-27",
+"2019-06-02"
+],
+[
+"drone",
+"2018-09-27",
+"2019-03-22"
+],
+[
+"reltuc",
+"2018-09-27",
+"2019-03-22"
+],
+[
+"semphis",
+"2018-09-27",
+"2018-10-30"
+],
+[
+"happy",
+"2015-02-01",
+"2018-06-20"
+],
+[
+"rpk",
+"2017-02-04",
+"2018-06-20"
+],
+[
+"scream",
+"2017-02-21",
+"2018-06-20"
+],
+[
+"kioshima",
+"2018-02-03",
+"2018-06-20"
+],
+[
+"hadji",
+"2018-02-06",
+"2018-06-20"
+],
+[
+"xms",
+"2017-02-04",
+"2018-02-07"
+],
+[
+"sixer",
+"2016-10-05",
+"2018-02-06"
+],
+[
+"devoduvek",
+"2017-02-04",
+"2017-02-08"
+],
+[
+"kennys",
+"2015-07-20",
+"2017-02-03"
+],
+[
+"apex",
+"2015-07-20",
+"2017-02-03"
+],
+[
+"nbk-",
+"2015-02-01",
+"2017-02-03"
+],
+[
+"devil",
+"2016-03-08",
+"2016-10-05"
+],
+[
+"kioshima",
+"2015-02-01",
+"2016-04-10"
+],
+[
+"smithzz",
+"2015-02-01",
+"2015-07-20"
+],
+[
+"shox",
+"2015-02-01",
+"2015-07-20"
+]
+],
 "ESC Gaming": [
 [
 "bajmi",
@@ -57438,14 +57663,14 @@
 ""
 ],
 [
-"br0",
-"2026-07-05",
-"2026-08-23"
-],
-[
 "imorr",
 "2025-05-11",
 "2026-01-04"
+],
+[
+"br0",
+"2026-07-05",
+"2026-08-23"
 ],
 [
 "woro2k",
@@ -58247,14 +58472,14 @@
 ""
 ],
 [
-"cmtry",
-"2025-08-01",
-"2026-10-01"
-],
-[
 "launx",
 "2025-08-22",
 "2026-07-07"
+],
+[
+"cmtry",
+"2025-08-01",
+"2026-10-01"
 ],
 [
 "misutaaa",
@@ -58982,6 +59207,11 @@
 "blamef",
 "2024-05-14",
 "2026-01-09"
+],
+[
+"cypher",
+"2025-07-28",
+"2025-10-10"
 ],
 [
 "matys",
@@ -60961,6 +61191,11 @@
 ""
 ],
 [
+"alkaren",
+"2025-08-07",
+"2026-01-13"
+],
+[
 "yxngstxr",
 "2025-01-10",
 "2026-07-07"
@@ -61688,11 +61923,6 @@
 ],
 "INFINITE": [
 [
-"kreaz",
-"2026-03-18",
-""
-],
-[
 "sl3nd",
 "2026-03-18",
 ""
@@ -61706,6 +61936,21 @@
 "volt",
 "2026-07-16",
 ""
+],
+[
+"kyuubii",
+"2026-10-18",
+""
+],
+[
+"scrunk",
+"2026-10-18",
+""
+],
+[
+"kreaz",
+"2026-03-18",
+"2026-10-10"
 ],
 [
 "dytor",
@@ -67423,6 +67668,31 @@
 ],
 "Monte": [
 [
+"sdy",
+"2026-10-14",
+""
+],
+[
+"cypher",
+"2026-10-14",
+""
+],
+[
+"mantuu",
+"2026-10-14",
+""
+],
+[
+"br0",
+"2026-10-14",
+""
+],
+[
+"st0m4k",
+"2026-10-14",
+""
+],
+[
 "gizmy",
 "2025-01-06",
 "2026-07-01"
@@ -69628,6 +69898,43 @@
 "2025-11-09"
 ]
 ],
+"Off Chops": [
+[
+"dexter",
+"2025-10-14",
+""
+],
+[
+"liazz",
+"2025-10-14",
+""
+],
+[
+"gratisfaction",
+"2026-10-11",
+""
+],
+[
+"viridian",
+"2026-10-11",
+""
+],
+[
+"tjp",
+"2025-10-14",
+"2026-10-05"
+],
+[
+"asap",
+"2025-10-14",
+"2026-09-22"
+],
+[
+"alistair",
+"2025-10-14",
+"2026-08-27"
+]
+],
 "PARIVISION": [
 [
 "jame",
@@ -69658,6 +69965,11 @@
 "slaxejezzz",
 "2026-06-19",
 "2026-09-17"
+],
+[
+"nota",
+"2025-01-13",
+"2026-06-19"
 ],
 [
 "jerry",
@@ -70140,19 +70452,19 @@
 ""
 ],
 [
+"kunai",
+"2026-09-15",
+""
+],
+[
 "cej0t",
 "2026-07-06",
-""
+"2026-09-15"
 ],
 [
 "mynio",
 "2025-11-12",
 "2026-04-18"
-],
-[
-"dgl",
-"2025-01-21",
-"2026-02-26"
 ],
 [
 "mwlky",
@@ -70163,6 +70475,11 @@
 "kunai",
 "2025-03-26",
 "2026-06-22"
+],
+[
+"dgl",
+"2025-01-21",
+"2026-02-26"
 ],
 [
 "szejn",
@@ -71913,11 +72230,6 @@
 ""
 ],
 [
-"acor",
-"2026-02-05",
-""
-],
-[
 "anlelele",
 "2026-07-20",
 ""
@@ -71933,19 +72245,29 @@
 ""
 ],
 [
-"cabbi",
-"2024-04-14",
-"2026-10-05"
+"acor",
+"2026-02-05",
+"2026-10-08"
 ],
 [
-"mistr",
-"2025-07-20",
+"cabbi",
+"2024-04-14",
 "2026-10-05"
 ],
 [
 "beccie",
 "2025-04-02",
 "2026-07-20"
+],
+[
+"chelleos",
+"2026-10-08",
+"2026-10-11"
+],
+[
+"mistr",
+"2025-07-20",
+"2026-10-05"
 ],
 [
 "mol011",
@@ -72676,6 +72998,16 @@
 [
 "liazz",
 "2025-10-14",
+""
+],
+[
+"gratisfaction",
+"2026-10-11",
+""
+],
+[
+"viridian",
+"2026-10-11",
 ""
 ],
 [
@@ -73774,6 +74106,16 @@
 [
 "junior",
 "2026-03-17",
+""
+],
+[
+"marke",
+"2026-07-01",
+""
+],
+[
+"dare",
+"2026-07-01",
 ""
 ],
 [
@@ -75961,7 +76303,7 @@
 [
 "f0r3ver",
 "2026-03-12",
-""
+"2026-10-09"
 ],
 [
 "icy",

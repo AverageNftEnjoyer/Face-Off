@@ -113,6 +113,14 @@ class StatsBuildTest(unittest.TestCase):
         self.assertEqual(p["v"]["teams"][0], {"team": "Y", "from": "2026-05-01", "to": "2026-05-20",
                                               "n": 4, "w": 1, "mw": 3, "ml": 7})
 
+    def test_elo_rank_leaves_out_idle_teams(self):
+        # W is rated above everyone but last played 120 days before AS_OF: it keeps its Elo, not a rank
+        teams = dict(TEAMS, W={"elo": 1700})
+        trace = dict(TRACE, W=[["2026-02-01", 1700]])
+        s = SB.build(EVENTS, teams, MATCHES, LINEUPS, VRS, trace, AS_OF, players={"a": {}})
+        self.assertEqual([r[0] for r in s["elo_rank"]], ["X", "Y", "Z"])
+        self.assertEqual(s["elo_rank"][0][2], 1)
+
     def test_elo_rank_history_and_recent(self):
         s = build()
         self.assertEqual(s["elo_rank"], [["X", 1530, 1, 2], ["Y", 1528, 2, 1], ["Z", 1490, 3, None]])
