@@ -1,5 +1,29 @@
 {
  "recaps": {
+  "thunderpick-world-champi-11": {
+   "day": "2026-10-17",
+   "generated_at": "2026-10-19T14:03:42Z",
+   "headline": "FURIA disrupts the model with map pressure on Inferno, sealing the 0-2 upset",
+   "input_hash": "f69af21fe6e9",
+   "model": "gpt-5-nano",
+   "result": "upset",
+   "summary": "The upset hinged on Inferno. Dust2 saw Aurora lead tight halves but FURIA closed 13-8 after Aurora started T, and Inferno flipped 13-10 in favor of FURIA after Aurora opened CT, sealing the series. The simulated veto favored Mirage, Inferno, Cache, and Inferno appeared in the actual veto path, but Aurora’s Aurora-led plan didn’t translate on the pivotal map, allowing FURIA to convert two close rounds and deny the model’s 2-1 Aurora expectation. Per-player stats aren’t available in the data, so I can’t single out individual performances here. The model predicted Aurora would win 2-1, with a 46.4% chance on Inferno; in reality, FURIA’s map pressure on Inferno and Dust2’s late run won the series. The mismatch stems from the input: the veto path and map outcomes diverged from the model’s expected map sequence, especially on Inferno where the predicted advantage for Aurora did not materialize. Look for FURIA to ride this momentum into their next match while Aurora will need to recalibrate after a back-to-back heavy schedule.",
+   "team_a": "Aurora Gaming",
+   "team_b": "FURIA",
+   "winner": "FURIA"
+  },
+  "thunderpick-world-champi-13": {
+   "day": "2026-10-18",
+   "generated_at": "2026-10-19T14:03:42Z",
+   "headline": "Falcons’ veto gamble falters as Aurora rallies on Dust2 and Anubis",
+   "input_hash": "c91cbb3499f2",
+   "model": "gpt-5-nano",
+   "result": "upset",
+   "summary": "Aurora Gaming seized the momentum on the two maps the model confidently favored Team Falcons to close, flipping expectations after a deceptive early lead by Falcons on Anubis and a tense Dust2 overtime that shifted the series. On Anubis, Falcons took the map 13-8 (ct 4 vs 3, t 9 vs 5) after starting on the T side, cashing in the simulated veto. Dust2 went to Aurora 19-17 in an overtime thriller; Falcons controlled the first half (ct 8-4, t 4-8) but Aurora forced the extra frames and squeaked through. Nuke then swung Aurora’s way 13-9, with Falcons starting CT and posting 7-2 on CT but couldn't sustain the comeback. Decisive rounds and halves mattered more than total series form; the veto misalignment aside, Aurora’s late-round resilience carried the win. The model predicted a Falcons 2-0 sweep, but the simulated veto maps favored Falcons for Dust2 and Mirage, while Anubis wasn’t enough to seal the deal. Per-player stats aren’t in the data, so they’re not claimed here. Looking ahead, Aurora’s ability to weather Falcons’ initial map pressure is the signal to watch next.",
+   "team_a": "Team Falcons",
+   "team_b": "Aurora Gaming",
+   "winner": "Aurora Gaming"
+  },
   "thunderpick-world-champi-2": {
    "day": "2026-10-14",
    "generated_at": "2026-10-17T11:16:20Z",
@@ -90,14 +114,14 @@
   "1win-private-club-2-4": {
    "day": "2026-10-19",
    "favourite": "PARIVISION",
-   "generated_at": "2026-10-17T11:16:20Z",
-   "headline": "PARIVISION a clear favourite as PARIVISION edges ahead on Elo and recent form",
-   "input_hash": "a795d17a593b",
+   "generated_at": "2026-10-19T14:03:42Z",
+   "headline": "PARIVISION is the slight favourite, with a clear read on the outcome",
+   "input_hash": "38b9f7ca122b",
    "model": "gpt-5-nano",
-   "summary": "PARIVISION is the clear favourite, with confidence described as a clear read. The strongest factor is the Elo gap, which benefits PARIVISION. Next, PARIVISION gains from the latest thirty days results versus what the rating expected, while head to head in the past year favours magic. The last five series tilt slightly toward PARIVISION. On the wider stage, magic has a stand in and a longer rest, while PARIVISION has had a short rest after recent action; the non counted context notes a rust risk for magic and a prior meeting where magic won, but these parts are not used to judge the win chance.",
+   "summary": "PARIVISION is favored and the model shows clear read confidence. Counted factors tilt toward PARIVISION on team strength, last thirty days, and recent series, while head-to-head in the past year leans toward magic. The strongest factor is the Elo gap in favor of PARIVISION; next comes past results in the last thirty days. The update also notes that magic currently has a stand in, and PARIVISION has had a short rest, but these context details are not included in the win chance calculation.",
    "team_a": "PARIVISION",
    "team_b": "magic",
-   "win_prob_a": 0.5932
+   "win_prob_a": 0.5836
   },
   "thunderpick-world-champi-10": {
    "day": "2026-10-16",
@@ -136,5 +160,5 @@
    "win_prob_a": 0.8138
   }
  },
- "updated_at": "2026-10-17T11:16:20Z"
+ "updated_at": "2026-10-19T14:03:42Z"
 }
