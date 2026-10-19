@@ -1,24 +1,22 @@
 {
- "ok": false,
- "stale_pages": [
-  "1win Private Club/2"
- ],
- "stale_since": "2026-10-19T14:13:26Z",
+ "ok": true,
+ "stale_pages": [],
+ "stale_since": null,
  "postgres": {
   "ok": true,
-  "at": "2026-10-19T13:41:56Z",
+  "at": "2026-10-19T17:50:01Z",
   "rows": {
-   "series": 11589,
-   "maps": 25955,
+   "series": 11591,
+   "maps": 25959,
    "player_map_stats": 0,
    "predictions": 2153,
    "schema_migrations": 1,
-   "series.main": 2419,
+   "series.main": 2421,
    "series.lower": 9170
   },
   "error": null,
   "synced": {
-   "main": "c92dce3bf1d1",
+   "main": "1f9782a16385",
    "lower": "df166d0484f8"
   }
  }
