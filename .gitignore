@@ -67,6 +67,8 @@ docs/*
 !docs/bundle-schema.md
 !docs/notes-contracts.md
 !docs/notes-tool-manifest.json
+# the Elo decay design doc (fix/elo-decay): asked for in the repo
+!docs/fix-elo-decay.md
 .claude/
 data/backtest_report.md
 data/ban_patterns_report.json
