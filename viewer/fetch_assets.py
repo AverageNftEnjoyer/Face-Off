@@ -59,6 +59,11 @@ ICON_OVERRIDES = {
     "BC.Game Esports": "BC.Game Esports nov 2025 allmode.png",
     "Nemiga Gaming": "Nemiga Gaming 2020logo.png",
 }
+# icons kept in the repo (assets/logos/) for teams whose Liquipedia files are all
+# wordmarks; used for both themes in place of whatever was fetched
+LOCAL_ICONS = {
+    "Fnatic": "assets/logos/fnatic.png",
+}
 _last_dl = [0.0]
 
 
@@ -280,6 +285,8 @@ def main():
     for r in recs.values():
         r["logo_path"] = fetch(logo_urls.get(r["icon"]))
         r["logo_dark_path"] = fetch(logo_urls.get(r["icon_dark"]))
+        if r["page"] in LOCAL_ICONS:
+            r["logo_path"] = r["logo_dark_path"] = LOCAL_ICONS[r["page"]]
     maps = {mp: {"file": f, "path": fetch(map_urls.get(f)), **map_info[mp]} for mp, f in map_files.items()}
     flag_paths = {c: fetch(flag_urls.get(f)) for c, f in flag_files.items()}
 
