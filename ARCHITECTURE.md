@@ -265,7 +265,7 @@ this document and the layout in step.
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
 | `vrs_snapshots.json` | `collectors/vrs.py` | VRS global tables by as-of date with the date each was published; read through `model/vrs_ref.py` (published < match day only). |
 | `elo_decay_report.json` | `evaluation/elo_decay_ablation.py` | Elo decay ablation (by hand, not in the refresh). |
-| `form_ablation_report.json` | `evaluation/form_ablation.py` | Form ablation and guardrail evidence (by hand, not in the refresh). |
+| `form_ablation_report.json` | `evaluation/form_ablation.py` | Form ablation and guardrail evidence (by hand, not in the refresh; gitignored like the other `form_*_report.json`: the numbers are in docs/fix-form-windows.md). |
 | `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `roster_status.json` | `daily_refresh.record_roster_status` | Last day Liquipedia answered each in-scope team page (`lpfetch.VERIFIED`), for `checks/roster_freshness.py`. |
 | `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
