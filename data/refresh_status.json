@@ -4,12 +4,12 @@
  "stale_since": null,
  "postgres": {
   "ok": true,
-  "at": "2026-10-20T20:52:33Z",
+  "at": "2026-10-20T22:00:00Z",
   "rows": {
    "series": 11640,
    "maps": 26074,
    "player_map_stats": 0,
-   "predictions": 2159,
+   "predictions": 3035,
    "schema_migrations": 1,
    "series.main": 2426,
    "series.lower": 9214
