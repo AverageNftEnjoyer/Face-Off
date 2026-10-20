@@ -2,6 +2,14 @@
  "ok": true,
  "stale_pages": [],
  "stale_since": null,
+ "errors": [
+  {
+   "step": "assets",
+   "error_type": "HTTPError",
+   "message": "HTTP Error 429: Too Many Requests",
+   "at": "2026-10-20T04:57:00Z"
+  }
+ ],
  "postgres": {
   "ok": true,
   "at": "2026-10-19T22:35:59Z",
