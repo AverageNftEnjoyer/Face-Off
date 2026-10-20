@@ -58,6 +58,8 @@ ICON_OVERRIDES = {
     "Luminosity Gaming": "Luminosity Gaming 2018 allmode.png",
     "BC.Game Esports": "BC.Game Esports nov 2025 allmode.png",
     "Nemiga Gaming": "Nemiga Gaming 2020logo.png",
+    # the mark alone, as Liquipedia's own team template shows it (no wordmark)
+    "Fnatic": "Fnatic 2020.png",
 }
 _last_dl = [0.0]
 

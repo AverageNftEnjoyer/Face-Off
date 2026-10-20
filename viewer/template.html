@@ -1903,6 +1903,8 @@ a.ho-tr:hover { background: var(--raise); }
   .ho-mid { grid-column: 1 / -1; grid-row: 2; }
   .ho-side, .ho-side.b { grid-template-columns: minmax(0, 1fr); grid-template-areas: "logo" "id" "pct"; gap: .55rem; align-items: start; }
   .ho-side.b { justify-items: end; text-align: right; }
+  /* the logo box hugs the logo on both sides, so both hexagons are the same size */
+  .ho-side .ho-clogo { justify-self: start; } .ho-side.b .ho-clogo { justify-self: end; }
   .ho-side.b .ho-id, .ho-side.b .ho-pct { justify-items: end; }
   .ho-side.b .ho-rank { justify-content: flex-end; }
   .ho-clogo .logo.xl { width: 3.6rem; height: 3.6rem; }
@@ -2216,6 +2218,29 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 #rec-log .log td a[style] { flex-wrap: nowrap; white-space: nowrap; }
 #rec-log .log td { white-space: nowrap; }
 #rec-log .log td:nth-child(3), #rec-log .log td:nth-child(4) { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; }
+/* phones: each call is a small card (date and verdict, then the match, then the pick), no sideways swipe */
+@media (max-width: 640px) {
+  #rec-log .tablewrap { overflow: visible; }
+  #rec-log .tablewrap:has(> .log)::before { content: none; }
+  #rec-log .log, #rec-log .log tbody { display: block; width: 100%; }
+  #rec-log .log thead tr { display: flex; justify-content: flex-end; }
+  #rec-log .log thead th:not(.pgcell) { display: none; }
+  #rec-log .log thead th.pgcell { width: auto; border: 0; }
+  #rec-log .log tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; align-items: center;
+    padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  #rec-log .log tbody td { display: block; padding: 0; border: 0; max-width: none; min-width: 0; }
+  #rec-log .log tbody td:nth-child(2), #rec-log .log tbody td:nth-child(5), #rec-log .log tbody td:nth-child(6) { display: none; }
+  #rec-log .log tbody td.dt { grid-column: 1; grid-row: 1; }
+  #rec-log .log tbody td:nth-child(7) { grid-column: 2; grid-row: 1; justify-self: end; }
+  #rec-log .log tbody td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; overflow: hidden; }
+  #rec-log .log tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+    font-size: .8rem; overflow: visible; white-space: normal; }
+  #rec-log .log tbody td:nth-child(4)::before { content: "Model's pick"; color: var(--dim); font-size: .74rem; }
+  #rec-log .log tbody td:nth-child(4) .ev { margin-left: 0; }
+  #rec-log .log tbody td a[style] { min-width: 0; flex-wrap: wrap; white-space: normal; }
+  #rec-log .log tbody td.empty { grid-column: 1 / -1; white-space: normal; }
+  #rec-log .log tr:hover td { background: none; }
+}
 
 /* v20: Every call pages with arrows in its header; season range buttons sit on the title line */
 #rec-log > h2 .ho-pg { margin-left: auto; display: inline-flex; gap: .35rem; align-self: center; }
@@ -2229,6 +2254,12 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .recpg th.pgcell { text-align: right; padding-right: 0; width: 1%; white-space: nowrap; }
 .recpg th.pgcell .ho-pg { display: inline-flex; gap: .3rem; }
 .recpg th.pgcell .ho-pg button { width: 1.6rem; height: 1.6rem; }
+/* phones: By tournament's page arrows sit in the panel's top-right corner instead of a column past the screen edge */
+@media (max-width: 640px) {
+  .recpg .rec-splits .panel:has(th.pgcell .ho-pg) > h2 { padding-right: 5.5rem; }
+  .recpg .rec-splits th.pgcell { position: absolute; top: .7rem; right: .8rem; width: auto; padding: 0; border: 0; background: none; }
+  .recpg .rec-splits .tablewrap td, .recpg .rec-splits .tablewrap th { padding-inline: .3rem; }
+}
 #rec-log .filters .fcsv { display: flex; align-items: flex-end; gap: .4rem; }
 #rec-log .filters .fcsv .btn { min-height: 1.9rem; padding: .2rem .7rem; font-size: .78rem; white-space: nowrap; }
 .recpg .hm { min-width: 3.4rem; padding: .16rem .55rem; border-radius: 999px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -3449,6 +3480,13 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .ho > .ho-body > .an-pages { flex: 1 1 auto; }
 .ho > .ho-body > .an-nav { flex: none; }
 @media (max-width: 1100px) { .ho > .ho-body:has(> .an-pages) { overflow: visible; } }
+/* phones and tablets: the tab panel grows with its content (a fixed height clipped the overview and let
+   Analytics spill over Latest results), and the overview's two halves stack */
+@media (max-width: 1100px) {
+  .ho > .ho-body { height: auto; overflow: visible; }
+  .ho-ovb { grid-template-columns: minmax(0, 1fr); }
+  .ho-ovb > * + * { border-left: 0; border-top: 1px solid var(--line); }
+}
 /* Analytics sub-tabs: compact sections that fit the panel */
 .an-tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); margin: -.2rem 0 .7rem; flex: none; }
 .an-tabs button { padding: .45rem .9rem; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--dim); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
@@ -4619,7 +4657,10 @@ const homeUi = { cuScroll: 0 };
 const hoFixtures = next => next.filter(m => m.pred && T[m.t1] && T[m.t2]);
 function hoNav(next) {
   const list = hoFixtures(next), i = list.findIndex(m => m.id === desk.feat && m.t1 === desk.a && m.t2 === desk.b);
-  return { list, prev: i > 0 ? list[i - 1] : null, next: i < 0 ? list[0] || null : list[i + 1] || null };
+  // the arrows wrap: past the last match comes the first again, and before the first the last
+  const n = list.length;
+  if (i < 0) return { list, prev: list[n - 1] || null, next: list[0] || null };
+  return { list, prev: n > 1 ? list[(i - 1 + n) % n] : null, next: n > 1 ? list[(i + 1) % n] : null };
 }
 
 function hoComing(next, title = "Coming up", all = "#events") {
@@ -4694,7 +4735,6 @@ function hoCourt(pred, a, b, o, bo) {
         ${T[t] ? `<a class="ho-name" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="ho-name">${esc(t)}</span>`}
         <span class="ho-rank" title="${esc(eloLine(t))}">${rank(t)}<button type="button" class="ho-chg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">${ICON.swap}Change</button></span>
         ${dots(t)}
-        ${rfBadge(rfSides(o.rf, a, b).filter(([x]) => x === t))}
       </div>
       ${shown ? `<div class="ho-pct"><span class="ho-big" aria-label="${esc(`${t} ${shown[i]}% to win`)}">${shown[i]}<small>%</small></span><span class="ho-lbl" aria-hidden="true">Win probability</span></div>` : ""}
     </div>`;
