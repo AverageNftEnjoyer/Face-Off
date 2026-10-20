@@ -1576,8 +1576,8 @@
    ],
    "icon": "Fnatic 2020 full lightmode.png",
    "icon_dark": "Fnatic 2020 full darkmode.png",
-   "logo_path": "data/raw/media/b9ecba7cf61b285b.png",
-   "logo_dark_path": "data/raw/media/3c99efae8430451c.png"
+   "logo_path": "assets/logos/fnatic.png",
+   "logo_dark_path": "assets/logos/fnatic.png"
   },
   "G2 Esports": {
    "page": "G2 Esports",
