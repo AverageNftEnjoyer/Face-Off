@@ -79,7 +79,7 @@ display context.
 ```mermaid
 flowchart LR
     LP[Liquipedia API<br/>polite, cached] --> COL[collectors/]
-    VRS[Valve Regional<br/>Standings] --> COL
+    VR[Valve repository<br/>lineups, results] --> COL
     COL --> DATA[(data/*.json<br/>committed)]
     DATA --> GATES{checks/data_gates.py}
     GATES -- fail --> ISSUE[GitHub issue,<br/>publish blocked]
@@ -94,7 +94,7 @@ flowchart LR
     FACTS --> SNAP
 ```
 
-1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Valve's regional standings and lineups come from Valve's public repository. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results.
+1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Per-series lineups and a second results source come from Valve's public repository. Team rankings are the site's own series Elo. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results.
 2. **Gate.** `checks/data_gates.py` checks every rebuild before it can be published: schema, duplicates, counts, team names, Elo bounds, and agreement with an independent second results source. A failing gate blocks the publish and opens a GitHub issue with the report.
 3. **Model.** `model/backtest.py` replays history day by day into a point-in-time Elo and feature timeline. `model/predictor.py` blends the factors into a log-odds estimate with an uncertainty band, and `model/veto.py` computes the exact probability distribution over map vetoes.
 4. **Bundle.** `viewer/build_bundle.py` computes everything the site shows into one versioned bundle, `viewer/data-bundle.json`, whose schema is documented in `docs/bundle-schema.md`. The same inputs always produce byte-identical output.
@@ -251,7 +251,7 @@ Roster changes are reviewed by hand. The scraper proposes a candidate file, and
 ## Data sources
 
 - **[Liquipedia](https://liquipedia.net/counterstrike/)**: tournaments, results, rosters and stand-ins. Fetched through the MediaWiki API with rate limiting and caching, per Liquipedia's API terms; text content is CC BY-SA 3.0, with attribution.
-- **[Valve Regional Standings](https://github.com/ValveSoftware/counter-strike_regional_standings)**: rankings, per-match lineups, and a second results source for cross-checking.
+- **[Valve's public CS repository](https://github.com/ValveSoftware/counter-strike_regional_standings)**: per-match lineups and a second results source for cross-checking.
 - **OpenAI API**: player-form and roster facts (via web search, each with its source link), and the plain-English summaries. Scheduled jobs only, under hard monthly budgets.
 
 Details, terms and politeness rules: [`data/SOURCES.md`](data/SOURCES.md).

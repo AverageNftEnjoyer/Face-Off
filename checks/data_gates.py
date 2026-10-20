@@ -23,17 +23,12 @@ Gates:
                  append-only update (every new series is dated on or after the
                  newest old one) a team with no new series must not move at all.
   cross_source   agreement with a second, independent results source
-                 (data/valve_results.json, Valve's regional-standings match rows;
+                 (data/valve_results.json, Valve's per-roster match rows;
                  winner only). Fails when the update ADDS a winner disagreement or
                  an identity mismatch (same day, team and result, different
                  opponent) beyond valve_results.GATE_NEW_DISAGREE_MAX. Skipped
                  with a note when the second source is absent (never blocks on
                  the second source being down). Report: checks/cross_source_check.py
-  vrs_freshness  the stored Valve Regional Standings (data/vrs.json) must not be
-                 older than the newest Valve published at the last refresh
-                 (data/vrs_status.json) nor older than Valve's measured cadence
-                 allows (max recent gap + 7 days). Offline; a fetch failure
-                 alone warns here and is raised by `vrs.py --check` in the workflow.
   lower_tier     data/matches_lower.json schema (same rules + a known `kind`).
                  REPORT ONLY, never blocks: lower-tier data must not stop an S/A
                  publish. The Elo bounds above stay S/A-only for the same reason.
@@ -287,7 +282,7 @@ def gate_elo_bounds(old, new, bound: float = ELO_BOUND, allow_backfill=False):
 
 def gate_cross_source(old, new, second=None):
     """Agreement with the second source (data/valve_results.json, Valve's
-    regional-standings match rows). Fails only on what THIS update introduced:
+    per-roster match rows). Fails only on what THIS update introduced:
     winner disagreements or identity mismatches (same day, same team and
     result, different opponent) present on the new data but not on the
     published data, both compared with the same second-source file. Older,
@@ -331,31 +326,6 @@ def gate_cross_source(old, new, second=None):
                         f"(allow {allow})")
     out["problems"] = problems
     return out
-
-
-def gate_vrs_freshness(today=None, vrs_path=None, status_path=None):
-    """Valve standings freshness (offline: reads data/vrs.json and the
-    data/vrs_status.json the refresh wrote). Fails when the stored standings are
-    older than the newest Valve published at the last check, older than Valve's
-    measured cadence allows (vrs.assess), or the last fetch failed while the
-    stored copy is already past that limit."""
-    from datetime import date as _date
-    import vrs
-    def rd(p):
-        try:
-            with open(p, encoding="utf-8") as f:
-                return json.load(f)
-        except (OSError, ValueError):
-            return None
-    stored = (rd(vrs_path or os.path.join(ROOT, "data", "vrs.json")) or {}).get("date")
-    status = rd(status_path or os.path.join(ROOT, "data", "vrs_status.json"))
-    problems = vrs.assess(stored, status, today or _date.today())
-    # a fetch failure alone is reported loudly by the workflow's `vrs.py --check`
-    # step and issue; it blocks the publish only when the stored copy is stale
-    blocking = [p for p in problems if not p.startswith("the last Valve standings refresh failed")]
-    return {"stored": stored, "published": (status or {}).get("published"),
-            "expected_next": (status or {}).get("expected_next"),
-            "problems": blocking, "warnings": [p for p in problems if p not in blocking]}
 
 
 def main(argv=None):
@@ -405,11 +375,6 @@ def main(argv=None):
     gates["elo_bounds"] = {"passed": not elo.get("violations") and not elo.get("error"), **elo}
     xs = gate_cross_source(old, new)
     gates["cross_source"] = {"passed": not xs.get("problems"), **xs}
-
-    vf = gate_vrs_freshness()
-    gates["vrs_freshness"] = {"passed": not vf["problems"], **vf}
-    for w in vf["warnings"]:
-        print(f"WARNING vrs_freshness: {w}", file=sys.stderr)
 
     passed = all(g["passed"] for g in gates.values())
     # lower-tier data: reported, never blocking (added after `passed` on purpose)

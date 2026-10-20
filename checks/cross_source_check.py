@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Cross-source agreement: data/matches.json (primary) against the second source
-data/valve_results.json (Valve regional-standings match rows, built by
+data/valve_results.json (Valve's per-roster match rows, built by
 collectors/valve_results.py). Read-only: it never writes matches.json.
 
 Matching: same team pair, dates at most valve_results.DATE_WINDOW_DAYS apart,

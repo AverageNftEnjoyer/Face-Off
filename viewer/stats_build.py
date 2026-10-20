@@ -2,7 +2,7 @@
 """
 stats_build.py -- the bundle's `data.stats` section: records, streaks, map and
 side stats, Elo history, lineup eras, player team histories, global map meta,
-Elo ranking movement and the Valve standings tables.
+and Elo ranking movement.
 
 Pure and deterministic: no I/O, no model math, only counting. build_viewer's
 build_data() loads the inputs and calls build(); the contract (shape and
@@ -16,7 +16,6 @@ Sources, one per number (so no series is counted twice):
     per-map scores (build_data's `events`; 2026 tournaments only)
   * lineups: data/lineups.json `lineups` ({"date|team_a|team_b": {a, b}})
   * Elo history: build_data's per-series trace ({team: [[date, elo, ...]]})
-  * Valve tables: data/vrs.json
 
 PLAYER KEY: the lowercased player handle. DATA.players is keyed by
 `id.lower()` and data/lineups.json already stores lowercase handles, so the
@@ -325,22 +324,13 @@ def _map_meta(emaps):
             for k, a in sorted(acc.items())}
 
 
-def _vrs(vrs):
-    st = (vrs or {}).get("standings") or {}
-    out = {"date": (vrs or {}).get("date")}
-    for k in ("global", "europe", "americas", "asia"):
-        out[k] = [[r["rank"], r["name"], r["points"]] for r in sorted(st.get(k) or [], key=lambda r: r["rank"])]
-    return out
-
-
-def build(events, teams, all_matches, lineups, vrs, trace, as_of, players=None):
+def build(events, teams, all_matches, lineups, trace, as_of, players=None):
     """The `data.stats` dict.
 
     events       build_data's parsed events (matches with per-map s1/s2/side1/side2/ot)
     teams        DATA.teams ({team: {"elo", ...}}); only these get team stats
     all_matches  data/matches.json series ({date, event, team_a, team_b, winner, maps[{map, winner}]})
     lineups      data/lineups.json `lineups` ({"date|team_a|team_b": {"a": [5], "b": [5]}})
-    vrs          data/vrs.json ({date, standings: {global, europe, americas, asia}})
     trace        {team: [[date, elo, (label)]]}: Elo after every series, date order
     as_of        date the stats are as of (only data dated before it is in the inputs)
     players      DATA.players (keyed by lowercase handle); these are kept regardless of recency
@@ -361,5 +351,4 @@ def build(events, teams, all_matches, lineups, vrs, trace, as_of, players=None):
         "players": _players(rows, set(players or ()), as_of),
         "maps": _map_meta(emaps),
         "elo_rank": _elo_rank(teams, trace, as_of),
-        "vrs": _vrs(vrs),
     }

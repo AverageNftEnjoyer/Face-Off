@@ -28,8 +28,6 @@ INPUTS = {
     "matches_lower.json": "refresh:refresh_lower",
     "team_aliases.json": "refresh:collect_liquipedia.main",
     "lineups.json": "refresh:lineups.main",
-    "vrs.json": "refresh:vrs.refresh",
-    "vrs_status.json": "refresh:vrs.refresh",
     "event_lineups.json": "refresh:refresh_event_lineups",
     "backtest_report.json": "refresh:refresh_reports",
     "walkforward_report.json": "refresh:refresh_reports",

@@ -2,7 +2,7 @@
 """
 Second, independent source of series RESULTS: Valve's public repository
 github.com/ValveSoftware/counter-strike_regional_standings (the same repository
-collectors/vrs.py and collectors/lineups.py read).
+collectors/lineups.py reads, through collectors/valve_repo.py).
 
 Every live/<year>/details/<snapshot>/<n>--<team>--<players>.md page lists the
 series that fed one roster's standing over the six months before <snapshot>:
@@ -65,7 +65,7 @@ import lineups  # noqa: E402  (norm, fetch, tree_paths: one fetcher, one cache)
 from collect_liquipedia import stable_match_id  # noqa: E402
 
 OUT = os.path.join(DATA, "valve_results.json")
-SOURCE_TAG = "valve-vrs"
+SOURCE_TAG = "valve"
 
 # ---------------------------------------------------------------- tolerances
 # The ONE place the cross-source tolerances live (the gate and the report
@@ -440,7 +440,7 @@ def main(offline=None, incremental=None):
         for t, s in (old.get("spans") or {}).items():
             spans[t] = merge_spans(s + spans.get(t, []))
         snaps = sorted(set(old.get("snapshots") or []) | set(snaps))
-    out = {"source": f"https://github.com/{lineups.vrs.REPO}", "snapshots": snaps,
+    out = {"source": f"https://github.com/{lineups.valve_repo.REPO}", "snapshots": snaps,
            "row_fields": ROW_FIELDS,
            "date_window_days": DATE_WINDOW_DAYS,
            "inferred_names": dict(sorted(inferred.items())),

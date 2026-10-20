@@ -166,8 +166,9 @@ duplicates).
 
 ## 2. Valve `counter-strike_regional_standings`: USED as the SECOND results source (cross-check only)
 - https://github.com/ValveSoftware/counter-strike_regional_standings (public repo,
-  published by Valve). Also read by `vrs.py` (standings) and `lineups.py`
-  (per-series five-man lineups). Raw files are cached in `raw/valve/` (gitignored).
+  published by Valve), read through `valve_repo.py`. Also read by `lineups.py`
+  (per-series five-man lineups). Its standings files are NOT used: the site ranks
+  teams by its own series Elo (removed 2026-10-19). Raw files are cached in `raw/valve/` (gitignored).
 - Access and terms relied on: the repository is public and Valve's readme invites
   the community to use its code and data ("feel free to tinker and make something
   new"). It is read through GitHub's REST API (one `git/trees` call per run,
@@ -180,8 +181,8 @@ duplicates).
   it). Each detail page notes that Valve's event data is "provided by HLTV.org":
   the second source is independent of Liquipedia, but its upstream is HLTV's
   event data as published by Valve. HLTV itself is never contacted.
-- What it contains: VRS standings snapshots (`live/<year>/`, monthly since
-  2025-03, more often before; 47 detail snapshots in the tree on 2026-10-12) and,
+- What it contains: monthly standings snapshots (`live/<year>/`, monthly since
+  2025-03, more often before; not read here; 47 detail snapshots in the tree on 2026-10-12) and,
   per snapshot, one detail page per ranked roster listing the series that fed it
   over the previous six months: a snapshot-local match id (the same id on both
   rosters' pages), date (day precision), opponent display name, W/L and the five
@@ -281,4 +282,3 @@ by the predictor, the backtest or any weight fit, and never by
 - Kaggle / Hugging Face CS2 datasets: not needed once Liquipedia worked. None was
   downloaded, so no third-party license applies.
 
-- Standings freshness (added 2026-10-14): Valve publishes standings on the first Monday of each month (28-35 day gaps since 2025-03; weekly before). `vrs.py` picks the newest by date on every daily run, keeps the last good `vrs.json` on any failure and records it in `vrs_status.json` (published, expected_next, stale_after_days, error). The `vrs_freshness` data gate, `vrs.py --check` (workflow step + issue) and `validate_freshness.py` fail when the stored standings are older than Valve published or than max recent gap + 7 days.

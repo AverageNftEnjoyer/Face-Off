@@ -24,12 +24,11 @@ Daily data refresh for the Faceoff hub (run by .github/workflows/daily-refresh.y
    roster_events.candidate.json (rosters --candidate: SUPERVISED, a human
    promotes it to roster_events.json after reviewing pipeline/roster_watch.py's
    diff), viewer/assets.json + new images
-   (fetch_assets), data/vrs.json (Valve Regional Standings, from GitHub),
-   data/lineups.json (per-series five-man lineups from Valve's standings
-   detail pages, incremental: only snapshots newer than the file's newest
-   one are read, so most runs download nothing; a failure here is reported
-   and never stops the refresh), data/valve_results.json (the second
-   results source for the cross_source gate: Valve's standings match rows,
+   (fetch_assets), data/lineups.json (per-series five-man lineups from the
+   detail pages of Valve's public repository on GitHub, incremental: only
+   snapshots newer than the file's newest one are read, so most runs
+   download nothing; a failure here is reported and never stops the refresh), data/valve_results.json (the second
+   results source for the cross_source gate: the match rows of those pages,
    incremental the same way, a failure only warns), and last
    data/matches_lower.json (pipeline/lower_refresh.py: B-tier results for team
    pages and rating data, never events; own request budget; a failure only
@@ -551,17 +550,6 @@ def main(argv=None):
     soft_step("rosters", refresh_rosters)
     soft_step("assets", refresh_assets)
 
-    import vrs          # Valve Regional Standings (GitHub; new file roughly monthly)
-    vrs.OFFLINE = False
-    # refresh() never raises: on a failure the last good vrs.json stays and
-    # data/vrs_status.json says so (ok=false). The run goes on so S/A data still
-    # publishes, and the workflow's `vrs.py --check` step plus the data gate
-    # turn it into a red run and an issue: never silent.
-    vstat = soft_step("vrs", vrs.refresh) or {"ok": False, "error": "refresh crashed (see vrs in errors)",
-                                               "stored": None, "published": None}
-    print(f"VRS stored {vstat.get('stored')}, newest published by Valve {vstat.get('published')}"
-          + ("" if vstat["ok"] else f" (REFRESH FAILED: {vstat['error']})"))
-
     # lineups are optional input (roster-core features): a failure here must
     # never break the data refresh, so it is reported and the old file is kept
     try:
@@ -572,7 +560,7 @@ def main(argv=None):
         record_error("lineups", e)
         print("lineups: data/lineups.json unchanged", file=sys.stderr)
 
-    # second results source (Valve's standings match rows) for the cross_source
+    # second results source (Valve's per-roster match rows) for the cross_source
     # gate: read-only cross-check, so an outage only warns; the committed file
     # stays and the gate keeps comparing against it
     try:
@@ -587,9 +575,6 @@ def main(argv=None):
     # the day someone last ran them by hand (2026-10-19: frozen since 10-07 / 10-08)
     soft_step("event lineups", refresh_event_lineups)
     soft_step("evaluation reports", refresh_reports)
-    if not vstat.get("ok") and not any(e["step"] == "vrs" for e in STEP_ERRORS):
-        STEP_ERRORS.append({"step": "vrs", "error_type": "VRSRefreshFailed", "message": str(vstat.get("error"))[:300],
-                            "at": _now().strftime("%Y-%m-%dT%H:%M:%SZ")})
     # the final status carries every step error of the run (written again only if it changed)
     write_status(stale, live)
     print(f"refresh done; Liquipedia API requests sent: {lpfetch.NETWORK_REQUESTS[0]}"

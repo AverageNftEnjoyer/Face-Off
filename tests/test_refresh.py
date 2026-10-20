@@ -283,7 +283,7 @@ class TestRefreshReliability(unittest.TestCase):
             json.dump({"ok": False, "stale_pages": ["Live Cup"], "stale_since": since}, f)
         out = os.path.join(tmp, "gh_out")
         with mock.patch.object(vf, "ROOT", tmp), mock.patch.object(vf, "site_hash", return_value="h"),                 mock.patch.object(vf, "local_hash", return_value="h"),                 mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out}):
-            code = vf.main(["--no-liquipedia", "--no-valve", "--site", "http://x/"])
+            code = vf.main(["--no-liquipedia", "--site", "http://x/"])
         return code, open(out, encoding="utf-8").read()
 
     def test_a_fresh_refusal_heals_without_failing(self):

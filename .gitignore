@@ -35,7 +35,7 @@ viewer/data-b.*.json
 *.html.js
 
 # --- data ---
-# Valve standings tree: looked at during data collection, not used by anything
+# Valve repository cache (tree and lineup pages): rebuilt by the collectors
 data/raw/valve/
 # Team logos and map art (trademarks of their owners). Kept so the hub can be
 # rebuilt offline; uncomment if this repo is public and you'd rather not

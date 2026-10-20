@@ -1274,7 +1274,7 @@ def day4_backtest():
         },
         {
             "team_a": "Spirit", "team_b": "1WIN",
-            "rating_a": 1.11, "rating_b": 1.00,  # estimate: world #1 vs 33rd VRS
+            "rating_a": 1.11, "rating_b": 1.00,  # estimate: Elo #1 vs #33
             "form30_a": 0.70, "form30_b": 0.55, "n30_a": 13, "n30_b": 12,  # estimate: Porto champs + MOUZ loss vs G2+Legacy wins
             "form5_a": 0.80, "form5_b": 0.40,  # REAL: 4-1 vs 2-3
             "h2h": {"a_wins": 0, "b_wins": 0, "meetings": 0},  # no relevant meetings

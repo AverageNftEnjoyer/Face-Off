@@ -25,7 +25,7 @@ Face-Off/
 ├── paths.py            the folder layout in code; every entry point imports it first
 ├── model/              the prediction engine and the rating / feature history it reads
 ├── evaluation/         walk-forward evaluation, weight fitting, leakage proofs
-├── collectors/         Liquipedia and Valve fetchers + parsers  ->  data/*.json
+├── collectors/         Liquipedia and Valve-repository fetchers + parsers  ->  data/*.json
 ├── pipeline/           scheduled refresh jobs and data maintenance
 ├── checks/             data-quality gates and freshness / consistency checks
 ├── viewer/             bundle + static page builder, page template, site media
@@ -67,10 +67,10 @@ and the layout above.
 ## Data flow
 
 ```
- Liquipedia (MediaWiki API)                 Valve regional_standings (GitHub)
+ Liquipedia (MediaWiki API)                 Valve's public CS repository (GitHub)
           │                                              │
           ▼                                              ▼
- collectors/lpfetch.py  polite cached fetch     collectors/vrs.py ─────────► data/vrs.json
+ collectors/lpfetch.py  polite cached fetch     collectors/valve_repo.py   tree + raw pages
  (2.5 s gap, retries, stale ledger)             collectors/lineups.py ─────► data/lineups.json
           │                                     collectors/valve_results.py► data/valve_results.json
           ▼                                              (second source, cross-check only)
@@ -101,7 +101,7 @@ and the layout above.
           │                                          notes: viewer/notes_data.py + model/notes.py
           │                                          over data/notes_facts.json, display only;
           │                                          stats: viewer/stats_build.py over matches,
-          │                                          events, lineups.json, vrs.json, Elo trace)
+          │                                          events, lineups.json, Elo trace)
           ▼
  viewer/build_viewer.py ─► public/index.html + public/img/   (renders only from the bundle)
           │                 + public/notes/inputs-<v>.json   (static copy of the notes snapshot)
@@ -154,9 +154,9 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `collectors/collect_liquipedia.py` | Parses cached tournament wikitext into `data/matches.json`, `team_aliases.json`, `matches_lower.json`. |
 | `collectors/rosters.py` | Stand-in / missing-IGL roster events from team pages (supervised: builds a candidate). |
 | `collectors/event_lineups.py` | Per-team, per-event lineups from cached tournament pages (no network). |
-| `collectors/lineups.py` | Per-match five-man lineups from Valve's regional-standings repository. |
+| `collectors/lineups.py` | Per-match five-man lineups from the per-roster pages in Valve's public repository. |
 | `collectors/valve_results.py` | Second, independent results source (Valve rows) used only as a cross-check. |
-| `collectors/vrs.py` | Valve Regional Standings: `data/vrs.json`, `data/vrs_status.json`; `--check` fails when stale. |
+| `collectors/valve_repo.py` | Read access to Valve's public GitHub repository (one tree call per process, raw pages) for `lineups.py` and `valve_results.py`. |
 | `collectors/notes_fetch.py` | Web facts for the matchup notes (player form, stand-ins, roster rumours) for teams playing in the next 3 days: one OpenAI Responses API call per team (`web_search`, form + news in one strict JSON answer), at most once per 24 h; validated with `notes_facts`, appended to `data/notes_facts.json`; per-run manifest + log; call cap and a hard monthly budget (`FACEOFF_NOTES_BUDGET_USD`, summed from the log); `--dry-run` on recorded fixtures (`tests/fixtures/notes_fetch/`). Display context only. |
 | `collectors/notes_summarize.py` | AI-written match writing: post-match recaps for matches finished in the last 3 days (house style: cause first, map by map, the model check, what's next; figures only from the match data, clichés rejected) and "why the model picks X" summaries for scheduled matches, from the model's own numbers + the notes (no web search); grounding check rejects any number not in the input; rewrites only on changed input; own monthly budget (`FACEOFF_SUMMARY_BUDGET_USD`, default $5). Writes `data/notes_summaries.json`. |
 
@@ -164,7 +164,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 
 | File | Role |
 |---|---|
-| `pipeline/daily_refresh.py` | The refresh the workflows run: discovery, page refresh (`--live` for running events), rebuild, rosters, assets, VRS, lineups, second source, lower tier; `--check-status` turns long outages red. |
+| `pipeline/daily_refresh.py` | The refresh the workflows run: discovery, page refresh (`--live` for running events), rebuild, rosters, assets, lineups, second source, lower tier; `--check-status` turns long outages red. |
 | `pipeline/lower_refresh.py` | Daily refresh of lower-tier results (rating data only; failure only warns). |
 | `pipeline/backfill_lower.py` | Slow, resumable one-off backfill of 2025 lower-tier results. |
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
@@ -177,7 +177,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `checks/data_gates.py` | Gates a rebuilt `matches.json` against the published one; blocks the publish on failure. |
 | `checks/cross_source_check.py` | Agreement report between `matches.json` and `valve_results.json`. |
-| `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. Check E: the evaluation reports cover the newest series (starts the daily refresh). Splits problems into hard (overdue results, long-stale pages, VRS, stale reports, site) and healable (a live page behind); a Liquipedia refusal means unverified, not a failure. |
+| `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. Check E: the evaluation reports cover the newest series (starts the daily refresh). Splits problems into hard (overdue results, long-stale pages, stale reports, site) and healable (a live page behind); a Liquipedia refusal means unverified, not a failure. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, and the page script parses (`node --check`). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
@@ -189,7 +189,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `viewer/build_bundle.py` | Emits `viewer/data-bundle.json`, the single versioned derived-data bundle. |
 | `viewer/notes_data.py` | The bundle's `notes` section = the notes snapshot: engine inputs from `data/`, cleaned web facts, freshness, next fixtures, `inputs_version`; `write_inputs` writes `viewer/notes-inputs.json`; `page_payload` is the page's small `NOTES` (no notes: the page asks `api/notes_api.py`). |
 | `viewer/build_viewer.py` | Computes everything from the data (`build_data`) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
-| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement, Valve tables. Pure counting over matches.json, the parsed events, lineups.json, vrs.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
+| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
 | `viewer/events.py` | Tournament discovery and parsing from cached pages (infobox, format, brackets, schedule). |
 | `viewer/event_art.py` | Generated per-tournament key art: a small seeded SVG per event (beams, glow, pattern) in its logo's colours. |
 | `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`. |
@@ -254,7 +254,6 @@ this document and the layout in step.
 | `lineups.json` | `collectors/lineups.py` | Incremental; failure-tolerant. |
 | `event_lineups.json` | `collectors/event_lineups.py` | Rebuilt by every daily refresh (`refresh_event_lineups`, no network). |
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
-| `vrs.json`, `vrs_status.json` | `collectors/vrs.py` | |
 | `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
 | `backtest_report.json`, `walkforward_report.json` | `backtest`, `walkforward` | Read by the viewer's track record and the Stats backtest panel. Rewritten by every daily refresh (`refresh_reports`, ~2 min); `validate_freshness` check E goes red when either trails the newest series by more than 3 days. |
@@ -278,10 +277,10 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `collectors/vrs.py --check` |
+| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI "why" summaries) → tests → commit the `notes_*` data files + push; issue on failure |
-| `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when VRS or the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
+| `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
 | `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; the code gate (branch protection can require it) |
 
 Both refresh workflows share one concurrency group, so two runs never write
@@ -312,22 +311,23 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-19**: Rankings are our own Elo everywhere: `stats.elo_rank` (`viewer/stats_build.py`) ranks only teams with a series in the last 90 days, the page uses it as the single rank (`T[t].rank`) for the Home / match-page standings ("Elo rankings"), the matchup hero, team lists, pickers, search, group tables, Match Center importance, event seeds and the team page's world and region ranks. No outside ranking is read or shown any more (the old standings collector, its data files, freshness gate, workflow check, DB table, bundle fields and Rankings tabs are removed; bundle v3). The team pool's extra 50 is the Elo top 50 active teams (`events.elo_top_teams`, shared with `fetch_assets`); a team's region comes from its Liquipedia region (`regionOf` on the page). Lineups and the results cross-check read Valve's public repository through the new `collectors/valve_repo.py`. Site UX: every `<select>` opens a styled list (Match Center's own boxes, `ddEnhance` for the rest), the Match Center list fits the window height, and result rows are one layout (event, date and verdict; teams on one line; scores split by a hairline).
 - **2026-10-19**: The daily refresh also rewrites `data/event_lineups.json` and the evaluation reports (`backtest_report.json`, `walkforward_report.json`); before, nothing did, and the Stats page's backtest / track-record boxes sat at 10-07. `validate_freshness` check E fails when a report trails the data; `tests/test_site_inputs.py` requires every data file the site build reads to declare what refreshes it.
 - **2026-10-17**: `.githooks/pre-push` drops the test suite (CI runs it on GitHub after the push); it keeps only the quick page build + `page_smoke` check.
 - **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative. `db/backfill.py` loads the history (month-chunked, resumable, with a JSON-vs-Postgres verification report) and stores the walk-forward out-of-fold picks (`walkforward.oof_picks()`, same fold loop as `run()`, report unchanged) as predictions `walkforward-<SHIPPED_FIT_END>`. `db/pgsync.py` dual-writes after both refresh workflows (new step after the SQLite copy; `requirements.txt` installed with a warning fallback, also as Vercel's `installCommand`; `api/requirements.txt` keeps the notes function stdlib): series, maps, the bundle's live picks and their results; `refresh_status.json` gains a `postgres` key (kept by `daily_refresh.write_status`). `FACEOFF_DATA_SOURCE=postgres` makes `backtest.load_matches` / `read_lower` read Postgres when it equals the JSON.
 - **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
-- **2026-10-17**: `#rankings` (Face-Off Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup; Valve standings by region; "Model vs Valve" disagreements with a reason line) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
+- **2026-10-17**: `#rankings` (Face-Off Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
 - **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.
 - **2026-10-17**: New `#matches` hub (`viewMatches` in `viewer/template.html`): Upcoming (live pinned, grouped by local day,
-  model win % split bar, 0-3 importance stars from tier/stage/Valve ranks; filters tier, format, region, stars, "For you"),
+  model win % split bar, 0-3 importance stars from tier/stage/Elo ranks; filters tier, format, region, stars, "For you"),
   Results (last 30 days, model hit/miss, UPSET under 35%, map scores, filters incl. misses only) and Pick'em (picks in
   localStorage `fo.picks`, scored vs the model). Spoiler-free "Hide results" (`fo.spoil`) also hides home's latest results.
 - **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
   streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
-  histories, global map meta, Elo rank movement and the Valve tables, counted from matches.json, the event pages,
-  lineups.json, vrs.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
+  histories, global map meta, Elo rank movement, counted from matches.json, the event pages,
+  lineups.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
 - **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
-  VRS, lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
+  lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
   lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for
   the refresh it starts before turning red, and keeps one tracking issue; refresh runs write
   `checks/run_summary.py` to the run page.
@@ -359,7 +359,7 @@ file, a workflow or a public behaviour of the site.
 - **2026-10-16**: Tournaments pages rebuilt from the home page's own components (`viewer/template.html`):
   `#events` is the `.ho` grid with a filter panel (`.seg` status, search, region, tier), the event list
   (a row selects the event into the right column, its arrow opens it) and the selected event's card,
-  facts, top teams by VRS, sections and map pool; a tournament page is the match page's layout
+  facts, top teams by Elo, sections and map pool; a tournament page is the match page's layout
   (coming up, event card, `hoCourt` on the live / latest / next match, the current group table,
   section tabs, a fixed right rail of next matches and latest results). New sub-routes
   `#e-<slug>.matches`, `.bracket`, `.standings`, `.maps` (the old match list moves to `.matches`).

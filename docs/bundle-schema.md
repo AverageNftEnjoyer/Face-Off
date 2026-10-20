@@ -20,11 +20,10 @@ must refuse to render a bundle whose `bundle_version` it does not understand.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `bundle_version` | int | Schema version. `2` for this document (the v1 → v2 changes are listed under "v1 → v2" below). |
+| `bundle_version` | int | Schema version. `3` for this document (the changes are listed under "v1 → v2" and "v2 → v3" below). |
 | `generated_at` | string | UTC build timestamp, `YYYY-MM-DDTHH:MM:SSZ`. Pinned via `FACEOFF_GENERATED_AT` for byte-identical rebuilds. |
 | `data_through` | string | Last match date ingested, `YYYY-MM-DD`. The honest staleness label — the site header renders "data through {data_through}". |
 | `data_hash` | string | 12-hex sha1 of `data/matches.json` (same stamp the freshness check reads off the deployed page). |
-| `vrs_date` | string\|null | Valve Regional Standings date used, `YYYY-MM-DD`. |
 | `fixtures` | array | Upcoming matches with predictions (below). |
 | `results` | array | Recently finished matches with scores + verdicts (below). |
 | `data` | object | Full computed payload (below). |
@@ -144,7 +143,7 @@ The complete computed state. Key sections:
 |---|---|
 | `as_of` | Ratings date (`data_through + 1 day`), ISO date. |
 | `events` | Every 2026 tracked tournament: info, participants, schedule + results with per-map scores, group tables, playoff brackets, pre-match `pred` on each match (compact form). |
-| `teams` | Per team: `slug`, `elo`, `rank`, `color`, `vrs` (rank/points/region), `series`, `roster`, `form30`, `maps` (90d map win rates), `results` (last 10 with scores), `trace` (Elo history), `events`. |
+| `teams` | Per team: `slug`, `elo`, `rank`, `color`, `series`, `roster`, `form30`, `maps` (90d map win rates), `results` (last 10 with scores), `trace` (Elo history), `events`. |
 | `players` | Player id → name/flag/IGL. |
 | `pairs` / `epairs` | All-pairs matchup predictions (compact engine form) for the comparer grids. |
 | `h2h` | `"Team A\|Team B"` → last 6 series with scores. |
@@ -210,6 +209,12 @@ optional: `data.teams[].lower`, the trace's third element and `data.lower_w`
 (lower-tier results); top-level `notes` (matchup notes, display only); `data.stats` (counted stats, `stats_build.py`). Nothing was removed or renamed. A v1 page refuses a v2 bundle by the contract rule; the
 template's `PAGE_BUNDLE_VERSION` must equal `build_viewer.SUPPORTED_BUNDLE_VERSION`
 (the build's drift check fails otherwise).
+
+### v2 → v3
+
+Removals only (the site ranks teams by its own Elo and reads no outside
+ranking): the envelope's standings date, `data.teams[]`'s outside-rank object,
+the matching `data` / `data.stats` tables. Nothing was added or renamed.
 
 ## Lower-tier results (v2, optional)
 
@@ -318,7 +323,7 @@ records, streaks, scorelines and player results come from `data/matches.json`
 (S/A series since 2023); round and side numbers come from the parsed 2026 event
 pages (`data.events[].matches[].maps[]`); lineups from `data/lineups.json`
 (series since 2024-02); Elo from the same per-series trace as
-`data.teams[].trace`, without its 40-point cap; Valve tables from `data/vrs.json`.
+`data.teams[].trace`, without its 40-point cap.
 
 ```
 {
@@ -343,8 +348,7 @@ pages (`data.events[].matches[].maps[]`); lineups from `data/lineups.json`
       "mates": [[player key, n], ...]
   }},
   "maps":     { "<map>": {"n", "ct", "rounds", "ot", "close"} },
-  "elo_rank": [[team, elo, rank_now, rank_30d_ago | null], ...],
-  "vrs":      {"date", "global": [[rank, name, points]], "europe": [...], "americas": [...], "asia": [...]}
+  "elo_rank": [[team, elo, rank_now, rank_30d_ago | null], ...]
 }
 ```
 
@@ -394,9 +398,10 @@ Global:
 - `maps[m]` (window, event round data): `n` maps, `ct` share of regulation
   rounds won by the CT side, `rounds` average regulation rounds (2 decimals),
   `ot` share of maps that went to overtime, `close` share decided by <= 3 rounds.
-- `elo_rank`: every `data.teams` team with an Elo, by current Elo (ties by
-  name); `rank_30d_ago` is the rank among them by Elo before `as_of - 30`.
-- `vrs`: `data/vrs.json` standings as `[rank, name, points]` rows by rank.
+- `elo_rank`: the site's only ranking: every `data.teams` team with a series
+  in the 90 days before `as_of`, by current Elo (ties by name);
+  `rank_30d_ago` is the rank by Elo before `as_of - 30` among the teams active
+  in the 90 days before that day.
 
 Shares have 4 decimals. Size about 250 KB of the bundle.
 

@@ -11,7 +11,6 @@ Envelope:
   data_through     last match date ingested (honest staleness label)
   data_hash        sha1-12 of data/matches.json (same stamp the freshness
                    check reads off the deployed page)
-  vrs_date         Valve standings date used
   fixtures         upcoming matches (both teams known, not finished) with full
                    pre-match prediction outputs
   results          recently finished matches with map scores + model verdicts
@@ -40,7 +39,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import build_viewer as bv  # noqa: E402
 import notes_data as ND  # noqa: E402
 
-BUNDLE_VERSION = 2
+BUNDLE_VERSION = 3
 RESULT_DAYS = 30       # results window: finished matches this recent
 RESULT_CAP = 150
 
@@ -169,7 +168,6 @@ def main(out_path=None):
         "generated_at": generated_at(),
         "data_through": info["data_through"],
         "data_hash": data_hash(),
-        "vrs_date": data.get("vrs_date"),
         "fixtures": fixtures,
         "results": results,
         "data": data,

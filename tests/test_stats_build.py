@@ -50,12 +50,10 @@ TRACE = {
     "Z": [["2026-05-12", 1490]],
 }
 TEAMS = {"X": {"elo": 1530}, "Y": {"elo": 1528}, "Z": {"elo": 1490}}
-VRS = {"date": "2026-05-30", "standings": {"global": [{"rank": 2, "name": "Y", "points": 900},
-                                                      {"rank": 1, "name": "X", "points": 1000}]}}
 
 
 def build():
-    return SB.build(EVENTS, TEAMS, MATCHES, LINEUPS, VRS, TRACE, AS_OF, players={"a": {}})
+    return SB.build(EVENTS, TEAMS, MATCHES, LINEUPS, TRACE, AS_OF, players={"a": {}})
 
 
 class StatsBuildTest(unittest.TestCase):
@@ -117,7 +115,7 @@ class StatsBuildTest(unittest.TestCase):
         # W is rated above everyone but last played 120 days before AS_OF: it keeps its Elo, not a rank
         teams = dict(TEAMS, W={"elo": 1700})
         trace = dict(TRACE, W=[["2026-02-01", 1700]])
-        s = SB.build(EVENTS, teams, MATCHES, LINEUPS, VRS, trace, AS_OF, players={"a": {}})
+        s = SB.build(EVENTS, teams, MATCHES, LINEUPS, trace, AS_OF, players={"a": {}})
         self.assertEqual([r[0] for r in s["elo_rank"]], ["X", "Y", "Z"])
         self.assertEqual(s["elo_rank"][0][2], 1)
 
@@ -131,14 +129,13 @@ class StatsBuildTest(unittest.TestCase):
         self.assertEqual(x["peak"][0], 1)
         self.assertEqual(x["recent"][0], ["2026-05-20", "Y", 2, 0, 1538, "Cup", 3])
         self.assertEqual(x["recent"][1], ["2026-05-12", "Z", 1, 0, None, "Cup", 1])
-        self.assertEqual(s["vrs"]["global"], [[1, "X", 1000], [2, "Y", 900]])
-        self.assertEqual(s["vrs"]["europe"], [])
+        self.assertNotIn("vrs", s)
 
     def test_deterministic(self):
         a = json.dumps(build(), sort_keys=False)
         self.assertEqual(a, json.dumps(build(), sort_keys=False))
         self.assertEqual(a, json.dumps(SB.build(EVENTS, dict(reversed(TEAMS.items())), list(MATCHES),
-                                                dict(reversed(LINEUPS.items())), VRS, TRACE, AS_OF,
+                                                dict(reversed(LINEUPS.items())), TRACE, AS_OF,
                                                 players={"a": {}})))
 
 

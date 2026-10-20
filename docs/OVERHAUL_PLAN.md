@@ -12,7 +12,6 @@ anything around the prediction (who is ranked where, how a team plays a map,
 who a player has played for, what happened yesterday) has to leave for HLTV.
 
 The audit found a lot of data we already collect and never show:
-- the 380-team Valve table;
 - Elo history beyond 40 points;
 - per-map round and side scores;
 - five-player lineups for every series since 2024 (2145 series);
@@ -27,9 +26,9 @@ new scraping.
 
 | HLTV feature | Face-Off status | Data |
 |---|---|---|
-| Matches list (live / upcoming by day, star importance, filters) | **new `#matches`** | events, fixtures, VRS |
+| Matches list (live / upcoming by day, star importance, filters) | **new `#matches`** | events, fixtures, Elo ranks |
 | Results list (by day, scores, upsets) | **new `#matches` → Results** | events, `RESULTS`, model calls |
-| World ranking + Valve ranking, movement | **new `#rankings`** | Elo timeline, `vrs.json` |
+| World ranking (our Elo), movement | **new `#rankings`** | Elo timeline |
 | Team page: map stats, side win rates, streaks, rank history, lineup eras | **`#t-` overhaul** | events maps + sides, matches.json, lineups.json |
 | Player page: team history, record, teammates, events | **new `#p-`** | lineups.json, event_lineups.json |
 | Match page "Analytics": map-by-map comparison, recent form, H2H by map | **new matchup tab** | the above |
@@ -63,8 +62,8 @@ calibrated probability, so the gain is in putting the evidence next to it:
 ### Backend: one new pure module, `viewer/stats_build.py`
 
 It is pure and deterministic: inputs are `data/matches.json`, the events built in
-`build_viewer.build_data()` (with per-map scores and sides), `data/lineups.json`,
-`data/vrs.json` and the Elo timeline. It is called from `build_data()` and is
+`build_viewer.build_data()` (with per-map scores and sides), `data/lineups.json`
+and the Elo timeline. It is called from `build_data()` and is
 output as the optional additive key `DATA.stats` (bundle stays v2; schema
 documented in `docs/bundle-schema.md`). It contains no model math: it only counts.
 
@@ -91,8 +90,7 @@ DATA.stats = {
       "mates": [[key, n], ...]                  # top 5 teammates by series together
   }},
   "maps":    { "<map>": {"n", "ct", "rounds", "ot", "close"} },
-  "elo_rank": [[team, elo, rank_now, rank_30d_ago], ...],
-  "vrs":     {"date", "global": [[rank, name, points]], "europe": [...], "americas": [...], "asia": [...]}
+  "elo_rank": [[team, elo, rank_now, rank_30d_ago], ...]
 }
 ```
 
@@ -104,7 +102,7 @@ well under Vercel/browser comfort.
 | Route | View | Owner |
 |---|---|---|
 | `#matches` | `viewMatches`: Live / Upcoming / Results, star importance, filters, pick'em | FE-A |
-| `#rankings` | `viewRankings`: Face-Off Elo (movement, sparkline), Valve global + regions, "model vs Valve" disagreement | FE-B |
+| `#rankings` | `viewRankings`: Face-Off Elo (movement, sparkline, form, streak, peak, lineup) | FE-B |
 | `#p-<key>` | `viewPlayer`: profile, team history timeline, record, teammates | FE-B |
 | `#t-<slug>` | `viewTeam` overhaul: stat tiles, map stats table with CT/T, Elo history chart, lineup eras, upcoming | FE-C |
 | matchup tab `analytics` | map-by-map comparison, recent form vs ranked opponents, H2H by map | FE-C |
@@ -135,5 +133,4 @@ comments) lands first, so the four frontend streams edit disjoint regions.
 - Player stats (rating, ADR): needs a per-round source (HLTV has no public API; a
   licensed feed such as GRID or PandaScore costs money).
 - Real pick'em leaderboards across users: needs storage (Vercel KV) and identity.
-- VRS history: start keeping one snapshot per release in `data/vrs_history/`.
 - Actual (not simulated) vetoes: parse Liquipedia's veto boxes into `matches.json`.

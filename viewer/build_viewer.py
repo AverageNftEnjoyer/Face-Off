@@ -132,76 +132,6 @@ def round_floats(o: Any, n: int) -> Any:
 PAGE_DECIMALS = 9
 
 
-_DROP = {"team", "esports", "esport", "gaming", "clan", "club", "gg"}
-
-
-def _norm(name):
-    words = re.findall(r"[a-z0-9]+", name.lower())
-    return "".join(w for w in words if w not in _DROP) or "".join(words)
-
-
-def vrs_latest(path):
-    """Newest standings date Valve had published at the last refresh
-    (data/vrs_status.json), or None when unknown."""
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f).get("published") or None
-    except (OSError, ValueError):
-        return None
-
-
-def vrs_lookup(path):
-    """(date, assign, info) from collectors/vrs.py output.
-
-    assign({team: roster}) -> {team: entry} matches every hub team to a global
-    VRS entry in one pass, so no entry is given to two teams: first the same
-    normalised name ("Team Vitality" == "Vitality"), then one name starting
-    the other ("Betclic Apogee Esports" / "Betclic"), then roster overlap
-    (>= 3 shared players, for renamed teams). Each pass only uses entries no
-    earlier pass claimed. info(entry) -> {"rank", "points", "name", "region",
-    "region_rank"} for the page."""
-    if not os.path.exists(path):
-        return None, lambda rosters: {}, lambda r: None, []
-    vrs = json.load(open(path, encoding="utf-8"))
-    glob = vrs["standings"].get("global", [])
-    regional = {}
-    for region, rows in vrs["standings"].items():
-        if region == "global":
-            continue
-        for r in rows:
-            regional[(r["name"], tuple(sorted(p.lower() for p in r["roster"])))] = (region, r["rank"])
-
-    def info(best):
-        region, rrank = regional.get((best["name"], tuple(sorted(p.lower() for p in best["roster"]))), (None, None))
-        return {"rank": best["rank"], "points": best["points"], "name": best["name"],
-                "region": region, "region_rank": rrank}
-
-    def assign(rosters):
-        rosters = {t: {p.lower() for p in r} for t, r in rosters.items()}
-        overlap = lambda t, r: len(rosters[t] & {p.lower() for p in r["roster"]})
-        out, taken = {}, set()
-
-        def claim(t, cands):
-            cands = [r for r in cands if id(r) not in taken]
-            if cands:
-                best = max(cands, key=lambda r: (overlap(t, r), -r["rank"]))
-                out[t] = best
-                taken.add(id(best))
-
-        for t in sorted(rosters):
-            claim(t, [r for r in glob if _norm(r["name"]) == _norm(t)])
-        for t in sorted(x for x in rosters if x not in out):
-            k = _norm(t)
-            if len(k) >= 4:
-                claim(t, [r for r in glob if len(_norm(r["name"])) >= 4
-                          and (k.startswith(_norm(r["name"])) or _norm(r["name"]).startswith(k))])
-        for t in sorted((x for x in rosters if x not in out), key=lambda x: -len(rosters[x])):
-            claim(t, [r for r in glob if overlap(t, r) >= 3])
-        return out
-
-    return vrs["date"], assign, info, glob
-
-
 VMAPS = []                    # map names referenced by the coded BO1 / BO5 vetoes
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _VSTEP = {("A", "bans"): "a", ("B", "bans"): "b", ("A", "picks"): "A", ("B", "picks"): "B"}
@@ -566,9 +496,9 @@ def build_data():
     rank = {t: i + 1 for i, t in enumerate(sorted(active, key=lambda t: -h_now.elo[t]))}
     top = [t for t in sorted(active, key=lambda t: -h_now.elo[t]) if len(h_now.games[t]) >= 15][:16]
     # the matchup comparer's pool: every event team, the top active teams and
-    # the VRS top VRS_TOP_N
-    pool = set(E.event_teams(events)) | set(top)
-    names = sorted(set(E.event_teams(events)) | set(top))
+    # the Elo top ELO_TOP_N (the same teams fetch_assets fetches pages for)
+    pool = set(E.event_teams(events)) | set(top) | set(E.elo_top_teams(h_now, as_of))
+    names = sorted(pool)
 
     # Elo after every series; a lower-tier step carries its tier label as a
     # third element ([date, elo, "B-tier"])
@@ -592,31 +522,8 @@ def build_data():
                     players[pid.lower()]["flag"] = cc
 
     colors = TC.all_team_colors(assets, ROOT)
-    vrs_date, vrs_assign, vrs_info, vrs_glob = vrs_lookup(os.path.join(ROOT, "data", "vrs.json"))
-    latest_lineup = {}
-    for e in events:                     # newest event lineup per team (events are date-sorted)
-        for t, v in e["participants"].items():
-            if v["players"]:
-                latest_lineup[t] = v["players"]
-    # VRS ranks for every team with series in the data, assigned in one pass so
-    # no rank appears on two cards. Every global top-VRS_TOP_N team gets a card:
-    # the data team it matched, else a card under its VRS name (no series yet).
-    # Player-overlap matching only for teams with their own Liquipedia squad: a
-    # national selection (e.g. Team Brazil at the Nations Cup) shares players with a
-    # club and must not inherit that club's rank. Others match by name only.
     def own_squad(t):
         return [p["id"] for p in assets["teams"].get(t, {"roster": []})["roster"] if p["role"].lower() != "coach"]
-    rosters = {t: own_squad(t) + (latest_lineup.get(t, []) if own_squad(t) else [])
-               for t in set(names) | {t for t, g in h_now.games.items() if g}}
-    vrs_of = vrs_assign(rosters)
-    pool |= {t for t, r in vrs_of.items() if r["rank"] <= E.VRS_TOP_N}
-    names = sorted(set(names) | {t for t, r in vrs_of.items() if r["rank"] <= E.VRS_TOP_N})
-    claimed = {id(r) for r in vrs_of.values()}
-    for r in vrs_glob:
-        if r["rank"] <= E.VRS_TOP_N and id(r) not in claimed and r["name"] not in vrs_of:
-            vrs_of[r["name"]] = r
-            names.append(r["name"])
-            pool.add(r["name"])
     # Only teams with a current lineup (at least one player, not just staff, on
     # their Liquipedia team page) get a card, a page and a place in the matchup
     # pickers. Others (national selections, a team whose players all left)
@@ -652,7 +559,6 @@ def build_data():
             # no series in the data -> no Elo (it would only be the 1500 starting value)
             "slug": E.slug(t), "elo": round(h_now.elo[t]) if h_now.games[t] else None, "rank": rank.get(t),
             "color": colors.get(t, [None, None]),
-            "vrs": vrs_info(vrs_of[t]) if t in vrs_of else None,
             "series": len(h_now.games[t]),
             # in the all-pairs matchup grid (DATA.pairs)
             "cmp": t in pool and bool(h_now.games[t]),
@@ -711,9 +617,7 @@ def build_data():
     rflags = roster_flag_data(all_matches, events, teams, players, as_of)
 
     # records, map/side stats, Elo history, lineup eras, player histories (counting only)
-    with open(os.path.join(paths.DATA, "vrs.json"), encoding="utf-8") as f:
-        vrs_raw = json.load(f)
-    stats = SB.build(events, teams, all_matches, LF.load(), vrs_raw, trace, as_of, players=players)
+    stats = SB.build(events, teams, all_matches, LF.load(), trace, as_of, players=players)
     print(f"data.stats: {len(stats['teams'])} teams, {len(stats['players'])} players, "
           f"{len(json.dumps(stats, separators=(',', ':'), ensure_ascii=False).encode('utf-8')) // 1024} KB")
 
@@ -770,9 +674,7 @@ def build_data():
         "pairs": pairs, "epairs": epairs, "emr": emr, "h2h": h2h, "recent": recent, "report": report,
         "track": round_floats(track, 6),
         "map_info": {mp: {"location": v.get("location", "")} for mp, v in assets["maps"].items()},
-        "factors": FACTORS, "vrs_date": vrs_date, "vmaps": VMAPS,
-        # newest Valve standings date seen at the last refresh (may equal vrs_date)
-        "vrs_latest": vrs_latest(os.path.join(ROOT, "data", "vrs_status.json")),
+        "factors": FACTORS, "vmaps": VMAPS,
         # veto comfort, so the page can finish a half-chosen veto the way the engine does
         "vcfg": [pr.CONFIG["veto_comfort"], pr.CONFIG["veto_comfort_k"]],
         # the live map pool (maps with recent plays), the fallback when a tournament lists none
@@ -792,7 +694,7 @@ def build_data():
     return data, info
 
 
-SUPPORTED_BUNDLE_VERSION = 2
+SUPPORTED_BUNDLE_VERSION = 3
 BUNDLE_NAME = "data-bundle.json"
 
 
@@ -836,7 +738,7 @@ def drift_check(tpl, bundle):
         if key not in bundle["data"]:
             problems.append(f"DATA.{key}")
     for key in sorted(set(re.findall(r"\bMETA\.([A-Za-z_][A-Za-z0-9_]*)", tpl))):
-        if key not in ("bundle_version", "generated_at", "data_through", "data_hash", "vrs_date"):
+        if key not in ("bundle_version", "generated_at", "data_through", "data_hash"):
             problems.append(f"META.{key}")
     pv = re.search(r"const PAGE_BUNDLE_VERSION = (\d+);", tpl)
     if not pv or int(pv.group(1)) != SUPPORTED_BUNDLE_VERSION:
@@ -905,7 +807,7 @@ def main(out_path):
                 if t in data["teams"]:
                     data["teams"][t]["inactive"] = True
     meta = {k: bundle[k] for k in ("bundle_version", "generated_at",
-                                   "data_through", "data_hash", "vrs_date")}
+                                   "data_through", "data_hash")}
     assets = json.load(open(os.path.join(HERE, "assets.json"), encoding="utf-8"))
     names = sorted(data["teams"])
     events, teams = data["events"], data["teams"]

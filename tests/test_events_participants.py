@@ -43,5 +43,19 @@ class FormerParticipantsTest(unittest.TestCase):
         self.assertEqual(got["Alpha"]["coach"], ["ac"])
 
 
+
+class TestEloTopTeams(unittest.TestCase):
+    """The site's extra team pool is the Elo top n among teams active in the window."""
+
+    def test_active_teams_by_elo(self):
+        from datetime import date
+
+        class H:
+            games = {"Old": [{"date": date(2026, 1, 1)}], "Hi": [{"date": date(2026, 10, 1)}],
+                     "Lo": [{"date": date(2026, 10, 2)}], "None": []}
+            elo = {"Old": 1900, "Hi": 1700, "Lo": 1500, "None": 1500}
+        self.assertEqual(E.elo_top_teams(H, date(2026, 10, 19)), ["Hi", "Lo"])
+        self.assertEqual(E.elo_top_teams(H, date(2026, 10, 19), n=1), ["Hi"])
+
 if __name__ == "__main__":
     unittest.main()

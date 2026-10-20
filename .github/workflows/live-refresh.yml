@@ -2,7 +2,7 @@
 # standings, brackets, predictions and the next-match module follow the event.
 # Outside a tournament the job finds nothing live and ends in seconds without
 # touching Liquipedia. The full daily refresh (daily-refresh.yml) stays the
-# source of everything else: new events, rosters, images, Valve standings.
+# source of everything else: new events, rosters, images, lineups.
 #
 # GitHub's schedule is best effort: runs start late and some are skipped, which
 # is why this runs every 15 minutes (a skipped run costs at most one more wait)

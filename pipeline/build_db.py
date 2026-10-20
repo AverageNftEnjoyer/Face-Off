@@ -99,8 +99,8 @@ SCHEMA = {
         ("elo_rank", "INTEGER", "Rank by elo among teams with a series in the 90 days before data_through."),
     ],
     "lineups": [
-        ("", "", "Five-man lineups per series where known (data/lineups.json, matched from Valve's "
-                 "regional standings files). One row per player."),
+        ("", "", "Five-man lineups per series where known (data/lineups.json, matched from the "
+                 "per-roster pages in Valve's public repository). One row per player."),
         ("match_id", "TEXT", "Series (matches.match_id); NULL when the lineup's series is not in `matches`."),
         ("date", "TEXT", "Match day."),
         ("team", "TEXT", "Team."),
@@ -115,15 +115,6 @@ SCHEMA = {
         ("missing_igl", "INTEGER", "1 if the in-game leader was missing."),
         ("player_out", "TEXT", "Player replaced (NULL if not recorded)."),
         ("player_in", "TEXT", "Stand-in (NULL if not recorded)."),
-    ],
-    "vrs_standings": [
-        ("", "", "Valve Regional Standings, latest snapshot in data/vrs.json."),
-        ("snapshot_date", "TEXT", "Snapshot date."),
-        ("region", "TEXT", "Region of the table."),
-        ("rank", "INTEGER", "Rank within the region."),
-        ("points", "INTEGER", "VRS points."),
-        ("team", "TEXT", "Team name as Valve lists it."),
-        ("roster", "TEXT", "Players, comma-separated."),
     ],
     "lower_matches": [
         ("", "", "Lower-tier and qualifier series (data/matches_lower.json). Never shown as events or "
@@ -311,14 +302,6 @@ def build(path):
                 out_p, in_p = (list(pair) + [None, None])[:2]
                 cur.execute("INSERT INTO standins VALUES (?,?,?,?,?,?)",
                             (team, page, int(bool(ev.get("standin"))), int(bool(ev.get("missing_igl"))), out_p, in_p))
-
-    # VRS
-    vrs = load("vrs.json", {}) or {}
-    for region in sorted(vrs.get("standings") or {}):
-        for r in vrs["standings"][region]:
-            cur.execute("INSERT INTO vrs_standings VALUES (?,?,?,?,?,?)",
-                        (vrs.get("date"), region, r.get("rank"), r.get("points"), r.get("name"),
-                         ", ".join(r.get("roster") or [])))
 
     # lower tier
     for m in lower:

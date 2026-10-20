@@ -45,7 +45,7 @@ class TestValidatorSurvivesRefusals(unittest.TestCase):
                 mock.patch.object(dr, "live_titles", return_value={"Live Cup"}), \
                 mock.patch.object(dr, "overdue_matches", return_value=list(overdue)), \
                 mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out, "GITHUB_STEP_SUMMARY": summ}):
-            code = vf.main(["--no-valve", "--site", "http://x/"])
+            code = vf.main(["--site", "http://x/"])
         with open(out, encoding="utf-8") as f:
             outputs = dict(line.split("=", 1) for line in f.read().splitlines())
         with open(summ, encoding="utf-8") as f:

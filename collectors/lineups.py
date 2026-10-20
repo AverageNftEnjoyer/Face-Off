@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Per-match five-man lineups from Valve's Regional Standings repository
-(github.com/ValveSoftware/counter-strike_regional_standings).
+Per-match five-man lineups from Valve's public Counter-Strike repository
+(github.com/ValveSoftware/counter-strike_regional_standings, read through
+collectors/valve_repo.py).
 
 Every live/<year>/details/<snapshot>/<n>--<team>--<players>.md page lists the
 matches that fed one roster's standing over the previous six months, one row
@@ -17,7 +18,7 @@ may not be); the closest date wins. Same for team_b. A side with no matching
 row gets no lineup -- nothing is guessed.
 
 Team names: Valve file slug / "Team Name" header -> Liquipedia name by the
-same normalisation the hub uses (viewer/build_viewer._norm) plus SLUG_ALIAS.
+name normalisation (norm(): lower-case, filler words dropped) plus SLUG_ALIAS.
 
 Output: data/lineups.json
     {"source": ..., "snapshots": [...],
@@ -26,7 +27,7 @@ Player ids are lower-cased.
 
 Raw files are cached in data/raw/valve/details/ (gitignored); --offline uses
 only the cache (and the cached tree). Online, the repository tree is read
-fresh (one GitHub API call, shared with collectors/vrs.py in the same process),
+fresh (one GitHub API call, shared with collectors/valve_results.py in the same process),
 then raw.githubusercontent.com files are fetched, spaced REQUEST_GAP seconds.
 
 --incremental (used by pipeline/daily_refresh.py): keep data/lineups.json and
@@ -50,7 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
 DATA = paths.DATA
 
-import vrs  # noqa: E402
+import valve_repo  # noqa: E402
 
 OFFLINE = "--offline" in sys.argv
 INCREMENTAL = "--incremental" in sys.argv
@@ -77,7 +78,7 @@ def tree_paths():
         with open(TREE, encoding="utf-8") as f:
             t = json.load(f)
     else:
-        t = vrs.tree()
+        t = valve_repo.tree()
         os.makedirs(os.path.dirname(TREE), exist_ok=True)
         with open(TREE, "w", encoding="utf-8") as f:
             json.dump(t, f)
@@ -113,7 +114,7 @@ def fetch(path):
     if OFFLINE:
         raise SystemExit(f"offline: {path} not cached")
     time.sleep(REQUEST_GAP)
-    txt = vrs._get(vrs.RAW_URL + path)
+    txt = valve_repo._get(valve_repo.RAW_URL + path)
     os.makedirs(os.path.dirname(local), exist_ok=True)
     with open(local, "w", encoding="utf-8") as f:
         f.write(txt)
@@ -205,7 +206,7 @@ def main(incremental=None):
     print(f"lineups: {len(out)} series with at least one side, {both} with both "
           f"(of {len(covered)} series since 2024-02-01); {added} new or filled this run")
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"source": f"https://github.com/{vrs.REPO}",
+        json.dump({"source": f"https://github.com/{valve_repo.REPO}",
                    "snapshots": sorted(set(old["snapshots"]) | set(snaps)),
                    "lineups": out}, f, indent=0, ensure_ascii=False, sort_keys=True)
     print("wrote data/lineups.json")

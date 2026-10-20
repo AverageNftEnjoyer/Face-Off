@@ -14,10 +14,6 @@ old data. This script looks from the outside and answers three questions.
                  start? (a missing result; no network, starts a forced live refresh)
   B. REFRESH     Did the last refresh say it could not update a live page?
                  (data/refresh_status.json)
-  D. VALVE       Are the stored Valve Regional Standings (data/vrs.json) older
-                 than the newest file in Valve's repository, or older than
-                 Valve's measured cadence allows? (one GitHub API call; the
-                 verdict starts the DAILY refresh, which fetches standings)
   E. REPORTS     Do the evaluation reports the Stats page shows (backtest,
                  walk-forward track record) cover the newest series? They are
                  rewritten by the DAILY refresh, which the verdict starts.
@@ -115,33 +111,6 @@ def _live_pages_behind(live):
     return sorted(behind)
 
 
-def vrs_problems(tree_obj=None, today=None):
-    """Stored standings vs the newest Valve published (live tree read) and vs
-    Valve's cadence. A tree that cannot be read falls back to the status the
-    last refresh recorded (a warning is printed)."""
-    import vrs
-    stored = None
-    try:
-        with open(os.path.join(ROOT, "data", "vrs.json"), encoding="utf-8") as f:
-            stored = json.load(f).get("date")
-    except (OSError, ValueError):
-        pass
-    try:
-        paths = [t["path"] for t in (tree_obj or vrs.tree()).get("tree", [])]
-        pub = vrs.published(paths)
-        status = {"published": max(pub), "stale_after_days": vrs.cadence(pub)["stale_after"]}
-    except Exception as e:   # noqa: BLE001
-        print(f"could not read Valve's repository tree ({type(e).__name__}: {e}); "
-              "checking against the status the last refresh recorded", file=sys.stderr)
-        try:
-            with open(os.path.join(ROOT, "data", "vrs_status.json"), encoding="utf-8") as f:
-                status = json.load(f)
-        except (OSError, ValueError):
-            status = {}
-        status = {k: status.get(k) for k in ("published", "stale_after_days")}
-    return vrs.assess(stored, status, today or date.today())
-
-
 def report_problems(data_dir=None):
     """Evaluation reports the site shows that end more than REPORT_LAG_DAYS before
     the newest series in data/matches.json (2026-10-19: both had sat at 10-07 for
@@ -232,18 +201,11 @@ def main(argv=None):
     except (OSError, ValueError):
         pass
 
-    # D. Valve standings against Valve's repository
-    vrs_bad = []
-    if "--no-valve" not in argv:
-        vrs_bad = vrs_problems()
-        problems.extend(vrs_bad)
-        hard.extend(vrs_bad)
-
     # E. evaluation reports against the series data (the daily refresh rewrites them)
     rep_bad = report_problems()
     problems.extend(rep_bad)
     hard.extend(rep_bad)
-    daily_bad = vrs_bad + rep_bad          # what only the daily refresh can fix
+    daily_bad = rep_bad                    # what only the daily refresh can fix
 
     # C. the deployed site against the repo
     try:
@@ -269,7 +231,6 @@ def main(argv=None):
     if out:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"code={code}\nneeds_refresh={'true' if heal or len(problems) > len(daily_bad) else 'false'}\n")
-            f.write(f"needs_vrs_refresh={'true' if vrs_bad else 'false'}\n")
             f.write(f"needs_daily_refresh={'true' if daily_bad else 'false'}\n")
             f.write(f"force_refresh={'true' if overdue else 'false'}\n")
             f.write(f"hard={'true' if hard else 'false'}\n")

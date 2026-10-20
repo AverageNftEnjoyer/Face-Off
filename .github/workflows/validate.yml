@@ -39,12 +39,10 @@ jobs:
         run: |
           set -o pipefail
           python checks/validate_freshness.py 2>&1 | tee /tmp/check.txt
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call that reads Valve's tree
 
-      # standings and the Stats page's evaluation reports come from the daily refresh, not the live one
-      - name: Start the daily refresh when Valve's standings or the evaluation reports are behind
-        if: steps.check.outputs.needs_vrs_refresh == 'true' || steps.check.outputs.needs_daily_refresh == 'true'
+      # the Stats page's evaluation reports come from the daily refresh, not the live one
+      - name: Start the daily refresh when the evaluation reports are behind
+        if: steps.check.outputs.needs_daily_refresh == 'true'
         run: gh workflow run daily-refresh.yml
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
