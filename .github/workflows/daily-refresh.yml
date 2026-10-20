@@ -67,6 +67,15 @@ jobs:
           set -o pipefail
           python viewer/build_bundle.py viewer/data-bundle.json 2>&1 | tee /tmp/steplog-bundle.txt
 
+      # The "never again" guardrail (docs/fix-elo-decay.md): our Elo vs Valve's
+      # standings. Warnings on the run page and in its summary; never blocks the data.
+      - name: VRS divergence check
+        id: vrs
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python checks/vrs_divergence.py 2>&1 | tee /tmp/steplog-vrs.txt
+
       # Code tests never block fresh data: the data gates above and the site build below
       # are what protect what users see. A red test still opens an issue (step below).
       - name: Tests

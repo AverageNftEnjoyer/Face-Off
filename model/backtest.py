@@ -123,6 +123,23 @@ LOWER_PATH = os.path.join(DATA, "matches_lower.json")
 # Window of the veto evidence (exclusion test in veto.py): the same 90 days as
 # the per-map records the veto already uses.
 VETO_EV_DAYS = 90
+# Elo decay / inertia candidates (docs/fix-elo-decay.md, evaluation/elo_decay_ablation.py).
+# Every mechanism is OFF: none cleared the ship gate in the 2026-10-20 ablation.
+#   inactivity  after inact_grace_days without a rated (S/A) series, a team's Elo
+#               shrinks toward ELO_INIT with half-life inact_half_life_days:
+#               elo' = 1500 + (elo - 1500) * 0.5 ** ((gap - grace) / half_life);
+#               read at prediction time and written back when the team next plays.
+#   k_scale     every series moves Elo by K x k_scale (faster forgetting overall).
+#   return_k    a team's first return_k_series series after a gap of at least
+#               return_k_gap_days move ITS Elo by K x (1 + return_k_boost).
+#   vrs_anchor  prediction-time only (never written back): Elo + clamp(w x (elo of
+#               the team holding the same VRS rank in our active pool - elo), +-cap),
+#               from the newest VRS snapshot published before the match day.
+ELO_DECAY = {"inactivity": False, "inact_grace_days": 30, "inact_half_life_days": 120,
+             "k_scale": 1.0,
+             "return_k": False, "return_k_gap_days": 30, "return_k_boost": 1.0, "return_k_series": 4,
+             "vrs_anchor": False, "vrs_anchor_weight": 0.3, "vrs_anchor_cap": 80.0}
+ACTIVE_DAYS = 90                  # active pool for the VRS anchor (same window as the site's ranks)
 EPS = 1e-12
 
 
@@ -431,12 +448,21 @@ def elo_expected(ea, eb):
     return 1.0 / (1.0 + 10 ** (-(ea - eb) / 400.0))
 
 
-def elo_update(ea, eb, a_won, best_of=3, k=ELO_K):
-    """Return new (ea, eb) after one series. Zero-sum."""
+def elo_update(ea, eb, a_won, best_of=3, k=ELO_K, ka_mult=1.0, kb_mult=1.0):
+    """Return new (ea, eb) after one series. Zero-sum unless a side's step is
+    scaled (ka_mult / kb_mult: the return_k candidate)."""
     kk = k * ELO_K_BY_BO.get(best_of, 1.0)
     e = elo_expected(ea, eb)
     d = kk * ((1.0 if a_won else 0.0) - e)
-    return ea + d, eb - d
+    return ea + d * ka_mult, eb - d * kb_mult
+
+
+def inactivity_decay(elo, gap_days, grace=30, half_life=120, mean=ELO_INIT):
+    """Elo after gap_days without a rated series: unchanged within the grace
+    period, then halfway back to `mean` every half_life days."""
+    if gap_days is None or gap_days <= grace or half_life <= 0:
+        return elo
+    return mean + (elo - mean) * 0.5 ** ((gap_days - grace) / half_life)
 
 
 def elo_to_rating(elo):
@@ -490,6 +516,10 @@ class History:
         self.lower_w = None              # lower-tier Elo weight; None = LOWER_TIER_ELO_WEIGHT
         self.lower_mode = None           # None = LOWER_TIER_MODE
         self.lower_n = defaultdict(int)  # team -> lower-tier series folded in (display only)
+        self.decay = None                # None = ELO_DECAY (the ablation passes its own dict)
+        self.last_rated = {}             # team -> date of its last rated (S/A) series
+        self.return_left = {}            # team -> boosted series left after a gap (return_k)
+        self._anchor = {}                # date -> {team: anchor Elo} (vrs_anchor cache)
 
     def start_elo(self):
         """Starting Elo of a team not seen yet, at self.clock."""
@@ -498,27 +528,74 @@ class History:
             return ELO_INIT - NEWCOMER_OFFSET
         return ELO_INIT
 
+    def _cfg(self):
+        return ELO_DECAY if self.decay is None else self.decay
+
+    def decayed_elo(self, team, dt=None):
+        """The table Elo with the inactivity candidate applied at dt (default:
+        the clock); the table value itself when the candidate is off."""
+        c, e = self._cfg(), self.elo[team]
+        dt = dt or self.clock
+        if not c.get("inactivity") or team not in self.last_rated or dt is None:
+            return e
+        return inactivity_decay(e, (dt - self.last_rated[team]).days, c["inact_grace_days"],
+                                c["inact_half_life_days"])
+
+    def vrs_anchor_elo(self, team, dt):
+        """Elo of the team holding `team`'s VRS rank inside our active pool, from
+        the newest snapshot published before dt (vrs_ref.snapshot_for), or None."""
+        if dt not in self._anchor:
+            import vrs_ref
+            snap = vrs_ref.snapshot_for(dt)
+            pool = [t for t, g in self.games.items() if g and (dt - g[-1]["date"]).days <= ACTIVE_DAYS]
+            ranks = vrs_ref.pool_ranks(snap, pool) if snap else {}
+            ladder = sorted((self.decayed_elo(t, dt) for t in ranks), reverse=True)
+            self._anchor = {dt: {t: ladder[r - 1] for t, r in ranks.items()}}
+        return self._anchor[dt].get(team)
+
     def feature_elo(self, team):
-        """Elo fed to the engine (the table value)."""
-        return self.elo[team]
+        """Elo fed to the engine: the table value, plus whichever decay
+        candidates are switched on (all off in the shipped model)."""
+        c, e = self._cfg(), self.decayed_elo(team)
+        if c.get("vrs_anchor") and self.clock is not None and self.games.get(team):
+            ref = self.vrs_anchor_elo(team, self.clock)
+            if ref is not None:
+                cap = c["vrs_anchor_cap"]
+                e += max(-cap, min(cap, c["vrs_anchor_weight"] * (ref - e)))
+        return e
 
     def add(self, m):
         a, b = m["team_a"], m["team_b"]
         self.clock = _d(m["date"])
         if self.first_day is None:
             self.first_day = self.clock
+        c = self._cfg()
+        dt = _d(m["date"])
+        if c.get("inactivity"):              # write the decay back before the result moves it
+            for t in (a, b):
+                self.elo[t] = self.decayed_elo(t, dt)
         ea, eb = self.elo[a], self.elo[b]
         exp_a = elo_expected(ea, eb)
         a_won = m["winner"] == a
-        dt = _d(m["date"])
         for t, o, won, exp, oe in ((a, b, a_won, exp_a, eb), (b, a, not a_won, 1 - exp_a, ea)):
             self.games[t].append({"date": dt, "opp": o, "won": won, "exp": exp,
                                   "opp_elo": oe,
                                   "maps": [(x["map"], x["winner"] == t,
                                             map_prob_from_series(exp, m.get("best_of", 3)))
                                            for x in m.get("maps", [])]})
-        k = ELO_K * ELO_K_BY_TIER.get(m.get("tier"), 1.0)
-        na, nb = elo_update(ea, eb, a_won, m.get("best_of", 3), k=k)
+        k = ELO_K * ELO_K_BY_TIER.get(m.get("tier"), 1.0) * c.get("k_scale", 1.0)
+        mult = {}
+        for t in (a, b):
+            if c.get("return_k"):
+                last = self.last_rated.get(t)
+                if last is not None and (dt - last).days >= c["return_k_gap_days"]:
+                    self.return_left[t] = c["return_k_series"]
+                left = self.return_left.get(t, 0)
+                mult[t] = 1.0 + c["return_k_boost"] if left > 0 else 1.0
+                self.return_left[t] = max(0, left - 1)
+            self.last_rated[t] = dt
+        na, nb = elo_update(ea, eb, a_won, m.get("best_of", 3), k=k, ka_mult=mult.get(a, 1.0),
+                            kb_mult=mult.get(b, 1.0))
         self.elo[a], self.elo[b] = na, nb
         pool_dt = self.pool_at(dt)       # pool of this series' own date (series < dt)
         self._invalidate(dt)
@@ -689,16 +766,21 @@ class History:
         return inp, meta
 
 
-def build_dataset(matches, lower=None):
+def build_dataset(matches, lower=None, decay=None, on_day=None):
     """Return a list (same order as `matches` sorted by date) of
     {"match", "input", "meta"} with features from strictly earlier days.
     `lower`: lower-tier series (load_lower()) folded into the Elo after each
     day's S/A series; rows are made for the S/A series only. Callers on the
     real data pass lower=load_lower() so the backtest, walk-forward and site
-    share one history; None (synthetic data) folds in nothing."""
+    share one history; None (synthetic data) folds in nothing.
+    decay: an ELO_DECAY-shaped dict for this run (the ablation); None = ELO_DECAY.
+    on_day(h, day): called before day D's features (the ablation's context)."""
     h = History()
+    h.decay = decay
     out = []
-    for _, day, lo in day_groups(matches, lower):
+    for d, day, lo in day_groups(matches, lower):
+        if on_day and day:
+            on_day(h, _d(d))
         for m in day:                    # 1) features from state of days < D
             inp, meta = h.features(m)
             out.append({"match": m, "input": inp, "meta": meta})
