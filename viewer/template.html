@@ -2223,9 +2223,7 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
   #rec-log .tablewrap { overflow: visible; }
   #rec-log .tablewrap:has(> .log)::before { content: none; }
   #rec-log .log, #rec-log .log tbody { display: block; width: 100%; }
-  #rec-log .log thead tr { display: flex; justify-content: flex-end; }
-  #rec-log .log thead th:not(.pgcell) { display: none; }
-  #rec-log .log thead th.pgcell { width: auto; border: 0; }
+  #rec-log .log thead { display: none; }
   #rec-log .log tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; align-items: center;
     padding: .55rem 0; border-bottom: 1px solid var(--line); }
   #rec-log .log tbody td { display: block; padding: 0; border: 0; max-width: none; min-width: 0; }
@@ -2243,7 +2241,6 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 }
 
 /* v20: Every call pages with arrows in its header; season range buttons sit on the title line */
-#rec-log > h2 .ho-pg { margin-left: auto; display: inline-flex; gap: .35rem; align-self: center; }
 .recpg .panel { position: relative; }
 .recpg .chart-head { position: absolute; top: .6rem; right: 1rem; margin: 0; }
 .recpg .chart-head + .chart, .recpg .chart-head + svg { margin-top: .2rem; }
@@ -2251,14 +2248,11 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .recpg .rec-splits > .panel:only-child { flex: 1 1 auto; }
 
 /* v21: pagers sit in the table header like a list; CSV in the filter grid; cleaner result chips */
-.recpg th.pgcell { text-align: right; padding-right: 0; width: 1%; white-space: nowrap; }
-.recpg th.pgcell .ho-pg { display: inline-flex; gap: .3rem; }
-.recpg th.pgcell .ho-pg button { width: 1.6rem; height: 1.6rem; }
-/* phones: By tournament's page arrows sit in the panel's top-right corner instead of a column past the screen edge */
+/* phones: the split tables fit the screen; the season range buttons drop under the title instead of over it */
 @media (max-width: 640px) {
-  .recpg .rec-splits .panel:has(th.pgcell .ho-pg) > h2 { padding-right: 5.5rem; }
-  .recpg .rec-splits th.pgcell { position: absolute; top: .7rem; right: .8rem; width: auto; padding: 0; border: 0; background: none; }
   .recpg .rec-splits .tablewrap td, .recpg .rec-splits .tablewrap th { padding-inline: .3rem; }
+  .recpg .chart-head { position: static; margin: 0 0 .6rem; justify-content: flex-start; }
+  .recpg .chart-head .seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 }
 #rec-log .filters .fcsv { display: flex; align-items: flex-end; gap: .4rem; }
 #rec-log .filters .fcsv .btn { min-height: 1.9rem; padding: .2rem .7rem; font-size: .78rem; white-space: nowrap; }
@@ -6644,8 +6638,8 @@ function leaderboard(calls) {
     <span class="rec">${r.h} of ${r.n}</span><span class="v ${pcc(acc2(r.h, r.n))}">${acc2(r.h, r.n)}%</span>
     <span class="trk" title="Range consistent with ${r.n} calls: ${(lo * 100).toFixed(2)}% to ${(hi * 100).toFixed(2)}%"><span class="ci" style="left:${(lo * 100).toFixed(1)}%;width:${((hi - lo) * 100).toFixed(1)}%"></span><span class="pt" style="left:${(r.h / r.n * 100).toFixed(1)}%"></span></span></div>`; };
   return rows.length ? `
-    <section class="panel"><h2>Most consistent <span class="dim">highest share of right calls</span>${recPager("lbBest", ob, LB, rows.length, "Page through the most consistent teams")}</h2><div class="lb best">${best.map(row).join("")}</div></section>
-    <section class="panel"><h2>Least consistent <span class="dim">lowest share of right calls</span>${recPager("lbWorst", ow, LB, rows.length, "Page through the least consistent teams")}</h2><div class="lb worst">${worst.map(row).join("")}</div></section>`
+    <section class="panel"><h2>Most consistent${recPager("lbBest", ob, LB, rows.length, "Page through the most consistent teams")}</h2><div class="lb best">${best.map(row).join("")}</div></section>
+    <section class="panel"><h2>Least consistent${recPager("lbWorst", ow, LB, rows.length, "Page through the least consistent teams")}</h2><div class="lb worst">${worst.map(row).join("")}</div></section>`
     : `<section class="panel rq-wide"><h2>Teams</h2><p class="empty">No team has ${TRACK.minTeamCalls} calls yet.</p></section>`;
 }
 
@@ -6746,10 +6740,9 @@ function viewRecord(sub = "") {
       <span class="streak">${calls.slice(-TRACK.streak).map(c => `<i class="${c.hit ? "h" : "m"}" title="${esc(`${c.a} vs ${c.b}: ${c.hit ? "right" : "wrong"}`)}"></i>`).join("")}</span></div>
   </section>
   <div class="rec-row3">
-    <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.page, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span>
-</h2>
+    <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.page, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.page >= list.length ? " disabled" : ""}>${HI.next}</button></span></h2>
     <div class="filters">${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}<label>Team<input type="search" data-rq="team" list="recTeams" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"><datalist id="recTeams">${teams.map(t => `<option value="${esc(t)}"></option>`).join("")}</datalist></label>${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button></div></div>
-    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th class="pgcell"><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.page >= list.length ? " disabled" : ""}>${HI.next}</button></span></th></tr></thead><tbody>
+    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th></tr></thead><tbody>
       ${(rec.off >= list.length ? (rec.off = 0, list) : list).slice(rec.off || 0, (rec.off || 0) + TRACK.page).map(c => `<tr>
         <td class="dt">${isoDate(c.day)}<span class="ev">BO${c.bo}</span><span class="ev evd">${esc(c.e.name)}</span></td>
         <td class="xw"><a href="#e-${c.e.slug}">${esc(c.e.name)}</a><span class="ev">${esc(c.stage || "")}</span></td>
@@ -6757,13 +6750,13 @@ function viewRecord(sub = "") {
         <td><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span><span class="ev">${c.pickShown}%${eloPct(c)}</span></td>
         <td>${esc(c.predTeam)} ${c.predScore}${c.exact ? ` <span class="chip hit" title="The exact score also happened">exact</span>` : ""}</td>
         <td>${esc(c.w)} ${c.score}</td>
-        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
+        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
     </tbody></table></div>
   </section>
     <section class="panel"><h2>Through the season</h2>${timeChart(calls)}</section>
     <div class="rec-splits">
-      <section class="panel"><h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + 20, evs.length)} of ${evs.length}` : "none"}</span></h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th><th class="pgcell">${evs.length > 20 ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + 20 >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</th></tr></thead><tbody>
-        ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + 20).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td><td></td></tr>`; }).join("")}
+      <section class="panel"><h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + 20, evs.length)} of ${evs.length}` : "none"}</span>${evs.length > 20 ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + 20 >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th></tr></thead><tbody>
+        ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + 20).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td></tr>`; }).join("")}
       </tbody></table></div></section>
     </div>
   </div>
