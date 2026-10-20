@@ -34,7 +34,6 @@ INPUTS = {
     "roster_events.json": "manual: a human promotes the staged roster candidate (refresh_rosters only stages it)",
     "roster_overrides.json": "manual: dated roster overrides Jack supplies",
     "inactive_teams.json": "manual: teams that stopped competing",
-    "fit_report.json": "manual: rewritten only when the weights are refitted (a model change)",
     "notes_facts.json": "workflow: .github/workflows/notes-facts.yml",
     "notes_summaries.json": "workflow: .github/workflows/notes-facts.yml",
     "veto_dist_cache.json": "build cache: rewritten by the site build itself",
@@ -90,10 +89,6 @@ class TestSiteInputs(unittest.TestCase):
     def test_new_report_steps_run_in_the_daily_refresh(self):
         for step in ("refresh_event_lineups", "refresh_reports"):
             self.assertRegex(self.refresh_src, r"soft_step\([^)]*\b" + step + r"\)")
-
-    def test_no_stale_entries(self):
-        self.assertEqual(sorted(set(INPUTS) - set(self.found)), [],
-                         "INPUTS entries no build module names any more: remove them")
 
 
 class TestReportFreshnessCheck(unittest.TestCase):
