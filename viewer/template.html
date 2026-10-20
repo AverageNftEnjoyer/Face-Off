@@ -1755,6 +1755,12 @@ a.ho-tr:hover { background: var(--raise); }
   background: linear-gradient(180deg, rgba(22, 48, 60, .35), transparent), var(--panel); border: 1px solid var(--line); border-radius: 8px; min-height: 3.1rem; }
 .ho-tl { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .ho-tl::-webkit-scrollbar { display: none; }
+/* sideways strips scroll sideways only: a swipe never nudges them up or down (the selected tab's
+   underline pokes 1px out, which otherwise left a sliver of vertical scroll) */
+.ho-tl, .dtabs, .tp-tabs, .days, .mc-ds, .ho-cards { overflow-y: hidden; overscroll-behavior-x: contain; }
+@media (max-width: 760px) { .ho-maps { overflow-y: hidden; overscroll-behavior-x: contain; } }
+@media (max-width: 640px) { .tabs, .hband { overflow-y: hidden; overscroll-behavior-x: contain; } .tabs a::after { bottom: 0; } }
+.ho-tabs .ho-tl button[aria-selected="true"]::after, .ho-tabs .ho-tl a[aria-current="page"]::after { bottom: 0; }
 .ho-tl button, .ho-tl a { position: relative; display: inline-flex; align-items: center; gap: .6rem; padding: 0 1.25rem; white-space: nowrap; cursor: pointer;
   background: none; border: 0; color: var(--dim); font: inherit; font-weight: 500; font-size: .98rem; }
 .ho-tl button .ico, .ho-tl a .ico { width: 1.1rem; height: 1.1rem; }
