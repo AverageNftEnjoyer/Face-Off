@@ -2388,6 +2388,13 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .fx-why-h { font-weight: 600; font-size: 1rem; color: var(--text); }
 .fx-why { font-size: .88rem; line-height: 1.6; color: var(--text); }
 .fx-src { font-size: .76rem; color: var(--dim); }
+.fx-ev { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); display: grid; gap: .3rem; }
+.fx-ev-h { font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.fx-ev ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .2rem; }
+.fx-ev li { font-size: .8rem; line-height: 1.45; color: var(--dim); }
+.fx-ev li b { color: var(--text); font-weight: 600; margin-right: .25rem; }
+.fx-ev li.thin b { color: var(--warn, #e0a84a); }
+.fx-ev-note { font-size: .78rem; line-height: 1.45; color: var(--dim); }
 .fx-keys { display: grid; gap: .45rem; margin: .1rem 0 0; padding: 0; list-style: none; }
 .fx-keys li { position: relative; padding-left: .95rem; font-size: .86rem; line-height: 1.55; color: var(--text); }
 .fx-keys li::before { content: ""; position: absolute; left: 0; top: .6em; width: .4rem; height: .4rem; border-radius: 1px; background: var(--acc); transform: rotate(45deg); }
@@ -3901,7 +3908,7 @@ function decode(c) {
     maps: c.vm, map_p: c.vp, warn: c.w,
     veto: c.v.map(x => x[0] === "D" ? { verb: "decider", map: x.slice(1) } : { side: x[0], verb: x[1] === "-" ? "bans" : "picks", map: x.slice(2) }),
     factors: DATA.factors.map((k, i) => ({ factor: k, pp: c.f[i] })), fx: c.fx || null,
-    pf: c.pf || null, bf: c.bf || null, mr: c.mr || null, vd: c.vd || null,
+    pf: c.pf || null, bf: c.bf || null, mr: c.mr || null, vd: c.vd || null, ev: c.ev || null, guard: c.g || [],
     ...vetoFmt(c.v1, [c.pf ? c.pf[0] : c.p], 1), ...vetoFmt(c.v5, c.p5, 5),
   };
 }
@@ -4239,7 +4246,7 @@ function factors(pred, a, b) {
     for (const [k, [n]] of Object.entries(LABELS)) t = t.split(`'${k}'`).join(n);
     return `<p class="warn">${esc(t)}</p>`;
   }).join("");
-  return `<div class="panel"><h2>What moves the number <span class="dim">points added for <span class="ct">${esc(a)}</span> (left) or <span class="t">${esc(b)}</span> (right)</span></h2>${rows}${warns}</div>`;
+  return `<div class="panel"><h2>What moves the number <span class="dim">points added for <span class="ct">${esc(a)}</span> (left) or <span class="t">${esc(b)}</span> (right)</span></h2>${rows}${formEvidence(pred, a, b)}${warns}</div>`;
 }
 
 function lineup(team, side, e) {
@@ -4854,6 +4861,25 @@ function hoVeto(pred, a, b, bo) {
 }
 
 // the engine's factor contributions; rows it shows but never counts (map veto, map depth) are left out
+// The evidence behind the form rows (build_viewer.form_ev_row): per team, series in the
+// last 30 days, days since the last series (and the gap before it), and results against
+// what the Elo expected over 90 days; plus the guardrail flags (build_viewer.form_guard).
+function formEvidence(pred, a, b) {
+  if (!pred.ev) return "";
+  const fav = pred.p >= 0.5 ? a : b, dog = fav === a ? b : a;
+  const line = (t, e) => {
+    const [n30, ds, pg, res, nw] = e;
+    const last = ds == null ? "no rated series yet" : ds === 0 ? "played today" : `last series ${ds} day${ds === 1 ? "" : "s"} ago`;
+    const gap = pg != null && pg >= 30 && ds != null && ds <= 7 ? ` after a ${pg}-day gap` : "";
+    const trend = nw ? `; ${res >= 0 ? "+" : "−"}${Math.abs(res).toFixed(1)} wins vs Elo expectation over ${nw} series (90 days)` : "";
+    return `<li class="${n30 < 2 ? "thin" : ""}"><b>${esc(shortName(t))}</b> ${n30} series in 30 days, ${last}${gap}${trend}</li>`;
+  };
+  const flags = pred.guard.map(g => g === "disagree"
+    ? `<p class="fx-ev-note">Form and rating disagree: results against expectation favour ${esc(shortName(dog))}, the rating favours ${esc(shortName(fav))}. Shown for context; in past calls like this the rating was the better guide.</p>`
+    : `<p class="warn">Thin evidence: ${esc(shortName(g === "thin_a" ? a : b))} ${pred.ev[g === "thin_a" ? 0 : 1][0] === 1 ? "has played one rated series" : "has played no rated series"} in 30 days, so the form rows say little.</p>`).join("");
+  return `<div class="fx-ev"><p class="fx-ev-h">Evidence behind the form rows</p><ul>${line(a, pred.ev[0])}${line(b, pred.ev[1])}</ul>${flags}</div>`;
+}
+
 function hoFactors(pred, a, b) {
   const rows = pred.factors.map(f => ({ f, ev: pred.fx ? factFor(f.factor, pred.fx, a, b) : { kind: "data", text: (LABELS[f.factor] || ["", ""])[1] } }))
     .filter(x => x.ev.kind !== "info");
@@ -4873,7 +4899,7 @@ function hoFactors(pred, a, b) {
     return `<p class="warn">${esc(t)}</p>`;
   }).join("");
   return `<section class="ho-p ho-fac"><header class="ho-h">${HI.bars}<div><h2>What moves the number</h2>
-    <p>Points toward <span class="ct">${esc(shortName(a))}</span> (+) or <span class="t">${esc(shortName(b))}</span> (−)</p></div></header>${html}${warns}</section>`;
+    <p>Points toward <span class="ct">${esc(shortName(a))}</span> (+) or <span class="t">${esc(shortName(b))}</span> (−)</p></div></header>${html}${formEvidence(pred, a, b)}${warns}</section>`;
 }
 
 function hoDist(pred, a, b, bo) {

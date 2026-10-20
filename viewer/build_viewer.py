@@ -55,6 +55,18 @@ N_RECENT_CALLS = 20
 # teams the model makes no call for: too little known about them for a fair pick. Their matches
 # stay on the tournament pages but carry no prediction, so they are left out of the record on Stats.
 NO_CALL_TEAMS = {"PRIVATE"}
+# Form guardrails (docs/fix-form-windows.md; evidence in data/form_ablation_report.json,
+# out-of-fold calls 2024-11 .. 2026-10). They print in the build output (GitHub warnings
+# in Actions) and show on the match card; they never change a number.
+#   thin      either team has fewer than FORM_MIN_SERIES_30 rated series in the 30 days
+#             before the call. Where one side had exactly one (a team just back from a
+#             gap, n=142) favourites won 61% when the model said 67% (log loss 0.687 vs
+#             0.618 overall); with none on either side (n=130) the calls held (70% / 70%).
+#   disagree  opponent-adjusted form favours the rating's underdog by >= FORM_DISAGREE
+#             wins per series (18% of calls). Context, not a warning: in those calls the
+#             rating's favourite won MORE often than stated (74% vs 70%, n=230).
+FORM_MIN_SERIES_30 = 2
+FORM_DISAGREE = 0.15
 N_TEAM_RESULTS = 10
 # Rows of the "What moves the number" panel, in order. "stakes" is not shown:
 # no source has stakes data, so it is always "none". "map_depth" (shown, not
@@ -399,6 +411,52 @@ def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False):
         # same point-in-time Elo expectation backtest.py / walkforward.py call
         # "elo_only" (meta["p_elo"], from the same pre-match state as the call)
         out["q"] = meta["p_elo"]
+        # event matches only: the evidence behind the form claims, per team, and the guardrail flags
+        out["ev"] = [form_ev_row(meta["form_ev_a"]), form_ev_row(meta["form_ev_b"])]
+        out["g"] = form_guard(meta)
+    return out
+
+
+def form_ev_row(e):
+    """[series in 30 days, days since the last series, gap before it (days),
+    wins above Elo expectation in the 90-day window, series in that window,
+    opponent-adjusted form] for one team (backtest.History.form_evidence)."""
+    return [e["n30"], e["days_since"], e["prev_gap"], round(e["resid"], 2), e["n_window"], round(e["adj"], 3)]
+
+
+def form_guard(meta):
+    """Guardrail codes for one call: "thin_a" / "thin_b" (fewer than
+    FORM_MIN_SERIES_30 rated series in 30 days), "disagree" (opponent-adjusted
+    form favours the rating's underdog by >= FORM_DISAGREE)."""
+    ea, eb = meta["form_ev_a"], meta["form_ev_b"]
+    out = [f"thin_{s}" for s, e in (("a", ea), ("b", eb)) if e["n30"] < FORM_MIN_SERIES_30]
+    gd, rd = ea["adj"] - eb["adj"], meta["elo_a"] - meta["elo_b"]
+    if rd * gd < 0 and abs(gd) >= FORM_DISAGREE:
+        out.append("disagree")
+    return out
+
+
+def guardrail_lines(events):
+    """One line per scheduled match with a call and a guardrail flag."""
+    out = []
+    for e in events:
+        for m in e["matches"]:
+            p = m.get("pred")
+            if m.get("finished") or not p or not p.get("g"):
+                continue
+            a, b = m["t1"], m["t2"]
+            fav = a if p["p"] >= 0.5 else b
+            why = []
+            for code in p["g"]:
+                if code.startswith("thin_"):
+                    t, ev = (a, p["ev"][0]) if code == "thin_a" else (b, p["ev"][1])
+                    gap = f", back from a {ev[2]}-day gap" if ev[2] and ev[2] >= 30 and (ev[1] or 99) <= 7 else ""
+                    why.append(f"{t} has {ev[0]} rated series in 30 days{gap}")
+                else:
+                    why.append(f"opponent-adjusted form favours {b if fav == a else a} "
+                               f"({p['ev'][0][5]:+.3f} vs {p['ev'][1][5]:+.3f})")
+            out.append(f"{a} vs {b} ({e['name']}, {m.get('day')}): model favours {fav} at "
+                       f"{max(p['p'], 1 - p['p']):.1%}; " + "; ".join(why))
     return out
 
 
@@ -919,6 +977,12 @@ def main(out_path):
           f"{len(bundle['fixtures'])} fixtures, {len(bundle['results'])} results, "
           f"{len(html.encode('utf-8')) // 1024} KB (data {len(blob.encode('utf-8')) // 1024} KB); "
           f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed)")
+    # form guardrails: never silent (docs/fix-form-windows.md)
+    lines = guardrail_lines(events)
+    gha = bool(os.environ.get("GITHUB_ACTIONS"))
+    print(f"form guardrails: {len(lines)} scheduled call(s) flagged")
+    for ln in lines:
+        print(("::warning title=Form guardrail::" if gha else "  FORM GUARDRAIL ") + ln)
 
 
 if __name__ == "__main__":

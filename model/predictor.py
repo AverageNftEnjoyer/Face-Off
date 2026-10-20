@@ -302,6 +302,32 @@ CONFIG = {
     # band IF s were calibrated. It is NOT yet coverage-validated.
     "rel_high_width_pp": 29.3,
     "rel_med_width_pp": 33.6,
+    # --- form representation (docs/fix-form-windows.md) ---
+    # "raw": form_30d + form_last5 as above (shipped). "adjusted": both are replaced by
+    # one opponent-adjusted, recency-weighted, shrunk term (inputs form_adj_*, form_neff_*
+    # from backtest.History.form_evidence):
+    #   d = w_formadj * rel * cap((adj_a - adj_b) / formadj_scale), rel = ne / (ne + formadj_prior),
+    # ne = the smaller side's evidence (fresh series); d = 0 below formadj_min_neff, so a
+    # team with about one recent series moves nothing.
+    # Not shipped: it did not clear the ablation gate (evaluation/form_ablation.py).
+    "form_mode": "raw",
+    "w_formadj": 0.0,
+    "formadj_scale": 0.10,
+    "tau_formadj": 0.25,
+    "formadj_prior": 2.0,
+    "formadj_min_neff": 1.5,
+    # Form as an uncertainty signal only: widens the band (never moves p) by
+    # 1 + fu_low x (thin evidence: 1 - min(neff)/fu_min_neff, floored at 0)
+    #   + fu_gap x (either team back from a gap >= fu_gap_days)
+    #   + fu_disagree x (adjusted form favours the base underdog by >= fu_disagree_adj).
+    # The reliability tier follows the widened band. Off unless its ablation passes.
+    "form_uncertainty": False,
+    "fu_min_neff": 2.0,
+    "fu_low": 0.5,
+    "fu_gap": 0.25,
+    "fu_gap_days": 30,
+    "fu_disagree": 0.25,
+    "fu_disagree_adj": 0.05,
     # Reliability tier from the band WIDTH in probability points (interval_width_pp):
     # HIGH if width <= 29.3, MEDIUM if <= 33.6, else LOW. Cut-offs are the
     # 33rd/67th percentiles of width on the TRAIN split (917 series, 2023-10-22
@@ -938,6 +964,22 @@ def _compute(m):
     factors.append(["map_depth", d, (CONFIG["weight_cv"] * d) ** 2,
                     1.0 if (da or db) else 0.0, note])
 
+    # 9. opponent-adjusted form (form_mode "adjusted"): replaces form_30d and form_last5
+    if CONFIG.get("form_mode") == "adjusted":
+        for f in factors:
+            if f[0] in ("form_30d", "form_last5"):
+                f[1], f[2], f[3], f[4] = 0.0, 0.0, 0.0, "replaced by opponent-adjusted form"
+        if _has(m, "form_adj_a") and _has(m, "form_adj_b"):
+            ga = _num(m["form_adj_a"], 0.0, -1.0, 1.0)
+            gb = _num(m["form_adj_b"], 0.0, -1.0, 1.0)
+            ne = min(_count(m.get("form_neff_a", 0.0)), _count(m.get("form_neff_b", 0.0)))
+            rel = _shrink(ne, CONFIG["formadj_prior"]) if ne >= CONFIG["formadj_min_neff"] else 0.0
+            d = CONFIG["w_formadj"] * rel * _cap((ga - gb) / CONFIG["formadj_scale"])
+            note = f"{ga:+.3f} vs {gb:+.3f} wins per series above Elo expectation (min evidence {ne:.1f})"
+        else:
+            rel, d, note = 0.0, 0.0, "no form evidence -> neutral"
+        factors.append(["form_adj", d, CONFIG["tau_formadj"] ** 2 * (1.0 - rel) + wcv2 * d ** 2, rel, note])
+
     # --- combine ---
     raw = sum(f[1] for f in factors)
     s_vol = CONFIG["vol_sd"] * math.sqrt((vol_a ** 2 + vol_b ** 2) / 2.0)
@@ -951,6 +993,25 @@ def _compute(m):
         "factors": factors, "raw": raw, "s": s, "s_vol": s_vol,
         "shrink_k": shrink_k, "total": total, "T": T, "veto": veto,
     }
+
+
+def form_band_widen(m):
+    """Band multiplier from the form evidence (CONFIG form_uncertainty): >= 1,
+    1 when both teams have enough fresh, consistent evidence."""
+    ne = min(_count(m.get("form_neff_a", 0.0)), _count(m.get("form_neff_b", 0.0)))
+    low = max(0.0, 1.0 - ne / CONFIG["fu_min_neff"]) if CONFIG["fu_min_neff"] > 0 else 0.0
+    g = CONFIG["fu_gap_days"]
+    back = False
+    for side in ("a", "b"):
+        ds, pg = m.get(f"days_since_{side}"), m.get(f"prev_gap_{side}")
+        if (ds is not None and ds >= g) or (ds is not None and ds <= 7 and pg is not None and pg >= g):
+            back = True
+    dis = False
+    if _has(m, "form_adj_a") and _has(m, "form_adj_b"):
+        rd = _num(m.get("rating_a", 1.0), 1.0) - _num(m.get("rating_b", 1.0), 1.0)
+        gd = _num(m["form_adj_a"], 0.0) - _num(m["form_adj_b"], 0.0)
+        dis = rd * gd < 0 and abs(gd) >= CONFIG["fu_disagree_adj"]
+    return 1.0 + CONFIG["fu_low"] * low + CONFIG["fu_gap"] * back + CONFIG["fu_disagree"] * dis
 
 
 def total_logodds(m):
@@ -1000,7 +1061,7 @@ def predict_match(m):
 
     # --- uncertainty band: symmetric in logit space, asymmetric in probability ---
     lp = T * raw / k
-    half = CONFIG["band_z"] * T * s
+    half = CONFIG["band_z"] * T * s * (form_band_widen(m) if CONFIG.get("form_uncertainty") else 1.0)
     ci_lo, ci_hi = sigmoid(lp - half), sigmoid(lp + half)
     width_pp = round((ci_hi - ci_lo) * 100, 1)  # same value as the output key
     reliability = ("HIGH" if width_pp <= CONFIG["rel_high_width_pp"]

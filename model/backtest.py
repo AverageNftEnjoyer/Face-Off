@@ -140,6 +140,15 @@ ELO_DECAY = {"inactivity": False, "inact_grace_days": 30, "inact_half_life_days"
              "return_k": False, "return_k_gap_days": 30, "return_k_boost": 1.0, "return_k_series": 4,
              "vrs_anchor": False, "vrs_anchor_weight": 0.3, "vrs_anchor_cap": 80.0}
 ACTIVE_DAYS = 90                  # active pool for the VRS anchor (same window as the site's ranks)
+# Form evidence (docs/fix-form-windows.md). Always computed into a row's meta (the
+# guardrails and the match card read it); fed to the engine as form_adj_* /
+# form_neff_* / days_since_* / prev_gap_* inputs only when `inputs` is True
+# (predictor.CONFIG form_mode "adjusted" or form_uncertainty need them).
+#   adj   recency-weighted, shrunk mean of (won - Elo-expected) over the rated
+#         series in the last window_days: sum w (won - exp) / (sum w + prior_series),
+#         w = 0.5 ** (age_days / half_life_days); 0 = exactly as the rating says
+#   neff  sum w (the evidence behind adj, in "fresh series")
+FORM = {"inputs": False, "window_days": 90, "half_life_days": 21, "prior_series": 2.0}
 EPS = 1e-12
 
 
@@ -725,6 +734,29 @@ class History:
             out["volatility"] = VOL_DEFAULT
         return out
 
+    def form_evidence(self, team, dt, cfg=None):
+        """The evidence behind a team's form on day dt (series dated < dt):
+        {adj, neff, resid (unweighted wins above Elo expectation in the window), n30,
+        n_window, days_since, prev_gap (days between its last two series), opp_elo}; see FORM."""
+        c = FORM if cfg is None else cfg
+        g = [r for r in self.games[team] if r["date"] < dt]
+        lo = dt - timedelta(days=c["window_days"])
+        win = [r for r in g if r["date"] >= lo]
+        sw = sr = 0.0
+        resid = sum((1.0 if r["won"] else 0.0) - r["exp"] for r in win)
+        for r in win:
+            w = 0.5 ** ((dt - r["date"]).days / c["half_life_days"])
+            sw += w
+            sr += w * ((1.0 if r["won"] else 0.0) - r["exp"])
+        last = g[-1]["date"] if g else None
+        prev = next((r["date"] for r in reversed(g) if r["date"] < last), None) if last else None
+        return {"adj": round(sr / (sw + c["prior_series"]), 5), "neff": round(sw, 4),
+                "resid": round(resid, 3),
+                "n30": sum(1 for r in g if r["date"] >= dt - timedelta(days=30)), "n_window": len(win),
+                "days_since": (dt - last).days if last else None,
+                "prev_gap": (last - prev).days if prev else None,
+                "opp_elo": round(sum(r["opp_elo"] for r in win) / len(win), 1) if win else None}
+
     def h2h(self, a, b, dt):
         aw = bw = 0
         for r in self.games[a]:
@@ -760,9 +792,15 @@ class History:
             for k in ("form30", "n30", "opp_rating30", "form5"):
                 if k in f:
                     inp[f"{k}_{side}"] = round(f[k], 5) if isinstance(f[k], float) else f[k]
+        ev_a, ev_b = self.form_evidence(a, dt), self.form_evidence(b, dt)
+        if FORM.get("inputs"):
+            for side, ev in (("a", ev_a), ("b", ev_b)):
+                inp[f"form_adj_{side}"], inp[f"form_neff_{side}"] = ev["adj"], ev["neff"]
+                inp[f"days_since_{side}"], inp[f"prev_gap_{side}"] = ev["days_since"], ev["prev_gap"]
         meta = {"elo_a": ea, "elo_b": eb,
                 "p_elo": elo_expected(ea, eb),
-                "hist_a": self.n_prior(a), "hist_b": self.n_prior(b)}
+                "hist_a": self.n_prior(a), "hist_b": self.n_prior(b),
+                "form_ev_a": ev_a, "form_ev_b": ev_b}
         return inp, meta
 
 
