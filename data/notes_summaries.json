@@ -1,5 +1,53 @@
 {
  "recaps": {
+  "1win-private-club-2-2": {
+   "day": "2026-10-19",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "BIG rides Cache and Mirage in straight sets, leverage map comfort to seal 2-0 over PRIVATE",
+   "input_hash": "a7cefc168bb4",
+   "model": "gpt-5-nano",
+   "result": "correct",
+   "summary": "BIG capitalized on their favored maps, routing Cache 13-5 and closing Mirage 13-10 after a competitive first half. The veto lined up as expected (Cache and Mirage in play, Dust2 as the third option), and the model’s call reflected BIG’s Elo-driven edge. Across Cache, BIG started on the T side and piled up control to a 9-4 T-side tally before finishing 13-5. Mirage followed a similar pattern, with a tighter first half (BIG 6 CT, 7 T) and then a stronger second half to 13-10. Standouts can’t be reported from per-player stats here; the data lacked per-player ratings/ADR. The model correctly predicted a BIG victory (2-0) and the map chances aligned with the actual outcomes; the only divergence was none in veto behavior—the simulated veto maps matched what actually happened. The deciding factor was BIG’s map-specific executions aligning with their strength gap, rather than any single upset in map choice. Look for BIG to ride this form into their next matchup, particularly on Cache and Mirage where they’ve shown structural dominance.",
+   "team_a": "BIG",
+   "team_b": "PRIVATE",
+   "winner": "BIG"
+  },
+  "1win-private-club-2-3": {
+   "day": "2026-10-19",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Fnatic’s CT power on Inferno and strategic miss by Liquid’s new roster sealed it while the veto surprised expectations.",
+   "input_hash": "891eb1046144",
+   "model": "gpt-5-nano",
+   "result": "correct",
+   "summary": "The decisive edge came from Fnatic’s CT-dominant Inferno, where they cruised 7-2 in the CT half and finished 13-7, squeezing Liquid early with a brutal first map push. The second map followed a similar pattern; Cache became a comfortable Fnatic win at 13-4, with Liquid’s T-side struggles (4 CTs, 0 T on the decisive half) amplifying the gap. The simulated veto favored Cache first, then Mirage and Dust2, but the actual order included Inferno upfront, a divergence that the model flagged as a veto misalignment and that changed the arc of the series. Fnatic’s overall form outweighed Liquid’s rust and lineup shakeups; the new Liquid roster had less time to gel, while Fnatic’s 18 days together yielded cohesion that translated into reliable map control and tempo. Standouts cannot be named here due to missing per-player stats in the data. The model predicted Fnatic would win 2-0 and correctly for the series, but the exact map sequence diverged from the input’s veto expectations, with Inferno deciding the tempo rather than the forecasted Cache-first flow. Look ahead: Fnatic’s momentum vs. a still-finding Liquid will shape the next clashes.",
+   "team_a": "Fnatic",
+   "team_b": "Team Liquid",
+   "winner": "Fnatic"
+  },
+  "1win-private-club-2-4": {
+   "day": "2026-10-19",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "PARIVISION opens with a double-header of dominance; Mirage wasn’t in the simulated veto, Ancient was and the model flagged it as PARIVISION-favored.",
+   "input_hash": "07699b64c6c4",
+   "model": "gpt-5-nano",
+   "result": "correct",
+   "summary": "Lede: The decisive edge came from PARIVISION exploiting a non-vetoed Mirage pick before slamming Ancient, a map where the model had forecast a clear PARIVISION edge. How it happened: Mirage swung 13-4 in the first half (CT 11-2 for PARIVISION) and closed 13-4; no overtime. Ancient followed as the second map, PARIVISION dominating 13-2 (CT 3-10, T 10-2). The simulated veto favored Ancient for PARIVISION, but the actual veto path had Mirage first and Ancient second, a divergence from the model’s preferred order yet still ending in a clean 2-0 for PARIVISION. Standouts: per-player stats aren’t present in the data, so no individual ratings here. Model check: the model’s call was 2-0 for PARIVISION and it was correct; the key mechanism was the veto order mismatch: Ancient was listed as a vetoed map with PARIVISION favored, but Mirage opened the series, giving PARIVISION a warm start before locking in the second, more lopsided map. Forward watch: Magic’ s rust risk and PARIVISION’s current form suggest the next match should test whether magic can stabilize their lineup under pressure.",
+   "team_a": "PARIVISION",
+   "team_b": "magic",
+   "winner": "PARIVISION"
+  },
+  "1win-private-club-2-5": {
+   "day": "2026-10-20",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "PRIVATE flips the script: upset win over Alliance as veto drifted away from the model",
+   "input_hash": "04a93120c193",
+   "model": "gpt-5-nano",
+   "result": "upset",
+   "summary": "The upset was driven by PRIVATE seizing Mirage 13-11 on T-side and then slamming Nuke 13-8 on CT, reversing the expected map pool path. The model had Alliance as favorite (53.5%) with a 0-2 prediction for PRIVATE and a veto set that didn’t align with the actual picks (Cache/Inferno/Dust2 were expected, yet Mirage and Nuke delivered the sweep). Alliance entered late with recent form showing a rough patch, but PRIVATE converted the first two decisive maps, leveraging stronger T-side map control on Mirage and efficient CT setups on Nuke. The data here lacks per-player metrics, so standout runs are not named, only that PRIVATE won both maps. The model suggested Alliance had the edge from Elo gaps and recent results, but the actual decision came from a veto divergence and PRIVATE’s map reads, which, in combination, produced the 2-0 result. For next steps, watch how Alliance adapts to a PRIVATE that already looks comfortable on core maps and whether PRIVATE can sustain this form across a broader map pool.",
+   "team_a": "PRIVATE",
+   "team_b": "Alliance",
+   "winner": "PRIVATE"
+  },
   "thunderpick-world-champi-11": {
    "day": "2026-10-17",
    "generated_at": "2026-10-19T14:03:42Z",
@@ -123,6 +171,126 @@
    "team_b": "magic",
    "win_prob_a": 0.5836
   },
+  "1win-private-club-2-7": {
+   "day": "2026-10-20",
+   "favourite": "The MongolZ",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "The MongolZ are the clear favourite, with a fairly clear read",
+   "input_hash": "e6ec8d6fb8ce",
+   "model": "gpt-5-nano",
+   "summary": "The MongolZ are the model’s pick, a clear favourite, with a fairly clear read. Counted factors lean toward The MongolZ through team strength measured by Elo rating gap, and through last thirty days results versus expectations, both favoring The MongolZ; a smaller factor from last five series tilts toward BIG. The wider picture shows The MongolZ added two players in the recent window, which is noted but not counted in the win chance. The rest of context covers team form, recent results, roster stability, and simulated veto maps as broader context not reflected in the numeric probability. In short, The MongolZ hold the upper hand in the counted factors, while the non counted context provides a nuanced backdrop without altering the expressed likelihood.",
+   "team_a": "BIG",
+   "team_b": "The MongolZ",
+   "win_prob_a": 0.2857
+  },
+  "1win-private-club-2-8": {
+   "day": "2026-10-20",
+   "favourite": "PARIVISION",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "PARIVISION favored with a clear read",
+   "input_hash": "a823141573fa",
+   "model": "gpt-5-nano",
+   "summary": "PARIVISION is the favourite with a clear read. Counted factors tilt the balance toward PARIVISION on team strength, citing the Elo gap in their favor. The last thirty days of results versus expectations tilt toward Fnatic, suggesting a narrow edge for Fnatic in that metric. The last five series also tilt toward Fnatic, providing continued support for Fnatic in recent form. Context not counted for the win chance covers rest, schedule, roster stability, simulated veto maps, past meetings, player form, stand ins, and rumours, but it should not be read as part of the calculated probability.",
+   "team_a": "PARIVISION",
+   "team_b": "Fnatic",
+   "win_prob_a": 0.6811
+  },
+  "pgl-masters-bucharest-20-1": {
+   "day": "2026-10-24",
+   "favourite": "FUT Esports",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "FUT Esports favoured with a clearly comfortable lean",
+   "input_hash": "e0c5e7b48827",
+   "model": "gpt-5-nano",
+   "summary": "FUT Esports is the model’s pick and it reads as a fairly clear advantage. Counted factors: team strength gap in favor of FUT Esports due to their Elo lead; head-to-head in the past year also tilts toward FUT Esports. Context not counted: FUT has not played official matches for a long stretch which could bring rust; TYLOO has been on a rough run with several losses in recent official events; the TYLOO roster has been stable though the results remain challenging. In the wider picture, the scenario still points toward FUT holding the upper hand, but this broader context is not counted in the win chance and includes rest, scheduling, and veto dynamics.",
+   "team_a": "FUT Esports",
+   "team_b": "TYLOO",
+   "win_prob_a": 0.8082
+  },
+  "pgl-masters-bucharest-20-2": {
+   "day": "2026-10-24",
+   "favourite": "Aurora Gaming",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Aurora Gaming the clear favourite on balance, with a solid edge",
+   "input_hash": "996ffe9e578c",
+   "model": "gpt-5-nano",
+   "summary": "Aurora Gaming is the clear favourite and the read is fairly clear. The strongest factor favours Aurora due to a notable Elo gap in Team strength. The next factor counting shows The MongolZ slightly punching above expectations in the last month, but that impact is small. A third factor, last five series, again tilts toward Aurora, while head-to-head in the past year tilts toward The MongolZ. The non counted context notes that The MongolZ have added two players recently, a factor that could influence stability, while Aurora’s recent results and roster stability form a broader, unaffected backdrop. This broader context is not counted in the win chance.",
+   "team_a": "Aurora Gaming",
+   "team_b": "The MongolZ",
+   "win_prob_a": 0.7439
+  },
+  "pgl-masters-bucharest-20-3": {
+   "day": "2026-10-24",
+   "favourite": "Team Spirit",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Team Spirit is the clear favourite with strong confidence",
+   "input_hash": "50e48e63e369",
+   "model": "gpt-5-nano",
+   "summary": "Team Spirit is the clear favourite, and the model shows a high level of confidence in that view. The strongest counted factor favors Team Spirit due to a substantial Elo gap, validating the perception of greater overall strength. The next factor tilts toward BetBoom Team, noting results in the last month compared to what the rating would expect, though the margin remains modest. A further factor is head-to-head in the past year, which also leans toward Team Spirit. The fifth counted factor brings a slight edge to BetBoom Team based on recent series, but it is far from enough to overturn the top line. The context not counted in the win chance includes roster stability and recent form context, which should be considered for broader expectations; this part is not part of the computed win probability.",
+   "team_a": "Team Spirit",
+   "team_b": "BetBoom Team",
+   "win_prob_a": 0.8047
+  },
+  "pgl-masters-bucharest-20-4": {
+   "day": "2026-10-24",
+   "favourite": "MOUZ",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "MOUZ favoured to win with a clear read",
+   "input_hash": "4662a827e094",
+   "model": "gpt-5-nano",
+   "summary": "MOUZ is the favourite and the model is confident, calling it a clear read in this match. The strongest counted factor is team strength via the Elo gap, which favours MOUZ. The next factor is recent results in the last thirty days, where MOUZ is ahead of what the rating expected. The third counted factor is the last five series, where MOUZ edges Team Liquid. The broader picture is not counted in the win chance, but context shows Team Liquid’s roster changes and recent form, while simulated veto maps also point toward MOUZ on Mirage, Cache, and Nuke.",
+   "team_a": "MOUZ",
+   "team_b": "Team Liquid",
+   "win_prob_a": 0.8256
+  },
+  "pgl-masters-bucharest-20-5": {
+   "day": "2026-10-24",
+   "favourite": "Legacy",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Legacy favored to win with a clear edge",
+   "input_hash": "a1a0e413eef2",
+   "model": "gpt-5-nano",
+   "summary": "Legacy is the model’s pick, and it carries a clear edge. The strongest counted factor favors Legacy due to the Elo gap in team strength. The next most influential factor tilts toward Nemiga based on recent results over the last thirty days. A further factor from the last five series also leans Nemiga in their favor. Context not counted notes Nemiga added three players in the last ninety days, and this part is not counted in the win chance. This broader context includes roster changes and recent form but does not alter the calculated probability.",
+   "team_a": "Legacy",
+   "team_b": "Nemiga Gaming",
+   "win_prob_a": 0.7089
+  },
+  "pgl-masters-bucharest-20-6": {
+   "day": "2026-10-24",
+   "favourite": "Team Vitality",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Team Vitality are clear favourite in the opener",
+   "input_hash": "7b653992b26f",
+   "model": "gpt-5-nano",
+   "summary": "Team Vitality is the clear favourite with strong confidence. The strongest factor favors Vitality due to a large Elo gap in their favor. The next factor is last thirty days results, which also tilt toward Vitality. The head-to-head over the past year leans toward 9z Team, while the last five series trend toward Vitality. The broader, non counted context hints at a wider picture that could influence outcomes, but it is not part of the win chance calculation. The simulated veto maps are provided for context, but these elements are not counted in the win probability.",
+   "team_a": "Team Vitality",
+   "team_b": "9z Team",
+   "win_prob_a": 0.8281
+  },
+  "pgl-masters-bucharest-20-7": {
+   "day": "2026-10-24",
+   "favourite": "Natus Vincere",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "Natus Vincere as slight favourite with edge from rating and recent form",
+   "input_hash": "b9cb6c4c8a83",
+   "model": "gpt-5-nano",
+   "summary": "Natus Vincere is the slight favourite and the model’s read is close but tilted toward NaVi. Strongest counted factor is team strength from the Elo gap, which tips toward NaVi. The next factor is last thirty days results versus what the rating expected, which also tilts toward NaVi. Head to head in the past year favors G2 Esports, providing a counterbalance. The last five series tilt toward NaVi as well. Context not counted notes that this part is not used to determine the win chance and reflects rest, schedule, roster stability, simulated veto maps, and past meetings beyond the probabilistic framework.",
+   "team_a": "G2 Esports",
+   "team_b": "Natus Vincere",
+   "win_prob_a": 0.4665
+  },
+  "pgl-masters-bucharest-20-8": {
+   "day": "2026-10-24",
+   "favourite": "FURIA",
+   "generated_at": "2026-10-20T12:18:44Z",
+   "headline": "FURIA favored in opener with clear edge",
+   "input_hash": "f74e8b1a19f3",
+   "model": "gpt-5-nano",
+   "summary": "FURIA is the model’s pick with clear confidence. Counted factors tilt toward FURIA because of the Elo gap and recent results in the last five series where FURIA outperformed the opponent. The strongest factor is team strength from the Elo gap, which favors FURIA, followed by the last five series data that also tilt toward FURIA. Simulated veto maps show Mirage, Cache, and Nuke favoring FURIA. The wider context not counted notes rust on the underdog due to a lack of recent officials and a stabilized FURIA roster, but this part is not counted toward the win chance.",
+   "team_a": "FURIA",
+   "team_b": "DENDELE CS",
+   "win_prob_a": 0.817
+  },
   "thunderpick-world-champi-10": {
    "day": "2026-10-16",
    "favourite": "Legacy",
@@ -160,5 +328,5 @@
    "win_prob_a": 0.8138
   }
  },
- "updated_at": "2026-10-19T14:03:42Z"
+ "updated_at": "2026-10-20T12:18:44Z"
 }

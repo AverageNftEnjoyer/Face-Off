@@ -1,19 +1,20 @@
 {
- "as_of": "2026-10-19",
+ "as_of": "2026-10-20",
  "budget": {
   "limit_usd": 1.0,
-  "remaining_usd": 0.5025,
-  "spent_before_run_usd": 0.3728,
-  "spent_month_usd": 0.4975,
+  "remaining_usd": 0.4401,
+  "spent_before_run_usd": 0.4975,
+  "spent_month_usd": 0.5599,
   "stopped": false,
   "worst_call_usd": 0.0244
  },
- "cache_hit_rate": 0.0,
- "cache_hits": 0,
+ "cache_hit_rate": 0.667,
+ "cache_hits": 4,
  "checked": {
   "team|9z Team": "2026-10-16T11:57:29Z",
   "team|Alliance": "2026-10-16T11:57:29Z",
   "team|Aurora Gaming": "2026-10-16T11:57:29Z",
+  "team|BIG": "2026-10-20T12:16:35Z",
   "team|BetBoom Team": "2026-10-16T11:57:29Z",
   "team|FURIA": "2026-10-17T11:13:59Z",
   "team|Fnatic": "2026-10-19T14:00:59Z",
@@ -21,111 +22,50 @@
   "team|PARIVISION": "2026-10-19T14:00:59Z",
   "team|Team Falcons": "2026-10-17T11:13:59Z",
   "team|Team Liquid": "2026-10-19T14:00:59Z",
-  "team|The MongolZ": "2026-10-16T11:57:29Z",
+  "team|The MongolZ": "2026-10-20T12:16:35Z",
   "team|magic": "2026-10-19T14:00:59Z"
  },
  "deferred": [],
  "error": null,
- "est_cost_usd": 0.1247,
+ "est_cost_usd": 0.0624,
  "exit_code": 0,
  "facts_pruned": 0,
- "facts_rejected": [
-  {
-   "kind": "form",
-   "player": "NAF",
-   "raw": {
-    "baseline": "last12m",
-    "found": true,
-    "maps_last30": null,
-    "player": "NAF",
-    "rating_baseline": null,
-    "rating_last30": null,
-    "rating_version": null,
-    "source_url": "https://www.hltv.org/stats/players/individual/8520/naf?csVersion=CS2&teamId=5973"
-   },
-   "reasons": [
-    "missing rating_last30",
-    "missing rating_baseline",
-    "missing maps_last30"
-   ],
-   "team": "Team Liquid"
-  },
-  {
-   "kind": "form",
-   "player": "malbsMd",
-   "raw": {
-    "baseline": "last12m",
-    "found": true,
-    "maps_last30": null,
-    "player": "malbsMd",
-    "rating_baseline": null,
-    "rating_last30": null,
-    "rating_version": null,
-    "source_url": "https://www.hltv.org/player/11617/malbsmd"
-   },
-   "reasons": [
-    "missing rating_last30",
-    "missing rating_baseline",
-    "missing maps_last30"
-   ],
-   "team": "Team Liquid"
-  },
-  {
-   "kind": "news",
-   "player": "lattykk",
-   "raw": {
-    "date": "2026-10-06",
-    "event": null,
-    "move": null,
-    "other_team": null,
-    "player": "lattykk",
-    "replaced": "mo0N",
-    "source_url": "",
-    "team": "magic",
-    "type": "stand_in",
-    "until": null
-   },
-   "reasons": [
-    "missing source_url"
-   ],
-   "team": "magic"
-  }
- ],
+ "facts_rejected": [],
  "facts_written": 0,
  "facts_written_ids": [],
  "fetches_failed": [],
- "input_tokens": 59710,
- "llm_calls": 4,
+ "input_tokens": 27819,
+ "llm_calls": 2,
  "mode": "live",
  "model": "gpt-5-nano",
- "output_tokens": 4314,
+ "output_tokens": 2428,
  "pricing_estimate": {
   "input_per_m_usd": 0.05,
   "note": "ESTIMATES: verify against https://openai.com/api/pricing",
   "output_per_m_usd": 0.4,
   "web_search_per_call_usd": 0.01
  },
- "run_at": "2026-10-19T14:00:59Z",
+ "run_at": "2026-10-20T12:16:35Z",
  "scope_days": 3,
  "scope_teams": [
+  "BIG",
   "Fnatic",
   "PARIVISION",
   "Team Liquid",
+  "The MongolZ",
   "magic"
  ],
  "store": "data/notes_facts.json",
  "store_changed": false,
  "teams_attempted": [
-  "Fnatic",
-  "PARIVISION",
-  "Team Liquid",
-  "magic"
+  "BIG",
+  "The MongolZ"
  ],
  "ttl_hours": 24,
- "units_attempted": 4,
+ "units_attempted": 2,
  "units_deferred": 0,
  "units_failed": 0,
- "units_planned": 4,
+ "units_planned": 2,
  "warnings": [],
- "web_search_calls": 12
+ "web_search_calls": 6
 }
