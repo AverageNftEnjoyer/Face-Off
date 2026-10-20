@@ -2,30 +2,22 @@
  "ok": true,
  "stale_pages": [],
  "stale_since": null,
- "errors": [
-  {
-   "step": "assets",
-   "error_type": "HTTPError",
-   "message": "HTTP Error 429: Too Many Requests",
-   "at": "2026-10-20T04:57:00Z"
-  }
- ],
  "postgres": {
   "ok": true,
-  "at": "2026-10-19T22:35:59Z",
+  "at": "2026-10-20T05:12:09Z",
   "rows": {
-   "series": 11614,
-   "maps": 26011,
+   "series": 11619,
+   "maps": 26024,
    "player_map_stats": 0,
    "predictions": 2158,
    "schema_migrations": 1,
    "series.main": 2422,
-   "series.lower": 9192
+   "series.lower": 9197
   },
   "error": null,
   "synced": {
    "main": "9eb1c4409c75",
-   "lower": "a03083d37262"
+   "lower": "289a05cd2a2b"
   }
  }
 }

@@ -867,67 +867,6 @@
    "logo_path": "data/raw/media/ef4dedecaa7f3587.png",
    "logo_dark_path": "data/raw/media/ef4dedecaa7f3587.png"
   },
-  "Betclic Apogee Esports": {
-   "page": "Betclic Apogee Esports",
-   "logo": "Betclic Apogee Esports full lightmode.png",
-   "logo_dark": "Betclic Apogee Esports full darkmode.png",
-   "location": "Portugal",
-   "region": "Europe",
-   "roster": [
-    {
-     "id": "Prism",
-     "name": "Wojciech Zięba",
-     "flag": "pl",
-     "igl": true,
-     "role": "",
-     "joined": "2024-08-08"
-    },
-    {
-     "id": "Demho",
-     "name": "Patryk Tomaszewski",
-     "flag": "pl",
-     "igl": false,
-     "role": "",
-     "joined": "2024-11-21"
-    },
-    {
-     "id": "Qlocuu",
-     "name": "Konrad Klocek",
-     "flag": "pl",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-22"
-    },
-    {
-     "id": "Ex1st",
-     "name": "Mateusz Witman",
-     "flag": "pl",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-22"
-    },
-    {
-     "id": "ultimate",
-     "name": "Roland Tomkowiak",
-     "flag": "pl",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-11"
-    },
-    {
-     "id": "SZPERO",
-     "name": "Grzegorz Dziamałek",
-     "flag": "pl",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2026-07-22"
-    }
-   ],
-   "icon": "Betclic Apogee Esports lightmode.png",
-   "icon_dark": "Betclic Apogee Esports darkmode.png",
-   "logo_path": "data/raw/media/b7f5cc7c8ce8e01e.png",
-   "logo_dark_path": "data/raw/media/32f5b6a51ba8c81e.png"
-  },
   "Change The Game": {
    "page": "Change The Game",
    "logo": "Change The Game lightmode.png",
@@ -3056,67 +2995,6 @@
    "logo_path": "data/raw/media/1dcb3576a6ddf162.png",
    "logo_dark_path": "data/raw/media/cd0cac439bd09e4b.png"
   },
-  "Nuclear TigeRES": {
-   "page": "Nuclear TigeRES",
-   "logo": "Nuclear TigeRES full lightmode.png",
-   "logo_dark": "Nuclear TigeRES full darkmode.png",
-   "location": "Russia",
-   "region": "CIS",
-   "roster": [
-    {
-     "id": "senka",
-     "name": "Arseniy Kozlovsky",
-     "flag": "by",
-     "igl": true,
-     "role": "",
-     "joined": "2024-10-01"
-    },
-    {
-     "id": "flouzer",
-     "name": "Ilya Selifonov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2024-10-01"
-    },
-    {
-     "id": "ayuki",
-     "name": "Egor Ershov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-01-14"
-    },
-    {
-     "id": "tronic",
-     "name": "Kamil Shakhov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-09-17"
-    },
-    {
-     "id": "Djon8",
-     "name": "Evgeniy Mudrenov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-09-17"
-    },
-    {
-     "id": "Polt",
-     "name": "Vadim Tsirov",
-     "flag": "ru",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2026-03-12"
-    }
-   ],
-   "icon": "Nuclear TigeRES lightmode.png",
-   "icon_dark": "Nuclear TigeRES darkmode.png",
-   "logo_path": "data/raw/media/8413ef23c22d7554.png",
-   "logo_dark_path": "data/raw/media/67d2dffcaf51f317.png"
-  },
   "PARIVISION": {
    "page": "PARIVISION",
    "logo": "PARIVISION allmode.png",
@@ -3366,67 +3244,6 @@
    "logo_path": "data/raw/media/c51daad19ab70aef.png",
    "logo_dark_path": "data/raw/media/c51daad19ab70aef.png"
   },
-  "SAW": {
-   "page": "SAW",
-   "logo": "SAW 2021 full lightmode.png",
-   "logo_dark": "SAW 2021 full darkmode.png",
-   "location": "Portugal",
-   "region": "eu",
-   "roster": [
-    {
-     "id": "ewjerkz",
-     "name": "Michel Magalhães",
-     "flag": "pt",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
-     "id": "NOPEEj",
-     "name": "Filipe Dias",
-     "flag": "pt",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
-     "id": "MUTiRiS",
-     "name": "Christopher Fernandes",
-     "flag": "pt",
-     "igl": true,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
-     "id": "krazy",
-     "name": "Adones Nobre",
-     "flag": "pt",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
-     "id": "story",
-     "name": "João Vieira",
-     "flag": "pt",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
-     "id": "mowzassa",
-     "name": "Tiago Rodrigues",
-     "flag": "pt",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2025-10-13"
-    }
-   ],
-   "icon": "SAW 2021 full lightmode.png",
-   "icon_dark": "SAW 2021 full darkmode.png",
-   "logo_path": "data/raw/media/bf3434380c4368ab.png",
-   "logo_dark_path": "data/raw/media/401671bb167ffff7.png"
-  },
   "SINNERS Esports": {
    "page": "SINNERS Esports",
    "logo": "SINNERS Esports full allmode.png",
@@ -3487,67 +3304,6 @@
    "icon_dark": "SINNERS Esports allmode.png",
    "logo_path": "data/raw/media/4b87366f3bc47c79.png",
    "logo_dark_path": "data/raw/media/4b87366f3bc47c79.png"
-  },
-  "Sangal Esports": {
-   "page": "Sangal Esports",
-   "logo": "Sangal Esports 2020 allmode.png",
-   "logo_dark": "Sangal Esports 2020 allmode.png",
-   "location": "Netherlands",
-   "region": "Europe",
-   "roster": [
-    {
-     "id": "R4DYX",
-     "name": "Selman Ozan",
-     "flag": "tr",
-     "igl": false,
-     "role": "",
-     "joined": "2026-01-11"
-    },
-    {
-     "id": "Joey",
-     "name": "Yeray Perez",
-     "flag": "es",
-     "igl": false,
-     "role": "",
-     "joined": "2026-06-02"
-    },
-    {
-     "id": "puuha",
-     "name": "Luka Eklund",
-     "flag": "fi",
-     "igl": true,
-     "role": "",
-     "joined": "2026-06-02"
-    },
-    {
-     "id": "adamS",
-     "name": "Adam Marian",
-     "flag": "ro",
-     "igl": false,
-     "role": "",
-     "joined": "2026-06-02"
-    },
-    {
-     "id": "bnox",
-     "name": "Bartosz Niebisz",
-     "flag": "pl",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-08"
-    },
-    {
-     "id": "Jumpy",
-     "name": "Jimmy Berndtsson",
-     "flag": "se",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2024-02-26"
-    }
-   ],
-   "icon": "Sangal Esports 2020 allmode.png",
-   "icon_dark": "Sangal Esports 2020 allmode.png",
-   "logo_path": "data/raw/media/d4a52820eef6a773.png",
-   "logo_dark_path": "data/raw/media/d4a52820eef6a773.png"
   },
   "SemperFi Esports": {
    "page": "SemperFi Esports",

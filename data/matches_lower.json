@@ -219568,6 +219568,79 @@
   "kind": "main"
  },
  {
+  "match_id": "1bb3aa4df92c",
+  "date": "2026-10-19",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "The Last Resort",
+  "team_b": "Sökerorg",
+  "winner": "The Last Resort",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "The Last Resort"
+   },
+   {
+    "map": "Nuke",
+    "winner": "The Last Resort"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399320",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "7787840d4349",
+  "date": "2026-10-19",
+  "event": "CCT South America 2026 Series #7",
+  "team_a": "A NATA",
+  "team_b": "Hacha Esports",
+  "winner": "Hacha Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Hacha Esports"
+   },
+   {
+    "map": "Dust2",
+    "winner": "A NATA"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Hacha Esports"
+   }
+  ],
+  "event_page": "CCT/2026/South America/Series 7",
+  "ext_match_id": "2399804",
+  "tier": "C",
+  "kind": "main"
+ },
+ {
+  "match_id": "1c2dad565362",
+  "date": "2026-10-19",
+  "event": "CCT South America 2026 Series #7",
+  "team_a": "Martians",
+  "team_b": "SUKEBAN",
+  "winner": "Martians",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "Martians"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Martians"
+   }
+  ],
+  "event_page": "CCT/2026/South America/Series 7",
+  "ext_match_id": "2399803",
+  "tier": "C",
+  "kind": "main"
+ },
+ {
   "match_id": "67fce43fc449",
   "date": "2026-10-19",
   "event": "DraculaN Season 7",
@@ -219996,6 +220069,33 @@
   "kind": "main"
  },
  {
+  "match_id": "728de741f3f6",
+  "date": "2026-10-19",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "Fire Flux Esports",
+  "team_b": "ex-6666 Esports",
+  "winner": "ex-6666 Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "ex-6666 Esports"
+   },
+   {
+    "map": "Inferno",
+    "winner": "Fire Flux Esports"
+   },
+   {
+    "map": "Anubis",
+    "winner": "ex-6666 Esports"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399098",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "04e668fc684d",
   "date": "2026-10-19",
   "event": "NODWIN Clutch Series #13",
@@ -220115,6 +220215,33 @@
   ],
   "event_page": "PGL/2027/Bucharest/Qualifier",
   "ext_match_id": "2399665",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "0a7972b76f2b",
+  "date": "2026-10-19",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "9INE",
+  "team_b": "UNiTY esports",
+  "winner": "UNiTY esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "UNiTY esports"
+   },
+   {
+    "map": "Cache",
+    "winner": "9INE"
+   },
+   {
+    "map": "Ancient",
+    "winner": "UNiTY esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399775",
   "tier": "B",
   "kind": "qualifier"
  },
