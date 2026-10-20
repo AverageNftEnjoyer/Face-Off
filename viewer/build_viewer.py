@@ -160,6 +160,8 @@ def hltv_profiles(path=None):
     return {k.lower(): f"{int(v['id'])}/{v['slug']}" for k, v in rows.items() if v.get("id") and v.get("slug")}
 
 
+SITE_BG = "assets/backgrounds/47d8ffdb-4569-40cd-93f7-56a9026b034a.webp"   # page background, repo-relative
+
 VMAPS = []                    # map names referenced by the coded BO1 / BO5 vetoes
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _VSTEP = {("A", "bans"): "a", ("B", "bans"): "b", ("A", "picks"): "A", ("B", "picks"): "B"}
@@ -943,8 +945,8 @@ def main(out_path):
         "evgen": {s: imw.put(svg.encode("utf-8"), ".svg") for s, svg in EA.all_event_art(assets, ROOT).items()},
         # each event logo's first saturated colour (tints the tournament art), from team_colors' decoder
         "evcolor": event_colors(assets),
-        # the site background (a darkened, desaturated Mirage still; viewer/media/site_bg.jpg)
-        "site": {"bg": imw.url("viewer/media/site_bg.jpg")} if os.path.exists(os.path.join(ROOT, "viewer", "media", "site_bg.jpg")) else {},
+        # the site background (assets/backgrounds/: a dark arena with teal fog)
+        "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
     pruned = imw.prune()
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
