@@ -34,7 +34,7 @@ class Flags(unittest.TestCase):
 
     def test_matchup_favourite_far_below_on_vrs(self):
         order = [t for t in TEAMS if t != "T03"]
-        order.insert(3 + V.MATCHUP_PLACES + 2, "T03")       # Elo #3, VRS pool #11: T04 (#3) far above
+        order.insert(3 + V.MATCHUP_PLACES + 2, "T03")       # Elo #3, VRS pool far below T04 (VRS #3)
         snaps = [snap("2026-10-05", "2026-10-05", order)]
         rep = V.check(date(2026, 10, 20), self.elo, {}, [("T03", "T04", 0.7, "T03 vs T04")], snaps)
         self.assertEqual([f["favourite"] for f in rep["matchup"]], ["T03"])

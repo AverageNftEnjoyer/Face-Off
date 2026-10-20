@@ -40,11 +40,18 @@ import paths  # noqa: E402
 import vrs_ref  # noqa: E402
 
 BUNDLE = os.path.join(paths.VIEWER, "data-bundle.json")
+# Evidence: data/elo_decay_report.json (divergence_evidence), 1,367 eval series with a VRS table.
+# matchup: where the Elo favourite sat >= 5 places below the underdog in the VRS pool ranking
+#          (n=106) it won 44% while the engine said 58%; at 0-4 places it won 57% (engine 60%).
+MATCHUP_PLACES = 5
+# rank: |Elo rank - VRS pool rank| quantiles 50/90/95/99% = 3/9/13/19 places; 15 is ~the 97th.
 RANK_GAP = 15
 RANK_TOP = 30
-STALE_DAYS = 30
-STALE_VRS_POINTS = 100
-MATCHUP_PLACES = 5
+# stale: 45 days = about one and a half of Valve's monthly tables; 150 points = a move of
+# roughly 10 places in the middle of the table. On 2026-05-01 it flags BIG (Elo unchanged for
+# 279 days while it went 35-25 in unrated lower-tier series; VRS 1176 -> 1526).
+STALE_DAYS = 45
+STALE_VRS_POINTS = 150
 
 
 def rank_flags(elo_rank, vrs_pool):
