@@ -1,17 +1,17 @@
 {
  "data": {
-  "matches_total": 2422,
+  "matches_total": 2423,
   "date_range": [
    "2023-10-16",
-   "2026-10-19"
+   "2026-10-20"
   ],
   "best_of_counts": {
    "1": 361,
-   "3": 2007,
+   "3": 2008,
    "5": 54
   },
-  "bo3_total": 2007,
-  "bo3_excluded_min_history": 326,
+  "bo3_total": 2008,
+  "bo3_excluded_min_history": 327,
   "min_history": 5,
   "eval_series": 1681,
   "train": 1011,
