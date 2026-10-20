@@ -84,6 +84,7 @@ and the layout above.
           │                           └─ pipeline/promote_rosters.py --yes ─► data/roster_events.json
           ├─ collectors/event_lineups.py ─► data/event_lineups.json
           ├─ viewer/fetch_assets.py ─► viewer/assets.json, data/raw/media/
+          ├─ collectors/vrs.py ─► data/vrs_snapshots.json   (Valve standings, dated snapshots)
           └─ pipeline/lower_refresh.py ─► data/matches_lower.json   (last step, daily only)
           │
           ▼
@@ -130,7 +131,8 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `model/predictor.py` | The engine: a log-odds blend of factors (skill, form, H2H, maps/veto, roster, stakes) with `CONFIG` holding every tunable weight. `predict_match(input)` is the entry point. |
 | `model/veto.py` | Veto subsystem: an exact probability distribution over legal map vetoes (`CONFIG["veto_mode"]`). |
-| `model/backtest.py` | Point-in-time history: loads `matches.json` / `matches_lower.json` / roster events, folds series Elo day by day (`Timeline`, `build_dataset`), and runs the train/test backtest. Shared by the viewer, gates and evaluation. |
+| `model/backtest.py` | Point-in-time history: loads `matches.json` / `matches_lower.json` / roster events, folds series Elo day by day (`Timeline`, `build_dataset`), and runs the train/test backtest. Shared by the viewer, gates and evaluation. Holds the Elo decay candidates (`ELO_DECAY`: inactivity decay, K scale, return-K, VRS anchor; all off, docs/fix-elo-decay.md). |
+| `model/vrs_ref.py` | Point-in-time access to the VRS snapshots: `snapshot_for(day)` returns only tables published before the day; `pool_ranks` re-ranks VRS among our active teams. |
 | `model/lineup_features.py` | Point-in-time lineup features from `data/lineups.json` + manual `data/roster_overrides.json`. |
 | `model/roster_flags.py` | Display-only "treat with caution" roster flags shown beside predictions (not a model input). |
 | `model/roster_state.py` | Display-only roster state per team per day from the Liquipedia squad history: active five, last squad move, recent moves, series/maps this exact five played together (point-in-time). Feeds `roster_flags`, the match card's Roster panel and the notes; never a model input. |
@@ -143,6 +145,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | File | Role |
 |---|---|
 | `evaluation/walkforward.py` | Walk-forward fit and evaluation of factor weights; writes `data/walkforward_report.json` (the site's track record). `oof_picks()` exposes the per-series out-of-fold picks through the same fold loop (`fold_fits`) as `run()` (read by `db/backfill.py`). |
+| `evaluation/elo_decay_ablation.py` | Walk-forward ablation of the Elo decay candidates (shipped blend weights frozen) with the gap / VRS-collapse stress slices and the ship gate; also the evidence behind the divergence thresholds. Writes `data/elo_decay_report.json`. |
 | `evaluation/fit_weights.py` | Fits factor multipliers on the train split. |
 | `evaluation/leakage_check.py` | Proves every feature is strictly pre-match (scramble / truncate tests with canaries); test 8 covers the matchup notes. |
 | `evaluation/notes_eval.py` | Fire rate of each matchup-notes rule over the last 12 months and its threshold sweep (informational, not a signal test); writes `data/notes_eval_report.json`. |
@@ -157,6 +160,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `collectors/event_lineups.py` | Per-team, per-event lineups from cached tournament pages (no network). |
 | `collectors/lineups.py` | Per-match five-man lineups from the per-roster pages in Valve's public repository. |
 | `collectors/valve_results.py` | Second, independent results source (Valve rows) used only as a cross-check. |
+| `collectors/vrs.py` | Valve Regional Standings global tables as dated snapshots (`data/vrs_snapshots.json`): incremental in the daily refresh (published = first seen), `--from-clone` rebuild from a git clone (published = first commit). Reference signal only, never the site's ranking. |
 | `collectors/valve_repo.py` | Read access to Valve's public GitHub repository (one tree call per process, raw pages) for `lineups.py` and `valve_results.py`. |
 | `collectors/notes_fetch.py` | Web facts for the matchup notes (player form, stand-ins, roster rumours) for teams playing in the next 3 days: one OpenAI Responses API call per team (`web_search`, form + news in one strict JSON answer), at most once per 24 h; validated with `notes_facts`, appended to `data/notes_facts.json`; per-run manifest + log; call cap and a hard monthly budget (`FACEOFF_NOTES_BUDGET_USD`, summed from the log); `--dry-run` on recorded fixtures (`tests/fixtures/notes_fetch/`). Display context only. |
 | `collectors/notes_summarize.py` | AI-written match writing: post-match recaps for matches finished in the last 3 days (house style: cause first, map by map, the model check, what's next) and a pre-match analyst read for scheduled matches (headline, the read, 2-4 "what decides it" keys, how the underdog wins it), from the model's own numbers, a per-team brief (rank, Elo trend, last series with opponent ranks, run at this event, rest, 90-day map pool, roster), the event (tier, prize, stage, format) and the notes (no web search); its own model (`FACEOFF_SUMMARY_MODEL`, default gpt-5-mini, medium reasoning); grounding check rejects any number not in the input; rewrites on changed input or `PROMPT_VERSION`; own monthly budget (`FACEOFF_SUMMARY_BUDGET_USD`, default $10). Writes `data/notes_summaries.json`. |
@@ -178,6 +182,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `checks/data_gates.py` | Gates a rebuilt `matches.json` against the published one; blocks the publish on failure. |
 | `checks/cross_source_check.py` | Agreement report between `matches.json` and `valve_results.json`. |
+| `checks/vrs_divergence.py` | The Elo-vs-VRS guardrail: flags rank divergence, stale ratings and published matchups whose favourite sits far below the underdog on VRS; GitHub warnings + run summary in the daily refresh (never blocks). |
 | `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. Check E: the evaluation reports cover the newest series (starts the daily refresh). Splits problems into hard (overdue results, long-stale pages, stale reports, site) and healable (a live page behind); a Liquipedia refusal means unverified, not a failure. |
 | `checks/roster_freshness.py` | Roster freshness check: teams with a match in the next 14 days must have their Liquipedia team page verified within 2 days, squad data and site roster matching it, and no card note read from lineups older than the last squad move. Fails the daily run (issue); the site build prints it and shows failing teams. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
@@ -257,6 +262,8 @@ this document and the layout in step.
 | `lineups.json` | `collectors/lineups.py` | Incremental; failure-tolerant. |
 | `event_lineups.json` | `collectors/event_lineups.py` | Rebuilt by every daily refresh (`refresh_event_lineups`, no network). |
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
+| `vrs_snapshots.json` | `collectors/vrs.py` | VRS global tables by as-of date with the date each was published; read through `model/vrs_ref.py` (published < match day only). |
+| `elo_decay_report.json` | `evaluation/elo_decay_ablation.py` | Elo decay ablation (by hand, not in the refresh). |
 | `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `roster_status.json` | `daily_refresh.record_roster_status` | Last day Liquipedia answered each in-scope team page (`lpfetch.VERIFIED`), for `checks/roster_freshness.py`. |
 | `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
@@ -281,7 +288,7 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) |
+| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
 | `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
@@ -316,6 +323,7 @@ Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
 - **2026-10-20**: Roster freshness (`docs/fix-roster-freshness.md`): the match card's lineup change now comes from the Liquipedia squad history (`model/roster_state.py`; stints split at bench spells, Loan/Trial players counted, undated former entries closed), not Valve's monthly lineups, which showed The MongolZ five weeks stale on 2026-10-20. New Roster panel per match (series this five played together, last moves, as-of date) and the same state in the notes inputs and AI briefs; display only. `checks/roster_freshness.py` + `data/roster_status.json` hold every team with an upcoming match to a 2-day verification SLA, fail the daily run with an issue, and mark failing teams on the page.
+- **2026-10-20**: Elo decay / ranking inertia (docs/fix-elo-decay.md): Valve's global standings are stored as dated snapshots (`collectors/vrs.py` → `data/vrs_snapshots.json`, new daily-refresh step `refresh_vrs`; `model/vrs_ref.py` hands out only tables published before a match). New guardrail `checks/vrs_divergence.py` in the daily refresh (warnings, never blocks): matchup, rank and stale-rating flags against VRS. Four decay candidates sit in `backtest.ELO_DECAY`, all off: none passed the walk-forward ablation (`evaluation/elo_decay_ablation.py`). Leakage check test 9 covers them and the VRS publication dates.
 - **2026-10-20**: Player names link out to the player's HLTV profile in a new tab (`plink` / `pext` / `phref` in the page: rosters, lineups, lineup eras, Stats tables and search results), from `data/hltv_players.json` (hand-maintained; every current roster player, 325; IDs found through a web search engine and checked against real name and team, HLTV is never fetched). A player without an entry links to an HLTV search for the handle. The `#p-` player pages still exist but nothing links to them by name. `fetch_assets.active_roster` skips `type=staff` squads, so a team listing only owners / staff (Gaimin Gladiators, RED Canids, Gentle Mates, ...) has no roster instead of staff shown as players.
 - **2026-10-20**: AI pre-match reads overhauled: `notes_summarize` sends a per-team brief (rank, Elo trend, last series with opponent ranks, run at this event, rest, 90-day map pool, roster) and the event context, allows numbers that appear in the input, and asks for a headline, the read, 2-4 "what decides it" keys and how the underdog wins it, on its own model (gpt-5-mini, medium reasoning; budget $10 a month). The Read shows the keys and the underdog line; the "Written by AI" footer is gone from the read and the recap. Stored reads are rewritten once (`PROMPT_VERSION`).
 - **2026-10-20**: Sideways-scrolling strips (matchup tabs, top nav on phones, Coming up cards, day pickers, veto maps) scroll sideways only: no vertical wiggle when swiped, and the selected-tab underline sits inside the bar.

@@ -29,7 +29,10 @@ Daily data refresh for the Faceoff hub (run by .github/workflows/daily-refresh.y
    snapshots newer than the file's newest one are read, so most runs
    download nothing; a failure here is reported and never stops the refresh), data/valve_results.json (the second
    results source for the cross_source gate: the match rows of those pages,
-   incremental the same way, a failure only warns), and last
+   incremental the same way, a failure only warns), data/vrs_snapshots.json
+   (Valve's global standings tables as dated snapshots, collectors/vrs.py: new
+   tables only, published = the day this refresh first sees them; reference
+   signal for checks/vrs_divergence.py, a failure only warns), and last
    data/matches_lower.json (pipeline/lower_refresh.py: B-tier results for team
    pages and rating data, never events; own request budget; a failure only
    warns and never blocks the S/A data).
@@ -572,6 +575,7 @@ def main(argv=None):
     except (Exception, SystemExit) as e:   # noqa: BLE001
         record_error("valve_results", e)
         print("valve_results: data/valve_results.json unchanged", file=sys.stderr)
+    soft_step("vrs snapshots", refresh_vrs)
     refresh_lower()
     # derived files the site reads that no other step rewrites: without these the
     # Stats page's backtest / track-record boxes and the notes' squad tenure stay at
@@ -632,6 +636,13 @@ def record_roster_status(teams, today=None, path=ROSTER_STATUS):
             json.dump(new, f, indent=1, ensure_ascii=False)
             f.write("\n")
     return new
+
+
+def refresh_vrs():
+    """data/vrs_snapshots.json: Valve's newest global standings tables (none on
+    most days; Valve publishes about monthly)."""
+    import vrs
+    vrs.main([])
 
 
 def refresh_event_lineups():

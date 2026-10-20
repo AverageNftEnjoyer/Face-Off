@@ -58,6 +58,16 @@ Exit code 0 = no leakage found, 1 = leakage (offending fields are printed).
      must show on every day, and the notes computed with a one-day-late
      cutoff must differ on at least one day.
 
+  9. ELO DECAY + VRS (backtest.ELO_DECAY, all candidates switched on
+     explicitly, like test 5; model/vrs_ref.py): SCRAMBLE and TRUNCATE as in
+     tests 1-2 with inactivity decay, return-K and the VRS anchor on; then
+     every VRS table PUBLISHED on or after D is replaced by a reversed one
+     (standings and points flipped): every feature of every series dated D
+     must be bit-identical. A table used for a match it was published on or
+     after is leakage and a hard fail. CANARIES: the VRS anchor must change at
+     least one feature, and a leaky lookup that accepts a table published ON
+     day D must be caught on at least one of the tables' publication days.
+
 NOT COVERED, AND WHY IT CANNOT BE:
   data/roster_events.json is a present-day scrape of Liquipedia stand-in
   tables keyed by TOURNAMENT, with no date per stand-in. There is nothing
@@ -186,6 +196,66 @@ def check_lower(matches, lower, test_days, weight):
                      and check_day(leaky, leaky_lower_build(matches, scramble_lower_from(lower, day)), day))
     finally:
         bt.LOWER_TIER_ELO_WEIGHT = saved
+    return problems, len(days), sees, caught
+
+
+def _reversed_from(snaps, day, inclusive=True):
+    """VRS snapshots with every table published on/after `day` (or strictly
+    after, inclusive=False) replaced by one with standings and points flipped."""
+    out = []
+    for s in snaps:
+        if s["published"] > day or (inclusive and s["published"] == day):
+            rows = s["rows"]
+            n = len(rows)
+            s = dict(s, rows=[[n + 1 - r[0], 3000 - r[1], r[2], r[3]] for r in rows])
+        out.append(s)
+    return out
+
+
+def check_vrs(matches, lower, test_days):
+    """Test 9. Returns (problems, days tested, VRS changes features?, canary caught on n days)."""
+    import vrs_ref
+    saved_decay, saved_snap = copy.deepcopy(bt.ELO_DECAY), vrs_ref.snapshot_for
+    snaps = vrs_ref.snapshots()
+    keyed = lambda rows: {(r["match"]["date"], r["match"]["id"]): (r["input"], r["meta"]) for r in rows}  # noqa: E731
+    on = dict(saved_decay, inactivity=True, return_k=True, vrs_anchor=True)
+    problems, caught = [], 0
+
+    def with_snaps(lst, fn):
+        key = vrs_ref.PATH
+        old = vrs_ref._CACHE.get(key)
+        vrs_ref._CACHE[key] = lst
+        try:
+            return fn()
+        finally:
+            vrs_ref._CACHE[key] = old if old is not None else snaps
+    try:
+        clean = keyed(bt.build_dataset(matches, lower, decay=on))
+        no_vrs = keyed(bt.build_dataset(matches, lower, decay=dict(on, vrs_anchor=False)))
+        sees = any(clean[k] != no_vrs[k] for k in clean)
+        first = min((s["published"] for s in snaps), default="9999")
+        days = [d for d in test_days if d >= first]
+        for day in days:
+            problems += check_day(clean, bt.build_dataset(scramble_from(matches, day), lower, decay=on), day)
+            problems += check_day(clean, bt.build_dataset([m for m in matches if m["date"] <= day],
+                                                          [m for m in lower if m["date"] <= day], decay=on), day)
+            problems += check_day(clean, with_snaps(_reversed_from(snaps, day),
+                                                    lambda: bt.build_dataset(matches, lower, decay=on)), day)
+        # canary: a lookup that accepts a table published ON day D, on the
+        # publication days that are also match days, must be caught
+        match_days = {m["date"] for m in matches}
+        pub_days = sorted({s["published"] for s in snaps} & match_days)
+        vrs_ref.snapshot_for = lambda day, lst=None: saved_snap(
+            (day if isinstance(day, str) else day.isoformat()) + "~", lst)
+        for day in pub_days[-6:]:
+            leaky = keyed(with_snaps(snaps, lambda: bt.build_dataset(matches, lower, decay=on)))
+            doctored = with_snaps(_reversed_from(snaps, day), lambda: bt.build_dataset(matches, lower, decay=on))
+            if check_day(leaky, doctored, day):
+                caught += 1
+    finally:
+        bt.ELO_DECAY.clear()
+        bt.ELO_DECAY.update(saved_decay)
+        vrs_ref.snapshot_for = saved_snap
     return problems, len(days), sees, caught
 
 
@@ -478,6 +548,13 @@ def main(argv=None):
     canary_ok = canary_ok and n_seen == n_days and n_caught > 0
     print(f"notes: {len(n_fail)} leaks on {n_days} days; facts observed before D shown on {n_seen}/{n_days} "
           f"days; one-day-late cutoff caught on {n_caught} days")
+
+    # 9. Elo decay candidates + VRS snapshots: nothing published on/after D reaches day D
+    vrs_fail, vrs_days, vrs_sees, vrs_caught = check_vrs(matches, lower, test_days[::2])
+    failures += vrs_fail
+    canary_ok = canary_ok and vrs_sees and vrs_caught > 0
+    print(f"elo decay + VRS (all candidates on): {len(vrs_fail)} leaks on {vrs_days} days; VRS changes features: "
+          f"{'yes' if vrs_sees else 'NO (check is blind)'}; same-day-table canary caught on {vrs_caught} days")
 
     print(f"scramble + truncate: {len(failures)} differing fields")
     for f in failures[:30]:
