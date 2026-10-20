@@ -549,6 +549,9 @@ def main(argv=None):
 
     soft_step("rosters", refresh_rosters)
     soft_step("assets", refresh_assets)
+    # which team pages Liquipedia answered this run (checks/roster_freshness.py
+    # holds every team with an upcoming match to a verification SLA)
+    soft_step("roster status", record_roster_status, teams)
 
     # lineups are optional input (roster-core features): a failure here must
     # never break the data refresh, so it is reported and the old file is kept
@@ -602,6 +605,33 @@ def refresh_assets():
     import fetch_assets
     fetch_assets.OFFLINE = False
     fetch_assets.main()
+
+
+ROSTER_STATUS = os.path.join(ROOT, "data", "roster_status.json")
+
+
+def record_roster_status(teams, today=None, path=ROSTER_STATUS):
+    """data/roster_status.json {"checked": {team: last day its Liquipedia page was
+    answered}}: the team pages asked for this run that Liquipedia answered
+    (lpfetch.VERIFIED; a page served from the cache because of throttling is not
+    verified). Day precision, rewritten only when a date moves, so the file
+    changes at most once a day."""
+    import json
+    today = (today or _now().date()).isoformat()
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    checked = dict(old.get("checked") or {})
+    for t in sorted(set(teams) & lpfetch.VERIFIED):
+        checked[t] = today
+    new = {"checked": dict(sorted(checked.items()))}
+    if new != old:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(new, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    return new
 
 
 def refresh_event_lineups():

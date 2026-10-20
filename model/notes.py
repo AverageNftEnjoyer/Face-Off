@@ -139,6 +139,7 @@ class Inputs:
         self.form, self.news, self.rejected = NF.clean(notes.get("facts"), teams)
         self.facts_updated_at = (notes.get("facts") or {}).get("updated_at")
         self.fixtures = [tuple(f) for f in inp.get("fixtures") or []]
+        self.roster_state = dict(inp.get("roster_state") or {})   # "day|team" -> roster_state row
 
     def prior(self, team, day):
         """The team's series dated before `day`, oldest first."""
@@ -463,6 +464,14 @@ def team_sheet(inp, team, cutoff, match_day):
                          "lineups_thru": s["thru"]}
     elif s["why"]:
         out["roster"] = {"five": None, "why": s["why"], "lineups_thru": s["thru"]}
+    # the Liquipedia squad state for this fixture (roster_state.py, as of the match day)
+    rs = inp.roster_state.get(f"{match_day.isoformat()}|{team}")
+    if rs:
+        out.setdefault("roster", None)
+        out["roster"] = dict(out["roster"] or {}, state={
+            "as_of": rs["a"], "series_together": rs["t"][0], "maps_together": rs["t"][1],
+            "last_move": rs["c"], "days_since_move": rs["d"],
+            "moves": [{"date": d, "player": p, "move": k} for d, p, k in rs["m"]]})
     for (t, player), f in sorted(NF.live_form(inp.form, c).items()):
         if t == team:
             out["players"].append({"player": player, "rating_last30": f["rating_last30"],

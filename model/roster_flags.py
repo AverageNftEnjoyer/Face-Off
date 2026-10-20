@@ -8,11 +8,20 @@ NOT a model input and moves no probability (predictor.py already reads the
 per-event stand-in flags through backtest.roster_flags; nothing here changes
 that). Making a flag a model input would need its own validation gate.
 
-Sources (read only; roster moves are entered by hand, never written here):
+Sources (read only; nothing is written here):
+  data/event_lineups.json    Liquipedia team-page squad history (dated joins,
+                             benchings, departures) and each event's lineups,
+                             through roster_state.py. THE source for a lineup
+                             change: it is re-read on every refresh, so it is
+                             current to the day (checks/roster_freshness.py
+                             holds it to an SLA).
   data/roster_events.json    stand-ins per team per TOURNAMENT PAGE, undated
                              (backtest.roster_events()).
   data/lineups.json          five-man lineup per series, dated; lags the
                              results (Valve publishes it in monthly snapshots).
+                             Used for a change only for a team with no squad
+                             history (it once showed a lineup five weeks out
+                             of date: docs/fix-roster-freshness.md).
   data/roster_overrides.json manual moves with a `from` date
                              (lineup_features.load_overrides / team_history).
 
@@ -135,11 +144,32 @@ class Flagger:
     played   team -> [series dates] (series_dates(matches))
     display  lower-cased player id -> shown name"""
 
-    def __init__(self, hist, events=None, played=None, display=None):
+    def __init__(self, hist, events=None, played=None, display=None, rs=None):
         self.hist = hist
         self.events = bt.roster_events() if events is None else events
         self.played = played or {}
         self.display = display or {}
+        self.rs = rs                # roster_state.Index (squad history); None = lineups only
+
+    def squad_change(self, team, day):
+        """Lineup change from the Liquipedia squad history (roster_state), or
+        None. The same thresholds as lineup_change: new = players of the active
+        five outside the core five of the team's CORE_N series lineups before
+        the last squad move; flagged while this five has played at most
+        RECENT_SERIES series together and the move is within MAX_DAYS.
+        -> None or {new, series, since, thru, temporary: False, manual: False}"""
+        st = self.rs.state(team, day) if self.rs else None
+        if not st or not st["since"] or st["days"] > MAX_DAYS or st["together"][0] > RECENT_SERIES:
+            return None
+        before = [(d, tuple(lu)) for d, lu, _ in self.rs.series_lineups(team, st["since"]) if lu][-CORE_N:]
+        if not before:               # too little history to tell a change from a debut
+            return None
+        core = _core(before)
+        new = sorted(p for p in st["five"] if p not in core)
+        if len(new) < MIN_NEW:
+            return None
+        return {"new": new, "series": st["together"][0], "since": st["since"], "thru": day,
+                "temporary": False, "manual": False, "squad": True}
 
     def _played_before(self, team, name, lo, day):
         """True if `name` is in a dated lineup of `team` with lo <= date < day."""
@@ -159,19 +189,23 @@ class Flagger:
             out.append({"k": "standin", "src": "event",
                         "r": f"Stand-in: {sp} for {rep}" if rep else f"Stand-in: {sp}",
                         **({"igl": 1} if igl else {})})
-        ch = lineup_change(self.hist.get(team, ()), day, self.played.get(team))
+        has_squad = bool(self.rs and self.rs.squads.get(team))
+        ch = self.squad_change(team, day) if has_squad else lineup_change(self.hist.get(team, ()), day, self.played.get(team))
         if ch:
             new = [self.display.get(p, p) for p in ch["new"] if p not in named]
             if new and (ch["temporary"] or len(new) >= MIN_NEW):
                 n, k = len(new), ch["series"]
                 if ch["temporary"]:
                     r = f"Stand-in: {', '.join(new)}"
+                elif ch.get("squad"):
+                    together = f"this five has played {k} series together" if k else "this five has not played a series together yet"
+                    r = f"{n} new player{'s' if n > 1 else ''} since {ch['since']}: {', '.join(new)}; {together}"
                 elif k:
                     r = f"{n} new player{'s' if n > 1 else ''} in the last {k} series: {', '.join(new)}"
                 else:   # a hand-entered move with no series played since
                     r = f"{n} new player{'s' if n > 1 else ''} since {ch['since']}, no series played yet: {', '.join(new)}"
                 out.append({"k": "standin" if ch["temporary"] else "change",
-                            "src": "override" if ch["temporary"] or ch["manual"] else "lineups",
+                            "src": "squad" if ch.get("squad") else "override" if ch["temporary"] or ch["manual"] else "lineups",
                             "r": r, "since": ch["since"], "thru": ch["thru"]})
         return out
 
@@ -185,7 +219,9 @@ def series_dates(matches):
     return out
 
 
-def load_flagger(matches=None, display=None):
-    """Flagger over the repo's data files (overrides included)."""
+def load_flagger(matches=None, display=None, rs=None):
+    """Flagger over the repo's data files (overrides and squad history included)."""
+    import roster_state
     matches = bt.load_matches() if matches is None else matches
-    return Flagger(LF.team_history(matches, LF.load()), played=series_dates(matches), display=display)
+    rs = roster_state.load_index(matches) if rs is None else rs
+    return Flagger(LF.team_history(matches, LF.load()), played=series_dates(matches), display=display, rs=rs)

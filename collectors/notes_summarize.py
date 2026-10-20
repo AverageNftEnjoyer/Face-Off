@@ -189,6 +189,14 @@ def team_brief(t, m, ev, bundle):
     coach = [r["id"] for r in rec.get("roster") or [] if r.get("coach")]
     if five:
         out["roster"] = five + ([f"coach {coach[0]}"] if coach else [])
+    # how settled that five is, as of the match day (roster_state.py via the bundle)
+    rs = (m.get("rs") or {}).get("a" if m.get("t1") == t else "b")
+    if rs:
+        out["roster_as_of"] = rs["a"]
+        out["series_played_together_by_this_five"] = rs["t"][0]
+        if rs.get("c"):
+            out["last_roster_move"] = {"date": rs["c"], "days_before_match": rs["d"],
+                                       "moves": [f"{p} {k} of the active five on {d}" for d, p, k in rs["m"]]}
     return out
 
 

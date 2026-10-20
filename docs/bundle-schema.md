@@ -51,7 +51,16 @@ Sorted by `(day, when, event_slug)`. Each:
 ```
 
 `roster_flags` (v2, optional): present only when a side has a flag; see
-[Roster caution flags](#roster-caution-flags-v2).
+[Roster caution flags](#roster-caution-flags-v2). A flag's `src` is `"squad"`
+(Liquipedia squad history), `"lineups"`, `"override"` or `"event"`.
+
+`roster_state` (v3, optional, display only): each side's roster as of the match
+day from `model/roster_state.py`: `{"a": row|null, "b": row|null}`, row =
+`{t: [series, maps] this exact five played together, a: as-of day, c: last
+squad move, d: days since it, n: [series since the move, of them lineup
+unknown], m: [[date, player, "in"|"out"]] recent moves}`. The same row is
+`data.events[].matches[].rs`. `data.rfresh` = `{asof, sla, fail: {team:
+[reason]}}` from `checks/roster_freshness.py`.
 
 `fixture_id` is deterministic: sha1 of `event_slug|day|team_a|team_b`, 12 hex.
 `team_a` is the reference side for every probability in `prediction`.

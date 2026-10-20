@@ -47,6 +47,11 @@ _THROTTLED = [False]
 # live tournament page in this list is stale and must be retried or reported,
 # never passed off as fresh (pipeline/daily_refresh.py).
 STALE_SERVED = []
+# Titles Liquipedia answered for this process (fresh content or confirmed unchanged).
+# An unchanged page keeps its old "fetched" stamp on disk, so this is the only record
+# that it was checked: pipeline/daily_refresh.py writes it to data/roster_status.json
+# for the team pages (checks/roster_freshness.py reads it).
+VERIFIED = set()
 
 
 def _key(params):
@@ -124,6 +129,8 @@ def query(params, offline=False, refresh=False):
     assert raw is not None
     resp = json.loads(raw.decode("utf-8"))
     NETWORK_REQUESTS[0] += 1
+    if params.get("titles"):
+        VERIFIED.update(params["titles"].split("|"))
     if have_cache and cached.get("response") == resp:
         # Same content as the cached copy: leave the file alone. Rewriting it
         # for a new "fetched" stamp made every refresh run commit ~60 files

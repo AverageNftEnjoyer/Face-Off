@@ -98,6 +98,13 @@ def roster_flags(m):
     return {"roster_flags": {"a": list(rf.get("a") or []), "b": list(rf.get("b") or [])}} if rf else {}
 
 
+def roster_state(m):
+    """Optional display-only roster state of both sides as of the match day
+    (roster_state.py via build_viewer.roster_state_row): {"roster_state": {"a", "b"}}."""
+    rs = m.get("rs")
+    return {"roster_state": {"a": rs.get("a"), "b": rs.get("b")}} if rs else {}
+
+
 def build_fixtures(events, data_through):
     # Fixtures dated long before the data is through are page rot, not upcoming
     # matches (e.g. PGL Bucharest 2026 still lists "upcoming" April matches that
@@ -118,6 +125,7 @@ def build_fixtures(events, data_through):
                 "best_of": m.get("bo"), "team_a": t1, "team_b": t2,
                 "prediction": expand_pred(m["pred"]),
                 **roster_flags(m),
+                **roster_state(m),
             })
     out.sort(key=lambda f: (f["day"] or "9999", f["when"] or "", f["event_slug"]))
     return out
@@ -152,6 +160,7 @@ def build_results(events, data_through):
                 "series_score": f"{w1}-{w2}", "winner": winner, "maps": maps,
                 "verdict": verdict,
                 **roster_flags(m),
+                **roster_state(m),
             })
     out.sort(key=lambda r: (r["day"] or "", r["event_slug"], r["stage"] or ""),
                reverse=True)

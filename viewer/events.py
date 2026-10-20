@@ -624,6 +624,12 @@ def event_teams(events):
     return sorted(out)
 
 
+def is_coach(role):
+    """A Liquipedia squad role that is bench staff, not a player: "Coach", "Head
+    Coach", "Interim Coach"... (Loan / Trial / Stand-in entries are players)."""
+    return "coach" in (role or "").lower()
+
+
 ELO_TOP_N = 50
 
 

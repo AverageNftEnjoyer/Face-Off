@@ -98,6 +98,12 @@ def section(as_of, matches, events, data_teams, players, fixtures, lineups, squa
             # short names a caller may use ("nip", "9z"): alias -> team, from data/team_aliases.json
             "aliases": {k: t for t, ks in sorted((aliases or {}).items()) if t in teams for k in ks},
             "fixtures": [[f["day"], f["event"], f["team_a"], f["team_b"]] for f in fixtures if f.get("day")],
+            # each fixture side's roster state as of its day (roster_state.py, display
+            # context): "day|team" -> {t: [series, maps] this five together, a: as-of,
+            # c: last squad move, d: days since, n, m: recent moves}
+            "roster_state": {f"{f['day']}|{f[k]}": f["roster_state"][s]
+                             for f in fixtures if f.get("day") and f.get("roster_state")
+                             for k, s in (("team_a", "a"), ("team_b", "b")) if f["roster_state"].get(s)},
         },
         "facts": {"fact_schema": NF.FACT_SCHEMA, "updated_at": facts.get("updated_at"), "form": form, "news": news},
     }

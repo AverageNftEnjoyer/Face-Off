@@ -349,6 +349,11 @@ button.maptile[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 
 .cid > .rflag { font-size: .72rem; background: rgba(4, 10, 12, .6); }
 .cid > .rflag.change { color: var(--text); }
 .rfpanel ul { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; }
+.rspanel ul { list-style: none; margin: .3rem 0 .4rem; padding: 0; display: grid; gap: .45rem; }
+.rspanel li { line-height: 1.4; font-size: var(--s-1); }
+.rspanel li.stale { border-left: 3px solid var(--loss); padding-left: .5rem; }
+.rs-stale { display: flex; align-items: center; gap: .3rem; color: var(--loss); font-weight: 600; font-size: .85rem; margin-top: .15rem; }
+.rs-stale svg { width: 1rem; height: 1rem; flex: none; }
 .rfpanel li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: start; font-size: var(--s-1); }
 .rfpanel li > span:last-child { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
 .rfpanel li > .rflag { border: 0; padding: .1rem 0 0; font-size: 1rem; }
@@ -4018,6 +4023,7 @@ function lineupOf(team, e) {
 const RF_SRC = {
   event: () => "Listed as a stand-in for this tournament. Those lists carry no dates, so the player may have played only some of its matches.",
   lineups: f => `From published five-man lineups${f.thru ? `, known through ${fmtDate(f.thru)}` : ""}; they lag results by up to a month, so a newer change may be missing.`,
+  squad: f => `From the Liquipedia team page's squad history, as of ${fmtDate(f.thru)}.`,
   override: () => "From a roster move entered by hand.",
 };
 const RF_WHY = {
@@ -4049,6 +4055,33 @@ function rfPanel(sides, cls = {}) {
     <span class="small dim">${esc((RF_SRC[f.src] || (() => ""))(f))}</span></span></li>`)).join("");
   return `<section class="panel rfpanel ${sev}"><h2>Treat with caution <span class="dim">roster</span></h2><ul>${rows}</ul>
     <p class="small dim">${RF_WHY[sev]} ${RF_FOOT}</p></section>`;
+}
+
+/* ---------------- roster state (roster_state.py) ----------------
+   Each side's Liquipedia squad as of the match day: how many series this exact five
+   has played together, the last moves and when. DISPLAY ONLY, like the flags.
+   m.rs = {a, b}: {t: [series, maps], a: as-of, c: last move, d: days, n, m: [[date, player, in|out]]}.
+   DATA.rfresh.fail lists teams whose roster data failed checks/roster_freshness.py. */
+function rsLine(t, s) {
+  const bad = ((DATA.rfresh || {}).fail || {})[t];
+  if (!s && !bad) return "";
+  let txt = "";
+  if (s) {
+    const [n, maps] = s.t;
+    const tog = n ? `this five has played ${n} series together (${maps} maps)` : "this five has not played a series together yet";
+    const by = {};
+    for (const [d, p, k] of s.m || []) (by[d] = by[d] || []).push(`${p} ${k}`);
+    const moves = Object.entries(by).map(([d, l]) => `${fmtDate(d)}: ${l.join(", ")}`).join("; ");
+    txt = `${tog}${moves ? `; roster moves ${moves} (the last ${s.d} days before the match)`
+      : s.c ? `; last roster move ${fmtDate(s.c)}, ${s.d} days before` : ""}`;
+  }
+  return `<li${bad ? ` class="stale"` : ""}><b>${esc(t)}</b> ${esc(txt)}${s ? ` <span class="small dim">as of ${esc(fmtDate(s.a))}</span>` : ""}${bad
+    ? `<span class="rs-stale">${ICON.caution}Roster data stale: ${esc(bad.join("; "))}</span>` : ""}</li>`;
+}
+function rsPanel(rs, a, b) {
+  const rows = rsLine(a, rs && rs.a) + rsLine(b, rs && rs.b);
+  return rows ? `<section class="panel rspanel"><h2>Roster <span class="dim">from Liquipedia squads</span></h2><ul>${rows}</ul>
+    <p class="small dim">Context only: not counted in the win chances.</p></section>` : "";
 }
 
 /* ---------------- shared match widgets ---------------- */
@@ -4470,7 +4503,7 @@ function matchDesk(pred, a, b, o = {}) {
   const bo = o.fixedBo && [1, 3, 5].includes(o.fixedBo) ? o.fixedBo : desk.bo;
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
   let body;
-  const caution = rfPanel(rfSides(o.rf, a, b), { [a]: "ct", [b]: "t" });
+  const caution = rfPanel(rfSides(o.rf, a, b), { [a]: "ct", [b]: "t" }) + rsPanel(o.rs, a, b);
   if (desk.tab === "lineups") body = `${caution}<div class="grid2">${lineup(a, "a", o.ev)}${lineup(b, "b", o.ev)}</div>`;
   else if (desk.tab === "h2h") body = `${h2hList(a, b)}<div class="grid2">${formList(a)}${formList(b)}</div>`;
   else if (desk.tab === "pools") body = poolCompare(a, b, pool);
@@ -4879,7 +4912,7 @@ function hoResults(done, empty = "No finished series in this snapshot.", more = 
 
 function hoBody(pred, a, b, o, bo) {
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
-  const caution = rfPanel(rfSides(o.rf, a, b), { [a]: "ct", [b]: "t" });
+  const caution = rfPanel(rfSides(o.rf, a, b), { [a]: "ct", [b]: "t" }) + rsPanel(o.rs, a, b);
   const none = `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
   if (desk.tab === "lineups") desk.tab = "h2h";   // the lineups now sit in the Head-to-head tab
   // Analytics never scrolls: its sections are split into pages that fit the panel (anPaginate), with arrows
@@ -4902,7 +4935,7 @@ function viewHome() {
   if (isFeat) {
     pred = decode(m.pred);
     const e = EV_BY[m.ev];
-    o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: recentLive(m), rf: m.rf };
+    o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: recentLive(m), rf: m.rf, rs: m.rs };
   } else {
     pred = decode(DATA.pairs[`${desk.a}|${desk.b}`]);
     o = { rf: rfTool(null, desk.a, desk.b) };
@@ -5561,7 +5594,7 @@ function viewEvent(slug, sub) {
   if (f) {
     const pred = decode(f.pred), bo = boOf(f);
     PAIR = [f.t1, f.t2];
-    const o = { ev: e, evName: `${shortEv(e.name)} • ${f.stage}`, centre: f.finished || isLive(f) ? centreFor(f) : "", live: isLive(f), rf: f.rf, nav: {},
+    const o = { ev: e, evName: `${shortEv(e.name)} • ${f.stage}`, centre: f.finished || isLive(f) ? centreFor(f) : "", live: isLive(f), rf: f.rf, rs: f.rs, nav: {},
       verdict: `${verdictFor(f, pred)}<a class="chip plain" href="#m-${f.id}">${isLive(f) ? "Live match" : f.finished ? "Latest result" : "Next match"}: match page</a>` };
     court = hoCourt(pred, f.t1, f.t2, o, bo);
   } else court = evAbout(e, `style="grid-area:court"`);
@@ -6270,7 +6303,7 @@ function viewMatch(id) {
   const up = evMs.filter(x => !x.finished && x.day >= daysBefore(DATA.as_of, 1));
   const done = evMs.filter(x => x.finished && x.w1 !== x.w2).reverse().slice(0, 14);
   const navList = evMs.filter(x => x.pred), j = navList.findIndex(x => x.id === id);
-  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, notes: matchNotes(m, e, pred, bo),
+  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo),
     played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
   return `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>

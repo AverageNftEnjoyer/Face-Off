@@ -426,6 +426,28 @@ def track_payload(fit_end, buckets, max_gap, min_n, wf_report):
             "gap": max_gap, "min_n": min_n, "backtest": bt_block}
 
 
+def roster_state_row(rs, team, day, display):
+    """Compact roster state for the page (roster_state.Index.state), or None:
+    {t: [series, maps] this five played together, a: as-of day, c: last squad
+    move, d: days since, n: [series since the move, of them lineup unknown],
+    m: [[date, player, "in"|"out"]] recent moves (display names)}."""
+    st = rs.state(team, day) if rs else None
+    if not st:
+        return None
+    return {"t": st["together"], "a": st["asof"], "c": st["since"], "d": st["days"], "n": st["after"],
+            "m": [[d, display.get(p, p), k] for d, p, k in st["moves"][:4]]}
+
+
+def roster_freshness_data(as_of):
+    """Run the roster freshness check as of the site's day and print its verdict
+    (loud when a team fails). The build never fails on it: the failing teams go
+    to the page instead -> {"asof", "sla", "fail": {team: [reason]}}."""
+    import roster_freshness as RFR
+    res = RFR.run(as_of)
+    RFR.report(res, out=sys.stderr)
+    return {"asof": res["asof"], "sla": res["sla_days"], "fail": res["fail"]}
+
+
 def roster_flag_data(all_matches, events, teams, players, as_of):
     """Display-only roster caution flags (roster_flags.py). They are attached
     after every prediction is made and are never read by the engine.
@@ -446,6 +468,10 @@ def roster_flag_data(all_matches, events, teams, players, as_of):
             fb = fl.flags(m["t2"], m["day"], e["title"], finished=bool(m.get("finished")), event_start=e["start"])
             if fa or fb:
                 m["rf"] = {"a": fa, "b": fb}
+            # roster state of both sides as of the match day (roster_state.py; display only)
+            sa, sb = roster_state_row(fl.rs, m["t1"], m["day"], display), roster_state_row(fl.rs, m["t2"], m["day"], display)
+            if sa or sb:
+                m["rs"] = {"a": sa, "b": sb}
     now = {t: f for t in sorted(teams) if (f := fl.flags(t, as_of.isoformat()))}
     ev = {}
     for e in events:
@@ -543,7 +569,7 @@ def build_data():
 
     colors = TC.all_team_colors(assets, ROOT)
     def own_squad(t):
-        return [p["id"] for p in assets["teams"].get(t, {"roster": []})["roster"] if p["role"].lower() != "coach"]
+        return [p["id"] for p in assets["teams"].get(t, {"roster": []})["roster"] if not E.is_coach(p["role"])]
     # Only teams with a current lineup (at least one player, not just staff, on
     # their Liquipedia team page) get a card, a page and a place in the matchup
     # pickers. Others (national selections, a team whose players all left)
@@ -574,7 +600,7 @@ def build_data():
                             "score": sc or ("W" if m["winner"] == t else "L"), "event": m["event"]})
             if len(results) >= N_TEAM_RESULTS:
                 break
-        roster = [{"id": p["id"], "coach": p["role"].lower() == "coach"} for p in rec["roster"]]
+        roster = [{"id": p["id"], "coach": E.is_coach(p["role"])} for p in rec["roster"]]
         teams[t] = {
             # no series in the data -> no Elo (it would only be the 1500 starting value)
             "slug": E.slug(t), "elo": round(h_now.elo[t]) if h_now.games[t] else None, "rank": rank.get(t),
@@ -636,6 +662,7 @@ def build_data():
     run_vdist()
 
     rflags = roster_flag_data(all_matches, events, teams, players, as_of)
+    rfresh = roster_freshness_data(as_of)
 
     # records, map/side stats, Elo history, lineup eras, player histories (counting only)
     stats = SB.build(events, teams, all_matches, LF.load(), trace, as_of, players=players)
@@ -702,6 +729,9 @@ def build_data():
         "pool": h_today.map_pool(as_of),
         # display-only roster caution flags for the matchup tools (roster_flags.py)
         "rflags": rflags,
+        # roster freshness (checks/roster_freshness.py): teams with an upcoming match
+        # whose lineup data failed the check; their match cards say so
+        "rfresh": rfresh,
         # Elo weight of lower-tier series (bt.LOWER_TIER_ELO_WEIGHT; 0 = shown, not rated)
         "lower_w": bt.LOWER_TIER_ELO_WEIGHT,
         # (v2, optional) counted stats for the team, player, rankings and stats pages (stats_build.py)

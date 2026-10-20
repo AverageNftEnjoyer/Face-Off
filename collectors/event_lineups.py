@@ -42,6 +42,9 @@ DATA = paths.DATA
 
 OUT = os.path.join(DATA, "event_lineups.json")
 DATE = re.compile(r"(\d{4})-(\d{2}|\?\?)-(\d{2}|\?\?)")
+# roles a Liquipedia squad entry can carry that are still a player
+PLAYER_ROLES = {"loan", "trial", "stand-in", "standin", "substitute", "sub"}
+INACTIVE = re.compile(r"[Ii]nactive from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})")
 
 
 def _alias():
@@ -76,12 +79,28 @@ def squad_rows(txt):
             _, p = C.split_params(pb)
             pid = p.get("id", "").strip()
             role = p.get("role", "").strip().lower()
-            if not pid or role:          # coaches, analysts, managers carry a role
+            # coaches, analysts and managers carry a role; loaned, trial and
+            # stand-in players carry one too and are players
+            if not pid or (role and role not in PLAYER_ROLES):
                 continue
             j = _date(p.get("joindate"))
             end = min([d for d in (_date(p.get("inactivedate")), _date(p.get("leavedate"))) if d] or [""])
-            if j:
-                rows.append([pid.lower(), j, end])
+            if not j:
+                continue
+            # a former / inactive squad entry with no end date ended at an unknown
+            # time: a zero-length stint (never active, no move), not an open one
+            if not end and nm.get("status", "").strip().lower() not in ("", "active"):
+                end = j
+            # a bench spell inside the stint lives only in the join date's tooltip
+            # ("{{abbr|2025-12-31|Was inactive from 2026-07-12 to 2026-10-05}}"): the
+            # stint is split around it, so the player is not active while benched
+            start = j
+            for a, b in INACTIVE.findall(p.get("joindate", "")):
+                if start < a and (not end or a < end):
+                    rows.append([pid.lower(), start, a])
+                start = max(start, b)
+            if not end or start < end:
+                rows.append([pid.lower(), start, end])
     return rows
 
 
