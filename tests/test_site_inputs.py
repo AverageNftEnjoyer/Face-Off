@@ -38,6 +38,8 @@ INPUTS = {
     "notes_summaries.json": "workflow: .github/workflows/notes-facts.yml",
     "veto_dist_cache.json": "build cache: rewritten by the site build itself",
     "assets.json": "refresh:refresh_assets",
+    # written by evaluation/fit_weights.py (gitignored): present only where the weights were refitted
+    "fit_report.json": "manual: rewritten only when the weights are refitted (a model change)",
 }
 
 
