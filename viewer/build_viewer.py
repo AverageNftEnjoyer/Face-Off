@@ -52,6 +52,9 @@ import veto_cache as vc  # noqa: E402
 import walkforward as wf  # noqa: E402  (fit date + calibration buckets for the track record)
 
 N_RECENT_CALLS = 20
+# teams the model makes no call for: too little known about them for a fair pick. Their matches
+# stay on the tournament pages but carry no prediction, so they are left out of the record on Stats.
+NO_CALL_TEAMS = {"PRIVATE"}
 N_TEAM_RESULTS = 10
 # Rows of the "What moves the number" panel, in order. "stakes" is not shown:
 # no source has stakes data, so it is always "none". "map_depth" (shown, not
@@ -581,7 +584,8 @@ def build_data():
             # every match between two teams with results gets its pre-match call,
             # including teams left off the site for having no current lineup, so
             # the record on Stats is not filtered by which teams still exist
-            if m["t1"] and m["t2"] and h_now.games.get(m["t1"]) and h_now.games.get(m["t2"]) and m["day"]:
+            if (m["t1"] and m["t2"] and h_now.games.get(m["t1"]) and h_now.games.get(m["t2"]) and m["day"]
+                    and not {m["t1"], m["t2"]} & NO_CALL_TEAMS):
                 d = min(date.fromisoformat(m["day"]), as_of)
                 jobs[d].append(("match", (m, e)))
         if e["status"] == "finished":

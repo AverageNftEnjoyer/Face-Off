@@ -2051,6 +2051,13 @@ html {
 .ho-all:hover { color: var(--text); }
 .ho-all .ico { width: .85rem; height: .85rem; }
 .ho-h .ho-all + .ho-pg { margin-left: .9rem; }
+/* phones: a long title ("Coming up at <tournament>") takes the first row; View all and the arrows drop below it */
+@media (max-width: 760px) {
+  .ho-h.long { flex-wrap: wrap; row-gap: .45rem; }
+  .ho-h.long > div:not(.ho-pg) { flex: 1 1 calc(100% - 2.2rem); }
+  .ho-h.long .ho-all { margin-left: 0; }
+  .ho-h.long .ho-all + .ho-pg { margin-left: auto; }
+}
 /* logo backdrops: a large faded copy of the logo, and a glowing angular plate in the team colour */
 .ho-side { position: relative; }
 .ho-ghost { position: absolute; z-index: -1; pointer-events: none; top: 50%; width: clamp(14rem, 22vw, 22rem); aspect-ratio: 1;
@@ -4570,8 +4577,8 @@ function homeLists() {
   const picked = new Set(inWindow.length ? inWindow.slice(0, 8) : soon.slice(0, 3));
   for (const slug of FAVS) soon.filter(m => m.ev === slug).slice(0, 2).forEach(m => picked.add(m));
   const next = soon.filter(m => picked.has(m)).slice(0, 10);
-  // latest finished series, each with whether the model's pre-match pick won
-  const done = Object.values(MATCH).filter(m => m.t1 && m.t2 && m.finished && m.day && m.w1 !== m.w2)
+  // latest finished series the model called, each with whether its pre-match pick won
+  const done = Object.values(MATCH).filter(m => m.t1 && m.t2 && m.finished && m.day && m.w1 !== m.w2 && m.pred)
     .sort((x, y) => keyOf(y).localeCompare(keyOf(x))).slice(0, 14);   // as many as fit are shown (hoFitRes)
   const doneRow = m => {
     const w = winnerOf(m), p = m.pred ? decode(m.pred).p : null, fav = p == null ? null : p >= .5 ? m.t1 : m.t2;
@@ -4674,7 +4681,7 @@ function hoComing(next, title = "Coming up", all = "#events") {
     </article>`;
   };
   return `<section class="ho-cu ho-p" aria-labelledby="hoCuT">
-    <header class="ho-h">${HI.clock}<div><h2 id="hoCuT">${esc(title)}</h2></div><a class="ho-all" href="${all}">View all${HI.arrow}</a>
+    <header class="ho-h${title.length > 12 ? " long" : ""}">${HI.clock}<div><h2 id="hoCuT">${esc(title)}</h2></div><a class="ho-all" href="${all}">View all${HI.arrow}</a>
       <div class="ho-pg" role="group" aria-label="Scroll the matches"><button type="button" data-cupg="-1" aria-label="Earlier matches" disabled>${HI.prev}</button><button type="button" data-cupg="1" aria-label="Later matches">${HI.next}</button></div></header>
     ${next.length ? `<div class="ho-cards" id="hoCards">${next.map(card).join("")}</div>`
       : `<p class="empty">No matches scheduled in this snapshot.<a class="btn" href="#events">See tournaments</a></p>`}
