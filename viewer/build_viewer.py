@@ -135,6 +135,18 @@ def round_floats(o: Any, n: int) -> Any:
 PAGE_DECIMALS = 9
 
 
+def hltv_profiles(path=None):
+    """{lowercase handle: "<hltv id>/<slug>"} from data/hltv_players.json, the
+    link target of a player's name on the page. Missing file -> {}."""
+    path = path or os.path.join(paths.DATA, "hltv_players.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            rows = json.load(f)["players"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    return {k.lower(): f"{int(v['id'])}/{v['slug']}" for k, v in rows.items() if v.get("id") and v.get("slug")}
+
+
 VMAPS = []                    # map names referenced by the coded BO1 / BO5 vetoes
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _VSTEP = {("A", "bans"): "a", ("B", "bans"): "b", ("A", "picks"): "A", ("B", "picks"): "B"}
@@ -523,6 +535,11 @@ def build_data():
                 players.setdefault(pid.lower(), {"id": pid, "name": "", "flag": cc, "igl": False})
                 if not players[pid.lower()]["flag"]:
                     players[pid.lower()]["flag"] = cc
+    # HLTV profile path ("<id>/<slug>") per player, from data/hltv_players.json
+    # (hand-maintained); a player without one links to an HLTV search instead
+    for k, h in hltv_profiles().items():
+        if k in players:
+            players[k]["hltv"] = h
 
     colors = TC.all_team_colors(assets, ROOT)
     def own_squad(t):

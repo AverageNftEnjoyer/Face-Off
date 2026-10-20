@@ -4215,7 +4215,7 @@ function lineup(team, side, e) {
   return `<div class="panel"><h2>${tlink(team)} <span class="dim">${note}</span></h2>
     ${L.players.length ? `<div class="lineup ${side}">${L.players.map(p => `<div class="player">
       ${flag(p.flag)}
-      <div style="min-width:0"><a class="nick cond" href="#p-${encodeURIComponent(pkey(p.id))}">${esc(p.id)}</a><span class="real">${esc(p.name || " ")}</span></div>
+      <div style="min-width:0"><a class="nick cond" ${pext(p.id)}>${esc(p.id)}</a><span class="real">${esc(p.name || " ")}</span></div>
       <div class="badges">${p.igl ? `<span class="chip plain" title="In-game leader">IGL</span>` : ""}${p.standin ? `<span class="chip miss" title="Not on the team's listed active roster">Stand-in</span>` : ""}</div>
     </div>`).join("")}</div>` : `<p class="empty">Lineup not announced yet.</p>`}
     ${L.coach.map(c => `<div class="coach">${flag(c.flag)} Coach <b>${esc(c.id)}</b></div>`).join("")}
@@ -6353,7 +6353,7 @@ function tpRosterRows(n, full) {
   if (!L.players.length) return `<p class="empty">Lineup not announced yet.</p>`;
   const rows = L.players.map(p => {
     const k = pkey(p.id), st = (S[k] || {}).teams || [], cur = st.find(x => x.team === n), all = S[k] || {};
-    return `<tr><td><a class="tp-pl" href="#p-${encodeURIComponent(k)}">${flag(p.flag)}<span><b>${esc(p.id)}</b><small>${esc(p.name || "")}</small></span></a></td>
+    return `<tr><td><a class="tp-pl" ${pext(p.id)}>${flag(p.flag)}<span><b>${esc(p.id)}</b><small>${esc(p.name || "")}</small></span></a></td>
       <td>${p.igl ? `<span class="tp-role igl">IGL</span>` : p.standin ? `<span class="tp-role si">Stand-in</span>` : `<span class="tp-role">Player</span>`}</td>
       <td class="n">${cur ? cur.n : "-"}</td><td class="n">${cur ? tcPct(cur.w, cur.n) : "-"}</td><td class="n dim">${cur ? fmtDate(cur.from) : "-"}</td>
       ${full ? `<td class="n">${all.n || "-"}</td><td class="n">${all.n ? tcPct(all.w, all.n) : "-"}</td><td class="n">${all.ev || "-"}</td>` : ""}</tr>`;
@@ -7334,9 +7334,18 @@ document.addEventListener("input", e => {
 /* ================= FE-B: #rankings and #p-<player> ================= */
 // a player's page link; the key is the lowercase handle (DATA.players / DATA.stats.players)
 function pkey(id) { return String(id || "").toLowerCase(); }
+// a player's name links to their HLTV profile (DATA.players[k].hltv = "<id>/<slug>", from
+// data/hltv_players.json); a player without a known profile gets an HLTV search for the handle
+function phref(id) {
+  const h = (DATA.players[pkey(id)] || {}).hltv;
+  return h ? `https://www.hltv.org/player/${h}` : `https://www.hltv.org/search?query=${encodeURIComponent((DATA.players[pkey(id)] || {}).id || id)}`;
+}
+// the attributes of a link to that profile (a new tab; HLTV is another site)
+const pext = id => `href="${esc(phref(id))}" target="_blank" rel="noopener"`;
 function plink(id, cls = "") {
   const k = pkey(id);
-  return k ? `<a class="plink ${cls}" href="#p-${encodeURIComponent(k)}">${esc(id)}</a>` : `<span class="${cls}">${esc(id)}</span>`;
+  if (!k) return `<span class="${cls}">${esc(id)}</span>`;
+  return `<a class="plink ${cls}" ${pext(id)} title="${esc(id)} on HLTV">${esc(id)}</a>`;
 }
 const rkUi = { all: false };
 const rkEloRank = () => Object.fromEntries(((DATA.stats || {}).elo_rank || []).map(r => [r[0], r[2]]));
@@ -7538,7 +7547,7 @@ function tcEras(eras) {
   return `<ol class="tc-eras">${eras.map((e, i) => {
     const older = eras[i + 1] ? new Set(eras[i + 1].p) : null;
     return `<li${i === 0 ? ` class="now"` : ""}><span class="tc-erd"><b>${esc(tcRange(e.from, e.to))}</b><small>${i === 0 ? "Latest lineup, " : ""}${e.n} series</small></span>
-      <span class="tc-erp">${e.p.map(k => `<a href="#p-${encodeURIComponent(k)}"${older && !older.has(k) ? ` class="nw" title="New compared with the lineup before"` : ""}>${esc(tcHandle(k))}</a>`).join("")}</span>
+      <span class="tc-erp">${e.p.map(k => `<a ${pext(k)}${older && !older.has(k) ? ` class="nw" title="New compared with the lineup before"` : ""}>${esc(tcHandle(k))}</a>`).join("")}</span>
       <span class="tc-err"><b>${e.w}-${e.n - e.w}</b><small>${tcPct(e.w, e.n)}</small></span></li>`;
   }).join("")}</ol>`;
 }
@@ -7791,7 +7800,7 @@ function sxLeaders(S) {
   }).filter(r => r.hw != null && r.w >= L.close), (a, b) => a.hw - b.hw || b.w - a.w).map(r => ({ who: sxTeam(r.t), sub: `${r.w} map wins`, v: r.hw.toFixed(2) }))]);
   const pl = Object.entries(S.players || {}).filter(([k]) => k).map(([k, x]) => ({ k, ...x }));
   const pWho = r => { const d = DATA.players[r.k] || {}, tm = r.teams && r.teams[0] && r.teams[0].team;
-    return `<a class="sx-tm" href="#p-${encodeURIComponent(r.k)}" title="${esc(d.name || "")}${tm ? esc(` · ${tm}`) : ""}">${tm ? logo(tm, "sm") : ""}<span>${esc(d.id || r.k)}</span>${flag(d.flag)}</a>`; };
+    return `<a class="sx-tm" ${pext(d.id || r.k)} title="${esc(d.name || "")}${tm ? esc(` · ${tm}`) : ""}">${tm ? logo(tm, "sm") : ""}<span>${esc(d.id || r.k)}</span>${flag(d.flag)}</a>`; };
   boards.push(["Most series won", "players", top(pl.filter(r => r.w), (a, b) => b.w - a.w || a.n - b.n).map(r => ({ who: pWho(r), sub: `${r.w}-${r.n - r.w}`, v: r.w }))]);
   boards.push(["Best win %", `players, min ${L.pN} series`, top(pl.filter(r => r.n >= L.pN), byRate).map(r => ({ who: pWho(r), sub: `${r.w}-${r.n - r.w}`, v: f1(r.w / r.n) }))]);
   return `<div class="sx-lbs">${boards.map(([h, d, rows]) => `<section class="panel"><h2>${h} <span class="dim">${d}</span></h2>
@@ -8224,7 +8233,7 @@ function renderSearch() {
   const opt = (href, label, body) => ({ href, label, body });
   const groups = [
     ["Teams", R.teams.map(n => opt(`#t-${T[n].slug}`, `${n}, team`, `${logo(n)}<span class="qm"><b>${hl(n, R.q)}</b><span>${esc(eloLine(n))}</span></span><span class="qr">Team</span>`))],
-    ["Players", R.players.map(p => opt(`#p-${encodeURIComponent(pkey(p.id))}`, `${p.id}, ${p.team}`, `<span class="qpl">${ICON.user}</span><span class="qm"><b>${hl(p.id, R.q)}${p.coach ? ` <span class="dim">(coach)</span>` : ""}</b><span>${p.name ? `${hl(p.name, R.q)}, ` : ""}${esc(p.past ? `with ${p.team} at ${p.past}` : p.team)}</span></span>${logo(p.team, "sm")}`))],
+    ["Players", R.players.map(p => opt(phref(p.id), `${p.id}, ${p.team} (opens HLTV)`, `<span class="qpl">${ICON.user}</span><span class="qm"><b>${hl(p.id, R.q)}${p.coach ? ` <span class="dim">(coach)</span>` : ""}</b><span>${p.name ? `${hl(p.name, R.q)}, ` : ""}${esc(p.past ? `with ${p.team} at ${p.past}` : p.team)}</span></span>${logo(p.team, "sm")}`))],
     ["Matches", R.matches.map(m => {
       const st = recentLive(m) ? `<span class="loss">Live</span>` : m.finished ? `${m.w1}:${m.w2}` : m.day ? fmtDay(m.day) : "To be announced";
       return opt(`#m-${m.id}`, `${m.t1} vs ${m.t2}, ${EV_BY[m.ev].name}`, `<span class="qvs">${logo(m.t1, "sm")}${logo(m.t2, "sm")}</span><span class="qm"><b>${hl(m.t1, R.q)} vs ${hl(m.t2, R.q)}</b><span>${esc(EV_BY[m.ev].name)}, ${esc(m.stage)}</span></span><span class="qr">${st}</span>`);
@@ -8266,6 +8275,7 @@ function closeSearch(clear) {
 function goSearch(opt) {
   const href = opt.dataset.href;
   closeSearch(true); $("#q").blur();
+  if (/^https?:/.test(href)) { window.open(href, "_blank", "noopener"); return; }   // a player: HLTV
   if (location.hash === href) route(); else location.hash = href.slice(1);
 }
 $("#q").addEventListener("input", renderSearch);

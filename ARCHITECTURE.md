@@ -251,6 +251,7 @@ this document and the layout in step.
 | `roster_events.json` | `promote_rosters` | Human-confirmed; never auto-applied. |
 | `roster_overrides.json` | by hand | Dated manual lineup moves (`checks/roster_overrides_check.py`). |
 | `inactive_teams.json` | by hand | Teams hidden as inactive on the site. |
+| `hltv_players.json` | by hand | HLTV profile id + slug per player handle; a player's name links to that profile (`build_viewer.hltv_profiles` → `players[k].hltv`). |
 | `lineups.json` | `collectors/lineups.py` | Incremental; failure-tolerant. |
 | `event_lineups.json` | `collectors/event_lineups.py` | Rebuilt by every daily refresh (`refresh_event_lineups`, no network). |
 | `valve_results.json` | `collectors/valve_results.py` | Cross-check only. |
@@ -311,6 +312,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-20**: Player names link out to the player's HLTV profile in a new tab (`plink` / `pext` / `phref` in the page: rosters, lineups, lineup eras, Stats tables and search results), from `data/hltv_players.json` (hand-maintained; every current roster player, 325; IDs found through a web search engine and checked against real name and team, HLTV is never fetched). A player without an entry links to an HLTV search for the handle. The `#p-` player pages still exist but nothing links to them by name. `fetch_assets.active_roster` skips `type=staff` squads, so a team listing only owners / staff (Gaimin Gladiators, RED Canids, Gentle Mates, ...) has no roster instead of staff shown as players.
 - **2026-10-20**: AI pre-match reads overhauled: `notes_summarize` sends a per-team brief (rank, Elo trend, last series with opponent ranks, run at this event, rest, 90-day map pool, roster) and the event context, allows numbers that appear in the input, and asks for a headline, the read, 2-4 "what decides it" keys and how the underdog wins it, on its own model (gpt-5-mini, medium reasoning; budget $10 a month). The Read shows the keys and the underdog line; the "Written by AI" footer is gone from the read and the recap. Stored reads are rewritten once (`PROMPT_VERSION`).
 - **2026-10-20**: Sideways-scrolling strips (matchup tabs, top nav on phones, Coming up cards, day pickers, veto maps) scroll sideways only: no vertical wiggle when swiped, and the selected-tab underline sits inside the bar.
 - **2026-10-20**: Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the page arrows below it, so the arrows no longer run off the screen.

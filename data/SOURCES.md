@@ -251,6 +251,12 @@ by the predictor, the backtest or any weight fit, and never by
   read only by OpenAI's web search, with OpenAI's own crawler under OpenAI's
   terms. We store a handful of numbers per player with a link back, not page
   content.
+- Player links (added 2026-10-20): every player name on the site is a plain
+  outbound link to that player's HLTV profile (`data/hltv_players.json`: id and
+  slug per handle, nothing else). The IDs were looked up through a web search
+  engine's results and checked against each player's real name and team, never
+  by requesting HLTV pages; a player without an ID links to HLTV's search page.
+  Linking copies no HLTV content.
 - Volume: one call per team at most once per 24 h, at most 10 calls per run,
   one run a day, and a hard monthly budget (`FACEOFF_NOTES_BUDGET_USD`,
   default $1.00) after which calls stop until the next month. Per-run tokens,

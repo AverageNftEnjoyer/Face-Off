@@ -1,0 +1,1305 @@
+{
+ "note": "HLTV player profile per lowercase handle: a player's name on the site links to https://www.hltv.org/player/<id>/<slug>. Hand-maintained: IDs were looked up through a web search engine (HLTV itself is never fetched), and each match was checked against the player's real name and team. A player missing here links to an HLTV search for their handle; add a row to make it a direct link.",
+ "players": {
+  "0samas": {
+   "id": 22419,
+   "slug": "0samas"
+  },
+  "3gl": {
+   "id": 24306,
+   "slug": "3gl"
+  },
+  "7kick": {
+   "id": 20889,
+   "slug": "7kick"
+  },
+  "910": {
+   "id": 21809,
+   "slug": "910"
+  },
+  "abizz": {
+   "id": 20451,
+   "slug": "abizz"
+  },
+  "accuracytg": {
+   "id": 22415,
+   "slug": "accuracytg"
+  },
+  "adamb": {
+   "id": 20878,
+   "slug": "adamb"
+  },
+  "adex": {
+   "id": 21211,
+   "slug": "adex"
+  },
+  "adr": {
+   "id": 2530,
+   "slug": "adrrr"
+  },
+  "afro": {
+   "id": 19926,
+   "slug": "afro"
+  },
+  "aleksib": {
+   "id": 9816,
+   "slug": "aleksib"
+  },
+  "alex666": {
+   "id": 20112,
+   "slug": "alex666"
+  },
+  "alistair": {
+   "id": 11139,
+   "slug": "alistair"
+  },
+  "annihilation": {
+   "id": 18689,
+   "slug": "annihilation"
+  },
+  "apex": {
+   "id": 7322,
+   "slug": "apex"
+  },
+  "apocdud": {
+   "id": 12872,
+   "slug": "apocdud"
+  },
+  "ariucle": {
+   "id": 21396,
+   "slug": "ariucle"
+  },
+  "art": {
+   "id": 12521,
+   "slug": "art"
+  },
+  "artfr0st": {
+   "id": 21348,
+   "slug": "artfr0st"
+  },
+  "asap": {
+   "id": 18545,
+   "slug": "asap"
+  },
+  "avid": {
+   "id": 22860,
+   "slug": "avid"
+  },
+  "aw": {
+   "id": 22076,
+   "slug": "aw"
+  },
+  "ax1le": {
+   "id": 16555,
+   "slug": "ax1le"
+  },
+  "azuwu": {
+   "id": 22106,
+   "slug": "azuwu"
+  },
+  "b1elany": {
+   "id": 20637,
+   "slug": "b1elany"
+  },
+  "b1t": {
+   "id": 18987,
+   "slug": "b1t"
+  },
+  "banjo": {
+   "id": 20625,
+   "slug": "banjo"
+  },
+  "bart4k": {
+   "id": 19957,
+   "slug": "bart4k"
+  },
+  "beastik": {
+   "id": 11199,
+   "slug": "beastik"
+  },
+  "belchonokk": {
+   "id": 19235,
+   "slug": "belchonokk"
+  },
+  "bexyz": {
+   "id": 26124,
+   "slug": "bexyz"
+  },
+  "bibu": {
+   "id": 18163,
+   "slug": "bibu"
+  },
+  "biguzera": {
+   "id": 18141,
+   "slug": "biguzera"
+  },
+  "blamef": {
+   "id": 15165,
+   "slug": "blamef"
+  },
+  "blitz": {
+   "id": 20194,
+   "slug": "blitz"
+  },
+  "blytz": {
+   "id": 12945,
+   "slug": "blytz"
+  },
+  "bntet": {
+   "id": 7131,
+   "slug": "bntet"
+  },
+  "bobeksde": {
+   "id": 21159,
+   "slug": "bobeksde"
+  },
+  "boombl4": {
+   "id": 11840,
+   "slug": "boombl4"
+  },
+  "br0": {
+   "id": 16717,
+   "slug": "br0"
+  },
+  "brollan": {
+   "id": 13666,
+   "slug": "brollan"
+  },
+  "c4llm3su3": {
+   "id": 23100,
+   "slug": "c4llm3su3"
+  },
+  "cacanito": {
+   "id": 18790,
+   "slug": "cacanito"
+  },
+  "cairne": {
+   "id": 24283,
+   "slug": "cairne"
+  },
+  "chengking": {
+   "id": 24304,
+   "slug": "chengking"
+  },
+  "childking": {
+   "id": 19681,
+   "slug": "childking"
+  },
+  "chr1zn": {
+   "id": 21983,
+   "slug": "chr1zn"
+  },
+  "chuzhongt": {
+   "id": 24371,
+   "slug": "ar1s"
+  },
+  "clax": {
+   "id": 12004,
+   "slug": "clax"
+  },
+  "clouden": {
+   "id": 18150,
+   "slug": "clouden"
+  },
+  "cmtry": {
+   "id": 22674,
+   "slug": "cmtry"
+  },
+  "cobrazera": {
+   "id": 23402,
+   "slug": "cobrazera"
+  },
+  "controlez": {
+   "id": 21398,
+   "slug": "controlez"
+  },
+  "cptkurtka023": {
+   "id": 16147,
+   "slug": "cptkurtka023"
+  },
+  "cxzi": {
+   "id": 17353,
+   "slug": "cxzi"
+  },
+  "cypher": {
+   "id": 18571,
+   "slug": "cypher"
+  },
+  "d1ledez": {
+   "id": 20357,
+   "slug": "d1ledez"
+  },
+  "dare": {
+   "id": 19710,
+   "slug": "dare"
+  },
+  "dawy": {
+   "id": 24282,
+   "slug": "dawy"
+  },
+  "dem0n": {
+   "id": 20584,
+   "slug": "dem0n"
+  },
+  "dev1ce": {
+   "id": 7592,
+   "slug": "device"
+  },
+  "dex": {
+   "id": 22914,
+   "slug": "dex"
+  },
+  "dexter": {
+   "id": 9115,
+   "slug": "dexter"
+  },
+  "dgt": {
+   "id": 14736,
+   "slug": "dgt"
+  },
+  "doc": {
+   "id": 22911,
+   "slug": "doc"
+  },
+  "donk": {
+   "id": 21167,
+   "slug": "donk"
+  },
+  "dumau": {
+   "id": 15698,
+   "slug": "dumau"
+  },
+  "dwushka": {
+   "id": 22535,
+   "slug": "dwushka"
+  },
+  "dziugss": {
+   "id": 23553,
+   "slug": "dziugss"
+  },
+  "elige": {
+   "id": 8738,
+   "slug": "elige"
+  },
+  "emiliaqaq": {
+   "id": 22922,
+   "slug": "emiliaqaq"
+  },
+  "eraa": {
+   "id": 16487,
+   "slug": "eraa"
+  },
+  "erkast": {
+   "id": 11141,
+   "slug": "erkast"
+  },
+  "esenthial": {
+   "id": 23643,
+   "slug": "esenthial"
+  },
+  "f1ku": {
+   "id": 19044,
+   "slug": "f1ku"
+  },
+  "fallen": {
+   "id": 2023,
+   "slug": "fallen"
+  },
+  "fame": {
+   "id": 20101,
+   "slug": "fame"
+  },
+  "faven": {
+   "id": 14932,
+   "slug": "faven"
+  },
+  "fear": {
+   "id": 17803,
+   "slug": "fear"
+  },
+  "fl1t": {
+   "id": 12732,
+   "slug": "fl1t"
+  },
+  "fl4mus": {
+   "id": 20994,
+   "slug": "fl4mus"
+  },
+  "flamez": {
+   "id": 16693,
+   "slug": "flamez"
+  },
+  "flayy": {
+   "id": 21715,
+   "slug": "flayy"
+  },
+  "forsyy": {
+   "id": 19069,
+   "slug": "forsyy"
+  },
+  "fr3nd": {
+   "id": 20018,
+   "slug": "fr3nd"
+  },
+  "frontales": {
+   "id": 24806,
+   "slug": "frontales"
+  },
+  "frozen": {
+   "id": 9960,
+   "slug": "frozen"
+  },
+  "gafolo": {
+   "id": 20558,
+   "slug": "gafolo"
+  },
+  "gizmy": {
+   "id": 21816,
+   "slug": "gizmy"
+  },
+  "gr1ks": {
+   "id": 22884,
+   "slug": "gr1ks"
+  },
+  "gratisfaction": {
+   "id": 9686,
+   "slug": "gratisfaction"
+  },
+  "grim": {
+   "id": 13578,
+   "slug": "grim"
+  },
+  "guty": {
+   "id": 24749,
+   "slug": "guty"
+  },
+  "hallzerk": {
+   "id": 12840,
+   "slug": "hallzerk"
+  },
+  "hasteka": {
+   "id": 12956,
+   "slug": "hasteka"
+  },
+  "hazr": {
+   "id": 14294,
+   "slug": "hazr"
+  },
+  "headtr1ck": {
+   "id": 19592,
+   "slug": "headtr1ck"
+  },
+  "heavygod": {
+   "id": 20447,
+   "slug": "heavygod"
+  },
+  "hext": {
+   "id": 18838,
+   "slug": "hext"
+  },
+  "hobbit": {
+   "id": 8528,
+   "slug": "hobbit"
+  },
+  "hoolig4n": {
+   "id": 24303,
+   "slug": "hoolig4n"
+  },
+  "huasopeek": {
+   "id": 22613,
+   "slug": "huasopeek"
+  },
+  "hunter-": {
+   "id": 3972,
+   "slug": "hunter"
+  },
+  "hypex": {
+   "id": 23766,
+   "slug": "hypex"
+  },
+  "im": {
+   "id": 14759,
+   "slug": "im"
+  },
+  "ins": {
+   "id": 11140,
+   "slug": "ins"
+  },
+  "insani": {
+   "id": 21037,
+   "slug": "insani"
+  },
+  "ivz": {
+   "id": 20992,
+   "slug": "ivz"
+  },
+  "jackasmo": {
+   "id": 23414,
+   "slug": "jackasmo"
+  },
+  "jambo": {
+   "id": 23046,
+   "slug": "jambo"
+  },
+  "jame": {
+   "id": 13776,
+   "slug": "jame"
+  },
+  "jamyoung": {
+   "id": 19645,
+   "slug": "jamyoung"
+  },
+  "jba": {
+   "id": 21665,
+   "slug": "jba"
+  },
+  "jboen": {
+   "id": 22866,
+   "slug": "jboen"
+  },
+  "jcobbb": {
+   "id": 22383,
+   "slug": "jcobbb"
+  },
+  "jdc": {
+   "id": 14929,
+   "slug": "jdc"
+  },
+  "jee": {
+   "id": 20702,
+   "slug": "jee"
+  },
+  "jeorge": {
+   "id": 20333,
+   "slug": "jeorge"
+  },
+  "jimpphat": {
+   "id": 18850,
+   "slug": "jimpphat"
+  },
+  "jks": {
+   "id": 4679,
+   "slug": "jks"
+  },
+  "jocab": {
+   "id": 22759,
+   "slug": "jocab"
+  },
+  "jorko": {
+   "id": 24203,
+   "slug": "jorko"
+  },
+  "jottaaa": {
+   "id": 22361,
+   "slug": "jottaaa"
+  },
+  "jt": {
+   "id": 11630,
+   "slug": "jt"
+  },
+  "junior": {
+   "id": 14494,
+   "slug": "junior"
+  },
+  "jw": {
+   "id": 3849,
+   "slug": "jw"
+  },
+  "kade0": {
+   "id": 18752,
+   "slug": "kade0"
+  },
+  "kair0n-": {
+   "id": 19920,
+   "slug": "kair0n"
+  },
+  "karrigan": {
+   "id": 429,
+   "slug": "karrigan"
+  },
+  "kashl1d": {
+   "id": 23686,
+   "slug": "kashl1d"
+  },
+  "kei": {
+   "id": 17504,
+   "slug": "kei"
+  },
+  "kensizor": {
+   "id": 22842,
+   "slug": "kensizor"
+  },
+  "khan": {
+   "id": 23317,
+   "slug": "khan"
+  },
+  "kisserek": {
+   "id": 23295,
+   "slug": "kisserek"
+  },
+  "koala": {
+   "id": 21170,
+   "slug": "koala"
+  },
+  "krabeni": {
+   "id": 22203,
+   "slug": "krabeni"
+  },
+  "kraghen": {
+   "id": 20300,
+   "slug": "kraghen"
+  },
+  "krimbo": {
+   "id": 19899,
+   "slug": "krimbo"
+  },
+  "krimz": {
+   "id": 7528,
+   "slug": "krimz"
+  },
+  "kscerato": {
+   "id": 15631,
+   "slug": "kscerato"
+  },
+  "kunai": {
+   "id": 25104,
+   "slug": "kunai"
+  },
+  "kvem": {
+   "id": 21452,
+   "slug": "kvem"
+  },
+  "kylar": {
+   "id": 19114,
+   "slug": "kylar"
+  },
+  "kyousuke": {
+   "id": 24177,
+   "slug": "kyousuke"
+  },
+  "kyuubii": {
+   "id": 20170,
+   "slug": "kyuubii"
+  },
+  "kyxsan": {
+   "id": 19677,
+   "slug": "kyxsan"
+  },
+  "l1hang": {
+   "id": 21825,
+   "slug": "l1hang"
+  },
+  "lake": {
+   "id": 22921,
+   "slug": "lake"
+  },
+  "lampada": {
+   "id": 21386,
+   "slug": "lampada"
+  },
+  "latto": {
+   "id": 19045,
+   "slug": "latto"
+  },
+  "lattykk": {
+   "id": 20700,
+   "slug": "lattykk"
+  },
+  "laxiee": {
+   "id": 23458,
+   "slug": "laxiee"
+  },
+  "liazz": {
+   "id": 10588,
+   "slug": "liazz"
+  },
+  "lnz": {
+   "id": 19310,
+   "slug": "lnz"
+  },
+  "luchov": {
+   "id": 20394,
+   "slug": "luchov"
+  },
+  "lux": {
+   "id": 20563,
+   "slug": "lux"
+  },
+  "m0nesy": {
+   "id": 19230,
+   "slug": "m0nesy"
+  },
+  "m1n1": {
+   "id": 17675,
+   "slug": "m1n1"
+  },
+  "mag1k3y": {
+   "id": 22536,
+   "slug": "mag1k3y"
+  },
+  "magisk": {
+   "id": 9032,
+   "slug": "magisk"
+  },
+  "magixx": {
+   "id": 18317,
+   "slug": "magixx"
+  },
+  "magnojez": {
+   "id": 21667,
+   "slug": "magnojez"
+  },
+  "mail09": {
+   "id": 24083,
+   "slug": "mail09"
+  },
+  "makazze": {
+   "id": 22673,
+   "slug": "makazze"
+  },
+  "malbsmd": {
+   "id": 11617,
+   "slug": "malbsmd"
+  },
+  "mantuu": {
+   "id": 10981,
+   "slug": "mantuu"
+  },
+  "marke": {
+   "id": 10892,
+   "slug": "marke"
+  },
+  "martinez": {
+   "id": 21239,
+   "slug": "martinezsa"
+  },
+  "masval": {
+   "id": 19874,
+   "slug": "masval"
+  },
+  "matheos": {
+   "id": 24332,
+   "slug": "matheos"
+  },
+  "matys": {
+   "id": 21062,
+   "slug": "matys"
+  },
+  "max": {
+   "id": 12092,
+   "slug": "max"
+  },
+  "maxster": {
+   "id": 20879,
+   "slug": "maxster"
+  },
+  "maxxkor": {
+   "id": 21221,
+   "slug": "maxxkor"
+  },
+  "mazay": {
+   "id": 25228,
+   "slug": "mazay"
+  },
+  "mercury": {
+   "id": 20895,
+   "slug": "mercury"
+  },
+  "meyern": {
+   "id": 14737,
+   "slug": "meyern"
+  },
+  "mezii": {
+   "id": 18462,
+   "slug": "mezii"
+  },
+  "miq": {
+   "id": 22333,
+   "slug": "miq"
+  },
+  "mistem": {
+   "id": 16811,
+   "slug": "mistem"
+  },
+  "miwo": {
+   "id": 24594,
+   "slug": "miwo"
+  },
+  "mizu": {
+   "id": 21385,
+   "slug": "mizu"
+  },
+  "modo": {
+   "id": 21113,
+   "slug": "modo"
+  },
+  "molodoy": {
+   "id": 24144,
+   "slug": "molodoy"
+  },
+  "moseyuh": {
+   "id": 21621,
+   "slug": "moseyuh"
+  },
+  "mzinho": {
+   "id": 21001,
+   "slug": "mzinho"
+  },
+  "n0rb3r7": {
+   "id": 16612,
+   "slug": "n0rb3r7"
+  },
+  "n1ssim": {
+   "id": 19686,
+   "slug": "n1ssim"
+  },
+  "naf": {
+   "id": 8520,
+   "slug": "naf"
+  },
+  "nafany": {
+   "id": 16921,
+   "slug": "nafany"
+  },
+  "naz": {
+   "id": 21155,
+   "slug": "naz"
+  },
+  "neityu": {
+   "id": 21972,
+   "slug": "neityu"
+  },
+  "nemanha": {
+   "id": 8311,
+   "slug": "nemanha"
+  },
+  "nertz": {
+   "id": 9436,
+   "slug": "nertz"
+  },
+  "nettik": {
+   "id": 18214,
+   "slug": "nettik"
+  },
+  "neuz": {
+   "id": 15060,
+   "slug": "neuz"
+  },
+  "nicoodoz": {
+   "id": 13602,
+   "slug": "nicoodoz"
+  },
+  "niko": {
+   "id": 3741,
+   "slug": "niko"
+  },
+  "nilo": {
+   "id": 20119,
+   "slug": "nilo"
+  },
+  "nin9": {
+   "id": 15072,
+   "slug": "nin9"
+  },
+  "nitr0": {
+   "id": 7687,
+   "slug": "nitr0"
+  },
+  "nosrac": {
+   "id": 17918,
+   "slug": "nosrac"
+  },
+  "npl": {
+   "id": 21708,
+   "slug": "npl"
+  },
+  "nqz": {
+   "id": 19694,
+   "slug": "nqz"
+  },
+  "omichella": {
+   "id": 22629,
+   "slug": "omichella"
+  },
+  "onic": {
+   "id": 24168,
+   "slug": "onic"
+  },
+  "phzy": {
+   "id": 16726,
+   "slug": "phzy"
+  },
+  "plopski": {
+   "id": 14218,
+   "slug": "plopski"
+  },
+  "podi": {
+   "id": 21815,
+   "slug": "podi"
+  },
+  "poiii": {
+   "id": 23397,
+   "slug": "poiii"
+  },
+  "pokemon": {
+   "id": 18223,
+   "slug": "pokemon"
+  },
+  "pr": {
+   "id": 22279,
+   "slug": "pr"
+  },
+  "qw1nk1": {
+   "id": 24725,
+   "slug": "qw1nk1"
+  },
+  "r1nkle": {
+   "id": 20425,
+   "slug": "r1nkle"
+  },
+  "r3salt": {
+   "id": 20709,
+   "slug": "r3salt"
+  },
+  "raalz": {
+   "id": 2898,
+   "slug": "raalz"
+  },
+  "rage": {
+   "id": 20807,
+   "slug": "rage"
+  },
+  "rain": {
+   "id": 8183,
+   "slug": "rain"
+  },
+  "rainwaker": {
+   "id": 17145,
+   "slug": "rainwaker"
+  },
+  "rate": {
+   "id": 15861,
+   "slug": "rate"
+  },
+  "rdnzao": {
+   "id": 21921,
+   "slug": "rdnzao"
+  },
+  "reck": {
+   "id": 17378,
+   "slug": "reck"
+  },
+  "regali": {
+   "id": 20123,
+   "slug": "regali"
+  },
+  "rez": {
+   "id": 9278,
+   "slug": "rez"
+  },
+  "rim3": {
+   "id": 25076,
+   "slug": "rim3"
+  },
+  "rkzinho": {
+   "id": 25087,
+   "slug": "rkzinho"
+  },
+  "ro1f": {
+   "id": 21012,
+   "slug": "ro1f"
+  },
+  "robo": {
+   "id": 22864,
+   "slug": "robo"
+  },
+  "ropz": {
+   "id": 11816,
+   "slug": "ropz"
+  },
+  "roux": {
+   "id": 19229,
+   "slug": "roux"
+  },
+  "ryu": {
+   "id": 21217,
+   "slug": "ryu"
+  },
+  "s1mple": {
+   "id": 7998,
+   "slug": "s1mple"
+  },
+  "s1n": {
+   "id": 20104,
+   "slug": "s1n"
+  },
+  "s1ren": {
+   "id": 18506,
+   "slug": "s1ren"
+  },
+  "s1zzi": {
+   "id": 25619,
+   "slug": "s1zzi"
+  },
+  "saffee": {
+   "id": 18835,
+   "slug": "saffee"
+  },
+  "sasiki": {
+   "id": 23596,
+   "slug": "expsasiki"
+  },
+  "savage": {
+   "id": 20244,
+   "slug": "savage"
+  },
+  "scrunk": {
+   "id": 8212,
+   "slug": "scrunk"
+  },
+  "sdaim": {
+   "id": 23047,
+   "slug": "sdaim"
+  },
+  "sdy": {
+   "id": 12731,
+   "slug": "sdy"
+  },
+  "sellter": {
+   "id": 18670,
+   "slug": "sellter"
+  },
+  "senzu": {
+   "id": 20903,
+   "slug": "senzu"
+  },
+  "sfade8": {
+   "id": 22075,
+   "slug": "sfade8"
+  },
+  "sh1ro": {
+   "id": 16920,
+   "slug": "sh1ro"
+  },
+  "shadiy": {
+   "id": 20003,
+   "slug": "shadiy"
+  },
+  "shock": {
+   "id": 12810,
+   "slug": "shock"
+  },
+  "sinnopsyy": {
+   "id": 18120,
+   "slug": "sinnopsyy"
+  },
+  "sirah": {
+   "id": 22695,
+   "slug": "sirah"
+  },
+  "siuhy": {
+   "id": 16820,
+   "slug": "siuhy"
+  },
+  "sjuush": {
+   "id": 14148,
+   "slug": "sjuush"
+  },
+  "sk0r": {
+   "id": 18638,
+   "slug": "sk0r"
+  },
+  "sl3nd": {
+   "id": 20870,
+   "slug": "sl3nd"
+  },
+  "slaxz-": {
+   "id": 15370,
+   "slug": "slaxz"
+  },
+  "sliimey": {
+   "id": 20881,
+   "slug": "sliimey"
+  },
+  "snav": {
+   "id": 19711,
+   "slug": "snav"
+  },
+  "snax": {
+   "id": 2553,
+   "slug": "snax"
+  },
+  "snow": {
+   "id": 20171,
+   "slug": "snow"
+  },
+  "sonic": {
+   "id": 8711,
+   "slug": "sonic"
+  },
+  "soulfly": {
+   "id": 20968,
+   "slug": "soulfly"
+  },
+  "spine": {
+   "id": 20258,
+   "slug": "spine"
+  },
+  "spinx": {
+   "id": 18221,
+   "slug": "spinx"
+  },
+  "st0m4k": {
+   "id": 24281,
+   "slug": "st0m4k"
+  },
+  "staehr": {
+   "id": 20304,
+   "slug": "staehr"
+  },
+  "stanislaw": {
+   "id": 8507,
+   "slug": "stanislaw"
+  },
+  "starry": {
+   "id": 20254,
+   "slug": "starry"
+  },
+  "stavn": {
+   "id": 10994,
+   "slug": "stavn"
+  },
+  "stressarn": {
+   "id": 23459,
+   "slug": "stressarn"
+  },
+  "suki": {
+   "id": 24747,
+   "slug": "suki"
+  },
+  "summer": {
+   "id": 7028,
+   "slug": "summer"
+  },
+  "sunpayus": {
+   "id": 19164,
+   "slug": "sunpayus"
+  },
+  "susp": {
+   "id": 21163,
+   "slug": "susp"
+  },
+  "swisher": {
+   "id": 16599,
+   "slug": "swisher"
+  },
+  "syph0": {
+   "id": 23319,
+   "slug": "syph0"
+  },
+  "tabsen": {
+   "id": 5794,
+   "slug": "tabsen"
+  },
+  "tatu": {
+   "id": 24089,
+   "slug": "tatu"
+  },
+  "tauson": {
+   "id": 20301,
+   "slug": "tauson"
+  },
+  "techno4k": {
+   "id": 20275,
+   "slug": "techno"
+  },
+  "tenzy": {
+   "id": 24173,
+   "slug": "tenzy"
+  },
+  "teses": {
+   "id": 12018,
+   "slug": "teses"
+  },
+  "tex1y": {
+   "id": 22930,
+   "slug": "tex1y"
+  },
+  "tikuak": {
+   "id": 25510,
+   "slug": "tikuak"
+  },
+  "tmb": {
+   "id": 11995,
+   "slug": "tmb"
+  },
+  "tn1r": {
+   "id": 19808,
+   "slug": "tn1r"
+  },
+  "tom1jed": {
+   "id": 18554,
+   "slug": "tom1jed"
+  },
+  "tomaszin": {
+   "id": 22570,
+   "slug": "tomaszin"
+  },
+  "torzsi": {
+   "id": 18072,
+   "slug": "torzsi"
+  },
+  "trash": {
+   "id": 24748,
+   "slug": "trash"
+  },
+  "try": {
+   "id": 19869,
+   "slug": "try"
+  },
+  "twist": {
+   "id": 7443,
+   "slug": "twist"
+  },
+  "twistzz": {
+   "id": 10394,
+   "slug": "twistzz"
+  },
+  "twizell": {
+   "id": 23478,
+   "slug": "twizell"
+  },
+  "upe": {
+   "id": 22760,
+   "slug": "upe"
+  },
+  "venomzera": {
+   "id": 21288,
+   "slug": "venomzera"
+  },
+  "vexite": {
+   "id": 17384,
+   "slug": "vexite"
+  },
+  "viridian": {
+   "id": 20238,
+   "slug": "viridian"
+  },
+  "vision": {
+   "id": 23346,
+   "slug": "vision"
+  },
+  "volt": {
+   "id": 20358,
+   "slug": "volt"
+  },
+  "w0nderful": {
+   "id": 20127,
+   "slug": "w0nderful"
+  },
+  "westmelon": {
+   "id": 16551,
+   "slug": "westmelon"
+  },
+  "wicadia": {
+   "id": 21243,
+   "slug": "wicadia"
+  },
+  "woxic": {
+   "id": 8574,
+   "slug": "woxic"
+  },
+  "x5g7v": {
+   "id": 19575,
+   "slug": "x5g7v"
+  },
+  "xant3r": {
+   "id": 20387,
+   "slug": "xant3r"
+  },
+  "xantares": {
+   "id": 7938,
+   "slug": "xantares"
+  },
+  "xeedo": {
+   "id": 22886,
+   "slug": "xeedo"
+  },
+  "xelex": {
+   "id": 24457,
+   "slug": "xelex"
+  },
+  "xerolte": {
+   "id": 20703,
+   "slug": "xerolte"
+  },
+  "xertion": {
+   "id": 20312,
+   "slug": "xertion"
+  },
+  "xfl0ud": {
+   "id": 19187,
+   "slug": "xfl0ud"
+  },
+  "xielo": {
+   "id": 22471,
+   "slug": "xielo"
+  },
+  "xkacpersky": {
+   "id": 23372,
+   "slug": "xkacpersky"
+  },
+  "yami": {
+   "id": 19536,
+   "slug": "yami"
+  },
+  "yekindar": {
+   "id": 13915,
+   "slug": "yekindar"
+  },
+  "yuurih": {
+   "id": 12553,
+   "slug": "yuurih"
+  },
+  "yxngstxr": {
+   "id": 22047,
+   "slug": "yxngstxr"
+  },
+  "z4kr": {
+   "id": 18744,
+   "slug": "z4kr"
+  },
+  "zero": {
+   "id": 24857,
+   "slug": "zero"
+  },
+  "zerrofix": {
+   "id": 23415,
+   "slug": "zerrofix"
+  },
+  "zesta": {
+   "id": 23457,
+   "slug": "zesta"
+  },
+  "zont1x": {
+   "id": 20423,
+   "slug": "zont1x"
+  },
+  "zorte": {
+   "id": 15662,
+   "slug": "zorte"
+  },
+  "ztr": {
+   "id": 16486,
+   "slug": "ztr"
+  },
+  "zweih": {
+   "id": 23685,
+   "slug": "zweih"
+  },
+  "zywoo": {
+   "id": 11893,
+   "slug": "zywoo"
+  }
+ }
+}

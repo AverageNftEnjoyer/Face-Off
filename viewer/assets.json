@@ -181,16 +181,7 @@
    "logo_dark": "3DMAX 2024 allmode.png",
    "location": "France",
    "region": "eu",
-   "roster": [
-    {
-     "id": "BENOITOZOR",
-     "name": "Benoît Compagnaud",
-     "flag": "fr",
-     "igl": false,
-     "role": "Founder & Chief Executive Officer",
-     "joined": ""
-    }
-   ],
+   "roster": [],
    "icon": "3DMAX 2024 allmode.png",
    "icon_dark": "3DMAX 2024 allmode.png",
    "logo_path": "data/raw/media/8101d0f09d2a5453.png",
@@ -1373,24 +1364,7 @@
    "logo_dark": "Fisher College allmode.png",
    "location": "United States",
    "region": "North America",
-   "roster": [
-    {
-     "id": "",
-     "name": "Bryan Hummel",
-     "flag": "us",
-     "igl": false,
-     "role": "Director of Esports",
-     "joined": "2022-07-??"
-    },
-    {
-     "id": "TheParadoxMuse",
-     "name": "Aaron Colaiacomo",
-     "flag": "us",
-     "igl": false,
-     "role": "Assistant Director of Esports",
-     "joined": "2022-07-??"
-    }
-   ],
+   "roster": [],
    "icon": "Fisher College allmode.png",
    "icon_dark": "Fisher College allmode.png",
    "logo_path": "data/raw/media/0f46dc13f1e467f8.png",
@@ -1585,32 +1559,7 @@
    "logo_dark": "Gladiators 2022 allmode.png",
    "location": "Canada",
    "region": "South America",
-   "roster": [
-    {
-     "id": "",
-     "name": "Shawn Porter",
-     "flag": "ca",
-     "igl": false,
-     "role": "Co-Founder & CEO",
-     "joined": "2019-??-??"
-    },
-    {
-     "id": "",
-     "name": "Nick Cuccovillo",
-     "flag": "ca",
-     "igl": false,
-     "role": "Co-Founder & President",
-     "joined": "2019-??-??"
-    },
-    {
-     "id": "",
-     "name": "Alex Cuccovillo",
-     "flag": "ca",
-     "igl": false,
-     "role": "Co-Founder & VP",
-     "joined": "2019-??-??"
-    }
-   ],
+   "roster": [],
    "icon": "Gladiators 2022 allmode.png",
    "icon_dark": "Gladiators 2022 allmode.png",
    "logo_path": "data/raw/media/39336a544dff6a2a.png",
@@ -1683,40 +1632,7 @@
    "logo_dark": "Gentle Mates 2024 darkmode.png",
    "location": "France",
    "region": "eu",
-   "roster": [
-    {
-     "id": "BroKeN",
-     "name": "Kevin Georges",
-     "flag": "fr",
-     "igl": false,
-     "role": "Co-Founder",
-     "joined": "2023-04-13"
-    },
-    {
-     "id": "Squeezie",
-     "name": "Lucas Hauchard",
-     "flag": "fr",
-     "igl": false,
-     "role": "Co-Founder",
-     "joined": "2023-04-13"
-    },
-    {
-     "id": "Gotaga",
-     "name": "Corentin Houssein",
-     "flag": "fr",
-     "igl": false,
-     "role": "Co-Founder",
-     "joined": "2023-04-13"
-    },
-    {
-     "id": "Nikof",
-     "name": "Nicolas Frejavise",
-     "flag": "fr",
-     "igl": false,
-     "role": "CEO",
-     "joined": "2025-11-26"
-    }
-   ],
+   "roster": [],
    "icon": "Gentle Mates 2024 lightmode.png",
    "icon_dark": "Gentle Mates 2024 darkmode.png",
    "logo_path": "data/raw/media/3a33f96e9af21bab.png",
@@ -3062,16 +2978,7 @@
    "logo_dark": "Passion UA 2025 darkmode.png",
    "location": "Ukraine",
    "region": "Europe",
-   "roster": [
-    {
-     "id": "",
-     "name": "Artemijs Rjabovs",
-     "flag": "lv",
-     "igl": false,
-     "role": "CEO",
-     "joined": "2023-08-20"
-    }
-   ],
+   "roster": [],
    "icon": "Passion UA 2025 lightmode.png",
    "icon_dark": "Passion UA 2025 darkmode.png",
    "logo_path": "data/raw/media/4e1c3dd076141a2e.png",
@@ -3136,40 +3043,7 @@
    "logo_dark": "Red_Canids_logo.png",
    "location": "Brazil",
    "region": "South America",
-   "roster": [
-    {
-     "id": "",
-     "name": "Felippe Corradini",
-     "flag": "br",
-     "igl": false,
-     "role": "Co-Owner, CEO",
-     "joined": "2016-01-14"
-    },
-    {
-     "id": "",
-     "name": "João Paulo Garcia",
-     "flag": "br",
-     "igl": false,
-     "role": "Co-Owner",
-     "joined": "2018-03-27"
-    },
-    {
-     "id": "Rezende Evil",
-     "name": "Pedro Afonso",
-     "flag": "br",
-     "igl": false,
-     "role": "Co-Owner",
-     "joined": "2022-12-07"
-    },
-    {
-     "id": "",
-     "name": "José Bernardi",
-     "flag": "br",
-     "igl": false,
-     "role": "Manager",
-     "joined": "2023-10-16"
-    }
-   ],
+   "roster": [],
    "icon": "Red_Canids_logo.png",
    "icon_dark": "Red_Canids_logo.png",
    "logo_path": "data/raw/media/d5cb96d27ce0cba5.png",
@@ -3575,16 +3449,7 @@
    "logo_dark": "Flag of Chile.svg",
    "location": "Chile",
    "region": "South America",
-   "roster": [
-    {
-     "id": "",
-     "name": "Tomas Mosqueira",
-     "flag": "cl",
-     "igl": false,
-     "role": "Manager",
-     "joined": "2026-03-26"
-    }
-   ],
+   "roster": [],
    "icon": "Flag of Chile.svg",
    "icon_dark": "Flag of Chile.svg",
    "logo_path": "data/raw/media/7c9aae18719d4589.svg",

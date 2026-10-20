@@ -34,6 +34,7 @@ INPUTS = {
     "roster_events.json": "manual: a human promotes the staged roster candidate (refresh_rosters only stages it)",
     "roster_overrides.json": "manual: dated roster overrides Jack supplies",
     "inactive_teams.json": "manual: teams that stopped competing",
+    "hltv_players.json": "manual: HLTV profile ids for player-name links, looked up by hand",
     "notes_facts.json": "workflow: .github/workflows/notes-facts.yml",
     "notes_summaries.json": "workflow: .github/workflows/notes-facts.yml",
     "veto_dist_cache.json": "build cache: rewritten by the site build itself",

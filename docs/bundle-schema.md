@@ -144,7 +144,7 @@ The complete computed state. Key sections:
 | `as_of` | Ratings date (`data_through + 1 day`), ISO date. |
 | `events` | Every 2026 tracked tournament: info, participants, schedule + results with per-map scores, group tables, playoff brackets, pre-match `pred` on each match (compact form). |
 | `teams` | Per team: `slug`, `elo`, `rank`, `color`, `series`, `roster`, `form30`, `maps` (90d map win rates), `results` (last 10 with scores), `trace` (Elo history), `events`. |
-| `players` | Player id → name/flag/IGL. |
+| `players` | Player id → name/flag/IGL, plus `hltv` (`"<id>/<slug>"`, optional) from `data/hltv_players.json`: the player's name links to `https://www.hltv.org/player/<hltv>`. |
 | `pairs` / `epairs` | All-pairs matchup predictions (compact engine form) for the comparer grids. |
 | `h2h` | `"Team A\|Team B"` → last 6 series with scores. |
 | `recent` | Last 20 calls of the backtest's held-out split with outcomes (a backtest feed, not site calls; the Stats page does not use it). |

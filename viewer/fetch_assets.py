@@ -94,7 +94,9 @@ def active_roster(txt):
     out = []
     for _, body in C.find_templates(txt, "Squad"):
         pos, nm = C.split_params(body)
-        if nm.get("status", "").lower() != "active":
+        # a staff squad (owners, managers) is not a lineup: a team with only staff
+        # listed has no current roster
+        if nm.get("status", "").lower() != "active" or nm.get("type", "").lower() == "staff":
             continue
         for _, pb in C.find_templates(body, "Person"):
             _, p = C.split_params(pb)
