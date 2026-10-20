@@ -42,6 +42,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import backtest as bt  # noqa: E402
 import event_art as EA  # noqa: E402  (generated per-tournament key art)
 import events as E  # noqa: E402
+import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
 import notes_data as ND  # noqa: E402  (the page's copy of the matchup notes)
 import predictor as pr  # noqa: E402
 import lineup_features as LF  # noqa: E402  (data/lineups.json reader)
@@ -404,6 +405,7 @@ def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False):
     out["fx"] = evidence(h, inp, day)
     if recs:
         out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
+        out["dy"] = day.isoformat()     # the day those records are as of (the page's map provenance)
     VD_JOBS.append((out, inp))
     if elo:   # pre-match Elo of both teams, so the track record can tell favourite from underdog
         out["e"] = [round(bt.ELO_INIT + (inp[k] - 1.0) * bt.ELO_PER_RATING) for k in ("rating_a", "rating_b")]
@@ -794,6 +796,11 @@ def build_data():
         "lower_w": bt.LOWER_TIER_ELO_WEIGHT,
         # (v2, optional) counted stats for the team, player, rankings and stats pages (stats_build.py)
         "stats": stats,
+        # map records with provenance (map_record.py): every map each site team played, dated,
+        # with its event, counted (S/A main events) or reference only (Liquipedia lower tier);
+        # the page labels every map number with its basis. Display only, never a model input.
+        "maplog": MR.build(all_matches, lower_all, teams),
+        "mapcfg": [MR.WINDOW_DAYS, MR.LOW_COVERAGE, MR.MIN_COUNTED],
     }
     info = {
         "assets": assets, "names": names, "events": events, "teams": teams,

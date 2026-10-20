@@ -161,6 +161,8 @@ The complete computed state. Key sections:
 | `track` | Labels and grading rules for the Stats page's call history (below). Added in v2. |
 | `pool`, `vmaps`, `vcfg`, `factors`, `map_info` | Map pool, veto coding tables, factor order. |
 | `lower_w` | (v2, optional addition) Elo weight of lower-tier series, `backtest.LOWER_TIER_ELO_WEIGHT`. `0` = they are shown on team pages but do not move any rating (see [Lower-tier results](#lower-tier-results-v2-optional)). |
+| `maplog` | (optional addition) Map records with provenance (`viewer/map_record.py`): `{base, ev: [event names], mp: [map names], t: {team: [[days after base, event index, map index, won 0/1, reference 0/1]]}}`. Reference rows are Liquipedia lower-tier maps: display only, never counted. Event matches' `pred.dy` is the day their `pred.mr` records are as of. |
+| `mapcfg` | (optional addition) `[window days, low-coverage threshold, minimum counted maps]` for the map provenance labels. |
 | `stats` | (v2, optional addition) Counted stats for the team, player, rankings and stats pages, built by `viewer/stats_build.py` (see [data.stats](#datastats-v2-optional)). |
 | `rflags` | (v2) Roster caution flags for the matchup tools: `now` = `{team: [flag]}` as of `as_of` with no event; `ev` = `{event slug: {team: [flag]}}` per tournament (finished: as of its first day; live/upcoming: as of `as_of`, with its stand-in list). Teams without a flag are left out. |
 
