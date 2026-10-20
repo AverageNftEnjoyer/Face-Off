@@ -1,35 +1,39 @@
 #!/usr/bin/env python3
 """
 notes_summarize.py -- AI-written match writing from the model's own data:
-"why the model picks this team" for scheduled matches (plain words, no
-figures) and post-match recaps for matches finished in the last RECAP_DAYS
+a pre-match analyst read for scheduled matches (the call, what decides it,
+how the underdog wins it) and post-match recaps for matches finished in the last RECAP_DAYS
 (lede on the cause, map by map, the model check, what's next; figures only
 from the match data, banned clichés rejected, missing player stats stated).
 Writes data/notes_summaries.json; the page shows both in the Notes tab.
 
 WHAT THE AI SEES, AND ALL IT MAY SAY
   For each upcoming match (a tracked event match with a pre-match call, dated
-  as_of - 1 .. as_of + SCOPE_DAYS) one prompt with: the two teams, the event,
-  the model's win chance and 90% band, the predicted scoreline, every counted
-  factor with its point contribution and the evidence the site shows beside
-  it ("What moves the number"), the engine's warnings, and the matchup notes
-  + fact sheet (notes.get_notes), labelled as context NOT counted in the win
-  chance. The model only rewrites these numbers as prose:
-  * PLAIN WORDS ONLY: the summary may contain no figures at all (no
-    percentages, scores, records, days); a digit left after removing team,
-    player and event names rejects it, and the page shows its rule-based
-    summary instead. The favourite's name must appear. It covers the counted
-    factors first, then the wider picture (rest, schedule, streaks, roster
-    stability, the veto maps, past meetings, player form), labelled as not
-    counted in the win chance.
+  as_of - 1 .. as_of + SCOPE_DAYS) one prompt with: the event (tier, prize,
+  stage, format, place), the model's win chance and 90% band, the predicted
+  scoreline, every counted factor with its point contribution and evidence
+  ("What moves the number"), the engine's warnings, the simulated veto with
+  each map's chance, a brief per team (rank, Elo and its 30-day trend, the
+  last series with each opponent's rank, the run at this event so far, rest
+  days, the 90-day map pool, the roster), and the matchup notes + fact sheet
+  (notes.get_notes), labelled as context NOT counted in the win chance.
+  * GROUNDED NUMBERS ONLY: every number in the text must appear in the input
+    (whole-number roundings allowed); anything else rejects the answer and
+    the page shows its rule-based summary instead. The favourite must be named.
+  * The answer is a headline, the read (summary), 2-4 "what decides it" keys
+    and the underdog's path to winning, so a lopsided match still says
+    something worth reading.
   * No web search, no tools: nothing outside our data can get in.
 
 COST (estimates; verify against OpenAI's pricing page)
-  gpt-5-nano, ~2.5k input + ~0.6k output tokens per match: about $0.0004 a
-  summary; 5-15 scheduled matches a day = well under $0.01 a day. A summary is
-  rewritten only when its input changes (input_hash), at most once per
-  REWRITE_HOURS. Hard cap FACEOFF_SUMMARY_BUDGET_USD (default 5.00 a month),
+  DEFAULT_SUMMARY_MODEL (gpt-5-mini, medium reasoning), ~7k input + ~3k output
+  tokens (reasoning included) per match: about $0.008 a summary; 10-30 previews
+  and recaps a day = roughly $0.10-0.25 a day. A summary is rewritten only when
+  its input or PROMPT_VERSION changes, at most once per REWRITE_HOURS for an
+  unchanged prompt. Hard cap FACEOFF_SUMMARY_BUDGET_USD (default 10.00 a month),
   summed from data/notes_summary_log.jsonl like the fact fetcher's budget.
+  FACEOFF_SUMMARY_MODEL picks another model (the price constants below are for
+  the default).
 
 KEY
   OPENAI_API_KEY (the GitHub Actions secret), sent only to api.openai.com
@@ -61,10 +65,18 @@ BUNDLE = os.path.join(paths.VIEWER, "data-bundle.json")
 SCOPE_DAYS = 3
 REWRITE_HOURS = 20
 KEEP_DAYS = 120
-DEFAULT_MAX_CALLS = 30
-DEFAULT_BUDGET_USD = 5.00
-MAX_OUTPUT_TOKENS = 1500
-WORST_INPUT_TOKENS = 8000
+DEFAULT_MAX_CALLS = 40
+DEFAULT_BUDGET_USD = 10.00
+MAX_OUTPUT_TOKENS = 6000          # reasoning included
+WORST_INPUT_TOKENS = 16000
+# the summaries' own model: a stronger writer than the fact fetcher's, priced separately
+DEFAULT_SUMMARY_MODEL = "gpt-5-mini"
+PRICE_INPUT_PER_M = 0.25
+PRICE_OUTPUT_PER_M = 2.00
+REASONING_EFFORT = "medium"
+# bump when the prompts or the input change shape: every stored summary is rewritten once
+PROMPT_VERSION = 2
+RECENT_SERIES = 8
 FACTORS = ["base_strength", "form_30d", "form_last5", "head_to_head", "map_veto", "roster", "map_depth"]
 LABELS = {"base_strength": "Team strength (Elo rating gap)", "form_30d": "Last 30 days (results vs what the rating expects)",
           "form_last5": "Last 5 series", "head_to_head": "Head-to-head (past year)", "roster": "Roster (stand-ins, missing IGL)"}
@@ -74,18 +86,28 @@ VOICE = ("Voice: a sharp human analyst for Faceoff, a CS2 analytics site. Dry, d
          "sentences with longer analytical ones. Take a position on what decides it; do not hedge everything. Hype is "
          "earned, never default. Interpret, do not list. Never write: 'what a series', 'absolute cinema', 'banger', "
          "'both teams battled hard', 'anyone's game', 'left it all on the server'. ")
-SYSTEM = (VOICE + "You explain a Counter-Strike 2 match prediction to a fan. Open with the single most telling reason, not "
-          "the matchup. Use ONLY the facts in "
-          "the input; never add players, results, history or opinions that are not there, and do not give betting "
-          "advice. Write NO digits or figures at all: no percentages, scores, records, ratings, days or counts. Say "
-          "it in words instead (slight favourite, clear favourite, coin flip, a wide range of outcomes, played "
-          "yesterday, a new roster, the upper hand in past meetings). Write a short headline and a summary of 4 to 6 "
-          "sentences: first who the model favours and how confident it is; then the counted factors in "
-          "prediction.counted_factors, strongest first, saying which team each one helps; then the wider picture "
-          "from context_not_counted (rest, schedule, streaks, roster stability, the simulated veto maps, past "
-          "meetings, player form, stand-ins, rumours), saying plainly that this part is not counted in the win "
-          "chance. Answer only with the JSON object.")
-OUT_SCHEMA = NFX._strict({"headline": {"type": "string"}, "summary": {"type": "string"}})
+SYSTEM = (VOICE + "You write the pre-match read for a Counter-Strike 2 match: what an informed analyst would tell "
+          "a fan before it starts. Use ONLY the facts in the input; never add players, results, history, injuries or "
+          "opinions that are not there, and give no betting advice. Numbers are welcome when they sharpen a point, "
+          "but every number you write must appear in the input (rounding a percentage to a whole number is fine). "
+          "Interpret, do not list: connect the facts into a view of how this match is likely to go and why. "
+          "Separate the model's counted factors (prediction.counted_factors) from context it does not count "
+          "(context_not_counted and the team briefs), and say so when you lean on the latter. Situational awareness "
+          "matters: the stakes at this stage of the event, each team's run here so far, rest and schedule, form "
+          "against strong or weak opposition (use opponent ranks), rating trend, roster changes, and which maps the "
+          "veto is likely to land on given both map pools. A one-sided match still needs a real read: what the "
+          "favourite must avoid, where the underdog's realistic chances lie, what would make it closer than the "
+          "number says. Write: headline (one line, a point of view, not just the team names); summary (5 to 8 "
+          "sentences, 110 to 230 words: open with the single most telling reason, then the model's call and how "
+          "sure it is, then the case built from the strongest evidence); keys (2 to 4 items, each a short title of "
+          "a few words and a one or two sentence detail: the specific things that decide this match); "
+          "underdog_path (one or two sentences: how the underdog wins it, grounded in the input). "
+          "Answer only with the JSON object.")
+OUT_SCHEMA = NFX._strict({"headline": {"type": "string"}, "summary": {"type": "string"},
+                          "keys": {"type": "array", "items": NFX._strict({"title": {"type": "string"},
+                                                                          "detail": {"type": "string"}})},
+                          "underdog_path": {"type": "string"}})
+RECAP_SCHEMA = NFX._strict({"headline": {"type": "string"}, "summary": {"type": "string"}})
 
 
 def _pct(x):
@@ -116,7 +138,73 @@ def factor_rows(p, a, b):
     return sorted(out, key=lambda r: -r["points"])
 
 
-def match_input(m, ev, notes_out):
+def _days(d1, d2):
+    try:
+        return (date.fromisoformat(d2) - date.fromisoformat(d1)).days
+    except (TypeError, ValueError):
+        return None
+
+
+def team_brief(t, m, ev, bundle):
+    """What an analyst would know about one side before this match, all from the
+    bundle and dated strictly before the match day: rating and its trend, the
+    latest series (with the opponent's rank), the run at this event, rest, the
+    90-day map pool, the roster. Missing parts are left out."""
+    teams = (bundle or {}).get("data", {}).get("teams") or {}
+    rec, day = teams.get(t) or {}, m.get("day") or ""
+    out = {"team": t}
+    if rec.get("rank"):
+        out["world_rank_by_our_elo"] = rec["rank"]
+    if rec.get("elo"):
+        out["elo"] = rec["elo"]
+    tr = [x for x in rec.get("trace") or [] if x[0] < day]
+    if tr:
+        old = [x for x in tr if _days(x[0], day) is not None and _days(x[0], day) >= 30]
+        if old:
+            out["elo_change_last_30_days"] = tr[-1][1] - old[-1][1]
+    if rec.get("region"):
+        out["region"] = rec["region"]
+    past = [r for r in rec.get("results") or [] if (r.get("date") or "") < day][:RECENT_SERIES]
+    if past:
+        out["last_series_newest_first"] = [
+            {"date": r["date"], "opponent": r["opp"], "opponent_rank": (teams.get(r["opp"]) or {}).get("rank"),
+             "result": ("won " if r["won"] else "lost ") + r["score"], "event": r.get("event")} for r in past]
+        w = sum(1 for r in past if r["won"])
+        out["record_in_those_series"] = f"{w}-{len(past) - w}"
+        gap = _days(past[0]["date"], day)
+        if gap is not None:
+            out["days_since_last_series"] = gap
+    run = [x for x in ev.get("matches") or [] if x.get("finished") and t in (x.get("t1"), x.get("t2"))
+           and x.get("w1") != x.get("w2") and (x.get("day") or "") <= day and x.get("id") != m.get("id")]
+    if run:
+        out["run_at_this_event"] = [
+            {"stage": x.get("stage"), "opponent": x["t2"] if x["t1"] == t else x["t1"],
+             "result": ("won " if (x["w1"] > x["w2"]) == (x["t1"] == t) else "lost ")
+             + (f"{x['w1']}-{x['w2']}" if x["t1"] == t else f"{x['w2']}-{x['w1']}")} for x in run]
+    mr = (m.get("pred") or {}).get("mr", {}).get(t) or {}
+    if mr:
+        out["map_pool_last_90_days"] = {mp: f"won {_pct(v[0])} of {v[1]} maps"
+                                        for mp, v in sorted(mr.items(), key=lambda kv: -kv[1][1])}
+    five = [r["id"] for r in rec.get("roster") or [] if not r.get("coach")]
+    coach = [r["id"] for r in rec.get("roster") or [] if r.get("coach")]
+    if five:
+        out["roster"] = five + ([f"coach {coach[0]}"] if coach else [])
+    return out
+
+
+def event_brief(m, ev):
+    keys = {"tier": "tier", "prize": "prize_pool", "format": "format", "city": "city", "country": "country",
+            "type": "type"}
+    out = {"name": ev.get("name"), "stage": m.get("stage"), "best_of": m.get("bo"), "day": m.get("day")}
+    out |= {v: ev[k] for k, v in keys.items() if ev.get(k)}
+    if isinstance(out.get("format"), list):     # [[level, line], ...] as Liquipedia lists it
+        out["format"] = "; ".join(str(x[-1] if isinstance(x, list) else x).rstrip(":") for x in out["format"])
+    if ev.get("participants"):
+        out["teams_in_event"] = len(ev["participants"])
+    return out
+
+
+def match_input(m, ev, notes_out, bundle=None):
     """The whole prompt input for one match (also what input_hash covers)."""
     a, b, p = m["t1"], m["t2"], m["pred"]
     fav, pf = (a, p["p"]) if p["p"] >= 0.5 else (b, 1 - p["p"])
@@ -127,6 +215,8 @@ def match_input(m, ev, notes_out):
     return {
         "match": {"team_a": a, "team_b": b, "event": ev["name"], "stage": m.get("stage"), "day": m.get("day"),
                   "best_of": m.get("bo")},
+        "event": event_brief(m, ev),
+        "team_briefs": [team_brief(a, m, ev, bundle), team_brief(b, m, ev, bundle)],
         "prediction": {"favourite": fav, "underdog": b if fav == a else a, "win_chance": _pct(pf),
                        "range_90": [_pct(lo), _pct(hi)], "most_likely_score": f"{modal} for {a}" if modal else None,
                        "reliability": {"H": "clear read", "M": "fairly clear read", "L": "close or uncertain read"}.get(p.get("r"), p.get("r")),
@@ -137,7 +227,8 @@ def match_input(m, ev, notes_out):
             "notes": [{"about": n["team_scope"], "note": n["headline"], "detail": n["evidence"]}
                       for n in (notes_out.get("notes") or [])] if notes_out.get("ok") else [],
             "fact_sheet": notes_out.get("sheet") if notes_out.get("ok") else None,
-            "simulated_veto_maps": [{"map": mp, "favours": a if pa > 0.5 else b, "how_much": _how(abs(pa - 0.5))}
+            "simulated_veto_maps": [{"map": mp, "favours": a if pa > 0.5 else b, "how_much": _how(abs(pa - 0.5)),
+                                     "model_map_chance": f"{_pct(max(pa, 1 - pa))} for {a if pa > 0.5 else b}"}
                                     for mp, pa in zip(p.get("vm") or [], p.get("vp") or [])],
         },
     }
@@ -151,20 +242,9 @@ def input_hash(inp):
     return hashlib.sha1(json.dumps(inp, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
 
 
-def check(out, inp):
-    """-> list of problems (empty = the summary may be shown). The text must be
-    figure-free: after removing the team and event names (which may contain
-    digits, e.g. 9z, 3DMAX, Season 24), no digit may remain. The favourite must
-    be named."""
-    if not isinstance(out, dict):
-        return ["answer is not an object"]
-    errs = []
-    head, body = str(out.get("headline") or "").strip(), str(out.get("summary") or "").strip()
-    if not head or not body:
-        errs.append("empty headline or summary")
-    if len(body) > 1400 or len(head) > 160:
-        errs.append("too long")
-    text = head + " " + body
+def _names(inp):
+    """Team, event and player names in the input: digits inside them (9z, 3DMAX,
+    Season 24) are not figures."""
     names = [inp["match"]["team_a"], inp["match"]["team_b"], inp["match"].get("event") or ""]
     sheet = (inp.get("context_not_counted") or {}).get("fact_sheet") or {}
     for side in ("a", "b"):
@@ -173,12 +253,50 @@ def check(out, inp):
         names += (sh.get("roster") or {}).get("five") or []
         names += [p.get("player", "") for p in sh.get("players") or []]
     names += [m.get("event") or "" for m in (sheet.get("h2h") or {}).get("recent") or []]
+    for tb in inp.get("team_briefs") or []:
+        names += tb.get("roster") or []
+        names += [r.get("opponent") or "" for r in tb.get("last_series_newest_first") or []]
+        names += [r.get("event") or "" for r in tb.get("last_series_newest_first") or []]
+        names += [r.get("opponent") or "" for r in tb.get("run_at_this_event") or []]
+    return sorted({n for n in names if n}, key=len, reverse=True)
+
+
+def ungrounded_numbers(text, inp):
+    """Numbers in the text that are not in the input (names stripped first)."""
     bare = text
-    for n in sorted({n for n in names if n}, key=len, reverse=True):
+    for n in _names(inp):
         bare = re.sub(re.escape(n), " ", bare, flags=re.I)
-    digits = sorted(set(re.findall(r"\d+", bare)))
-    if digits:
-        errs.append(f"figures in the text: {digits[:6]}")
+    ok = allowed_numbers(inp)
+    return sorted({n for n in _NUM.findall(bare) if n.replace(",", ".") not in ok})
+
+
+def check(out, inp):
+    """-> list of problems (empty = the read may be shown): every part present,
+    sensible lengths, no banned clichés, every number grounded in the input,
+    the favourite named."""
+    if not isinstance(out, dict):
+        return ["answer is not an object"]
+    errs = []
+    head, body = str(out.get("headline") or "").strip(), str(out.get("summary") or "").strip()
+    path = str(out.get("underdog_path") or "").strip()
+    keys = [k for k in out.get("keys") or [] if isinstance(k, dict)]
+    if not head or not body:
+        errs.append("empty headline or summary")
+    if not path:
+        errs.append("no underdog path")
+    if not 2 <= len(keys) <= 4 or any(not str(k.get("title") or "").strip() or not str(k.get("detail") or "").strip()
+                                     for k in keys):
+        errs.append("keys: 2 to 4 items, each with a title and a detail")
+    words = len(body.split())
+    if not 60 <= words <= 320 or len(head) > 160:
+        errs.append(f"length {words} words")
+    text = " ".join([head, body, path] + [f"{k.get('title', '')} {k.get('detail', '')}" for k in keys])
+    hit = [x for x in BANNED if x in text.lower()]
+    if hit:
+        errs.append(f"banned phrases: {hit}")
+    bad = ungrounded_numbers(text, inp)
+    if bad:
+        errs.append(f"numbers not in the input: {bad[:6]}")
     fav = inp["prediction"]["favourite"]
     if fav.lower() not in text.lower() and fav.split()[-1].lower() not in text.lower():
         errs.append("favourite not named")
@@ -210,12 +328,12 @@ def recent_finished(bundle, as_of):
                 yield m, e
 
 
-def recap_input(m, ev, notes_out):
+def recap_input(m, ev, notes_out, bundle=None):
     """Everything the recap may use: the result, each map (score, halves,
     overtime, start side), the model's pre-match call and its reasons, the
     veto it simulated, and the pre-match context. Gaps are stated."""
     a, b, p = m["t1"], m["t2"], m["pred"]
-    pre = match_input(m, ev, notes_out)
+    pre = match_input(m, ev, notes_out, bundle)
     winner = a if m["w1"] > m["w2"] else b
     expected = list(p.get("vm") or [])
     maps = []
@@ -241,7 +359,7 @@ def recap_input(m, ev, notes_out):
                            "counted_factors": pre["prediction"]["counted_factors"],
                            "warnings": pre["prediction"]["warnings"],
                            "simulated_veto_maps": expected},
-            "maps": maps, "pre_match_context": pre["context_not_counted"],
+            "maps": maps, "pre_match_context": pre["context_not_counted"] | {"team_briefs": pre["team_briefs"]},
             "data_gaps": ["per-player statistics (ratings, ADR) are not in the data",
                           "who picked and who banned each map is not in the data"]}
 
@@ -297,7 +415,7 @@ def scheduled(bundle, as_of):
 
 
 def cost(u):
-    return NFX.estimate_cost(u.get("input_tokens", 0), u.get("output_tokens", 0), 0)
+    return round(u.get("input_tokens", 0) / 1e6 * PRICE_INPUT_PER_M + u.get("output_tokens", 0) / 1e6 * PRICE_OUTPUT_PER_M, 4)
 
 
 def main(argv=None, now=None, llm=None, env=None):
@@ -327,10 +445,10 @@ def main(argv=None, now=None, llm=None, env=None):
     except ValueError:
         print("notes_summarize: FACEOFF_SUMMARY_BUDGET_USD is not a number", file=sys.stderr)
         return 1
-    model = env.get("FACEOFF_NOTES_MODEL") or NFX.DEFAULT_MODEL
+    model = env.get("FACEOFF_SUMMARY_MODEL") or DEFAULT_SUMMARY_MODEL
     mode = "dry-run" if a.dry_run else "live"
     spent = NFX.month_spent(a.log, run_at[:7], mode)
-    worst = NFX.estimate_cost(WORST_INPUT_TOKENS, MAX_OUTPUT_TOKENS, 0)
+    worst = cost({"input_tokens": WORST_INPUT_TOKENS, "output_tokens": MAX_OUTPUT_TOKENS})
     if llm is None:
         llm = (lambda k, body: {"status": "completed", "usage": {"input_tokens": 2500, "output_tokens": 600},
                                 "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(
@@ -346,18 +464,19 @@ def main(argv=None, now=None, llm=None, env=None):
     for m, ev in sorted(scheduled(bundle, as_of), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
         stats["scheduled"] += 1
         n = NT.get_notes(m["t1"], m["t2"], "latest", bundle, match_day=m["day"], event=ev["name"], limit=12)
-        jobs.append(("why", m, match_input(m, ev, n), SYSTEM, check))
+        jobs.append(("why", m, match_input(m, ev, n, bundle), SYSTEM, check))
     for m, ev in sorted(recent_finished(bundle, as_of), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
         stats["recaps_due"] += 1
         # the context as it stood before the match (its own day as the cutoff)
         n = NT.get_notes(m["t1"], m["t2"], m["day"], bundle, match_day=m["day"], event=ev["name"], limit=12)
-        jobs.append(("recap", m, recap_input(m, ev, n), RECAP_SYSTEM, check_recap))
+        jobs.append(("recap", m, recap_input(m, ev, n, bundle), RECAP_SYSTEM, check_recap))
     run_cost = 0.0
     for kind, m, inp, system, checker in jobs:
         book = books[kind]
         h = input_hash(inp)
         old = book.get(m["id"])
-        if old and (old.get("input_hash") == h or (kind == "why" and
+        same_prompt = old and old.get("prompt_v") == PROMPT_VERSION
+        if old and same_prompt and (old.get("input_hash") == h or (kind == "why" and
                     now - NF.parse_ts(old["generated_at"]) < timedelta(hours=REWRITE_HOURS))):
             stats["skipped_fresh"] += 1
             continue
@@ -368,9 +487,10 @@ def main(argv=None, now=None, llm=None, env=None):
             continue
         body = {"model": model, "instructions": system, "input": json.dumps(inp, ensure_ascii=False), "store": False,
                 "max_output_tokens": MAX_OUTPUT_TOKENS,
-                "text": {"format": {"type": "json_schema", "name": f"{kind}_summary", "schema": OUT_SCHEMA, "strict": True}}}
+                "text": {"format": {"type": "json_schema", "name": f"{kind}_summary",
+                                    "schema": OUT_SCHEMA if kind == "why" else RECAP_SCHEMA, "strict": True}}}
         if model.startswith(("gpt-5", "o")):
-            body["reasoning"] = {"effort": "low"}
+            body["reasoning"] = {"effort": REASONING_EFFORT}
         stats["llm_calls"] += 1
         try:
             out, u = NFX.parse_response(llm(f"{kind}|{m['id']}", body))
@@ -387,9 +507,13 @@ def main(argv=None, now=None, llm=None, env=None):
             stats["rejected"].append({"kind": kind, "match": m["id"], "reasons": errs})
             continue
         rec = {"headline": out["headline"].strip(), "summary": out["summary"].strip(), "team_a": m["t1"],
-               "team_b": m["t2"], "day": m["day"], "model": model, "generated_at": run_at, "input_hash": h}
+               "team_b": m["t2"], "day": m["day"], "model": model, "generated_at": run_at, "input_hash": h,
+               "prompt_v": PROMPT_VERSION}
         if kind == "why":
-            rec |= {"favourite": inp["prediction"]["favourite"], "win_prob_a": round(m["pred"]["p"], 4)}
+            rec |= {"favourite": inp["prediction"]["favourite"], "win_prob_a": round(m["pred"]["p"], 4),
+                    "keys": [{"title": k["title"].strip(), "detail": k["detail"].strip()} for k in out.get("keys") or []],
+                    "underdog_path": str(out.get("underdog_path") or "").strip(),
+                    "underdog": inp["prediction"]["underdog"]}
         else:
             rec |= {"winner": inp["match"]["winner"], "result": inp["model_call"]["result"]}
         book[m["id"]] = rec

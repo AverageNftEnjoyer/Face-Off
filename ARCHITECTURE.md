@@ -158,7 +158,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `collectors/valve_results.py` | Second, independent results source (Valve rows) used only as a cross-check. |
 | `collectors/valve_repo.py` | Read access to Valve's public GitHub repository (one tree call per process, raw pages) for `lineups.py` and `valve_results.py`. |
 | `collectors/notes_fetch.py` | Web facts for the matchup notes (player form, stand-ins, roster rumours) for teams playing in the next 3 days: one OpenAI Responses API call per team (`web_search`, form + news in one strict JSON answer), at most once per 24 h; validated with `notes_facts`, appended to `data/notes_facts.json`; per-run manifest + log; call cap and a hard monthly budget (`FACEOFF_NOTES_BUDGET_USD`, summed from the log); `--dry-run` on recorded fixtures (`tests/fixtures/notes_fetch/`). Display context only. |
-| `collectors/notes_summarize.py` | AI-written match writing: post-match recaps for matches finished in the last 3 days (house style: cause first, map by map, the model check, what's next; figures only from the match data, clichés rejected) and "why the model picks X" summaries for scheduled matches, from the model's own numbers + the notes (no web search); grounding check rejects any number not in the input; rewrites only on changed input; own monthly budget (`FACEOFF_SUMMARY_BUDGET_USD`, default $5). Writes `data/notes_summaries.json`. |
+| `collectors/notes_summarize.py` | AI-written match writing: post-match recaps for matches finished in the last 3 days (house style: cause first, map by map, the model check, what's next) and a pre-match analyst read for scheduled matches (headline, the read, 2-4 "what decides it" keys, how the underdog wins it), from the model's own numbers, a per-team brief (rank, Elo trend, last series with opponent ranks, run at this event, rest, 90-day map pool, roster), the event (tier, prize, stage, format) and the notes (no web search); its own model (`FACEOFF_SUMMARY_MODEL`, default gpt-5-mini, medium reasoning); grounding check rejects any number not in the input; rewrites on changed input or `PROMPT_VERSION`; own monthly budget (`FACEOFF_SUMMARY_BUDGET_USD`, default $10). Writes `data/notes_summaries.json`. |
 
 ### `pipeline/`: scheduled jobs
 
@@ -263,7 +263,7 @@ this document and the layout in step.
 | `notes_facts.json` | `collectors/notes_fetch.py` | Web facts for the matchup notes (fact schema v1, append-only, 400-day prune). Never read by the model. |
 | `notes_manifest.json` | `collectors/notes_fetch.py` | Latest fetch run: scope, calls, tokens, estimated cost, monthly budget, rejected facts, failures, the `checked` ledger (24 h TTL). |
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
-| `notes_summaries.json` | `collectors/notes_summarize.py` | AI "why" summaries (`summaries`) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
+| `notes_summaries.json` | `collectors/notes_summarize.py` | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
 | `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. |
@@ -279,7 +279,7 @@ fill-in candidates, research reports.
 |---|---|---|
 | `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → tests → page build check → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
-| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI "why" summaries) → tests → commit the `notes_*` data files + push; issue on failure |
+| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
 | `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
 | `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; the code gate (branch protection can require it) |
 
@@ -311,6 +311,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-20**: AI pre-match reads overhauled: `notes_summarize` sends a per-team brief (rank, Elo trend, last series with opponent ranks, run at this event, rest, 90-day map pool, roster) and the event context, allows numbers that appear in the input, and asks for a headline, the read, 2-4 "what decides it" keys and how the underdog wins it, on its own model (gpt-5-mini, medium reasoning; budget $10 a month). The Read shows the keys and the underdog line; the "Written by AI" footer is gone from the read and the recap. Stored reads are rewritten once (`PROMPT_VERSION`).
 - **2026-10-20**: Sideways-scrolling strips (matchup tabs, top nav on phones, Coming up cards, day pickers, veto maps) scroll sideways only: no vertical wiggle when swiped, and the selected-tab underline sits inside the bar.
 - **2026-10-20**: Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the page arrows below it, so the arrows no longer run off the screen.
 - **2026-10-20**: No model call for PRIVATE (`build_viewer.NO_CALL_TEAMS`): its matches stay on the tournament pages but carry no prediction, so they are out of Stats and the Home / match-page Latest results, which now list only series the model called. Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the arrows below it, so the arrows no longer run off the screen.

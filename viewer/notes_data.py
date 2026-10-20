@@ -141,6 +141,7 @@ def build(data, fixtures, facts_path=None):
     sums, recs = store.get("summaries") or {}, store.get("recaps") or {}
     sec["summaries"] = {k: {f: v[f] for f in ("headline", "summary", "favourite", "win_prob_a", "team_a", "team_b",
                                                "model", "generated_at")}
+                        | {f: v[f] for f in ("keys", "underdog_path", "underdog") if v.get(f)}
                         for k, v in sorted(sums.items()) if k in ids}
     sec["recaps"] = {k: {f: v[f] for f in ("headline", "summary", "winner", "result", "model", "generated_at")}
                      for k, v in sorted(recs.items()) if k in ids}

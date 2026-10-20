@@ -2383,6 +2383,11 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .fx-why-h { font-weight: 600; font-size: 1rem; color: var(--text); }
 .fx-why { font-size: .88rem; line-height: 1.6; color: var(--text); }
 .fx-src { font-size: .76rem; color: var(--dim); }
+.fx-keys { display: grid; gap: .45rem; margin: .1rem 0 0; padding: 0; list-style: none; }
+.fx-keys li { position: relative; padding-left: .95rem; font-size: .86rem; line-height: 1.55; color: var(--text); }
+.fx-keys li::before { content: ""; position: absolute; left: 0; top: .6em; width: .4rem; height: .4rem; border-radius: 1px; background: var(--acc); transform: rotate(45deg); }
+.fx-keys li b { display: block; font-weight: 600; }
+.fx-path { padding: .55rem .7rem; border-left: 2px solid var(--acc); background: rgba(47, 212, 162, .05); border-radius: 0 6px 6px 0; }
 .fx-foot { padding-top: .6rem; border-top: 1px solid var(--line); }
 .fx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1fr); gap: .65rem; align-items: stretch; }
 @media (max-width: 1100px) { .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fx-grid > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } }
@@ -6088,7 +6093,7 @@ function recapPart(m, pred, a, b) {
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>`
     : `<p class="fx-why">${esc(recapRule(m, pred, a, b))}</p>`;
   return `<div class="fx-part"><h3 class="fx-h3">Recap <span>${esc(W)} win ${sc}</span>${ai ? `<em>AI</em>` : ""}</h3>${body}
-    <p class="fx-src">${ai ? `Written by AI (${esc(ai.model)}) from the match data, ${esc(fmtDate(String(ai.generated_at).slice(0, 10)))}` : "From the match data and the model's pre-match call"}.</p></div>`;
+    ${ai ? "" : `<p class="fx-src">From the match data and the model's pre-match call.</p>`}</div>`;
 }
 function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   if (!pred) return "";
@@ -6096,11 +6101,14 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   const ai = mid && NOTES && NOTES.sum && NOTES.sum[mid];
   const fresh = ai && bo === 3 && ai.favourite === m.fav && Math.abs(ai.win_prob_a - pred.p) <= WHY_DRIFT;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  // the AI read: headline, the read, what decides it, and the underdog's way through
+  const keys = fresh && (ai.keys || []).length ? `<ul class="fx-keys">${ai.keys.map(k => `<li><b>${esc(k.title)}</b> ${esc(k.detail)}</li>`).join("")}</ul>` : "";
+  const path = fresh && ai.underdog_path ? `<p class="fx-why fx-path"><b>How ${esc(shortName(ai.underdog || (m.fav === a ? b : a)))} win${played ? "" : "s"} it:</b> ${esc(ai.underdog_path)}</p>` : "";
   const body = fresh
-    ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>`
+    ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>${keys}${path}`
     : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>Beyond the model:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}`;
   return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span>${fresh ? `<em>AI</em>` : ""}</h3>${body}
-    <p class="fx-src">${fresh ? `Written by AI (${esc(ai.model)}) from the model's data, ${esc(fmtDate(String(ai.generated_at).slice(0, 10)))}` : `From the model's factors and the facts${bo !== 3 ? ` for a best of ${bo}` : ""}`}.</p></div>`;
+    ${fresh ? "" : `<p class="fx-src">From the model's factors and the facts${bo !== 3 ? ` for a best of ${bo}` : ""}.</p>`}</div>`;
 }
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines
 function storyPanel(w, a, b, sheet, at) {

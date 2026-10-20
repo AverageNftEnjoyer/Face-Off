@@ -35,10 +35,17 @@ def answer(text):
                               "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(text)}]}]}
 
 
-GOOD = {"headline": "Alpha are the favourites",
-        "summary": "The model has Alpha as the favourite with moderate confidence. Alpha are clearly the stronger team "
-                   "on rating and have done better than expected over the last month. Not counted in the win chance: "
-                   "Alpha won the most recent meeting."}
+GOOD = {"headline": "Alpha's rating edge should carry the final",
+        "summary": "Rating is the story here: Alpha are clearly the stronger side on Elo, and the model makes them a "
+                   "65% favourite with a fairly clear read. They have also beaten what the rating expected over the "
+                   "last month, which is why the number has not drifted towards Bravo. The recent run is less tidy, "
+                   "with Bravo the better of the two over the last five series, so this is not a walkover. Beyond what "
+                   "the model counts, Alpha won the most recent meeting, which fits the picture of a team that has "
+                   "Bravo's measure when it matters. Expect Alpha to control the veto and Bravo to need a fast start.",
+        "keys": [{"title": "Rating gap", "detail": "The single biggest factor, and it points to Alpha."},
+                 {"title": "Bravo's recent run", "detail": "Bravo have the better last five series, the one counted "
+                                                            "factor that helps them."}],
+        "underdog_path": "Bravo win it by carrying their recent form into an early map and making Alpha chase."}
 
 
 class Base(unittest.TestCase):
@@ -69,12 +76,27 @@ class GroundingTest(Base):
 
     def test_invented_number_rejected(self):
         bad = dict(GOOD, summary=GOOD["summary"] + " Alpha won 17 of their last 23 maps.")
-        self.assertIn("figures in the text", S.check(bad, S.match_input(bundle()["data"]["events"][0]["matches"][0],
-                                                                        {"name": "Cup"}, {"ok": False}))[0])
+        self.assertIn("numbers not in the input", S.check(bad, S.match_input(
+            bundle()["data"]["events"][0]["matches"][0], {"name": "Cup"}, {"ok": False}))[0])
         self.run_(answer(bad))
         self.assertFalse(os.path.exists(self.out))
         with open(self.log, encoding="utf-8") as f:
-            self.assertIn("figures in the text", f.read())
+            self.assertIn("numbers not in the input", f.read())
+
+    def test_grounded_number_allowed(self):
+        inp = S.match_input(bundle()["data"]["events"][0]["matches"][0], {"name": "Cup"}, {"ok": False})
+        self.assertEqual(S.check(GOOD, inp), [])            # 65% rounds the input's 65.1%
+
+    def test_keys_and_underdog_path_required(self):
+        inp = S.match_input(bundle()["data"]["events"][0]["matches"][0], {"name": "Cup"}, {"ok": False})
+        errs = S.check(dict(GOOD, keys=[], underdog_path=""), inp)
+        self.assertTrue(any(e.startswith("keys") for e in errs) and "no underdog path" in errs)
+
+    def test_stored_with_keys_and_path(self):
+        self.run_(answer(GOOD))
+        s = self.store()["summaries"]["cup-1"]
+        self.assertEqual((len(s["keys"]), s["underdog"], s["prompt_v"]), (2, "Bravo", S.PROMPT_VERSION))
+        self.assertTrue(s["underdog_path"].startswith("Bravo"))
 
     def test_favourite_must_be_named(self):
         inp = S.match_input(bundle()["data"]["events"][0]["matches"][0], {"name": "Cup"}, {"ok": False})
@@ -91,8 +113,29 @@ class NamesWithDigitsTest(unittest.TestCase):
     def test_digits_inside_names_are_fine(self):
         m = dict(bundle()["data"]["events"][0]["matches"][0], t1="9z Team", t2="3DMAX")
         inp = S.match_input(m, {"name": "Season 24 Finals"}, {"ok": False})
-        ok = {"headline": "9z Team edge it", "summary": "The model leans to 9z Team over 3DMAX at Season 24 Finals."}
+        ok = dict(GOOD, headline="9z Team edge it",
+                  summary=GOOD["summary"].replace("Alpha", "9z Team").replace("Bravo", "3DMAX")
+                  + " The stage is Season 24 Finals.")
+        ok["underdog_path"] = "3DMAX need an early map."
         self.assertEqual(S.check(ok, inp), [])
+
+
+class TeamBriefTest(unittest.TestCase):
+    def test_brief_from_the_bundle_before_the_match(self):
+        m = bundle()["data"]["events"][0]["matches"][0]
+        day = m["day"]
+        b = {"data": {"teams": {
+            "Alpha": {"rank": 3, "elo": 1600, "region": "Europe", "trace": [["2026-04-01", 1550], ["2026-05-30", 1600]],
+                      "results": [{"date": day, "opp": "Bravo", "score": "2-0", "won": True, "event": "Cup"},
+                                  {"date": "2026-05-28", "opp": "Bravo", "score": "2-1", "won": True, "event": "Cup"}],
+                      "roster": [{"id": "p1"}, {"id": "c1", "coach": True}]},
+            "Bravo": {"rank": 9}}}}
+        tb = S.team_brief("Alpha", dict(m, pred=dict(PRED, mr={"Alpha": {"Nuke": [0.75, 8]}})), {"matches": []}, b)
+        self.assertEqual(len(tb["last_series_newest_first"]), 1)       # the match day itself is left out
+        self.assertEqual(tb["last_series_newest_first"][0]["opponent_rank"], 9)
+        self.assertEqual(tb["elo_change_last_30_days"], 50)
+        self.assertEqual(tb["map_pool_last_90_days"], {"Nuke": "won 75.0% of 8 maps"})
+        self.assertEqual(tb["roster"], ["p1", "coach c1"])
 
 
 class CacheBudgetKeyTest(Base):
