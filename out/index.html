@@ -2846,9 +2846,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .sm-fo .logo { width: 1.3rem; height: 1.3rem; }
 .sm-tbw { overflow-x: auto; }
 .sm-tb td .logo { width: 1.2rem; height: 1.2rem; vertical-align: middle; margin-right: .3rem; }
-.sm-sim { padding: .9rem 1.1rem; }
-.sm-sim .btn { margin-left: auto; align-self: center; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; }
-.sm-sim .btn .ico { width: .9rem; height: .9rem; }
 
 @media (max-width: 1280px) {
   .mc-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2898,8 +2895,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .sm-r > .sm-pk:nth-of-type(2) { grid-area: b; }
   .sm-r > .sm-sc { grid-area: sc; }
   .sm-r > .sm-fo { grid-area: fo; justify-self: end; }
-  .sm-sim .mc-sh { flex-wrap: wrap; }
-  .sm-sim .btn { margin-left: 0; }
 }
 /* ===== end FE-A css ===== */
 /* ===== FE-B css ===== */
@@ -7305,9 +7300,7 @@ function viewSimulate() {
       <p class="sm-note dim">Your picks are saved in this browser's own storage. Each visitor has their own; nothing is sent anywhere or shared with anyone else.</p></section>
     <section class="mc-p mc-tb sm-list"><div class="mc-hd sm" role="row"><span>Start</span><span>Team 1</span><span></span><span>Team 2</span><span>Score call</span><span>Face-Off</span><span>Event</span></div>
       ${open.length ? list : `<p class="empty">No matches in the next 7 days to pick.</p>`}</section>
-    ${table}
-    <section class="mc-p sm-sim"><header class="mc-sh">${MC_I.pad}<div><h2>Simulate any matchup</h2><p>Put any two teams head to head in any format and see the model's call, veto and scorelines.</p></div>
-      <a class="btn" href="#home">Open the matchup simulator ${HI.arrow}</a></header></section></div></div>`;
+    ${table}</div></div>`;
 }
 
 document.addEventListener("click", e => {
