@@ -220413,5 +220413,424 @@
   "ext_match_id": null,
   "tier": "C",
   "kind": "qualifier"
+ },
+ {
+  "match_id": "34c33baf7466",
+  "date": "2026-10-20",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "BAKS Esports",
+  "team_b": "ILLYRIANS",
+  "winner": "BAKS Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "ILLYRIANS"
+   },
+   {
+    "map": "Dust2",
+    "winner": "BAKS Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "BAKS Esports"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399321",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "453a7fdf5e7e",
+  "date": "2026-10-20",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Team ACES",
+  "team_b": "Team Spirit Academy",
+  "winner": "Team Spirit Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "Team ACES"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Team Spirit Academy"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Team Spirit Academy"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399322",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "75b361150ea9",
+  "date": "2026-10-20",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "FORZE Reload",
+  "team_b": "Azuolas",
+  "winner": "FORZE Reload",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Azuolas"
+   },
+   {
+    "map": "Mirage",
+    "winner": "FORZE Reload"
+   },
+   {
+    "map": "Ancient",
+    "winner": "FORZE Reload"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399485",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "f9fecf1d39f0",
+  "date": "2026-10-20",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "ex-RUSTEC",
+  "team_b": "mellren",
+  "winner": "ex-RUSTEC",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "ex-RUSTEC"
+   },
+   {
+    "map": "Ancient",
+    "winner": "ex-RUSTEC"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399487",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "26bc756f9c45",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "ASTRAL Esports",
+  "team_b": "FaZe Clan",
+  "winner": "FaZe Clan",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "ASTRAL Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "FaZe Clan"
+   },
+   {
+    "map": "Cache",
+    "winner": "FaZe Clan"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399610",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "026c215e75c3",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "BBL Esports",
+  "team_b": "BC.Game Esports",
+  "winner": "BC.Game Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BC.Game Esports"
+   },
+   {
+    "map": "Nuke",
+    "winner": "BC.Game Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399613",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "3db4ba6b2b05",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "ENVY",
+  "team_b": "BASEMENT BOYS",
+  "winner": "BASEMENT BOYS",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "BASEMENT BOYS"
+   },
+   {
+    "map": "Cache",
+    "winner": "BASEMENT BOYS"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399612",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "08a3a5b1e52e",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "HEROIC",
+  "team_b": "HYPERSPIRIT",
+  "winner": "HEROIC",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "HEROIC"
+   },
+   {
+    "map": "Ancient",
+    "winner": "HEROIC"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399614",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "f8e848ec92ba",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "INFINITE",
+  "team_b": "Eternal Fire",
+  "winner": "Eternal Fire",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Eternal Fire"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Eternal Fire"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399611",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "9ab64e742436",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "SAW",
+  "team_b": "SINNERS Esports",
+  "winner": "SINNERS Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "SINNERS Esports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "SINNERS Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399615",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "38cf69d6e8e4",
+  "date": "2026-10-20",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "GenOne",
+  "team_b": "Bushido Wildcats",
+  "winner": "Bushido Wildcats",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Bushido Wildcats"
+   },
+   {
+    "map": "Anubis",
+    "winner": "GenOne"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Bushido Wildcats"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399099",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "378c6bbcdb0f",
+  "date": "2026-10-20",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "ex-Zero Tenacity",
+  "team_b": "FORZE Reload",
+  "winner": "ex-Zero Tenacity",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "ex-Zero Tenacity"
+   },
+   {
+    "map": "Cache",
+    "winner": "FORZE Reload"
+   },
+   {
+    "map": "Nuke",
+    "winner": "ex-Zero Tenacity"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399100",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "80116ece058d",
+  "date": "2026-10-20",
+  "event": "PGL Bucharest 2027: Closed Qualifier",
+  "team_a": "Betclic Apogee Esports",
+  "team_b": "Team Nemesis",
+  "winner": "Betclic Apogee Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "Betclic Apogee Esports"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Betclic Apogee Esports"
+   }
+  ],
+  "event_page": "PGL/2027/Bucharest/Qualifier",
+  "ext_match_id": "2399666",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "75fdf1502a1c",
+  "date": "2026-10-20",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "Sangal Esports",
+  "team_b": "Aurora Young Blud",
+  "winner": "Sangal Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "Sangal Esports"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Sangal Esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399777",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "4f65267eab2d",
+  "date": "2026-10-20",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "ex-RUSTEC",
+  "team_b": "Metizport",
+  "winner": "Metizport",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "Metizport"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Metizport"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399776",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "91ac7a77b562",
+  "date": "2026-10-20",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "100RA",
+  "team_b": "theONE 1337",
+  "winner": "theONE 1337",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "theONE 1337"
+   },
+   {
+    "map": "Nuke",
+    "winner": "100RA"
+   },
+   {
+    "map": "Inferno",
+    "winner": "theONE 1337"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "9db00e81039e",
+  "date": "2026-10-20",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "The Audacity",
+  "team_b": "SPACE",
+  "winner": "The Audacity",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "The Audacity"
+   },
+   {
+    "map": "Ancient",
+    "winner": "The Audacity"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
  }
 ]
