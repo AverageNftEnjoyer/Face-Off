@@ -11,6 +11,10 @@ the guard.
 SCOPE: every team with an unfinished match in the next SCOPE_DAYS days.
 
 FAILS (exit 1) when, for a team in scope:
+  never read    no cached Liquipedia team page and no record that one was
+                looked up: the pipeline never asked for it.
+  absence stale Liquipedia once answered that the team has no page, but that
+                answer is older than SLA_DAYS (not re-checked).
   unverified    its Liquipedia team page was not answered by Liquipedia within
                 SLA_DAYS (data/roster_status.json, written by every daily
                 refresh; the page's own cache stamp also counts, since a page
@@ -27,6 +31,13 @@ FAILS (exit 1) when, for a team in scope:
                 That is the 2026-10-20 MongolZ failure; roster_flags now reads
                 the squad history, so this fires only if that regresses.
 WARNS (printed, never fails) when:
+  no team page  Liquipedia answered within SLA_DAYS that the team has no page
+                (a lookup that ran and found nothing: lpfetch's missing-page
+                record, re-confirmed by roster_status.json). Nothing upstream
+                can be read, so the roster is unverified: the site marks it so
+                ("absent" in the result). E.g. "PRIVATE", 1win Private Club's
+                undisclosed team, whose team template links a page that does
+                not exist.
   lineup lag    the newest published five-man lineup (data/lineups.json, Valve,
                 monthly) predates the team's last squad move. The site no longer
                 reads a lineup change from those files (roster_flags uses the
@@ -88,6 +99,14 @@ def scope(events, today, days=SCOPE_DAYS):
     return out
 
 
+def missing_pages(teams):
+    """{team: date Liquipedia last answered that its page does not exist}, from
+    the cached responses (lpfetch's missing-page record; no network)."""
+    import lpfetch
+    lpfetch.cached_pages()
+    return {t: lpfetch._MISSING[t][:10] for t in teams if lpfetch._MISSING.get(t)}
+
+
 def page_rosters(teams):
     """{team: (sorted active player ids, cache fetched date or None)} from the
     cached Liquipedia team pages (no network)."""
@@ -105,7 +124,7 @@ def page_rosters(teams):
     return out
 
 
-def assess(today, teams, checked, squads, pages, shown, published=None, cards=None):
+def assess(today, teams, checked, squads, pages, shown, published=None, cards=None, absent=None):
     """Pure assessment. -> {"asof", "sla_days", "teams": n, "fail": {team: [reason]},
     "warn": {team: [reason]}}
       teams      {team: first upcoming match day}
@@ -114,15 +133,27 @@ def assess(today, teams, checked, squads, pages, shown, published=None, cards=No
       pages      {team: (active ids, cache fetched date)} (page_rosters)
       shown      {team: player ids the site shows} (assets.json, coaches out)
       published  {team: date of the newest published five-man lineup} (optional)
-      cards      {team: [roster flags the site shows for it today]} (optional)"""
+      cards      {team: [roster flags the site shows for it today]} (optional)
+      absent     {team: date Liquipedia answered that its page does not exist} (optional)
+    -> also "absent": {team: reason} for teams verifiably without a page"""
     import roster_state as RS
     day = today.isoformat()
-    fail, warn = {}, {}
+    fail, warn, gone = {}, {}, {}
+    absent = absent or {}
     for t in sorted(teams):
         f, w = [], []
         page = pages.get(t)
         seen = max([d for d in (checked.get(t), page[1] if page else None) if d] or [""]) or None
-        if not page:
+        if not page and t in absent:
+            # a lookup ran and found no page: an external absence, not our gap, as long
+            # as it was re-confirmed within the SLA (the page may since have been made)
+            when = max(d for d in (checked.get(t), absent[t]) if d)
+            if (today - date.fromisoformat(when)).days > SLA_DAYS:
+                f.append(f"Liquipedia reported no team page on {when}, not re-checked within {SLA_DAYS} days")
+            else:
+                gone[t] = f"no Liquipedia team page (Liquipedia reported it missing, last checked {when}): roster unverified"
+                w.append(gone[t])
+        elif not page:
             f.append("no cached Liquipedia team page: its roster has never been read")
         elif not seen or (today - date.fromisoformat(seen)).days > SLA_DAYS:
             age = f"{(today - date.fromisoformat(seen)).days} days ago" if seen else "never"
@@ -142,7 +173,7 @@ def assess(today, teams, checked, squads, pages, shown, published=None, cards=No
             if fl.get("src") == "lineups" and last and (fl.get("thru") or "") < last:
                 f.append(f"the match card's roster note comes from five-man lineups known through {fl.get('thru')}, "
                          f"before the {last} squad move: \"{fl.get('r')}\"")
-        if not rows:
+        if not rows and t not in gone:
             w.append("no Liquipedia squad history: lineup changes come only from Valve's monthly files and hand overrides")
         elif published and published.get(t):
             if last and published[t] < last:
@@ -152,7 +183,7 @@ def assess(today, teams, checked, squads, pages, shown, published=None, cards=No
             fail[t] = f
         if w:
             warn[t] = w
-    return {"asof": day, "sla_days": SLA_DAYS, "teams": len(teams), "fail": fail, "warn": warn}
+    return {"asof": day, "sla_days": SLA_DAYS, "teams": len(teams), "fail": fail, "warn": warn, "absent": gone}
 
 
 def run(today=None):
@@ -174,7 +205,7 @@ def run(today=None):
     fl = RF.load_flagger(matches)
     cards = {t: fl.flags(t, today.isoformat()) for t in teams}
     return assess(today, teams, status.get("checked") or {}, store.get("squads") or {},
-                  page_rosters(teams), shown, published, cards)
+                  page_rosters(teams), shown, published, cards, missing_pages(teams))
 
 
 def report(res, out=sys.stdout, gh=None):
@@ -183,7 +214,9 @@ def report(res, out=sys.stdout, gh=None):
     nf = len(res["fail"])
     head = (f"ROSTER DATA STALE: {nf} of {res['teams']} teams with an upcoming match"
             if nf else f"roster data current: {res['teams']} teams with an upcoming match "
-                       f"(team pages verified within {res['sla_days']} days, squad data matches)")
+                       f"(team pages verified within {res['sla_days']} days, squad data matches)"
+            + (f"; ROSTER UNVERIFIED for {len(res.get('absent') or {})} with no Liquipedia team page: "
+               f"{', '.join(sorted(res['absent']))}" if res.get("absent") else ""))
     bar = "=" * len(head)
     print(bar if nf else "", head, bar if nf else "", sep="\n" if nf else "", file=out)
     for t, rs in res["fail"].items():

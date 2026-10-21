@@ -81,6 +81,14 @@ The check **fails** on any of these:
 | site behind | the roster the site shows differs from the team page |
 | card stale | a card's roster note comes from lineups that end before the last squad move (the 2026-10-20 failure) |
 
+A team with no cached page is split three ways. If it was never looked up,
+that's our gap: **fail**. If Liquipedia answered "missing" within the SLA, it's an
+external absence: **warn**, and the match card shows "Roster unverified: no
+Liquipedia team page". If it was reported missing but not re-checked within the
+SLA: **fail**. (CI 2026-10-20 failed on "PRIVATE", 1win Private Club's undisclosed
+team. Its team template links a page that does not exist; five lookups,
+14–20 Oct, all answered "missing".)
+
 It **warns** on these, without failing: Valve lineups lag the last squad move
 (context only, since the card no longer uses them), and teams with no squad
 history.

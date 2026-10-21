@@ -507,7 +507,7 @@ def roster_freshness_data(as_of):
     import roster_freshness as RFR
     res = RFR.run(as_of)
     RFR.report(res, out=sys.stderr)
-    return {"asof": res["asof"], "sla": res["sla_days"], "fail": res["fail"]}
+    return {"asof": res["asof"], "sla": res["sla_days"], "fail": res["fail"], "absent": res["absent"]}
 
 
 def roster_flag_data(all_matches, events, teams, players, as_of):

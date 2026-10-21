@@ -4151,10 +4151,11 @@ function rfPanel(sides, cls = {}) {
    Each side's Liquipedia squad as of the match day: how many series this exact five
    has played together, the last moves and when. DISPLAY ONLY, like the flags.
    m.rs = {a, b}: {t: [series, maps], a: as-of, c: last move, d: days, n, m: [[date, player, in|out]]}.
-   DATA.rfresh.fail lists teams whose roster data failed checks/roster_freshness.py. */
+   DATA.rfresh.fail lists teams whose roster data failed checks/roster_freshness.py; DATA.rfresh.absent
+   the teams Liquipedia has no page for (roster unverified). */
 function rsLine(t, s) {
-  const bad = ((DATA.rfresh || {}).fail || {})[t];
-  if (!s && !bad) return "";
+  const bad = ((DATA.rfresh || {}).fail || {})[t], gone = ((DATA.rfresh || {}).absent || {})[t];
+  if (!s && !bad && !gone) return "";
   let txt = "";
   if (s) {
     const [n, maps] = s.t;
@@ -4166,7 +4167,8 @@ function rsLine(t, s) {
       : s.c ? `; last roster move ${fmtDate(s.c)}, ${s.d} days before` : ""}`;
   }
   return `<li${bad ? ` class="stale"` : ""}><b>${esc(t)}</b> ${esc(txt)}${s ? ` <span class="small dim">as of ${esc(fmtDate(s.a))}</span>` : ""}${bad
-    ? `<span class="rs-stale">${ICON.caution}Roster data stale: ${esc(bad.join("; "))}</span>` : ""}</li>`;
+    ? `<span class="rs-stale">${ICON.caution}Roster data stale: ${esc(bad.join("; "))}</span>` : ""}${gone
+    ? `<span class="rs-stale">${ICON.caution}Roster unverified: no Liquipedia team page</span>` : ""}</li>`;
 }
 function rsPanel(rs, a, b) {
   const rows = rsLine(a, rs && rs.a) + rsLine(b, rs && rs.b);

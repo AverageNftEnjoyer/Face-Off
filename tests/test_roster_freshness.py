@@ -57,6 +57,24 @@ class TestFreshnessCheck(unittest.TestCase):
         res = assess(shown={"T": ["a", "b", "c", "old1", "old2"]})
         self.assertTrue(any("site shows" in r for r in res["fail"]["T"]))
 
+    def test_team_with_no_liquipedia_page(self):
+        # CI 2026-10-20: "PRIVATE" (1win Private Club's undisclosed team) had an upcoming
+        # match; its team template links a page that does not exist, and the lookup
+        # that ran said "missing". A proven, recently re-checked absence warns and
+        # marks the roster unverified; it does not fail the build.
+        base = dict(teams={"PRIVATE": "2026-10-20"}, checked={"PRIVATE": "2026-10-20"}, squads={},
+                    pages={}, shown={})
+        res = RFR.assess(date(2026, 10, 20), **base, absent={"PRIVATE": "2026-10-20"})
+        self.assertEqual(res["fail"], {})
+        self.assertIn("PRIVATE", res["absent"])
+        # never looked up at all (our pipeline's gap): still a hard fail
+        res = RFR.assess(date(2026, 10, 20), **base)
+        self.assertIn("never been read", res["fail"]["PRIVATE"][0])
+        # reported missing once, but not re-checked within the SLA: fail
+        old = dict(base, checked={})
+        res = RFR.assess(date(2026, 10, 20), **old, absent={"PRIVATE": "2026-10-14"})
+        self.assertIn("not re-checked", res["fail"]["PRIVATE"][0])
+
     def test_out_of_scope_team_is_not_checked(self):
         self.assertEqual(RFR.assess(TODAY, {}, {}, {"T": SQUAD}, {}, {})["teams"], 0)
 
