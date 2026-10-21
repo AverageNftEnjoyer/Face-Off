@@ -1,7 +1,9 @@
 {
- "ok": true,
- "stale_pages": [],
- "stale_since": null,
+ "ok": false,
+ "stale_pages": [
+  "1win Private Club/2"
+ ],
+ "stale_since": "2026-10-21T21:39:23Z",
  "postgres": {
   "ok": true,
   "at": "2026-10-21T18:03:23Z",
