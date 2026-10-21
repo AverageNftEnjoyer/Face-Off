@@ -214883,6 +214883,29 @@
   "kind": "main"
  },
  {
+  "match_id": "79cf647ea9b3",
+  "date": "2026-10-20",
+  "event": "DraculaN Season 7",
+  "team_a": "ENVY",
+  "team_b": "INFINITE",
+  "winner": "ENVY",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "ENVY"
+   },
+   {
+    "map": "Dust2",
+    "winner": "ENVY"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399620",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "08a3a5b1e52e",
   "date": "2026-10-20",
   "event": "DraculaN Season 7",
@@ -215275,6 +215298,29 @@
   "kind": "main"
  },
  {
+  "match_id": "4f1a49df995b",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Team ACES",
+  "team_b": "The Last Resort",
+  "winner": "Team ACES",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "Team ACES"
+   },
+   {
+    "map": "Cache",
+    "winner": "Team ACES"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399326",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "adab8074b5cb",
   "date": "2026-10-21",
   "event": "CCT Europe 2026 Series #12",
@@ -215356,6 +215402,33 @@
   "kind": "main"
  },
  {
+  "match_id": "fe517f649727",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "BASEMENT BOYS",
+  "team_b": "Iberian Soul",
+  "winner": "BASEMENT BOYS",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BASEMENT BOYS"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Iberian Soul"
+   },
+   {
+    "map": "Ancient",
+    "winner": "BASEMENT BOYS"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399627",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "edc7fcfce3fd",
   "date": "2026-10-21",
   "event": "DraculaN Season 7",
@@ -215379,6 +215452,33 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399625",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "79b8c7213c54",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "FaZe Clan",
+  "team_b": "ENVY",
+  "winner": "FaZe Clan",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "FaZe Clan"
+   },
+   {
+    "map": "Dust2",
+    "winner": "ENVY"
+   },
+   {
+    "map": "Anubis",
+    "winner": "FaZe Clan"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399628",
   "tier": "B",
   "kind": "main"
  },
@@ -215410,6 +215510,29 @@
   "kind": "main"
  },
  {
+  "match_id": "22be73590da3",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "HEROIC",
+  "team_b": "BBL Esports",
+  "winner": "HEROIC",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "HEROIC"
+   },
+   {
+    "map": "Inferno",
+    "winner": "HEROIC"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399629",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "b2d01a7de5f3",
   "date": "2026-10-21",
   "event": "DraculaN Season 7",
@@ -215433,6 +215556,33 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399623",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "c0846ba41fa6",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "Nexus Gaming",
+  "team_b": "SAW",
+  "winner": "Nexus Gaming",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "SAW"
+   },
+   {
+    "map": "Anubis",
+    "winner": "Nexus Gaming"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Nexus Gaming"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399626",
   "tier": "B",
   "kind": "main"
  },
@@ -215556,6 +215706,33 @@
   ],
   "event_page": "Stake Ranked/Episode 6/Qualifier",
   "ext_match_id": "2399780",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "be534a771a2c",
+  "date": "2026-10-21",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "Sangal Esports",
+  "team_b": "BRUTE",
+  "winner": "Sangal Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "BRUTE"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Sangal Esports"
+   },
+   {
+    "map": "Anubis",
+    "winner": "Sangal Esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399782",
   "tier": "B",
   "kind": "qualifier"
  }

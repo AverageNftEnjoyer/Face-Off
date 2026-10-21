@@ -55676,6 +55676,28 @@
   "tier": "A"
  },
  {
+  "match_id": "ff5ddf39aaf1",
+  "date": "2026-10-21",
+  "event": "1win Private Club #2",
+  "team_a": "PRIVATE",
+  "team_b": "The MongolZ",
+  "winner": "The MongolZ",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "The MongolZ"
+   },
+   {
+    "map": "Ancient",
+    "winner": "The MongolZ"
+   }
+  ],
+  "event_page": "1win Private Club/2",
+  "ext_match_id": "2399000",
+  "tier": "A"
+ },
+ {
   "match_id": "1f6e71408afb",
   "date": "2026-10-21",
   "event": "1win Private Club #2",

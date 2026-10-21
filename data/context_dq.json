@@ -1,7 +1,7 @@
 {
  "environment": {
-  "lan": 1543,
-  "online": 7338,
+  "lan": 1548,
+  "online": 7340,
   "resolved_pct": 98.8,
   "unknown": 111
  },
@@ -22,7 +22,7 @@
   "no_retrieved_at": 0
  },
  "lineups": {
-  "match": 17118,
+  "match": 17132,
   "match_pct": 95.2,
   "missing": 651,
   "missing_pct": 3.6,
@@ -33,16 +33,16 @@
  "pool": 80,
  "run": {
   "absent": 0,
-  "added": 0,
-  "lineage_refreshed": 0,
-  "unchanged": 8992,
-  "updated": 0
+  "added": 7,
+  "lineage_refreshed": 126,
+  "unchanged": 8864,
+  "updated": 2
  },
  "store": {
   "api": "1.0",
   "events": 299,
   "newest_record": "2026-10-21",
-  "records": 8992,
+  "records": 8999,
   "refreshed": "2026-10-21",
   "schema": 1
  }
