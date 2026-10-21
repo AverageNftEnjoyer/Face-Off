@@ -259,6 +259,21 @@ CONFIG = {
     # Not 0.92*0.88=0.81 (that double-penalizes one absence); the IGL loss is
     # treated as incremental on top of the stand-in disruption.
 
+    # --- newcomer: log-odds against a team with fewer than newcomer_series
+    # prior S/A series that arrived after the data began (factor 7b). Even
+    # starting at 1350 Elo, new teams were overrated: on 225 held-out BO3
+    # newcomer series (evaluation/newcomer_check.py, 2026-10-21) the engine gave
+    # them 37.1% and they won 32.0%. With this factor at the walk-forward pick
+    # (flat 0.3, the fold majority) they are priced at 32.3%; accuracy 64.9% ->
+    # 68.0%; graded rows unchanged (they carry no newcomer input). Shipped by the
+    # owner's call on direction and calibration: the log-loss gain (-0.0028, CI
+    # [-0.0183, +0.0131]) did not reach significance (N1 failed; N2, N3 passed).
+    # A larger starting offset (lever A) was rejected: it hurts graded rows. ---
+    "w_newcomer": 0.3,
+    "newcomer_shape": "flat",
+    "newcomer_series": 5,
+    "newcomer_cv": 0.5,
+
     # --- stakes / motivation ---
     "stakes_mult": 1.03,
     # Odds multiplier per stakes LEVEL of difference (none=0, qualification=1,
@@ -950,6 +965,25 @@ def _compute(m):
     note = ("; ".join(rnotes) if rnotes else "both full strength") + " (odds multiplier)"
     factors.append(["roster", d, (CONFIG["roster_cv"] * d) ** 2,
                     1.0 if rnotes else 0.0, note])
+
+    # 7b. newcomer -- a team new to S/A play (backtest.History.newcomer_prior:
+    #     "newcomer_a"/"newcomer_b" = its prior S/A series, < newcomer_series) is
+    #     marked down on the odds; "taper" fades the penalty out by its 5th series.
+    #     Only added when it moves the number, so every other call is unchanged.
+    def newness(v):
+        if v is None:
+            return 0.0
+        n, k = _count(v), CONFIG["newcomer_series"]
+        if CONFIG["newcomer_shape"] == "taper":
+            return max(0.0, (k - n) / k)
+        return 1.0 if n < k else 0.0
+    nw_a, nw_b = newness(m.get("newcomer_a")), newness(m.get("newcomer_b"))
+    d = -CONFIG["w_newcomer"] * (nw_a - nw_b)
+    if d:
+        who = [f"{nm} ({int(_count(m[k]))} prior S/A series)" for nm, k, w in
+               ((a_name, "newcomer_a", nw_a), (b_name, "newcomer_b", nw_b)) if w]
+        factors.append(["newcomer", d, (CONFIG["newcomer_cv"] * d) ** 2, 1.0,
+                        "new to S/A events: " + ", ".join(who)])
 
     # 8. map-pool depth -- shown as evidence, weight 0 (no held-out signal
     #    beyond strength, map_depth_check, removed 2026-10-13, in git history). Zero delta and zero

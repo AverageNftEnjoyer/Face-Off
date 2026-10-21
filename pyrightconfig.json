@@ -8,6 +8,7 @@
     "checks",
     "viewer",
     "api",
-    "db"
+    "db",
+    "context"
   ]
 }

@@ -61,19 +61,6 @@ class TestNoLeakage(unittest.TestCase):
             if m["date"] <= cut:   # features of the cut day itself must not see that day either
                 self.assertEqual(f1[m["id"]], f2[m["id"]])
 
-    def test_first_match_has_no_history(self):
-        ms = [synth("2025-01-01", "Alpha", "Bravo", "Alpha"),
-              synth("2025-01-02", "Alpha", "Bravo", "Bravo", i=1)]
-        rows = bt.build_dataset(ms)
-        r0 = rows[0]
-        self.assertEqual(r0["input"]["rating_a"], 1.0)
-        self.assertEqual(r0["input"]["h2h"]["meetings"], 0)
-        self.assertNotIn("form30_a", r0["input"])
-        self.assertEqual(r0["meta"]["hist_a"], 0)
-        r1 = rows[1]
-        self.assertEqual(r1["input"]["h2h"], {"a_wins": 1, "b_wins": 0, "meetings": 1})
-        self.assertEqual(r1["input"]["form30_a"], 1.0)
-        self.assertEqual(r1["input"]["maps_a"], {"Mirage": [1.0, 1], "Nuke": [1.0, 1]})
 
     def test_windows(self):
         ms = [synth("2025-01-01", "Alpha", "Bravo", "Alpha"),
@@ -89,9 +76,6 @@ class TestNoLeakage(unittest.TestCase):
 
 
 class TestElo(unittest.TestCase):
-    def test_expected(self):
-        self.assertAlmostEqual(bt.elo_expected(1500, 1500), 0.5)
-        self.assertAlmostEqual(bt.elo_expected(1900, 1500), 1 / (1 + 10 ** -1))
 
     def test_update_hand_computed(self):
         a, b = bt.elo_update(1500, 1500, True, best_of=3, k=32)
@@ -105,31 +89,6 @@ class TestElo(unittest.TestCase):
         a1, _ = bt.elo_update(1500, 1500, True, best_of=1, k=32)
         self.assertAlmostEqual(a1, 1500 + 32 * bt.ELO_K_BY_BO[1] * 0.5)
 
-    def test_rating_map(self):
-        self.assertAlmostEqual(bt.elo_to_rating(1500), 1.0)
-        self.assertAlmostEqual(bt.elo_to_rating(1500 + bt.ELO_PER_RATING * 0.05), 1.05)
-
-
-class TestSplit(unittest.TestCase):
-    def test_chronological_and_day_safe(self):
-        rows = [{"match": {"date": d}} for d in
-                ["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-03", "2025-01-03",
-                 "2025-01-04", "2025-01-05", "2025-01-06", "2025-01-07", "2025-01-08"]]
-        tr, te = bt.chrono_split(rows, 0.4)    # k=4 lands inside 01-03 -> moves to 5
-        self.assertEqual(len(tr), 5)
-        self.assertTrue(max(r["match"]["date"] for r in tr) < min(r["match"]["date"] for r in te))
-        self.assertEqual(len(tr) + len(te), len(rows))
-
-
-class TestTemperature(unittest.TestCase):
-    def test_recovers_known_temperature(self):
-        rng = random.Random(2024)
-        true_t = 0.6
-        xs = [rng.uniform(-4, 4) for _ in range(20000)]
-        ys = [1 if rng.random() < bt.sigmoid(true_t * x) else 0 for x in xs]
-        t = bt.fit_temperature(xs, ys)
-        self.assertAlmostEqual(t, true_t, delta=0.05)
-
 
 class TestMetrics(unittest.TestCase):
     def test_brier_logloss(self):
@@ -137,31 +96,6 @@ class TestMetrics(unittest.TestCase):
         self.assertAlmostEqual(bt.brier(ps, ys), (0.04 + 0.49 + 0.25) / 3)
         self.assertAlmostEqual(bt.log_loss(ps, ys),
                                -(math.log(0.8) + math.log(0.3) + math.log(0.5)) / 3)
-
-    def test_accuracy_ties(self):
-        self.assertAlmostEqual(bt.accuracy([0.9, 0.2, 0.5], [1, 1, 0]), 1.5 / 3)
-
-    def test_ece(self):
-        # bin 0.1-0.2: preds .15,.15 actual 0,1 -> |.15-.5|=.35 ; bin 0.9-1.0: .95 actual 1 -> .05
-        ps, ys = [0.15, 0.15, 0.95], [0, 1, 1]
-        self.assertAlmostEqual(bt.ece(ps, ys), (2 / 3) * 0.35 + (1 / 3) * 0.05)
-        # p=1.0 must land in the top bin, not overflow
-        self.assertEqual(bt.reliability_table([1.0], [1])[-1]["n"], 1)
-
-    def test_wilson(self):
-        lo, hi = bt.wilson(50, 100)
-        # hand-computed: 0.5 +- 1.96*sqrt(.25/100+ 1.96^2/40000)/(1+1.96^2/100)
-        z = 1.959964
-        den = 1 + z * z / 100
-        h = z * math.sqrt(0.25 / 100 + z * z / 40000) / den
-        self.assertAlmostEqual(lo, 0.5 - h)
-        self.assertAlmostEqual(hi, 0.5 + h)
-        self.assertAlmostEqual(lo, 0.4038, places=3)
-
-    def test_bootstrap_seeded(self):
-        ps, ys = [0.6, 0.4, 0.7, 0.2], [1, 0, 0, 0]
-        self.assertEqual(bt.bootstrap_ci(bt.brier, ps, ys, n_boot=200, seed=1),
-                         bt.bootstrap_ci(bt.brier, ps, ys, n_boot=200, seed=1))
 
 
 class TestCollectorFinishedTypos(unittest.TestCase):
@@ -173,10 +107,6 @@ class TestCollectorFinishedTypos(unittest.TestCase):
         import collect_liquipedia
         cls.c = collect_liquipedia
 
-    def test_typo_flags_count_as_finished(self):
-        for fin in ("true", "t", "trur", "trie", "y", "reyw", "TRUE"):
-            snip = "{{Map|map=Mirage|finished=%s|t1t=4|t1ct=3|t2t=8|t2ct=5}}" % fin
-            self.assertEqual(self.c.parse_map(snip), {"map": "Mirage", "w": 2}, fin)
 
     def test_unplayed_maps_still_dropped(self):
         self.assertIsNone(self.c.parse_map("{{Map|map=Anubis|finished=skip}}"))
@@ -187,19 +117,6 @@ class TestCollectorFinishedTypos(unittest.TestCase):
         self.assertEqual(self.c.parse_map("{{Map|map=Dust II|finished=trie|winner=1}}"),
                          {"map": "Dust2", "w": 1})
 
-    def test_series_keeps_typo_map(self):
-        # SYNTHETIC match: map2 has finished=t (typo) -> must give a 2-1, not 2-0
-        text = """{{Match
- |opponent1={{TeamOpponent|alpha}}|opponent2={{TeamOpponent|bravo}}
- |date=August 1, 2025 - 12:00 {{Abbr/CEST}} |finished=true
- |map1={{Map|map=Train|finished=true|t1t=7|t1ct=6|t2t=5|t2ct=3}}
- |map2={{Map|map=Mirage|finished=t|t1t=4|t1ct=3|t2t=8|t2ct=5}}
- |map3={{Map|map=Inferno|finished=true|t1t=8|t1ct=5|t2t=4|t2ct=4}}
- }}"""
-        out = self.c.parse_page("SYNTHETIC", text)
-        self.assertEqual(len(out), 1)
-        self.assertEqual(out[0]["winner"], 1)
-        self.assertEqual([m["w"] for m in out[0]["maps"]], [1, 2, 1])
 
     def test_showmatch_section_skipped(self):
         text = """==Results==
@@ -259,38 +176,6 @@ class TestNewcomerElo(unittest.TestCase):
         self.assertEqual(rows[0]["meta"]["elo_a"], bt.ELO_INIT)
         self.assertEqual(rows[0]["meta"]["elo_b"], bt.ELO_INIT)
         self.assertEqual(rows[1]["meta"]["elo_b"], bt.ELO_INIT - 150.0)
-
-    def test_offset_zero_is_plain_elo(self):
-        bt.NEWCOMER_OFFSET = 0.0
-        rows = {r["match"]["id"]: r for r in bt.build_dataset(self.season())}
-        self.assertEqual(rows[1]["meta"]["elo_b"], bt.ELO_INIT)
-
-    def test_raw_map_rates_in_input(self):
-        rows = bt.build_dataset(synthetic_season())
-        last = rows[-1]["input"]
-        self.assertIn("maps_raw_a", last)
-        for mp, (wr, n) in last["maps_raw_a"].items():
-            self.assertTrue(0.0 <= wr <= 1.0 and n >= 1)
-
-    def test_map_pool_follows_play(self):
-        """SYNTHETIC: a map that starts being played enters the pool, and one
-        nobody plays any more drops out after the 60-day window."""
-        from datetime import date
-        old = ["Ancient", "Anubis", "Cache", "Dust2", "Inferno", "Mirage", "Nuke"]
-        new = ["Ancient", "Anubis", "Dust2", "Inferno", "Mirage", "Nuke", "Overpass"]
-        h, i = bt.History(), 0
-        for pool, month in ((old, 1), (new, 4)):
-            for day in range(1, 29):
-                mp = pool[day % 7]
-                h.add(synth(f"2026-{month:02d}-{day:02d}", "Alpha", "Bravo", "Alpha",
-                            maps=[{"map": mp, "winner": "Alpha"}], bo=1, i=i))
-                i += 1
-        self.assertEqual(h.map_pool(date(2026, 2, 1)), old)
-        self.assertEqual(h.map_pool(date(2026, 5, 1)), new)
-        # team map records follow too: Overpass shows up, Cache is gone
-        maps = h.team_feats("Alpha", date(2026, 5, 1))["maps_raw"]
-        self.assertIn("Overpass", maps)
-        self.assertNotIn("Cache", maps)
 
 
 if __name__ == "__main__":

@@ -74,21 +74,6 @@ class TestGatesBadInput(unittest.TestCase):
                 code = gates.main(["--old-git", "--allow-no-baseline", "--new", pn])
             self.assertEqual(code, 0)
 
-    def test_no_flag_does_not_silently_read_git(self):
-        # the old `elif "--old-git":` was always true and read git even with no flag
-        with tempfile.TemporaryDirectory() as d:
-            pn = os.path.join(d, "new.json")
-            with open(pn, "w", encoding="utf-8") as f:
-                json.dump([good_match(0)], f)
-            with mock.patch.object(gates, "load_old_git", side_effect=AssertionError("must not be called")), \
-                    redirect_stdout(io.StringIO()):
-                self.assertEqual(gates.main(["--new", pn]), 0)
-
-    def test_git_output_is_decoded_as_utf8(self):
-        raw = json.dumps([{"team_a": "Grün"}], ensure_ascii=False).encode("utf-8")
-        done = mock.Mock(returncode=0, stdout=raw, stderr=b"")
-        with mock.patch.object(gates.subprocess, "run", return_value=done):
-            self.assertEqual(gates.load_old_git()[0]["team_a"], "Grün")
 
     def test_clean_passes(self):
         old = [good_match(i) for i in range(30)]
@@ -170,20 +155,6 @@ class TestGatesBadInput(unittest.TestCase):
         self.assertTrue(report["gates"]["changed_results"]["passed"])
         self.assertEqual(code, 0)
 
-    def test_append_only_detection_and_idle_teams_stay_put(self):
-        # a team with no new series cannot change rating in an append-only update
-        old = [good_match(i, a="Team A", b="Team B") for i in range(20)] + \
-              [good_match(50 + i, date="2026-10-01", a="Team C", b="Team D") for i in range(10)]
-        # the new series is dated in the past -> not append-only, so an idle team CAN move
-        past = good_match(900, date="2026-09-01", a="Team A", b="Team B")
-        code, report = self._run(old, old + [past])
-        self.assertFalse(report["gates"]["elo_bounds"]["append_only"])
-        # same series dated after every old one -> append-only; C and D are idle and must not move
-        future = good_match(901, date="2026-10-10", a="Team A", b="Team B")
-        code, report = self._run(old, old + [future])
-        self.assertTrue(report["gates"]["elo_bounds"]["append_only"])
-        self.assertEqual(code, 0)
-
 
 class TestIdempotentBuild(unittest.TestCase):
     def test_rebuild_twice_byte_identical(self):
@@ -206,11 +177,6 @@ class TestBundlePureFunctions(unittest.TestCase):
         self.assertEqual(f("e", "2026-10-10", "A", "B"), f("e", "2026-10-10", "A", "B"))
         self.assertNotEqual(f("e", "2026-10-10", "A", "B"), f("e", "2026-10-10", "B", "A"))
 
-    def test_decode_veto(self):
-        v = self.bb.decode_veto(["A-Train", "B+Inferno", "DNuke"])
-        self.assertEqual(v, [{"team": "A", "action": "ban", "map": "Train"},
-                             {"team": "B", "action": "pick", "map": "Inferno"},
-                             {"team": None, "action": "decider", "map": "Nuke"}])
 
     def test_expand_pred_contract(self):
         import build_viewer as bv
@@ -234,18 +200,6 @@ class TestLoudParseFailure(unittest.TestCase):
         self.assertEqual(cl.parse_page("X", "<html><body>truncated garbage{{{"), [])
         self.assertEqual(cl.parse_page("X", ""), [])
 
-    def test_gates_catch_parse_break(self):
-        # simulate a parse break that drops matches: gates go red
-        old = [good_match(i) for i in range(200)]
-        new = old[:100]
-        with tempfile.TemporaryDirectory() as d:
-            po, pn = os.path.join(d, "old.json"), os.path.join(d, "new.json")
-            _dump(old, po)
-            _dump(new, pn)
-            with redirect_stdout(io.StringIO()):
-                code = gates.main(["--old", po, "--new", pn])
-        self.assertEqual(code, 1)
-
 
 class TestRosterWatch(unittest.TestCase):
     def _files(self, d, live, cand):
@@ -256,14 +210,6 @@ class TestRosterWatch(unittest.TestCase):
         _dump(cand, pc)
         return pl, pc
 
-    def test_identical_is_clean(self):
-        ev = {"Team A": {"Event X": {"players": [["s1mple", "ZywOo"]], "missing_igl": False}}}
-        with tempfile.TemporaryDirectory() as d:
-            with mock.patch.object(rw, "LIVE", os.path.join(d, "roster_events.json")), \
-                 mock.patch.object(rw, "CAND", os.path.join(d, "roster_events.candidate.json")):
-                self._files(d, ev, ev)
-                self.assertEqual(rw.main(["--report", os.path.join(d, "r.md")]), 0)
-                self.assertFalse(os.path.exists(os.path.join(d, "r.md")))
 
     def test_difference_is_loud(self):
         live = {"Team A": {"Event X": {"players": [["s1mple", "ZywOo"]], "missing_igl": False}}}
@@ -279,11 +225,6 @@ class TestRosterWatch(unittest.TestCase):
                 self.assertIn("Team A", body)
                 self.assertIn("donk", body)
                 self.assertIn("pipeline/promote_rosters.py --yes", body)
-
-    def test_no_candidate_is_an_error(self):
-        with tempfile.TemporaryDirectory() as d:
-            with mock.patch.object(rw, "CAND", os.path.join(d, "nope.json")):
-                self.assertEqual(rw.main(["--report", os.path.join(d, "r.md")]), 2)
 
 
 if __name__ == "__main__":

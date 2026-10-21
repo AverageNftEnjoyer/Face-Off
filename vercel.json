@@ -46,7 +46,7 @@
   "functions": {
     "api/notes_api.py": {
       "includeFiles": "viewer/notes-inputs.json",
-      "excludeFiles": "{data/**,assets/**,public/**,tests/**,docs/**,.claude/**,.github/**}",
+      "excludeFiles": "{data/**,public/**,tests/**,docs/**,.claude/**,.github/**}",
       "maxDuration": 10
     }
   }

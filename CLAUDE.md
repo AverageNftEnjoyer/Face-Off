@@ -26,6 +26,13 @@ In the same change as the code:
   (see ARCHITECTURE.md, "Imports").
 - Data paths come from `paths.DATA` / `paths.RAW`, never from a module's own location.
 - Stdlib only (Vercel installs nothing).
+- Don't add tests to the suite. Check a change once with a throwaway script
+  in your own scratch space, then delete it. Never pin exact values from live
+  data (counts, records, dates) in `tests/`: they go stale with the next
+  refresh. Add a test only when Jack asks for one, or when an existing check
+  requires it (e.g. registering a new data file).
 - Before handing work back: `python -m unittest discover -s tests`, and for
   site changes `python viewer/build_bundle.py viewer/data-bundle.json &&
   python viewer/build_viewer.py out/index.html`.
+- UX / visual changes: no test suite. Rebuild the page and check a screenshot
+  of it, nothing more.

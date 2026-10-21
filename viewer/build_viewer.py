@@ -148,6 +148,17 @@ def round_floats(o: Any, n: int) -> Any:
 PAGE_DECIMALS = 9
 
 
+def team_logos(assets, imw):
+    """{team: logo url} for every team the page can name: the team page's logo
+    (assets "teams", also for teams left off the site for having no current
+    lineup), else the icon its Liquipedia team template shows (assets "icons",
+    fetch_assets.template_icons). A team in neither keeps the initials badge."""
+    out = {t: imw.url(i["dark_path"] or i["path"]) for t, i in assets.get("icons", {}).items()
+           if i.get("dark_path") or i.get("path")}
+    out.update({t: imw.url(r["logo_dark_path"]) for t, r in assets["teams"].items() if r.get("logo_dark_path")})
+    return out
+
+
 def hltv_profiles(path=None):
     """{lowercase handle: "<hltv id>/<slug>"} from data/hltv_players.json, the
     link target of a player's name on the page. Missing file -> {}."""
@@ -160,7 +171,7 @@ def hltv_profiles(path=None):
     return {k.lower(): f"{int(v['id'])}/{v['slug']}" for k, v in rows.items() if v.get("id") and v.get("slug")}
 
 
-SITE_BG = "assets/backgrounds/47d8ffdb-4569-40cd-93f7-56a9026b034a.webp"   # page background, repo-relative
+SITE_BG = "data/raw/media/backgrounds/site-background.webp"   # page background, repo-relative
 
 VMAPS = []                    # map names referenced by the coded BO1 / BO5 vetoes
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -878,11 +889,12 @@ def city_slug(city):
 
 
 def media_files(sub):
-    """{file stem: repo-relative path} of the images in viewer/media/<sub>/ (stem = slug)."""
-    d = os.path.join(HERE, "media", sub)
+    """{file stem: repo-relative path} of the hand-supplied images in
+    data/raw/media/art/<sub>/ (stem = slug)."""
+    d = os.path.join(ROOT, "data", "raw", "media", "art", sub)
     if not os.path.isdir(d):
         return {}
-    return {os.path.splitext(fn)[0].lower(): f"viewer/media/{sub}/{fn}" for fn in sorted(os.listdir(d))
+    return {os.path.splitext(fn)[0].lower(): f"data/raw/media/art/{sub}/{fn}" for fn in sorted(os.listdir(d))
             if os.path.splitext(fn)[1].lower() in ImageWriter.EXTS}
 
 
@@ -934,18 +946,17 @@ def main(out_path):
     imw = ImageWriter(out_dir)
     media_dir = lambda sub: {k: imw.url(v) for k, v in media_files(sub).items()}
     images = {
-        "logos": {t: imw.url(assets["teams"][t]["logo_dark_path"]) for t in names
-                  if t in assets["teams"] and assets["teams"][t].get("logo_dark_path")},
+        "logos": team_logos(assets, imw),
         "maps": {mp: imw.url(v["path"]) for mp, v in assets["maps"].items()},
         "flags": {c: imw.url(p) for c, p in assets["flags"].items() if p},
         "events": {s: imw.url(p) for s, p in assets["event_logos"].items() if p},
-        # tournament art: viewer/media/events/<event slug>.<ext> supplied by hand for one event,
+        # tournament art: data/raw/media/art/events/<event slug>.<ext> supplied by hand for one event,
         # else key art generated from the event logo's colours (event_art), else map art from the pool
         "evart": media_dir("events"),
         "evgen": {s: imw.put(svg.encode("utf-8"), ".svg") for s, svg in EA.all_event_art(assets, ROOT).items()},
         # each event logo's first saturated colour (tints the tournament art), from team_colors' decoder
         "evcolor": event_colors(assets),
-        # the site background (assets/backgrounds/: a dark arena with teal fog)
+        # the site background (data/raw/media/backgrounds/: a dark arena with teal fog)
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
     pruned = imw.prune()

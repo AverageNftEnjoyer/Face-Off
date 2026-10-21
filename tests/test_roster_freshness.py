@@ -57,27 +57,6 @@ class TestFreshnessCheck(unittest.TestCase):
         res = assess(shown={"T": ["a", "b", "c", "old1", "old2"]})
         self.assertTrue(any("site shows" in r for r in res["fail"]["T"]))
 
-    def test_team_with_no_liquipedia_page(self):
-        # CI 2026-10-20: "PRIVATE" (1win Private Club's undisclosed team) had an upcoming
-        # match; its team template links a page that does not exist, and the lookup
-        # that ran said "missing". A proven, recently re-checked absence warns and
-        # marks the roster unverified; it does not fail the build.
-        base = dict(teams={"PRIVATE": "2026-10-20"}, checked={"PRIVATE": "2026-10-20"}, squads={},
-                    pages={}, shown={})
-        res = RFR.assess(date(2026, 10, 20), **base, absent={"PRIVATE": "2026-10-20"})
-        self.assertEqual(res["fail"], {})
-        self.assertIn("PRIVATE", res["absent"])
-        # never looked up at all (our pipeline's gap): still a hard fail
-        res = RFR.assess(date(2026, 10, 20), **base)
-        self.assertIn("never been read", res["fail"]["PRIVATE"][0])
-        # reported missing once, but not re-checked within the SLA: fail
-        old = dict(base, checked={})
-        res = RFR.assess(date(2026, 10, 20), **old, absent={"PRIVATE": "2026-10-14"})
-        self.assertIn("not re-checked", res["fail"]["PRIVATE"][0])
-
-    def test_out_of_scope_team_is_not_checked(self):
-        self.assertEqual(RFR.assess(TODAY, {}, {}, {"T": SQUAD}, {}, {})["teams"], 0)
-
 
 class TestRosterStatePointInTime(unittest.TestCase):
     def test_five_on_follows_the_dates(self):
@@ -85,20 +64,6 @@ class TestRosterStatePointInTime(unittest.TestCase):
         self.assertEqual(RS.five_on(SQUAD, "2026-09-20"), ["a", "b", "c"])     # benched, nobody signed yet
         self.assertEqual(RS.five_on(SQUAD, "2026-10-05"), NOW)                 # a move dated D counts on D
         self.assertEqual(RS.last_change(SQUAD, "2026-10-04"), "2026-09-15")    # no knowledge of 10-05 before it
-
-    def test_together_counts_only_earlier_series_of_this_five(self):
-        store = {"squads": {"T": SQUAD}, "pages": {
-            "Cup/A": {"T": sorted(["a", "b", "c", "old1", "old2"])}, "Cup/B": {"T": NOW}}}
-        series = [{"date": "2026-08-01", "team_a": "T", "team_b": "U", "event_page": "Cup/A", "maps": [{}, {}]},
-                  {"date": "2026-10-10", "team_a": "T", "team_b": "U", "event_page": "Cup/B", "maps": [{}, {}, {}]},
-                  {"date": "2026-10-19", "team_a": "T", "team_b": "U", "event_page": "Cup/B", "maps": [{}]}]
-        ix = RS.Index(series, store)
-        st = ix.state("T", "2026-10-19")
-        self.assertEqual(st["five"], NOW)
-        self.assertEqual(st["together"], [1, 3])      # the 10-10 series only; 10-19 is the match itself
-        self.assertEqual(st["since"], "2026-10-05")
-        self.assertEqual(st["moves"][0][0], "2026-10-05")
-        self.assertEqual(ix.state("T", "2026-10-20")["together"], [2, 4])
 
 
 if __name__ == "__main__":

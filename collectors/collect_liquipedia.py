@@ -292,6 +292,31 @@ def cached_aliases():
     return alias
 
 
+# one icon per theme ("team-template-lightmode" / "-darkmode"), or one for both (no suffix)
+_ICON = re.compile(r'team-template-image-icon(?: team-template-(lightmode|darkmode))?">\[\[File:([^|\]]+)')
+
+
+def cached_team_icons():
+    """Team page name -> {"lightmode": file, "darkmode": file}: the icon each
+    team's {{Team|code}} template shows beside match rows, from every cached
+    expandtemplates response. Covers teams with no Liquipedia team page
+    (their template carries an icon, or Liquipedia's default one)."""
+    out = {}
+    if os.path.isdir(lpfetch.CACHE):
+        for fn in sorted(os.listdir(lpfetch.CACHE)):
+            with open(os.path.join(lpfetch.CACHE, fn), encoding="utf-8") as f:
+                resp = json.load(f).get("response", {})
+            for line in resp.get("expandtemplates", {}).get("wikitext", "").split(chr(10)):
+                link = re.search(r'team-template-text">\[\[([^|\]]+)', line)
+                icons = {}
+                for mode, f in _ICON.findall(line):
+                    for k in ([mode] if mode else ["lightmode", "darkmode"]):
+                        icons.setdefault(k, f)
+                if link and icons:
+                    out.setdefault(link.group(1).strip(), icons)
+    return out
+
+
 def cached_page_redirects():
     """Plain page redirects seen in the cache, e.g. a renamed team's old or new
     page name -> the page Liquipedia serves ("Inner Circle Esports" ->

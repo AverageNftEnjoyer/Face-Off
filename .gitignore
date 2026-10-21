@@ -77,3 +77,11 @@ data/veto_phase[1-7]*_report.json
 data/form_*_report.json
 data/form_diagnosis_report.json
 data/veto_phase0_report.json
+
+# --- Playwright (local screenshots / checks; the package and browsers live outside the repo) ---
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/
+.playwright/
+.playwright-mcp/

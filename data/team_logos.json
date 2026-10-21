@@ -1,0 +1,6 @@
+{
+ "_about": "Hand-picked team logos, used in both themes in place of what Liquipedia gives. Each file lives in data/raw/media/teams/ under the team's file name (fetch_assets.file_slug). Add a team here with the page or account the logo came from.",
+ "logos": {
+  "Fnatic": {"file": "data/raw/media/teams/fnatic.png", "source": "Liquipedia (Fnatic's icon-only mark)", "added": "2026-10-20", "why": "every Liquipedia file for Fnatic is a wordmark"}
+ }
+}

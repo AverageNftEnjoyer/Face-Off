@@ -35,7 +35,9 @@ Daily data refresh for the Faceoff hub (run by .github/workflows/daily-refresh.y
    signal for checks/vrs_divergence.py, a failure only warns), and last
    data/matches_lower.json (pipeline/lower_refresh.py: B-tier results for team
    pages and rating data, never events; own request budget; a failure only
-   warns and never blocks the S/A data).
+   warns and never blocks the S/A data), then data/context_store.json and
+   data/context_dq.json (context/context_ingest.py: the context plane, never a
+   model input; no network; a failure keeps the prior store and only warns).
 
 The site itself is built from these files on each deploy
 (python viewer/build_viewer.py public/index.html, see vercel.json).
@@ -581,6 +583,10 @@ def main(argv=None):
     # Stats page's backtest / track-record boxes and the notes' squad tenure stay at
     # the day someone last ran them by hand (2026-10-19: frozen since 10-07 / 10-08)
     soft_step("event lineups", refresh_event_lineups)
+    # the context plane (B-tier and below, never a model input): needs the lower tier
+    # and the event lineups above; a failure keeps the prior store and marks the DQ
+    # report degraded (context/context_ingest.py)
+    soft_step("context plane", refresh_context)
     soft_step("evaluation reports", refresh_reports)
     # the final status carries every step error of the run (written again only if it changed)
     write_status(stale, live)
@@ -658,6 +664,13 @@ def refresh_reports():
     import walkforward
     backtest.main(["--quiet"])
     walkforward.main([])
+
+
+def refresh_context():
+    """data/context_store.json + data/context_dq.json (context/context_ingest.py)."""
+    import context_ingest
+    import context_quality
+    print(context_quality.summary(context_ingest.run()))
 
 
 def refresh_lower(run=None):

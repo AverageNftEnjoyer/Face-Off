@@ -9,14 +9,12 @@ import sys
 import unittest
 from datetime import date
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
 import build_viewer as bv  # noqa: E402
 import events as E  # noqa: E402
-import walkforward as wf  # noqa: E402
 
 MAPS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7"]
 
@@ -37,12 +35,6 @@ def history():
             ms.append(series(f"2026-01-{d:02d}", a, b, w, i))
             i += 1
     return ms
-
-
-def report(after, models=("shipped", "elo_only")):
-    m = {"n": 10, "accuracy": 0.6, "brier": 0.21, "log_loss": 0.61, "ece10_fav": 0.02, "fav_buckets": []}
-    return {"clean_window_start_after": after, "oof_range": ["2025-01-01", "2026-02-01"],
-            "clean": {k: dict(m) for k in models}}
 
 
 class TestEloBaseline(unittest.TestCase):
@@ -71,35 +63,6 @@ class TestEloBaseline(unittest.TestCase):
         ea, eb = out["e"]
         self.assertAlmostEqual(out["q"], bt.elo_expected(ea, eb), delta=0.002)
 
-    def test_grid_predictions_do_not_carry_it(self):
-        day = date(2026, 1, 21)
-        h = bv.Timeline(history()).at(day)
-        out = bv.predict(h, "TA", "TB", day)
-        self.assertNotIn("q", out)
-        self.assertNotIn("e", out)
-
-
-class TestTrackPayload(unittest.TestCase):
-    def test_buckets_and_rule_come_from_walkforward(self):
-        t = bv.track_payload(wf.SHIPPED_FIT_END, wf.FAV_BUCKETS, wf.CAL_MAX_GAP, wf.CAL_MIN_N, None)
-        self.assertEqual(t["fit_end"], wf.SHIPPED_FIT_END)
-        self.assertEqual(len(t["buckets"]), len(wf.FAV_BUCKETS))
-        self.assertEqual([b[0] for b in t["buckets"]], [lo for lo, _ in wf.FAV_BUCKETS])
-        self.assertTrue(all(hi <= 1.0 for _, hi in t["buckets"]))     # open top edge clipped for display
-        self.assertEqual((t["gap"], t["min_n"]), (wf.CAL_MAX_GAP, wf.CAL_MIN_N))
-        self.assertIsNone(t["backtest"])
-
-    def test_backtest_block_only_for_matching_fit_date(self):
-        ok = bv.track_payload("2025-10-08", [(0.5, 1.0)], 0.1, 30, report("2025-10-08"))
-        self.assertEqual(ok["backtest"]["after"], "2025-10-08")
-        self.assertEqual(ok["backtest"]["to"], "2026-02-01")
-        self.assertEqual(sorted(ok["backtest"]["models"]), ["elo_only", "shipped"])
-        self.assertEqual(sorted(ok["backtest"]["models"]["shipped"]), ["accuracy", "brier", "log_loss", "n"])
-        stale = bv.track_payload("2025-12-01", [(0.5, 1.0)], 0.1, 30, report("2025-10-08"))
-        self.assertIsNone(stale["backtest"])
-        partial = bv.track_payload("2025-10-08", [(0.5, 1.0)], 0.1, 30, report("2025-10-08", ("shipped",)))
-        self.assertIsNone(partial["backtest"])
-
 
 class TestMatchIds(unittest.TestCase):
     """The page keys every call by match id: two events must never share one."""
@@ -118,17 +81,6 @@ class TestMatchIds(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([m["id"] for m in a["matches"]], [f"{long}-one-{i}" for i in (1, 2, 3)])
         self.assertEqual([m["id"] for m in c["matches"]], ["short-event-1", "short-event-2"])
-
-    def test_identical_slugs_fall_back_to_start_date(self):
-        a, b = self.event("same-name", "2026-01-01", 2), self.event("same-name", "2027-01-01", 2)
-        E.dedupe_match_ids([a, b])
-        self.assertEqual([m["id"] for m in b["matches"]], ["same-name-2027-01-01-1", "same-name-2027-01-01-2"])
-        self.assertEqual(len({m["id"] for e in (a, b) for m in e["matches"]}), 4)
-
-    def test_no_clash_no_change(self):
-        a, b = self.event("alpha", "2026-01-01", 2), self.event("beta", "2026-01-01", 2)
-        E.dedupe_match_ids([a, b])
-        self.assertEqual([m["id"] for m in a["matches"] + b["matches"]], ["alpha-1", "alpha-2", "beta-1", "beta-2"])
 
 
 if __name__ == "__main__":

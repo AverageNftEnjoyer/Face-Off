@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.request
@@ -59,11 +60,11 @@ ICON_OVERRIDES = {
     "BC.Game Esports": "BC.Game Esports nov 2025 allmode.png",
     "Nemiga Gaming": "Nemiga Gaming 2020logo.png",
 }
-# icons kept in the repo (assets/logos/) for teams whose Liquipedia files are all
-# wordmarks; used for both themes in place of whatever was fetched
-LOCAL_ICONS = {
-    "Fnatic": "assets/logos/fnatic.png",
-}
+# Hand-picked logos (data/team_logos.json: team -> file in data/raw/media/teams/ +
+# where it came from) replace whatever Liquipedia gives that team, in both themes:
+# a team whose Liquipedia files are all wordmarks, or whose template has only the
+# default silhouette while a real logo exists elsewhere.
+TEAM_LOGOS = os.path.join(ROOT, "data", "team_logos.json")
 _last_dl = [0.0]
 
 
@@ -200,12 +201,25 @@ def _imageinfo_urls(resp):
     return out
 
 
-def download(url):
-    os.makedirs(MEDIA, exist_ok=True)
+_GOT = {}   # url -> file already downloaded this run (a shared image is fetched once)
+LEGACY = re.compile(r"^[0-9a-f]{16}\.\w+$")   # the old <url hash>.<ext> names
+
+
+def download(url, name):
+    """data/raw/media/<name>.<ext> for `url`, e.g. name "teams/bbl-esports-dark".
+    Reuses a file already on disk under this name, under another name this run,
+    or under the old <url hash> name, before asking the network."""
     ext = os.path.splitext(url.split("?")[0])[1].lower() or ".png"
-    path = os.path.join(MEDIA, hashlib.sha1(url.encode()).hexdigest()[:16] + ext)
+    path = os.path.join(MEDIA, *name.split("/")) + ext
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
+        _GOT.setdefault(url, path)
         return path
+    for old in (_GOT.get(url), os.path.join(MEDIA, hashlib.sha1(url.encode()).hexdigest()[:16] + ext)):
+        if old and os.path.exists(old):
+            shutil.copyfile(old, path)
+            _GOT.setdefault(url, path)
+            return path
     if OFFLINE:
         raise SystemExit("offline: media not cached: " + url)
     wait = 1.5 - (time.time() - _last_dl[0])
@@ -217,7 +231,60 @@ def download(url):
     _last_dl[0] = time.time()
     with open(path, "wb") as f:
         f.write(data)
+    _GOT[url] = path
     return path
+
+
+def file_slug(name):
+    """A file name for a team / map / event: events.slug with accents folded
+    ("Honvéd Esport" -> "honved-esport"); the page's own slugs are untouched."""
+    import unicodedata
+    import events as E
+    return E.slug(unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode())
+
+
+def local_logos(path=TEAM_LOGOS):
+    """{team: repo-relative file} from data/team_logos.json (files that exist)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            logos = json.load(f).get("logos", {})
+    except (OSError, ValueError):
+        return {}
+    return {t: v["file"] for t, v in logos.items() if os.path.exists(os.path.join(ROOT, v["file"]))}
+
+
+def prune_media(assets):
+    """Delete old <url hash>-named files that assets.json no longer points at."""
+    used = set(re.findall(r'"(data/raw/media/[^"]+)"', json.dumps(assets)))
+    for fn in os.listdir(MEDIA):
+        rel = "data/raw/media/" + fn
+        if LEGACY.match(fn) and rel not in used:
+            os.remove(os.path.join(MEDIA, fn))
+
+
+def site_teams(ms, evs, as_of):
+    """Every team the page can name: S/A teams, every event team (participants
+    and match slots), and the opponents in the lower-tier results the team
+    pages list (build_viewer.lower_results)."""
+    import backtest as bt
+    import build_viewer as bv
+    sa = {t for m in ms for t in (m["team_a"], m["team_b"])}
+    ev = {m[k] for e in evs for m in e["matches"] for k in ("t1", "t2") if m.get(k)}
+    ev |= {p for e in evs for p in e["participants"]}
+    lres = bv.lower_results(bt.read_lower(), as_of, bv.N_TEAM_RESULTS)
+    return sa | ev | {r["opp"] for t in sa | ev for r in lres.get(t, [])}
+
+
+def template_icons(teams):
+    """{team: {"lightmode", "darkmode"}} for `teams`, from the {{Team|code}}
+    expansions in the cache (collect_liquipedia.cached_team_icons). Online, a
+    team with no cached expansion is looked up once as {{Team|<lower-case name>}}."""
+    icons = C.cached_team_icons()
+    unknown = sorted(t for t in teams if t not in icons)
+    if unknown and not OFFLINE:
+        C.resolve_codes([t.lower() for t in unknown])
+        icons = C.cached_team_icons()
+    return {t: icons[t] for t in teams if t in icons}
 
 
 def main():
@@ -281,23 +348,66 @@ def main():
     map_urls = imageinfo(list(map_files.values()), 640)
     flag_urls = imageinfo(list(flag_files.values()), 36)
 
-    def fetch(url):
-        return os.path.relpath(download(url), ROOT).replace(os.sep, "/") if url else None
+    def fetch(url, name):
+        return os.path.relpath(download(url, name), ROOT).replace(os.sep, "/") if url else None
 
+    def pair(slug, light, dark):
+        """Readable names for a light/dark pair: one file when both are the same image."""
+        if light == dark:
+            return f"teams/{slug}", f"teams/{slug}"
+        return f"teams/{slug}-light", f"teams/{slug}-dark"
+
+    local = local_logos()
     for r in recs.values():
-        r["logo_path"] = fetch(logo_urls.get(r["icon"]))
-        r["logo_dark_path"] = fetch(logo_urls.get(r["icon_dark"]))
-        if r["page"] in LOCAL_ICONS:
-            r["logo_path"] = r["logo_dark_path"] = LOCAL_ICONS[r["page"]]
-    maps = {mp: {"file": f, "path": fetch(map_urls.get(f)), **map_info[mp]} for mp, f in map_files.items()}
-    flag_paths = {c: fetch(flag_urls.get(f)) for c, f in flag_files.items()}
+        if r["page"] in local:      # hand-picked: nothing to download
+            r["logo_path"] = r["logo_dark_path"] = local[r["page"]]
+            continue
+        nl, nd = pair(file_slug(r["page"]), logo_urls.get(r["icon"]), logo_urls.get(r["icon_dark"]))
+        r["logo_path"] = fetch(logo_urls.get(r["icon"]), nl)
+        r["logo_dark_path"] = fetch(logo_urls.get(r["icon_dark"]), nd)
+    maps = {mp: {"file": f, "path": fetch(map_urls.get(f), "maps/" + file_slug(mp)), **map_info[mp]}
+            for mp, f in map_files.items()}
+    flag_paths = {c: fetch(flag_urls.get(f), "flags/" + c.lower()) for c, f in flag_files.items()}
+
+    # every other team the page names gets the icon its Liquipedia team
+    # template shows (teams with no team page, or no current lineup)
+    extra = template_icons(site_teams(ms, evs, as_of) - set(local)
+                           - {t for t, r in recs.items() if r.get("logo_dark_path")})
+    # optional: an icon that is not cached (offline) or fails to download is skipped
+    files = sorted({f for v in extra.values() for f in v.values()})
+    try:
+        icon_urls = imageinfo(files, 160)
+    except SystemExit:
+        icon_urls = {}
+        for r in cached_imageinfo(160):
+            icon_urls.update({k: u for k, u in _imageinfo_urls(r).items() if u and k in files})
+
+    def soft_fetch(url, name):
+        try:
+            return fetch(url, name)
+        except (SystemExit, OSError) as e:
+            print(f"WARNING team icon skipped ({e})", file=sys.stderr)
+            return None
+    icons = {}
+    for t, v in sorted(extra.items()):
+        ul, ud = icon_urls.get(v.get("lightmode")), icon_urls.get(v.get("darkmode"))
+        nl, nd = pair(file_slug(t), ul, ud)
+        light = soft_fetch(ul, nl)
+        dark = soft_fetch(ud, nd) or light
+        if light or dark:
+            icons[t] = {"file": v.get("darkmode") or v.get("lightmode"), "path": light or dark, "dark_path": dark}
+    # a logo kept in the repo wins over the template icon (or stands in for none)
+    for t in site_teams(ms, evs, as_of) - set(recs):
+        if t in local:
+            icons[t] = {"file": "data/team_logos.json", "path": local[t], "dark_path": local[t]}
 
     out = {"fetched_for": as_of.isoformat(), "event": EVENT,
-           "event_logos": {e["slug"]: fetch(ev_urls.get(e["logo_file"])) for e in evs},
-           "teams": recs,
+           "event_logos": {e["slug"]: fetch(ev_urls.get(e["logo_file"]), "events/" + file_slug(e["slug"])) for e in evs},
+           "teams": recs, "icons": icons,
            "maps": maps, "flags": flag_paths}
     with open(os.path.join(HERE, "assets.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
+    prune_media(out)
     missing = [t for t, r in recs.items() if not r["logo_path"]]
     print(f"teams {len(recs)} (no logo: {missing}), roster sizes "
           f"{sorted(len(r['roster']) for r in recs.values())}, maps {sorted(k for k, v in maps.items() if v['path'])}, "

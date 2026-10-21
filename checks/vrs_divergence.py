@@ -19,7 +19,7 @@ THE THREE FLAGS (thresholds and the evidence behind them: docs/fix-elo-decay.md)
            >= MATCHUP_PLACES below the underdog in the VRS pool ranking.
 Regression case: 2026-10-20, The MongolZ (Elo #13, model 71.43%) vs BIG; on the
 2026-10-05 VRS table BIG are 24 world places / 164 points ahead -> a matchup
-flag (tests/test_vrs_divergence.py).
+flag.
 
 LOUD: every flag is a GitHub Actions ::warning:: annotation (in Actions) and a
 table in the run summary ($GITHUB_STEP_SUMMARY); --json writes the report.

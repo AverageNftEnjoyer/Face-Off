@@ -1,0 +1,44 @@
+{
+ "environment": {
+  "lan": 1519,
+  "online": 6864,
+  "resolved_pct": 98.7,
+  "unknown": 111
+ },
+ "errors": [],
+ "generated": "2026-10-21",
+ "health": "ok",
+ "isolation": {
+  "status": "pass",
+  "violations": []
+ },
+ "lineage": {
+  "absent_from_source": 0,
+  "no_retrieved_at": 0
+ },
+ "lineups": {
+  "match": 16191,
+  "match_pct": 95.3,
+  "missing": 587,
+  "missing_pct": 3.5,
+  "roster_asof": 210,
+  "roster_asof_pct": 1.2
+ },
+ "notes": [],
+ "pool": 80,
+ "run": {
+  "absent": 0,
+  "added": 0,
+  "lineage_refreshed": 0,
+  "unchanged": 8494,
+  "updated": 0
+ },
+ "store": {
+  "api": "1.0",
+  "events": 292,
+  "newest_record": "2026-10-20",
+  "records": 8494,
+  "refreshed": "2026-10-21",
+  "schema": 1
+ }
+}

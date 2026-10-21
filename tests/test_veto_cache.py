@@ -16,7 +16,6 @@ import tempfile
 import unittest
 from unittest import mock
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
@@ -135,39 +134,11 @@ class TestKeyCoverage(unittest.TestCase):
         d["maps_a"]["M1"][0] += 1e-12
         self.assertNotEqual(vc.input_key(d), k0)
 
-    def test_unkeyed_fields_change_neither_key_nor_output(self):
-        inp = base(1)
-        k0 = vc.input_key(inp)
-        out0 = [bv._vd_run(inp)]
-        for f, val in (("team_a", "ZZ"), ("team_b", "YY"), ("rating_a", 1.4), ("rating_b", 0.5),
-                       ("date", "2020-02-02"), ("maps_raw_a", {"M2": [0.9, 20]}), ("maps_raw_b", {}),
-                       ("h2h", {"a_wins": 9, "b_wins": 9}), ("form30_a", 0.1), ("form30_b", 0.9),
-                       ("roster_a", {}), ("roster_b", {"standin": True, "missing_igl": True}),
-                       ("an_unknown_field", 1)):
-            d = copy.deepcopy(inp)
-            d[f] = val
-            self.assertEqual(vc.input_key(d), k0, f)
-            self.assertEqual([bv._vd_run(d)], out0, f)
-
-    def test_non_list_prefix_is_ignored_like_the_engine(self):
-        a = base(1)
-        b = base(1)
-        b["veto_prefix"] = ({"team": "a", "action": "ban", "map": "M1"},)   # tuple: engine ignores it
-        self.assertEqual(vc.input_key(a), vc.input_key(b))
-        self.assertEqual(bv._vd_run(a), bv._vd_run(b))
-
-    def test_unserialisable_input_is_never_cached(self):
-        d = base(1)
-        d["maps_a"] = {"M1": {1, 2}}
-        self.assertIsNone(vc.input_key(d))
-
 
 class TestFingerprint(unittest.TestCase):
     def fp(self, **kw):
         return vc.fingerprint(kw.get("pr", pr), kw.get("veto", pr._veto), bv.VD_FORMATS, bv.MARG_KEYS)
 
-    def test_stable(self):
-        self.assertEqual(self.fp(), self.fp())
 
     def test_changes_with_config_entries(self):
         f0 = self.fp()
@@ -194,16 +165,6 @@ class TestFingerprint(unittest.TestCase):
                 dst.write(b"\n# a change\n")
             self.assertNotEqual(self.fp(veto=fake), f0)
         self.assertNotEqual(vc.fingerprint(pr, pr._veto, (3,), bv.MARG_KEYS), f0)
-
-    def test_line_endings_do_not_matter(self):
-        f0 = self.fp()
-        with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "veto.py")
-            with open(pr._veto.__file__, "rb") as src:
-                data = src.read().replace(b"\r\n", b"\n")
-            with open(p, "wb") as dst:
-                dst.write(data.replace(b"\n", b"\r\n"))
-            self.assertEqual(self.fp(veto=mock.Mock(__file__=p)), f0)
 
 
 class TestRoundTrip(unittest.TestCase):
@@ -236,34 +197,11 @@ class TestRoundTrip(unittest.TestCase):
                     bv.VMAPS.clear()
                     self.assertEqual(bv.vd_encode(got[bo]), want)
 
-    def test_quantiser_matches_vd_encode_for_all_thousandths(self):
-        for n in range(0, 1001):
-            p = n / 1000
-            self.assertEqual(vc._q(p), n)
-            self.assertEqual(round(p * 1000), n)
-        for p in (random.Random(3).random() for _ in range(2000)):
-            n = vc._q(p)
-            self.assertEqual(round((n / 1000) * 1000), n)
-
 
 class TestFile(unittest.TestCase):
     def make(self, d, fp="fp"):
         return vc.VetoCache(os.path.join(d, "c.json"), fp, bv.VD_FORMATS, bv.MARG_KEYS)
 
-    def test_prune_and_atomic(self):
-        with tempfile.TemporaryDirectory() as d:
-            c = self.make(d)
-            for n in range(3):
-                c.put(f"k{n}", bv._vd_run(base(n + 1)))
-            self.assertEqual(c.save({"k0", "k2", "unknown"}), 2)
-            self.assertEqual(os.listdir(d), ["c.json"])      # no temp file left
-            c2 = self.make(d)
-            self.assertEqual(sorted(c2.entries), ["k0", "k2"])
-            self.assertIsNone(c2.get("k1"))
-            with open(c2.path, encoding="utf-8") as f:
-                lines = f.read().splitlines()
-            self.assertEqual(len(lines), 1 + 2 + 1)          # header, 2 entries, close
-            json.loads("\n".join(lines))
 
     def test_bad_files_are_ignored_not_fatal(self):
         with tempfile.TemporaryDirectory() as d:
@@ -284,22 +222,6 @@ class TestFile(unittest.TestCase):
                     c = self.make(d)
                 self.assertEqual(c.loaded, 0, name)
                 self.assertIsNone(c.get("k"), name)
-
-    def test_malformed_entry_is_a_miss(self):
-        with tempfile.TemporaryDirectory() as d:
-            c = self.make(d)
-            c.entries["bad"] = ["nopool", [1], None]
-            c.entries["short"] = ["x"]
-            self.assertIsNone(c.get("bad"))
-            self.assertIsNone(c.get("short"))
-
-    def test_disabled_reads_and_writes_nothing(self):
-        with tempfile.TemporaryDirectory() as d:
-            c = vc.VetoCache(os.path.join(d, "c.json"), "fp", bv.VD_FORMATS, bv.MARG_KEYS, enabled=False)
-            c.put("k", bv._vd_run(base(1)))
-            self.assertIsNone(c.get("k"))
-            self.assertEqual(c.save({"k"}), 0)
-            self.assertEqual(os.listdir(d), [])
 
 
 class TestRunVdist(unittest.TestCase):

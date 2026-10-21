@@ -694,6 +694,17 @@ class History:
     def n_prior(self, team):
         return len(self.games[team])
 
+    def newcomer_prior(self, team, dt):
+        """Prior S/A series of a NEW team (its first series came more than
+        NEWCOMER_AFTER_DAYS after the data's first day: the teams that start
+        at ELO_INIT - NEWCOMER_OFFSET) while it has fewer than MIN_HISTORY;
+        None otherwise. The engine's newcomer factor reads it."""
+        g = self.games.get(team) or []
+        if len(g) >= MIN_HISTORY or self.first_day is None:
+            return None
+        first = g[0]["date"] if g else dt
+        return len(g) if (first - self.first_day).days > NEWCOMER_AFTER_DAYS else None
+
     def map_pool(self, dt):
         lo = dt - timedelta(days=POOL_WINDOW_DAYS)
         cand = []
@@ -792,6 +803,10 @@ class History:
             for k in ("form30", "n30", "opp_rating30", "form5"):
                 if k in f:
                     inp[f"{k}_{side}"] = round(f[k], 5) if isinstance(f[k], float) else f[k]
+        for side, t in (("a", a), ("b", b)):
+            n = self.newcomer_prior(t, dt)
+            if n is not None:
+                inp[f"newcomer_{side}"] = n
         ev_a, ev_b = self.form_evidence(a, dt), self.form_evidence(b, dt)
         if FORM.get("inputs"):
             for side, ev in (("a", ev_a), ("b", ev_b)):

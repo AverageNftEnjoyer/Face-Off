@@ -9,6 +9,14 @@ One rule governs the design: **`data/matches.json` is the only thing ingested
 as results; every number on the site is a pure function of the committed data,
 recomputed at build time.**
 
+**The wall.** Two data planes: the *rated plane* (`data/matches.json`) is the
+only input to Elo, the prediction blend and every published probability; the
+*context plane* (`context/`, `data/context_store.json`: B-tier and below)
+may only decide whether a pick is published and what context is shown. It
+never moves a rating, a probability or a pick's direction. `model/` and
+`evaluation/` import nothing from `context/`; `checks/context_wall.py` and
+`tests/test_context_plane.py` enforce it (docs/architecture/).
+
 > **Keep this file current.** Any change that adds, moves, renames or removes a
 > module, a data file, a workflow step or a folder updates the matching section
 > here **and** adds a line to the [change log](#change-log) in the same commit.
@@ -31,9 +39,9 @@ Face-Off/
 ├── viewer/             bundle + static page builder, page template, site media
 ├── api/                Vercel serverless functions: the on-demand notes endpoint
 ├── db/                 Postgres (Neon) copy: schema, migrations, connection, the only SQL
+├── context/            context plane (B-tier and below): store, ingestion, API, data quality; never a model input
 ├── tests/              unittest suite (python -m unittest discover -s tests)
-├── data/               inputs, caches and committed outputs: data only, no code
-├── assets/             source art (full-size originals; the site uses viewer/media/); logos/ = team icons kept in the repo
+├── data/               inputs, caches and committed outputs: data only, no code; every image is under data/raw/media/
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
 └── vercel.json         site build: bundle -> page -> status feed, served from public/
 ```
@@ -85,7 +93,10 @@ and the layout above.
           ├─ collectors/event_lineups.py ─► data/event_lineups.json
           ├─ viewer/fetch_assets.py ─► viewer/assets.json, data/raw/media/
           ├─ collectors/vrs.py ─► data/vrs_snapshots.json   (Valve standings, dated snapshots)
-          └─ pipeline/lower_refresh.py ─► data/matches_lower.json   (last step, daily only)
+          ├─ pipeline/lower_refresh.py ─► data/matches_lower.json   (daily only)
+          └─ context/context_ingest.py ─► data/context_store.json + data/context_dq.json
+                (context plane, no network; read only through context/context_api.py;
+                 no consumer yet: shadow mode, context_contract.CONSUMERS)
           │
           ▼
  checks/data_gates.py   schema, duplicates, counts, names, Elo bounds, cross-source
@@ -145,6 +156,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | File | Role |
 |---|---|
 | `evaluation/walkforward.py` | Walk-forward fit and evaluation of factor weights; writes `data/walkforward_report.json` (the site's track record). `oof_picks()` exposes the per-series out-of-fold picks through the same fold loop (`fold_fits`) as `run()` (read by `db/backfill.py`). |
+| `evaluation/newcomer_check.py` | Pre-registered walk-forward check of how new teams are priced: lever A the starting Elo (`backtest.NEWCOMER_OFFSET`), lever B the engine's newcomer factor (`predictor` CONFIG `w_newcomer`, factor 7b, off), scored on newcomer and graded BO3 rows with acceptance N1-N3; reports, never edits the model. Writes `data/newcomer_report.json` (gitignored). |
 | `evaluation/elo_decay_ablation.py` | Walk-forward ablation of the Elo decay candidates (shipped blend weights frozen) with the gap / VRS-collapse stress slices and the ship gate; also the evidence behind the divergence thresholds. Writes `data/elo_decay_report.json`. |
 | `evaluation/form_ablation.py` | Walk-forward ablation of form: status quo vs opponent-adjusted form as a blend term vs form as a band-only uncertainty signal, with gap / schedule stress slices; also the evidence behind the form guardrails. Writes `data/form_ablation_report.json`. |
 | `evaluation/fit_weights.py` | Fits factor multipliers on the train split. |
@@ -156,7 +168,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | File | Role |
 |---|---|
 | `collectors/lpfetch.py` | Polite, cached Liquipedia API fetcher (`data/raw/pages/`), throttling and stale-page ledger. |
-| `collectors/collect_liquipedia.py` | Parses cached tournament wikitext into `data/matches.json`, `team_aliases.json`, `matches_lower.json`. |
+| `collectors/collect_liquipedia.py` | Parses cached tournament wikitext into `data/matches.json`, `team_aliases.json`, `matches_lower.json`. `cached_team_icons()`: the icon each `{{Team|code}}` template shows, from the cached expansions. |
 | `collectors/rosters.py` | Stand-in / missing-IGL roster events from team pages (supervised: builds a candidate). |
 | `collectors/event_lineups.py` | Per-team, per-event lineups from cached tournament pages (no network). |
 | `collectors/lineups.py` | Per-match five-man lineups from the per-roster pages in Valve's public repository. |
@@ -170,7 +182,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 
 | File | Role |
 |---|---|
-| `pipeline/daily_refresh.py` | The refresh the workflows run: discovery, page refresh (`--live` for running events), rebuild, rosters, assets, lineups, second source, lower tier; `--check-status` turns long outages red. |
+| `pipeline/daily_refresh.py` | The refresh the workflows run: discovery, page refresh (`--live` for running events), rebuild, rosters, assets, lineups, second source, lower tier, event lineups, context plane (`refresh_context`); `--check-status` turns long outages red. |
 | `pipeline/lower_refresh.py` | Daily refresh of lower-tier results (rating data only; failure only warns). |
 | `pipeline/backfill_lower.py` | Slow, resumable one-off backfill of 2025 lower-tier results. |
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
@@ -186,6 +198,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `checks/vrs_divergence.py` | The Elo-vs-VRS guardrail: flags rank divergence, stale ratings and published matchups whose favourite sits far below the underdog on VRS; GitHub warnings + run summary in the daily refresh (never blocks). |
 | `checks/validate_freshness.py` | Independent schedule: Liquipedia vs repo vs deployed site; restarts the live refresh when behind. Check E: the evaluation reports cover the newest series (starts the daily refresh). Splits problems into hard (overdue results, long-stale pages, stale reports, site) and healable (a live page behind); a Liquipedia refusal means unverified, not a failure. |
 | `checks/roster_freshness.py` | Roster freshness check: teams with a match in the next 14 days must have their Liquipedia team page verified within 2 days, squad data and site roster matching it, and no card note read from lineups older than the last squad move. Fails the daily run (issue); the site build prints it and shows failing teams. |
+| `checks/context_wall.py` | The rated/context wall (V1, V2): `static_violations()` (no `model/`/`evaluation/` module imports `context/`; only sanctioned consumers import `context_api`, only the wall check imports `context_store` from outside `context/`; `backtest.LOWER_TIER_ELO_WEIGHT` is 0), run by every ingestion into the DQ report; `--bundle` builds the site data on real and on mutated context files (winners flipped, synthetic series, lineups and environments changed) and fails if any model number differs. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, and the page script parses (`node --check`). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
@@ -201,15 +214,17 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
 | `viewer/events.py` | Tournament discovery and parsing from cached pages (infobox, format, brackets, schedule). |
 | `viewer/event_art.py` | Generated per-tournament key art: a small seeded SVG per event (beams, glow, pattern) in its logo's colours. |
-| `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`. |
+| `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`; `icons`: the team-template icon of every other team the page can name (`site_teams`: S/A teams, event teams, lower-tier opponents on team pages), so every team shows a logo. |
 | `viewer/team_colors.py` | Team colours from logo pixels (stdlib PNG decoder). |
 | `viewer/veto_cache.py` | Content-addressed cache of veto distributions (`data/veto_dist_cache.json`), fingerprinted on model code. |
 | `viewer/write_status.py` | Writes `public/status.json`, the small feed the page polls for new results. |
 
 Non-code viewer files: `viewer/template.html` (the whole front end: HTML, CSS,
-JS), `viewer/assets.json` (asset index, committed), `viewer/media/site_bg.jpg`
-(site background), and optional tournament art supplied by hand:
-`viewer/media/events/<event slug>.<jpg|png|webp>` (one event); without it an
+JS) and `viewer/assets.json` (asset index, committed). Every image lives under
+`data/raw/media/`: `teams/`, `maps/`, `flags/`, `events/` (Liquipedia),
+`backgrounds/` (the page background `site-background.webp`, plus unused
+alternatives), and optional tournament art supplied by hand:
+`data/raw/media/art/events/<event slug>.<jpg|png|webp>` (one event); without it an
 event gets key art generated from its logo (`viewer/event_art.py`), and an event
 with no logo falls back to map art from its pool.
 
@@ -243,9 +258,28 @@ equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
 `db/migrations/` (later migrations, none yet), `db/DATA_DICTIONARY.md`.
 
+### `context/`: context plane
+
+B-tier and lower series as context: coverage, roster continuity, map-pool depth
+and new-team history for the gate, the page and the notes. Never a model input
+(the wall, above). Contracts frozen in `context/context_contract.py`; design and
+ADRs in `docs/architecture/`.
+
+| File | Role |
+|---|---|
+| `context/context_contract.py` | Frozen contracts: store schema (`STORE_SCHEMA`), API version (`API_VERSION`), canonical record fields, environment and lineup-source enums, insufficient-data flags, Phase 3 rollout flags (`CONSUMERS`, all off; `enabled()`, `FACEOFF_CONTEXT_<NAME>=1`), sanctioned consumers and store readers; `check_record()`. |
+| `context/context_store.py` | C2: `data/context_store.json` (records by `match_id` with lineage: source page, retrieved_at, env page, rev), idempotent `upsert()` (unchanged = no-op except a lineage refresh; changed = rev + 1; dropped = `absent_since`), atomic one-record-per-line `save()`. |
+| `context/context_ingest.py` | C1: `matches_lower.json` -> canonical records for event pages with a tracked-pool team (rated in 365 days or scheduled), environment from the infobox `type` chain (never inferred), lineups with their source (event page / squad as of the date / missing); writes the store and the DQ report; a failure keeps the prior store. |
+| `context/context_api.py` | C3, Context API v1: `coverage`, `roster_together`, `map_depth`, `team_context_profile`, all point-in-time (`as_of`), indexed once at load; `unknown` is a result (None, never 0); degraded (no store / DQ degraded) answers rated-only and flags `context_unavailable`. |
+| `context/context_quality.py` | C4: `data/context_dq.json` per refresh: records added/revised/lineage-refreshed, pool size, environment resolution, lineup-source shares, lineage gaps, isolation check status, health. |
+
 ### `tests/`
 
-One `test_<area>.py` per area, `unittest` only. `test_architecture.py` keeps
+One `test_<area>.py` per area, `unittest` only, for the large baseline
+guarantees and what can break unnoticed (leakage, probability coherence, data
+gates, page smoke, refresh resilience, the wall, spend caps and secrets); not
+for one past incident or numbers pinned to live data (docs/test-audit.md).
+`test_architecture.py` keeps
 this document and the layout in step.
 
 ---
@@ -255,10 +289,13 @@ this document and the layout in step.
 | File | Written by | Notes |
 |---|---|---|
 | `matches.json` | `collect_liquipedia` | Source of truth for S/A results. |
-| `matches_lower.json` | `collect_liquipedia` via `lower_refresh` | Lower-tier rating data, never shown as events. |
+| `matches_lower.json` | `collect_liquipedia` via `lower_refresh` | Lower-tier results, never shown as events; the context plane's source. Its Elo path (`backtest.LOWER_TIER_ELO_WEIGHT`) is off and pinned at 0 by `checks/context_wall.py`. |
+| `context_store.json` | `context/context_ingest.py` (daily refresh) | Context plane records (B-tier and below, tracked pool) with environment, lineups + source and lineage; read only through `context/context_api.py`. Never a model input. |
+| `context_dq.json` | `context/context_quality.py` | The context plane's DQ report (measured each refresh) and health flag. |
 | `team_aliases.json` | `collect_liquipedia` | Output only. |
 | `roster_events.json` | `promote_rosters` | Human-confirmed; never auto-applied. |
 | `roster_overrides.json` | by hand | Dated manual lineup moves (`checks/roster_overrides_check.py`). |
+| `team_logos.json` | by hand | Hand-picked team logos (team -> file in `raw/media/teams/`, where it came from), used in both themes in place of Liquipedia's (`fetch_assets.local_logos`): wordmark-only teams (Fnatic) and teams whose Liquipedia template has only the default silhouette. |
 | `inactive_teams.json` | by hand | Teams hidden as inactive on the site. |
 | `hltv_players.json` | by hand | HLTV profile id + slug per player handle; a player's name links to that profile (`build_viewer.hltv_profiles` → `players[k].hltv`). |
 | `lineups.json` | `collectors/lineups.py` | Incremental; failure-tolerant. |
@@ -280,7 +317,7 @@ this document and the layout in step.
 | `notes_summaries.json` | `collectors/notes_summarize.py` | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
-| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. |
+| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
 
 Generated and gitignored: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `public/`, roster and
 fill-in candidates, research reports.
@@ -312,7 +349,6 @@ python viewer/build_bundle.py viewer/data-bundle.json
 python viewer/build_viewer.py out/index.html     # open out/index.html
 python pipeline/daily_refresh.py --live          # backstop refresh from a home connection
 python db/migrate.py [--status]                  # Postgres schema (needs DATABASE_URL + requirements.txt)
-FACEOFF_PG_TESTS=1 python -m unittest tests.test_db_live   # live database tests in a scratch schema
 python db/backfill.py [--all] [--dry-run]        # load the JSON history into Postgres + verification report
 python db/pgsync.py [--status-file PATH]         # the refresh's dual-write (exits 0; no URL -> skipped)
 FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgres (falls back to JSON)
@@ -324,6 +360,17 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+
+- **2026-10-21**: Match pages and the home matchup: the "Treat with caution" and "Roster" panels are replaced by one thin caution line (yellow icon, one short item per flagged team, no source names) in Overview only; how long each five has played together and the recent roster moves now sit inside each team's lineup box in Head-to-head (players who just joined carry a "New" tag), on one row with the coach; a whole player card opens the player's HLTV page; no separate roster panel. A map's Tournaments list reads "Won 1/2" instead of "2 · 1-1". Link text across the site is underlined on hover instead of turning the accent green. Analytics shows neither. The Head-to-head tab puts the two lineups stacked on the left and the meetings on the right at the same height (stacked on narrow screens), with Stats-page headings, filling the tab; lineup boxes show just the team name (no "lineup at ..." note) and player cards stack flag + handle, real name, then tags so nothing overlaps; every meeting shows a scoreline (1:0 to the winner when no score is on record), no W/L chips, and the maps of each meeting (map, rounds, OT) under its row; player tags (IGL, New, Stand-in) sit beside the handle. "What moves the number" moves from Overview to Analytics (Matchup), replacing "Head-to-head by map"; its form evidence and warnings open from an Evidence button as a popup.
+- **2026-10-21**: Stats page: the by-month table and the summary line under the trend chart are gone; By tournament (with its arrows) now sits inside the "Through the season" panel, under the chart. Every team moved up into the third column beside them (full width below the two columns on mid-size screens); the three panels share a height, and By tournament pages 10 at a time. In the three-column layout Every team hides its log-loss Elo pair so it fits. Every call's filters now match Every team: a Team search box and a Filters button that opens the rest (tournament, format, model said, dates, winner, exact score, Download CSV) in a popup. Every call: both teams of a match are plain, only the model's pick is bold, with the predicted score and chance under it. Link text on the Stats page (tournament, team and match names, call cards) turns the accent colour on hover; Most/Least consistent rows spread to fill their panels. The Map meta and Leaderboards tabs are removed (Stats is one page again; `#record.maps` / `#record.leaders` show the model record). The Backtest panel (walk-forward, shipped model vs Elo only) is removed from the page; the bundle still carries `track.backtest`.
+- **2026-10-21**: Home page: the matchup court opens on a live match, or the next match starting by tomorrow; only when there is none does it fall back to the Team Falcons vs Team Spirit example.
+- **2026-10-21**: The rest of the art moves under `data/raw/media/`: `assets/backgrounds/*` and `viewer/media/site_bg.jpg` -> `data/raw/media/backgrounds/` (`old-site-background.jpg`), hand-supplied tournament art -> `data/raw/media/art/events/`; `assets/` and `viewer/media/` are gone. The page is unchanged.
+- **2026-10-21**: Hand-picked logos move next to the others: `assets/logos/fnatic.png` -> `data/raw/media/teams/fnatic.png`, listed with its source in the new `data/team_logos.json` (replaces `fetch_assets.LOCAL_ICONS`); hand-picked teams are not downloaded from Liquipedia.
+- **2026-10-21**: Images renamed by what they are: `data/raw/media/<url hash>.png` -> `data/raw/media/{teams,maps,flags,events}/<name>.png` (the old files moved, none re-downloaded); the page background is `assets/backgrounds/site-background.webp`. The page is unchanged (its images are named by content).
+- **2026-10-21**: Every team gets a logo: `viewer/assets.json` gains `icons` (the icon of each team's Liquipedia team template, for teams with no team page such as BBL Esports and PRIVATE, or none fetched), and the page's logos now cover every team it names (`build_viewer.team_logos`), including teams left off the site for having no current lineup (3DMAX, Gaimin Gladiators, the national teams). Teams with neither keep the initials badge.
+- **2026-10-21**: Test suite cut from 530 to 133 tests (docs/test-audit.md: every test scored 1-10, everything <= 5 removed): ten files deleted (`test_build_db`, `test_db_backfill`, `test_db_backfill_live`, `test_db_live`, `test_db_parity`, `test_elo_decay`, `test_stats_build`, `test_tenure`, `test_viewer_veto`, `test_vrs_divergence`), live-data pins and the randomized monotonicity sweeps removed, the fuzz test cut to 300 cases.
+- **2026-10-21**: New-team pricing: the engine's new factor 7b "newcomer" (`predictor` CONFIG `w_newcomer` 0.3, flat) marks down a team with fewer than 5 prior S/A series that arrived after the data began (`backtest.History.newcomer_prior` -> inputs `newcomer_a`/`newcomer_b`); it shows on the match card as "New to S/A". Only those calls change (graded rows carry no newcomer input). Evidence and the rejected larger starting Elo: `evaluation/newcomer_check.py` (new).
+- **2026-10-21**: Context plane (docs/architecture/): new code folder `context/` (`context_contract`, `context_store`, `context_ingest`, `context_api`, `context_quality`) and `checks/context_wall.py`; new data files `data/context_store.json` and `data/context_dq.json`, written by a new daily-refresh soft step after the event lineups ("context plane"). Shadow mode: no consumer reads the API (`context_contract.CONSUMERS` all off); no model input, output or page changes.
 
 - **2026-10-20**: Simulate page: the "Simulate any matchup" panel and its "Open the matchup simulator" button are removed.
 - **2026-10-20**: Map data provenance (docs/fix-map-data-provenance.md): every map number on the site (veto cards, veto strip, map spotlight, Map pool, Analytics map table, team Map stats) says its basis ("S/A events"), puts the sample before the rate and shows no rate under 5 maps; the all-events record from Liquipedia (qualifiers, online cups) sits beside it as "ref only", with the tournaments behind each map and an S/A coverage line (low-coverage flag under 70%). New bundle fields `maplog`, `mapcfg`, `pred.dy`. No model input or output changes.

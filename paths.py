@@ -27,6 +27,7 @@ CODE_DIRS = (
     "viewer",       # bundle + static page builder
     "api",          # Vercel serverless functions (the on-demand notes endpoint)
     "db",           # Postgres (Neon) schema, migrations, connection and queries
+    "context",      # context plane (B-tier and below): store, ingestion, API, data quality
 )
 
 for _d in reversed(CODE_DIRS):

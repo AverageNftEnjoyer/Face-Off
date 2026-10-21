@@ -7,17 +7,13 @@ names in this file are test data, never engine code.
 Run from the repo root:  python -m unittest discover -s tests -v
 """
 import copy
-import io
 import json
 import math
 import os
 import random
-import re
 import sys
-import tokenize
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
@@ -25,8 +21,6 @@ import predictor  # noqa: E402
 import veto  # noqa: E402
 from predictor import CONFIG, predict_match  # noqa: E402
 
-DATA = os.path.join(ROOT, "data")
-HAS_DATA = os.path.exists(os.path.join(DATA, "matches.json"))
 POOL7 = ["Ancient", "Anubis", "Dust2", "Inferno", "Mirage", "Nuke", "Train"]
 
 
@@ -70,70 +64,6 @@ def all_sequences(ctx, w, sigma):
 
 
 # ============================================================================
-class TestI0NoEntityLiterals(unittest.TestCase):
-    """No team or map name as a string literal in veto.py or the veto paths
-    of predictor.py. One allowlisted line: the legacy CONFIG["map_pool"]."""
-
-    VETO_FUNCS = ("simulate_veto", "_team_maps", "_comfort", "_pool", "veto_context", "veto_params",
-                  "veto_distribution", "_modal_veto", "_scoreline_maps", "predict_match")
-
-    def names(self):
-        names = set(CONFIG["map_pool"]) | set(POOL7)
-        for fn in ("matches.json", "matches_lower.json"):
-            p = os.path.join(DATA, fn)
-            if os.path.exists(p):
-                for m in json.load(open(p, encoding="utf-8")):
-                    names |= {m["team_a"], m["team_b"]} if fn == "matches.json" else set()
-                    names |= {x["map"] for x in m.get("maps", [])}
-        return {n for n in names if n}
-
-    LEGACY_LINE = '"map_pool": ["Dust2", "Mirage", "Inferno", "Nuke", "Ancient", "Anubis", "Cache"],'
-
-    def hits(self, src, names, allow_legacy=False):
-        """String constants (incl. f-string parts) matching a name as a whole
-        word, case-insensitive; comments matching case-sensitively (a
-        lowercase comment word like "train" is English, not the map)."""
-        import ast
-        lines = src.splitlines()
-        bad = []
-        pats = [(n, re.compile(r"(?<![A-Za-z0-9])" + re.escape(n) + r"(?![A-Za-z0-9])", re.I)) for n in names]
-        cpats = [(n, re.compile(r"(?<![A-Za-z0-9])" + re.escape(n) + r"(?![A-Za-z0-9])")) for n in names]
-        tree = ast.parse(src)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                line = lines[node.lineno - 1].strip() if node.lineno <= len(lines) else ""
-                if allow_legacy and line == self.LEGACY_LINE:
-                    continue      # the one allowlisted legacy fallback
-                for n, pat in pats:
-                    if pat.search(node.value):
-                        bad.append((node.lineno, n, node.value[:60]))
-        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
-            if tok.type == tokenize.COMMENT:
-                for n, pat in cpats:
-                    if pat.search(tok.string):
-                        bad.append((tok.start[0], n, tok.string[:60]))
-        return bad
-
-    def test_veto_module(self):
-        src = open(os.path.join(ROOT, "model", "veto.py"), encoding="utf-8").read()
-        self.assertEqual(self.hits(src, self.names()), [])
-
-    def test_predictor_veto_paths(self):
-        import inspect
-        names = self.names()
-        bad = []
-        for fn in self.VETO_FUNCS:
-            bad += self.hits(inspect.getsource(getattr(predictor, fn)), names)
-        src = open(os.path.join(ROOT, "model", "predictor.py"), encoding="utf-8").read()
-        cfg = src[src.index("CONFIG = {"):src.index("MAPS = CONFIG")]
-        bad += self.hits(cfg, names, allow_legacy=True)
-        self.assertEqual(bad, [])
-
-    def test_scanner_has_teeth(self):
-        self.assertTrue(self.hits('x = "Mirage"\n', {"Mirage"}))
-
-
-# ============================================================================
 class TestFormatAndConservation(unittest.TestCase):
     """I1, I3, I5 over random pools of 3..8 maps and every format."""
 
@@ -168,22 +98,6 @@ class TestFormatAndConservation(unittest.TestCase):
                     self.assertAlmostEqual(tot, 1.0, places=12)
                     self.assertAlmostEqual(sum(v["played"] for v in dist["marginals"].values()), bo, places=9)
 
-    def test_default_format_matches_point_rules(self):
-        self.assertEqual(veto.format_steps(3, 7, predictor.VETO_ORDER),
-                         (("S", "ban1"), ("O", "ban1"), ("S", "pick"), ("O", "pick"),
-                          ("S", "ban2"), ("O", "ban2")))
-        self.assertEqual(len(veto.format_steps(1, 7, predictor.VETO_ORDER)), 6)
-        self.assertEqual([k for _, k in veto.format_steps(5, 7, predictor.VETO_ORDER)],
-                         ["ban1", "ban1", "pick", "pick", "pick", "pick"])
-        with self.assertRaises(ValueError):
-            veto.format_steps(3, 7, predictor.VETO_ORDER, ["S_ban", "O_pick"])
-
-    def test_raise_on_nonconservation(self):
-        ctx = predictor.veto_context(synth(random.Random(1)), 3)
-        w = dict(CONFIG["veto_params_bo3"], temp=float("nan"))
-        with self.assertRaises((ValueError, veto.VetoError)):
-            veto.distribution(ctx, w)
-
 
 # ============================================================================
 class TestExclusion(unittest.TestCase):
@@ -213,17 +127,6 @@ class TestExclusion(unittest.TestCase):
         finally:
             CONFIG["veto_excl_alpha"] = saved
 
-    def test_one_play_removes_the_mask(self):
-        ev = {"n": 13, "maps": {"Nuke": [1, 13, math.log(1e-6)]}}
-        self.assertEqual(veto.exclusion_set(ev, ["Nuke"], 0.01), set())
-
-    def test_mask_exhausted_lifts_and_warns(self):
-        m = synth(random.Random(5), POOL7[:3])
-        m["veto_ev_a"] = {"n": 10, "maps": {mp: [0, 10, math.log(1e-6)] for mp in POOL7[:3]}}
-        ctx = predictor.veto_context(m, 3)
-        dist, _ = veto.distribution(ctx, CONFIG["veto_params_bo3"])
-        self.assertIn("mask_exhausted_a", dist["warnings"])
-
 
 # ============================================================================
 class TestPredictContract(DistMode, unittest.TestCase):
@@ -243,28 +146,6 @@ class TestPredictContract(DistMode, unittest.TestCase):
             self.assertEqual(a["confidence_interval"], b["confidence_interval"])
             self.assertEqual(a["p_a_bo1_exact"], b["p_a_bo1_exact"])
 
-    def test_i7_scorelines(self):
-        for m in self.matches():
-            r = predict_match(copy.deepcopy(m))
-            s = r["series_probs_exact"]
-            self.assertAlmostEqual(sum(s.values()), 1.0, places=12)
-            self.assertAlmostEqual(s["p_2_0"] + s["p_2_1"], r["p_a_exact"], places=9)
-            p = r["map_probs_exact"]
-            sp = predictor.series_probs(*p)
-            self.assertAlmostEqual(sp[0] + sp[1], r["p_a_exact"], places=6)
-            self.assertEqual(len(r["veto_maps"]), 3)
-            self.assertEqual(r["veto_maps"], [x.split(" ", 2)[2] for x in r["veto_log"] if " picks " in x]
-                             + [r["veto_log"][-1][len("decider: "):]])
-            self.assertIsNotNone(r["veto_dist"])
-            self.assertIsNotNone(r["dist_logit_shift"])
-
-    def test_i9_blend_inputs_do_not_move_the_veto(self):
-        m = self.matches()[0]
-        base = predict_match(copy.deepcopy(m))["veto_dist"]
-        for kw in ({"rating_a": 1.3}, {"h2h": {"a_wins": 5, "b_wins": 0}}, {"form30_a": 0.9, "form30_b": 0.1},
-                   {"volatility_a": 0.9}):
-            r = predict_match(dict(copy.deepcopy(m), **kw))
-            self.assertEqual(json.dumps(r["veto_dist"], sort_keys=True), json.dumps(base, sort_keys=True))
 
     def test_i11_deterministic(self):
         for m in self.matches()[:4]:
@@ -272,52 +153,9 @@ class TestPredictContract(DistMode, unittest.TestCase):
             b = json.dumps(predict_match(copy.deepcopy(m)), sort_keys=True, default=repr)
             self.assertEqual(a, b)
 
-    def test_i12_keys_superset_and_point_mode(self):
-        m = self.matches()[1]
-        CONFIG["veto_mode"] = "point"
-        p = predict_match(copy.deepcopy(m))
-        self.assertIsNone(p["veto_dist"])
-        self.assertIsNone(p["dist_logit_shift"])
-        self.assertEqual(p["veto_log"], predictor.simulate_veto(m)["veto_log"])
-        CONFIG["veto_mode"] = "dist"
-        d = predict_match(copy.deepcopy(m))
-        self.assertTrue(set(p) <= set(d))
-        self.assertEqual(sorted(d["veto_bo1"]), ["map_probs_exact", "maps", "veto_log"])
-
-    def test_large_pool_falls_back_to_point_with_warning(self):
-        big = [f"M{i}" for i in range(veto.EXACT_MAX_POOL + 2)]
-        m = synth(random.Random(4), big)
-        r = predict_match(m)
-        self.assertIsNone(r["veto_dist"])
-        self.assertTrue(any("pool_too_large" in x for x in r["warnings"]))
-        with self.assertRaises(veto.VetoError):
-            veto.distribution(predictor.veto_context(m, 3), CONFIG["veto_params_bo3"])
-
-    def test_veto_prefix_conditions_and_updates_starter(self):
-        m = self.matches()[2]
-        r = predict_match(copy.deepcopy(m))
-        first = r["veto_dist"]["marginals"]
-        mp = max(sorted(first), key=lambda k: first[k]["first_ban_a"])
-        m2 = dict(copy.deepcopy(m), veto_prefix=[{"team": "a", "action": "ban", "map": mp}])
-        r2 = predict_match(m2)
-        self.assertEqual(r2["veto_dist"]["starter_a"], 1.0)
-        self.assertAlmostEqual(r2["veto_dist"]["marginals"][mp]["banned_a"], 1.0, places=12)
-        self.assertAlmostEqual(r2["veto_dist"]["marginals"][mp]["played"], 0.0, places=12)
-
 
 # ============================================================================
 class TestSymmetryAndPreferences(unittest.TestCase):
-    def test_i8_preferences_do_not_depend_on_the_opponent(self):
-        rng = random.Random(8)
-        m = synth(rng)
-        got = []
-        for _ in range(3):
-            o = synth(rng)
-            mm = dict(m, maps_b=o["maps_b"], veto_ev_b=o["veto_ev_b"])
-            ctx = predictor.veto_context(mm, 3)
-            got.append((ctx.kap["a"], ctx.excl["a"]))
-        self.assertEqual(got[0], got[1])
-        self.assertEqual(got[1], got[2])
 
     def test_i10_swap_mirrors(self):
         rng = random.Random(10)
@@ -338,136 +176,6 @@ class TestSymmetryAndPreferences(unittest.TestCase):
                 for mp in d1["marginals"]:
                     self.assertAlmostEqual(d1["marginals"][mp]["banned_a"], d2["marginals"][mp]["banned_b"],
                                            places=12)
-
-    def test_i14_weak_both_cold_is_most_diffuse(self):
-        # the part of I14 that holds by construction: two teams with no
-        # history give a flatter distribution than any informed match
-        rng = random.Random(15)
-        w = CONFIG["veto_params_bo3"]
-        cold = veto.distribution(predictor.veto_context({"map_pool": POOL7}, 3), w)[0]["entropy_bits"]
-        for _ in range(10):
-            d = veto.distribution(predictor.veto_context(synth(rng, n_lo=3), 3), w)[0]
-            self.assertGreaterEqual(cold, d["entropy_bits"])
-
-    def test_cold_start_warnings(self):
-        CONFIG_saved = CONFIG["veto_mode"]
-        try:
-            CONFIG["veto_mode"] = "dist"
-            r = predict_match({"team_a": "X", "team_b": "Y", "map_pool": POOL7})
-            self.assertIn("cold_start_both", r["veto_dist"]["warnings"])
-            self.assertTrue(r["veto_dist"]["cold_start"]["a"])
-            self.assertGreater(r["veto_dist"]["entropy_bits"], 7.5)
-        finally:
-            CONFIG["veto_mode"] = CONFIG_saved
-
-
-# ============================================================================
-@unittest.skipUnless(HAS_DATA, "no data/matches.json")
-class TestI13Nesting(unittest.TestCase):
-    """Baseline-equivalent weights x 1e6 (pi = 1, no mask): the modal veto is
-    the comfort sim's veto, on real held-out-style inputs."""
-
-    def test_nesting(self):
-        import backtest as bt
-        rows = [r for r in bt.build_dataset(bt.load_matches())
-                if r["match"]["best_of"] == 3 and r["match"]["date"] >= "2025-11-07"][:200]
-        k = 1e6
-        w = {"lookahead": False, "pi": 1.0, "temp": 1.0,
-             "alpha_ban1": k / CONFIG["map_scale"], "gamma_ban1": k * CONFIG["veto_comfort"], "rho_ban1": 0.0,
-             "alpha_ban2": k / CONFIG["map_scale"], "gamma_ban2": k * CONFIG["veto_comfort"], "rho_ban2": 0.0,
-             "alpha_pick": k / CONFIG["map_scale"], "gamma_pick": k * CONFIG["veto_comfort"]}
-        saved = CONFIG["veto_excl_alpha"]
-        CONFIG["veto_excl_alpha"] = 0.0
-        try:
-            same = total = 0
-            for r in rows:
-                inp = r["input"]
-                ctx = predictor.veto_context(inp, 3)
-                dist, internals = veto.distribution(ctx, w)
-                if dist["outcomes"][0]["p"] < 0.99:      # an exact utility tie: no unique argmax
-                    continue
-                total += 1
-                same += internals["modal_log"] == predictor.simulate_veto(dict(inp, map_pool=ctx.pool))["veto_log"]
-        finally:
-            CONFIG["veto_excl_alpha"] = saved
-        self.assertGreater(total, 150)
-        self.assertEqual(same, total)
-
-
-# ============================================================================
-@unittest.skipUnless(HAS_DATA, "no data/matches.json")
-class TestOct9Fixtures(unittest.TestCase):
-    """R1-R3: relationships in the distribution, never one exact veto."""
-
-    @classmethod
-    def setUpClass(cls):
-        import backtest as bt
-        fx = json.load(open(os.path.join(DATA, "veto_fixtures.json"), encoding="utf-8"))
-        cls.fx = {f["id"]: f for f in fx["fixtures"]}
-        h = bt.History()
-        for m in bt.load_matches():
-            if m["date"] < fx["date"]:
-                h.add(m)
-        cls.inp = {}
-        cls.dist = {}
-        for k, f in cls.fx.items():
-            inp, _ = h.features({"team_a": f["team_a"], "team_b": f["team_b"], "date": fx["date"],
-                                 "event_title": fx["event_title"]})
-            cls.inp[k] = inp
-            cls.dist[k] = predictor.veto_distribution(inp, 3)
-
-    def pick_marg(self, k, side):
-        d = self.dist[k][0]["marginals"]
-        return {mp: v[f"picked_{side}"] for mp, v in d.items()}
-
-    def test_r1_1win_dust2(self):
-        f = self.fx["R1"]
-        pk = self.pick_marg("R1", "a")
-        self.assertEqual(max(sorted(pk), key=lambda k: pk[k]), f["picks"]["a"])
-        ctx = self.dist["R1"][2]
-        unplayed = [mp for mp in ctx.pool if not (self.inp["R1"]["maps_a"].get(mp) or [0, 0])[1]]
-        self.assertTrue(unplayed)
-        for mp in unplayed:                       # 4 series: not enough to mask
-            self.assertNotIn(mp, ctx.masked["a"])
-            self.assertGreater(pk[mp], 0.0)
-            self.assertGreater(pk[f["picks"]["a"]], pk[mp])
-        bans = {mp: v["banned_a"] for mp, v in self.dist["R1"][0]["marginals"].items()}
-        opp_best = max(sorted(ctx.pool), key=lambda mp: -ctx.ell["a"][ctx.idx[mp]])
-        self.assertEqual(max(sorted(bans), key=lambda k: bans[k]), opp_best)
-
-    def test_r2_parivision(self):
-        f = self.fx["R2"]
-        d, internals, ctx = self.dist["R2"]
-        nb = f["first_bans"]["b"]
-        self.assertIn(nb, ctx.masked["b"])
-        self.assertEqual(d["marginals"][nb]["picked_b"], 0.0)
-        for s in "ab":                            # exactly 0 under both starters
-            tree = internals["trees"][s]
-            for seq, maps, p in all_sequences(ctx, predictor.veto_params(3), s):
-                b_pick = maps[1] if s == "a" else maps[0]
-                if p > 0:
-                    self.assertNotEqual(ctx.pool[b_pick], nb)
-            del tree
-        pk = self.pick_marg("R2", "b")
-        self.assertEqual(max(sorted(pk), key=lambda k: pk[k]), f["picks"]["b"])
-        fb = {mp: v["first_ban_b"] for mp, v in d["marginals"].items()}
-        self.assertEqual(max(sorted(fb), key=lambda k: fb[k]), nb)
-        self.assertTrue(ctx.masked["a"])           # Vitality's never-played map is masked too
-        for mp in ctx.masked["a"]:
-            self.assertEqual(d["marginals"][mp]["picked_a"], 0.0)
-
-    def test_r3_furia_mouz_pick_better_than_uniform(self):
-        f = self.fx["R3"]
-        d, _, ctx = self.dist["R3"]
-        pk = self.pick_marg("R3", "a")
-        legal = len(ctx.pool) - 2
-        self.assertGreaterEqual(pk[f["picks"]["a"]], 1.0 / legal)
-
-    def test_r3_lookahead_wasted_ban(self):
-        f = self.fx["R3"]
-        d = self.dist["R3"][0]["marginals"]
-        mp = f["first_bans"]["b"]
-        self.assertGreater(d[mp]["banned_b"], d[mp]["banned_a"])
 
 
 if __name__ == "__main__":

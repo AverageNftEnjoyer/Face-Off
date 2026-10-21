@@ -4,7 +4,7 @@ Generated tournament key art: one small SVG per event, styled from its logo.
 
 The page shows each event's logo over a darkened piece of art (list thumbnails,
 the preview banner, the tournament card). Events without a hand-supplied image
-(viewer/media/events/<slug>.<ext>) get this generated artwork instead:
+(data/raw/media/art/events/<slug>.<ext>) get this generated artwork instead:
 
   * palette   from the event logo's pixels (team_colors' stdlib PNG decoder):
               hue families of its saturated pixels, ranked by area;
