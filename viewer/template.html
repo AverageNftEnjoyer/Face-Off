@@ -352,9 +352,9 @@ button.maptile[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 
 /* What moves the number: the evidence and warnings behind a small button */
 .ho-fac > .ho-h { position: relative; }
 .fxev-w { position: relative; margin-left: auto; align-self: center; }
-.fxev-b { display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .74rem; font-weight: 600; color: var(--dim); cursor: pointer;
-  background: var(--bg); border: 1px solid var(--line2); border-radius: 999px; padding: .2rem .65rem; }
-.fxev-b:hover, .fxev-b[aria-expanded="true"] { color: var(--text); border-color: var(--dim); }
+.fxev-b { display: inline-flex; align-items: center; gap: .3rem; font: inherit; font-size: .78rem; font-weight: 600; color: var(--dim); cursor: pointer;
+  background: none; border: 0; padding: 0; }
+.fxev-b:hover, .fxev-b[aria-expanded="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .fxev-b i { font-style: normal; font-size: .64rem; color: var(--amber); }
 .fxev-pop { position: absolute; z-index: 40; top: calc(100% + .4rem); right: 0; width: min(28rem, 80vw); padding: .75rem .85rem; display: grid; gap: .5rem;
   background: linear-gradient(180deg, #11262F, #0C1C24); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 14px 36px rgba(0, 0, 0, .5); font-size: .78rem; }
@@ -438,6 +438,7 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 /* ---------- match page ---------- */
 .crumb { font-size: var(--s-1); color: var(--dim); display: flex; gap: .5rem; flex-wrap: wrap; }
 .crumb a { text-decoration: underline; text-underline-offset: 3px; }
+.pg-hd > .crumb { align-self: flex-end; padding-bottom: .35rem; justify-content: flex-end; }
 .vs {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
@@ -3476,8 +3477,30 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 /* ---- home v4 ---- */
 .ho > .ho-body { height: 36rem; }
 .ho-ovb { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-.ho-ovl { display: grid; align-content: start; min-width: 0; }
-.ho-ovl > * + * { border-top: 1px solid var(--line); }
+.ho-ovl { display: grid; grid-template-columns: minmax(13rem, .8fr) minmax(0, 1.2fr); align-items: stretch; min-width: 0; }
+.ho-ovl > * + * { border-left: 1px solid var(--line); }
+/* the score distribution as a narrow column, one scoreline per row */
+.ho-ovl .ho-dg { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.ho-ovl .ho-dc { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .6rem; }
+.ho-ovl .ho-dc .ho-db { grid-column: 1 / -1; grid-row: 2; }
+.ho-ovl .ho-dc .ho-dp { grid-column: 2; grid-row: 1; }
+/* the column uses its full height: the scorelines spread top to bottom, bars a touch thicker */
+.ho-ovl .ho-dist { display: flex; flex-direction: column; }
+.ho-ovl .ho-dist .ho-dg { flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; gap: .4rem; }
+.ho-ovl .ho-dc { align-content: center; font-size: .84rem; }
+.ho-ovl .ho-dc .ho-db { height: .8rem; }
+/* the predicted scoreline: its label and percentage in amber */
+.ho-dc.top > span:first-child, .ho-dc.top .ho-dp { color: var(--amber) !important; }
+.ho-notes.ho-p { gap: .6rem; padding-top: .75rem; align-content: start; }
+.ho-notes .ho-h h2 { font-size: 1.08rem; }
+.ho-notes .ho-h h2::before { content: ""; width: 3px; height: .95rem; border-radius: 2px; background: var(--acc); align-self: center; }
+.ho-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.ho-notes li { display: flex; align-items: baseline; gap: .5rem; font-size: .84rem; line-height: 1.45; color: var(--dim); cursor: help; }
+.ho-notes li b { color: var(--text); font-weight: 600; }
+.ho-notes .rfi { color: var(--amber); flex: none; align-self: flex-start; margin-top: .2em; display: inline-flex; }
+.ho-ovb { container-type: inline-size; }
+@container (max-width: 820px) { .ho-ovl { grid-template-columns: minmax(0, 1fr); } .ho-ovl > * + * { border-left: 0; border-top: 1px solid var(--line); } }   /* narrow: distribution, then Notes */
+.ho-notes .rfi .ico { width: .95rem; height: .95rem; }
 .ho-ovr { min-width: 0; overflow-y: auto; }
 .ho-ovr .fx-story { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; }
 .ho-ovr .fx-story .fx-foot { display: none; }
@@ -3562,8 +3585,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .h2h-tab .h2-hd { margin-bottom: .2rem; }
 .h2h-tab .h2-hd h2 { margin: 0; }
 .h2h-tab .h2-list { grid-template-columns: minmax(0, 1fr); }
-.h2h-tab .h2-r { grid-template-columns: 6.6rem minmax(0, 1fr) 4.2rem minmax(0, 1fr); padding: .55rem 0; }
-.h2-mps { grid-column: 2 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.h2h-tab .h2-r { grid-template-columns: 6rem minmax(0, 1fr) 4.2rem minmax(0, 1fr) auto; padding: .55rem 0; }
+.h2-mps { grid-column: 5; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .3rem; }   /* the meeting's maps, right of the score */
 .h2-mp { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .22rem .55rem; border-radius: 6px; overflow: hidden; isolation: isolate;
   background-size: cover; background-position: center; font-size: .74rem; border: 1px solid var(--line); }
 .h2-mp::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(6, 14, 18, .78); }
@@ -4035,13 +4058,14 @@ function mapEventsHtml(rec, mp) {
 }
 const covPct = c => c == null ? "no maps" : `${Math.round(c * 100)}%`;
 // the veto header's coverage line and the low-coverage flag (either team below MAP_LOW_COV)
-function mapCoverage(pred, a, b, when) {
-  const ra = mapLog(a, mapDay(pred)), rb = mapLog(b, mapDay(pred));
-  const line = `<p class="mcov" title="${esc(`Share of maps played (${when}) that are in ${MAP_BASIS}`)}">${MAP_BASIS} coverage: <b>${esc(shortName(a))} ${covPct(ra.coverage)}</b> · <b>${esc(shortName(b))} ${covPct(rb.coverage)}</b></p>`;
-  const low = [[a, ra], [b, rb]].filter(([, r]) => r.coverage != null && r.coverage < MAP_LOW_COV);
-  const flag = low.length ? `<p class="warn mcov-low">Low coverage: ${low.map(([t, r]) =>
-    `${esc(shortName(t))} ${r.maps[0]} of ${r.maps[1]} maps`).join(" · ")} are ${MAP_BASIS}. Map rates are partial.</p>` : "";
-  return line + flag;
+// teams whose maps are mostly outside the counted events: one line each, for Notes or under a map table
+function mapLowItems(pred, a, b) {
+  return [a, b].map(t => [t, mapLog(t, mapDay(pred))]).filter(([, r]) => r.coverage != null && r.coverage < MAP_LOW_COV)
+    .map(([t, r]) => `<b>${esc(shortName(t))}</b> low map coverage: ${r.maps[0]} of ${r.maps[1]} maps are ${MAP_BASIS}, so map rates are partial`);
+}
+function mapCoverage(pred, a, b) {
+  const low = mapLowItems(pred, a, b);
+  return low.length ? `<p class="warn mcov-low">${low.join(" · ")}.</p>` : "";
 }
 // a map number in a small slot: sample first; "few" below MAP_MIN (no percentage)
 function mapSlot(v) {
@@ -4130,7 +4154,7 @@ function lineupOf(team, e) {
    k "standin" | "change", r the reason line. Point-in-time: a match's flags
    (m.rf) use only what was known before its day; DATA.rflags holds the flags
    for the matchup tools (now = today; ev = per tournament). One component:
-   rfBadge for cards and the court, rfPanel for the full reasons. */
+   No badge on cards, rows or the court; the reasons show in Notes (rfItems) and the team page (rfPanel). */
 const RF_SRC = {
   event: () => "Listed as a stand-in for this tournament. Those lists carry no dates, so the player may have played only some of its matches.",
   lineups: f => `From published five-man lineups${f.thru ? `, known through ${fmtDate(f.thru)}` : ""}; they lag results by up to a month, so a newer change may be missing.`,
@@ -4151,13 +4175,6 @@ function rfTool(e, a, b) {
 }
 const rfSev = sides => sides.some(([, l]) => l.some(f => f.k === "standin")) ? "standin" : "change";
 const rfText = sides => sides.map(([t, l]) => l.map(f => `${t}: ${f.r}`).join("; ")).join("; ");
-// the badge: one per card (both teams) or per team; the reasons ride in the tooltip
-function rfBadge(sides, short = false) {
-  if (!sides.length) return "";
-  const sev = rfSev(sides), label = sev === "standin" ? "Stand-in" : "New lineup";
-  const tip = `Treat with caution. ${rfText(sides)}. ${RF_WHY[sev]} ${RF_FOOT}`;
-  return `<span class="rflag ${sev}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.caution}${short ? "" : `<span>${label}</span>`}</span>`;
-}
 // the full reasons, with where each comes from and how far it can be trusted
 function rfPanel(sides, cls = {}) {
   if (!sides.length) return "";
@@ -4169,16 +4186,27 @@ function rfPanel(sides, cls = {}) {
 }
 // the one roster caution a matchup shows, in Overview only: a thin line, the yellow caution icon first,
 // one short item per flagged team (how long the five has played together sits in Head-to-head)
-function rfNote(sides, a, b) {
+function rfItems(sides, a, b) {
   const fresh = DATA.rfresh || {};
   const items = sides.flatMap(([t, l]) => l.map(f => `<b>${esc(t)}</b> ${esc(f.k === "change" ? f.r.split(";")[0] : f.r)}${f.igl ? " (the in-game leader)" : ""}`));
   for (const t of [a, b]) {
     if ((fresh.fail || {})[t]) items.push(`<b>${esc(t)}</b> roster data may be out of date`);
     else if ((fresh.absent || {})[t]) items.push(`<b>${esc(t)}</b> roster not verified`);
   }
+  return items;
+}
+const rfTip = sides => `Treat with caution. ${sides.length ? RF_WHY[rfSev(sides)] + " " : ""}${RF_FOOT}`;
+function rfNote(sides, a, b) {
+  const items = rfItems(sides, a, b);
   if (!items.length) return "";
-  const tip = `Treat with caution. ${sides.length ? RF_WHY[rfSev(sides)] + " " : ""}${RF_FOOT}`;
+  const tip = rfTip(sides);
   return `<p class="rfnote" title="${esc(tip)}"><span class="rfi" aria-label="Treat with caution">${ICON.caution}</span><span>${items.join(`<span class="sep"> · </span>`)}</span></p>`;
+}
+// Overview's Notes: one line per thing to keep in mind (roster cautions), the yellow icon first
+function hoNotes(sides, a, b, pred) {
+  const items = [...rfItems(sides, a, b), ...(pred ? mapLowItems(pred, a, b) : [])], tip = rfTip(sides);
+  return `<section class="ho-p ho-notes"><header class="ho-h"><div><h2>Notes</h2></div></header>
+    ${items.length ? `<ul>${items.map(t => `<li title="${esc(tip)}"><span class="rfi" aria-label="Treat with caution">${ICON.caution}</span><span>${t}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing to flag for this matchup.</p>`}</section>`;
 }
 
 /* ---------------- roster state (roster_state.py) ----------------
@@ -4478,7 +4506,7 @@ function court(pred, a, b, o, bo) {
         <div class="cid">
           ${T[t] ? `<a class="cname cond" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="cname cond">${esc(t)}</span>`}
           <span class="crank" title="${esc(eloLine(t))}">${rankLine(t)}</span>
-          ${rfBadge(rfSides(o.rf, a, b).filter(([x]) => x === t))}
+          
           ${o.change ? `<button type="button" class="btn cchg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">Change Team ${i + 1}${ICON.swap}</button>` : ""}
         </div>
       </div>
@@ -4748,7 +4776,7 @@ function homeLists() {
   const doneRow = m => {
     const w = winnerOf(m), p = m.pred ? decode(m.pred).p : null, fav = p == null ? null : p >= .5 ? m.t1 : m.t2;
     return `<a class="nextm" href="#m-${m.id}">
-      <span class="small dim">${esc(EV_BY[m.ev].name)}, ${fmtDay(m.day)}${rfBadge(rfSides(m.rf, m.t1, m.t2))}</span>
+      <span class="small dim">${esc(EV_BY[m.ev].name)}, ${fmtDay(m.day)}</span>
       <span class="tt"><span${w === m.t1 ? "" : ' class="lost"'}>${logo(m.t1, "sm")}<em>${esc(m.t1)}</em></span><b class="rsc cond">${m.w1}<i class="dim">:</i>${m.w2}</b><span${w === m.t2 ? "" : ' class="lost"'}><em>${esc(m.t2)}</em>${logo(m.t2, "sm")}</span></span>
       ${fav ? verdict(fav === w, Math.max(p, 1 - p)) : ""}</a>`;
   };
@@ -4767,7 +4795,7 @@ function homeLists() {
     }
     return `<div class="fx">
       <div class="fx-meta"><span class="fx-when">${esc(dayWord(d))}${m.when ? ` <b>${esc(clock(m.when))}</b> <span class="dim">${esc(tz(m.when))}</span>` : ""}</span>
-        <span class="fx-ev"><span>${esc(shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span>${rfBadge(rfSides(m.rf, m.t1, m.t2), true)}</span></div>
+        <span class="fx-ev"><span>${esc(shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span></div>
       <a class="fx-main" href="#m-${m.id}">
         <span class="fx-names"><span class="fx-t">${logo(m.t1, "sm")}<em>${esc(m.t1)}</em></span><span class="fx-t r"><em>${esc(m.t2)}</em>${logo(m.t2, "sm")}</span></span>
         ${line}${nums}</a>
@@ -4852,7 +4880,7 @@ function hoComing(next, title = "Coming up", all = "#events") {
     return `<article class="ho-fx">
       ${logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${m.t1} vs ${m.t2}, ${e.name}, ${m.stage}`)}"><b>${esc(shortName(m.t1))} <i>vs</i> ${esc(shortName(m.t2))}</b><span>${esc(dayTime(m))}</span></a>${logo(m.t2)}
       ${bar}
-      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span>${rfBadge(rfSides(m.rf, m.t1, m.t2), true)}</span>${nb || "<span></span>"}</span>
+      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span>${nb || "<span></span>"}</span>
     </article>`;
   };
   return `<section class="ho-cu ho-p" aria-labelledby="hoCuT">
@@ -4965,7 +4993,7 @@ function hoTabs(bo, fixed = false) {
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
-  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2><p>Maps and win rate, ${MAP_BASIS}, ${when}. Tap a map for the full veto.</p></div></header>${mapCoverage(pred, a, b, when)}`;
+  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2><p>Maps and win rate, ${MAP_BASIS}, ${when}. Tap a map for the full veto.</p></div></header>`;
   if (!V) return `<section class="ho-p ho-veto">${head}<p class="empty">This map pool has fewer than five maps, so there is no best-of-five veto to simulate.</p></section>`;
   const cards = V.veto.map((s, i) => {
     const who = s.side === "A" ? a : s.side === "B" ? b : null;
@@ -5057,7 +5085,7 @@ function hoResults(done, empty = "No finished series in this snapshot.", more = 
     const meta = `<span class="ho-rm">${evImg(e, "ho-re")}<b>${esc(shortEv(e.name))}</b><span class="ho-rd">${fmtDate(m.day)}</span>`;
     if (mxHidden(m)) return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} vs ${m.t2}, score hidden`)}">${meta}<span class="ho-chip none">Score hidden</span></span>${rrTeams(m, null, ["–", "–"])}</a>`;   // spoiler-free mode (FE-A)
     return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} ${m.w1}, ${m.t2} ${m.w2}${fav ? `. Model call ${missLabel(fav === w, Math.max(p, 1 - p)).toLowerCase()}` : ""}`)}">
-      ${meta}${rfBadge(rfSides(m.rf, m.t1, m.t2), true)}${fav ? verdict(fav === w, Math.max(p, 1 - p)) : `<span class="ho-chip none">No call</span>`}</span>
+      ${meta}${fav ? verdict(fav === w, Math.max(p, 1 - p)) : `<span class="ho-chip none">No call</span>`}</span>
       ${rrTeams(m, w, [m.w1, m.w2])}</a>`;
   };
   return `<section class="ho-res ho-p" aria-labelledby="hoResT"><header class="ho-h">${HI.clock}<div><h2 id="hoResT">Latest results</h2></div></header>
@@ -5078,7 +5106,7 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series shows the maps it was actually played on instead of the simulated veto
   const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its CT and T halves", HI.veto)}${o.played}</section>` : hoVeto(pred, a, b, bo);
-  return pred ? `${caution}<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
+  return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}${hoNotes(rfSides(o.rf, a, b), a, b, pred)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
 function viewHome() {
@@ -5662,7 +5690,7 @@ function matchRow(m) {
   const ld = localDay(m.when), otherDay = ld && m.day && ld !== m.day;
   const inner = `<div class="time"><b>${clock(m.when) || (m.day ? fmtDay(m.day) : "TBA")}</b><span>${m.when ? tz(m.when) : ""}${otherDay ? ` ${esc(wday(ld))}` : ""}</span></div>
     ${team(a, "")}${mid}${team(b, "r")}
-    <div class="tag">${tag}${rfBadge(rfSides(m.rf, a, b))}<span>${esc(m.stage)}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></div>`;
+    <div class="tag">${tag}<span>${esc(m.stage)}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></div>`;
   return a && b ? `<a class="mrow" href="#m-${m.id}">${inner}</a>` : `<div class="mrow">${inner}</div>`;
 }
 
@@ -5819,7 +5847,7 @@ function bracketMatch(m) {
   };
   const day = localDay(m.when) || m.day;
   const when = `${day ? `${wday(day)} ${fmtDay(day)}` : "TBA"}${m.when ? `, ${clock(m.when)}` : ""}`;
-  const inner = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}<div class="when"><span>${when}</span>${rfBadge(rfSides(m.rf, m.t1, m.t2), true)}${live ? `<span class="chip live">Live</span>` : ""}</div>`;
+  const inner = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}<div class="when"><span>${when}</span>${live ? `<span class="chip live">Live</span>` : ""}</div>`;
   const call = m.finished ? callOf(m) : null;
   const tip = pp ? `Model's pre-match chances: ${m.t1} ${pp.s[0]}%, ${m.t2} ${pp.s[1]}%`
     : call ? `Model's pre-match pick: ${call.fav} at ${call.favPct}% (${call.label.toLowerCase()})` : "";
@@ -6070,7 +6098,7 @@ function evTeams(e) {
     const L = lineupOf(t, e);
     const sel = t === s.a ? "sel-a" : t === s.b ? "sel-b" : "";
     return `<div class="pcard ${sel}">
-      <div class="ph">${logo(t, "lg")}${T[t] ? `<a class="cond" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="cond">${esc(t)}</span>`}<span class="small dim">${esc(eloLine(t))}</span>${rfBadge(rfSides(rfTool(e, t, null), t, null))}</div>
+      <div class="ph">${logo(t, "lg")}${T[t] ? `<a class="cond" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="cond">${esc(t)}</span>`}<span class="small dim">${esc(eloLine(t))}</span></div>
       ${L.players.length ? `<ul>${L.players.map(p => `<li>${flag(p.flag)}<b>${plink(p.id)}</b><span class="rn">${esc(p.name)}</span>${p.igl ? `<span class="chip plain">IGL</span>` : ""}${p.standin ? `<span class="chip miss">Stand-in</span>` : ""}</li>`).join("")}${L.coach.map(c => `<li class="dim">${flag(c.flag)}Coach ${esc(c.id)}</li>`).join("")}</ul>` : `<p class="empty">Lineup not announced yet.</p>`}
       ${T[t] ? `<button type="button" class="btn" data-addpick="${esc(t)}" data-ev="${e.slug}" aria-pressed="${!!sel}">${sel ? "In matchup" : "Add to matchup"}</button>` : ""}
     </div>`;
@@ -6461,8 +6489,8 @@ function viewMatch(id) {
   const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo),
     played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
-  return `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>
-  ${pageHead(`${shortName(a)} vs ${shortName(b)}`)}
+  // the breadcrumb rides at the right of the title row, so the page lines up with Home exactly
+  return `${pageHead(`${shortName(a)} vs ${shortName(b)}`, `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>`)}
   <div class="ho ho-m">
     ${hoComing(up, `Coming up at ${shortEv(e.name)}`, `#e-${e.slug}`)}${hoEvCard(e, m, path)}
     ${hoCourt(pred, a, b, o, bo)}${hoStand(field.length ? field : [a, b].filter(t => T[t] && T[t].rank))}
@@ -7832,8 +7860,7 @@ function anMaps(a, b, sa, sb, pool, V) {
       <td class="n">${rate(va, "ct", ok && d > 0, a, la, m)}</td><td class="n">${rate(vb, "t", ok && d < 0, b, lb, m)}</td><td>${edge}</td><td class="an-m">${mdl}</td>
       <td class="n">${hc(va)}</td><td class="n">${hc(vb)}</td><td class="n">${sides(va)}</td><td class="n">${sides(vb)}</td></tr>`;
   }).join("");
-  const cov = `<p class="mcov">${MAP_BASIS} coverage (180 days): <b>${esc(A)} ${covPct(la.coverage)}</b> · <b>${esc(B)} ${covPct(lb.coverage)}</b></p>`;
-  return `<section class="ho-p an-maps">${tcHead("Map by map", `${MAP_BASIS}, 180 days`, ICON.pools)}${cov}
+  return `<section class="ho-p an-maps">${tcHead("Map by map", `${MAP_BASIS}, 180 days`, ICON.pools)}
     <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>Map</th><th class="n ct">${esc(A)} win</th><th class="n t">${esc(B)} win</th><th>Edge</th><th>Model veto</th>
       <th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(A)} handicap</th><th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(B)} handicap</th>
       <th class="n" title="Share of regulation rounds won on CT / on T">${esc(A)} CT / T</th><th class="n" title="Share of regulation rounds won on CT / on T">${esc(B)} CT / T</th></tr></thead>
@@ -7850,8 +7877,7 @@ function anScores(pred, a, b, sa, sb) {
     <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>Result</th><th>Model</th><th title="Share of ${esc(a)}'s Bo3 series in 180 days">${esc(A)} <small>${ta}</small></th><th title="Share of ${esc(b)}'s Bo3 series in 180 days">${esc(B)} <small>${tb}</small></th></tr></thead><tbody>
     ${rows.map(([lbl, ka, kb, pm, cls]) => `<tr><td><b class="${cls}">${esc(lbl)}</b></td>${cell(pm, "m")}${cell(ta ? (sa.sl[ka] || 0) / ta : null, "ct")}${cell(tb ? (sb.sl[kb] || 0) / tb : null, "t")}</tr>`).join("")}
     <tr><td>Maps to overtime</td><td class="n dim">-</td><td class="n" title="${sa.ot[0]} of ${sa.ot[1]} maps">${tcPct(sa.ot[0], sa.ot[1], 1)}</td><td class="n" title="${sb.ot[0]} of ${sb.ot[1]} maps">${tcPct(sb.ot[0], sb.ot[1], 1)}</td></tr>
-    </tbody></table></div>
-    <p class="tc-foot">History rows read from each team's side: ${esc(A)} 2-1 is ${esc(A)}'s own 2-1 wins, and the same row for ${esc(B)} is its 1-2 losses.</p></section>`;
+    </tbody></table></div></section>`;
 }
 function anPast(n, s, cls) {
   const from = daysBefore(DATA.as_of, 90), all = s.recent || [], rows = all.filter(r => r[0] >= from);
@@ -7908,7 +7934,10 @@ function route() {
   // tournament pages use the home page's width and grid
   const evWide = h === "events" || h.startsWith("e-"); $("#view").classList.toggle("ewide", evWide); if (evWide) document.body.dataset.w = "wide";
   const v = $("#view");
-  document.body.dataset.page = tab === "home" ? "home" : "";
+  // a match page is the home dashboard for one series: same width and spacing as Home
+  const homeLike = tab === "home" || h.startsWith("m-");
+  if (h.startsWith("m-")) document.body.dataset.w = "wide";
+  document.body.dataset.page = homeLike ? "home" : "";
   v.innerHTML = html;
   ddEnhance(v);
   const cu = v.querySelector("#hoCards");

@@ -56,8 +56,7 @@ import events as E  # noqa: E402
 import daily_refresh as DR  # noqa: E402
 
 # B-tier only: the 2026-10-08 test (lower_tier_check, removed 2026-10-13, in git history) covers B-tier
-# events and closed qualifiers; C-tier was sized and left out (about 115 new
-# pages a month, mostly amateur teams that rarely meet S/A teams).
+# events and closed qualifiers.
 LOWER_TIERS = ("B",)
 LOWER_TIER_CATEGORIES = {t: f"Category:{t}-Tier Tournaments" for t in LOWER_TIERS}
 # league seasons (about 110 days) are real results; for rating data they are

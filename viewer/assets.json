@@ -4356,11 +4356,6 @@
    "path": "data/raw/media/teams/33.png",
    "dark_path": "data/raw/media/teams/33.png"
   },
-  "6yuBoJlbl": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/6yubojlbl-light.png",
-   "dark_path": "data/raw/media/teams/6yubojlbl-dark.png"
-  },
   "9BoomPro": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/9boompro-light.png",
@@ -4416,11 +4411,6 @@
    "path": "data/raw/media/teams/alka-esports.png",
    "dark_path": "data/raw/media/teams/alka-esports.png"
   },
-  "Anteiku": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/anteiku-light.png",
-   "dark_path": "data/raw/media/teams/anteiku-dark.png"
-  },
   "Apeks": {
    "file": "Apeks 2021 darkmode.png",
    "path": "data/raw/media/teams/apeks.png",
@@ -4450,11 +4440,6 @@
    "file": "BESTIA darkmode.png",
    "path": "data/raw/media/teams/bestia-light.png",
    "dark_path": "data/raw/media/teams/bestia-dark.png"
-  },
-  "BGNS Orange": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/bgns-orange-light.png",
-   "dark_path": "data/raw/media/teams/bgns-orange-dark.png"
   },
   "BIG Academy": {
    "file": "BIG 2020 darkmode.png",
@@ -4486,11 +4471,6 @@
    "path": "data/raw/media/teams/brute-light.png",
    "dark_path": "data/raw/media/teams/brute-dark.png"
   },
-  "Back to Back": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/back-to-back-light.png",
-   "dark_path": "data/raw/media/teams/back-to-back-dark.png"
-  },
   "Bad News Kangaroos": {
    "file": "Bad News Kangaroos allmode.png",
    "path": "data/raw/media/teams/bad-news-kangaroos.png",
@@ -4505,11 +4485,6 @@
    "file": "Betclic Apogee Esports darkmode.png",
    "path": "data/raw/media/teams/betclic-apogee-esports-light.png",
    "dark_path": "data/raw/media/teams/betclic-apogee-esports-dark.png"
-  },
-  "Beyman Esports": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/beyman-esports-light.png",
-   "dark_path": "data/raw/media/teams/beyman-esports-dark.png"
   },
   "Black Phoenix": {
    "file": "Black Phoenix 2026 allmode.png",
@@ -4536,16 +4511,6 @@
    "path": "data/raw/media/teams/cybershoke-esports-light.png",
    "dark_path": "data/raw/media/teams/cybershoke-esports-dark.png"
   },
-  "CarritoSpain": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/carritospain-light.png",
-   "dark_path": "data/raw/media/teams/carritospain-dark.png"
-  },
-  "Chaos Gaming (Chinese team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/chaos-gaming-chinese-team-light.png",
-   "dark_path": "data/raw/media/teams/chaos-gaming-chinese-team-dark.png"
-  },
   "Chicken Coop Esports": {
    "file": "Chicken Coop Esports 2024 allmode.png",
    "path": "data/raw/media/teams/chicken-coop-esports.png",
@@ -4555,11 +4520,6 @@
    "file": "Cloud9 2023 allmode.png",
    "path": "data/raw/media/teams/cloud9.png",
    "dark_path": "data/raw/media/teams/cloud9.png"
-  },
-  "Color": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/color-light.png",
-   "dark_path": "data/raw/media/teams/color-dark.png"
   },
   "Complexity": {
    "file": "Complexity 2025 allmode.png",
@@ -4671,11 +4631,6 @@
    "path": "data/raw/media/teams/furia-female.png",
    "dark_path": "data/raw/media/teams/furia-female.png"
   },
-  "Fake do Biru": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/fake-do-biru-light.png",
-   "dark_path": "data/raw/media/teams/fake-do-biru-dark.png"
-  },
   "FengDa Gaming": {
    "file": "FengDa Gaming 2024 allmode.png",
    "path": "data/raw/media/teams/fengda-gaming.png",
@@ -4700,11 +4655,6 @@
    "file": "Fly Quest RED 2023 allmode.png",
    "path": "data/raw/media/teams/flyquest-red.png",
    "dark_path": "data/raw/media/teams/flyquest-red.png"
-  },
-  "Fruju": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/fruju-light.png",
-   "dark_path": "data/raw/media/teams/fruju-dark.png"
   },
   "GUN5 Esports": {
    "file": "GUN5 Esports darkmode.png",
@@ -4756,11 +4706,6 @@
    "path": "data/raw/media/teams/hyperspirit.png",
    "dark_path": "data/raw/media/teams/hyperspirit.png"
   },
-  "Haunted House": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/haunted-house-light.png",
-   "dark_path": "data/raw/media/teams/haunted-house-dark.png"
-  },
   "Honvéd Esport": {
    "file": "Honvéd logo.png",
    "path": "data/raw/media/teams/honved-esport.png",
@@ -4770,6 +4715,11 @@
    "file": "Housebets icon allmode.png",
    "path": "data/raw/media/teams/housebets.png",
    "dark_path": "data/raw/media/teams/housebets.png"
+  },
+  "ILLYRIANS": {
+   "file": "ILLYRIANS 2023 allmode.png",
+   "path": "data/raw/media/teams/illyrians.png",
+   "dark_path": "data/raw/media/teams/illyrians.png"
   },
   "INOX Division": {
    "file": "INOX Division allmode.png",
@@ -4826,16 +4776,6 @@
    "path": "data/raw/media/teams/koi.png",
    "dark_path": "data/raw/media/teams/koi.png"
   },
-  "KOLESIE": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/kolesie-light.png",
-   "dark_path": "data/raw/media/teams/kolesie-dark.png"
-  },
-  "LFO 4": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/lfo-4-light.png",
-   "dark_path": "data/raw/media/teams/lfo-4-dark.png"
-  },
   "LaiShanHui": {
    "file": "Lai Shan Hui 2024 darkmode.png",
    "path": "data/raw/media/teams/laishanhui-light.png",
@@ -4846,20 +4786,10 @@
    "path": "data/raw/media/teams/largadosypelados.png",
    "dark_path": "data/raw/media/teams/largadosypelados.png"
   },
-  "Last Bullet": {
-   "file": "CSGO default darkmode.png",
-   "path": "data/raw/media/teams/last-bullet-light.png",
-   "dark_path": "data/raw/media/teams/last-bullet-dark.png"
-  },
   "Last Bullet (Chinese team)": {
    "file": "Last Bullet allmode.png",
    "path": "data/raw/media/teams/last-bullet-chinese-team.png",
    "dark_path": "data/raw/media/teams/last-bullet-chinese-team.png"
-  },
-  "Last Dance (American team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/last-dance-american-team-light.png",
-   "dark_path": "data/raw/media/teams/last-dance-american-team-dark.png"
   },
   "Legion (Pakistani team)": {
    "file": "Legion Pakistani 2025 allmode.png",
@@ -4880,11 +4810,6 @@
    "file": "MANA eSports darkmode.png",
    "path": "data/raw/media/teams/mana-esports-light.png",
    "dark_path": "data/raw/media/teams/mana-esports-dark.png"
-  },
-  "MANTRA": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/mantra-light.png",
-   "dark_path": "data/raw/media/teams/mantra-dark.png"
   },
   "MEIA NOITE": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -4911,11 +4836,6 @@
    "path": "data/raw/media/teams/marsborne.png",
    "dark_path": "data/raw/media/teams/marsborne.png"
   },
-  "Matrix (Ukrainian team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/matrix-ukrainian-team-light.png",
-   "dark_path": "data/raw/media/teams/matrix-ukrainian-team-dark.png"
-  },
   "Metanoia Wolves": {
    "file": "Metanoia Wolves allmode.png",
    "path": "data/raw/media/teams/metanoia-wolves.png",
@@ -4935,11 +4855,6 @@
    "file": "Ninjas in Pyjamas 2021 darkmode.png",
    "path": "data/raw/media/teams/nip-impact-light.png",
    "dark_path": "data/raw/media/teams/nip-impact-dark.png"
-  },
-  "NOMERCY (European team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/nomercy-european-team-light.png",
-   "dark_path": "data/raw/media/teams/nomercy-european-team-dark.png"
   },
   "NOVAQ": {
    "file": "Team Novaq allmode.png",
@@ -5011,11 +4926,6 @@
    "path": "data/raw/media/teams/oxuji-esports.png",
    "dark_path": "data/raw/media/teams/oxuji-esports.png"
   },
-  "PRIVATE": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/private-light.png",
-   "dark_path": "data/raw/media/teams/private-dark.png"
-  },
   "Party Astronauts": {
    "file": "Party Astronauts 2020 lightmode.png",
    "path": "data/raw/media/teams/party-astronauts.png",
@@ -5025,11 +4935,6 @@
    "file": "Pera Esports allmode.png",
    "path": "data/raw/media/teams/pera-esports.png",
    "dark_path": "data/raw/media/teams/pera-esports.png"
-  },
-  "Players (Brazilian team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/players-brazilian-team-light.png",
-   "dark_path": "data/raw/media/teams/players-brazilian-team-dark.png"
   },
   "Prestige Esport": {
    "file": "Prestige Esport 2026 allmode.png",
@@ -5086,20 +4991,10 @@
    "path": "data/raw/media/teams/saw.png",
    "dark_path": "data/raw/media/teams/saw.png"
   },
-  "SPACE": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/space-light.png",
-   "dark_path": "data/raw/media/teams/space-dark.png"
-  },
   "SPARTA Esports": {
    "file": "SPARTA (Russian team) allmode.png",
    "path": "data/raw/media/teams/sparta-esports.png",
    "dark_path": "data/raw/media/teams/sparta-esports.png"
-  },
-  "Sadbox": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/sadbox-light.png",
-   "dark_path": "data/raw/media/teams/sadbox-dark.png"
   },
   "Sangal Esports": {
    "file": "Sangal Esports 2020 allmode.png",
@@ -5256,11 +5151,6 @@
    "path": "data/raw/media/teams/team-venom.png",
    "dark_path": "data/raw/media/teams/team-venom.png"
   },
-  "The Audacity": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/the-audacity-light.png",
-   "dark_path": "data/raw/media/teams/the-audacity-dark.png"
-  },
   "The MongolZ Academy": {
    "file": "The MongolZ 2024 03 allmode.png",
    "path": "data/raw/media/teams/the-mongolz-academy.png",
@@ -5306,25 +5196,10 @@
    "path": "data/raw/media/teams/vertex-esports-club-light.png",
    "dark_path": "data/raw/media/teams/vertex-esports-club-dark.png"
   },
-  "VTM Esports": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/vtm-esports-light.png",
-   "dark_path": "data/raw/media/teams/vtm-esports-dark.png"
-  },
-  "Vagrants": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/vagrants-light.png",
-   "dark_path": "data/raw/media/teams/vagrants-dark.png"
-  },
   "Virtus.pro": {
    "file": "Virtus.pro 2019 allmode.png",
    "path": "data/raw/media/teams/virtus-pro.png",
    "dark_path": "data/raw/media/teams/virtus-pro.png"
-  },
-  "WASHINGTON (British team)": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/washington-british-team-light.png",
-   "dark_path": "data/raw/media/teams/washington-british-team-dark.png"
   },
   "WINNERS (American team)": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -5401,30 +5276,10 @@
    "path": "data/raw/media/teams/zomblers.png",
    "dark_path": "data/raw/media/teams/zomblers.png"
   },
-  "boomerang": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/boomerang-light.png",
-   "dark_path": "data/raw/media/teams/boomerang-dark.png"
-  },
-  "cswalkers": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/cswalkers-light.png",
-   "dark_path": "data/raw/media/teams/cswalkers-dark.png"
-  },
   "eLITenergy": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/elitenergy-light.png",
    "dark_path": "data/raw/media/teams/elitenergy-dark.png"
-  },
-  "ex-MIBR Academy": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/ex-mibr-academy-light.png",
-   "dark_path": "data/raw/media/teams/ex-mibr-academy-dark.png"
-  },
-  "ex-MINLATE": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/ex-minlate-light.png",
-   "dark_path": "data/raw/media/teams/ex-minlate-dark.png"
   },
   "ex-RUBY": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -5470,6 +5325,156 @@
    "file": "Regain 2025 darkmode.png",
    "path": "data/raw/media/teams/regain-light.png",
    "dark_path": "data/raw/media/teams/regain-dark.png"
+  },
+  "VTM Esports": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/vtm-esports.jpg",
+   "dark_path": "data/raw/media/teams/vtm-esports.jpg"
+  },
+  "The Audacity": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/the-audacity.png",
+   "dark_path": "data/raw/media/teams/the-audacity.png"
+  },
+  "6yuBoJlbl": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/6yubojlbl.png",
+   "dark_path": "data/raw/media/teams/6yubojlbl.png"
+  },
+  "boomerang": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/boomerang.jpg",
+   "dark_path": "data/raw/media/teams/boomerang.jpg"
+  },
+  "SPACE": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/space.png",
+   "dark_path": "data/raw/media/teams/space.png"
+  },
+  "LFO 4": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/lfo-4.png",
+   "dark_path": "data/raw/media/teams/lfo-4.png"
+  },
+  "Haunted House": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/haunted-house.jpg",
+   "dark_path": "data/raw/media/teams/haunted-house.jpg"
+  },
+  "Fruju": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/fruju.jpg",
+   "dark_path": "data/raw/media/teams/fruju.jpg"
+  },
+  "Back to Back": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/back-to-back.png",
+   "dark_path": "data/raw/media/teams/back-to-back.png"
+  },
+  "Last Bullet": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/last-bullet.png",
+   "dark_path": "data/raw/media/teams/last-bullet.png"
+  },
+  "MANTRA": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/mantra.png",
+   "dark_path": "data/raw/media/teams/mantra.png"
+  },
+  "Anteiku": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/anteiku.png",
+   "dark_path": "data/raw/media/teams/anteiku.png"
+  },
+  "PRIVATE": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/private.png",
+   "dark_path": "data/raw/media/teams/private.png"
+  },
+  "KOLESIE": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/kolesie.png",
+   "dark_path": "data/raw/media/teams/kolesie.png"
+  },
+  "CarritoSpain": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/carritospain.webp",
+   "dark_path": "data/raw/media/teams/carritospain.webp"
+  },
+  "WASHINGTON (British team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/washington-british-team.png",
+   "dark_path": "data/raw/media/teams/washington-british-team.png"
+  },
+  "Vagrants": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/vagrants.webp",
+   "dark_path": "data/raw/media/teams/vagrants.webp"
+  },
+  "NOMERCY (European team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/nomercy-european-team.png",
+   "dark_path": "data/raw/media/teams/nomercy-european-team.png"
+  },
+  "cswalkers": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/cswalkers.jpg",
+   "dark_path": "data/raw/media/teams/cswalkers.jpg"
+  },
+  "Color": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/color.jpg",
+   "dark_path": "data/raw/media/teams/color.jpg"
+  },
+  "Matrix (Ukrainian team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/matrix-ukrainian-team.jpg",
+   "dark_path": "data/raw/media/teams/matrix-ukrainian-team.jpg"
+  },
+  "Beyman Esports": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/beyman-esports.jpg",
+   "dark_path": "data/raw/media/teams/beyman-esports.jpg"
+  },
+  "Fake do Biru": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/fake-do-biru.png",
+   "dark_path": "data/raw/media/teams/fake-do-biru.png"
+  },
+  "Last Dance (American team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/last-dance-american-team.png",
+   "dark_path": "data/raw/media/teams/last-dance-american-team.png"
+  },
+  "Players (Brazilian team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/players-brazilian-team.png",
+   "dark_path": "data/raw/media/teams/players-brazilian-team.png"
+  },
+  "Sadbox": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/sadbox.jpg",
+   "dark_path": "data/raw/media/teams/sadbox.jpg"
+  },
+  "ex-MIBR Academy": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/ex-mibr-academy.png",
+   "dark_path": "data/raw/media/teams/ex-mibr-academy.png"
+  },
+  "Chaos Gaming (Chinese team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/chaos-gaming-chinese-team.png",
+   "dark_path": "data/raw/media/teams/chaos-gaming-chinese-team.png"
+  },
+  "ex-MINLATE": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/ex-minlate.png",
+   "dark_path": "data/raw/media/teams/ex-minlate.png"
+  },
+  "BGNS Orange": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/bgns-orange.jpg",
+   "dark_path": "data/raw/media/teams/bgns-orange.jpg"
   }
  },
  "maps": {

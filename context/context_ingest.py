@@ -7,12 +7,14 @@ Runs inside the daily refresh, after the lower-tier results and the event
 lineups (pipeline/daily_refresh.py, a soft step). No network: every input is
 already in the repo or the Liquipedia page cache.
 
-SCOPE (the tracked pool): teams with a rated (S/A, data/matches.json) series
-in the trailing POOL_DAYS, plus teams with a scheduled rated match
-(checks/roster_freshness.scope). An event page is ingested when at least one
-of its teams is in the pool; its out-of-pool opponents come with it. A
-lower-tier record whose match_id is also a rated series belongs to the rated
-plane and is skipped.
+SCOPE: every lower-tier record of a tier in context_contract.TIERS (S, A,
+B) is ingested, whichever teams play it (docs/architecture/
+context-site-contract.md: every team's full data is shown). A lower-tier
+record whose match_id is also a rated series belongs to the rated plane and
+is skipped. The tracked pool (teams with a rated S/A series in the trailing
+POOL_DAYS, plus teams with a scheduled rated match,
+checks/roster_freshness.scope) is still computed and stored as information
+(the DQ report shows its size); it no longer filters anything.
 
 ENVIRONMENT (ADR-002): the |type= of the tournament infobox on the record's
 event page, or on the nearest ancestor page that has one ("Cup/Stage 1" has
@@ -103,8 +105,6 @@ def build(lower, matches, today, scheduled, el, pages):
         envs[p] = list(environment(p, texts))
     recs = []
     for p, ms in by_page.items():
-        if not any(t in pool for m in ms for t in (m["team_a"], m["team_b"])):
-            continue
         got = pages.get(p)
         for m in ms:
             recs.append(to_record(m, envs[p], el, got[0] if got else None))
@@ -139,11 +139,12 @@ def run(today=None, path=None, dq_path=None, dry=False, scheduled=None):
             except Exception as e:   # noqa: BLE001
                 scheduled = {}
                 notes.append(f"scheduled matches unavailable ({type(e).__name__}); pool is rated-only")
-        recs, envs, pool = build(bt.read_lower(), bt.load_matches(), today, scheduled,
-                                 EL.load(), lpfetch.cached_pages())
+        recs, envs, pool = build([m for m in bt.read_lower() if m.get("tier") in CC.TIERS],
+                                 bt.load_matches(), today, scheduled, EL.load(), lpfetch.cached_pages())
         bad = [(r["match_id"], p) for r in recs for p in CC.check_record(dict(r, lineage=dict(r["lineage"], rev=0)))]
         if bad:
             raise ValueError(f"{len(bad)} records fail the contract, first: {bad[:3]}")
+        store["records"] = {k: r for k, r in store["records"].items() if r.get("tier") in CC.TIERS}
         stats = CS.upsert(store, recs, today.isoformat())
         store.update(refreshed=today.isoformat(), pool=pool, envs=envs,
                      schema=CC.STORE_SCHEMA, api=CC.API_VERSION)

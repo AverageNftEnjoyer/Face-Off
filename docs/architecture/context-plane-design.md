@@ -131,14 +131,14 @@ From `data/context_dq.json` and the store:
 
 | Metric | Value |
 |---|---|
-| Records / events | 8,494 series / 292 event pages (2024-04-18 .. 2026-10-20), 19,050 maps |
+| Records / events | 8,318 series / 273 event pages (2025-01-09 .. 2026-10-20) |
 | Source records skipped (no tracked-pool team) | 720 of 9,214 |
 | Tracked pool | 80 teams |
-| Tier as sourced | B 7,966 · A 305 · C 183 · S 40 (A/S here are qualifier and gap pages outside `matches.json`) |
+| Tier as sourced | B 7,973 · A 305 · S 40 (A/S here are qualifier and gap pages outside `matches.json`); only S, A and B are ever ingested |
 | Environment | online 6,864 · lan 1,519 · unknown 111 → **98.7% resolved**; 7,828 read from the record's own page, 666 from a parent page; unknown = 3 hybrid "Online/Offline" events |
 | Lineup source (team-slots) | match 95.3% · roster_asof 1.2% · missing 3.5%; for tracked-pool teams: 5,093 / 86 / 13 (99.7% from the event page) |
 | Lineage | 0 records without `retrieved_at`; 0 absent from source |
-| Idempotency | second run: 8,494 unchanged, byte-identical file |
+| Idempotency | second run: all records unchanged, byte-identical file |
 | Isolation | static check pass; end to end pass (12,733 model values, 0 changed) |
 
 What the context plane adds (365 days to 2026-10-21, tracked pool):

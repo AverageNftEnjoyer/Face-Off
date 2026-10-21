@@ -33,8 +33,8 @@ nothing is invented, imputed or estimated.
   BLAST Open/Rivals/Bounty 2025-26, PGL 2024-26, the CS2 Majors (Copenhagen 2024,
   Shanghai 2024, Austin 2025, Budapest 2025, Cologne 2026), Thunderpick WC,
   Esports World Cup and StarSeries. Regional qualifiers and open qualifiers are
-  excluded, and so is the C-tier "Esports World Cup/2024/Middle East"
-  qualifier, which was on the hand-picked list until 2026-10-07 (6 series).
+  excluded, and so is the "Esports World Cup/2024/Middle East" qualifier,
+  which was on the hand-picked list until 2026-10-07 (6 series).
 - Tier coverage (added 2026-10-07). Discovery reads Liquipedia's own tier
   categories, `Category:S-Tier Tournaments` (504 pages), `Category:A-Tier
   Tournaments` (828), with `list=categorymembers` (500 per request, newest
@@ -82,9 +82,7 @@ nothing is invented, imputed or estimated.
   category-size probes, 54 fetch requests (stage listings and pages), 4
   for the builder (new team codes); 80 in all, no 429 or 5xx answer. Progress
   and the per-month record: `raw/backfill_2025.json`; re-running continues
-  from the cache. C-tier (`Category:C-Tier Tournaments`, 15,530 pages,
-  ~115 additions a month) was sized and not fetched: about 150-200 requests
-  for mostly amateur teams that rarely meet S/A teams.
+  from the cache. Only S-, A- and B-tier events are ever taken in.
 - Per-event lineups: `python data/event_lineups.py` writes
   `event_lineups.json` from the cached pages (no requests): the
   participant section of each event page ({{TeamParticipants}} /

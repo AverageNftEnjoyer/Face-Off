@@ -123,7 +123,7 @@ SCHEMA = {
         ("date", "TEXT", "Match day."),
         ("event", "TEXT", "Event name."),
         ("event_page", "TEXT", "Event page path."),
-        ("tier", "TEXT", "Event tier (S, A, B, C)."),
+        ("tier", "TEXT", "Event tier (S, A, B)."),
         ("kind", "TEXT", "main, qualifier or sa_gap."),
         ("best_of", "INTEGER", "1, 3 or 5."),
         ("team_a", "TEXT", "First team."),

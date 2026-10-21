@@ -28,8 +28,6 @@ WHAT IS FETCHED
     ("gap" events: Liquipedia lists them as S/A but the hand-picked list
     missed them). They are recorded with kind "sa_gap" in the lower file,
     never in matches.json.
-  * C-tier: sized only (see `plan`); not fetched (rationale in the plan
-    output and data/SOURCES.md).
 
 POLITENESS
   All requests go through collectors/lpfetch.py (cached, never re-fetched;
@@ -225,16 +223,6 @@ def discover_gaps(have):
     return {t: v for t, v in out.items() if not any(t.startswith(h + "/") for h in have)}
 
 
-def c_tier_probe():
-    """One listing request: the 500 most recently added C-tier pages, to
-    estimate what a C-tier backfill would cost."""
-    resp = lpfetch.query({"action": "query", "list": "categorymembers", "cmtitle": "Category:C-Tier Tournaments",
-                          "cmnamespace": "0", "cmprop": "title|timestamp", "cmsort": "timestamp",
-                          "cmdir": "desc", "cmlimit": "500"}) or {}
-    rows = resp.get("query", {}).get("categorymembers", [])
-    return rows
-
-
 def plan(argv):
     st = load_state()
     st["requests_before"] = st.get("requests", 0)
@@ -251,12 +239,6 @@ def plan(argv):
     r0 = lpfetch.NETWORK_REQUESTS[0]
     gaps = discover_gaps(have | set(b_mains) | set(quals))
     r_g = lpfetch.NETWORK_REQUESTS[0] - r0
-    r0 = lpfetch.NETWORK_REQUESTS[0]
-    crow = c_tier_probe()
-    r_c = lpfetch.NETWORK_REQUESTS[0] - r0
-    # C-tier estimate from the newest 500 additions
-    c25 = [r for r in crow if "2025" in r["title"]]
-    span = (crow[0]["timestamp"][:10], crow[-1]["timestamp"][:10]) if crow else ("", "")
     lst = cached_listings()
     months = {}
     for kind, d in (("B", b_info), ("Q", quals), ("G", gaps)):
@@ -279,14 +261,12 @@ def plan(argv):
         disc = {"b": r_b, "qualifiers": r_q, "qualifier_listings": q_list, "gaps": r_g, "c_probe": r_c}
     st["plan"] = {"b_candidates_read": n_cand, "b_events": b_info, "qualifiers": quals, "sa_gaps": gaps,
                   "discovery_requests": disc,
-                  "c_probe": {"newest_500_added": span, "titles_naming_2025": len(c25)},
                   "table": table}
     for mo in months:
         st["months"].setdefault(mo, {"done": False})
     save_state(st)
     print(f"discovery requests: B {r_b} (candidates read {n_cand}), qualifiers {r_q} "
-          f"(new listings {q_list}), S/A gaps {r_g}, C probe {r_c}")
-    print(f"C-tier probe: newest 500 additions span {span[1]} .. {span[0]}; {len(c25)} of them name 2025")
+          f"(new listings {q_list}), S/A gaps {r_g}")
     print("month    B-events  S/A-qual  S/A-gap  stage-listings  est.requests")
     for r in table:
         print(f"{r['month']}  {r['b_events']:8d}  {r['qualifiers']:8d}  {r['sa_gap_events']:7d}  "

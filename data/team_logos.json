@@ -1,6 +1,266 @@
 {
  "_about": "Hand-picked team logos, used in both themes in place of what Liquipedia gives. Each file lives in data/raw/media/teams/ under the team's file name (fetch_assets.file_slug). Add a team here with the page or account the logo came from.",
  "logos": {
-  "Fnatic": {"file": "data/raw/media/teams/fnatic.png", "source": "Liquipedia (Fnatic's icon-only mark)", "added": "2026-10-20", "why": "every Liquipedia file for Fnatic is a wordmark"}
+  "Fnatic": {
+   "file": "data/raw/media/teams/fnatic.png",
+   "source": "Liquipedia (Fnatic's icon-only mark)",
+   "added": "2026-10-20",
+   "why": "every Liquipedia file for Fnatic is a wordmark"
+  },
+  "Beyman Esports": {
+   "file": "data/raw/media/teams/beyman-esports.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/06c1c7bd-a6b1-48cc-b5dc-0db23c640f5c.jpg",
+   "proof": "FACEIT team; members on bo3.gg's Beyman roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "BGNS Orange": {
+   "file": "data/raw/media/teams/bgns-orange.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/a1a41767-812a-464d-80d9-8cd8bb4320b6.jpg",
+   "proof": "FACEIT 'BGNS Esports' (the parent org's logo); roster differs",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "boomerang": {
+   "file": "data/raw/media/teams/boomerang.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/c9ba173c-ce06-4985-9402-28c158102439.jpeg",
+   "proof": "FACEIT team; members match the Liquipedia roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "CarritoSpain": {
+   "file": "data/raw/media/teams/carritospain.webp",
+   "source": "https://files.bo3.gg/uploads/team/2330/image/webp-af690e005d75a03322f1be9eef89a1ae.webp",
+   "proof": "bo3.gg team; roster matches the CCT 2026 rosters (110 px)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Color": {
+   "file": "data/raw/media/teams/color.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/ba15e790-4a42-48fe-9949-eb9fa6852149.jpg",
+   "proof": "FACEIT team; members match the Liquipedia roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "cswalkers": {
+   "file": "data/raw/media/teams/cswalkers.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/ccc6fd3c-afc0-49b4-ac6d-00fe465a08c6.jpeg",
+   "proof": "FACEIT team; members match POLI E-FEST/3 roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Fake do Biru": {
+   "file": "data/raw/media/teams/fake-do-biru.png",
+   "source": "https://liquipedia.net/commons/images/6/69/Fake_do_biru_allmode.png",
+   "proof": "Liquipedia file; same mascot as the team's X account",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Fruju": {
+   "file": "data/raw/media/teams/fruju.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/d0d03c13-b780-48fe-9bad-016604d5e8cf.jpg",
+   "proof": "FACEIT team; members match bo3.gg",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Haunted House": {
+   "file": "data/raw/media/teams/haunted-house.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/a6a1f195-8ed4-4bdc-b978-67929e89276b.jpg",
+   "proof": "FACEIT team; members match bo3.gg and Liquipedia",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "KOLESIE": {
+   "file": "data/raw/media/teams/kolesie.png",
+   "source": "https://liquipedia.net/commons/images/7/70/Kolesie_allmode.png",
+   "proof": "Liquipedia file; same crest on bo3.gg",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Matrix (Ukrainian team)": {
+   "file": "data/raw/media/teams/matrix-ukrainian-team.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/2e90367a-328c-4c01-b30c-e35dd6944a7a.jpg",
+   "proof": "FACEIT 'MTX'; members match the Liquipedia roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "PRIVATE": {
+   "file": "data/raw/media/teams/private.png",
+   "source": "https://liquipedia.net/commons/images/c/c0/PRIVATE_allmode.png",
+   "proof": "Liquipedia file used on the 1win Private Club #2 pages; same on bo3.gg; matches the owner's own find",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Sadbox": {
+   "file": "data/raw/media/teams/sadbox.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/4cd8f5c3-e680-46b0-9607-04f9e0bd72be.jpg",
+   "proof": "FACEIT team; AU/NZ members, created for the eXTREMESLAND Oceanic qualifier",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "Vagrants": {
+   "file": "data/raw/media/teams/vagrants.webp",
+   "source": "https://files.bo3.gg/uploads/team/9855/image/webp-81dfd84e22e7ce47415335c80e23e735.webp",
+   "proof": "bo3.gg team (101 px)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "VTM Esports": {
+   "file": "data/raw/media/teams/vtm-esports.jpg",
+   "source": "https://distribution.faceit-cdn.net/images/1843c76f-76a3-4510-b792-5f76b7a299ab.jpg",
+   "proof": "FACEIT team; members match the PGL Astana 2026 East Asia roster",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette"
+  },
+  "6yuBoJlbl": {
+   "file": "data/raw/media/teams/6yubojlbl.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    100,
+    100
+   ]
+  },
+  "LFO 4": {
+   "file": "data/raw/media/teams/lfo-4.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    400,
+    344
+   ]
+  },
+  "The Audacity": {
+   "file": "data/raw/media/teams/the-audacity.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    120,
+    50
+   ]
+  },
+  "ex-MINLATE": {
+   "file": "data/raw/media/teams/ex-minlate.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    500,
+    322
+   ]
+  },
+  "ex-MIBR Academy": {
+   "file": "data/raw/media/teams/ex-mibr-academy.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    2900,
+    1535
+   ]
+  },
+  "Back to Back": {
+   "file": "data/raw/media/teams/back-to-back.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    120,
+    50
+   ]
+  },
+  "WASHINGTON (British team)": {
+   "file": "data/raw/media/teams/washington-british-team.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    120,
+    50
+   ]
+  },
+  "SPACE": {
+   "file": "data/raw/media/teams/space.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    120,
+    50
+   ]
+  },
+  "Players (Brazilian team)": {
+   "file": "data/raw/media/teams/players-brazilian-team.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    321,
+    294
+   ]
+  },
+  "NOMERCY (European team)": {
+   "file": "data/raw/media/teams/nomercy-european-team.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    120,
+    50
+   ]
+  },
+  "MANTRA": {
+   "file": "data/raw/media/teams/mantra.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    727,
+    726
+   ]
+  },
+  "Last Dance (American team)": {
+   "file": "data/raw/media/teams/last-dance-american-team.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    1200,
+    1200
+   ]
+  },
+  "Last Bullet": {
+   "file": "data/raw/media/teams/last-bullet.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    278,
+    324
+   ]
+  },
+  "Chaos Gaming (Chinese team)": {
+   "file": "data/raw/media/teams/chaos-gaming-chinese-team.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    520,
+    628
+   ]
+  },
+  "Anteiku": {
+   "file": "data/raw/media/teams/anteiku.png",
+   "source": "supplied by the owner (found online)",
+   "added": "2026-10-21",
+   "why": "Liquipedia has only the default silhouette",
+   "original_size": [
+    720,
+    720
+   ]
+  }
  }
 }

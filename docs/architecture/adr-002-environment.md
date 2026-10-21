@@ -34,7 +34,7 @@ gets filled in.
 
 ## Measured (2026-10-21)
 
-- 8,494 records: online 6,864, lan 1,519, unknown 111. That is 98.7%
+- 8,318 records: online 6,714, lan 1,493, unknown 111. That is 98.7%
   resolved.
 - 7,828 values came from the record's own page and 666 from an ancestor page.
 - All 111 unknowns come from three hybrid events: Odyssey Cup 2025 Brazil,

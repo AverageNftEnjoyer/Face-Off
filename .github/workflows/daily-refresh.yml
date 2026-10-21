@@ -89,7 +89,7 @@ jobs:
         id: site
         run: |
           set -o pipefail
-          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html; } 2>&1 | tee /tmp/steplog-site.txt
+          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public; } 2>&1 | tee /tmp/steplog-site.txt
 
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py
@@ -232,6 +232,41 @@ jobs:
             gh issue comment "$existing" --body-file /tmp/issue.md
           else
             gh issue create --title "Roster data stale ($(date -u +%Y-%m-%d))" \
+              --body-file /tmp/issue.md --label data-pipeline
+          fi
+
+      # Context freshness (checks/context_freshness.py): the context store behind the
+      # team pages (every S/A/B series) must hold a record from the last 2 days and
+      # have been refreshed within 2 days, with DQ health ok and isolation pass. Runs
+      # after the commit like the roster check: the results still publish; a stale or
+      # degraded store turns the run red and opens (or comments on) an issue.
+      - name: Check the context data is current
+        id: context
+        if: ${{ !cancelled() && steps.refresh.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python checks/context_freshness.py 2>&1 | tee /tmp/context.txt /tmp/steplog-context.txt
+
+      - name: Open an issue when context data is stale
+        if: ${{ !cancelled() && steps.context.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          {
+            echo "Context data (the team pages' S/A/B series) is stale or degraded. Run: $RUN_URL"
+            echo
+            echo '```'
+            grep -v '^::' /tmp/context.txt
+            echo '```'
+          } > /tmp/issue.md
+          existing=$(gh issue list --label data-pipeline --state open --search "Context data is stale in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Context data is stale ($(date -u +%Y-%m-%d))" \
               --body-file /tmp/issue.md --label data-pipeline
           fi
 

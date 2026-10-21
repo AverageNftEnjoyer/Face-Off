@@ -23,6 +23,14 @@ a squad move counts when dated <= as_of (roster_state's rule).
                                by_environment: {lan, online, unknown: {played, won}}}
   team_context_profile(team)  {first_seen, last_played, freshness, dq_flags}
 
+  Read helpers for the site export (context_export, additive to v1):
+  teams()                     every team either plane names, sorted
+  results(team)               [{date, opponent, won, score, event, event_page,
+                                tier, plane, environment, maps: [(map, won)]}]
+                              every series of either plane, newest first
+  map_table(team, window=365) {map: {rated, all, lan, online, unknown:
+                                     [played, won]}} over [as_of - window, as_of)
+
 DEGRADED (no store, unreadable store, DQ health degraded): the rated plane
 still answers; context-only fields are None and every profile carries
 "context_unavailable" (an insufficient-data flag, context_contract).
@@ -66,6 +74,7 @@ class ContextAPI:
         self.squads = el.get("squads") or {}
         envs = (store or {}).get("envs", {})
         self.rows = defaultdict(list)         # team -> [(date, plane, env, maps[(map, won)], lineup)]
+        self.series = defaultdict(list)       # team -> [result dict] (results(); same order as rows)
         for m in rated:
             env = (envs.get(m.get("event_page")) or ["unknown"])[0]
             for t in (m["team_a"], m["team_b"]):
@@ -73,16 +82,29 @@ class ContextAPI:
                 self.rows[t].append((m["date"], "rated", env,
                                      [(x.get("map"), x.get("winner") == t) for x in m.get("maps") or []],
                                      lu["players"], m["winner"] == t))
+                self.series[t].append(_result(t, m["team_b"] if t == m["team_a"] else m["team_a"], m["date"],
+                                              m["winner"], m.get("maps"), m.get("event"), m.get("event_page"),
+                                              m.get("tier"), "rated", env))
         if store and not self.degraded:
+            # a record the source no longer lists (absent_since), or one that is now a rated
+            # series (same id, or same day and teams), is not served: no series is shown twice
+            rated_ids = {m.get("match_id") for m in rated}
+            rated_keys = {(m["date"], frozenset((m["team_a"], m["team_b"]))) for m in rated}
             for r in store["records"].values():
+                if "absent_since" in r.get("lineage", {}) or r["match_id"] in rated_ids                         or (r["date"], frozenset(r["teams"])) in rated_keys:
+                    continue
                 for t in r["teams"]:
                     self.rows[t].append((r["date"], "context", r["environment"],
                                          [(x.get("map"), x.get("winner") == t) for x in r["maps"]],
                                          r["lineups"][t]["players"], r["winner"] == t))
+                    o = r["teams"][1] if t == r["teams"][0] else r["teams"][0]
+                    self.series[t].append(_result(t, o, r["date"], r["winner"], r["maps"], r.get("event"),
+                                                  r.get("event_page"), r.get("tier"), "context", r["environment"]))
         self.dates = {}
         for t, rs in self.rows.items():
             rs.sort(key=lambda x: x[0])
             self.dates[t] = [x[0] for x in rs]
+            self.series[t].sort(key=lambda x: x["date"])   # stable: same order as rows
 
     def _before(self, team, day, lo=None):
         rs, ds = self.rows.get(team, []), self.dates.get(team, [])
@@ -142,7 +164,8 @@ class ContextAPI:
         if self.degraded:
             flags.append("context_unavailable")
         refreshed = (self.store or {}).get("refreshed")
-        if refreshed and refreshed < _sub(day, STALE_DAYS) and day <= date.today().isoformat():
+        # D (the site's day) can be tomorrow when a series finished today
+        if refreshed and refreshed < _sub(day, STALE_DAYS) and day <= (date.today() + timedelta(days=1)).isoformat():
             flags.append("context_stale")
         if not rs:
             flags.append("no_history")
@@ -157,10 +180,43 @@ class ContextAPI:
             flags.append("environment_mostly_unknown")
         last = rs[-1][0] if rs else None
         return {"first_seen": rs[0][0] if rs else None, "last_played": last,
-                "freshness": {"store_refreshed": refreshed, "health": "degraded" if self.degraded else "ok",
+                # a past-dated answer never carries a refresh date from after its day
+                "freshness": {"store_refreshed": refreshed if refreshed and refreshed < day else None, "health": "degraded" if self.degraded else "ok",
                               "days_since_played": (date.fromisoformat(day) - date.fromisoformat(last)).days
                               if last else None},
                 "dq_flags": flags}
+
+    def teams(self):
+        """Every team either plane names (context only when not degraded), sorted."""
+        return sorted(self.rows)
+
+    def results(self, team, as_of=None):
+        """Every series of either plane dated < as_of, newest first (a copy)."""
+        i = bisect.bisect_left(self.dates.get(team, []), _day(as_of))
+        return [dict(r, maps=list(r["maps"])) for r in reversed(self.series.get(team, [])[:i])]
+
+    def map_table(self, team, window=365, as_of=None):
+        """{map: {"rated"|"all"|"lan"|"online"|"unknown": [played, won]}} over
+        [as_of - window, as_of); maps with no name are left out."""
+        day = _day(as_of)
+        out = {}
+        for d, plane, e, maps, lu, _ in self._before(team, day, _sub(day, window)):
+            for mp, won in maps:
+                if not mp:
+                    continue
+                row = out.setdefault(mp, {k: [0, 0] for k in ("rated", "all") + CC.ENVIRONMENTS})
+                for k in ("all", e) + (("rated",) if plane == "rated" else ()):
+                    row[k][0] += 1
+                    row[k][1] += int(won)
+        return out
+
+
+def _result(team, opp, day, winner, maps, event, page, tier, plane, env):
+    ms = [(x.get("map"), x.get("winner") == team) for x in maps or []]
+    won = sum(1 for _, w in ms if w)
+    return {"date": day, "opponent": opp, "won": winner == team,
+            "score": f"{won}-{len(ms) - won}" if ms else None, "event": event or "",
+            "event_page": page, "tier": tier, "plane": plane, "environment": env, "maps": ms}
 
 
 _API = {}
@@ -180,7 +236,12 @@ def load(store_path=None, dq_path=None):
         except (OSError, ValueError, KeyError) as e:
             print(f"WARNING context store unavailable ({type(e).__name__}: {e}); rated-only", file=sys.stderr)
             store = None
-        _API[key] = ContextAPI(store, bt.load_matches(), EL.load(), DQ.read(dq_path))
+        rated, el, dq = bt.load_matches(), EL.load(), DQ.read(dq_path)
+        try:
+            _API[key] = ContextAPI(store, rated, el, dq)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:   # a malformed record: degrade, never crash a build
+            print(f"WARNING context store unreadable ({type(e).__name__}: {e}); rated-only", file=sys.stderr)
+            _API[key] = ContextAPI(None, rated, el, dq)
     return _API[key]
 
 

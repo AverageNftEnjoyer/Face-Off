@@ -91,7 +91,7 @@ def is_stage(sub, parent, text=None):
     event_info), or a tournament of its own?
 
     Not a stage: a qualifier / showmatch page, or a page with a tier other
-    than the parent's (a C-tier online stage, a lower-tier regional event).
+    than the parent's (an online stage of a lower tier, a lower-tier regional event).
     A stage: a page naming a stage type ("Online Stage"), a page with no tier
     or dates of its own (HiddenDataBox stage pages), or one whose dates
     overlap the parent's. Otherwise -- tiered, dated apart from the parent, no

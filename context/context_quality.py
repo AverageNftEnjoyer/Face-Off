@@ -11,6 +11,8 @@ Measured from the store, never assumed:
   lineups      team-slots per lineup source (match / roster_asof / missing)
   lineage      records with no retrieved_at (page not in the cache)
   isolation    checks/context_wall.py's static checks (pass / fail + violations)
+  freshness    newest record, refreshed, days_behind (today - newest record),
+               for the page; checks/context_freshness.py fails past 2 days
   health       "ok", or "degraded" (ingestion failed: the prior store stands;
                or the wall check failed). Consumers read health through
                context_api: degraded -> rated-only behaviour.
@@ -19,6 +21,7 @@ import json
 import os
 import sys
 from collections import Counter
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401
@@ -43,11 +46,14 @@ def report(store, stats, today, notes=()):
     lu = Counter(r["lineups"][t]["source"] for r in recs for t in r["teams"])
     slots = sum(lu.values())
     iso = isolation()
+    newest = max((r["date"] for r in recs), default=None)
     return {
         "generated": today.isoformat(),
         "store": {"records": len(recs), "events": len({r["event_page"] for r in recs}),
                   "schema": store["schema"], "api": store["api"], "refreshed": store["refreshed"],
-                  "newest_record": max((r["date"] for r in recs), default=None)},
+                  "newest_record": newest},
+        "freshness": {"newest_record": newest, "refreshed": store["refreshed"],
+                      "days_behind": (today - date.fromisoformat(newest)).days if newest else None},
         "run": stats,
         "pool": len(store["pool"]),
         "environment": {**{e: env.get(e, 0) for e in CC.ENVIRONMENTS},

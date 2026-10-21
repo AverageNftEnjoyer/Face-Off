@@ -685,7 +685,9 @@ def build_data():
             "roster": roster,
             "form30": f.get("form30"), "n30": f.get("n30", 0), "vol": f["volatility"],
             # plain 90-day map win rates for display (the engine reads Elo-adjusted ones)
-            "maps": f["maps_raw"], "results": results, "trace": trace[t][-40:],
+            "maps": f["maps_raw"], "results": results,
+            # a year of Elo steps: the team page charts 7 / 30 / 90 days and the season
+            "trace": [p for p in trace[t] if p[0] >= (as_of - timedelta(days=365)).isoformat()][-400:],
             "events": [e["slug"] for e in events if t in e["participants"]
                        or any(t in (m["t1"], m["t2"]) for m in e["matches"])],
         }

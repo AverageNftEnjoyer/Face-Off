@@ -18,6 +18,10 @@ Changing anything here needs an ADR and a version decision (ADR-003):
 STORE_SCHEMA = 1
 API_VERSION = "1.0"
 
+# Tiers the context plane holds: B-tier events and the qualifiers / gap series of
+# S/A events. A record of any other tier is never ingested and is purged from the store.
+TIERS = ("S", "A", "B")
+
 # 5.1 canonical record
 ENVIRONMENTS = ("lan", "online", "unknown")
 LINEUP_SOURCES = ("match", "roster_asof", "missing")
@@ -35,12 +39,12 @@ INSUFFICIENT_DATA_FLAGS = ("roster_unknown", "no_history", "context_unavailable"
 
 # Phase 3 rollout: one flag per consumer, all off (shadow mode: ingestion and
 # the API run, nothing reads them). Turn one on only under its own ship gate.
-CONSUMERS = {"gate": False, "presentation": False, "notes": False}
+CONSUMERS = {"gate": False, "presentation": True, "notes": False}   # presentation: context_export (site data files)
 
 # modules OUTSIDE context/ allowed to import context_api (checks/context_wall.py,
 # V2). Empty in shadow mode: a consumer is added here in the change that wires
 # it, behind its CONSUMERS flag.
-SANCTIONED_CONSUMERS = frozenset()
+SANCTIONED_CONSUMERS = frozenset({"context_freshness"})   # checks/context_freshness.py (docs/architecture/context-site-contract.md)
 # modules outside context/ allowed to import context_store: only the wall
 # check (V1 swaps the store for a mutated copy). Inside context/ the API and
 # ingestion read it; everything else goes through context_api.

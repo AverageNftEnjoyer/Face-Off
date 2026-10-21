@@ -1,11 +1,16 @@
 {
  "environment": {
-  "lan": 1519,
-  "online": 6864,
-  "resolved_pct": 98.7,
+  "lan": 1543,
+  "online": 7338,
+  "resolved_pct": 98.8,
   "unknown": 111
  },
  "errors": [],
+ "freshness": {
+  "days_behind": 0,
+  "newest_record": "2026-10-21",
+  "refreshed": "2026-10-21"
+ },
  "generated": "2026-10-21",
  "health": "ok",
  "isolation": {
@@ -17,11 +22,11 @@
   "no_retrieved_at": 0
  },
  "lineups": {
-  "match": 16191,
-  "match_pct": 95.3,
-  "missing": 587,
-  "missing_pct": 3.5,
-  "roster_asof": 210,
+  "match": 17118,
+  "match_pct": 95.2,
+  "missing": 651,
+  "missing_pct": 3.6,
+  "roster_asof": 215,
   "roster_asof_pct": 1.2
  },
  "notes": [],
@@ -30,14 +35,14 @@
   "absent": 0,
   "added": 0,
   "lineage_refreshed": 0,
-  "unchanged": 8494,
+  "unchanged": 8992,
   "updated": 0
  },
  "store": {
   "api": "1.0",
-  "events": 292,
-  "newest_record": "2026-10-20",
-  "records": 8494,
+  "events": 299,
+  "newest_record": "2026-10-21",
+  "records": 8992,
   "refreshed": "2026-10-21",
   "schema": 1
  }

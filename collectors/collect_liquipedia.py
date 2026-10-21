@@ -34,6 +34,9 @@ LOWER = "--lower" in sys.argv
 LOWER_TITLES = os.path.join(DATA, "raw", "lp_titles_lower.txt")
 LOWER_OUT = os.path.join(DATA, "matches_lower.json")
 TOP_TIERS = ("S", "A")
+# Tiers the lower file (context data) may hold: B-tier events, and the qualifiers
+# and gap series of S/A events. Any other tier is never taken in.
+LOWER_ALLOWED_TIERS = ("S", "A", "B")
 # Series dated after today are excluded; only decided series are parsed, so
 # today's finished matches count. Override
 # with FACEOFF_TODAY=YYYY-MM-DD to reproduce an earlier snapshot exactly.
@@ -472,7 +475,7 @@ def main_lower():
     not track). Rating data only: the site never reads this file (no events,
     predictions or Stats come from it). A series that is also in matches.json
     (same day, same two teams) is left out. Each series carries "kind":
-      "main"       a lower-tier (B, C) main event or a stage of one;
+      "main"       a B-tier main event or a stage of one;
       "qualifier"  a qualifier page (its own or an ancestor's infobox says
                    liquipediatiertype=Qualifier, or it is listed as one in
                    raw/lp_titles_lower_kinds.json); "tier" is the page's own;
@@ -530,6 +533,8 @@ def build_lower():
     out = []
     for m in matches:
         m["kind"] = kind_of(m["event_page"])
+        if m["tier"] not in LOWER_ALLOWED_TIERS:
+            continue
         if m["tier"] in TOP_TIERS and m["kind"] == "main":
             continue
         if (m["date"], tuple(sorted((m["team_a"], m["team_b"])))) in top:
