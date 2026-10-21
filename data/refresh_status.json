@@ -4,20 +4,20 @@
  "stale_since": null,
  "postgres": {
   "ok": true,
-  "at": "2026-10-21T12:08:07Z",
+  "at": "2026-10-21T17:30:19Z",
   "rows": {
-   "series": 11653,
-   "maps": 26107,
+   "series": 11669,
+   "maps": 26149,
    "player_map_stats": 0,
    "predictions": 3043,
    "schema_migrations": 1,
-   "series.main": 2427,
-   "series.lower": 9226
+   "series.main": 2428,
+   "series.lower": 9241
   },
   "error": null,
   "synced": {
-   "main": "05ec73a57914",
-   "lower": "12da3eb6293b"
+   "main": "78cadcfdd144",
+   "lower": "a9222ef0cb00"
   }
  }
 }

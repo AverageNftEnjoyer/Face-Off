@@ -55632,6 +55632,28 @@
   "tier": "A"
  },
  {
+  "match_id": "c4da2e1ad1c6",
+  "date": "2026-10-21",
+  "event": "1win Private Club #2",
+  "team_a": "Fnatic",
+  "team_b": "PRIVATE",
+  "winner": "PRIVATE",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "PRIVATE"
+   },
+   {
+    "map": "Dust2",
+    "winner": "PRIVATE"
+   }
+  ],
+  "event_page": "1win Private Club/2",
+  "ext_match_id": "2398998",
+  "tier": "A"
+ },
+ {
   "match_id": "1f6e71408afb",
   "date": "2026-10-21",
   "event": "1win Private Club #2",

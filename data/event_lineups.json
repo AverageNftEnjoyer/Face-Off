@@ -4774,11 +4774,12 @@
 },
 "CCT/2026/Europe/Series 11": {
 "BAKS Esports": [
-"xdeniszera",
 "turbo",
 "whisper",
 "danistzz",
-"norwi"
+"norwi",
+"glowiing",
+"xdeniszera"
 ],
 "BRUTE": [
 "hfah",
@@ -4947,11 +4948,11 @@
 "sh1karee"
 ],
 "BAKS Esports": [
-"xdeniszera",
 "turbo",
 "whisper",
 "danistzz",
-"norwi"
+"norwi",
+"glowiing"
 ],
 "Betclic Apogee Esports": [
 "prism",
@@ -5035,7 +5036,8 @@
 "flaw",
 "sapec",
 "l00m1",
-"mann3n"
+"mann3n",
+"dan1"
 ],
 "Team ACES": [
 "4x1s",
@@ -5070,7 +5072,8 @@
 "xm1nd",
 "azukay",
 "k4nfuz",
-"jakekes"
+"takanashi",
+"frexemp"
 ],
 "mellren": [
 "shootic",
@@ -36355,14 +36358,16 @@
 "z1nny",
 "bluewh1te",
 "raijin",
-"patsi"
+"patsi",
+"kurosse"
 ],
 "BAKS Esports": [
-"xdeniszera",
 "turbo",
 "whisper",
 "danistzz",
-"norwi"
+"norwi",
+"glowiing",
+"xdeniszera"
 ],
 "BRUTE": [
 "nbqq",
@@ -36384,7 +36389,8 @@
 "ayano",
 "kurama",
 "nitzie",
-"forester"
+"forester",
+"krad"
 ],
 "FOKUS": [
 "matheos",
@@ -44724,8 +44730,8 @@
 "tauson",
 "rez",
 "hypex",
-"snax",
-"fl4mus"
+"fl4mus",
+"shalfey"
 ],
 "IC Esports": [
 "onic",
@@ -60792,14 +60798,19 @@
 ""
 ],
 [
-"snax",
-"2025-12-13",
-""
-],
-[
 "fl4mus",
 "2026-07-17",
 ""
+],
+[
+"shalfey",
+"2026-10-21",
+""
+],
+[
+"snax",
+"2025-12-13",
+"2026-10-21"
 ],
 [
 "pr",

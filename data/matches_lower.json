@@ -221136,5 +221136,390 @@
   "ext_match_id": null,
   "tier": "C",
   "kind": "qualifier"
+ },
+ {
+  "match_id": "1938d2e19d69",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "G2 Ares",
+  "team_b": "ILLYRIANS",
+  "winner": "ILLYRIANS",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "G2 Ares"
+   },
+   {
+    "map": "Mirage",
+    "winner": "ILLYRIANS"
+   },
+   {
+    "map": "Cache",
+    "winner": "ILLYRIANS"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399325",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "52eb2945b541",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "Saint Sinners",
+  "team_b": "ex-6666 Esports",
+  "winner": "ex-6666 Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "ex-6666 Esports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "ex-6666 Esports"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399324",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "adab8074b5cb",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "BAKS Esports",
+  "team_b": "Sökerorg",
+  "winner": "Sökerorg",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BAKS Esports"
+   },
+   {
+    "map": "Cache",
+    "winner": "Sökerorg"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Sökerorg"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399489",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "68c75153bfbe",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "IC Academy",
+  "team_b": "HAVU",
+  "winner": "IC Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Nuke",
+    "winner": "HAVU"
+   },
+   {
+    "map": "Ancient",
+    "winner": "IC Academy"
+   },
+   {
+    "map": "Cache",
+    "winner": "IC Academy"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399490",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b2350cbbc255",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "BASEMENT BOYS",
+  "team_b": "Eternal Fire",
+  "winner": "Eternal Fire",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BASEMENT BOYS"
+   },
+   {
+    "map": "Cache",
+    "winner": "Eternal Fire"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Eternal Fire"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399624",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "edc7fcfce3fd",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "BC.Game Esports",
+  "team_b": "Nexus Gaming",
+  "winner": "BC.Game Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "BC.Game Esports"
+   },
+   {
+    "map": "Cache",
+    "winner": "Nexus Gaming"
+   },
+   {
+    "map": "Dust2",
+    "winner": "BC.Game Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399625",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "e89335cbb29c",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "HEROIC",
+  "team_b": "SINNERS Esports",
+  "winner": "SINNERS Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "SINNERS Esports"
+   },
+   {
+    "map": "Nuke",
+    "winner": "HEROIC"
+   },
+   {
+    "map": "Dust2",
+    "winner": "SINNERS Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399622",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b2d01a7de5f3",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "JiJieHao",
+  "team_b": "FaZe Clan",
+  "winner": "JiJieHao",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "FaZe Clan"
+   },
+   {
+    "map": "Dust2",
+    "winner": "JiJieHao"
+   },
+   {
+    "map": "Anubis",
+    "winner": "JiJieHao"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399623",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "3b7ebb42309a",
+  "date": "2026-10-21",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "BRUTE",
+  "team_b": "ex-6666 Esports",
+  "winner": "BRUTE",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "BRUTE"
+   },
+   {
+    "map": "Mirage",
+    "winner": "BRUTE"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399102",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "d66316c8cb52",
+  "date": "2026-10-21",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "Butterfly (Russian team)",
+  "team_b": "33",
+  "winner": "33",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Inferno",
+    "winner": "33"
+   },
+   {
+    "map": "Nuke",
+    "winner": "33"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399104",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "0bbb378abdb1",
+  "date": "2026-10-21",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "Just Players",
+  "team_b": "Fire Flux Esports",
+  "winner": "Just Players",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Fire Flux Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Just Players"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Just Players"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399103",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "7e2bbae48324",
+  "date": "2026-10-21",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "Aimclub (Romanian team)",
+  "team_b": "Betclic Apogee Esports",
+  "winner": "Betclic Apogee Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Betclic Apogee Esports"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Betclic Apogee Esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399781",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "e0c45eb703e7",
+  "date": "2026-10-21",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "FOKUS",
+  "team_b": "UNiTY esports",
+  "winner": "UNiTY esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "UNiTY esports"
+   },
+   {
+    "map": "Cache",
+    "winner": "FOKUS"
+   },
+   {
+    "map": "Dust2",
+    "winner": "UNiTY esports"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399780",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "253351e25669",
+  "date": "2026-10-21",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "5star eSports",
+  "team_b": "The Audacity",
+  "winner": "The Audacity",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "The Audacity"
+   },
+   {
+    "map": "Cache",
+    "winner": "The Audacity"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "bda9cc1f4aad",
+  "date": "2026-10-21",
+  "event": "eXTREMESLAND 2026: Mongolian Qualifier",
+  "team_a": "theONE 1337",
+  "team_b": "The Huns Esports",
+  "winner": "The Huns Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "theONE 1337"
+   },
+   {
+    "map": "Ancient",
+    "winner": "The Huns Esports"
+   },
+   {
+    "map": "Inferno",
+    "winner": "The Huns Esports"
+   }
+  ],
+  "event_page": "EXTREMESLAND/2026/Mongolia",
+  "ext_match_id": null,
+  "tier": "C",
+  "kind": "qualifier"
  }
 ]

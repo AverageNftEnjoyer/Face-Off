@@ -1597,20 +1597,20 @@
      "joined": "2025-09-17"
     },
     {
-     "id": "Snax",
-     "name": "Janusz Pogorzelski",
-     "flag": "pl",
-     "igl": true,
-     "role": "",
-     "joined": "2025-12-13"
-    },
-    {
      "id": "FL4MUS",
      "name": "Timur Maryev",
      "flag": "ru",
      "igl": false,
      "role": "",
      "joined": "2026-07-17"
+    },
+    {
+     "id": "shalfey",
+     "name": "Aleksandr Marenov",
+     "flag": "ru",
+     "igl": true,
+     "role": "",
+     "joined": "2026-10-21"
     },
     {
      "id": "imd",
