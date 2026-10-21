@@ -4,19 +4,19 @@
  "stale_since": null,
  "postgres": {
   "ok": true,
-  "at": "2026-10-21T04:41:56Z",
+  "at": "2026-10-21T12:08:07Z",
   "rows": {
-   "series": 11652,
-   "maps": 26105,
+   "series": 11653,
+   "maps": 26107,
    "player_map_stats": 0,
    "predictions": 3043,
    "schema_migrations": 1,
-   "series.main": 2426,
+   "series.main": 2427,
    "series.lower": 9226
   },
   "error": null,
   "synced": {
-   "main": "bcfb4c906d8a",
+   "main": "05ec73a57914",
    "lower": "12da3eb6293b"
   }
  }
