@@ -27,7 +27,14 @@ and data_hash; the prediction ledger records from the pair
 Determinism: identical inputs produce byte-identical output when
 FACEOFF_GENERATED_AT is pinned (acceptance: delete + rebuild = identical).
 
+--notes-only: recompute only the `notes` section (and notes-inputs.json) of an
+existing bundle from the current data/notes_facts.json, in well under a second
+instead of a full build. The notes are a function of the bundle's own data and
+fixtures plus the facts, so the result equals a full rebuild's notes; the notes
+workflow uses it after fetching new facts.
+
 USAGE (repo root):  python viewer/build_bundle.py [OUT.json]
+                    python viewer/build_bundle.py --notes-only [BUNDLE.json]
 Stdlib only.
 """
 import hashlib
@@ -201,5 +208,22 @@ def main(out_path=None):
     return bundle
 
 
+def refresh_notes(path=None):
+    """Recompute the notes section of an existing bundle (see --notes-only)."""
+    path = path or os.path.join(HERE, "data-bundle.json")
+    with open(path, encoding="utf-8") as f:
+        bundle = json.load(f)
+    bundle["notes"] = ND.build(bundle["data"], bundle["fixtures"])
+    ND.write_inputs(bundle["notes"], os.path.join(os.path.dirname(os.path.abspath(path)), "notes-inputs.json"))
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(bundle, f, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    print(f"rewrote the notes of {path}")
+    return bundle
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = sys.argv[1:]
+    if args[:1] == ["--notes-only"]:
+        refresh_notes(args[1] if len(args) > 1 else None)
+    else:
+        main(args[0] if args else None)
