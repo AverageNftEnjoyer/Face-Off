@@ -193,15 +193,17 @@ Gaps found:
   - the ledger step (its context snapshot).
 
   Without it the team pages show rated series only.
+- **Window:** every lower-tier run works on the last 30 hours only (that day's
+  events plus a buffer). A page fetched under 3 hours ago is not fetched
+  again. The rebuild drops a series listed on two event pages (same day, pair,
+  winner and maps; a same-day rematch stays), so no series is stored twice.
 - **Sweep:** once a day (the evening refresh) `pipeline/lower_refresh.py`:
-  - reads the whole B-tier category back to the start of last year, not just
-    its newest 500 additions;
+  - reads the B-tier category's additions of the last 30 hours;
   - lists every running event's stages again;
-  - re-reads events that ended in the last 7 days;
-  - spends up to 150 requests.
+  - spends up to 60 requests.
 - **Audit:** `checks/lower_coverage.py`, `data/lower_coverage.json`.
-  - **Our pages:** every played match on our in-scope pages from the last 14
-    days must be in the lower file.
+  - **Our pages:** every played match on our in-scope pages in the last 30
+    hours must be in the lower file.
   - **Valve:** Valve's series between teams we know that neither results file
     has are classified. Forfeits are closed as such. Every other gap is
     searched on Liquipedia once:

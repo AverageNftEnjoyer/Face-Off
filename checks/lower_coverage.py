@@ -8,7 +8,8 @@ after pipeline/lower_refresh.py), a soft step that never blocks the data.
 Two independent checks, then a fix for what they find:
 
   1. OUR PAGES (no network). Every match on a tracked lower-tier page
-     (data/raw/lp_titles_lower.txt) dated in the last INTERNAL_DAYS that is
+     (data/raw/lp_titles_lower.txt) dated in the run's window (the last
+     lower_refresh.WINDOW_HOURS: that day's events plus a buffer) that is
      finished and was played (at least one map result: a forfeit or walkover
      is not a series) must be in data/matches_lower.json (same pair, date
      within a day). A miss here is a build defect, never fixed silently: it
@@ -46,7 +47,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 
 REPORT = os.path.join(paths.DATA, "lower_coverage.json")
-INTERNAL_DAYS = 14
 VALVE_DAYS = 120
 GAP_DAYS = 2
 SEARCHES_PER_RUN = 15
@@ -109,9 +109,10 @@ def in_scope(title, texts, listed):
     return any(E.event_info(texts[c])[1].lower() == "qualifier" for c in chain if texts.get(c))
 
 
-def internal_misses(today, lower, titles, texts, alias, listed=None, days=INTERNAL_DAYS):
-    """Played matches on our in-scope lower-tier pages in the last `days` that the lower file lacks."""
-    lo = (today - timedelta(days=days)).isoformat()
+def internal_misses(today, lower, titles, texts, alias, listed=None):
+    """Played matches on our in-scope lower-tier pages in the run's window that the lower file lacks."""
+    import lower_refresh as LR
+    lo = LR.window_start(today).isoformat()
     idx = series_index(lower)
     scoped = [t for t in titles if in_scope(t, texts, listed or {})]
     return [f"{d} {t}: {a} vs {b}" for t, d, a, b, played, _ in page_matches(scoped, texts, alias)
@@ -241,7 +242,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
         if rebuild:
             rep = {"warnings": []}
             LR.rebuild(rep)
-            rebuilt = {k: rep.get(k) for k in ("series", "added_series", "written", "warnings")}
+            rebuilt = {k: rep.get(k) for k in ("series", "added_series", "written", "warnings", "duplicates_dropped")}
     open_gaps = [g for g in gaps if g not in forfeits]
     outcome = lambda g: (searched.get(gap_key(g)) or {}).get("outcome", "pending")  # noqa: E731
     recent = (today - timedelta(days=ISSUE_DAYS)).isoformat()
@@ -254,7 +255,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
     for g in open_gaps:
         counts[outcome(g)] += 1
     report = {"schema": 1, "checked": today.isoformat(), "valve_through": through,
-              "internal": {"pages": len(texts), "days": INTERNAL_DAYS, "missing": internal},
+              "internal": {"pages": len(texts), "since": LR.window_start(today).isoformat(), "missing": internal},
               "valve": {"days": VALVE_DAYS, "gaps": len(gaps), "forfeits": len(forfeits), **dict(sorted(counts.items()))},
               "added_pages": added, "rebuilt": rebuilt, "issue": issue,
               "searched": dict(sorted(searched.items()))}

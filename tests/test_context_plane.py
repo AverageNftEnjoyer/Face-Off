@@ -148,6 +148,15 @@ class TestLowerCoverage(unittest.TestCase):
         gaps, through = LCOV.valve_gaps(valve, have, lower)
         self.assertEqual((gaps, through), ([("2026-09-12", "Alpha", "Charlie")], "2026-09-12"))
 
+    def test_a_series_listed_on_two_pages_is_kept_once_and_a_rematch_stays(self):
+        import lower_refresh as LR
+        m = {"date": "2026-09-12", "team_a": "Alpha", "team_b": "Bravo", "winner": "Alpha",
+             "maps": [{"map": "Nuke", "winner": "Alpha"}, {"map": "Inferno", "winner": "Alpha"}], "event_page": "Cup A"}
+        twin = dict(m, team_a="Bravo", team_b="Alpha", event_page="Cup B")                 # the same series elsewhere
+        rematch = dict(m, maps=[{"map": "Mirage", "winner": "Alpha"}, {"map": "Anubis", "winner": "Alpha"}])
+        out, dropped = LR.dedup([m, twin, rematch])
+        self.assertEqual(([x["event_page"] for x in out], len(dropped)), (["Cup A", "Cup A"], 1))
+
     def test_classification_by_the_event_page_tier(self):
         import lower_coverage as LCOV
         page = lambda tier: f"{{{{Infobox league|liquipediatier={tier}|sdate=2026-09-01|edate=2026-09-30}}}}"  # noqa: E731
