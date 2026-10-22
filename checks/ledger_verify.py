@@ -18,6 +18,15 @@ ADR-L4). Every problem names the entry; any problem exits 1.
     data/calibration.json (every version ever minted stays there); entries
     before schema 3 carry no version and verify under the identity (raw =
     published), explicitly here, never by editing them;
+  * CHAMPION / CHALLENGER (ADR-L6): a champion entry stamped with another
+    config than the current one is recomputed under the registered config
+    with that hash (data/cc_registry.json keeps every variant's full config
+    forever), so entries under any historical champion verify; a shadow entry
+    (schema 4) is recomputed under its stamped variant's registered config and
+    mapped by its stamped calibration version, carries no publish time and no
+    scoreline, and has its champion entry's state_hash; one open shadow per
+    variant and match. Entries before Stage 3 have no entry_kind: champion
+    entries, verified exactly as before;
   * each score's log loss and Brier are recomputed from its probability and
     outcome;
   * ORIGIN (schema 2, ADR-L3): origin is live, published or reconstructed;
@@ -55,6 +64,7 @@ FIELDS = ("prediction_id", "match_key", "match_ref", "published_at", "model_vers
           "baseline_prob_a", "pick", "scoreline", "gate_state", "state_snapshot", "state_hash", "input_hash")
 FIELDS_V2 = ("origin", "source", "recorded_at", "pit_caveats")
 FIELDS_V3 = ("raw_probability", "published_probability", "calibration_version")
+FIELDS_SHADOW = ("entry_kind", "variant", "shadow_of")   # schema 4 (ADR-L6)
 # a recomputed probability may differ from the stored one by a few units in the last place
 # when the entry was written on another platform (math.exp / log come from the platform's C
 # library: the backfill ran on Linux, a check may run on Windows); any real edit is far larger
@@ -76,11 +86,37 @@ def calibration_of(pid, e, doc):
         return None, f"{pid}: calibration version {n} cannot be read ({x})"
 
 
-def verify(lines, mv=None, cal_path=None):
+def config_of(pid, e, mv, reg):
+    """(the config to recompute `e` under or None when its code is another, problem or None)."""
+    import champion as CH
+    import predictor
+    emv = e["model_version"]
+    if emv["code"] != mv["code"]:
+        return None, None
+    if LC.is_shadow(e):
+        vid = e["variant"]["variant_id"]
+        v = CH.variant(reg(), vid)
+        if v is None:
+            return None, f"{pid}: shadow entry of variant {vid!r}, which the registry does not hold"
+        if e["variant"]["config_hash"] != v["config_hash"] or emv["config"] != f"{vid}.{v['config_hash'][:16]}":
+            return None, f"{pid}: shadow entry's config stamp is not variant {vid!r}'s registered config"
+        return v["config"], None
+    if LC.model_key(emv) == LC.model_key(mv):
+        return dict(predictor.CONFIG), None
+    if emv["config"] == CH.config_hash(CH.DEFAULT)[:16]:
+        return CH.DEFAULT, None
+    v = next((v for v in (reg() or {}).get("variants", []) if v["config_hash"][:16] == emv["config"]), None)
+    return (v["config"] if v else None), None
+
+
+def verify(lines, mv=None, cal_path=None, reg_path=None):
     """-> (problems, {checked, recomputed, other_model}) for chain-checked lines.
     `cal_path`: the calibration artifact (default data/calibration.json), read
-    only when an entry carries a version other than the identity."""
+    only when an entry carries a version other than the identity; `reg_path`:
+    the variant registry (default data/cc_registry.json), read only when an
+    entry is a shadow or carries another config than the current one."""
     import calibration as CAL
+    import champion as CH
     import predictor
     cache = {}
 
@@ -88,16 +124,30 @@ def verify(lines, mv=None, cal_path=None):
         if "doc" not in cache:
             cache["doc"] = CAL.load(cal_path or CAL.PATH)
         return cache["doc"]
+
+    def reg():
+        if "reg" not in cache:
+            p = reg_path or CH.REGISTRY_PATH
+            cache["reg"] = CH.load_registry(p) if os.path.exists(p) else None
+        return cache["reg"]
     try:
         entries = LS.materialize(lines)
         LS.in_force(entries)
     except LS.LedgerCorrupt as e:
         return [str(e)], {}
-    mkey = LC.model_key(mv or LC.model_version())
+    mv = mv or LC.model_version()
     bad, info = [], {"checked": len(entries), "recomputed": 0, "other_model": 0}
+    seen = {}
+    for e in entries.values():
+        if LC.is_shadow(e) and e["status"] == "open":
+            k = (e["variant"]["variant_id"], e["match_key"])
+            if k in seen:
+                bad.append(f"two open shadow entries of {k[0]} for match {k[1]}: {seen[k]}, {e['prediction_id']}")
+            seen[k] = e["prediction_id"]
     for pid, e in entries.items():
         miss = [f for f in FIELDS + (FIELDS_V2 if e.get("schema", 1) >= 2 else ())
-                + (FIELDS_V3 if e.get("schema", 1) >= 3 else ()) if f not in e]
+                + (FIELDS_V3 if e.get("schema", 1) >= 3 else ())
+                + (FIELDS_SHADOW if e.get("schema", 1) >= LC.SHADOW_SCHEMA else ()) if f not in e]
         if miss:
             bad.append(f"{pid}: missing {', '.join(miss)}")
             continue
@@ -114,9 +164,16 @@ def verify(lines, mv=None, cal_path=None):
         cal, why = calibration_of(pid, e, doc)
         if why:
             bad.append(why)
-        # raw: recomputed from the snapshot under the current model, else the stored one
-        if LC.model_key(e["model_version"]) == mkey:
-            raw = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(snap["engine_input"]))), ref["best_of"])
+        if LC.is_shadow(e):
+            bad += shadow_problems(pid, e, entries)
+        # raw: recomputed from the snapshot under the config the entry was made with, else the stored one
+        cfg, why = config_of(pid, e, mv, reg)
+        if why:
+            bad.append(why)
+        if cfg is not None:
+            with CH.using(cfg):
+                raw = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(snap["engine_input"]))),
+                                       ref["best_of"])
             info["recomputed"] += 1
             if not same(raw, LC.raw_prob_a(e)):
                 bad.append(f"{pid}: stored raw probability {LC.raw_prob_a(e)!r}, its snapshot gives {raw!r} "
@@ -125,7 +182,7 @@ def verify(lines, mv=None, cal_path=None):
             raw = LC.raw_prob_a(e)
             info["other_model"] += 1
         if cal is not None and not same(CAL.apply(cal, raw), e["prob_a"]):
-            src = "its snapshot" if LC.model_key(e["model_version"]) == mkey else "its stored raw probability"
+            src = "its snapshot" if cfg is not None else "its stored raw probability"
             bad.append(f"{pid}: stored probability {e['prob_a']!r}, {src} gives {CAL.apply(cal, raw)!r} "
                        f"under calibration version {cal['calibration_version']} "
                        f"({ref['event']}: {ref['team_a']} vs {ref['team_b']})")
@@ -137,6 +194,21 @@ def verify(lines, mv=None, cal_path=None):
             if e["log_loss"] != LC.log_loss(e["probability"], won) or e["brier"] != LC.brier(e["probability"], won):
                 bad.append(f"{pid}: log loss / Brier do not follow from its probability and outcome")
     return bad, info
+
+
+def shadow_problems(pid, e, entries):
+    """The schema-4 shadow rules for one entry (ADR-L6)."""
+    bad = []
+    if e["entry_kind"] != "shadow":
+        bad.append(f"{pid}: unknown entry_kind {e['entry_kind']!r}")
+    if e["published_at"] is not None or e["scoreline"] is not None:
+        bad.append(f"{pid}: a shadow entry has a publish time or a scoreline (it is never published)")
+    champ = entries.get(e["shadow_of"])
+    if champ is None or LC.is_shadow(champ):
+        bad.append(f"{pid}: shadow_of {e['shadow_of']!r} is not a champion entry")
+    elif champ["state_hash"] != e["state_hash"] or champ["match_key"] != e["match_key"]:
+        bad.append(f"{pid}: its state_hash / match is not its champion entry's ({e['shadow_of']})")
+    return bad
 
 
 def origin_problems(pid, e):

@@ -80,7 +80,8 @@ def publish_problem(bundle, inputs, lines, now):
     if at.date().isoformat() < bundle["data_through"]:
         return f"the bundle is dated {bundle['generated_at']}, before its own data ({bundle['data_through']}): a replay"
     # like with like: live publish times only (a backfilled entry's published_at is a past commit or None)
-    last = max((r["published_at"] for r in lines if r["kind"] == "entry" and LC.origin(r) == "live"), default=None)
+    last = max((r["published_at"] for r in lines if r["kind"] == "entry" and LC.origin(r) == "live"
+                and not LC.is_shadow(r)), default=None)   # a shadow entry is never published (ADR-L6)
     if last and parse_ts(last) > at:
         return f"the bundle ({bundle['generated_at']}) is older than the newest entry ({last}; live entries only)"
     return None

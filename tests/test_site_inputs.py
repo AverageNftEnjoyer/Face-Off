@@ -45,6 +45,8 @@ INPUTS = {
     # written by evaluation/fit_weights.py (gitignored): present only where the weights were refitted
     "fit_report.json": "manual: rewritten only when the weights are refitted (a model change)",
     "calibration.json": "workflow: .github/workflows/daily-refresh.yml (ledger/ledger_refit.py, step refit)",
+    "cc_registry.json": "registry act (ledger/ledger_cc.py admit) + daily-refresh.yml step cc_control",
+    "cc_champion.json": "registry act (ledger/ledger_cc.py admit) + daily-refresh.yml step cc_control",
 }
 
 

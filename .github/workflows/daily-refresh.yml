@@ -184,6 +184,19 @@ jobs:
             python pipeline/ledger_refresh.py && python checks/ledger_verify.py
           } 2>&1 | tee /tmp/steplog-ledger.txt
 
+      # Champion / challenger (Stage 3, ADR-L6): the active challenger's shadow call for every
+      # match the recorder just recorded, from the same state snapshot, under its registered
+      # config (data/cc_registry.json); appended to the ledger as shadow entries, never
+      # published. Never blocks the data: a failure turns the run red after the push.
+      - name: Shadow the active challenger
+        id: cc_shadow
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -o pipefail
+          python ledger/ledger_cc.py shadow 2>&1 | tee /tmp/steplog-cc_shadow.txt
+
       # The calibration map (Stage 2, ADR-L5): refit on the scored ledger after the scorer
       # above; rewrites data/calibration.json (published below) only when a version is minted.
       # This build already published under the map in force at its start: a new version
@@ -197,6 +210,22 @@ jobs:
         run: |
           set -o pipefail
           python ledger/ledger_refit.py 2>&1 | tee /tmp/steplog-refit.txt
+
+      # The promotion controller (Stage 3, ADR-L6), after the scorer and the refit: the paired
+      # comparison of the active challenger against the champion on live scored matches; acts
+      # only on a pre-registered decision (promote / reject / auto-demote: data/cc_champion.json,
+      # data/cc_registry.json, data/cc_decisions.json, published below), then rewrites the
+      # ledger reports (data/ledger_metrics.json gains the comparison section) and verifies the
+      # ledger, shadow entries included. Never blocks the data: a failure keeps the champion
+      # in force and turns the run red after the push. Off: ledger/ledger_cc.py CONFIG.
+      - name: Run the promotion controller
+        id: cc_control
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -o pipefail
+          { python ledger/ledger_cc.py control && python checks/ledger_verify.py; } 2>&1 | tee /tmp/steplog-cc_control.txt
 
       # Dual-write to Postgres (Neon): series, maps, the published picks (from the bundle
       # built above) and their results. Never blocks the publish: always exits 0, and a
@@ -448,6 +477,12 @@ jobs:
         if: ${{ !cancelled() && steps.refit.outcome == 'failure' }}
         run: |
           echo "::error::the calibration refit failed (its log is in the step above); the map in force stays and the data was still published"
+          exit 1
+
+      - name: Fail loudly if the champion / challenger steps failed
+        if: ${{ !cancelled() && (steps.cc_shadow.outcome == 'failure' || steps.cc_control.outcome == 'failure') }}
+        run: |
+          echo "::error::a champion / challenger step failed (its log is in the steps above); the champion in force stays and the data was still published"
           exit 1
 
       # Why the run is red, on the run page (no admin log access needed): failed steps

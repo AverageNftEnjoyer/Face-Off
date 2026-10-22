@@ -22,7 +22,9 @@ and all-time), over the scored entries:
   origins      n_live, n_published, n_reconstructed: the window's entries by
                origin (ADR-L3), so a reader can weight or split by source
 The windows cover the whole ledger, backfilled entries included; they select
-by the match's date, never by line order.
+by the match's date, never by line order. Every count and score here is the
+champion's: shadow entries (ADR-L6) are left out explicitly and reported in
+the champion_challenger section (ledger/ledger_cc.section).
 Coverage: every rated series in data/matches.json dated after the go-live day
 (the first LIVE entry's day) that no ledger entry covers is a defect, by name;
 every rated series from the backfill floor up to go-live with no entry is a
@@ -99,7 +101,7 @@ def window(es):
 def report(entries, matches, today=None):
     """The metrics document for {prediction_id: entry} (ledger_store.materialize)."""
     today = today or date.today()
-    es = list(entries.values())
+    es = [e for e in entries.values() if not LC.is_shadow(e)]   # shadows: ledger_cc.section (ADR-L6)
     scored = [e for e in es if e["status"] == "scored"]
     out = {"schema": LC.SCHEMA_VERSION, "as_of": today.isoformat(), "entries": len(es),
            "status": {s: sum(1 for e in es if e["status"] == s) for s in LC.STATUSES},

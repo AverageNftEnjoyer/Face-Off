@@ -41,6 +41,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
 import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
+import champion as CH  # noqa: E402  (the champion's predictor config, ADR-L6)
 import event_art as EA  # noqa: E402  (generated per-tournament key art)
 import events as E  # noqa: E402
 import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
@@ -601,6 +602,7 @@ def build_data():
     reproducibility).
     """
     global CALIBRATION
+    CH.apply_in_force()   # version 0 (the production default) changes nothing
     CALIBRATION = CAL.in_force()
     assets = json.load(open(os.path.join(HERE, "assets.json"), encoding="utf-8"))
     all_matches = sorted(bt.load_matches(), key=lambda m: m["date"])

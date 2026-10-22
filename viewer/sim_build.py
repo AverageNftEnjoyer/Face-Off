@@ -109,6 +109,7 @@ def team_file(a):
 def build(out_dir, check=False):
     global _H, _ASOF, _TEAMS, _CAL
     bundle = bv.load_bundle(BUNDLE)
+    bv.CH.apply_in_force()   # the champion's config, as the page's own calls (ADR-L6)
     _CAL = CAL.in_force()
     _ASOF = date.fromisoformat(bundle["data"]["as_of"])
     # veto steps name maps by their index in the page's DATA.vmaps: the same list, in the same order
