@@ -657,9 +657,40 @@ def refresh_event_lineups():
     event_lineups.main()
 
 
+REPORTS_ENV = "FACEOFF_EVAL_REPORTS"   # "daily": this run rebuilds the reports only when they are behind
+REPORTS_MAX_LAG_DAYS = 1                # ...more than this many days behind the newest series
+
+
+def reports_lag_days(data_dir=None):
+    """Days the evaluation reports trail the newest series in data/matches.json
+    (the larger of the two; None when a report or the data cannot be read)."""
+    import json
+    data_dir = data_dir or os.path.join(ROOT, "data")
+    try:
+        with open(os.path.join(data_dir, "matches.json"), encoding="utf-8") as f:
+            newest = date.fromisoformat(max(m["date"] for m in json.load(f)))
+        lags = []
+        for name, field in (("backtest_report.json", lambda r: r["data"]["test_range"][1]),
+                            ("walkforward_report.json", lambda r: r["oof_range"][1])):
+            with open(os.path.join(data_dir, name), encoding="utf-8") as f:
+                lags.append((newest - date.fromisoformat(field(json.load(f)))).days)
+        return max(lags)
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+
+
 def refresh_reports():
     """data/backtest_report.json and data/walkforward_report.json on today's data
-    (~3 min). Evaluation only: both score the shipped engine and change no weight."""
+    (~3 min). Evaluation only: both score the shipped engine and change no weight.
+    Once a day: with FACEOFF_EVAL_REPORTS=daily (the workflow sets it on every run
+    but the evening one) they are rebuilt only when they trail the newest series
+    by more than REPORTS_MAX_LAG_DAYS (a failed or skipped evening run), well
+    inside checks/validate_freshness.py's 3 days."""
+    if os.environ.get(REPORTS_ENV) == "daily":
+        lag = reports_lag_days()
+        if lag is not None and lag <= REPORTS_MAX_LAG_DAYS:
+            print(f"evaluation reports: {lag} day(s) behind the newest series; rebuilt by the evening run")
+            return
     import backtest
     import walkforward
     backtest.main(["--quiet"])

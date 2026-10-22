@@ -4,12 +4,14 @@
 # seen the same hour instead of the next day.
 #
 # It is scheduled apart from the refreshes on purpose (a missed refresh and a
-# missed check would have to coincide), and every 30 minutes.
+# missed check would have to coincide), and every hour (the daily refresh runs
+# every 6 hours; an hourly check still catches a miss the same hour, at half the
+# Actions minutes of the 30-minute schedule).
 name: Validate freshness
 
 on:
   schedule:
-    - cron: "5,35 * * * *"
+    - cron: "5 * * * *"
   workflow_dispatch: {}
 
 permissions:
