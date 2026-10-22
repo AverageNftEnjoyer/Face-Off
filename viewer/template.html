@@ -1617,7 +1617,7 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 /* the Terms of Service popup (footer link) */
 .sdlg.tos { width: min(46rem, calc(100vw - 24px)); max-height: min(52rem, calc(100dvh - 24px)); }
 .tos-b { display: block; line-height: 1.55; font-size: var(--s-1); color: var(--text); }
-.tos-b:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.tos-b:focus, .tos-b:focus-visible { outline: none; }
 .tos-b h3 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin: 1.3rem 0 .4rem; color: var(--text); }
 .tos-b p, .tos-b ul { margin: 0 0 .65rem; }
 .tos-b ul { padding-left: 1.2rem; }
@@ -1626,15 +1626,16 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 .tos-eff { color: var(--dim); font-size: .72rem; letter-spacing: .04em; }
 .tos-caps { font-size: .74rem; letter-spacing: .01em; }
 .tos-close { padding: .4rem 1rem; color: var(--text); font-weight: 600; }
-/* the one-time acceptance bar (clickwrap): bottom left, clear of the chat button */
-.tos-bar { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: 34rem;
-  display: flex; align-items: center; gap: .9rem; padding: .75rem .9rem; border: 1px solid var(--line2); border-radius: 10px;
-  background: var(--panel); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); font-size: var(--s-1); color: var(--dim); line-height: 1.45; }
+/* the acceptance bar (clickwrap): a strip along the bottom of the screen, shown on every visit until "Agree" */
+.tos-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; border-top: 1px solid var(--line2); background: var(--panel);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); padding: .7rem var(--gut) calc(.7rem + env(safe-area-inset-bottom, 0px)); }
 .tos-bar[hidden] { display: none; }
-.tos-bar p { margin: 0; }
+.tos-bar-in { max-width: var(--pagew); margin: 0 auto; display: flex; align-items: center; gap: 1rem; font-size: var(--s-1); color: var(--dim); line-height: 1.45; }
+.tos-bar p { margin: 0; flex: 1; }
 .tos-bar .lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.tos-bar .btn { flex: none; color: var(--text); }
-@media (max-width: 640px) { .tos-bar { left: 12px; right: 12px; max-width: none; } }
+.tos-bar .btn { flex: none; color: var(--text); padding: .45rem 1.1rem; }
+body:has(.tos-bar:not([hidden])) { padding-bottom: 5rem; }
+body:has(.tos-bar:not([hidden])) .chat-fab { bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)); }
 
 /* the home page's own palette: a navy-teal base (other pages keep theirs) */
 body {
@@ -3675,8 +3676,10 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 <footer class="sitefoot" id="siteFoot"></footer>
 
 <div class="tos-bar" id="tosBar" role="region" aria-label="Terms of Service" hidden>
-  <p>By using Faceoff Analytics you agree to our <button type="button" class="lnk" data-tos>Terms of Service</button>, including binding individual arbitration and a waiver of jury trials and class actions.</p>
-  <button type="button" class="btn" id="tosAgree">Agree</button>
+  <div class="tos-bar-in">
+    <p>By using Faceoff Analytics you agree to our <button type="button" class="lnk" data-tos>Terms of Service</button>, including binding individual arbitration and a waiver of jury trials and class actions.</p>
+    <button type="button" class="btn" id="tosAgree">Agree</button>
+  </div>
 </div>
 
 <button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask Faceoff, the assistant" aria-expanded="false" aria-controls="chat">
@@ -5504,10 +5507,10 @@ document.addEventListener("click", e => {
     if (d.open) return;
     if (d.showModal) d.showModal(); else d.setAttribute("open", "");
     const b = d.querySelector(".tos-b");
-    if (b) { b.scrollTop = 0; b.focus({ preventScroll: true }); }
+    if (b) { b.scrollTop = 0; b.focus({ preventScroll: true }); }   // focused for keyboard scrolling; no outline
   });
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
-  // the one-time acceptance (clickwrap): shown until "Agree" for this version of the Terms
+  // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
   const TOS_VERSION = "2026-10-22", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
