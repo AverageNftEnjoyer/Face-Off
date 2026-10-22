@@ -3,8 +3,8 @@
  "stale_pages": [],
  "stale_since": null,
  "postgres": {
-  "ok": true,
-  "at": "2026-10-21T21:56:33Z",
+  "ok": false,
+  "at": "2026-10-22T04:39:07Z",
   "rows": {
    "series": 11429,
    "maps": 25614,
@@ -14,10 +14,6 @@
    "series.main": 2430,
    "series.lower": 8999
   },
-  "error": null,
-  "synced": {
-   "main": "8e4201dee2c2",
-   "lower": "68cc01147cd5"
-  }
+  "error": "migrate: DBError: migration 0001 (schema.sql) changed since it was applied on this database; add a new migration instead"
  }
 }

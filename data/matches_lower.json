@@ -215375,6 +215375,33 @@
   "kind": "main"
  },
  {
+  "match_id": "e695c7c290ea",
+  "date": "2026-10-21",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "lavked",
+  "team_b": "Team Spirit Academy",
+  "winner": "Team Spirit Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Ancient",
+    "winner": "lavked"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Team Spirit Academy"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team Spirit Academy"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399491",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "b2350cbbc255",
   "date": "2026-10-21",
   "event": "DraculaN Season 7",
@@ -215456,6 +215483,33 @@
   "kind": "main"
  },
  {
+  "match_id": "bcf5375e7a91",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "Eternal Fire",
+  "team_b": "BC.Game Esports",
+  "winner": "Eternal Fire",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "BC.Game Esports"
+   },
+   {
+    "map": "Ancient",
+    "winner": "Eternal Fire"
+   },
+   {
+    "map": "Cache",
+    "winner": "Eternal Fire"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399631",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "79b8c7213c54",
   "date": "2026-10-21",
   "event": "DraculaN Season 7",
@@ -215479,6 +215533,33 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399628",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "0eca3c3c7ba9",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "FaZe Clan",
+  "team_b": "HEROIC",
+  "winner": "FaZe Clan",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "FaZe Clan"
+   },
+   {
+    "map": "Ancient",
+    "winner": "HEROIC"
+   },
+   {
+    "map": "Nuke",
+    "winner": "FaZe Clan"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399633",
   "tier": "B",
   "kind": "main"
  },
@@ -215583,6 +215664,56 @@
   ],
   "event_page": "DraculaN/Season 7",
   "ext_match_id": "2399626",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "691b83495002",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "Nexus Gaming",
+  "team_b": "BASEMENT BOYS",
+  "winner": "Nexus Gaming",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "BASEMENT BOYS"
+   },
+   {
+    "map": "Mirage",
+    "winner": "Nexus Gaming"
+   },
+   {
+    "map": "Cache",
+    "winner": "Nexus Gaming"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399632",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "5b3e152361f1",
+  "date": "2026-10-21",
+  "event": "DraculaN Season 7",
+  "team_a": "SINNERS Esports",
+  "team_b": "JiJieHao",
+  "winner": "SINNERS Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "SINNERS Esports"
+   },
+   {
+    "map": "Inferno",
+    "winner": "SINNERS Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399630",
   "tier": "B",
   "kind": "main"
  },
@@ -215706,6 +215837,29 @@
   ],
   "event_page": "Stake Ranked/Episode 6/Qualifier",
   "ext_match_id": "2399780",
+  "tier": "B",
+  "kind": "qualifier"
+ },
+ {
+  "match_id": "cefc4de4e1a8",
+  "date": "2026-10-21",
+  "event": "Stake Ranked Episode 6: Closed Qualifier",
+  "team_a": "GenOne",
+  "team_b": "Metizport",
+  "winner": "Metizport",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Metizport"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Metizport"
+   }
+  ],
+  "event_page": "Stake Ranked/Episode 6/Qualifier",
+  "ext_match_id": "2399783",
   "tier": "B",
   "kind": "qualifier"
  },
