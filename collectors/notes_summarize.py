@@ -20,7 +20,7 @@ WHAT THE AI SEES, AND ALL IT MAY SAY
   * GROUNDED NUMBERS ONLY: every number in the text must appear in the input
     (whole-number roundings allowed); anything else rejects the answer and
     the page shows its rule-based summary instead. The favourite must be named.
-  * The answer is a headline, the read (summary), 2-4 "what decides it" keys
+  * The answer is a headline, the read (summary), two "what decides it" keys
     and the underdog's path to winning, so a lopsided match still says
     something worth reading.
   * No web search, no tools: nothing outside our data can get in.
@@ -39,8 +39,19 @@ KEY
   OPENAI_API_KEY (the GitHub Actions secret), sent only to api.openai.com
   through notes_fetch.LiveLLM, which scrubs it from every error text.
 
+VOICE (PROMPT_VERSION 3): short and human: a pre-match read is a 4-10 word take,
+2-3 sentences (35-70 words), two keys and one sentence on the underdog's way in;
+a recap is 3-4 sentences (50-100 words); at most three numbers; report-speak and
+clichés are rejected (BANNED).
+
+WHEN
+  The notes workflow (daily, after the facts fetch) writes and refreshes every
+  read. Each daily refresh runs it with --missing-only: only matches with no read
+  or recap yet, so a matchup set during the day (a final whose teams were decided
+  that afternoon) gets its read within hours, at the cost of a few calls.
+
 USAGE (repo root):
-  python collectors/notes_summarize.py [--dry-run] [--max-calls N] [--out PATH]
+  python collectors/notes_summarize.py [--dry-run] [--missing-only] [--max-calls N] [--out PATH]
 Stdlib only.
 """
 import argparse
@@ -75,34 +86,30 @@ PRICE_INPUT_PER_M = 0.25
 PRICE_OUTPUT_PER_M = 2.00
 REASONING_EFFORT = "medium"
 # bump when the prompts or the input change shape: every stored summary is rewritten once
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3                # 3: short, human reads (35-70 words, two keys)
 RECENT_SERIES = 8
 FACTORS = ["base_strength", "form_30d", "form_last5", "head_to_head", "map_veto", "roster", "map_depth"]
 LABELS = {"base_strength": "Team strength (Elo rating gap)", "form_30d": "Last 30 days (results vs what the rating expects)",
           "form_last5": "Last 5 series", "head_to_head": "Head-to-head (past year)", "roster": "Roster (stand-ins, missing IGL)"}
 ROSTER_TXT = ["", "stand-in", "missing IGL", "stand-in for the IGL"]
 
-VOICE = ("Voice: a sharp human analyst for Faceoff, a CS2 analytics site. Dry, direct, confident; mix short punchy "
-         "sentences with longer analytical ones. Take a position on what decides it; do not hedge everything. Hype is "
-         "earned, never default. Interpret, do not list. Never write: 'what a series', 'absolute cinema', 'banger', "
-         "'both teams battled hard', 'anyone's game', 'left it all on the server'. ")
-SYSTEM = (VOICE + "You write the pre-match read for a Counter-Strike 2 match: what an informed analyst would tell "
-          "a fan before it starts. Use ONLY the facts in the input; never add players, results, history, injuries or "
-          "opinions that are not there, and give no betting advice. Numbers are welcome when they sharpen a point, "
-          "but every number you write must appear in the input (rounding a percentage to a whole number is fine). "
-          "Interpret, do not list: connect the facts into a view of how this match is likely to go and why. "
-          "Separate the model's counted factors (prediction.counted_factors) from context it does not count "
-          "(context_not_counted and the team briefs), and say so when you lean on the latter. Situational awareness "
-          "matters: the stakes at this stage of the event, each team's run here so far, rest and schedule, form "
-          "against strong or weak opposition (use opponent ranks), rating trend, roster changes, and which maps the "
-          "veto is likely to land on given both map pools. A one-sided match still needs a real read: what the "
-          "favourite must avoid, where the underdog's realistic chances lie, what would make it closer than the "
-          "number says. Write: headline (one line, a point of view, not just the team names); summary (5 to 8 "
-          "sentences, 110 to 230 words: open with the single most telling reason, then the model's call and how "
-          "sure it is, then the case built from the strongest evidence); keys (2 to 4 items, each a short title of "
-          "a few words and a one or two sentence detail: the specific things that decide this match); "
-          "underdog_path (one or two sentences: how the underdog wins it, grounded in the input). "
-          "Answer only with the JSON object.")
+VOICE = ("Voice: a sharp CS2 analyst writing for fans on Faceoff. Sound like a person, not a report: plain words, "
+         "contractions, a clear opinion, a bit of edge, short sentences. Pick the one angle that matters most (a map "
+         "edge, form, a roster change, the stakes) and commit to it; do not walk through every factor. Talk about the "
+         "teams and the maps; mention 'the model' at most once. No report-speak ('the single most telling fact', "
+         "'counted factors', 'context not counted', 'clear read', 'I take X as the favourite'). Never write: 'what a "
+         "series', 'absolute cinema', 'banger', 'both teams battled hard', 'anyone's game', 'left it all on the "
+         "server'. ")
+SYSTEM = (VOICE + "You write the pre-match read for a Counter-Strike 2 match: what a fan should know before it starts. "
+          "Use ONLY the facts in the input; never add players, results, history, injuries or opinions that are not "
+          "there, and give no betting advice. Numbers: at most three in the whole read, only where they land a point, "
+          "and every number must appear in the input (rounding a percentage to a whole number is fine). The win "
+          "chance comes from the model's counted factors (prediction.counted_factors); context_not_counted and the "
+          "team briefs can colour the take but are not why the number is what it is. Write: headline (a take in 4 to "
+          "10 words, not just the team names); summary (2 or 3 sentences, 35 to 70 words: who is favoured and the "
+          "real reason, then what could flip it); keys (exactly 2 items, each a title of 2 to 4 words and one "
+          "sentence of detail under 20 words); underdog_path (one sentence under 25 words: how the underdog actually "
+          "wins it). Answer only with the JSON object.")
 OUT_SCHEMA = NFX._strict({"headline": {"type": "string"}, "summary": {"type": "string"},
                           "keys": {"type": "array", "items": NFX._strict({"title": {"type": "string"},
                                                                           "detail": {"type": "string"}})},
@@ -212,13 +219,39 @@ def event_brief(m, ev):
     return out
 
 
+VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # build_viewer._VCODE
+
+
+def played_maps(code, vmaps):
+    """The maps a veto code (build_viewer.veto_code) plays, in order: picks and the decider."""
+    pairs = [code[i:i + 2] for i in range(0, len(code or ""), 2)]
+    return [vmaps[VCODE.index(c)] for k, c in pairs if k in "ABD" and VCODE.index(c) < len(vmaps)]
+
+
+def format_call(p, bo, vmaps=()):
+    """Team A's win chance, its 90% band, the scorelines (team A's side first) and
+    the simulated veto [(map, team A's chance)] for the match's own format: the
+    page's pred carries BO3 in p / b / s / vm / vp, BO1 and BO5 in pf / bf, s5,
+    v1 / v5 and p5 (build_viewer.compact)."""
+    if bo == 1:
+        pa = p["pf"][0]
+        mp = played_maps(p.get("v1") or "", vmaps)
+        return pa, p["bf"][0], {"1-0": pa, "0-1": 1 - pa}, [(mp[0], pa)] if mp else []
+    if bo == 5:
+        lines = dict(zip(["3-0", "3-1", "3-2", "2-3", "1-3", "0-3"], p.get("s5") or []))
+        return p["pf"][1], p["bf"][1], lines, list(zip(played_maps(p.get("v5") or "", vmaps), p.get("p5") or []))
+    return p["p"], p["b"], dict(zip(["2-0", "2-1", "1-2", "0-2"], p.get("s") or [])), \
+        list(zip(p.get("vm") or [], p.get("vp") or []))
+
+
 def match_input(m, ev, notes_out, bundle=None):
-    """The whole prompt input for one match (also what input_hash covers)."""
+    """The whole prompt input for one match (also what input_hash covers), with the
+    numbers of the match's own format (format_call)."""
     a, b, p = m["t1"], m["t2"], m["pred"]
-    fav, pf = (a, p["p"]) if p["p"] >= 0.5 else (b, 1 - p["p"])
-    lo, hi = p["b"] if fav == a else [1 - p["b"][1], 1 - p["b"][0]]
-    s = p.get("s") or []
-    lines = dict(zip(["2-0", "2-1", "1-2", "0-2"], s))
+    bo = m.get("bo") or 3
+    pa, band, lines, veto = format_call(p, bo, ((bundle or {}).get("data") or {}).get("vmaps") or [])
+    fav, pf = (a, pa) if pa >= 0.5 else (b, 1 - pa)
+    lo, hi = band if fav == a else [1 - band[1], 1 - band[0]]
     modal = max(lines, key=lines.get) if lines else None
     return {
         "match": {"team_a": a, "team_b": b, "event": ev["name"], "stage": m.get("stage"), "day": m.get("day"),
@@ -237,7 +270,7 @@ def match_input(m, ev, notes_out, bundle=None):
             "fact_sheet": notes_out.get("sheet") if notes_out.get("ok") else None,
             "simulated_veto_maps": [{"map": mp, "favours": a if pa > 0.5 else b, "how_much": _how(abs(pa - 0.5)),
                                      "model_map_chance": f"{_pct(max(pa, 1 - pa))} for {a if pa > 0.5 else b}"}
-                                    for mp, pa in zip(p.get("vm") or [], p.get("vp") or [])],
+                                    for mp, pa in veto],
         },
     }
 
@@ -292,11 +325,11 @@ def check(out, inp):
         errs.append("empty headline or summary")
     if not path:
         errs.append("no underdog path")
-    if not 2 <= len(keys) <= 4 or any(not str(k.get("title") or "").strip() or not str(k.get("detail") or "").strip()
-                                     for k in keys):
-        errs.append("keys: 2 to 4 items, each with a title and a detail")
+    if not 2 <= len(keys) <= 3 or any(not str(k.get("title") or "").strip() or not str(k.get("detail") or "").strip()
+                                     or len(str(k.get("detail")).split()) > 32 for k in keys):
+        errs.append("keys: 2 or 3 items, each with a title and a short detail")
     words = len(body.split())
-    if not 60 <= words <= 320 or len(head) > 160:
+    if not 25 <= words <= 95 or len(head) > 90 or len(path.split()) > 40:
         errs.append(f"length {words} words")
     text = " ".join([head, body, path] + [f"{k.get('title', '')} {k.get('detail', '')}" for k in keys])
     hit = [x for x in BANNED if x in text.lower()]
@@ -313,18 +346,16 @@ def check(out, inp):
 
 # ---- post-match recaps ------------------------------------------------------
 RECAP_DAYS = 3          # recap matches finished in the last few days (as_of - RECAP_DAYS .. as_of)
-RECAP_SYSTEM = (VOICE + "You write the post-match recap. The reader knows the score; they come for the why. "
-                "Structure, in this order: (1) a lede of one or two sentences with the single most interesting causal "
-                "fact, not the scoreline; (2) how it happened, map by map, only decisive details (round score, which "
-                "half or side carried it, overtime, whether the maps played were the ones the simulated veto "
-                "expected); (3) standouts: per-player statistics are NOT in the data, so say so in one short clause "
-                "rather than inventing names or ratings; (4) the model check: what the model predicted and what "
-                "actually decided it; if the call was wrong, name the exact mechanism from the input (which "
-                "assumption broke, which map diverged from the expected veto); (5) one forward-looking line about "
-                "what to watch next. Every claim needs evidence from the input. Numbers are allowed ONLY if they appear "
-                "in the input. 120 to 220 words. Answer only with the JSON object.")
+RECAP_SYSTEM = (VOICE + "You write the post-match recap. The reader knows the score; tell them why it went that way. "
+                "Write a headline (a take in 4 to 12 words, not just the result) and a summary of 3 or 4 sentences, "
+                "50 to 100 words: open with the reason it was won, then the map or half that decided it (and whether "
+                "the maps played were the ones the simulated veto expected), then one line on whether the model saw it "
+                "coming and, if not, what broke its read. Per-player statistics are not in the data: do not mention "
+                "players' numbers or invent standouts. Numbers only if they appear in the input, at most three. "
+                "Answer only with the JSON object.")
 BANNED = ("what a series", "absolute cinema", "banger", "battled hard", "anyone's game", "anyones game",
-          "left it all on the server")
+          "left it all on the server", "single most telling", "counted factors", "context not counted",
+          "model-counted", "clear read")
 
 
 def recent_finished(bundle, as_of):
@@ -398,7 +429,7 @@ def check_recap(out, inp):
     if not head or not body:
         errs.append("empty headline or recap")
     words = len(body.split())
-    if not 80 <= words <= 300:
+    if not 40 <= words <= 130 or len(head) > 110:
         errs.append(f"length {words} words")
     low = text.lower()
     hit = [b for b in BANNED if b in low]
@@ -433,6 +464,8 @@ def main(argv=None, now=None, llm=None, env=None):
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--log", default=LOG)
     ap.add_argument("--bundle", default=BUNDLE)
+    ap.add_argument("--missing-only", action="store_true",
+                    help="write only matches with no read / recap yet (the daily refresh: a matchup set since the notes run)")
     a = ap.parse_args(argv)
     env = os.environ if env is None else env
     now = now or datetime.now(timezone.utc)
@@ -483,6 +516,9 @@ def main(argv=None, now=None, llm=None, env=None):
         book = books[kind]
         h = input_hash(inp)
         old = book.get(m["id"])
+        if old and a.missing_only:
+            stats["skipped_fresh"] += 1
+            continue
         same_prompt = old and old.get("prompt_v") == PROMPT_VERSION
         if old and same_prompt and (old.get("input_hash") == h or (kind == "why" and
                     now - NF.parse_ts(old["generated_at"]) < timedelta(hours=REWRITE_HOURS))):
@@ -518,7 +554,9 @@ def main(argv=None, now=None, llm=None, env=None):
                "team_b": m["t2"], "day": m["day"], "model": model, "generated_at": run_at, "input_hash": h,
                "prompt_v": PROMPT_VERSION}
         if kind == "why":
-            rec |= {"favourite": inp["prediction"]["favourite"], "win_prob_a": round(m["pred"]["p"], 4),
+            bo = m.get("bo") or 3
+            rec |= {"favourite": inp["prediction"]["favourite"], "bo": bo,
+                    "win_prob_a": round(format_call(m["pred"], bo, bundle["data"].get("vmaps") or [])[0], 4),
                     "keys": [{"title": k["title"].strip(), "detail": k["detail"].strip()} for k in out.get("keys") or []],
                     "underdog_path": str(out.get("underdog_path") or "").strip(),
                     "underdog": inp["prediction"]["underdog"]}

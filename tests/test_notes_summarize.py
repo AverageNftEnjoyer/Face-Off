@@ -36,12 +36,9 @@ def answer(text):
 
 
 GOOD = {"headline": "Alpha's rating edge should carry the final",
-        "summary": "Rating is the story here: Alpha are clearly the stronger side on Elo, and the model makes them a "
-                   "65% favourite with a fairly clear read. They have also beaten what the rating expected over the "
-                   "last month, which is why the number has not drifted towards Bravo. The recent run is less tidy, "
-                   "with Bravo the better of the two over the last five series, so this is not a walkover. Beyond what "
-                   "the model counts, Alpha won the most recent meeting, which fits the picture of a team that has "
-                   "Bravo's measure when it matters. Expect Alpha to control the veto and Bravo to need a fast start.",
+        "summary": "Alpha are the better side and it isn't close on rating: the model has them at 65%. Bravo's "
+                   "last five series are sharper, though, so if they land an early map this gets a lot tighter "
+                   "than the number says.",
         "keys": [{"title": "Rating gap", "detail": "The single biggest factor, and it points to Alpha."},
                  {"title": "Bravo's recent run", "detail": "Bravo have the better last five series, the one counted "
                                                             "factor that helps them."}],
