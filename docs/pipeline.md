@@ -140,9 +140,9 @@ is replaced only when its bytes change, so an unchanged input never commits.
 
 | Workflow | Cadence | Job |
 |---|---|---|
-| `daily-refresh.yml` | every 6h + nightly ET | full refresh → gates → bundle → build check → commit+push → Vercel rebuild |
+| `daily-refresh.yml` | 06:17 / 12:17 / 18:17 UTC + 8 pm ET (gated) | full refresh → gates → bundle → build check → commit+push → Vercel rebuild |
 | `live-refresh.yml` | every 10 min | `--live`: while a tracked event is on, re-read its pages (1–3 requests), rebuild, push |
-| `validate.yml` | every 30 min | independent freshness check (Liquipedia vs repo vs deployed site); restarts live refresh when behind; fails red |
+| `validate.yml` | hourly | independent freshness check (Liquipedia vs repo vs deployed site); restarts live refresh when behind; fails red |
 
 Concurrency: refresh workflows share one queue (`daily-refresh` group) — two runs
 never write the cache together.

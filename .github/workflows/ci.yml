@@ -1,5 +1,6 @@
-# Every push and pull request: the full test suite, the page build and the page
-# smoke check. This is the code gate; the data refresh workflows no longer let
+# Every push to main and every pull request: the full test suite, the page build
+# and the page smoke check (a push to another branch is checked by its pull
+# request, so a PR's commits are not run twice). This is the code gate; the data refresh workflows no longer let
 # code tests block data. With branch protection requiring this check, a change
 # that fails it cannot reach main, and Vercel (Deployment Checks) does not
 # promote a build whose checks failed.
@@ -7,6 +8,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
     paths-ignore: ["data/**"]      # the refresh bots' data-only commits have their own gates
   pull_request:
   workflow_dispatch: {}

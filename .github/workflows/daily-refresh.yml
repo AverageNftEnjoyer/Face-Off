@@ -5,8 +5,11 @@ name: Daily data refresh
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # 00:17, 06:17, 12:17, 18:17 UTC: results and schedules reach the site same day
-    # end-of-day runs at 8 pm New York all year (GitHub cron is UTC and ignores daylight saving):
+    - cron: "17 6,12,18 * * *"   # 06:17, 12:17, 18:17 UTC: results and schedules reach the site same day
+    # the end-of-day run at 8 pm New York all year (GitHub cron is UTC and ignores daylight
+    # saving): both fire, and the gate job below lets only the one that is 8 pm in New York
+    # today run the refresh (the other costs one billed minute instead of a full run).
+    # The evening run also rebuilds the evaluation reports (once a day; FACEOFF_EVAL_REPORTS).
     - cron: "7 0 * * *"      # 00:07 UTC = 8:07 pm EDT (summer); 7:07 pm EST in winter
     - cron: "7 1 * * *"      # 01:07 UTC = 8:07 pm EST (winter); 9:07 pm EDT in summer
     # GitHub often starts scheduled runs late (sometimes hours on busy days); "Run workflow" is instant.
@@ -21,7 +24,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Which scheduled run this is. The two 8 pm crons: the one that is 8 pm in New York
+  # today (by daylight saving, not by the clock, so a late start cannot skip both) runs
+  # the refresh, the other stops here. The evening run and manual runs rebuild the
+  # evaluation reports; the 06:17 / 12:17 / 18:17 runs leave them to it.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.when.outputs.run }}
+      reports: ${{ steps.when.outputs.reports }}
+    steps:
+      - id: when
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          evening="7 1 * * *"
+          [ "$(TZ=America/New_York date +%Z)" = "EDT" ] && evening="7 0 * * *"
+          if [ "$EVENT" != "schedule" ]; then run=true; reports=always
+          elif [ "$CRON" = "7 0 * * *" ] || [ "$CRON" = "7 1 * * *" ]; then
+            if [ "$CRON" = "$evening" ]; then run=true; reports=always; else run=false; reports=daily; fi
+          else run=true; reports=daily
+          fi
+          echo "schedule '${CRON:-none}', New York evening cron '$evening': run=$run reports=$reports"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "reports=$reports" >> "$GITHUB_OUTPUT"
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -48,6 +80,7 @@ jobs:
           python pipeline/daily_refresh.py 2>&1 | tee /tmp/steplog-refresh.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call in collectors/valve_repo.py (lineups and the results cross-check)
+          FACEOFF_EVAL_REPORTS: ${{ needs.gate.outputs.reports }}   # "daily": the evaluation reports are rebuilt only when behind
 
       # Quality gates run BEFORE anything is published: a red gate blocks the
       # commit below and opens an issue with the report. Never ship bad data.
