@@ -116,13 +116,26 @@ POOL_SIZE = 7
 # worse again (0.6341 vs 0.6323): L2 fails, stays OFF. On the 47 rows where a team
 # had no S/A series in the 90 days before: 0.5439 vs 0.5664 (CI [-0.057, +0.010]).
 # 0 = off: lower-tier series are still shown on team pages, never rated.
-LOWER_TIER_ELO_WEIGHT = 0.0
+# ON since 2026-10-22, by the owner's decision, in mode "stale" (below): a lower-tier
+# series moves the Elo of a team with no S/A series in the LOWER_STALE_DAYS before it,
+# at this weight, and leaves an active team's Elo alone. Evidence (2026-10-22, 603
+# primary rows; designed after the stale-row result above, so not pre-registered):
+# log loss 0.6143 vs base 0.6166 (CI -0.0077..+0.0032), better on both halves
+# (0.5975 vs 0.6014, 0.6317 vs 0.6323: L2 passes), stale rows 0.5513 vs 0.5664; the
+# favourite-view ECE 0.0386 vs 0.0298 misses L3's +0.005, waived by the owner (the
+# Stage 2 calibration layer refits the published probability daily). Why: teams that
+# play mostly B-tier events (Eternal Fire: last S/A series 2025-03-29) kept an Elo
+# from a former roster. ADR-001 amendment 2.
+LOWER_TIER_ELO_WEIGHT = 0.25
 LOWER_TIER_CANDIDATE_WEIGHT = 0.25   # the value a re-test would switch on; leakage_check tests it
 # "elo": every lower-tier series moves Elo; "linked": only series where at
 # least one team already has an S/A series (lower_tier_check option b).
 # "elo" had the better primary log loss in both runs (2026-10-13: -0.0020
-# vs -0.0017) and the same L2 / L3 outcome.
-LOWER_TIER_MODE = "elo"
+# vs -0.0017) and the same L2 / L3 outcome. "stale" (shipped): only the side(s)
+# with no S/A series in the LOWER_STALE_DAYS before the series move, the other
+# side's Elo is unchanged.
+LOWER_TIER_MODE = "stale"
+LOWER_STALE_DAYS = 90
 LOWER_PATH = os.path.join(DATA, "matches_lower.json")
 # Window of the veto evidence (exclusion test in veto.py): the same 90 days as
 # the per-map records the veto already uses.
@@ -529,6 +542,7 @@ class History:
         self.lower_w = None              # lower-tier Elo weight; None = LOWER_TIER_ELO_WEIGHT
         self.lower_mode = None           # None = LOWER_TIER_MODE
         self.lower_n = defaultdict(int)  # team -> lower-tier series folded in (display only)
+        self.all_tier = False            # True only in the simulator's history: see add_lower
         self.decay = None                # None = ELO_DECAY (the ablation passes its own dict)
         self.last_rated = {}             # team -> date of its last rated (S/A) series
         self.return_left = {}            # team -> boosted series left after a gap (return_k)
@@ -623,7 +637,8 @@ class History:
         """Fold in one lower-tier series: series Elo only, step K x best-of
         weight x LOWER_TIER_ELO_WEIGHT. games[] (form, last-5, maps, h2h,
         volatility, prior-series counts), veto evidence and first_day are not
-        touched. Returns True when the series moved Elo."""
+        touched, except in an all_tier history (the simulator's). Returns True
+        when the series moved Elo."""
         w = LOWER_TIER_ELO_WEIGHT if self.lower_w is None else self.lower_w
         if not w:
             return False
@@ -632,11 +647,35 @@ class History:
         if mode == "linked" and not (self.games.get(a) or self.games.get(b)):
             return False
         self.clock = _d(m["date"])
+        moved = (a, b)
+        if mode == "stale":      # only a side without an S/A series in the last LOWER_STALE_DAYS
+            moved = tuple(t for t in (a, b) if t not in self.last_rated
+                          or (self.clock - self.last_rated[t]).days > LOWER_STALE_DAYS)
+            if not moved:
+                return False
         ea, eb = self.elo[a], self.elo[b]
         na, nb = elo_update(ea, eb, m["winner"] == a, m.get("best_of", 3), k=ELO_K * w)
-        self.elo[a], self.elo[b] = na, nb
+        if a in moved:
+            self.elo[a] = na
+        if b in moved:
+            self.elo[b] = nb
         self.lower_n[a] += 1
         self.lower_n[b] += 1
+        if self.all_tier:
+            # the simulator's history only (viewer/sim_build.py): the series also counts as
+            # games (form, maps, h2h, volatility) and as veto evidence; the map pool stays the
+            # S/A one (map_dates untouched)
+            dt, bo, a_won = self.clock, m.get("best_of", 3), m["winner"] == a
+            exp_a = elo_expected(ea, eb)
+            for t, o, won, exp, oe in ((a, b, a_won, exp_a, eb), (b, a, not a_won, 1 - exp_a, ea)):
+                self.games[t].append({"date": dt, "opp": o, "won": won, "exp": exp, "opp_elo": oe,
+                                      "maps": [(x["map"], x["winner"] == t, map_prob_from_series(exp, bo))
+                                               for x in m.get("maps", [])]})
+            pool_dt = self.pool_at(dt)
+            self._invalidate(dt)
+            self.vseries.append((dt, pool_dt, frozenset(x["map"] for x in m.get("maps", [])), bo))
+            for t in (a, b):
+                self.vteam[t].append(len(self.vseries) - 1)
         return True
 
     # ------------------------------------------------------------ veto evidence

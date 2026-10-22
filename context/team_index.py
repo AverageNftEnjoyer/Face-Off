@@ -11,13 +11,15 @@ POINT-IN-TIME. Everything is as of the export day D (`as_of`): a result counts
 when dated < D.
   st   rating state from the rated plane only (data/matches.json):
        unrated (0 rated series), provisional (1..MIN_HISTORY-1), rated
-  elo  backtest.Replay(rated, []).until(D).elo, rounded; None when unrated
+  elo  backtest.Replay(rated, backtest.load_lower()).until(D).elo, rounded (the
+       site's Elo: lower-tier results move stale teams, ADR-001 amendment 2);
+       None when unrated
   rk   the site's rank (viewer/build_viewer.py): teams whose last rated series
        is within 90 days before D, by Elo descending, 1..n; None otherwise
   rs   rated series; cs context series (None when the API is degraded)
   lp   last played, either plane; None when never
-THE WALL: the context plane only adds rows and counts; Elo and rank read the
-rated plane alone (lower = [] in the replay).
+THE WALL: the context plane only adds rows and counts; Elo and rank are the
+rated plane's (the replay the site uses), never the context store's.
 
   build(api, rated, as_of)          -> the index dict
   self_check(index, bundle_path)    -> [mismatch, ...] against viewer/data-bundle.json
@@ -78,7 +80,7 @@ def build(api, rated, as_of):
     D = _day(as_of)
     day = D.isoformat()
     rated = [m for m in rated if m["date"] < day]
-    h = bt.Replay(sorted(rated, key=lambda m: m["date"]), []).until(D)
+    h = bt.Replay(sorted(rated, key=lambda m: m["date"]), bt.load_lower()).until(D)
     active = [t for t, g in h.games.items() if g and g[-1]["date"] >= D - timedelta(days=RANK_WINDOW_DAYS)]
     rank = {t: i + 1 for i, t in enumerate(sorted(active, key=lambda t: -h.elo[t]))}
 

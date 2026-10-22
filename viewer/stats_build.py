@@ -250,6 +250,9 @@ def _elo_rank(teams, trace, as_of):
     """The site's one ranking: series Elo, among teams with a series in the RANK_ACTIVE_DAYS
     before the day (a team idle longer keeps its rating but drops out, the rule build_viewer's
     teams[t]["rank"] uses). The rank 30 days ago is among the teams active then."""
+    # a lower-tier step (a trace point with a third element, its tier label) moves a stale
+    # team's Elo but is not a rated series: activity counts rated points only
+    trace = {t: [p for p in pts if len(p) == 2] for t, pts in trace.items()}
     back_day = as_of - timedelta(days=RANK_BACK)
     back = back_day.isoformat()
     since_now = (as_of - timedelta(days=RANK_ACTIVE_DAYS)).isoformat()

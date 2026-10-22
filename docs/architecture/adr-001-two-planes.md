@@ -65,3 +65,60 @@ rated code, which the directive forbids (§10). It is pinned at 0 instead.
 - Wiring any consumer is an explicit change: it adds the consumer to
   `SANCTIONED_CONSUMERS`, puts its reads behind its rollout flag, and passes
   that consumer's own ship gate.
+
+## Amendment 1 (2026-10-22, by the owner): the matchup simulator
+
+The rated plane is unchanged: Elo, the blend, every published pick, the
+prediction ledger, rankings and stats read S/A series only, and
+`LOWER_TIER_ELO_WEIGHT` stays 0 (superseded by amendment 2 below).
+
+The site's free matchup simulator (any two teams, picked by the visitor) is a
+third output. It is not a prediction:
+- It runs the same engine on a separate history: `backtest.History` with
+  `all_tier` on and `lower_w = 0.25` (`viewer/sim_build.py`). A B-tier or
+  qualifier series moves its Elo at a quarter of an S/A series (the best variant
+  of the 2026-10-13 and 2026-10-22 re-tests), and counts fully as form, map
+  records and veto evidence. The map pool stays the S/A one. Its win chances go
+  through the calibration version in force (ADR-L5), as the page's own calls do.
+- Its odds are static files (`sim/index.json`, `sim/teams/<slug>.json`), built
+  beside the page and never part of the bundle. The page shows them with no
+  pick and the label "Simulation, not a prediction".
+- A pair with a real upcoming match shows that match's official call instead,
+  so the site never shows two numbers for one match.
+- It adds B-tier regulars (20+ series of any tier in 180 days) to the picker.
+- Nothing reads its output: `checks/context_wall.py` fails when any module
+  imports `sim_build`, or when a module other than `backtest.py` and
+  `sim_build.py` names the all-tier history. The V1 check still compares every
+  model number in the bundle.
+
+Why: a team that plays mostly B-tier events (Eternal Fire: last S/A series
+2025-03-29) was simulated from an Elo frozen at a former roster's value, and
+the visitor had no current view of it. The owner's rule is that the site's
+statistics and picks stay S/A, and all the data is still available to explore.
+
+## Amendment 2 (2026-10-22, by the owner): B-tier results rate stale teams
+
+Amendment 1 left the rated plane S/A only. The daily run's form guardrails then
+flagged official calls built on stale ratings: Eternal Fire (last S/A series
+2025-03-29) was favoured 75% over MIBR from an Elo its former roster earned.
+
+Decision: `backtest.LOWER_TIER_ELO_WEIGHT = 0.25` in mode `"stale"`
+(`LOWER_STALE_DAYS = 90`). A B-tier or qualifier series moves the Elo of a side
+that has played no S/A series in the 90 days before it, at a quarter of an S/A
+step, and leaves an active side's Elo alone. Form, map records, head-to-head,
+veto evidence, the prior-series counts and the stats stay S/A only. Picks are
+still made only for S/A matches.
+
+Evidence (2026-10-22, 603 primary rows, the shipped engine): log loss 0.6143 vs
+0.6166, better on both halves of the window; 0.5513 vs 0.5664 on the 47 rows
+with a stale team. The favourite-view ECE (0.0386 vs 0.0298) misses the old L3
+margin; the owner waived it, since the Stage 2 calibration layer (ADR-L5) refits
+the published probability daily. The variant was designed after the first
+stale-row result, so it was not pre-registered.
+
+What changes in the wall: `checks/context_wall.py` pins the weight and mode to
+these values (any other fails), and V1 now mutates only the context store,
+because `matches_lower.json`'s results are a rated input. The context store
+(lineups, environment, lineage) still never moves a number.
+`evaluation/leakage_check.py` aims its lower-tier canary at days when a stale
+team plays, the only days the shipped mode reads.

@@ -481,13 +481,16 @@ def form_guard(meta):
     return out
 
 
-def guardrail_lines(events):
-    """One line per scheduled match with a call and a guardrail flag."""
+def guardrail_lines(events, data_through=None):
+    """One line per scheduled match with a call and a guardrail flag. A match still
+    unplayed 7 days before data_through is void, not scheduled (build_bundle's stale
+    rule: a forfeit Liquipedia marks score=FF, a cancelled match), and is left out."""
+    stale = (date.fromisoformat(data_through) - timedelta(days=7)).isoformat() if data_through else ""
     out = []
     for e in events:
         for m in e["matches"]:
             p = m.get("pred")
-            if m.get("finished") or not p or not p.get("g"):
+            if m.get("finished") or not p or not p.get("g") or (m.get("day") or "") < stale:
                 continue
             a, b = m["t1"], m["t2"]
             fav = a if p["p"] >= 0.5 else b
@@ -1035,7 +1038,7 @@ def main(out_path):
           f"{len(html.encode('utf-8')) // 1024} KB (data {len(blob.encode('utf-8')) // 1024} KB); "
           f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed)")
     # form guardrails: never silent (docs/fix-form-windows.md)
-    lines = guardrail_lines(events)
+    lines = guardrail_lines(events, bundle["data_through"])
     gha = bool(os.environ.get("GITHUB_ACTIONS"))
     print(f"form guardrails: {len(lines)} scheduled call(s) flagged")
     for ln in lines:

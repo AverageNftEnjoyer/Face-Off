@@ -10,14 +10,20 @@ STATIC (V2; also run by every ingestion, its status lands in the DQ report):
      context_api
   3. only context_contract.STORE_READERS import context_store, and no module
      outside context/ names the store file
-  4. backtest.LOWER_TIER_ELO_WEIGHT is 0: the rated history's dormant
-     lower-tier path stays switched off (matches_lower.json is context data)
+  4. the rated history's lower-tier path is exactly ADR-001 amendment 2's:
+     backtest.LOWER_TIER_ELO_WEIGHT == LOWER_TIER_ADR[0] in mode LOWER_TIER_ADR[1]
+     (a lower-tier result moves only the Elo of a team with no recent S/A
+     series); any other weight or mode fails
+  5. the simulator stays off the rated plane (ADR-001 amendment 1): no module
+     imports viewer/sim_build.py, and only backtest.py and sim_build.py name
+     the all-tier history (History.all_tier)
 
 END TO END (V1, --bundle, ~3 min): builds the site data twice, the second time
-with data/matches_lower.json and data/context_store.json replaced by mutated
-copies (winners flipped, synthetic series added between rated teams, lineups
-and environments changed), and compares every model number in the bundle
-(model_numbers: probabilities, Elo, ranks, picks). Any difference fails.
+with the context store replaced by a mutated copy (winners flipped, synthetic
+series added between rated teams, lineups and environments changed), and
+compares every model number in the bundle (model_numbers: probabilities, Elo,
+ranks, picks). Any difference fails. data/matches_lower.json is not mutated:
+since amendment 2 its results are a rated input (check 4 pins how).
 
 USAGE (from D:/Face-Off):  python checks/context_wall.py [--bundle]
 """
@@ -35,6 +41,10 @@ import context_contract as CC  # noqa: E402
 CONTEXT_DIR = "context"
 # the store's file name as a string literal (a path built to read it directly)
 STORE_LITERAL = re.compile(r"['\"]context_store\.json['\"]")
+SIM_MODULE = "sim_build"
+ALL_TIER = re.compile(r"\ball_tier\b")
+# ADR-001 amendment 2: the rated history's lower-tier weight and mode (backtest.py)
+LOWER_TIER_ADR = (0.25, "stale")
 
 
 def _modules():
@@ -75,10 +85,14 @@ def static_violations(modules=None):
             bad.append(f"{d}/{m}.py imports context_store (only the Context API reads the store)")
         if d != CONTEXT_DIR and m != "context_wall" and STORE_LITERAL.search(src):
             bad.append(f"{d}/{m}.py names data/context_store.json")
+        if m != SIM_MODULE and SIM_MODULE in imp:
+            bad.append(f"{d}/{m}.py imports {SIM_MODULE} (simulator output is never an input)")
+        if m not in ("backtest", SIM_MODULE, "context_wall") and ALL_TIER.search(src):
+            bad.append(f"{d}/{m}.py names the all-tier history (only viewer/{SIM_MODULE}.py may switch it on)")
     import backtest as bt
-    if bt.LOWER_TIER_ELO_WEIGHT:
-        bad.append(f"backtest.LOWER_TIER_ELO_WEIGHT is {bt.LOWER_TIER_ELO_WEIGHT}: lower-tier "
-                   "(context) series would move Elo")
+    if (bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE) != LOWER_TIER_ADR:
+        bad.append(f"backtest lower tier is weight {bt.LOWER_TIER_ELO_WEIGHT} / mode {bt.LOWER_TIER_MODE!r}, "
+                   f"not ADR-001 amendment 2's {LOWER_TIER_ADR[0]} / {LOWER_TIER_ADR[1]!r}")
     return bad
 
 
@@ -152,30 +166,25 @@ def model_numbers(x, path="", out=None):
 
 
 def bundle_isolation(tmp_dir):
-    """Build the site data on the real files, then on mutated context files.
+    """Build the site data on the real files, then on a mutated context store.
     -> (number of model values compared, [paths that differ])"""
     import backtest as bt
     import build_viewer as bv
     import context_store as CS
     base = model_numbers(bv.build_data()[0])
     rated = {t for m in bt.load_matches() for t in (m["team_a"], m["team_b"])}
-    with open(bt.LOWER_PATH, encoding="utf-8") as f:
-        low = json.load(f)
-    mpath = os.path.join(tmp_dir, "matches_lower.mutated.json")
-    with open(mpath, "w", encoding="utf-8") as f:
-        json.dump(mutate_series(low, rated), f)
     spath = os.path.join(tmp_dir, "context_store.mutated.json")
     import context_ingest as CI
     st = CI.fresh_store()       # built from the committed sources (the store itself is in Postgres)
     st["records"] = sorted(st["records"].values(), key=lambda r: (r["date"], r["match_id"]))
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(mutate_store(st, rated), f)
-    saved = bt.LOWER_PATH, CS.STORE_PATH
+    saved = CS.STORE_PATH
     try:
-        bt.LOWER_PATH, CS.STORE_PATH = mpath, spath
+        CS.STORE_PATH = spath
         got = model_numbers(bv.build_data()[0])
     finally:
-        bt.LOWER_PATH, CS.STORE_PATH = saved
+        CS.STORE_PATH = saved
     diff = sorted(p for p in set(base) | set(got) if base.get(p) != got.get(p))
     return len(base), diff
 

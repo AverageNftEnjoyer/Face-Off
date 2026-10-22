@@ -31,7 +31,9 @@ class Isolation(unittest.TestCase):
     """A reference-only map must not move any rating, input or probability."""
 
     def test_reference_maps_move_nothing_in_the_model(self):
-        self.assertEqual(bt.LOWER_TIER_ELO_WEIGHT, 0.0)        # the shipped setting this test protects
+        # the shipped setting this test protects (ADR-001 amendment 2): a lower-tier series moves
+        # only a stale side's Elo; A plays S/A all May, so REF moves nothing of A's, B's or C's
+        self.assertEqual((bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE), (0.25, "stale"))
         clean = bt.build_dataset(SA, [])
         with_ref = bt.build_dataset(SA, REF)
         for x, y in zip(clean, with_ref):
@@ -41,7 +43,7 @@ class Isolation(unittest.TestCase):
             self.assertEqual(pr.predict_match(dict(x["input"], **pool))["p_a_exact"],
                              pr.predict_match(dict(y["input"], **pool))["p_a_exact"])
         h1, h2 = bt.Replay(SA, []).all(), bt.Replay(SA, REF).all()
-        self.assertEqual(dict(h1.elo), dict(h2.elo))
+        self.assertEqual({t: h1.elo[t] for t in "ABC"}, {t: h2.elo[t] for t in "ABC"})
         self.assertEqual(h1.team_feats("A", date(2026, 7, 1))["maps_raw"], h2.team_feats("A", date(2026, 7, 1))["maps_raw"])
 
 
