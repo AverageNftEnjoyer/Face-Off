@@ -229,7 +229,7 @@ def targets(events, matches, index):
         name = f"{m['day']} {e['name']}: {m['t1']} vs {m['t2']}"
         sid, why = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"], known)
         if sid not in rated:
-            skip("finished on the event page, no rated data/matches.json record" if not sid else
+            skip("finished on the event page, no data/matches.json record" if not sid or sid not in known else
                  "resolves to a series outside the rated floor", f"{name} ({why or sid})")
             continue
         if sid in by_sid:
