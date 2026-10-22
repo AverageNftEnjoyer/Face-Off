@@ -70,7 +70,7 @@ rated code, which the directive forbids (§10). It is pinned at 0 instead.
 
 The rated plane is unchanged: Elo, the blend, every published pick, the
 prediction ledger, rankings and stats read S/A series only, and
-`LOWER_TIER_ELO_WEIGHT` stays 0.
+`LOWER_TIER_ELO_WEIGHT` stays 0 (superseded by amendment 2 below).
 
 The site's free matchup simulator (any two teams, picked by the visitor) is a
 third output. It is not a prediction:
@@ -95,3 +95,30 @@ Why: a team that plays mostly B-tier events (Eternal Fire: last S/A series
 2025-03-29) was simulated from an Elo frozen at a former roster's value, and
 the visitor had no current view of it. The owner's rule is that the site's
 statistics and picks stay S/A, and all the data is still available to explore.
+
+## Amendment 2 (2026-10-22, by the owner): B-tier results rate stale teams
+
+Amendment 1 left the rated plane S/A only. The daily run's form guardrails then
+flagged official calls built on stale ratings: Eternal Fire (last S/A series
+2025-03-29) was favoured 75% over MIBR from an Elo its former roster earned.
+
+Decision: `backtest.LOWER_TIER_ELO_WEIGHT = 0.25` in mode `"stale"`
+(`LOWER_STALE_DAYS = 90`). A B-tier or qualifier series moves the Elo of a side
+that has played no S/A series in the 90 days before it, at a quarter of an S/A
+step, and leaves an active side's Elo alone. Form, map records, head-to-head,
+veto evidence, the prior-series counts and the stats stay S/A only. Picks are
+still made only for S/A matches.
+
+Evidence (2026-10-22, 603 primary rows, the shipped engine): log loss 0.6143 vs
+0.6166, better on both halves of the window; 0.5513 vs 0.5664 on the 47 rows
+with a stale team. The favourite-view ECE (0.0386 vs 0.0298) misses the old L3
+margin; the owner waived it, since the Stage 2 calibration layer (ADR-L5) refits
+the published probability daily. The variant was designed after the first
+stale-row result, so it was not pre-registered.
+
+What changes in the wall: `checks/context_wall.py` pins the weight and mode to
+these values (any other fails), and V1 now mutates only the context store,
+because `matches_lower.json`'s results are a rated input. The context store
+(lineups, environment, lineage) still never moves a number.
+`evaluation/leakage_check.py` aims its lower-tier canary at days when a stale
+team plays, the only days the shipped mode reads.

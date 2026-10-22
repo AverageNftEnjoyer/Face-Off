@@ -186,11 +186,22 @@ def check_lower(matches, lower, test_days, weight):
         # canary days: days where a team plays an S/A series AND a lower-tier
         # series, so a builder that lets day D's lower-tier results in early
         # must be caught by the scramble (picked from the data, evenly spaced)
-        sa_teams = {}
+        # (mode "stale": only a team whose previous S/A series is more than LOWER_STALE_DAYS
+        # back, or that has none, has its Elo moved by a lower-tier series, so only such a
+        # team's day can catch the leaky builder)
+        sa_teams, sa_dates = {}, {}
         for m in matches:
             sa_teams.setdefault(m["date"], set()).update((m["team_a"], m["team_b"]))
-        both = sorted({m["date"] for m in lower
-                       if {m["team_a"], m["team_b"]} & sa_teams.get(m["date"], set())})
+            for t in (m["team_a"], m["team_b"]):
+                sa_dates.setdefault(t, set()).add(m["date"])
+
+        def moves(t, day):
+            if bt.LOWER_TIER_MODE != "stale":
+                return True
+            prev = [d for d in sa_dates.get(t, ()) if d < day]
+            return not prev or (bt._d(day) - bt._d(max(prev))).days > bt.LOWER_STALE_DAYS
+        both = sorted({m["date"] for m in lower for t in (m["team_a"], m["team_b"])
+                       if t in sa_teams.get(m["date"], set()) and moves(t, m["date"])})
         leaky = keyed(leaky_lower_build(matches, lower))
         caught = sum(1 for day in sample_days(both, 6) if both
                      and check_day(leaky, leaky_lower_build(matches, scramble_lower_from(lower, day)), day))

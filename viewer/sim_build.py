@@ -65,7 +65,7 @@ _CAL = CAL.IDENTITY   # the calibration version in force, as the page's own call
 
 def history(as_of):
     h = bt.History()
-    h.lower_w, h.all_tier = SIM_LOWER_W, True
+    h.lower_w, h.lower_mode, h.all_tier = SIM_LOWER_W, "elo", True   # every series moves both sides
     return bt.Replay(bt.load_matches(), bt.read_lower(), history=h).until(as_of)
 
 

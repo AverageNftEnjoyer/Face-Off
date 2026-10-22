@@ -42,11 +42,8 @@ class TestV1Isolation(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         rated = {t for m in bt.load_matches() for t in (m["team_a"], m["team_b"])}
-        with open(bt.LOWER_PATH, encoding="utf-8") as f:
-            low = W.mutate_series(json.load(f), rated)
-        cls.lower = os.path.join(cls.tmp.name, "lower.json")
-        with open(cls.lower, "w", encoding="utf-8") as f:
-            json.dump(low, f)
+        # the context store only: since ADR-001 amendment 2, matches_lower.json's results are a
+        # rated input (the stale-team Elo path, pinned by context_wall's static check)
         cls.store = os.path.join(cls.tmp.name, "store.json")
         import context_ingest as CI
         st = CI.fresh_store()   # from the committed sources (the store itself is in Postgres)
@@ -60,15 +57,13 @@ class TestV1Isolation(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def _with_mutated(self, weight=None):
-        saved = bt.LOWER_PATH, CS.STORE_PATH, bt.LOWER_TIER_ELO_WEIGHT
+    def _with_mutated(self):
+        saved = CS.STORE_PATH
         try:
-            bt.LOWER_PATH, CS.STORE_PATH = self.lower, self.store
-            if weight is not None:
-                bt.LOWER_TIER_ELO_WEIGHT = weight
+            CS.STORE_PATH = self.store
             return golden()
         finally:
-            bt.LOWER_PATH, CS.STORE_PATH, bt.LOWER_TIER_ELO_WEIGHT = saved
+            CS.STORE_PATH = saved
 
     def test_mutated_context_changes_no_model_number(self):
         self.assertEqual(self.base, self._with_mutated())

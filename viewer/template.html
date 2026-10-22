@@ -4204,15 +4204,16 @@ function rfItems(sides, a, b) {
   }
   return items;
 }
-// Teams with no S/A-tier series in the last 90 days (unranked) or none at all. Their win chance rests
-// on an Elo that B-tier results never move (ADR-001), so the page calls it low confidence and shows
-// their B-tier form and map rates beside it: display only, the model counts none of it.
+// Teams with no S/A-tier series in the last 90 days (unranked) or none at all. Their Elo is kept current
+// by their B-tier results at a quarter of an S/A step (ADR-001 amendment 2), but their form, map records
+// and veto evidence are S/A only and old, so the page calls the call low confidence and shows their
+// B-tier form and map rates beside it: display only, the model counts none of them.
 const thinTeam = t => !T[t] || !T[t].rank;
 const lastRated = t => (((T[t] || {}).results || [])[0] || {}).date || null;
-const THIN_TIP = "Low confidence: the model's Elo only counts S-tier and A-tier series, so a team that has mostly played B-tier events lately is rated on old results. Form dots with a ring and map rates marked B-tier come from those B-tier events; they are shown, not counted.";
+const THIN_TIP = "Low confidence: this team has played no S-tier or A-tier series lately. Its Elo follows its B-tier results (each counts a quarter of an S/A series), but the model's form, map records and veto read S/A series only, so they are old. Form dots with a ring and map rates marked B-tier come from B-tier events; they are shown, not counted.";
 function thinItems(a, b) {
   return [a, b].filter(thinTeam).map(t => { const d = lastRated(t);
-    return `<b>${esc(shortName(t))}</b> ${d ? `has no S/A-tier series since ${fmtDate(d)}` : "has no S/A-tier series"}: low confidence, the win chance rests on ${d ? "an old" : "a starting"} Elo. Its form and map rates here include B-tier events, which the model does not count`; });
+    return `<b>${esc(shortName(t))}</b> ${d ? `has no S/A-tier series since ${fmtDate(d)}` : "has no S/A-tier series"}: low confidence. Its Elo follows its B-tier results (a quarter of an S/A step), but the model's form and map records are S/A only. Its form and map rates here include B-tier events, which the model does not count`; });
 }
 // the simulator (no pick): what its odds are built from, for the label's tooltip and Notes
 const SIM_TIP = {
