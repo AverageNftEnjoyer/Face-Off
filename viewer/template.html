@@ -5509,11 +5509,14 @@ document.addEventListener("click", e => {
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
   // the one-time acceptance (clickwrap): shown until "Agree" for this version of the Terms
   const TOS_VERSION = "2026-10-22", bar = $("#tosBar");
+  // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
+  const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;
-  try { seen = localStorage.getItem("faceoff.tos"); } catch (_) { /* no storage: ask each visit */ }
-  if (bar && seen !== TOS_VERSION) bar.hidden = false;
+  try { seen = localStorage.getItem("faceoff.tos"); } catch (_) { /* blocked: the cookie below */ }
+  if (bar && seen !== TOS_VERSION && cookie() !== TOS_VERSION) bar.hidden = false;
   $("#tosAgree")?.addEventListener("click", () => {
     try { localStorage.setItem("faceoff.tos", TOS_VERSION); } catch (_) { /* not kept */ }
+    try { document.cookie = `faceoff_tos=${TOS_VERSION}; max-age=31536000; path=/; SameSite=Lax`; } catch (_) { /* not kept */ }
     bar.hidden = true;
   });
 })();
