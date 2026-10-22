@@ -1626,6 +1626,15 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 .tos-eff { color: var(--dim); font-size: .72rem; letter-spacing: .04em; }
 .tos-caps { font-size: .74rem; letter-spacing: .01em; }
 .tos-close { padding: .4rem 1rem; color: var(--text); font-weight: 600; }
+/* the one-time acceptance bar (clickwrap): bottom left, clear of the chat button */
+.tos-bar { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: 34rem;
+  display: flex; align-items: center; gap: .9rem; padding: .75rem .9rem; border: 1px solid var(--line2); border-radius: 10px;
+  background: var(--panel); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); font-size: var(--s-1); color: var(--dim); line-height: 1.45; }
+.tos-bar[hidden] { display: none; }
+.tos-bar p { margin: 0; }
+.tos-bar .lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.tos-bar .btn { flex: none; color: var(--text); }
+@media (max-width: 640px) { .tos-bar { left: 12px; right: 12px; max-width: none; } }
 
 /* the home page's own palette: a navy-teal base (other pages keep theirs) */
 body {
@@ -3665,6 +3674,11 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 <main class="page" id="view" tabindex="-1"></main>
 <footer class="sitefoot" id="siteFoot"></footer>
 
+<div class="tos-bar" id="tosBar" role="region" aria-label="Terms of Service" hidden>
+  <p>By using Faceoff Analytics you agree to our <button type="button" class="lnk" data-tos>Terms of Service</button>, including binding individual arbitration and a waiver of jury trials and class actions.</p>
+  <button type="button" class="btn" id="tosAgree">I agree</button>
+</div>
+
 <button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask Faceoff, the assistant" aria-expanded="false" aria-controls="chat">
   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
   <span>Ask Faceoff</span>
@@ -3794,6 +3808,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>1. Agreement to these Terms</h3>
       <p>These Terms of Service ("Terms") are a legally binding agreement between you and the owner and operator of Faceoff Analytics ("Faceoff", "we", "us", "our"). They cover your access to and use of faceoffcs.com, its subdomains and mirrors, every page, file, data feed, simulator, chat feature, notification, alert and other feature we provide, and all content shown through them (together, the "Service").</p>
       <p>By opening, browsing or otherwise using any part of the Service, you confirm that you have read, understood and agree to be bound by these Terms and by every policy or notice they refer to. <b>If you do not agree, you may not use the Service and must leave it now.</b> If you use the Service for an organization, you confirm that you have authority to bind it, and "you" includes that organization.</p>
+      <p>When you first visit, the Service asks you to confirm that you agree to these Terms. Clicking "I agree", or continuing to use the Service after these Terms have been made available to you, is your acceptance. You acknowledge that you have had the opportunity to read these Terms in full, including <b>Section 21, under which you give up the right to go to court, to a trial by jury and to take part in a class action</b>, and that you accept them knowingly and voluntarily.</p>
 
       <h3>2. Definitions</h3>
       <p>"Content" means any data, statistic, rating, ranking, Elo figure, probability, win chance, pick, scoreline, simulation, map or veto projection, note, summary, chart, text, image or other material on or through the Service. "Prediction" means any forward-looking statement or estimate about a match, map, series, tournament, team or player. "Third-Party Content" means Content that originates with, or is derived from, a source other than us. "AI Output" means any text or answer generated in whole or in part by an automated language model.</p>
@@ -3879,11 +3894,11 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p class="tos-caps">TO THE FULLEST EXTENT PERMITTED BY LAW, THE SERVICE AND ALL CONTENT, INCLUDING ALL PREDICTIONS, SIMULATIONS AND AI OUTPUT, ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND, EXPRESS, IMPLIED OR STATUTORY. WE EXPRESSLY DISCLAIM ALL WARRANTIES, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, COMPLETENESS, TIMELINESS, QUIET ENJOYMENT, AND ANY WARRANTY ARISING FROM COURSE OF DEALING OR USAGE OF TRADE. WE DO NOT WARRANT THAT ANY PREDICTION WILL BE CORRECT, THAT ANY CONTENT IS ACCURATE OR CURRENT, THAT THE SERVICE WILL BE UNINTERRUPTED, SECURE OR ERROR-FREE, OR THAT DEFECTS WILL BE CORRECTED. NO ADVICE OR INFORMATION, WHETHER ORAL OR WRITTEN, OBTAINED FROM US OR THROUGH THE SERVICE CREATES ANY WARRANTY NOT EXPRESSLY STATED IN THESE TERMS.</p>
 
       <h3>18. Limitation of liability</h3>
-      <p class="tos-caps">TO THE FULLEST EXTENT PERMITTED BY LAW, IN NO EVENT WILL WE, OUR OWNER, CONTRIBUTORS, LICENSORS, SERVICE PROVIDERS OR DATA SOURCES (THE "FACEOFF PARTIES") BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF MONEY, WAGERS, WINNINGS, PROFITS, REVENUE, DATA, GOODWILL OR OPPORTUNITY, ARISING OUT OF OR RELATING TO THE SERVICE, ANY CONTENT, ANY PREDICTION, ANY DECISION OR WAGER YOU MAKE, OR THESE TERMS. THIS APPLIES WHETHER THE CLAIM IS BASED ON CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, STATUTE OR ANY OTHER THEORY, AND EVEN IF WE HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES OR THEY WERE FORESEEABLE. THE FACEOFF PARTIES' TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS RELATING TO THE SERVICE WILL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID US TO USE THE SERVICE IN THE 12 MONTHS BEFORE THE CLAIM AROSE (THE SERVICE IS FREE, SO THIS IS ORDINARILY ZERO) OR (B) FIFTY U.S. DOLLARS (US$50). THESE LIMITATIONS ARE AN ESSENTIAL BASIS OF THE BARGAIN, AND THEY APPLY EVEN IF ANY LIMITED REMEDY FAILS OF ITS ESSENTIAL PURPOSE.</p>
+      <p class="tos-caps">TO THE FULLEST EXTENT PERMITTED BY LAW, IN NO EVENT WILL WE, OUR OWNER, CONTRIBUTORS, LICENSORS, SERVICE PROVIDERS OR DATA SOURCES (THE "FACEOFF PARTIES") BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF MONEY, WAGERS, WINNINGS, PROFITS, REVENUE, DATA, GOODWILL OR OPPORTUNITY, ARISING OUT OF OR RELATING TO THE SERVICE, ANY CONTENT, ANY PREDICTION, ANY DECISION OR WAGER YOU MAKE, OR THESE TERMS. THIS APPLIES WHETHER THE CLAIM IS BASED ON CONTRACT, TORT, NEGLIGENCE (INCLUDING THE FACEOFF PARTIES' OWN NEGLIGENCE), STRICT LIABILITY, STATUTE OR ANY OTHER THEORY, AND EVEN IF WE HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES OR THEY WERE FORESEEABLE. THE FACEOFF PARTIES' TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS RELATING TO THE SERVICE WILL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID US TO USE THE SERVICE IN THE 12 MONTHS BEFORE THE CLAIM AROSE (THE SERVICE IS FREE, SO THIS IS ORDINARILY ZERO) OR (B) FIFTY U.S. DOLLARS (US$50). THESE LIMITATIONS ARE AN ESSENTIAL BASIS OF THE BARGAIN, AND THEY APPLY EVEN IF ANY LIMITED REMEDY FAILS OF ITS ESSENTIAL PURPOSE. NOTHING IN THESE TERMS LIMITS LIABILITY FOR FRAUD, INTENTIONAL MISCONDUCT OR RECKLESS CONDUCT, OR ANY OTHER LIABILITY THAT CANNOT BE LIMITED UNDER APPLICABLE LAW.</p>
 
       <h3>19. Assumption of risk and release</h3>
       <p>You understand that Predictions are uncertain and that relying on them can lead to loss. You voluntarily assume all risk of using the Service and any Content.</p>
-      <p>To the fullest extent permitted by law, you release the Faceoff Parties from all claims, demands and damages of every kind, known and unknown, arising out of or related to your use of the Service or any Content. That includes any losses from wagering, trading, fantasy contests or other decisions. If a law, such as California Civil Code § 1542, limits releases of unknown claims, you waive that law's protection to the extent permitted.</p>
+      <p>To the fullest extent permitted by law, you release the Faceoff Parties from all claims, demands and damages of every kind, known and unknown, arising out of or related to your use of the Service or any Content, <b>including claims based on the Faceoff Parties' own negligence</b>. That includes any losses from wagering, trading, fantasy contests or other decisions. This release does not cover fraud, intentional misconduct or reckless conduct. If a law, such as California Civil Code § 1542, limits releases of unknown claims, you waive that law's protection to the extent permitted.</p>
 
       <h3>20. Indemnification</h3>
       <p>To the fullest extent permitted by law, you will defend, indemnify and hold harmless the Faceoff Parties from and against all claims, liabilities, damages, losses, costs and expenses, including reasonable attorneys' fees, arising out of or related to:</p>
@@ -3894,14 +3909,16 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>any webhook, key or destination you configure;</li>
         <li>your violation of any third party's rights.</li>
       </ul>
-      <p>We may assume the exclusive defense of any such matter, and you will cooperate with us.</p>
+      <p>This obligation applies <b>even if the claim, loss or damage is caused in part by the negligence of the Faceoff Parties</b>, but not to the extent it is caused by their fraud, intentional misconduct or reckless conduct. We may assume the exclusive defense of any such matter, and you will cooperate with us.</p>
 
       <h3>21. Dispute resolution: arbitration, class action waiver and jury trial waiver</h3>
       <p><b>Informal resolution first.</b> Before starting any claim, you agree to email <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a> with a written description of the dispute and the relief you seek, then try in good faith to resolve it with us informally for at least 60 days.</p>
       <p><b>Binding individual arbitration.</b> Any dispute, claim or controversy arising out of or relating to these Terms or the Service that is not resolved informally will be resolved by final and binding arbitration on an individual basis. That includes disputes about the scope, validity or enforceability of this agreement to arbitrate.</p>
       <ul>
         <li>The arbitration is administered by the American Arbitration Association under its Consumer Arbitration Rules then in effect, before a single arbitrator.</li>
-        <li>The Federal Arbitration Act governs this Section.</li>
+        <li>The Federal Arbitration Act governs this Section. To the extent it does not apply, the Pennsylvania Uniform Arbitration Act (42 Pa.C.S. § 7301 and following) does.</li>
+        <li>For any claim you bring, we will pay all AAA filing, administration and arbitrator fees beyond what you would have paid to file the claim in court, unless the arbitrator finds the claim frivolous or brought for an improper purpose.</li>
+        <li>The arbitrator may award any individual relief a court could award, and the award may be entered as a judgment in any court with jurisdiction.</li>
         <li>Unless the parties agree otherwise, the arbitration takes place by video, by telephone or on written submissions, or in Pennsylvania.</li>
         <li>Either party may instead bring an individual claim in a small-claims court that has jurisdiction.</li>
         <li>Either party may ask a court for an injunction to stop infringement or misuse of intellectual property.</li>
@@ -3910,7 +3927,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p class="tos-caps"><b>JURY TRIAL WAIVER:</b> YOU AND WE EACH KNOWINGLY AND VOLUNTARILY GIVE UP ANY RIGHT TO A TRIAL BY JURY OR TO HAVE A DISPUTE DECIDED IN COURT BY A JUDGE OR JURY, EXCEPT AS THIS SECTION ALLOWS. IF ANY CLAIM PROCEEDS IN COURT FOR ANY REASON, YOU AND WE WAIVE A JURY TRIAL TO THE FULLEST EXTENT PERMITTED BY LAW.</p>
       <p><b>30-day opt-out.</b> You may opt out of this agreement to arbitrate by emailing <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a> within 30 days after you first use the Service. Include your name and the statement "I opt out of arbitration." Opting out does not affect any other part of these Terms.</p>
       <p><b>Severability of this Section.</b> If the class action waiver is found unenforceable as to any claim, that claim, and only that claim, proceeds in court under Section 22. It is stayed until any arbitrable claims are decided.</p>
-      <p><b>Time limit.</b> To the extent permitted by law, any claim must be filed within one year after it arose, or it is permanently barred.</p>
+      <p><b>Time limit.</b> To the extent permitted by law (including 42 Pa.C.S. § 5501), you and we agree that any claim must be filed within one year after it arose, or it is permanently barred.</p>
 
       <h3>22. Governing law and venue</h3>
       <p>These Terms and any dispute relating to the Service are governed by the laws of the Commonwealth of Pennsylvania and applicable U.S. federal law, without regard to conflict-of-laws rules. The United Nations Convention on Contracts for the International Sale of Goods does not apply.</p>
@@ -3929,7 +3946,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li><b>No waiver.</b> Our failure to enforce any provision is not a waiver of it.</li>
         <li><b>Assignment.</b> You may not assign or transfer these Terms. We may assign them freely, including in connection with a sale or transfer of the Service.</li>
         <li><b>Force majeure.</b> We are not liable for any delay or failure caused by events beyond our reasonable control, including data-source or hosting outages.</li>
-        <li><b>Electronic communications.</b> You agree that notices and agreements made electronically satisfy any legal requirement that they be in writing.</li>
+        <li><b>Electronic agreement.</b> These Terms are an electronic record, and your acceptance is an electronic signature, under the federal E-SIGN Act and Pennsylvania's Uniform Electronic Transactions Act. Notices and agreements made electronically satisfy any legal requirement that they be in writing or signed.</li>
         <li><b>Survival.</b> Sections 4 to 7 and 10 to 25 survive any termination of your access.</li>
         <li><b>Interpretation.</b> Headings are for convenience only. "Including" means "including without limitation". These Terms are not to be construed against the drafter.</li>
         <li><b>Language.</b> The English version controls.</li>
@@ -5490,6 +5507,15 @@ document.addEventListener("click", e => {
     if (b) { b.scrollTop = 0; b.focus({ preventScroll: true }); }
   });
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  // the one-time acceptance (clickwrap): shown until "I agree" for this version of the Terms
+  const TOS_VERSION = "2026-10-22", bar = $("#tosBar");
+  let seen = null;
+  try { seen = localStorage.getItem("faceoff.tos"); } catch (_) { /* no storage: ask each visit */ }
+  if (bar && seen !== TOS_VERSION) bar.hidden = false;
+  $("#tosAgree")?.addEventListener("click", () => {
+    try { localStorage.setItem("faceoff.tos", TOS_VERSION); } catch (_) { /* not kept */ }
+    bar.hidden = true;
+  });
 })();
 
 /* ---------------- tournaments index ---------------- */
