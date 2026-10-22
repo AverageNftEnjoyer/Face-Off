@@ -63,8 +63,8 @@ team), so no pairwise file exists. Slugs: `events.slug(name)`; a collision gets
 
 | Owner | Files | Delivers |
 |---|---|---|
-| W-A | `context/team_index.py` (new) | `build(api, rated, as_of) -> index dict` (above); rating state + Elo + rank; self-check: for the teams with a page in `viewer/data-bundle.json` (when present), elo and rank equal the bundle's |
-| W-B | `context/context_export.py` (new), `context/context_ingest.py`, `context/context_api.py` | ingest **every** S/A/B lower-tier record (the tracked-pool filter goes; `pool` stays in the store as information); per-team files; `main(argv)` writes index (via `team_index.build`) + team files, prints counts and size, exits 0 |
+| W-A | `context/team_index.py` (new) | `build(api, rated, as_of) -> index dict` (above); rating state + Elo + rank; self-check: for the teams with a page in `viewer/data-bundle.json` (when present), elo, rank, rated series count and newest result equal the bundle's (amended 2026-10-21) |
+| W-B | `context/context_export.py` (new), `context/context_ingest.py`, `context/context_api.py` | ingest **every** S/A/B lower-tier record (the tracked-pool filter goes; `pool` stays in the store as information); per-team files; `main(argv)` writes index (via `team_index.build`) + team files, prints counts and size; exits 1 when the self-check finds team data out of step with the bundle (amended 2026-10-21), else 0 |
 | W-C | `checks/context_freshness.py` (new), `context/context_quality.py`, `.github/workflows/daily-refresh.yml`, `.github/workflows/ci.yml`, `vercel.json`, `.githooks/pre-push` | freshness check (newest context record older than 2 days, or store refreshed > 2 days ago, or DQ degraded -> loud fail + GitHub annotation; daily-refresh opens/updates an issue like the roster check); add `python context/context_export.py public` (or the build's out dir) after the page build everywhere the page is built |
 | Lead (Claude) | `context/context_contract.py`, `ARCHITECTURE.md`, `docs/architecture/*`, `viewer/*` | contract, integration, gates (suite, V1 `--bundle`, site build) |
 | Manager agent | read-only review + checks | review against this contract after integration |

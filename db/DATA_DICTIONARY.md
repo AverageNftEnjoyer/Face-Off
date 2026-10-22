@@ -1,6 +1,6 @@
 # Postgres data dictionary
 
-Every table and view of the Face-Off Postgres database (Neon, Postgres 18,
+Every table and view of the Faceoff Postgres database (Neon, Postgres 18,
 no extensions). The DDL is `db/schema.sql` (migration 0001) plus
 `db/migrations/NNNN_*.sql`; this file must list exactly the tables, views and
 columns defined there. Contracts: `docs/postgres-migration.md`.

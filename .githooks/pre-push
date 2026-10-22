@@ -1,5 +1,5 @@
 #!/bin/sh
-# Face-Off pre-push check: a quick page build + parse check (a few seconds), so a page that
+# Faceoff pre-push check: a quick page build + parse check (a few seconds), so a page that
 # would break the site never leaves this machine. The full test suite runs on GitHub (ci.yml)
 # after the push, and Vercel re-checks the page before every deploy.
 # Enabled per clone with: git config core.hooksPath .githooks

@@ -1,4 +1,4 @@
-# FaceOff: improvements report (2026-10-12 to 2026-10-13)
+# Faceoff: improvements report (2026-10-12 to 2026-10-13)
 
 Private (`docs/` is gitignored). Covers the five review items, the Astralis
 roster move, B-tier results, the public-repo cleanup and the legacy/bloat

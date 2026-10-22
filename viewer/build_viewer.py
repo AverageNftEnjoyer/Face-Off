@@ -749,7 +749,7 @@ def build_data():
         a, b = m["team_a"], m["team_b"]
         if a in teams and b in teams:
             key = "|".join(sorted([a, b]))
-            if len(h2h[key]) < 10:   # the matchup's Head-to-head tab lists the last 10
+            if len(h2h[key]) < 30:   # the matchup's Head-to-head tab pages through up to the last 30
                 h2h[key].append({"date": m["date"], "event": m["event"], "a": a, "b": b,
                                  "winner": m["winner"], "score": bt.actual_scoreline(m)})
 

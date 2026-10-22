@@ -1,11 +1,11 @@
-# Face-Off overhaul plan: from prediction widget to a full CS2 analytics hub
+# Faceoff overhaul plan: from prediction widget to a full CS2 analytics hub
 
 Branch: `feature/hltv-overhaul`. Written 2026-10-17.
 
 ## Why
 
 HLTV is where CS2 fans go for everything around a match: the matches and results
-lists, rankings, team and player pages, map stats and pick'em. Face-Off
+lists, rankings, team and player pages, map stats and pick'em. Faceoff
 already has things HLTV does not: a calibrated win probability, a simulated
 veto, an honest track record, and plain-language notes. But a user who wants
 anything around the prediction (who is ranked where, how a team plays a map,
@@ -24,7 +24,7 @@ new scraping.
 
 ## What we can and cannot match
 
-| HLTV feature | Face-Off status | Data |
+| HLTV feature | Faceoff status | Data |
 |---|---|---|
 | Matches list (live / upcoming by day, star importance, filters) | **new `#matches`** | events, fixtures, Elo ranks |
 | Results list (by day, scores, upsets) | **new `#matches` → Results** | events, `RESULTS`, model calls |
@@ -41,7 +41,7 @@ new scraping.
 
 The HLTV research read the match, analytics, matches, results, team, player,
 ranking and event pages. Its most valuable finding: HLTV's own "Analytics" page
-shows no win probability, only historical frequencies. Face-Off already has the
+shows no win probability, only historical frequencies. Faceoff already has the
 calibrated probability, so the gain is in putting the evidence next to it:
 - **Analytics tab on every matchup:**
   - reasons for and against each team, generated from the data (form, rank, stand-ins, map edges);
@@ -102,7 +102,7 @@ well under Vercel/browser comfort.
 | Route | View | Owner |
 |---|---|---|
 | `#matches` | `viewMatches`: Live / Upcoming / Results, star importance, filters, pick'em | FE-A |
-| `#rankings` | `viewRankings`: Face-Off Elo (movement, sparkline, form, streak, peak, lineup) | FE-B |
+| `#rankings` | `viewRankings`: Faceoff Elo (movement, sparkline, form, streak, peak, lineup) | FE-B |
 | `#p-<key>` | `viewPlayer`: profile, team history timeline, record, teammates | FE-B |
 | `#t-<slug>` | `viewTeam` overhaul: stat tiles, map stats table with CT/T, Elo history chart, lineup eras, upcoming | FE-C |
 | matchup tab `analytics` | map-by-map comparison, recent form vs ranked opponents, H2H by map | FE-C |

@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://liquipedia.net/counterstrike/api.php"
-UA = ("FaceOff-CS2-insights/0.2 (non-commercial fan analytics; "
+UA = ("Faceoff-CS2-insights/0.2 (non-commercial fan analytics; "
       "https://github.com/AverageNftEnjoyer/Face-Off; python-urllib; low volume, cached)")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)

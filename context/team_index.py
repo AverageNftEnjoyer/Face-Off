@@ -108,10 +108,13 @@ def build(api, rated, as_of):
     return out
 
 
-def self_check(index, bundle_path=BUNDLE):
-    """Elo and rank of every team with a page in the bundle must equal the
-    index's. [] when they all match or there is no bundle. A bundle built for a
-    different day is reported (its numbers are as of its own as_of)."""
+def self_check(index, bundle_path=BUNDLE, newest=None):
+    """Elo, rank and rated series count of every team with a page in the bundle
+    must equal the index's, and (with `newest`, team -> date of its newest rated
+    result in its team file) its newest result must be the bundle's, so a series
+    that just ended shows on every page or on none. [] when they all match or
+    there is no bundle. A bundle built for a different day is reported (its
+    numbers are as of its own as_of)."""
     if not bundle_path or not os.path.exists(bundle_path):
         return []
     with open(bundle_path, encoding="utf-8") as f:
@@ -125,7 +128,11 @@ def self_check(index, bundle_path=BUNDLE):
         if row is None:
             bad.append(f"{n}: in the bundle, not in the index")
             continue
-        for k, ik in (("elo", "elo"), ("rank", "rk")):
+        for k, ik in (("elo", "elo"), ("rank", "rk"), ("series", "rs")):
             if t.get(k) != row[ik]:
                 bad.append(f"{n}: {k} bundle {t.get(k)} != index {row[ik]}")
+        if newest is not None:
+            got, want = newest.get(n), max((r["date"] for r in t.get("results") or []), default=None)
+            if got != want:
+                bad.append(f"{n}: newest result bundle {want} != team file {got}")
     return bad

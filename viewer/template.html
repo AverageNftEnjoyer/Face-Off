@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FaceOff Analytics</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1518'/%3E%3Cg transform='translate(4.6 4.4) scale(.72)'%3E%3Cpath d='M10.5 3H31l-2.6 6.5H8z' fill='%23E4EEEC'/%3E%3Cpath d='M6.6 11.5h7.1L7.4 29H.3z' fill='%23E4EEEC'/%3E%3Cpath d='M14.6 13.5h11.6l-2.4 5.6H12.4z' fill='%232FD4A2'/%3E%3C/g%3E%3C/svg%3E">
+<title>Faceoff Analytics</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FF7D6'/%3E%3Cstop offset='.55' stop-color='%232FD4A2'/%3E%3Cstop offset='1' stop-color='%231A9DBF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10.5 3H31l-2.6 6.5H8z' fill='url(%23g)'/%3E%3Cpath d='M6.6 11.5h7.1L7.4 29H.3z' fill='url(%23g)'/%3E%3Cpath d='M14.6 13.5h11.6l-2.4 5.6H12.4z' fill='url(%23g)' opacity='.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&display=swap">
@@ -117,7 +117,7 @@ header.top {
   min-height: var(--toph);
 }
 .brand { display: flex; align-items: center; gap: .55rem; white-space: nowrap; padding-right: .5rem; }
-.brand svg { width: 2.1rem; height: 2.1rem; flex: none; }
+.brand svg { width: 2.34rem; height: 1.98rem; flex: none; }
 .bw { display: flex; align-items: baseline; gap: .45rem; line-height: 1; }
 .bw b { font-style: italic; font-stretch: 62.5%; font-weight: 900; font-size: 1.9rem; letter-spacing: .01em; text-transform: uppercase; }
 .bw span { font-stretch: 87.5%; font-weight: 500; font-size: .92rem; color: var(--dim); }
@@ -224,7 +224,7 @@ body[data-w="wide"], body:has(#view > .court) { --pagew: 140rem; }
   header.top.qon { top: 0; }
   .top-in { flex-wrap: wrap; gap: 0 .6rem; }
   .brand { min-height: var(--toph); padding-right: 0; }
-  .brand svg { width: 1.8rem; height: 1.8rem; }
+  .brand svg { width: 2rem; height: 1.7rem; }
   .bw b { font-size: 1.65rem; }
   .bw span { display: none; }
   .snap b { font-size: .8rem; }
@@ -783,7 +783,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 /* ---------- v4/v8: the matchup desk ----------
    One loud element: the court. Each half is that team's map from the simulated
    veto, darkened and washed in the team's own logo colour, split on a slant like
-   the FaceOff mark. Everything around it stays quiet. */
+   the Faceoff mark. Everything around it stays quiet. */
 .page > *, .desk > *, .desk-main > * { min-width: 0; }
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
 .desk-main { display: grid; gap: 1.25rem; min-width: 0; }
@@ -1210,6 +1210,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
   .fsum .fbtns { margin-left: 0; }
 }
 svg.rchart { cursor: crosshair; touch-action: pan-y; }
+.rc-wrap { position: relative; }
 /* track record: wide-screen layout */
 .rec-row3, .rec-quad { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .log .xw { display: none; }
@@ -1441,7 +1442,7 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .tdlg-h h2 { font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: 1.5rem; }
 .pick:not(.tm)[aria-pressed="true"] { background: var(--raise); }
 
-/* ---------- Ask FaceOff chat, settings and alerts ---------- */
+/* ---------- Ask Faceoff chat, settings and alerts ---------- */
 .hbtn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; margin-left: .5rem; padding: 0;
   background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
 .hbtn:hover, .hbtn:focus-visible { color: var(--text); border-color: var(--line2); background: var(--raise); }
@@ -1556,35 +1557,27 @@ header.top { background: rgba(7, 17, 23, .94); }
 .hacts { display: flex; align-items: center; gap: .5rem; align-self: center; margin-left: -.25rem; padding-left: 1.1rem; border-left: 1px solid var(--line2); height: 2.1rem; }
 .hact, .hav { position: relative; display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; padding: 0; cursor: pointer;
   background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 10px; }
-.hact[aria-expanded="true"] { color: var(--text); }
 .hact .ico { width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
 .hav { width: 2.35rem; height: 2.35rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--acc) 70%, var(--line2)); background: radial-gradient(circle at 50% 30%, #17323A, #0B1A20); color: var(--text); }
-.hav:hover, .hav[aria-expanded="true"] { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(47, 212, 162, .16); }
+.hav { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.hav:focus { outline: none; }
 .hav .ico { width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
 .hdot { position: absolute; top: .45rem; right: .5rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px #071117; }
 .hdot[hidden] { display: none; }
-.hpop { position: absolute; z-index: 40; top: calc(100% + .45rem); right: var(--gut); width: min(23rem, calc(100vw - 2 * var(--gut)));
-  max-height: min(70vh, 32rem); overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1rem 1rem;
-  background: #0E1D25; border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, .8); display: grid; gap: .75rem; }
-.hpop[hidden] { display: none; }
-.hpop h2 { font-stretch: 62.5%; font-weight: 700; font-size: 1.25rem; text-transform: uppercase; letter-spacing: .02em; }
-.hpop h2:focus { outline: none; }
-.hpop h3 { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.hpop p { font-size: var(--s-1); color: var(--dim); }
-.hpop p b { color: var(--text); font-weight: 600; }
-.hpop .phead { display: flex; align-items: center; gap: .75rem; }
-.hpop .phead .hav { cursor: default; }
-.hpop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
-.hpop li > a, .hpop li > .prow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem .45rem; border-radius: 8px; font-size: var(--s-1); }
-.hpop li > a:hover { background: var(--raise); }
-.hpop .pm { display: grid; min-width: 0; line-height: 1.25; }
-.hpop .pm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hpop .pm span { color: var(--dim); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hpop .plogos { display: flex; }
-.hpop .plogos .logo + .logo { margin-left: -.35rem; }
-.hpop .pev { width: 1.6rem; height: 1.6rem; object-fit: contain; }
-.hpop .pbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
-.hpop .btn:disabled { opacity: .45; cursor: default; }
+.us h3 { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.us p { font-size: var(--s-1); color: var(--dim); }
+.us p b { color: var(--text); font-weight: 600; }
+.us ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.us li > a, .us li > .prow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem .45rem; border-radius: 8px; font-size: var(--s-1); }
+.us li > a:hover { background: var(--raise); }
+.us .pm { display: grid; min-width: 0; line-height: 1.25; }
+.us .pm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us .pm span { color: var(--dim); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us .plogos { display: flex; }
+.us .plogos .logo + .logo { margin-left: -.35rem; }
+.us .pev { width: 1.6rem; height: 1.6rem; object-fit: contain; }
+.us .pbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.us .btn:disabled { opacity: .45; cursor: default; }
 
 /* footer strip under every page */
 #view { min-height: calc(100dvh - var(--toph) - 3.4rem); align-content: start; }
@@ -1592,7 +1585,6 @@ header.top { background: rgba(7, 17, 23, .94); }
 .sf-in { max-width: var(--pagew); margin: 0 auto; padding: .8rem var(--gut) calc(.8rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem;
   font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .sf-brand { display: inline-flex; align-items: center; gap: .45rem; color: var(--text); letter-spacing: 0; }
-.sf-brand svg { width: 1.5rem; height: 1.5rem; }
 .sf-brand b { font-style: italic; font-stretch: 62.5%; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; }
 .sf-brand span { font-size: .5rem; letter-spacing: .35em; color: var(--dim); }
 .sf-sep { width: 1px; height: .9rem; background: var(--line2); }
@@ -1710,19 +1702,23 @@ body[data-page="home"] .page { padding-block: 1.4rem 1.6rem; }
   -webkit-mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000); mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000); }
 .ho-side { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "logo id" "logo pct"; gap: .7rem clamp(.8rem, 1.5vw, 1.6rem); align-items: center; min-width: 0; }
 .ho-side.b { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id logo" "pct logo"; }
+/* the right side mirrors the left: its info sits against its logo, so the space is even at both ends */
+.ho-side.b .ho-id, .ho-side.b .ho-pct { justify-items: end; text-align: right; }
+.ho-side.b .ho-rank, .ho-side.b .ho-dots { justify-content: flex-end; }
 .ho-clogo { grid-area: logo; display: block; }
 .ho-clogo .logo.xl { width: clamp(4.5rem, 6.8vw, 7.5rem); height: clamp(4.5rem, 6.8vw, 7.5rem); }
 .ho-id { grid-area: id; display: grid; justify-items: start; gap: .35rem; min-width: 0; }
-.ho-name { font-stretch: 62.5%; font-weight: 700; font-size: clamp(1.4rem, 1.95vw, 2rem); line-height: .95; text-transform: uppercase; color: var(--text); overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+.ho-name { font-stretch: 62.5%; font-weight: 700; font-size: clamp(1.6rem, 2.25vw, 2.3rem); line-height: .95; text-transform: uppercase; color: var(--text); overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
 .ho-name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .ho-rank { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .5rem; font-stretch: 87.5%; font-size: .98rem; font-weight: 600; color: rgba(230, 240, 242, .85); }
 .ho-rank b { font-weight: 700; }
 .ho-side.a .ho-rank b { color: color-mix(in srgb, var(--ct) 82%, #fff); }
 .ho-side.b .ho-rank b { color: color-mix(in srgb, var(--t) 82%, #fff); }
 .ho-rank > i { width: 2px; height: .95rem; border-radius: 1px; background: currentColor; opacity: .5; }
-.ho-chg { display: inline-flex; align-items: center; gap: .3rem; margin-left: .2rem; padding: .12rem .5rem; cursor: pointer; border-radius: 999px;
+.ho-chg { display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; padding: .12rem .5rem; cursor: pointer; border-radius: 999px;
   background: rgba(4, 12, 16, .45); border: 1px solid rgba(230, 240, 242, .22); color: var(--text); font: inherit; font-stretch: 100%; font-size: .7rem; font-weight: 600; }
 .ho-chg:hover { border-color: var(--text); }
+.ho-chgrow { display: none; }
 .ho-chg .ico { width: .8rem; height: .8rem; }
 .ho-dots { display: flex; gap: .55rem; }
 .ho-dots i { display: grid; justify-items: center; gap: .15rem; font-style: normal; font-size: .62rem; font-weight: 700; color: var(--dim); }
@@ -1777,6 +1773,7 @@ body[data-page="home"] .page { padding-block: 1.4rem 1.6rem; }
 .ho-tr.hd { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding-block: .2rem .35rem; }
 .ho-tr.hd span:nth-child(3) { text-align: right; }
 a.ho-tr:hover { background: var(--raise); }
+.ho-tr.jmp { border-top: 1px dashed var(--line2); }
 .ho-tr .rk { color: var(--dim); font-weight: 600; text-align: center; }
 .ho-tr .nm { display: flex; align-items: center; gap: .6rem; min-width: 0; font-weight: 600; }
 .ho-tr .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1793,7 +1790,7 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-tl::-webkit-scrollbar { display: none; }
 /* sideways strips scroll sideways only: a swipe never nudges them up or down (the selected tab's
    underline pokes 1px out, which otherwise left a sliver of vertical scroll) */
-.ho-tl, .dtabs, .tp-tabs, .days, .mc-ds, .ho-cards { overflow-y: hidden; overscroll-behavior-x: contain; }
+.ho-tl, .dtabs, .days, .mc-ds, .ho-cards { overflow-y: hidden; overscroll-behavior-x: contain; }
 @media (max-width: 760px) { .ho-maps { overflow-y: hidden; overscroll-behavior-x: contain; } }
 @media (max-width: 640px) { .tabs, .hband { overflow-y: hidden; overscroll-behavior-x: contain; } .tabs a::after { bottom: 0; } }
 .ho-tabs .ho-tl button[aria-selected="true"]::after, .ho-tabs .ho-tl a[aria-current="page"]::after { bottom: 0; }
@@ -1820,27 +1817,27 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-ovw > * { min-width: 0; }
 .ho-col { display: grid; gap: .7rem; align-content: start; }
 .ho-maps { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: .55rem; }
-.ho-map { position: relative; display: grid; grid-template-rows: minmax(7.4rem, 1fr) auto auto; padding: 0; text-align: left; cursor: pointer; overflow: hidden; min-width: 0;
-  background: linear-gradient(180deg, #0F2430, #0B1A22); border: 1px solid var(--line2); border-radius: 7px; color: var(--text);
-  box-shadow: inset 0 -3px 0 var(--side, var(--dim)); }
-.ho-map.sa { --side: var(--ct); } .ho-map.sb { --side: var(--t); } .ho-map.k-dec { --side: #6F8FB0; }
+/* a veto step: every card looks the same; the team that bans the map has its name in red, the team that picks it in green */
+.ho-map { position: relative; display: grid; grid-template-rows: minmax(7.4rem, 1fr) auto; padding: 0; text-align: left; cursor: pointer; overflow: hidden; min-width: 0;
+  background: linear-gradient(180deg, #0F2430, #0B1A22); border: 1px solid var(--line2); border-radius: 7px; color: var(--text); }
 .ho-map:hover { border-color: var(--dim); }
+.ho-mst em.vt-ban { color: #E5545A; } .ho-mst em.vt-pick { color: #2FD4A2; }
 .ho-map:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.ho-mart { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: .3rem; padding: .5rem .55rem; background: var(--raise) center / cover no-repeat; }
-.ho-mart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 18, 26, 0) 25%, rgba(6, 18, 26, .9)); }
+.ho-mart { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: .45rem; padding: .5rem .55rem; background: var(--raise) center / cover no-repeat; }
+.ho-mart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 18, 26, .25), rgba(6, 18, 26, .6)); }
 .ho-mart > * { position: relative; }
-.ho-mart b { font-stretch: 62.5%; font-weight: 800; font-size: 1.22rem; line-height: 1; text-transform: uppercase; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
-.ho-mart i { font-style: normal; font-size: .64rem; font-weight: 800; letter-spacing: .06em; padding: .08rem .45rem; border-radius: 3px; line-height: 1.4; }
-.ho-map.k-ban .ho-mart i { background: #D23F45; color: #fff; }
-.ho-map.k-pick .ho-mart i { background: #2FD4A2; color: #04130E; }
-.ho-map.k-dec .ho-mart i { background: #4E6E92; color: #fff; }
+.ho-mart b { font-stretch: 62.5%; font-weight: 800; font-size: 1.75rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
 .ho-map.k-ban .ho-mart { filter: saturate(.55); }
-.ho-mst { display: grid; gap: .15rem; padding: .45rem .55rem .35rem; font-size: .76rem; }
-.ho-mst > span { display: flex; justify-content: space-between; gap: .3rem; min-width: 0; }
-.ho-mst em { font-style: normal; color: rgba(230, 240, 242, .85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ho-mst b { font-weight: 700; flex: none; }
-.ho-mst .na b { color: var(--dim); font-weight: 500; }
-.ho-mft { padding: .3rem .4rem .5rem; border-top: 1px solid var(--line); font-size: .7rem; color: var(--dim); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ho-mst { display: grid; gap: .55rem; padding: .6rem .65rem .55rem; font-size: .76rem; }
+.ho-mst > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .22rem .5rem; min-width: 0; }
+.ho-mst em { font-style: normal; font-weight: 600; color: rgba(230, 240, 242, .9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ho-mst b { font-weight: 800; font-size: 1.02rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ho-mst .ct b { color: color-mix(in srgb, var(--ct) 80%, #fff); } .ho-mst .t b { color: color-mix(in srgb, var(--t) 80%, #fff); }
+.ho-mst .wb { grid-column: 1 / -1; display: block; height: 4px; border-radius: 99px; background: rgba(230, 240, 242, .12); overflow: hidden; }
+.ho-mst .wb u { display: block; height: 100%; border-radius: inherit; background: var(--dim); }
+.ho-mst .ct .wb u { background: var(--ct); } .ho-mst .t .wb u { background: var(--t); }
+.ho-mst small { grid-column: 1 / -1; font-size: .66rem; color: var(--dim); line-height: 1; }
+.ho-mst .na b { color: var(--dim); font-weight: 500; font-size: .76rem; }
 .ho-veto .warn { margin-top: -.2rem; }
 .ho-veto.ho-p { grid-template-rows: auto 1fr; align-content: stretch; }
 
@@ -1941,16 +1938,20 @@ a.ho-tr:hover { background: var(--raise); }
 @media (max-width: 760px) {
   .ho { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cu" "un" "court" "tabs" "body" "st" "res"; gap: .9rem; }
   .ho-cards { grid-auto-columns: 82%; }
-  .ho-court { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 1rem .9rem; gap: 1rem .75rem; }
-  .ho-mid { grid-column: 1 / -1; grid-row: 2; }
-  .ho-side, .ho-side.b { grid-template-columns: minmax(0, 1fr); grid-template-areas: "logo" "id" "pct"; gap: .55rem; align-items: start; }
-  .ho-side.b { justify-items: end; text-align: right; }
-  /* the logo box hugs the logo on both sides, so both hexagons are the same size */
-  .ho-side .ho-clogo { justify-self: start; } .ho-side.b .ho-clogo { justify-self: end; }
-  .ho-side.b .ho-id, .ho-side.b .ho-pct { justify-items: end; }
-  .ho-side.b .ho-rank { justify-content: flex-end; }
-  .ho-clogo .logo.xl { width: 3.6rem; height: 3.6rem; }
-  .ho-name { font-size: 1.35rem; }
+  /* phone: the two teams stacked, one logo top-left and the other bottom-right, both big, with the info on the
+     opposite side and the call (bar and pick) between them; each logo shown once */
+  .ho-court { grid-template-columns: minmax(0, 1fr); padding: 1.1rem .9rem; gap: 1.1rem; }
+  .ho-ghost { display: none; }
+  .ho-side .ho-chg { display: none; }
+  .ho-chgrow { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .ho-chgrow .ho-chg { display: flex; justify-content: center; min-height: 2.6rem; margin: 0; padding: .3rem .6rem; font-size: .82rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ho-side, .ho-side.a { width: 100%; grid-template-columns: 9.6rem minmax(0, 1fr); grid-template-areas: "logo id" "logo pct"; gap: .5rem 1rem; align-items: center; justify-items: stretch; text-align: left; }
+  .ho-side.b { grid-template-columns: minmax(0, 1fr) 9.6rem; grid-template-areas: "id logo" "pct logo"; text-align: right; }
+  .ho-side .ho-clogo { justify-self: center; align-self: center; }
+  .ho-side.b .ho-id, .ho-side.b .ho-pct { justify-items: end; text-align: right; }
+  .ho-side.b .ho-rank, .ho-side.b .ho-dots { justify-content: flex-end; }
+  .ho-clogo .logo.xl { width: 8.6rem; height: 8.6rem; }
+  .ho-name { font-size: 1.4rem; }
   .ho-rank { font-size: .85rem; }
   .ho-big { font-size: clamp(2.3rem, 11vw, 3rem); }
   .ho-lbl { font-size: .62rem; letter-spacing: .1em; }
@@ -1975,7 +1976,6 @@ a.ho-tr:hover { background: var(--raise); }
   .hav { width: 2.35rem; height: 2.35rem; }
   #qOpen { width: 2.6rem; height: 2.6rem; }
   .bw b { font-size: 1.55rem; }
-  .hpop { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--toph) + .3rem); }
 }
 @media (pointer: coarse) {
   .ho-pg button, .ho-arw, .ho-swap { min-width: 44px; min-height: 44px; }
@@ -2022,10 +2022,6 @@ header.top { background: rgba(7, 11, 26, .94); }
 .ho-clogo img, .ho-clogo .logo { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ct) 60%, transparent)) drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
 .ho-side.b .ho-clogo img, .ho-side.b .ho-clogo .logo { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--t) 60%, transparent)) drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
 .ho-vsrow { position: relative; }
-.ho-vsrow::before, .ho-vsrow::after { content: ""; position: absolute; top: 50%; width: 4.2rem; height: 3px; border-radius: 3px; pointer-events: none;
-  transform: translateY(-50%) rotate(-58deg); opacity: .9; }
-.ho-vsrow::before { right: calc(50% + 2.6rem); background: linear-gradient(90deg, transparent, var(--ct)); box-shadow: 0 0 14px var(--ct); }
-.ho-vsrow::after { left: calc(50% + 2.6rem); background: linear-gradient(90deg, var(--t), transparent); box-shadow: 0 0 14px var(--t); }
 .ho-vs { background: linear-gradient(180deg, #fff 30%, #C9D2F0); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .7)); text-shadow: none; }
 /* W / L as small boxed chips */
@@ -2039,7 +2035,6 @@ header.top { background: rgba(7, 11, 26, .94); }
 .ho-side.b .ho-big { background: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 20px color-mix(in srgb, var(--t) 35%, transparent)); }
 .ho-court .bar { height: 1.05rem; box-shadow: 0 0 22px -6px color-mix(in srgb, var(--ct) 60%, transparent), 0 0 22px -6px color-mix(in srgb, var(--t) 60%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
-  .ho-vsrow::before, .ho-vsrow::after { transition: opacity .3s; }
 }
 
 /* v10b: darker base so the painted streaks carry the colour; brighter chips; brand slashes by VS */
@@ -2062,14 +2057,10 @@ header.top { background: rgba(7, 11, 26, .94); }
   -webkit-mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, .7) 30%, transparent 44%, transparent 56%, rgba(0, 0, 0, .7) 70%, #000);
   mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, .7) 30%, transparent 44%, transparent 56%, rgba(0, 0, 0, .7) 70%, #000);
 }
-.ho-vsrow::before, .ho-vsrow::after { width: 5.2rem; height: 3px; }
-.ho-vsrow::before { background: linear-gradient(90deg, transparent, var(--brand3)); box-shadow: 0 0 16px var(--brand3); }
-.ho-vsrow::after { background: linear-gradient(90deg, var(--brand1), transparent); box-shadow: 0 0 16px var(--brand1); }
 .ho-dots i { color: #fff; }
 .ho-dots i.W { color: #E9FFF4; background: color-mix(in srgb, var(--win) 42%, #0A1022); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--win) 70%, transparent); }
 .ho-dots i.L { color: #FFF0EC; background: color-mix(in srgb, var(--loss) 45%, #0A1022); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--loss) 75%, transparent); }
 
-.ho-vsrow::before { right: calc(50% + 4.6rem); } .ho-vsrow::after { left: calc(50% + 4.6rem); }
 
 /* ---------- v11: brand accent, livelier base, logo backdrops, coloured score bars, match page ---------- */
 body { --acc: #2FD4A2; --acc-deep: #0E3A31; }
@@ -2132,7 +2123,7 @@ html {
 }
 
 /* v13: header icons and court arrows: no hover box; keyboard focus still shows */
-.hact:hover, .hav:hover, .ho-arw:hover { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.ho-arw:hover { background: none !important; border-color: transparent !important; box-shadow: none !important; }
 .hact:focus-visible, .hav:focus-visible, .ho-arw:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* v14: back to the teal-green theme. The F mark and ANALYTICS keep the logo's own gradient;
@@ -2154,8 +2145,6 @@ header.top { background: rgba(7, 17, 23, .94); }
 .tabs a[aria-current="page"]::after, .tabs a[aria-current]::after { background: var(--acc) !important; }
 .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--acc) 22%, transparent) !important; color: #fff !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 70%, transparent) !important; }
-.ho-vsrow::before { background: linear-gradient(90deg, transparent, var(--ct)); box-shadow: 0 0 16px var(--ct); }
-.ho-vsrow::after { background: linear-gradient(90deg, var(--t), transparent); box-shadow: 0 0 16px var(--t); }
 .ho-dc.a .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 60%, #0A1820), var(--ct)); }
 .ho-dc.a + .ho-dc.a .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 45%, #0A1820), color-mix(in srgb, var(--ct) 70%, #fff)); }
 .ho-dc.b .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 60%, #0A1820), var(--t)); }
@@ -2189,6 +2178,9 @@ body { --panel: rgba(12, 28, 37, .95); }
 .ho-ovw { gap: .65rem; }
 .ho-col { gap: .65rem; }
 body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
+/* Home's title sits where every other page title does (same top padding); the slack comes off the bottom so the dashboard still fits */
+body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
+.page:has(> .tzp) { padding-block-end: .5rem; }
 
 /* v18: the Stats page in the home dashboard's style: compact bordered panels, condensed
    upper-case titles with a teal mark, tighter spacing */
@@ -2251,7 +2243,6 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 #rec-log .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
 #rec-log .filters label, #rec-log .filters select, #rec-log .filters input { font-size: .78rem; }
 #rec-log .fsum { display: grid; gap: .3rem; font-size: .78rem; }
-.rchart polyline { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--win) 45%, transparent)); }
 
 /* v19b: one-line call rows, compact filters, only the last splits panel stretches */
 #rec-log .log td { padding-top: .32rem; padding-bottom: .32rem; vertical-align: middle; }
@@ -2303,7 +2294,7 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 /* v20: Every call pages with arrows in its header; season range buttons sit on the title line */
 .recpg .panel { position: relative; }
 .recpg .chart-head { position: absolute; top: .6rem; right: 1rem; margin: 0; }
-.recpg .chart-head + .chart, .recpg .chart-head + svg { margin-top: .2rem; }
+.recpg .chart-head + .chart, .recpg .chart-head + svg, .recpg .chart-head + .rc-wrap { margin-top: .2rem; }
 .recpg .rec-season > h2:not(:first-child) { margin-top: 1.4rem; }   /* By tournament, under the chart */
 
 
@@ -2351,7 +2342,6 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 #rec-log .rfpop .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .6rem; margin: 0; }
 #rec-log .rfpop .fcsv { grid-column: 1 / -1; justify-content: flex-end; }
 @media (max-width: 760px) { #rec-log .rfpop { left: auto; right: 0; } }
-.rchart polyline { filter: none; }
 
 /* v23: the headline tile: winners called right first and biggest, exact scores beside it */
 .recpg .board .first { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: end; gap: 0 2.6rem; }
@@ -2620,20 +2610,20 @@ body[data-page="home"] .page { padding-block: .9rem 1.2rem; }
 .tz-sh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .2rem; }
 .tz-sh h3 { font-size: 1rem; font-weight: 700; }
 .tz-tt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: .6rem; position: relative; }
-.tz-tt > a[hidden] { display: none; }
+.tz-tt > [hidden] { display: none; }
 .tz-more { margin-left: .4rem; font-size: .82rem; font-weight: 500; color: var(--dim); }
 /* the list sets the row height; the preview fills it and its team grid takes what's left */
 @media (min-width: 1101px) {
   .tzp > .tzv { height: 0; min-height: 100%; overflow: hidden; }
   .tzv .tz-tt { flex: 1 1 0; min-height: 0; overflow: hidden; }
 }
-.tz-tt a { display: grid; justify-items: center; gap: .35rem; min-width: 0; padding: .95rem .4rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
-.tz-tt a:first-child { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+.tz-tt > * { display: grid; justify-items: center; gap: .25rem; min-width: 0; padding: .5rem .4rem .45rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+.tz-tt > :first-child { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
 .tz-tt a:hover { border-color: var(--acc); }
-.tz-tt .logo { width: 3.4rem; height: 3.4rem; object-fit: contain; }
+.tz-tt .logo { width: 2.5rem; height: 2.5rem; object-fit: contain; }
 .tz-tt b { max-width: 100%; font-size: .95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tz-tt span { padding: .05rem .45rem; border-radius: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .05em; color: var(--dim); }
-.tz-tt a:first-child span { color: var(--acc); background: var(--acc-deep); }
+.tz-tt > :first-child span { color: var(--acc); background: var(--acc-deep); }
 .tzv .pool { grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); }
 .page .tzv .pool .maptile { aspect-ratio: 4 / 3; padding: .35rem .45rem; }
 .tzv .maptile span { font-size: .9rem; }
@@ -3161,7 +3151,7 @@ a.pl-team:hover { background: var(--raise); }
 @media (max-width: 640px) {
   .top-in { gap: 0 .3rem; }
   .brand { margin-right: auto; min-width: 0; }
-  .brand svg { width: 1.55rem; height: 1.55rem; }
+  .brand svg { width: 1.73rem; height: 1.46rem; }
   .bw b { font-size: 1.3rem; }
   .hact, #qOpen { width: 2.35rem; height: 2.35rem; }
   .hav { width: 2.2rem; height: 2.2rem; }
@@ -3174,156 +3164,151 @@ a.pl-team:hover { background: var(--raise); }
   .ho-cards { grid-auto-columns: 100%; }
   .mx-big.ho-p { padding: .3rem .7rem .5rem; }
 }
-/* team page: clean header, fixed-size tab panel, constant right column */
-.tp { display: grid; gap: 1rem; padding-top: .6rem; min-width: 0; }
-.tp-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; padding: 1.2rem 1.4rem; background: linear-gradient(100deg, var(--tcd, var(--panel)) 0%, var(--panel) 55%); border: 1px solid var(--line); border-radius: 10px; position: relative; overflow: hidden; }
-.tp-hd::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tc, var(--acc)); }
-.tp-id { display: flex; align-items: center; gap: 1.4rem; min-width: 0; }
-.tp-id .logo.xl { width: 6.2rem; height: 6.2rem; flex: none; }
-.tp-id > div { min-width: 0; display: grid; gap: .3rem; }
-.tp-kick { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-.tp-id h1 { margin: 0; font-family: var(--face); font-style: italic; font-weight: 800; font-size: 2.6rem; line-height: 1; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tp-loc { margin: 0; display: flex; align-items: center; gap: .55rem; font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.tp-loc i { font-style: normal; opacity: .6; }
-.tp-acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
-.tp-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; padding: 0 .9rem; background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.tp-btn .ico { width: .95rem; height: .95rem; }
-.tp-btn:hover { border-color: var(--acc); color: var(--acc); }
-.tp-btn.on { border-color: var(--acc); color: var(--acc); background: var(--acc-deep); }
-.tp-btn.on .ico { fill: var(--acc); }
-.tp-tiles { display: flex; gap: .7rem; }
-.tp-tile { display: grid; gap: .25rem; align-content: start; min-width: 10.5rem; padding: .85rem 1rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
-.tp-tile > span { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.tp-tile > b { font-family: var(--face); font-style: italic; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: .45rem; }
-.tp-tile > b small { font-size: 1.1rem; color: var(--dim); }
-.tp-tile > b em { font-style: normal; font-family: inherit; font-size: .85rem; }
-.tp-tile > small { font-size: .74rem; color: var(--dim); }
-.tp-tile > small strong { color: var(--acc); font-size: .9rem; }
-.tp-tile.rank { border-left: 3px solid var(--acc); }
-.tp-eb { display: block; height: .25rem; margin-top: .3rem; border-radius: 2px; background: var(--line); overflow: hidden; }
-.tp-eb i { display: block; height: 100%; background: var(--acc); }
-.tp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; align-items: start; }
-.tp-main { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.tp-tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.tp-tabs::-webkit-scrollbar { display: none; }
-.tp-tabs button { flex: none; padding: .95rem 1.4rem .85rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-.tp-tabs button:hover { color: var(--text); }
-.tp-tabs button.on { color: var(--acc); border-bottom-color: var(--acc); }
-/* every tab gets the same panel: a fixed height, content scrolls inside it */
-.tp-body { height: clamp(34rem, calc(100vh - 21rem), 50rem); overflow-y: auto; padding: 1rem; display: grid; gap: 1rem; align-content: start; scrollbar-gutter: stable; }
-.tp-body > .ho-p, .tp-body > .panel, .tp-body .tc-tiles, .tp-body > .tnx { margin: 0; }
-.tp-c { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; display: grid; gap: .7rem; min-width: 0; align-content: start; }
-.tp-ch { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
-.tp-ch h2 { margin: 0; font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.tp-ch small { font-size: .7rem; color: var(--dim); }
-.tp-all { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; color: var(--acc); }
-.tp-all .ico { width: .85rem; height: .85rem; }
-.tp-ov { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr); gap: 1rem; align-items: stretch; }
-.tp-info { display: flex; align-items: center; gap: .8rem; }
-.tp-info .logo.lg { width: 3.2rem; height: 3.2rem; }
-.tp-info div { display: grid; gap: .15rem; }
-.tp-info b { font-size: 1rem; text-transform: uppercase; letter-spacing: .03em; }
-.tp-info span { font-size: .78rem; color: var(--dim); }
-.tp-dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: .7rem; }
-.tp-dl div + div { border-left: 1px solid var(--line); padding-left: .7rem; }
-.tp-dl dt { font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
-.tp-dl dd { margin: .2rem 0 0; font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.tp-dl dd small { font-size: .7rem; color: var(--dim); font-weight: 500; }
-.tp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
-.tp-k { display: grid; justify-items: center; text-align: center; gap: .1rem; padding: .7rem .4rem; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--acc); border-radius: 6px; }
-.tp-k b { font-family: var(--face); font-size: 1.55rem; font-variant-numeric: tabular-nums; }
-.tp-k span { font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
-.tp-k small { font-size: .7rem; color: var(--dim); }
-.tp-mini svg { width: 100%; height: auto; display: block; }
-.tp-sub { margin: .2rem 0 0; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.tp-l5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
-.tp-l5c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .1rem .5rem; padding: .5rem .55rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
-.tp-l5c:hover { border-color: var(--line2); }
-.tp-l5c .logo { width: 1.6rem; height: 1.6rem; grid-row: span 2; }
-.tp-l5c span { display: flex; align-items: center; gap: .35rem; }
-.tp-l5c em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .82rem; }
-.tp-l5c small { font-size: .68rem; color: var(--dim); }
-.tp-l5c .wl { width: 1.15rem; height: 1.15rem; font-size: .65rem; }
-.tp-tb { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
-.tp-tb th { text-align: left; font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); padding: .35rem .45rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tp-tb td { padding: .5rem .45rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
-.tp-tb tr:last-child td { border-bottom: 0; }
-.tp-tb .n { text-align: right; }
-.tp-tb tr.few { opacity: .55; }
-.tp-pl { display: flex; align-items: center; gap: .55rem; color: var(--text); }
-.tp-pl:hover b { text-decoration: underline; text-underline-offset: 2px; }
-.tp-pl span { display: grid; line-height: 1.2; }
-.tp-pl b { font-weight: 700; }
-.tp-pl small { font-size: .68rem; color: var(--dim); }
-.tp-role { font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
-.tp-role.igl { color: var(--acc); }
-.tp-role.si { color: var(--amber); }
-.tp-wr { display: grid; grid-template-columns: 3.2rem minmax(3rem, 1fr); align-items: center; gap: .5rem; }
-.tp-bar { height: .4rem; border-radius: 3px; background: var(--line); overflow: hidden; }
-.tp-bar b { display: block; height: 100%; border-radius: 3px; }
-.tp-bar b.up { background: var(--win); }
-.tp-bar b.dn { background: var(--loss); }
-.tp-foot { margin: 0; font-size: .74rem; color: var(--dim); }
-.tp-foot b { color: var(--text); }
-/* right column */
-.tp-side { display: grid; gap: 1rem; position: sticky; top: calc(var(--toph) + .8rem); }
-.tp-side .tp-c { background: var(--panel); }
-.tp-rkt { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); }
-.tp-rkt button { padding: .45rem .7rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
-.tp-rkt button.on { color: var(--acc); border-bottom-color: var(--acc); }
-.tp-rks { display: grid; gap: .15rem; }
-.tp-rk { display: grid; grid-template-columns: 2.3rem 1.5rem minmax(0, 1fr) auto 2.4rem; align-items: center; gap: .5rem; padding: .45rem .55rem; border-radius: 6px; color: var(--text); font-size: .82rem; font-variant-numeric: tabular-nums; }
-a.tp-rk:hover { background: var(--raise); }
-.tp-rk.me { background: var(--acc-deep); box-shadow: inset 2px 0 0 var(--acc); }
-.tp-rk b { color: var(--dim); font-weight: 700; }
-.tp-rk.me b { color: var(--acc); }
-.tp-rk .logo { width: 1.4rem; height: 1.4rem; }
-.tp-rk span:not(.tp-ini) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.tp-rk i { font-style: normal; color: var(--dim); font-size: .78rem; }
-.tp-rk em { font-style: normal; font-size: .72rem; text-align: right; }
-.tp-ini { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--raise); font-size: .6rem; font-weight: 700; text-transform: uppercase; color: var(--dim); }
-.tp-ini.lg { width: 3rem; height: 3rem; font-size: 1rem; }
-.tp-nxw { margin: 0; font-size: .82rem; font-weight: 600; }
-.tp-nxe { margin: -.4rem 0 0; font-size: .74rem; color: var(--dim); }
-.tp-nxm { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: .8rem .6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
-.tp-nxm > span { display: grid; justify-items: center; gap: .3rem; text-align: center; min-width: 0; }
-.tp-nxm .logo.lg { width: 3rem; height: 3rem; }
-.tp-nxm b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tp-nxm em { font-style: normal; font-family: var(--face); font-size: 1.05rem; font-weight: 700; }
-.tp-nxm > i { font-style: normal; font-size: .72rem; color: var(--dim); }
-.tp-nxc .tp-btn { justify-content: center; }
-.tp-up { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); align-items: center; gap: .6rem; padding: .5rem .3rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); color: var(--text); }
-.tp-up:last-child { border-bottom: 0; }
-.tp-up:hover { background: var(--raise); }
-.tp-upd { display: grid; font-variant-numeric: tabular-nums; }
-.tp-upd b { font-size: .8rem; }
-.tp-upd small, .tp-upo small { font-size: .68rem; color: var(--dim); }
-.tp-upo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 .45rem; min-width: 0; }
-.tp-upo .logo { width: 1.4rem; height: 1.4rem; grid-row: span 2; }
-.tp-upo b, .tp-upo small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1280px) {
-  .tp-grid { grid-template-columns: minmax(0, 1fr); }
-  .tp-side { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  .tp-ov { grid-template-columns: minmax(0, 1fr); }
+/* team page (#t-): one screen of the home page's panels; the grid fills the window on desktop (tmFit)
+   and the long lists scroll inside their panels. Links underline on hover; no row or box highlights. */
+.tmg { display: grid; gap: .65rem; min-width: 0;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(20rem, 23.25rem);
+  grid-template-rows: auto minmax(15rem, 1fr) minmax(0, 1.35fr);
+  grid-template-areas: "hero hero un" "elo ros picks" "hist maps picks"; }
+.tmg > * { min-width: 0; min-height: 0; }
+.tm-hero { grid-area: hero; } .tm-un { grid-area: un; } .tm-elo { grid-area: elo; } .tm-ros { grid-area: ros; }
+.tm-hist { grid-area: hist; } .tm-maps { grid-area: maps; } .tm-picks { grid-area: picks; }
+.tmg .ho-h > .seg { display: inline-flex; margin-left: auto; flex: none; background: rgba(4, 12, 16, .5); }
+.tmg .ho-h > .seg button { padding: .2rem .7rem; }
+.tmg .empty { font-size: .84rem; }
+.tm-note { margin: 0; font-size: .72rem; color: var(--dim); line-height: 1.35; }
+.tm-scroll { min-height: 0; overflow-y: auto; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+/* the long lists keep their scrollbar out of sight until the pointer is over the panel; its room is
+   always kept, so the rows never shift when it appears */
+.tm-picks .tm-scroll, .tm-hist .tm-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.tm-picks:hover .tm-scroll, .tm-hist:hover .tm-scroll { scrollbar-color: var(--line2) transparent; }
+.tm-elo, .tm-hist, .tm-maps, .tm-picks { grid-template-rows: auto minmax(0, 1fr); }
+.tm-picks { grid-template-rows: auto minmax(0, 1fr) auto; }
+.tm-lnk, .tm-hl { color: var(--text); }
+.tm-lnk:hover, .tm-hl:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* the identity strip: logo, rating state and actions, then the stat tiles */
+.tm-hero { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem 1.6rem; padding: 1rem 1.2rem;
+  background: linear-gradient(100deg, var(--tcd, rgba(22, 48, 60, .42)) 0%, transparent 38%), linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel); }
+/* the corner: a big logo, then location, rating state and actions lined up under it */
+.tm-id { display: grid; justify-items: start; align-content: center; gap: .45rem; min-width: 15rem; }
+.tm-logo { display: block; width: 7.5rem; height: 7.5rem; margin-bottom: .1rem; }
+.tm-logo .logo.xl { display: block; width: 7.5rem; height: 7.5rem; object-fit: contain; filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .55)); }
+.tm-logo .logo-ph.xl { font-size: 2.2rem; border-radius: 14px; }
+.tm-meta { display: grid; gap: .35rem; }
+.tm-loc { margin: 0; display: flex; align-items: center; gap: .5rem; font-size: .76rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.tm-loc i { font-style: normal; opacity: .6; }
+.tm-st { margin: 0; display: flex; align-items: center; gap: .55rem; font-size: .78rem; color: var(--dim); flex-wrap: wrap; }
+.tm-chip { padding: .12rem .5rem; border-radius: 5px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 0 0 1px currentColor; }
+.tm-chip.rated { color: var(--acc); } .tm-chip.provisional { color: var(--amber); } .tm-chip.unrated { color: var(--dim); }
+.tm-acts { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tm-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.1rem; padding: 0 .85rem; background: rgba(4, 12, 16, .5); border: 1px solid var(--line2); border-radius: 7px;
+  color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tm-btn .ico { width: .95rem; height: .95rem; }
+.tm-btn:hover { border-color: var(--acc); }
+.tm-btn.on { border-color: var(--acc); color: var(--acc); }
+.tm-btn.on .ico { fill: var(--acc); }
+.tm-ks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .5rem; min-width: 0; align-self: stretch; }
+.tm-k { display: grid; gap: .2rem; align-content: center; min-width: 0; padding: .5rem .75rem .55rem; background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent), var(--bg); border: 1px solid var(--line); border-radius: 7px; }
+.tm-k > span { font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-k > b { font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: 1.75rem; line-height: 1.05; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
+.tm-k > b em { font-style: normal; font-stretch: 87.5%; font-size: .78rem; font-weight: 700; }
+.tm-k > b i { font-style: normal; font-weight: 500; color: var(--dim); font-size: .8em; }
+.tm-k > small { font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-k.acc > b { color: var(--acc); }
+.tm-k.win > b { color: var(--win); } .tm-k.loss > b { color: var(--loss); }
+
+/* next match: the home page's Up next card */
+.tm-un { align-self: stretch; min-height: 0; }
+.tm-unp { margin: .1rem 0 0; font-size: .82rem; color: rgba(230, 240, 242, .85); }
+.tm-unp b { font-stretch: 75%; font-size: 1.05rem; margin-right: .2rem; }
+.tm-unt { margin: 0; font-size: .74rem; color: rgba(230, 240, 242, .7); }
+.tm-un .ho-btn { margin-top: .35rem; }
+
+/* Elo chart */
+.tm-chart { position: relative; min-height: 0; height: 100%; }
+.tm-chart svg { display: block; }
+.tm-tip[hidden] { display: none; }
+.tm-tip { position: absolute; z-index: 2; display: grid; gap: .1rem; min-width: 8.5rem; padding: .45rem .6rem; pointer-events: none;
+  background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9); font-size: .76rem; color: var(--dim); }
+.tm-tip b { color: var(--text); font-size: .78rem; }
+.tm-tip strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.tm-tip em { font-style: normal; font-weight: 700; }
+.tm-tg i { font-style: normal; font-weight: 800; margin-right: .15rem; }
+
+/* roster: the matchup page's player cards */
+.tm-ros { grid-template-rows: auto minmax(0, 1fr) auto; }
+.tm-ros > .empty { align-self: start; }
+.tm-lu { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.tm-lu .player { padding: .6rem .4rem; gap: .15rem; }
+.lineup.tm-lu .nick { color: var(--text); font-size: 1rem; }
+.tm-lu .tm-ps { font-size: .68rem; }
+.tm-ros .lu-foot { margin-top: 0; font-size: .8rem; }
+
+.tm-vb { display: block; height: .38rem; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tm-vb i { display: block; height: 100%; border-radius: 3px; }
+.tm-vb i.hi, .tm-vb i.up { background: var(--win); } .tm-vb i.mid { background: var(--amber); } .tm-vb i.lo, .tm-vb i.dn { background: var(--loss); }
+/* match history: every series of both planes */
+.tm-hr { display: grid; grid-template-columns: 3rem 1.6rem minmax(7rem, 1.2fr) 3.6rem minmax(0, 1.5fr); align-items: center; gap: .7rem;
+  padding: .5rem .2rem; border-top: 1px solid var(--line); font-size: .84rem; }
+/* W / L: a quiet tinted label, the colour carries it */
+.tm-res { display: grid; place-items: center; width: 1.6rem; height: 1.3rem; border-radius: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
+.tm-res.W { color: var(--win); background: color-mix(in srgb, var(--win) 13%, transparent); }
+.tm-res.L { color: var(--loss); background: color-mix(in srgb, var(--loss) 13%, transparent); }
+.tm-hd { display: grid; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; font-size: .8rem; }
+.tm-hd small { font-size: .66rem; color: var(--dim); font-weight: 500; }
+.tm-ho { display: flex; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; }
+.tm-ho .logo { width: 1.4rem; height: 1.4rem; flex: none; }
+.tm-ho > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 2px; margin-bottom: -2px; }
+.tm-hs { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; justify-items: center; column-gap: .45rem; font-stretch: 75%; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tm-hs i { width: 1px; height: 1.05rem; background: var(--line2); }
+/* one number coloured: the series' winning score, green when this team won, red when it lost; the other stays white */
+.tm-hs b, .tm-hs b.l { color: var(--text); font-weight: 700; }
+.tm-hs.won b:not(.l) { color: var(--win); } .tm-hs.lost b:not(.l) { color: var(--loss); }
+.tm-hs small { grid-column: 1 / -1; font-size: .72rem; color: var(--dim); font-weight: 500; }
+.tm-he { display: flex; align-items: center; gap: .5rem; min-width: 0; font-size: .78rem; color: var(--dim); }
+.tm-he > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tm-he small { flex: none; font-size: .64rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+
+/* maps table */
+.tm-mt { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.tm-mt th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); padding: .3rem .45rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tm-mt td { padding: .22rem .45rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; }
+.tm-mt tr:last-child td { border-bottom: 0; }
+.tm-mt .n { text-align: right; }
+.tm-mt td.few { opacity: .5; }
+.tm-mt .tc-mth { width: 2.4rem; height: 1.3rem; }
+/* the table fills its panel: the rows share the height */
+.tm-maps .tm-scroll > .tm-mt { height: 100%; }
+.tm-wr { display: grid; grid-template-columns: minmax(3rem, 1fr) 3rem; align-items: center; gap: .5rem; }
+.tm-wr b { text-align: right; font-weight: 600; }
+
+/* the model's picks: Latest results rows */
+.tm-picks.ho-p { gap: .2rem; }
+.tm-picks .tm-scroll .ho-rr:first-child { border-top: 0; }
+.tm-picks .ho-sc b, .tm-picks .ho-sc b.l { color: var(--text); font-weight: 700; }
+.tm-picks .ho-rr.won .ho-sc b:not(.l) { color: var(--win); } .tm-picks .ho-rr.lost .ho-sc b:not(.l) { color: var(--loss); }
+
+@media (max-width: 1500px) {
+  .tm-ks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tm-k > b { font-size: 1.5rem; }
+  .tm-hr { grid-template-columns: 2.8rem 1.6rem minmax(6rem, 1fr) 3.3rem minmax(0, 1.2fr); }
 }
-@media (max-width: 900px) {
-  .tp-hd { grid-template-columns: minmax(0, 1fr); }
-  .tp-tiles { flex-wrap: wrap; }
-  .tp-tile { flex: 1 1 9rem; min-width: 0; }
-  .tp-side { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) {
+  .tmg { height: auto !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none;
+    grid-template-areas: "hero hero" "un elo" "ros ros" "picks picks" "hist hist" "maps maps"; }
+  .tm-hero { grid-template-columns: minmax(0, 1fr); }
+  .tm-elo { min-height: 18rem; }
+  .tm-scroll { max-height: 30rem; }
+  .tm-hr { grid-template-columns: 2.8rem 1.6rem minmax(6rem, 1fr) 3.3rem minmax(0, 1.2fr); }
 }
-@media (max-width: 640px) {
-  .tp-hd { padding: 1rem; }
-  .tp-id { gap: .9rem; }
-  .tp-id .logo.xl { width: 4rem; height: 4rem; }
-  .tp-id h1 { font-size: 1.75rem; white-space: normal; }
-  .tp-tile > b { font-size: 1.7rem; }
-  .tp-body { height: auto; overflow: visible; padding: .7rem; }
-  .tp-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tp-l5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tp-dl { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  .tp-dl div + div { border-left: 0; padding-left: 0; }
-  .tp-tabs button { padding: .8rem .9rem .7rem; }
+@media (max-width: 760px) {
+  .tmg { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "un" "elo" "ros" "picks" "hist" "maps"; }
+  .tm-ks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-logo, .tm-logo .logo.xl { width: 5.5rem; height: 5.5rem; }
+  .tm-lu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-hr { grid-template-columns: 2.6rem 1.6rem minmax(0, 1fr) 3.2rem; row-gap: .25rem; }
+  .tm-he { grid-column: 3 / -1; }
 }
 /* the shared page title (pageHead): identical on every section page */
 .pg-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; min-height: 2.9rem; }
@@ -3435,8 +3420,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .ho-one > .ho-col > * + * { border-top: 1px solid var(--line); }
 /* compact cards: a short picture band, no stretching */
 .ho-one .ho-maps { align-items: start; gap: .45rem; }
-.ho-one .ho-map { grid-template-rows: 4.6rem auto auto; }
-.ho-one .ho-mart b { font-size: 1.05rem; }
+.ho-one .ho-map { grid-template-rows: 5.8rem auto; }
+.ho-one .ho-mart b { font-size: 1.4rem; }
 .ho-one .ho-mst { padding: .35rem .5rem .3rem; font-size: .72rem; }
 .ho-one .ho-fac .ho-h p, .ho-one .ho-veto .ho-h p { font-size: .74rem; }
 @media (max-width: 1500px) { .ho-one > .ho-col.l { grid-template-columns: minmax(0, 1fr); } .ho-one > .ho-col:not(.l) { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr); } }
@@ -3448,14 +3433,14 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .ho-one > .ho-col:not(.l) { grid-template-rows: minmax(0, 1fr); }
   .ho-one .ho-veto { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
   .ho-one .ho-maps { align-items: stretch; }
-  .ho-one .ho-map { grid-template-rows: minmax(4.6rem, 1fr) auto auto; }
+  .ho-one .ho-map { grid-template-rows: minmax(5.8rem, 1fr) auto; }
   .ho-one .ho-fac { align-content: space-between; }
 }
 /* ---- home tabs v3: the tab bar and its panel are one box; overview = veto over (factors | scorelines) ---- */
 .ho-ov2 { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .ho-ov2 .ho-veto { grid-template-rows: auto auto; }
 .ho-ov2 .ho-maps { align-items: start; }
-.ho-ov2 .ho-map { grid-template-rows: 4.6rem auto auto; }
+.ho-ov2 .ho-map { grid-template-rows: 5.8rem auto; }
 .ho-ovb { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-top: 1px solid var(--line); align-items: stretch; }
 .ho-ovb > * + * { border-left: 1px solid var(--line); }
 .ho-ovb .ho-fac { align-content: start; }
@@ -3474,6 +3459,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 }
 @media (max-width: 1100px) { .ho-ovb { grid-template-columns: minmax(0, 1fr); } .ho-ovb > * + * { border-left: 0; border-top: 1px solid var(--line); } }
 @media (max-width: 760px) { .h2h-lu .lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 1000px) { .h2h-lu .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* half-width lineups: two rows of three, so no name is cut off */
 /* ---- home v4 ---- */
 .ho > .ho-body { height: 36rem; }
 .ho-ovb { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -3556,6 +3542,9 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .h2-d { display: grid; line-height: 1.2; min-width: 0; }
 .h2-d b { font-size: .78rem; font-weight: 600; }
 .h2-d small { font-size: .68rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* tournament and event names are never cut off: they wrap onto a second line instead of ending in an ellipsis */
+.res .ev, .us .pm span, .ho-fxl b, .ho-fxl span, .ho-fxe > span, .ho-rm b, .ho-rm > .ho-rw + .ho-rd, .mc-ev b, .mc-ev span, .mc-tpm, .tz-ttl b, .tc-ev, .tc-upo small, .h2-d small, .nextm .tt em {
+  overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; max-width: none; }
 .h2-t { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; min-width: 0; font-size: .84rem; }
 .h2-t.r { justify-content: flex-start; }
 .h2-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
@@ -3583,30 +3572,26 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .h2h-tab .panel h2 .dim { font-style: normal; }
 .h2h-tab .h2h-p { align-content: start; }
 .h2h-tab .h2-hd { margin-bottom: .2rem; }
+.h2-pg { display: flex; align-items: center; gap: .35rem; margin-left: auto; white-space: nowrap; }
+.h2-pg[hidden] { display: none; }
+.h2-r[hidden] { display: none; }
 .h2h-tab .h2-hd h2 { margin: 0; }
 .h2h-tab .h2-list { grid-template-columns: minmax(0, 1fr); }
-.h2h-tab .h2-r { grid-template-columns: 6rem minmax(0, 1fr) 4.2rem minmax(0, 1fr) auto; padding: .55rem 0; }
-.h2-mps { grid-column: 5; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .3rem; }   /* the meeting's maps, right of the score */
-.h2-mp { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .22rem .55rem; border-radius: 6px; overflow: hidden; isolation: isolate;
-  background-size: cover; background-position: center; font-size: .74rem; border: 1px solid var(--line); }
-.h2-mp::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(6, 14, 18, .78); }
-.h2-mp b { font-weight: 700; }
-.h2-mp em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--dim); }
-.h2-mp em i { font-style: normal; } .h2-mp em i.w { color: var(--text); font-weight: 700; }
-.h2-mp small { font-size: .6rem; font-weight: 700; color: var(--amber); }
+.h2h-tab .h2-r { grid-template-columns: 9rem minmax(0, 1fr) 4.2rem minmax(0, 1fr); padding: .55rem 0; }
+@container (max-width: 1000px) { .h2h-tab .h2-r { grid-template-columns: 7rem minmax(0, 1fr) 3.6rem minmax(0, 1fr); gap: .45rem; } .h2h-tab .h2-t .logo { display: none; } .h2h-tab .h2-s { font-size: 1rem; } }   /* half-width list: drop the repeated logos so both names show in full */
 @container (max-width: 520px) {   /* phones: a narrower date column and smaller score so both team names fit */
   .h2h-tab .h2-r { grid-template-columns: 4.6rem minmax(0, 1fr) 3.2rem minmax(0, 1fr); gap: .4rem; }
   .h2h-tab .h2-t { font-size: .78rem; gap: .3rem; } .h2h-tab .h2-t .logo { width: 1.1rem; height: 1.1rem; }
   .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
 }
-@container (max-width: 1100px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
+@container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
 </style>
 
 <header class="top" id="top">
   <div class="top-in">
-    <a class="brand" href="#home" aria-label="FaceOff Analytics, home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="foMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FF7D6"/><stop offset=".55" stop-color="#2FD4A2"/><stop offset="1" stop-color="#1A9DBF"/></linearGradient></defs><path d="M10.5 3H31l-2.6 6.5H8z" fill="url(#foMark)"/><path d="M6.6 11.5h7.1L7.4 29H.3z" fill="url(#foMark)"/><path d="M14.6 13.5h11.6l-2.4 5.6H12.4z" fill="url(#foMark)" opacity=".8"/></svg>
-      <span class="bw"><b>FaceOff</b><span>Analytics</span></span>
+    <a class="brand" href="#home" aria-label="Faceoff Analytics, home">
+      <svg viewBox="0.3 3 30.7 26" aria-hidden="true"><defs><linearGradient id="foMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FF7D6"/><stop offset=".55" stop-color="#2FD4A2"/><stop offset="1" stop-color="#1A9DBF"/></linearGradient></defs><path d="M10.5 3H31l-2.6 6.5H8z" fill="url(#foMark)"/><path d="M6.6 11.5h7.1L7.4 29H.3z" fill="url(#foMark)"/><path d="M14.6 13.5h11.6l-2.4 5.6H12.4z" fill="url(#foMark)" opacity=".8"/></svg>
+      <span class="bw"><b>Faceoff</b><span>Analytics</span></span>
     </a>
     <span class="tsep" aria-hidden="true"></span>
     <nav class="tabs" aria-label="Sections">
@@ -3614,7 +3599,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
       <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
-      <a href="#simulate" data-tab="simulate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-2.2 2.4a2 2 0 0 1-3.4-.9l-.8-3.6A4 4 0 0 1 7 8zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>Simulate</a>
       <a href="#record" data-tab="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V12M12 19.5V5M18.5 19.5v-9M3 19.5h18"/></svg>Stats</a>
     </nav>
     <div class="qwrap" id="qwrap">
@@ -3628,25 +3612,22 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <div class="qlist" id="qList" role="listbox" aria-label="Search results" hidden></div>
     </div>
     <div class="hacts">
-      <button type="button" class="hact" id="bellBtn" aria-label="Alerts" title="Alerts" aria-haspopup="dialog" aria-expanded="false" aria-controls="hPop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="hdot" id="bellDot" hidden></i></button>
-      <button type="button" class="hact" id="setOpen" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button type="button" class="hav" id="meBtn" aria-label="Your follows on this browser" title="Your follows" aria-haspopup="dialog" aria-expanded="false" aria-controls="hPop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M5.2 19.5c1.1-3.5 3.7-5.2 6.8-5.2s5.7 1.7 6.8 5.2"/></svg></button>
+      <a class="hav" id="meBtn" href="#user" aria-label="Your profile" title="Your profile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M5.2 19.5c1.1-3.5 3.7-5.2 6.8-5.2s5.7 1.7 6.8 5.2"/></svg></a>
     </div>
-    <div class="hpop" id="hPop" role="dialog" aria-labelledby="hPopT" hidden></div>
   </div>
 </header>
 
 <main class="page" id="view" tabindex="-1"></main>
 <footer class="sitefoot" id="siteFoot"></footer>
 
-<button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask FaceOff, the assistant" aria-expanded="false" aria-controls="chat">
+<button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask Faceoff, the assistant" aria-expanded="false" aria-controls="chat">
   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
-  <span>Ask FaceOff</span>
+  <span>Ask Faceoff</span>
 </button>
 
-<section class="chat" id="chat" role="dialog" aria-label="Ask FaceOff" hidden>
+<section class="chat" id="chat" role="dialog" aria-label="Ask Faceoff" hidden>
   <header class="chat-h">
-    <b>Ask FaceOff</b>
+    <b>Ask Faceoff</b>
     <span class="chat-sub small dim" id="chatSub">answers from this site's data</span>
     <button type="button" class="hbtn" id="chatClear" aria-label="Clear the conversation" title="Clear the conversation"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
     <button type="button" class="hbtn" id="chatSet" aria-label="Open settings" title="Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3887,7 +3868,7 @@ const LABELS = {
   roster: ["Roster", "Stand-ins and missing IGL"],
   stakes: ["Stakes", "Elimination or qualification"],
   map_depth: ["Map pool depth", "Maps played 3+ times and won 50%+, last 90 days"],
-  newcomer: ["New to S/A", "Fewer than 5 S/A series so far"],
+  newcomer: ["Newcomer", "Fewer than 5 series so far"],
 };
 const REL = { H: "Clear read", M: "Fairly clear read", L: "Close or uncertain read" };
 
@@ -4007,7 +3988,6 @@ function mapRec(pred, t, mp) {
 // map records). Liquipedia's lower-tier maps (qualifiers, online cups) are shown beside
 // it as a reference record, labelled, never counted. Records are point in time: maps
 // dated before the day only.
-const MAP_BASIS = "S/A events";
 const MAP_REF = "All events (incl. qualifiers, online cups)";
 const MAP_REF_NOTE = "ref only";
 const [MAP_WIN, MAP_LOW_COV, MAP_MIN] = DATA.mapcfg || [90, 0.7, 5];
@@ -4038,10 +4018,10 @@ function mapLog(t, day, win = MAP_WIN) {
 }
 // the counted record in words, sample first; below MAP_MIN maps no percentage at all
 function mapCountedText(v) {
-  if (!v || !v[1]) return `0 maps (${MAP_BASIS})`;
+  if (!v || !v[1]) return `0 maps`;
   const [w, n] = v, wl = `${w}-${n - w}`;
-  return n < MAP_MIN ? `${plural(n, "map")} (${MAP_BASIS}) · ${wl} · too few to rate`
-    : `${plural(n, "map")} (${MAP_BASIS}) · ${wl} · ${Math.round(w / n * 100)}%`;
+  return n < MAP_MIN ? `${plural(n, "map")} · ${wl} · too few to rate`
+    : `${plural(n, "map")} · ${wl} · ${Math.round(w / n * 100)}%`;
 }
 // the reference record, only when it adds maps the counted record does not have
 function mapRefText(rec, mp) {
@@ -4061,7 +4041,7 @@ const covPct = c => c == null ? "no maps" : `${Math.round(c * 100)}%`;
 // teams whose maps are mostly outside the counted events: one line each, for Notes or under a map table
 function mapLowItems(pred, a, b) {
   return [a, b].map(t => [t, mapLog(t, mapDay(pred))]).filter(([, r]) => r.coverage != null && r.coverage < MAP_LOW_COV)
-    .map(([t, r]) => `<b>${esc(shortName(t))}</b> low map coverage: ${r.maps[0]} of ${r.maps[1]} maps are ${MAP_BASIS}, so map rates are partial`);
+    .map(([t, r]) => `<b>${esc(shortName(t))}</b> low map coverage: map rates use ${r.maps[0]} of ${r.maps[1]} maps, so they are partial`);
 }
 function mapCoverage(pred, a, b) {
   const low = mapLowItems(pred, a, b);
@@ -4407,7 +4387,7 @@ function poolCompare(a, b, pool) {
     const t = side === "l" ? a : b, v0 = (side === "l" ? ma : mb)[m], v = v0 && v0[1] ? v0 : null, few = v && v[1] < MAP_MIN, w = v && !few ? v[0] * 100 : 0;
     return `<div class="half ${side}${few ? " few" : ""}" title="${esc(mapTip(t, m, v, mapLog(t, mapDay(null)), "last 90 days"))}"><span>${mapSlot(v)}</span><span class="trk"><b style="width:${w.toFixed(1)}%"></b></span></div>`;
   };
-  return `<div class="panel"><h2>Map pool <span class="dim">maps · win rate, ${MAP_BASIS}, 90 days</span></h2>${mapCoverage(null, a, b, "last 90 days")}
+  return `<div class="panel"><h2>Map pool <span class="dim">maps · win rate, 90 days</span></h2>${mapCoverage(null, a, b, "last 90 days")}
     <div class="fly">${pool.map(m => `<div class="fr">${cell(m, "l")}<span class="mn cond">${esc(m)}</span>${cell(m, "r")}</div>`).join("")}</div></div>`;
 }
 
@@ -4421,7 +4401,7 @@ function formList(team) {
 }
 
 function h2hList(a, b) {
-  const list = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 10);
+  const list = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 30);
   const aw = list.filter(x => x.winner === a).length, bw = list.length - aw;
   if (!list.length) return `<div class="panel h2h-p"><h2>Head-to-head</h2><p class="empty">These two have not met in the data.</p></div>`;
   // every row reads left = ${a}, right = ${b}: the winner bright, the loser dimmed, the score between them
@@ -4430,14 +4410,11 @@ function h2hList(a, b) {
     // the series score from ${a}'s side; with no score on record, 1:0 to the winner
     const sc = x.score ? (x.a === a ? x.score : x.score.split("-").reverse().join("-")).split("-") : wa ? ["1", "0"] : ["0", "1"];
     const side = (t, won, r) => `<span class="h2-t ${r ? "r" : ""} ${won ? "won" : "lost"}">${r ? `${logo(t, "sm")}<b>${esc(shortName(t))}</b>` : `<b>${esc(shortName(t))}</b>${logo(t, "sm")}`}</span>`;
-    // the maps of that meeting, ${a}'s rounds first, the map winner bright, OT marked
-    const mt = Object.values(MATCH).find(m => m.finished && m.day === x.date && ((m.t1 === a && m.t2 === b) || (m.t1 === b && m.t2 === a)));
-    const mp = mt && (mt.maps || []).filter(q => q.map && q.s1 != null).map(q => { const f = mt.t1 === a, ra = f ? q.s1 : q.s2, rb = f ? q.s2 : q.s1;
-      return `<span class="h2-mp" style="${mapBg(q.map)}"><b>${esc(q.map)}</b><em><i class="${ra > rb ? "w" : ""}">${ra}</i>:<i class="${rb > ra ? "w" : ""}">${rb}</i></em>${q.ot ? "<small>OT</small>" : ""}</span>`; }).join("");
-    return `<div class="h2-r${mp ? " has-mp" : ""}"><span class="h2-d"><b>${esc(fmtDate(x.date))}</b><small title="${esc(x.event)}">${esc(shortEv(x.event))}</small></span>
-      ${side(a, wa, false)}<span class="h2-s"><i class="${wa ? "w" : ""}">${esc(sc[0])}</i><em>:</em><i class="${wa ? "" : "w"}">${esc(sc[1])}</i></span>${side(b, !wa, true)}${mp ? `<span class="h2-mps">${mp}</span>` : ""}</div>`;
+    return `<div class="h2-r"><span class="h2-d"><b>${esc(fmtDate(x.date))}</b><small title="${esc(x.event)}">${esc(shortEv(x.event))}</small></span>
+      ${side(a, wa, false)}<span class="h2-s"><i class="${wa ? "w" : ""}">${esc(sc[0])}</i><em>:</em><i class="${wa ? "" : "w"}">${esc(sc[1])}</i></span>${side(b, !wa, true)}</div>`;
   };
   return `<div class="panel h2h-p"><div class="h2-hd"><h2>Head-to-head <span class="dim">last ${plural(list.length, "meeting")}</span></h2>
+      <div class="ho-pg h2-pg" role="group" aria-label="Page through the meetings" hidden><span class="evl-n" id="h2Cnt"></span><button type="button" data-h2pg="-1" aria-label="Newer meetings">${HI.prev}</button><button type="button" data-h2pg="1" aria-label="Older meetings">${HI.next}</button></div>
       <div class="h2-sum"><span class="ct">${logo(a, "sm")}<b>${aw}</b></span><span class="h2-bar"><i style="width:${(aw / list.length * 100).toFixed(1)}%"></i></span><span class="t"><b>${bw}</b>${logo(b, "sm")}</span></div></div>
     <div class="h2-list">${list.map(row).join("")}</div></div>`;
 }
@@ -4756,7 +4733,11 @@ function favBtn(e, withLabel = false) {
   return `<button type="button" class="fav${on ? " on" : ""}${withLabel ? " lab" : ""}" data-fav="${esc(e.slug)}" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${STAR}${withLabel ? `<span>${on ? "Following" : "Follow"}</span>` : ""}</button>`;
 }
 // a team slot that is not a real team yet ("TBD", a private-club placeholder)
-const isTeamSlot = n => !!n && !/^(tbd|tba|private|to be determined|bye)$/i.test(String(n).trim());
+// A filled bracket slot. The build already writes an empty slot as null, so the data decides: a team
+// listed as an event participant, or with results, is always a team, whatever its name (PRIVATE is a
+// real team at 1win Private Club). The word list only catches a stray literal placeholder.
+const REAL_TEAMS = new Set([...Object.keys(T), ...EV.flatMap(e => e.participants.map(p => p.team))]);
+const isTeamSlot = n => !!n && (REAL_TEAMS.has(n) || !/^(tbd|tba|private|to be determined|bye)$/i.test(String(n).trim()));
 
 function homeLists() {
   const top = NAMES.filter(n => T[n].rank).slice(0, 10);
@@ -4932,15 +4913,17 @@ function hoCourt(pred, a, b, o, bo) {
   };
   const rank = t => !T[t] ? `<span>No results in the data</span>`
     : `<b>${T[t].rank ? `#${T[t].rank}` : "Unranked"}</b><i aria-hidden="true"></i><span>${T[t].series ? `ELO ${T[t].elo}` : "No series yet"}</span>`;
-  const side = (t, cls, i) => `<div class="ho-side ${cls}">
+  // the Change button sits under the win probability (under the form when there is no call)
+  const chgBtn = (t, cls, i, label = "Change") => `<button type="button" class="ho-chg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">${ICON.swap}${label}</button>`;
+  const side = (t, cls, i, chg = chgBtn(t, cls, i)) => `<div class="ho-side ${cls}">
       <span class="ho-ghost" aria-hidden="true"${IMG.logos[t] ? ` style="--img:url('${IMG.logos[t]}')"` : ""}></span>
       ${T[t] ? `<a class="ho-clogo" href="#t-${T[t].slug}" aria-label="${esc(t)} team page">${logo(t, "xl")}</a>` : `<span class="ho-clogo">${logo(t, "xl")}</span>`}
       <div class="ho-id">
         ${T[t] ? `<a class="ho-name" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="ho-name">${esc(t)}</span>`}
-        <span class="ho-rank" title="${esc(eloLine(t))}">${rank(t)}<button type="button" class="ho-chg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">${ICON.swap}Change</button></span>
-        ${dots(t)}
+        <span class="ho-rank" title="${esc(eloLine(t))}">${rank(t)}</span>
+        ${dots(t)}${shown ? "" : chg}
       </div>
-      ${shown ? `<div class="ho-pct"><span class="ho-big" aria-label="${esc(`${t} ${shown[i]}% to win`)}">${shown[i]}<small>%</small></span><span class="ho-lbl" aria-hidden="true">Win probability</span></div>` : ""}
+      ${shown ? `<div class="ho-pct"><span class="ho-big" aria-label="${esc(`${t} ${shown[i]}% to win`)}">${shown[i]}<small>%</small></span><span class="ho-lbl" aria-hidden="true">Win probability</span>${chg}</div>` : ""}
     </div>`;
   let pick = "", bar = `<p class="empty">No model call: one of these teams has no results in the data.</p>`, unc = "";
   if (pred) {
@@ -4963,16 +4946,20 @@ function hoCourt(pred, a, b, o, bo) {
       <div class="ho-vsrow">${arw(-1, nav.prev, "a")}${o.centre || `<span class="ho-vs" aria-hidden="true">VS</span>`}${arw(1, nav.next, "b")}</div>
       ${bar}${unc}${chips ? `<div class="ho-chips">${chips}</div>` : ""}
     </div>`;
-  return `<section class="ho-court" aria-label="${esc(`${a} against ${b}`)}">${side(a, "a", 0)}${mid}${side(b, "b", 1)}</section>`;
+  return `<section class="ho-court" aria-label="${esc(`${a} against ${b}`)}">${side(a, "a", 0)}${mid}${side(b, "b", 1)}<div class="ho-chgrow">${chgBtn(a, "a", 0, `Change ${esc(shortName(a))}`)}${chgBtn(b, "b", 1, `Change ${esc(shortName(b))}`)}</div></section>`;
 }
 
 function hoStand(top) {
   const on = PAIR || [];
-  const rows = top.slice(0, 5).map(n => {
+  // both matchup teams always get a row, at their real rank, so the gap to the leaders shows; the other rows are the top teams
+  const pair = on.filter(n => T[n] && T[n].rank);
+  const list = top.filter(n => !pair.includes(n)).slice(0, 5 - pair.length).concat(pair).sort((x, y) => T[x].rank - T[y].rank);
+  const rows = list.map((n, i) => {
     const r = T[n].results || [], w = r.filter(x => x.won).length;
     const last = r.slice(0, 5);
-    const cls = on[0] === n ? " oa" : on[1] === n ? " ob" : "";
-    return `<a class="ho-tr${cls}" href="#t-${T[n].slug}"${cls ? ` title="${esc(n)} is in the matchup"` : ""}><span class="rk">${T[n].rank}</span><span class="nm">${logo(n, "sm")}<span>${esc(shortName(n))}</span></span>
+    const jump = i && T[n].rank - T[list[i - 1]].rank > 1 ? " jmp" : "";
+    const cls = (on[0] === n ? " oa" : on[1] === n ? " ob" : "") + jump;
+    return `<a class="ho-tr${cls}" href="#t-${T[n].slug}"${cls.trim() && cls.trim() !== "jmp" ? ` title="${esc(n)} is in the matchup"` : ""}><span class="rk">${T[n].rank}</span><span class="nm">${logo(n, "sm")}<span>${esc(shortName(n))}</span></span>
       <span class="wlr" title="${esc(`${w} won, ${r.length - w} lost in the last ${r.length} series`)}">${w}-${r.length - w}</span>
       <span class="form5" role="img" aria-label="${esc(`last five: ${last.map(x => x.won ? "won" : "lost").join(", ") || "no results"}`)}">${last.slice().reverse().map(x => `<i class="${x.won ? "W" : "L"}"></i>`).join("")}</span></a>`;
   }).join("");
@@ -4993,22 +4980,25 @@ function hoTabs(bo, fixed = false) {
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
-  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2><p>Maps and win rate, ${MAP_BASIS}, ${when}. Tap a map for the full veto.</p></div></header>`;
+  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2><p>Each team's win rate on the map and how many maps that is based on, ${when}. Tap a map for the full veto.</p></div></header>`;
   if (!V) return `<section class="ho-p ho-veto">${head}<p class="empty">This map pool has fewer than five maps, so there is no best-of-five veto to simulate.</p></section>`;
   const cards = V.veto.map((s, i) => {
     const who = s.side === "A" ? a : s.side === "B" ? b : null;
     const cls = s.verb === "bans" ? "k-ban" : s.verb === "picks" ? "k-pick" : "k-dec";
     const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
-    const foot = s.verb === "decider" ? "Decider" : `${shortName(who)} ${tag.toLowerCase()}`;
     const st = (t, c) => {
       const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
       const tip = mapTip(t, s.map, v, mapLog(t, mapDay(pred)), when);
-      return `<span class="${v ? "" : "na"}${few ? " few" : ""}" title="${esc(tip)}"><em>${esc(shortName(t))}</em><b class="${v && !few ? c : ""}">${mapSlot(v)}</b></span>`;
+      const n = v ? plural(v[1], "map") : "";
+      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}, too few</small>`
+        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
+      // the team that took this step: red when it banned the map, green when it picked it
+      const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
+      return `<span class="${v && !few ? c : ""}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(tip)}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
     };
-    return `<button type="button" class="ho-map ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-vspot="${esc(s.map)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
-      <span class="ho-mart" style="${mapBg(s.map)}"><b>${esc(s.map)}</b><i>${tag.toUpperCase()}</i></span>
-      <span class="ho-mst">${st(a, "ct")}${st(b, "t")}</span>
-      <span class="ho-mft">${esc(foot)}</span></button>`;
+    return `<button type="button" class="ho-map ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-vspot="${esc(s.map)}" title="${esc(`${s.map}: ${s.verb === "decider" ? "decider" : `${shortName(who)} ${tag.toLowerCase()}`}`)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
+      <span class="ho-mart" style="${mapBg(s.map)}"><b>${esc(s.map)}</b></span>
+      <span class="ho-mst">${st(a, "ct")}${st(b, "t")}</span></button>`;
   }).join("");
   return `<section class="ho-p ho-veto">${head}<div class="ho-maps" style="--n:${V.veto.length}" role="group" aria-label="Veto, in order">${cards}</div></section>`;
 }
@@ -5077,19 +5067,20 @@ function rrTeams(m, w, sc) {
   const score = i => `<b${w && [m.t1, m.t2][i] !== w ? ' class="l"' : ""}>${sc[i]}</b>`;
   return `<span class="ho-rt">${side(m.t1, 0)}<i class="ho-rx">vs</i>${side(m.t2, 1)}<span class="ho-sc">${sc ? `${score(0)}<i aria-hidden="true"></i>${score(1)}` : ""}</span></span>`;
 }
+// one Latest results row (home, match pages, a team's picks)
+function hoResRow(m) {
+  // the same verdict as before: the model's pre-match pick against the winner
+  const w = winnerOf(m), p = m.pred ? decode(m.pred).p : null, fav = p == null ? null : p >= .5 ? m.t1 : m.t2;
+  const e = EV_BY[m.ev];
+  const meta = `<span class="ho-rm">${evImg(e, "ho-re")}<b>${esc(shortEv(e.name))}</b><span class="ho-rd">${fmtDate(m.day)}</span>`;
+  if (mxHidden(m)) return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} vs ${m.t2}, score hidden`)}">${meta}<span class="ho-chip none">Score hidden</span></span>${rrTeams(m, null, ["–", "–"])}</a>`;   // spoiler-free mode (FE-A)
+  return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} ${m.w1}, ${m.t2} ${m.w2}${fav ? `. Model call ${missLabel(fav === w, Math.max(p, 1 - p)).toLowerCase()}` : ""}`)}">
+    ${meta}${fav ? verdict(fav === w, Math.max(p, 1 - p)) : `<span class="ho-chip none">No call</span>`}</span>
+    ${rrTeams(m, w, [m.w1, m.w2])}</a>`;
+}
 function hoResults(done, empty = "No finished series in this snapshot.", more = "#matches.results") {
-  const row = m => {
-    // the same verdict as before: the model's pre-match pick against the winner
-    const w = winnerOf(m), p = m.pred ? decode(m.pred).p : null, fav = p == null ? null : p >= .5 ? m.t1 : m.t2;
-    const e = EV_BY[m.ev];
-    const meta = `<span class="ho-rm">${evImg(e, "ho-re")}<b>${esc(shortEv(e.name))}</b><span class="ho-rd">${fmtDate(m.day)}</span>`;
-    if (mxHidden(m)) return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} vs ${m.t2}, score hidden`)}">${meta}<span class="ho-chip none">Score hidden</span></span>${rrTeams(m, null, ["–", "–"])}</a>`;   // spoiler-free mode (FE-A)
-    return `<a class="ho-rr" href="#m-${m.id}" aria-label="${esc(`${e.name}, ${fmtDay(m.day)}: ${m.t1} ${m.w1}, ${m.t2} ${m.w2}${fav ? `. Model call ${missLabel(fav === w, Math.max(p, 1 - p)).toLowerCase()}` : ""}`)}">
-      ${meta}${fav ? verdict(fav === w, Math.max(p, 1 - p)) : `<span class="ho-chip none">No call</span>`}</span>
-      ${rrTeams(m, w, [m.w1, m.w2])}</a>`;
-  };
   return `<section class="ho-res ho-p" aria-labelledby="hoResT"><header class="ho-h">${HI.clock}<div><h2 id="hoResT">Latest results</h2></div></header>
-    ${done.length ? done.map(row).join("") + `<a class="ho-rf" href="${more}"><span>Latest results</span>${HI.arrow}</a>` : `<p class="empty">${esc(empty)}</p>`}</section>`;
+    ${done.length ? done.map(hoResRow).join("") + `<a class="ho-rf" href="${more}"><span>Latest results</span>${HI.arrow}</a>` : `<p class="empty">${esc(empty)}</p>`}</section>`;
 }
 
 function hoBody(pred, a, b, o, bo) {
@@ -5140,7 +5131,6 @@ function viewHome() {
    No accounts: the bell shows the alert set-up from Settings and the next matches for the
    followed teams and tournaments; the avatar lists the followed tournaments, kept in this
    browser only. */
-const HPOP = { which: null };
 function followedSoon() {
   const al = (window.FO_ALERTS && window.FO_ALERTS.load()) || { teams: [] };
   const teams = new Set(al.teams || []);
@@ -5149,57 +5139,38 @@ function followedSoon() {
     && (teams.has(m.t1) || teams.has(m.t2) || FAVS.has(m.ev))).sort((x, y) => keyOf(x).localeCompare(keyOf(y)));
   return { al, teams: [...teams], list };
 }
-function popHtml(which) {
-  if (which === "bell") {
-    const { al, teams, list } = followedSoon();
-    const how = [al.browser ? "browser notifications" : "", al.discord ? "Discord" : ""].filter(Boolean).join(" and ");
-    const status = teams.length
-      ? `Reminders for <b>${teams.map(esc).join(", ")}</b>${how ? `, ${al.lead} minutes before, by ${esc(how)}.` : ". Choose how to be told in alert settings."}`
-      : `No team alerts yet. Follow teams in alert settings to get a reminder before they play.`;
-    const rows = list.slice(0, 6).map(m => `<li><a href="#m-${m.id}"><span class="plogos">${logo(m.t1, "sm")}${logo(m.t2, "sm")}</span>
-      <span class="pm"><b>${esc(m.t1)} vs ${esc(m.t2)}</b><span>${esc(dayTime(m))}, ${esc(shortEv(EV_BY[m.ev].name))}</span></span>${HI.next}</a></li>`).join("");
-    return `<h2 id="hPopT" tabindex="-1">Alerts</h2><p>${status}</p>
-      <h3>Next for what you follow</h3>
-      ${rows ? `<ul>${rows}</ul>` : `<p>Nothing coming up for the teams and tournaments you follow. Star a tournament under Coming up to add it here.</p>`}
-      <div class="pbtns"><button type="button" class="btn acc" data-alset="al">Alert settings</button></div>`;
-  }
+/* profile page (#user): no accounts, so this is what this browser keeps: alert set-up and followed tournaments */
+function viewUser() {
+  const { al, teams, list } = followedSoon();
+  const how = [al.browser ? "browser notifications" : "", al.discord ? "Discord" : ""].filter(Boolean).join(" and ");
+  const status = teams.length
+    ? `Reminders for <b>${teams.map(esc).join(", ")}</b>${how ? `, ${al.lead} minutes before, by ${esc(how)}.` : ". Choose how to be told in alert settings."}`
+    : `No team alerts yet. Follow teams in alert settings to get a reminder before they play.`;
+  const soon = list.slice(0, 8).map(m => `<li><a href="#m-${m.id}"><span class="plogos">${logo(m.t1, "sm")}${logo(m.t2, "sm")}</span>
+    <span class="pm"><b>${esc(m.t1)} vs ${esc(m.t2)}</b><span>${esc(dayTime(m))}, ${esc(shortEv(EV_BY[m.ev].name))}</span></span>${HI.next}</a></li>`).join("");
   const evs = [...FAVS].map(s => EV_BY[s]).filter(Boolean);
   const rows = evs.map(e => `<li><span class="prow">${evImg(e, "pev")}<a class="pm" href="#e-${e.slug}"><b>${esc(e.name)}</b><span>${esc(span(e.start, e.end))}</span></a>${favBtn(e)}</span></li>`).join("");
-  return `<div class="phead"><span class="hav" aria-hidden="true">${ICON.user}</span><div><h2 id="hPopT" tabindex="-1">This browser</h2><p>No account needed. What you follow is saved on this device only.</p></div></div>
-    <h3>Followed tournaments</h3>
-    ${rows ? `<ul>${rows}</ul>` : `<p>None yet. Use the star on a Coming up match to follow its tournament.</p>`}
-    <div class="pbtns"><button type="button" class="btn" data-clearfavs="1"${FAVS.size ? "" : " disabled"}>Clear follows</button><button type="button" class="btn" data-alset="ai">Settings</button></div>`;
+  return `<div class="rk us">${pageHead("Profile")}
+    <section class="ho-p"><div class="ho-h">${ICON.user}<div><h2>This browser</h2><p>No account needed. What you follow is saved on this device only.</p></div></div>
+      <div class="pbtns"><button type="button" class="btn acc" data-alset="al">Alert settings</button><button type="button" class="btn" data-alset="ai">Settings</button></div></section>
+    <section class="ho-p"><div class="ho-h">${MC_I.pad}<div><h2>Simulate</h2><p>Call the coming week's matches yourself and see how you do against the model.</p></div></div>
+      ${(() => { const ids = Object.keys(PICKS), open = ids.filter(id => MATCH[id] && !MATCH[id].finished).length;
+        return `<p>${ids.length ? `${plural(ids.length, "pick")} made${open ? `, ${open} still to play` : ""}. Picks are kept in this browser.` : "No picks yet."}</p>`; })()}
+      <div class="pbtns"><a class="btn acc" href="#simulate">Open Simulate</a></div></section>
+    <section class="ho-p"><div class="ho-h">${HI.clock}<div><h2>Alerts</h2><p>${status}</p></div></div>
+      <h3>Next for what you follow</h3>
+      ${soon ? `<ul>${soon}</ul>` : `<p>Nothing coming up for the teams and tournaments you follow.</p>`}</section>
+    <section class="ho-p"><div class="ho-h">${HI.bars}<div><h2>Followed tournaments <small>${evs.length}</small></h2><p>Use the star on a Coming up match to follow its tournament.</p></div></div>
+      ${rows ? `<ul>${rows}</ul>` : `<p>None yet.</p>`}
+      <div class="pbtns"><button type="button" class="btn" data-clearfavs="1"${FAVS.size ? "" : " disabled"}>Clear follows</button></div></section>
+  </div>`;
 }
-function popBtn(which) { return document.getElementById(which === "bell" ? "bellBtn" : "meBtn"); }
-function openPop(which) {
-  const p = $("#hPop");
-  HPOP.which = which;
-  p.innerHTML = popHtml(which);
-  p.hidden = false;
-  ["bell", "me"].forEach(w => popBtn(w).setAttribute("aria-expanded", String(w === which)));
-  const h = $("#hPopT"); if (h) h.focus({ preventScroll: true });
-}
-function closePop(refocus) {
-  if (!HPOP.which) return;
-  const w = HPOP.which;
-  HPOP.which = null;
-  $("#hPop").hidden = true; $("#hPop").innerHTML = "";
-  ["bell", "me"].forEach(x => popBtn(x).setAttribute("aria-expanded", "false"));
-  if (refocus) popBtn(w).focus();
-}
-function refreshPop() { if (HPOP.which) { $("#hPop").innerHTML = popHtml(HPOP.which); } }
-function updateBell() { const d = $("#bellDot"); if (d) d.hidden = !followedSoon().list.length; }
-$("#bellBtn").addEventListener("click", () => HPOP.which === "bell" ? closePop(false) : openPop("bell"));
-$("#meBtn").addEventListener("click", () => HPOP.which === "me" ? closePop(false) : openPop("me"));
-$("#hPop").addEventListener("click", e => {
-  const s = e.target.closest("[data-alset]");
-  if (s) { closePop(false); if (window.FO_ALERTS) window.FO_ALERTS.open(s.dataset.alset); return; }
-  if (e.target.closest("[data-clearfavs]")) { FAVS.clear(); saveFavs(); rerender(); refreshPop(); return; }
-  if (e.target.closest("a[href]")) closePop(false);
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest(".us")) return;
+  const t = e.target.closest("[data-alset]");
+  if (t) { if (window.FO_ALERTS) window.FO_ALERTS.open(t.dataset.alset); return; }
+  if (e.target.closest("[data-clearfavs]")) { FAVS.clear(); saveFavs(); rerender(); }
 });
-document.addEventListener("pointerdown", e => { if (HPOP.which && !e.target.closest("#hPop, #bellBtn, #meBtn")) closePop(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && HPOP.which) { e.preventDefault(); closePop(true); } });
-window.addEventListener("hashchange", () => closePop(false));
 
 /* ---------------- fresh data ----------------
    An open tab never keeps showing old numbers: every 3 minutes, and whenever the tab comes
@@ -5237,7 +5208,7 @@ window.addEventListener("hashchange", () => closePop(false));
 (() => {
   const up = new Date(META.generated_at);
   const upTxt = isNaN(up) ? String(META.generated_at) : `${MONTHS[up.getMonth()]} ${up.getDate()}, ${up.getFullYear()} ${up.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ${tz(META.generated_at)}`;
-  $("#siteFoot").innerHTML = `<div class="sf-in"><a class="sf-brand" href="#home" aria-label="FaceOff Analytics, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 3H31l-2.6 6.5H8z" fill="var(--text)"/><path d="M6.6 11.5h7.1L7.4 29H.3z" fill="var(--text)"/><path d="M14.6 13.5h11.6l-2.4 5.6H12.4z" fill="var(--acc)"/></svg><b>FaceOff</b><span>Analytics</span></a>
+  $("#siteFoot").innerHTML = `<div class="sf-in"><a class="sf-brand" href="#home" aria-label="Faceoff Analytics, home"><b>Faceoff</b><span>Analytics</span></a>
     <span class="sf-sep" aria-hidden="true"></span><span>CS2 match prediction engine</span>
     <span class="sf-sep" aria-hidden="true"></span><span title="When this page's data was built">Updated ${esc(upTxt)}</span>
     <span class="sf-tag">Better data / Sharper calls / CS2</span></div>`;
@@ -5304,20 +5275,6 @@ function finishOf(e, team) {
   const slot = e.prizes.find(s => s.from === p.from && s.to === p.to);
   return { text: p.from === p.to ? ordinal(p.from) : `${ordinal(p.from)}–${ordinal(p.to)}`, from: p.from, to: p.to,
     cls: p.from <= 3 ? "p" + p.from : p.from >= 9 ? "deep" : "", usd: slot && slot.usd || 0 };
-}
-// Team profile: the team's own finish at every event it entered (never the event winner)
-function teamFinishes(team, evs) {
-  const rows = evs.map(e => ({ e, f: finishOf(e, team) }));
-  const wins = rows.filter(r => r.f.from === 1).length;
-  const top4 = rows.filter(r => r.f.from && r.f.to <= 4).length;
-  const money = rows.reduce((a, r) => a + (r.f.usd || 0), 0);
-  const note = [wins ? `${wins} title${wins > 1 ? "s" : ""}` : "", top4 ? `${top4} top-four finish${top4 > 1 ? "es" : ""}` : "",
-    money ? `${usd(money)} in prize money` : ""].filter(Boolean).join(", ");
-  return `<section class="panel"><h2>Tournaments in 2026 <span class="dim">${note || "the team's own finish at each event"}</span></h2><div class="tfin">
-    ${rows.map(({ e, f }) => `<a href="#e-${e.slug}"><span class="dt">${esc(span(e.start, e.end))}</span>${evImg(e, "el")}
-      <span class="en"><b>${esc(e.name)}</b><span>${esc(whereOf(e))}${prizeTxt(e) ? `, ${prizeTxt(e)} pool` : ""}</span></span>
-      <span class="plc ${f.cls}">${f.text}</span><span class="won">${f.usd ? `<b>${usd(f.usd)}</b>` : ""}</span></a>`).join("")}
-  </div></section>`;
 }
 
 /* ---------------- tournaments: facts, art and the list (#events) ----------------
@@ -5445,6 +5402,23 @@ let tzSel = null, tzPage = 0;
 // rows per page: as many as fit the window (about 110 px a card below the hero and filters), 3 to 12
 const tzFit = () => Math.max(3, Math.min(12, Math.floor((innerHeight - 290) / 110)));
 let TZ_PER = tzFit();
+// the real fit, measured once the list is on screen: rows between the list's top and the footer, so the page
+// never needs a scroll (tzFit above is only the first guess before anything is drawn)
+function tzFitNow() {
+  const ul = $("#tzList");
+  if (!ul || matchMedia("(max-width: 1100px)").matches) return tzFit();
+  const row = ul.querySelector(".evr"), h = Math.max((row && row.offsetHeight) || 0, TZ_ROWH, 96);
+  const gap = parseFloat(getComputedStyle(ul).rowGap) || 0;
+  const top = ul.getBoundingClientRect().top + scrollY;
+  const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
+  return Math.max(2, Math.min(12, Math.floor((innerHeight - top - foot - pad - 2 + gap) / (h + gap))));
+}
+function tzRefit() {
+  const n = tzFitNow();
+  if (n === TZ_PER) return;
+  const k = tzOrder().filter(tzShown).findIndex(e => e.slug === tzSel);
+  TZ_PER = n; tzPage = k > 0 ? Math.floor(k / TZ_PER) : 0; tzRefreshList();
+}
 const tzFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const TZ_ST = [["all", "All"], ["live", "Ongoing"], ["upcoming", "Upcoming"], ["finished", "Completed"]];
 function tzOrder() {
@@ -5540,7 +5514,8 @@ function tzListHtml() {
 const tzCount = n => n ? `${tzPage * TZ_PER + 1}–${Math.min(n, tzPage * TZ_PER + TZ_PER)} of ${n}` : "none";
 // the right column: the selected event's banner, facts, numbers, top teams and map pool
 function evPrevSide(e) {
-  const n = evTeamCount(e), rg = regionCount(e), seeds = [...evTeamsList(e)].filter(t => T[t]).sort((a, b) => eloRank(a) - eloRank(b));
+  // every team in the field: ranked teams by Elo first, then the rest (a team the model has no rating for still shows)
+  const n = evTeamCount(e), rg = regionCount(e), seeds = [...evTeamsList(e)].filter(isTeamSlot).sort((a, b) => eloRank(a) - eloRank(b) || a.localeCompare(b));
   const tiles = [[ICON.lineups, n || "TBA", "Teams"], [TZI.coin, prizeTxt(e) || "TBA", "Prize pool"], [TZI.globe, rg || "–", "Regions"], [TZI.bracket, fmtShort(e) || "TBA", "Format"]];
   const secs = tzSections(e).filter(([k]) => k !== "matchup");
   return `<section class="ho-p tzv" id="evSide" aria-labelledby="evT">
@@ -5551,13 +5526,14 @@ function evPrevSide(e) {
     <p class="tz-about">${esc(tzFacts(e))}</p>
     <dl class="tz-st">${tiles.map(([i, v, k]) => `<div>${i}<dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
     <header class="tz-sh"><h3>${seeds.length > 10 ? "The field" : "Top teams"} <span class="tz-more" id="tzTtMore"></span></h3>${n ? `<a class="ho-all" href="#e-${e.slug}.teams">View all teams${HI.arrow}</a>` : ""}</header>
-    ${seeds.length ? `<div class="tz-tt">${seeds.map(t => `<a href="#t-${T[t].slug}">${logo(t)}<b>${esc(shortName(t))}</b><span>${T[t].rank ? `#${T[t].rank} Elo` : "Unranked"}</span></a>`).join("")}</div>` : `<p class="empty">Teams to be announced.</p>`}
+    ${seeds.length ? `<div class="tz-tt">${seeds.map(t => teamA(t, `${logo(t)}<b>${esc(shortName(t))}</b><span>${T[t] && T[t].rank ? `#${T[t].rank} Elo` : "Unranked"}</span>`)).join("")}</div>` : `<p class="empty">Teams to be announced.</p>`}
     <a class="ho-btn tz-go" href="#e-${e.slug}">View tournament${HI.arrow}</a>
   </section>`;
 }
 function viewEvents() {
   TZ_PER = tzFit();
-  requestAnimationFrame(() => { tzFitStrips(); tzFitTeams(); });
+  const fitAll = () => { if (!$("#tzList")) return; tzFitStrips(); tzFitTeams(); tzRefit(); };
+  requestAnimationFrame(() => { fitAll(); if (document.fonts) document.fonts.ready.then(fitAll); });
   const all = tzOrder();
   if (!tzSel || !EV_BY[tzSel]) {
     tzSel = (all.find(e => e.status === "live") || all.find(e => e.status === "upcoming") || all[0] || {}).slug || null;
@@ -6513,196 +6489,347 @@ function viewTeams() {
     <div class="tgrid">${NAMES.map(n => `<a class="tcard" href="#t-${T[n].slug}">${logo(n, "lg")}<span class="cond">${esc(n)}</span><span class="small dim">${esc(eloLine(n))}</span></a>`).join("")}</div></section>`;
 }
 
-// A team's recent results: its S/A results as before, plus its lower-tier
-// series (t.lower, labelled by tier) dated inside the same span. Lower-tier
-// events are never tournaments on this site; their results are shown here only.
-function teamResults(t) {
-  const sa = t.results || [], lo = t.lower || [];
-  const from = sa.length >= 10 ? sa[sa.length - 1].date : "";
-  return [...sa, ...lo.filter(r => r.date >= from)].sort((a, b) => b.date.localeCompare(a.date));
+/* ---------- team page (#t-<slug>): one screen, no tabs, built from the home page's panels ----------
+   Two planes, kept apart. The rated plane (the bundle: DATA.teams, DATA.stats, the event matches) gives
+   everything the model makes: Elo, rank, the model's picks and the veto simulation. The context plane
+   (ctx/index.json and ctx/teams/<slug>.json, S/A + B-tier, rebuilt on every deploy by
+   context/context_export.py) gives the match history, the maps and the all-tier records: shown here,
+   never read by the model. Every team in either plane has a page; an unrated team shows Elo as N/A. */
+const CTX = { got: {}, wait: {} };
+function ctxLoad(key, url) {
+  if (key in CTX.got || CTX.wait[key]) return;
+  CTX.wait[key] = fetch(url, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    CTX.got[key] = j; delete CTX.wait[key];
+    if (key === "idx") { CTX.bySlug = null; QIDX = null; }
+    if (/^#(t-|e-|events)/.test(location.hash)) rerender();
+  });
 }
-function lowerNote() {
-  return DATA.lower_w ? `Lower-tier event, not tracked as a tournament here; counts in Elo at ${DATA.lower_w}x weight`
-    : "Lower-tier event, not tracked as a tournament here; shown for reference, not counted in the ratings";
+// the context index by slug and by name (null until ctx/index.json has loaded)
+function ctxIdx() {
+  const ix = CTX.got.idx;
+  if (!ix || !ix.teams) return null;
+  if (!CTX.bySlug) { CTX.bySlug = {}; CTX.byName = {}; for (const t of ix.teams) { CTX.bySlug[t.s] = t; CTX.byName[t.n] = t; } }
+  return { bySlug: CTX.bySlug, byName: CTX.byName };
+}
+const ctxEntry = n => (ctxIdx() || { byName: {} }).byName[n] || null;
+// a team's page link, for any team in either plane
+const teamSlug = n => T[n] ? T[n].slug : (ctxEntry(n) || {}).s || null;
+// the search line of a team known only from the context index
+const ctxLine = n => { const c = ctxEntry(n) || {}; return c.st === "unrated" ? `Unrated, Elo N/A${c.lp ? `, last played ${fmtDate(c.lp)}` : ""}` : `Unranked, Elo ${c.elo ?? "N/A"}`; };
+const teamA = (n, inner, cls = "") => teamSlug(n) ? `<a class="${cls}" href="#t-${teamSlug(n)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
+// rating state from the rated plane: unrated (no S/A series), provisional (1-4), rated (5+)
+const TM_ST = { rated: "Rated", provisional: "Provisional", unrated: "Unrated" };
+function tmState(n) {
+  const c = ctxEntry(n);
+  if (c) return c.st;
+  const k = T[n] ? T[n].series : 0;
+  return !k ? "unrated" : k < 5 ? "provisional" : "rated";
+}
+const TM = { range: "90", hist: "all" };
+const TM_RANGES = [["7", "7D"], ["30", "30D"], ["90", "90D"], ["season", "Season"]];
+const TMI = {
+  chart: svgI(`<path d="M4 4v16h16"/><path d="M7.5 15.5l4-4.5 3 3L20 7.5"/>`),
+  list: svgI(`<path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1"/><circle cx="4.6" cy="12" r="1"/><circle cx="4.6" cy="17.5" r="1"/>`),
+  map: svgI(`<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>`),
+  user: svgI(`<circle cx="12" cy="8.2" r="3.7"/><path d="M4.5 20.5c.9-4 3.8-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/>`),
+  check: svgI(`<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>`),
+};
+
+// the context results (both planes, newest first) as one shape; the bundle's S/A results when the
+// context file is missing (a local file:// preview), so the page still shows a history
+function tmResults(n, cx) {
+  if (cx && cx.results) return cx.results.map(r => ({ d: r.d, o: r.o, w: !!r.w, sc: r.sc, ev: r.ev, t: r.t, p: r.p, env: r.env, m: r.m || [] }));
+  return ((T[n] || {}).results || []).map(r => ({ d: r.date, o: r.opp, w: r.won, sc: r.score, ev: r.event, t: "", p: "rated", env: "unknown", m: [] }));
+}
+// series and maps won and lost over the last `days` days (results dated before the site's day)
+function tmRec(rs, days) {
+  const from = days ? daysBefore(DATA.as_of, days) : "";
+  let w = 0, l = 0, mw = 0, ml = 0;
+  for (const r of rs) if (r.d >= from) { r.w ? w++ : l++; for (const [, x] of r.m) x ? mw++ : ml++; }
+  return { w, l, mw, ml };
 }
 
-function spark(trace) {
-  if (trace.length < 2) return `<p class="empty">Not enough series to chart.</p>`;
-  const W = 560, H = 150, L = 36, R = 10, Tp = 12, B = 22;
-  const ys = trace.map(p => p[1]);
-  const lo = Math.floor((Math.min(...ys) - 10) / 25) * 25, hi = Math.ceil((Math.max(...ys) + 10) / 25) * 25;
-  const x = i => L + i * (W - L - R) / (trace.length - 1);
-  const y = v => Tp + (hi - v) * (H - Tp - B) / (hi - lo);
-  const pts = trace.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Elo after each of the last ${trace.length} series, from ${ys[0]} to ${ys[ys.length - 1]}" data-trace="${esc(JSON.stringify(trace))}" data-geo="${L},${R},${Tp},${B},${lo},${hi},${W},${H}">
-    ${[lo, Math.round((lo + hi) / 2), hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${v}</text>`).join("")}
-    <polygon points="${L},${H - B} ${pts} ${x(trace.length - 1)},${H - B}" fill="var(--ct)" fill-opacity=".12"/>
-    <polyline points="${pts}" fill="none" stroke="var(--ct)" stroke-width="2"/>
-    <circle cx="${x(trace.length - 1)}" cy="${y(ys[ys.length - 1])}" r="4" fill="var(--ct)"/>
-    <text x="${L}" y="${H - 6}" font-size="10" fill="var(--dim)">${fmtDate(trace[0][0])}</text>
-    <text x="${W - R}" y="${H - 6}" font-size="10" fill="var(--dim)" text-anchor="end">${fmtDate(trace[trace.length - 1][0])}</text>
-    <g class="hover" visibility="hidden"><line y1="${Tp}" y2="${H - B}" stroke="var(--dim)" stroke-dasharray="3 3"/><circle r="4" fill="var(--t)"/><text font-size="11" fill="var(--text)"></text></g>
-  </svg>`;
-}
-
-// the current competitive map pool: the pool of the most recent tournament that lists one
-function activePool() {
-  const e = [...EV].filter(x => x.pool && x.pool.length && x.start <= DATA.as_of).sort((p, q) => q.start.localeCompare(p.start))[0];
-  return e && e.pool.length ? e.pool : DATA.pool;
-}
-/* ---------- team page: clean header, one fixed-size tab panel, a constant right column ---------- */
-// Everything is read from the bundle (DATA.teams, DATA.stats, the events), which every deploy rebuilds after the
-// refresh workflows push new data, so the page is never older than the latest refresh.
-const TP = { tab: "overview" };
-const TP_TABS = [["overview", "Overview"], ["history", "Match history"], ["roster", "Roster"], ["maps", "Maps"], ["stats", "Stats"]];
-const tpFollowed = n => { try { return ((window.FO_ALERTS && window.FO_ALERTS.load()) || {}).teams?.includes(n); } catch (_) { return false; } };
-const tpCard = (title, body, extra = "", cls = "") => `<section class="tp-c ${cls}"><header class="tp-ch"><h2>${title}</h2>${extra}</header>${body}</section>`;
-
-function tpLast5(s) {
-  const rows = (s && s.recent || []).slice(0, 5);
-  if (!rows.length) return `<p class="empty">No series in the last 180 days.</p>`;
-  return `<div class="tp-l5">${rows.map(([d, opp, a, b]) => { const w = a > b;
-    return `<a class="tp-l5c" ${T[opp] ? `href="#t-${T[opp].slug}"` : ""} title="${esc(`${opp}, ${fmtDate(d)}`)}">${logo(opp, "sm")}<span><b class="wl ${w ? "W" : "L"}">${w ? "W" : "L"}</b><em>${a}-${b}</em></span><small>${fmtDay(d)}</small></a>`; }).join("")}</div>`;
-}
-function tpRosterRows(n, full) {
-  const L = lineupOf(n, null), S = (DATA.stats || {}).players || {};
-  if (!L.players.length) return `<p class="empty">Lineup not announced yet.</p>`;
-  const rows = L.players.map(p => {
-    const k = pkey(p.id), st = (S[k] || {}).teams || [], cur = st.find(x => x.team === n), all = S[k] || {};
-    return `<tr><td><a class="tp-pl" ${pext(p.id)}>${flag(p.flag)}<span><b>${esc(p.id)}</b><small>${esc(p.name || "")}</small></span></a></td>
-      <td>${p.igl ? `<span class="tp-role igl">IGL</span>` : p.standin ? `<span class="tp-role si">Stand-in</span>` : `<span class="tp-role">Player</span>`}</td>
-      <td class="n">${cur ? cur.n : "-"}</td><td class="n">${cur ? tcPct(cur.w, cur.n) : "-"}</td><td class="n dim">${cur ? fmtDate(cur.from) : "-"}</td>
-      ${full ? `<td class="n">${all.n || "-"}</td><td class="n">${all.n ? tcPct(all.w, all.n) : "-"}</td><td class="n">${all.ev || "-"}</td>` : ""}</tr>`;
-  }).join("");
-  return `<div class="tc-scroll"><table class="tp-tb"><thead><tr><th>Player</th><th>Role</th><th class="n" title="Series with this team">Series</th><th class="n" title="Series won with this team">Won</th><th class="n">Since</th>
-    ${full ? `<th class="n" title="Series in the whole career on record">Career</th><th class="n">Career won</th><th class="n">Events</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${L.coach.length ? `<p class="tp-foot">Coach: ${L.coach.map(c => `<b>${esc(c.id)}</b>`).join(", ")}${L.subs.length ? ` · Bench: ${L.subs.map(x => plink(x.id)).join(", ")}` : ""}</p>` : ""}`;
-}
-function tpMapsMini(s) {
-  const rows = Object.entries(s && s.maps || {}).sort((p, q) => q[1].n - p[1].n).slice(0, 7);
-  if (!rows.length) return `<p class="empty">No maps in the last 180 days.</p>`;
-  return `<table class="tp-tb"><thead><tr><th>Map</th><th class="n">Played</th><th class="n">W-L</th><th>Win rate</th></tr></thead><tbody>${rows.map(([m, v]) => { const wr = v.n ? v.w / v.n : 0;
-    return `<tr${v.n < 3 ? ` class="few"` : ""}><td><span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b></span></td><td class="n">${v.n}</td><td class="n">${v.w}-${v.n - v.w}</td>
-      <td><span class="tp-wr"><span>${tcPct(v.w, v.n, 1)}</span><span class="tp-bar"><b class="${wr >= .5 ? "up" : "dn"}" style="width:${(wr * 100).toFixed(1)}%"></b></span></span></td></tr>`; }).join("")}</tbody></table>`;
-}
-function tpKey(n, s) {
-  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null;
-  const [w9, l9] = s ? s.rec.d90 : [0, 0], [mw, ml] = s ? s.rec.maps90 : [0, 0], st = s && s.streak;
-  const k = (big, lbl, sub, cls = "") => `<div class="tp-k"><b class="${cls}">${big}</b><span>${lbl}</span><small>${sub}</small></div>`;
-  return `<div class="tp-keys">${[
-    k(r ? `#${r.now}` : "-", "Elo rank", mv == null ? (r ? "new" : "") : mv > 0 ? `<span class="win">▲ ${mv}</span> in 30 days` : mv < 0 ? `<span class="loss">▼ ${-mv}</span> in 30 days` : "no change"),
-    k(tcPct(w9, w9 + l9, 1), "Series won", `${w9}W - ${l9}L, 90 days`),
-    k(tcPct(mw, mw + ml, 1), "Maps won", `${mw}-${ml}, 90 days`),
-    k(st ? `${st[0]}${st[1]}` : "-", "Streak", s ? `best run ${Math.max(s.best, st && st[0] === "W" ? st[1] : 0)}` : "", st ? (st[0] === "W" ? "win" : "loss") : ""),
+/* the stat tiles */
+function tmTiles(n, cx, rs) {
+  const t = T[n], c = ctxEntry(n), s = scT(n), st = tmState(n);
+  // rank is the site's ranking only (T[n].rank); the context index also ranks teams the site leaves off,
+  // so its number can repeat a site rank
+  const elo = t ? t.elo : c ? c.elo : null, rank = t ? t.rank : null;
+  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null, rr = t ? regionRank(n) : null;
+  const d30 = tmRec(rs, 30), d90 = tmRec(rs, 90);
+  // the current run (newest first) and the longest winning run on record
+  const sk = rs.length ? [rs[0].w ? "W" : "L", rs.findIndex(x => x.w !== rs[0].w) < 0 ? rs.length : rs.findIndex(x => x.w !== rs[0].w)] : null;
+  let best = 0, cur = 0;
+  for (const x of rs) { cur = x.w ? cur + 1 : 0; best = Math.max(best, cur); }
+  const env = k => { const e = rs.filter(x => x.env === k && x.d >= daysBefore(DATA.as_of, 365)); const w = e.filter(x => x.w).length; return e.length ? [w, e.length] : null; };
+  const lan = env("lan"), onl = env("online");
+  const tile = (lbl, big, sub, tip = "", cls = "") => `<div class="tm-k${cls ? ` ${cls}` : ""}"${tip ? ` title="${esc(tip)}"` : ""}><span>${lbl}</span><b>${big}</b><small>${sub}</small></div>`;
+  return `<div class="tm-ks">${[
+    tile("Elo", elo == null ? "N/A" : elo, st === "unrated" ? "no series yet" : st === "provisional" ? "provisional, under 5 series" : "series Elo", "The model's rating", "acc"),
+    tile("World rank", rank ? `#${rank}${mv ? `<em class="${mv > 0 ? "win" : "loss"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</em>` : ""}` : "-", rank ? (mv == null ? "new in 30 days" : mv ? "move in 30 days" : "same as 30 days ago") : "not ranked (no series in 90 days)", "Our Elo ranking: teams with a series in the last 90 days"),
+    tile("Region rank", rr ? `#${rr}` : "-", rr ? esc(REGION[regionOf(n)]) : "not ranked"),
+    tile("Peak rank", s && s.peak ? `#${s.peak[0]}` : "-", s && s.peak ? `first on ${fmtDay(s.peak[1])}, 52 weeks` : "not ranked in 52 weeks"),
+    tile("Last 30 days", `${d30.w}-${d30.l}`, d30.w + d30.l ? `${tcPct(d30.w, d30.w + d30.l)} series won` : "no series"),
+    tile("Last 90 days", `${d90.w}-${d90.l}`, `maps ${d90.mw}-${d90.ml}`),
+    tile("Streak", sk ? `${sk[0]}${sk[1]}` : "-", `best run ${best}`, "", sk ? (sk[0] === "W" ? "win" : "loss") : ""),
+    tile("LAN / online", `${lan ? tcPct(lan[0], lan[1]) : "-"}<i>/</i>${onl ? tcPct(onl[0], onl[1]) : "-"}`, `series won, 365 days${lan || onl ? `, ${(lan || [0, 0])[1]} / ${(onl || [0, 0])[1]}` : ""}`),
+    tile("Overtime", s && s.ot[1] ? tcPct(s.ot[0], s.ot[1]) : "-", s && s.ot[1] ? `${s.ot[0]} of ${s.ot[1]} maps, 180 days` : "no maps with rounds"),
+    tile("On record", rs.length, cx && cx.profile && cx.profile.first_seen ? `series since ${fmtDay(cx.profile.first_seen)} ${cx.profile.first_seen.slice(0, 4)}` : "series in the data"),
   ].join("")}</div>`;
 }
-function tpBody(n, t, s, evs) {
-  const tab = TP_TABS.some(([k]) => k === TP.tab) ? TP.tab : "overview";
-  if (tab === "history") {
-    return `${s ? tpCard("Recent series", tcRecent(s.recent, t.elo), `<small>newest 12 in 180 days · opponent Elo before the day</small>`) : ""}
-      ${tpCard("All recent results", `<div class="res">${teamResults(t).map(r => `<div class="r">
-      <span class="wl ${r.won ? "W" : "L"}">${r.won ? "W" : "L"}</span>
-      <span style="min-width:0"><span class="opp">${logo(r.opp, "sm")}<span>${esc(r.opp)}</span></span><span class="ev">${r.tier ? `<span class="chip plain lt" title="${esc(lowerNote())}">${esc(r.tier)}</span>` : ""}${esc(r.event)}, ${fmtDate(r.date)}</span></span>
-      <span>${esc(r.score)}</span></div>`).join("") || `<p class="empty">No results in the data.</p>`}</div>`, (t.lower || []).length ? `<small>events not tracked here are labelled by tier</small>` : "")}`;
-  }
-  if (tab === "roster") {
-    return `${tpCard("Active roster", tpRosterRows(n, true), `<small>series and wins with ${esc(shortName(n))}, from published lineups</small>`)}
-      ${rfPanel(rfSides(rfTool(null, n, null), n, null))}
-      ${s ? tpCard("Lineup eras", tcEras(s.eras), `<small>the same five, newest first; new players highlighted</small>`) : ""}`;
-  }
-  if (tab === "maps") {
-    return s ? `${tcMapTable(s, n)}${tpCard("Series scorelines", tcScorelines(s.sl), `<small>best of three, 180 days</small>`)}` : `<p class="empty">No map data for this team.</p>`;
-  }
-  if (tab === "stats") {
-    return `${s ? tcTiles(n, s) : ""}
-      ${tpCard("Elo history", s ? tcEloChart(s.elo) : spark(t.trace), `<small>${s ? "weekly, last 52 weeks; hover a point" : "last series"}</small>`)}
-      ${evs.length ? teamFinishes(n, evs) : ""}
-      <div class="tnx">${teamNotes(n)}</div>`;
-  }
-  // overview
-  const loc = [t.location, REGION[regionOf(n)] || ""].filter(Boolean).join(" · "), rr = regionRank(n);
-  return `<div class="tp-ov">
-    ${tpCard("Team info", `<div class="tp-info">${logo(n, "lg")}<div><b>${esc(n)}</b><span>${esc(loc)}</span></div></div>
-      <dl class="tp-dl"><div><dt>Elo rank</dt><dd>${t.rank ? `#${t.rank} <small>Elo ${t.elo}</small>` : "-"}</dd></div>
-        <div><dt>Region rank</dt><dd>${rr ? `#${rr} <small>${esc(REGION[regionOf(n)])}</small>` : "-"}</dd></div>
-        <div><dt>Series on record</dt><dd>${s ? `${s.rec.all[0] + s.rec.all[1]} <small>since 2023</small>` : t.series}</dd></div></dl>
-      ${s && s.elo && s.elo.length > 1 ? `<h3 class="tp-sub">Elo, last 52 weeks</h3><div class="tp-mini">${tcEloChart(s.elo)}</div>` : ""}`, "", "tp-infoc")}
-    ${tpCard("Key stats", tpKey(n, s) + `<h3 class="tp-sub">Last 5 series</h3>${tpLast5(s)}`, "", "tp-keyc")}
-    ${tpCard("Roster", tpRosterRows(n, false), `<a class="tp-all" href="#t-${t.slug}" data-tpt="roster">Full roster ${HI.arrow}</a>`, "tp-rosc")}
-    ${tpCard("Maps", tpMapsMini(s), `<small>last 180 days, by maps played</small><a class="tp-all" href="#t-${t.slug}" data-tpt="maps">All maps ${HI.arrow}</a>`, "tp-mapc")}
-  </div>`;
-}
-// right column: rankings around the team, its next match and the matches after it (the same on every tab)
-function tpRankings(n, t) {
-  const er = ((DATA.stats || {}).elo_rank || []).slice().sort((a, b) => a[2] - b[2]);
-  const i = er.findIndex(x => x[0] === n);
-  const win = (arr, j) => arr.slice(Math.max(0, Math.min(j - 2, arr.length - 5)), Math.max(0, Math.min(j - 2, arr.length - 5)) + 5);
-  const mv = x => x == null ? "" : x > 0 ? `<em class="win">▲${x}</em>` : x < 0 ? `<em class="loss">▼${-x}</em>` : `<em class="dim">–</em>`;
-  const world = i < 0 ? `<p class="empty">Not in the Elo ranking.</p>` : win(er, i).map(([tm, elo, now, ago]) => `<a class="tp-rk${tm === n ? " me" : ""}" href="#t-${T[tm] ? T[tm].slug : ""}"><b>#${now}</b>${logo(tm, "sm")}<span>${esc(shortName(tm))}</span><i>${elo}</i>${mv(ago == null ? null : ago - now)}</a>`).join("");
-  // the team's region (Europe / Americas / Asia, the grouping the Match Center filter uses): the
-  // same Elo ranking, counted among the ranked teams of that region
-  let region = "";
-  const rg = regionOf(n), inRg = rg ? er.filter(x => T[x[0]] && regionOf(x[0]) === rg) : [];
-  const j = inRg.findIndex(x => x[0] === n);
-  if (j >= 0) region = win(inRg, j).map(([tm, elo, now, ago]) => `<a class="tp-rk${tm === n ? " me" : ""}" href="#t-${T[tm].slug}"><b>#${inRg.findIndex(x => x[0] === tm) + 1}</b>${logo(tm, "sm")}<span>${esc(shortName(tm))}</span><i>${elo}</i></a>`).join("");
-  const which = TP.rk === "region" && region ? "region" : "world";
-  return tpCard("Team rankings", `<nav class="tp-rkt"><button type="button" data-tprk="world" class="${which === "world" ? "on" : ""}">World (Elo)</button>${region ? `<button type="button" data-tprk="region" class="${which === "region" ? "on" : ""}">${esc(REGION[rg] || rg)} (Elo)</button>` : ""}</nav>
-    <div class="tp-rks">${which === "region" ? region : world}</div>`, "", "tp-rkc");
-}
-function tpNext(n) {
-  const key = m => mxT(m);
-  const list = Object.values(MATCH).filter(m => !m.finished && (m.t1 === n || m.t2 === n) && m.day && m.day >= daysBefore(DATA.as_of, 1)).sort((a, b) => key(a) - key(b));
-  const nx = list[0];
-  let next = `<p class="empty">No scheduled match in the data.</p>`;
-  if (nx) {
-    const opp = nx.t1 === n ? nx.t2 : nx.t1, pb = isTeamSlot(nx.t1) && isTeamSlot(nx.t2) ? mxPB(nx) : null, q = pb ? (nx.t1 === n ? pb.p : 1 - pb.p) : null;
-    next = `<p class="tp-nxw">${isLive(nx) ? `<b class="tc-live">LIVE</b>` : esc(dayTime(nx))}</p><p class="tp-nxe">${esc(EV_BY[nx.ev].name)} · ${esc(nx.stage || "")} · Bo${boOf(nx)}</p>
-      <div class="tp-nxm"><span>${logo(n, "lg")}<b>${esc(shortName(n))}</b>${q != null ? `<em class="${q >= .5 ? "win" : "loss"}">${displayPercent([q, 1 - q], 0)[0]}%</em>` : ""}</span><i>vs</i>
-        <span>${isTeamSlot(opp) ? logo(opp, "lg") : `<span class="tp-ini lg">?</span>`}<b>${esc(isTeamSlot(opp) ? shortName(opp) : "TBD")}</b>${q != null ? `<em class="${q < .5 ? "win" : "loss"}">${displayPercent([q, 1 - q], 0)[1]}%</em>` : ""}</span></div>
-      <a class="tp-btn" href="#m-${nx.id}">View match details ${HI.arrow}</a>`;
-  }
-  const rest = list.slice(1, 6);
-  const up = rest.length ? rest.map(m => { const opp = m.t1 === n ? m.t2 : m.t1;
-    return `<a class="tp-up" href="#m-${m.id}"><span class="tp-upd"><b>${esc(fmtDay(mxDay(m)))}</b><small>${esc(clock(m.when) || "TBA")}</small></span><span class="tp-upo">${isTeamSlot(opp) ? logo(opp, "sm") : ""}<b>${esc(isTeamSlot(opp) ? shortName(opp) : "TBD")}</b><small>${esc(shortEv(EV_BY[m.ev].name))}</small></span></a>`; }).join("")
-    : `<p class="empty">Nothing else scheduled yet.</p>`;
-  return tpCard("Next match", next, "", "tp-nxc") + tpCard("Upcoming matches", up, "", "tp-upc");
+
+function tmHero(n, cx, rs) {
+  const t = T[n], st = tmState(n), fol = tpFollowed(n);
+  const loc = [t && t.location, t && REGION[regionOf(n)]].filter(Boolean);
+  const c = ctxEntry(n);
+  const why = st === "unrated" ? "No series yet" : st === "provisional" ? `${t ? t.series : c ? c.rs : 0} of 5 series` : `${t ? t.series : c ? c.rs : 0} series`;
+  return `<section class="ho-p tm-hero" style="${tcVars(n)}">
+    <div class="tm-id"><span class="tm-logo">${logo(n, "xl")}</span>
+      <div class="tm-meta">${loc.length ? `<p class="tm-loc">${loc.map(esc).join("<i>•</i>")}</p>` : ""}
+      <p class="tm-st"><span class="tm-chip ${st}">${TM_ST[st]}</span><span>${esc(why)}</span></p></div>
+      <div class="tm-acts"><button type="button" class="tm-btn${fol ? " on" : ""}" data-tpfol="${esc(n)}" aria-pressed="${!!fol}">${MC_I.star}${fol ? "Following" : "Follow team"}</button>
+        ${CMP_NAMES.includes(n) ? `<a class="tm-btn" href="#home" data-cmp="${esc(n)}">${MC_I.pad}Put in a matchup</a>` : ""}</div>
+    </div>
+    ${tmTiles(n, cx, rs)}
+  </section>`;
 }
 
-function viewTeam(slugv) {
-  const n = BY_SLUG[slugv];
-  if (!n) return `<p>Team not found. <a class="btn" href="#rankings">All teams</a></p>`;
-  const t = T[n], s = scT(n);
-  const evs = t.events.map(x => EV_BY[x]).filter(Boolean).sort((a, b) => b.start.localeCompare(a.start));
-  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null;
-  const w30 = t.form30 == null ? null : Math.round(t.form30 * t.n30);
-  const L = lineupOf(n, null), fol = tpFollowed(n);
-  const loc = [t.location, REGION[regionOf(n)] || ""].filter(Boolean);
-  const eloBar = r ? Math.max(4, Math.min(100, (r.elo - 1200) / 7)) : 0;
-  return `<div class="tp" style="${tcVars(n)}">
-  <header class="tp-hd">
-    <div class="tp-id">${logo(n, "xl")}<div><span class="tp-kick">Team</span><h1>${esc(n)}</h1>
-      <p class="tp-loc">${loc.map(esc).join(`<i>•</i>`)}</p>
-      <div class="tp-acts"><button type="button" class="tp-btn${fol ? " on" : ""}" data-tpfol="${esc(n)}" aria-pressed="${!!fol}">${MC_I.star}${fol ? "Following" : "Follow team"}</button>
-        ${CMP_NAMES.includes(n) ? `<a class="tp-btn" href="#home" data-cmp="${esc(n)}">${MC_I.pad}Put in a matchup</a>` : ""}</div></div></div>
-    <div class="tp-tiles">
-      <div class="tp-tile rank"><span>World rank</span><b>${r ? `#${r.now}` : "-"}${mv ? `<em class="${mv > 0 ? "win" : "loss"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</em>` : ""}</b><small>Elo ${t.elo}</small><i class="tp-eb"><i style="width:${eloBar.toFixed(0)}%"></i></i></div>
-      <div class="tp-tile"><span>Record, last 30 days</span><b>${w30 == null ? "-" : `${w30} - ${t.n30 - w30}`}</b><small>${w30 == null ? "no series" : `<strong>${pct(t.form30)}</strong> win rate`}</small></div>
-      <div class="tp-tile"><span>Active roster</span><b>${L.players.length}<small>/ 5</small></b><small>players</small></div>
-    </div>
-  </header>
-  <div class="tp-grid">
-    <div class="tp-main">
-      <nav class="tp-tabs" aria-label="Team sections">${TP_TABS.map(([k, l]) => `<button type="button" data-tpt="${k}" class="${TP.tab === k ? "on" : ""}"${TP.tab === k ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</nav>
-      <div class="tp-body" id="tpBody">${tpBody(n, t, s, evs)}</div>
-    </div>
-    <aside class="tp-side">${tpRankings(n, t)}${tpNext(n)}</aside>
-  </div></div>`;
+/* Elo chart: the series Elo after each S/A series (T[n].trace), over 7 / 30 / 90 days or the season.
+   The SVG is drawn at the panel's own pixel size after layout (tmDrawElo), so it fills the panel. */
+function tmEloPanel(n) {
+  const t = T[n], tr = t && t.trace || [];
+  const seg = `<div class="seg" role="group" aria-label="Elo chart range">${TM_RANGES.map(([k, l]) => `<button type="button" data-tmr="${k}" aria-pressed="${TM.range === k}">${l}</button>`).join("")}</div>`;
+  return `<section class="ho-p tm-elo"><header class="ho-h">${TMI.chart}<div><h2>Elo rating</h2></div>${tr.length > 1 ? seg : ""}</header>
+    ${tr.length > 1 ? `<div class="tm-chart" id="tmChart" data-team="${esc(n)}"></div>`
+      : `<p class="empty">${tmState(n) === "unrated" ? "No Elo yet." : "Not enough series to chart."}</p>`}</section>`;
 }
+function tmEloPts(n) {
+  const tr = (T[n] && T[n].trace) || [];
+  if (tr.length < 2) return [];
+  const cut = TM.range === "season" ? `${DATA.as_of.slice(0, 4)}-01-01` : daysBefore(DATA.as_of, +TM.range);
+  const inR = tr.filter(p => p[0] >= cut), before = tr.filter(p => p[0] < cut);
+  // the Elo held at the start of the range (carried from the last series before it) and up to today
+  const pts = [...(before.length ? [[cut, before[before.length - 1][1], 1]] : []), ...inR.map(p => [p[0], p[1], 0])];
+  if (pts.length && pts[pts.length - 1][0] < DATA.as_of) pts.push([DATA.as_of, pts[pts.length - 1][1], 1]);
+  return pts.filter((p, i) => !pts[i + 1] || pts[i + 1][0] !== p[0]);
+}
+// a monotone cubic through the points: smooth, and it never overshoots a real value
+function tmCurve(P) {
+  const n = P.length, dx = [], sl = [], m = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; sl[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+  m[0] = sl[0]; m[n - 1] = sl[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = sl[i - 1] * sl[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / sl[i - 1] + (dx[i] + 2 * dx[i - 1]) / sl[i]);
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3;
+    d += ` C${(P[i][0] + h).toFixed(1)},${(P[i][1] + m[i] * h).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)},${(P[i + 1][1] - m[i + 1] * h).toFixed(1)} ${P[i + 1][0].toFixed(1)},${P[i + 1][1].toFixed(1)}`; }
+  return d;
+}
+function tmDrawElo() {
+  const box = document.getElementById("tmChart");
+  if (!box) return;
+  const n = box.dataset.team, pts = tmEloPts(n), W = box.clientWidth, H = box.clientHeight;
+  if (W < 50 || H < 50) return;
+  if (pts.length < 2) { box.innerHTML = `<p class="empty">No series in this range.</p>`; return; }
+  const L = 44, R = 62, Tp = 20, B = 26;
+  const ys = pts.map(p => p[1]), mn = Math.min(...ys), mx = Math.max(...ys);
+  const step = mx - mn > 200 ? 50 : mx - mn > 60 ? 25 : 10;
+  const lo = Math.floor((mn - 6) / step) * step, hi = Math.ceil((mx + 6) / step) * step;
+  const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
+  const x = d => L + (Date.parse(d) - t0) / (t1 - t0 || 1) * (W - L - R), y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
+  let grid = [];
+  for (let v = lo; v <= hi; v += step) grid.push(v);
+  while (grid.length > 6) grid = grid.filter((_, i) => i % 2 === 0);
+  // date ticks: days for 7D / 30D, months beyond
+  const ticks = [], days = (t1 - t0) / 864e5;
+  if (days <= 45) { const every = days <= 10 ? 1 : 7; for (let k = 0; k <= days; k += every) ticks.push(new Date(t0 + k * 864e5).toISOString().slice(0, 10)); }
+  else { const d = new Date(pts[0][0] + "T00:00:00Z"); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1); while (d.getTime() <= t1) { ticks.push(d.toISOString().slice(0, 10)); d.setUTCMonth(d.getUTCMonth() + 1); } }
+  let lastX = -1e9;
+  const tk = ticks.filter(d => { const xx = x(d); if (xx - lastX < 56 || xx > W - R - 16) return false; lastX = xx; return true; });
+  const P = pts.map(p => [x(p[0]), y(p[1])]), path = tmCurve(P);
+  const last = P[P.length - 1], now = ys[ys.length - 1], up = now >= ys[0];
+  const iPk = ys.indexOf(mx), pk = P[iPk];
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(`Elo of ${n}, ${TM.range === "season" ? "this season" : `last ${TM.range} days`}: from ${ys[0]} to ${now}, high ${mx}, low ${mn}`)}">
+    <defs>
+      <linearGradient id="tmFill" x1="0" y1="${Tp}" x2="0" y2="${H - B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--acc)" stop-opacity=".34"/><stop offset=".55" stop-color="var(--acc)" stop-opacity=".1"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>
+      <linearGradient id="tmStroke" x1="${L}" y1="0" x2="${W - R}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/><stop offset="1" stop-color="var(--acc)"/></linearGradient>
+    </defs>
+    ${grid.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line2)" stroke-dasharray="2 5"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${v}</text>`).join("")}
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line2)"/>
+    ${tk.map(d => `<text x="${x(d).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--dim)">${days <= 45 ? fmtDay(d) : MONTHS[+d.slice(5, 7) - 1]}</text>`).join("")}
+    <path d="${path} L${last[0].toFixed(1)},${H - B} L${P[0][0].toFixed(1)},${H - B} Z" fill="url(#tmFill)"/>
+    <path d="${path}" fill="none" stroke="url(#tmStroke)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${mx > ys[0] && iPk < P.length - 1 ? `<circle cx="${pk[0].toFixed(1)}" cy="${pk[1].toFixed(1)}" r="3" fill="var(--acc)"/><text x="${Math.max(L + 34, Math.min(W - R - 34, pk[0])).toFixed(1)}" y="${(pk[1] - 11).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)" letter-spacing=".02em">Peak ${mx}</text>` : ""}
+    <line x1="${last[0].toFixed(1)}" x2="${W - R + 6}" y1="${last[1].toFixed(1)}" y2="${last[1].toFixed(1)}" stroke="var(--acc)" stroke-opacity=".5" stroke-dasharray="2 3"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.6" fill="var(--acc)" stroke="var(--panel)" stroke-width="1.5"/>
+    <g transform="translate(${W - R + 8},${(last[1] - 11).toFixed(1)})"><rect width="${R - 12}" height="22" rx="4" fill="var(--bg)" stroke="${up ? "var(--acc)" : "var(--loss)"}" stroke-opacity=".7"/><text x="${(R - 12) / 2}" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="${up ? "var(--acc)" : "var(--loss)"}">${now}</text></g>
+    <g class="tm-hv" visibility="hidden"><line y1="${Tp}" y2="${H - B}" stroke="var(--text)" stroke-opacity=".35" stroke-dasharray="3 3"/><circle r="4" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/></g>
+  </svg><div class="tm-tip" hidden></div>`;
+  box._pts = pts.map((p, i) => ({ x: P[i][0], y: P[i][1], p }));
+}
+// the S/A series behind a chart point (the context file's rated results, by date)
+function tmEloTip(n, p, prev) {
+  const cx = CTX.got[`t:${teamSlug(n)}`], day = p[0];
+  const games = cx && cx.results ? cx.results.filter(r => r.p === "rated" && r.d === day) : ((T[n] || {}).results || []).filter(r => r.date === day).map(r => ({ o: r.opp, w: r.won ? 1 : 0, sc: r.score, ev: r.event }));
+  const dv = prev == null ? null : p[1] - prev;
+  return `<b>${p[2] ? (day === DATA.as_of ? "Today" : `From ${fmtDate(day)}`) : fmtDate(day)}</b><span>Elo <strong>${p[1]}</strong>${dv ? ` <em class="${dv > 0 ? "win" : "loss"}">${tcSign(dv)}</em>` : ""}</span>
+    ${p[2] ? "" : games.slice(0, 3).map(g => `<span class="tm-tg"><i class="${g.w ? "win" : "loss"}">${g.w ? "W" : "L"}</i> ${esc(g.sc || "")} vs ${esc(shortName(g.o))}</span>`).join("")}`;
+}
+document.addEventListener("pointermove", e => {
+  const box = e.target.closest && e.target.closest("#tmChart");
+  if (!box || !box._pts) return;
+  const r = box.getBoundingClientRect(), mx = e.clientX - r.left;
+  let k = 0;
+  box._pts.forEach((q, i) => { if (Math.abs(q.x - mx) < Math.abs(box._pts[k].x - mx)) k = i; });
+  const q = box._pts[k], g = box.querySelector(".tm-hv"), tip = box.querySelector(".tm-tip");
+  g.setAttribute("visibility", "visible");
+  g.querySelector("line").setAttribute("x1", q.x); g.querySelector("line").setAttribute("x2", q.x);
+  g.querySelectorAll("circle").forEach(c => { c.setAttribute("cx", q.x); c.setAttribute("cy", q.y); });
+  tip.innerHTML = tmEloTip(box.dataset.team, q.p, k ? box._pts[k - 1].p[1] : null);
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = `${Math.min(r.width - tw - 4, Math.max(4, q.x + 12 + tw > r.width ? q.x - tw - 12 : q.x + 12))}px`;
+  tip.style.top = `${Math.max(4, Math.min(r.height - th - 4, q.y - th / 2))}px`;
+});
+document.addEventListener("pointerout", e => {
+  const box = e.target.closest && e.target.closest("#tmChart");
+  if (!box || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+  const g = box.querySelector(".tm-hv"), tip = box.querySelector(".tm-tip");
+  if (g) g.setAttribute("visibility", "hidden");
+  if (tip) tip.hidden = true;
+});
+
+/* the model's picks for this team: the home page's Latest results rows, newest first */
+function tmPicks(n) {
+  const ms = Object.values(MATCH).filter(m => m.finished && m.pred && (m.t1 === n || m.t2 === n) && m.w1 !== m.w2 && !mxHidden(m))
+    .sort((p, q) => ((q.day || "") + (q.when || "")).localeCompare((p.day || "") + (p.when || "")));
+  return `<section class="ho-res ho-p tm-picks" aria-labelledby="tmPkT"><header class="ho-h">${HI.clock}<div><h2 id="tmPkT">Model's picks</h2></div></header>
+    ${ms.length ? `<div class="tm-scroll">${ms.map(m => hoResRow(m).replace('class="ho-rr"', `class="ho-rr ${winnerOf(m) === n ? "won" : "lost"}"`)).join("")}</div><a class="ho-rf" href="#record" data-tmrec="${esc(n)}"><span>Every call</span>${HI.arrow}</a>`
+      : `<p class="empty">${tmState(n) === "unrated" ? "No calls for this team yet." : "No finished series with a model call for this team yet."}</p>`}</section>`;
+}
+
+/* per map: of the times a map was played in this team's finished S/A series, how often the
+   simulated veto had it (a pick or the decider) */
+function tmVetoMaps(n) {
+  const per = {};
+  for (const m of Object.values(MATCH)) {
+    if (!m.finished || !m.pred || !(m.maps || []).length || (m.t1 !== n && m.t2 !== n)) continue;
+    const V = vetoFor(decode(m.pred), [1, 3, 5].includes(m.bo) ? m.bo : 3);
+    if (!V || !V.maps) continue;
+    const played = m.maps.map(x => x.map), full = played.length >= V.maps.length;
+    for (const mp of new Set([...V.veto.map(x => x.map), ...played])) {
+      const step = V.veto.find(x => x.map === mp);
+      // a decider the series never reached (a 2-0) says nothing either way
+      if (step && step.verb === "decider" && !full && !played.includes(mp)) continue;
+      const simIn = !!step && step.verb !== "bans", r = per[mp] || (per[mp] = [0, 0]);
+      r[1]++; if (simIn === played.includes(mp)) r[0]++;
+    }
+  }
+  return per;
+}
+
+/* roster: the matchup page's player cards (each opens the player's HLTV page) */
+function tmRoster(n, cx) {
+  let L = lineupOf(n, null);
+  const ro = cx && cx.roster;
+  if (!L.players.length && ro && ro.five && ro.five.length) L = { players: ro.five.map(k => ({ ...(DATA.players[k] || { id: k, name: "" }), id: (DATA.players[k] || {}).id || k })), coach: [], subs: [] };
+  const S = (DATA.stats || {}).players || {};
+  const card = p => { const st = ((S[pkey(p.id)] || {}).teams || []).find(x => x.team === n);
+    const inner = `<span class="pl-top">${flag(p.flag)}<span class="nick cond">${esc(p.id)}</span>${p.igl ? `<span class="chip plain" title="In-game leader">IGL</span>` : ""}</span>
+      <span class="real">${esc(p.name || " ")}</span><span class="real tm-ps">${st ? `${st.n} series · ${tcPct(st.w, st.n)} won` : "&nbsp;"}</span><span class="real tm-ps">${st ? `since ${fmtDay(st.from)} ${st.from.slice(0, 4)}` : "&nbsp;"}</span>`;
+    return pkey(p.id) ? `<a class="player" ${pext(p.id)} title="${esc(p.id)} on HLTV">${inner}</a>` : `<div class="player">${inner}</div>`; };
+  const foot = [...L.coach.map(c => `<span>${flag(c.flag)} Coach <b>${esc(c.id)}</b></span>`), ...(L.subs.length ? [`<span>Bench: ${L.subs.map(s => `<b>${plink(s.id)}</b>`).join(", ")}</span>`] : [])];
+  return `<section class="ho-p tm-ros"><header class="ho-h">${TMI.user}<div><h2>Roster</h2></div></header>
+    ${L.players.length ? `<div class="lineup a tm-lu">${L.players.map(card).join("")}</div>` : `<p class="empty">Lineup not announced yet.</p>`}
+    ${foot.length ? `<div class="lu-foot">${foot.join("")}</div>` : ""}</section>`;
+}
+
+/* match history: every series of both planes, newest first; B-tier is shown, never used by the model */
+function tmHistory(n, cx, rs) {
+  const f = TM.hist, list = rs.filter(r => f === "all" || (f === "sa" ? r.t !== "B" : r.t === "B"));
+  const seg = cx ? `<div class="seg" role="group" aria-label="Tiers shown">${[["all", "All"], ["sa", "S/A"], ["b", "B-tier"]].map(([k, l]) => `<button type="button" data-tmh="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>` : "";
+  const row = r => { const [a, b] = String(r.sc || "").split("-");
+    return `<div class="tm-hr"><span class="tm-hd">${fmtDay(r.d)}<small>${r.d.slice(0, 4)}</small></span><span class="tm-res ${r.w ? "W" : "L"}">${r.w ? "W" : "L"}</span>
+      <span class="tm-ho">${logo(r.o, "sm")}${teamA(r.o, esc(r.o), "tm-hl")}</span>
+      <span class="tm-hs ${r.w ? "won" : "lost"}">${r.sc ? `<b class="${r.w ? "" : "l"}">${esc(a)}</b><i></i><b class="${r.w ? "l" : ""}">${esc(b)}</b>` : `<small>${r.w ? "won" : "lost"}</small>`}</span>
+      <span class="tm-he"><span>${esc(r.ev)}</span>${r.env === "lan" ? `<small>LAN</small>` : r.env === "online" ? `<small>Online</small>` : ""}</span></div>`; };
+  return `<section class="ho-p tm-hist"><header class="ho-h">${TMI.list}<div><h2>Match history</h2></div>${seg}</header>
+    ${list.length ? `<div class="tm-scroll">${list.map(row).join("")}</div>` : `<p class="empty">No series in the data.</p>`}</section>`;
+}
+
+/* maps: the current pool, the team's record on each (365 days) and how often the veto simulation
+   had the map right: picked when it was played, banned when it was not */
+function tmMaps(n, cx) {
+  const head = `<header class="ho-h">${TMI.map}<div><h2>Maps</h2></div></header>`;
+  const rec = {};
+  if (cx && cx.maps) for (const [m, v] of Object.entries(cx.maps)) rec[m] = { p: v.all[0], w: v.all[1] };
+  else for (const [m, v] of Object.entries((scT(n) || {}).maps || {})) rec[m] = { p: v.n, w: v.w };
+  const vt = tmVetoMaps(n), z = { p: 0, w: 0 };
+  const rows = (DATA.pool || []).map(m => ({ m, ...(rec[m] || z), v: vt[m] || [0, 0] })).sort((p, q) => q.p - p.p || q.w - p.w);
+  const pct = (k, t) => t ? tcPct(k, t) : `<span class="dim">-</span>`;
+  return `<section class="ho-p tm-maps">${head}<div class="tm-scroll"><table class="tm-mt"><thead><tr><th>Map</th><th class="n">Record</th><th class="n">Win rate</th>
+    <th class="n" title="Series where the simulated veto had this map right: picked when it was played, banned when it was not">Veto right</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><span class="tc-mp"><span class="tc-mth" style="${mapBg(r.m)}"></span><b>${esc(r.m)}</b></span></td>
+      <td class="n${r.p < 3 ? " few" : ""}">${r.p ? `${r.w}-${r.p - r.w}` : `<span class="dim">-</span>`}</td><td class="n${r.p < 3 ? " few" : ""}"${r.p && r.p < 3 ? ` title="Fewer than 3 maps"` : ""}>${pct(r.w, r.p)}</td>
+      <td class="n" title="${esc(r.v[1] ? `${r.m}: right in ${r.v[0]} of ${r.v[1]} series` : `${r.m}: no simulated veto on record`)}">${pct(r.v[0], r.v[1])}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+/* next match: the home page's Up next card for this team, with the model's chance */
+function tmNext(n) {
+  const list = Object.values(MATCH).filter(m => !m.finished && (m.t1 === n || m.t2 === n) && m.day && m.day >= daysBefore(DATA.as_of, 1)).sort((a, b) => mxT(a) - mxT(b));
+  const f = list[0];
+  if (!f) return `<section class="ho-un tm-un"><span class="ho-unl">Next match</span><h2 class="ho-unt">Nothing scheduled</h2><p class="ho-uns">No upcoming match for this team.</p></section>`;
+  const opp = f.t1 === n ? f.t2 : f.t1, bo = [1, 3, 5].includes(f.bo) ? f.bo : 3;
+  const pred = f.pred && isTeamSlot(f.t1) && isTeamSlot(f.t2) ? decode(f.pred) : null, V = pred && vetoFor(pred, bo), mp = V && V.maps && V.maps[0];
+  const p = pred ? pFor(pred, bo).p : null, q = p == null ? null : f.t1 === n ? p : 1 - p;
+  const then = list[1] ? `Then ${fmtDay(mxDay(list[1]))} vs ${isTeamSlot(list[1].t1 === n ? list[1].t2 : list[1].t1) ? shortName(list[1].t1 === n ? list[1].t2 : list[1].t1) : "TBD"}` : "";
+  return `<section class="ho-un tm-un" style="${mp ? mapBg(mp) : ""}" aria-labelledby="tmUnT">
+    <span class="ho-unl${isLive(f) ? " live" : ""}">${isLive(f) ? "Live now" : "Next match"}</span>
+    <h2 class="ho-unt" id="tmUnT" title="${esc(`${n} vs ${opp}`)}">${esc(shortName(n))} <i>vs</i> ${esc(isTeamSlot(opp) ? shortName(opp) : "TBD")}</h2>
+    <p class="ho-uns">${esc(dayTime(f))} • Bo${bo}</p>
+    ${q != null ? `<p class="tm-unp"><b class="${q >= .5 ? "win" : "loss"}">${displayPercent([q, 1 - q], 0)[0]}%</b> model's chance for ${esc(shortName(n))}</p>` : ""}
+    ${then ? `<p class="tm-unt">${esc(then)}</p>` : ""}
+    <a class="ho-btn" href="#m-${f.id}">View preview${HI.arrow}</a></section>`;
+}
+
+ctxLoad("idx", "ctx/index.json");
+const tpFollowed = n => { try { return ((window.FO_ALERTS && window.FO_ALERTS.load()) || {}).teams?.includes(n); } catch (_) { return false; } };
+function viewTeam(slugv) {
+  ctxLoad("idx", "ctx/index.json");
+  const ix = ctxIdx(), n = BY_SLUG[slugv] || (ix && ix.bySlug[slugv] ? ix.bySlug[slugv].n : null);
+  if (!n) {
+    if (!("idx" in CTX.got)) return `${pageHead("Team")}<section class="ho-p"><p class="empty">Loading the team…</p></section>`;
+    return `${pageHead("Team")}<section class="ho-p"><p class="empty">Team not found. <a class="tm-lnk" href="#rankings">All teams</a></p></section>`;
+  }
+  const key = `t:${slugv}`;
+  ctxLoad(key, `ctx/teams/${slugv}.json`);
+  const cx = CTX.got[key] || null, rs = tmResults(n, cx);
+  const rg = T[n] ? REGION[regionOf(n)] : "";
+  const crumb = `<nav class="crumb" aria-label="Breadcrumb"><a href="#rankings">Rankings</a><span>/</span>${rg ? `<span>${esc(rg)}</span><span>/</span>` : ""}<span>${esc(n)}</span></nav>`;
+  return `${pageHead(n, crumb)}<div class="tmg">
+    ${tmHero(n, cx, rs)}${tmNext(n)}
+    ${tmEloPanel(n)}${tmRoster(n, cx)}
+    ${tmHistory(n, cx, rs)}${tmMaps(n, cx)}${tmPicks(n)}
+  </div>`;
+}
+// the team page fills the window on desktop: the grid runs down to the footer, lists scroll inside their panels
+function tmFit() {
+  const g = document.querySelector(".tmg");
+  if (!g) return;
+  g.style.height = "";
+  if (matchMedia("(min-width: 1101px) and (min-height: 720px)").matches) {
+    const pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0, foot = $("#siteFoot");
+    g.style.height = `${Math.max(600, innerHeight - (g.getBoundingClientRect().top + scrollY) - pad - (foot ? foot.offsetHeight : 0))}px`;
+  }
+  tmDrawElo();
+}
+addEventListener("resize", () => tmFit());
 document.addEventListener("click", e => {
-  const tb = e.target.closest("[data-tpt]");
-  if (tb) { e.preventDefault(); TP.tab = tb.dataset.tpt; rerender(); const b = $("#tpBody"); if (b) b.scrollTop = 0; return; }
-  const rk = e.target.closest("[data-tprk]");
-  if (rk) { TP.rk = rk.dataset.tprk; rerender(); return; }
+  const r = e.target.closest("[data-tmr]");
+  if (r) { TM.range = r.dataset.tmr; rerender(); return; }
+  const h = e.target.closest("[data-tmh]");
+  if (h) { TM.hist = h.dataset.tmh; rerender(); return; }
+  const rc = e.target.closest("[data-tmrec]");
+  if (rc) { rec.team = rc.dataset.tmrec; return; }
   const fo = e.target.closest("[data-tpfol]");
   if (fo && window.FO_ALERTS && window.FO_ALERTS.toggle) { window.FO_ALERTS.toggle(fo.dataset.tpfol); rerender(); }
 });
@@ -6818,38 +6945,40 @@ function timeChart(calls) {
   const seg = `<div class="seg" role="group" aria-label="Time range">${RANGES.map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${r === k}">${l}</button>`).join("")}</div>`;
   const label = r === "all" ? "Whole season" : `Last ${r} days`;
   if (pts.length < 2) return `<div class="chart-head">${seg}</div><p class="empty">Fewer than two calls in this range. Pick a longer range.</p>`;
-  const W = 640, H = 320, L = 44, R = 14, Tp = 14, B = 34;
+  const W = 640, H = 320, L = 44, R = 58, Tp = 18, B = 30;
   const all = calls.filter(c => c.hit).length / n;
   const lo = Math.min(.4, Math.floor(Math.min(...pts.map(p => p.v)) * 10) / 10);
   const x = k => L + k / (pts.length - 1) * (W - L - R), y = v => Tp + (1 - v) / (1 - lo) * (H - Tp - B);
   let g = "";
-  for (let v = lo; v <= 1.0001; v += .1) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${Math.round(v * 100)}%</text>`;
-  // minor gridlines every 5 points, and a faint vertical line at each new month
-  for (let v = lo + .05; v < 1; v += .1) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-opacity=".5" stroke-dasharray="2 4"/>`;
-  { let mo = ""; pts.forEach((p, k) => { const m = p.c.day.slice(0, 7); if (m !== mo) { if (mo) g += `<line x1="${x(k)}" x2="${x(k)}" y1="${Tp}" y2="${H - B}" stroke="var(--line)" stroke-opacity=".55"/>`; mo = m; } }); }
+  for (let v = lo; v <= 1.0001; v += .1) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line2)" stroke-dasharray="2 5"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${Math.round(v * 100)}%</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line2)"/>`;
   // axis labels: days for short ranges, months for long ones, never closer than 56 units
-  const tickKey = d => r === "all" || r === "90" ? d.slice(0, 7) : d;
+  const long = r === "all" || r === "90", tickKey = d => long ? d.slice(0, 7) : d;
   let lastK = "", lastX = -1e9;
-  pts.forEach((p, k) => { const tk = tickKey(p.c.day); if (tk !== lastK) { lastK = tk; if (x(k) - lastX < (tk.length > 7 ? 76 : 56) || x(k) > W - R - (tk.length > 7 ? 60 : 44)) return; lastX = x(k); g += `<text x="${x(k)}" y="${H - 12}" font-size="11" fill="var(--dim)">${tk}</text><line x1="${x(k)}" x2="${x(k)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--dim)"/>`; } });
-  g += `<line x1="${L}" x2="${W - R}" y1="${y(all)}" y2="${y(all)}" stroke="var(--dim)" stroke-dasharray="5 5"/>`;
-  const line = pts.map((p, k) => `${x(k).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-  // like a trading chart: green above 50%, red below (a hard colour stop at the 50% line)
-  const fifty = Math.min(1, Math.max(0, (y(.5) - Tp) / (H - B - Tp))).toFixed(4);
-  g += `<defs><linearGradient id="rcLine" gradientUnits="userSpaceOnUse" x1="0" y1="${Tp}" x2="0" y2="${H - B}"><stop offset="${fifty}" stop-color="var(--win)"/><stop offset="${fifty}" stop-color="var(--loss)"/></linearGradient>
-    <linearGradient id="rcFill" gradientUnits="userSpaceOnUse" x1="0" y1="${Tp}" x2="0" y2="${H - B}"><stop offset="0" stop-color="var(--win)" stop-opacity=".24"/><stop offset="${fifty}" stop-color="var(--win)" stop-opacity=".06"/><stop offset="${fifty}" stop-color="var(--loss)" stop-opacity=".16"/><stop offset="1" stop-color="var(--loss)" stop-opacity=".22"/></linearGradient></defs>`;
-  g += `<polygon points="${x(0)},${H - B} ${line} ${x(pts.length - 1)},${H - B}" fill="url(#rcFill)"/>`;
-  g += `<line x1="${L}" x2="${W - R}" y1="${y(.5)}" y2="${y(.5)}" stroke="var(--loss)" stroke-opacity=".35"/>`;
-  { const y50 = y(.5).toFixed(1), pl = c => `<polyline points="${line}" fill="none" stroke="var(--${c})" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"`;
-    g += `<clipPath id="rcUp"><rect x="0" y="0" width="${W}" height="${y50}"/></clipPath><clipPath id="rcDn"><rect x="0" y="${y50}" width="${W}" height="${H}"/></clipPath>`;
-    g += `${pl("win")} clip-path="url(#rcUp)"/>${pl("loss")} clip-path="url(#rcDn)"/>`; }
-  if (pts.length <= 60) g += pts.map((p, k) => `<circle cx="${x(k).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.8" fill="${p.c.hit ? "var(--win)" : "var(--loss)"}"/>`).join("");
-  const lp = pts[pts.length - 1];
-  g += `<circle cx="${x(pts.length - 1)}" cy="${y(lp.v)}" r="3" fill="var(--win)" stroke="var(--panel)" stroke-width="1.5"/>`;
-  g += `<g class="hover" visibility="hidden"><line y1="${Tp}" y2="${H - B}" stroke="var(--dim)" stroke-dasharray="3 3"/><circle r="5" fill="var(--text)" stroke="var(--panel)" stroke-width="2"/>
-    <rect rx="4" fill="var(--bg)" stroke="var(--line)"/><text font-size="11" fill="var(--text)"><tspan class="t1"></tspan><tspan class="t2" fill="var(--dim)"></tspan></text></g>`;
-  const data = pts.map((p, k) => [+x(k).toFixed(1), +y(p.v).toFixed(1), p.c.day, (p.v * 100).toFixed(2), `${p.c.a} vs ${p.c.b}, ${p.c.hit ? "right" : "wrong"}`]);
+  pts.forEach((p, k) => { const tk = tickKey(p.c.day); if (tk !== lastK) { lastK = tk; if (x(k) - lastX < 56 || x(k) > W - R - 24) return; lastX = x(k);
+    g += `<text x="${x(k)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--dim)">${long ? MONTHS[+tk.slice(5, 7) - 1] : fmtDay(tk)}</text>`; } });
+  // the 50% line (a coin flip) and the season's share right, both faint
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(.5)}" y2="${y(.5)}" stroke="var(--loss)" stroke-opacity=".4"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(all)}" y2="${y(all)}" stroke="var(--dim)" stroke-opacity=".7" stroke-dasharray="5 5"/>`;
+  const P = pts.map((p, k) => [x(k), y(p.v)]), path = tmCurve(P), last = P[P.length - 1], lp = pts[pts.length - 1], good = lp.v >= .5;
+  g += `<defs><linearGradient id="rcFill" x1="0" y1="${Tp}" x2="0" y2="${y(.5)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--acc)" stop-opacity=".34"/><stop offset="1" stop-color="var(--acc)" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="rcStroke" x1="${L}" y1="0" x2="${W - R}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/><stop offset="1" stop-color="var(--acc)"/></linearGradient>
+    <linearGradient id="rcFillDn" x1="0" y1="${y(.5)}" x2="0" y2="${H - B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--loss)" stop-opacity=".06"/><stop offset="1" stop-color="var(--loss)" stop-opacity=".34"/></linearGradient>
+    <clipPath id="rcUp"><rect x="0" y="0" width="${W}" height="${y(.5).toFixed(1)}"/></clipPath><clipPath id="rcDn"><rect x="0" y="${y(.5).toFixed(1)}" width="${W}" height="${H}"/></clipPath></defs>`;
+  // green above the 50% line, red below it: each part of the line and its fill clipped at 50%
+  // the fill runs between the line and the 50% line, so it only shows red where the share is below 50%
+  const area = `${path} L${last[0].toFixed(1)},${y(.5).toFixed(1)} L${P[0][0].toFixed(1)},${y(.5).toFixed(1)} Z`;
+  g += `<path d="${area}" fill="url(#rcFill)" clip-path="url(#rcUp)"/><path d="${area}" fill="url(#rcFillDn)" clip-path="url(#rcDn)"/>`;
+  g += `<path d="${path}" fill="none" stroke="url(#rcStroke)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#rcUp)"/>`;
+  g += `<path d="${path}" fill="none" stroke="var(--loss)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#rcDn)"/>`;
+  const lc = good ? "var(--acc)" : "var(--loss)";
+  g += `<line x1="${last[0].toFixed(1)}" x2="${W - R + 6}" y1="${last[1].toFixed(1)}" y2="${last[1].toFixed(1)}" stroke="${lc}" stroke-opacity=".5" stroke-dasharray="2 3"/>`;
+  g += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.6" fill="${lc}" stroke="var(--panel)" stroke-width="1.5"/>`;
+  g += `<g transform="translate(${W - R + 8},${(last[1] - 11).toFixed(1)})"><rect width="${R - 12}" height="22" rx="4" fill="var(--bg)" stroke="${good ? "var(--acc)" : "var(--loss)"}" stroke-opacity=".7"/><text x="${(R - 12) / 2}" y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="${good ? "var(--acc)" : "var(--loss)"}">${(lp.v * 100).toFixed(1)}%</text></g>`;
+  g += `<g class="hover" visibility="hidden"><line y1="${Tp}" y2="${H - B}" stroke="var(--text)" stroke-opacity=".35" stroke-dasharray="3 3"/><circle r="4" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/></g>`;
+  const data = pts.map((p, k) => [+P[k][0].toFixed(1), +P[k][1].toFixed(1), p.c.day, (p.v * 100).toFixed(2), `${p.c.a} vs ${p.c.b}`, p.c.hit ? 1 : 0]);
   return `<div class="chart-head">${seg}</div>
-    <svg class="chart rchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}: share right over the previous ${w} calls, latest ${(lp.v * 100).toFixed(2)}%" data-pts="${esc(JSON.stringify(data))}" data-geo="${W},${H},${L},${R}">${g}</svg>`;
+    <div class="rc-wrap"><svg class="chart rchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}: share right over the previous ${w} calls, latest ${(lp.v * 100).toFixed(2)}%" data-pts="${esc(JSON.stringify(data))}" data-geo="${W},${H},${L},${R}">${g}</svg><div class="tm-tip" hidden></div></div>`;
 }
 
 // ‹ › for a list on the Stats page: key = rec field holding the offset
@@ -7164,7 +7293,7 @@ const mxTeamCell = (t, w = "") => {
 function mxProb(m, pb) {
   if (!pb) return `<span class="mc-pr none" title="No model call for this match"><b>–</b><span class="mc-bar"></span><b>–</b></span>`;
   const p = pb.p, [sa, sb] = displayPercent([p, 1 - p], 0);
-  return `<span class="mc-pr" title="${esc(`Face-Off: ${m.t1} ${sa}%, ${m.t2} ${sb}%`)}"><b class="${p >= .5 ? "fav" : ""}">${sa}%</b><span class="mc-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span><b class="${p < .5 ? "fav" : ""}">${sb}%</b></span>`;
+  return `<span class="mc-pr" title="${esc(`Faceoff: ${m.t1} ${sa}%, ${m.t2} ${sb}%`)}"><b class="${p >= .5 ? "fav" : ""}">${sa}%</b><span class="mc-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span><b class="${p < .5 ? "fav" : ""}">${sb}%</b></span>`;
 }
 function mxConf(m, pb) {
   if (!pb) return `<span class="mc-cf dim">No call</span>`;
@@ -7292,7 +7421,7 @@ function viewMatches(sub) {
   if (!list.length) body = empty(all.length ? "No matches fit these filters." : s === "results" ? "No finished series in the last 30 days." : "No matches scheduled in this snapshot.");
   else if (s === "results") {
     const shown = list, calls = list.map(callOf).filter(Boolean), hits = calls.filter(c => c.hit).length;
-    body = `${!MX.spoil && calls.length ? `<p class="mc-sum">Face-Off called <b>${hits} of ${calls.length}</b> of these right (${Math.round(hits / calls.length * 100)}%).</p>` : ""}${mxTable(shown, s)}`
+    body = `${!MX.spoil && calls.length ? `<p class="mc-sum">Faceoff called <b>${hits} of ${calls.length}</b> of these right (${Math.round(hits / calls.length * 100)}%).</p>` : ""}${mxTable(shown, s)}`
       + (list.length > shown.length ? `<button type="button" class="btn mc-moreb" data-mxmore="1">Show more (${list.length - shown.length} left)</button>` : "");
   } else body = mxTable(list, s);
   return `<div class="mc">
@@ -7335,7 +7464,7 @@ function viewSimulate() {
   const hideRes = MX.spoil && !MX.rev.has("pk");
   const tile = (l, v, cls = "") => `<div class="sm-t"><span>${l}</span><b class="${cls}">${v}</b></div>`;
   const board = hideRes ? `<div class="sm-tiles"><p class="dim">Spoiler-free mode is on: your score is hidden.</p><button type="button" class="btn" data-mxrev="pk">Show my results</button></div>`
-    : `<div class="sm-tiles">${tile("Your points", you, you > fo ? "hit" : "")}${tile("Face-Off points", fo)}${tile("Winners right", `${youW}/${settled.length}`)}${tile("Face-Off winners", `${foW}/${fn}`)}
+    : `<div class="sm-tiles">${tile("Your points", you, you > fo ? "hit" : "")}${tile("Faceoff points", fo)}${tile("Winners right", `${youW}/${settled.length}`)}${tile("Faceoff winners", `${foW}/${fn}`)}
       ${tile("Streak", settled.length ? `${streak} ${okW(settled[settled.length - 1]) ? "right" : "wrong"}` : "–", settled.length ? okW(settled[settled.length - 1]) ? "hit" : "miss" : "")}${tile("Waiting", pending)}</div>`;
   const row = m => {
     const pb = mxPB(m), locked = isLive(m) || (whenDate(m.when) && whenDate(m.when).getTime() <= now), mine = PICKS[m.id], bo = boOf(m);
@@ -7349,16 +7478,16 @@ function viewSimulate() {
   for (const m of open) { const d = mxDay(m); let g = days.find(x => x[0] === d); if (!g) days.push(g = [d, []]); g[1].push(m); }
   const list = mxPaged(days, row, "pk", "sm-r");
   const tick = (h, fp = 0) => verdict(h, fp);
-  const table = hideRes || !settled.length ? "" : `<section class="mc-p"><header class="mc-sh">${MC_I.chart}<div><h2>Settled picks</h2></div></header><div class="sm-tbw"><table class="mc-rt sm-tb"><thead><tr><th>Day</th><th>Match</th><th class="r">Score</th><th>Your pick</th><th class="r">Pts</th><th>Face-Off</th></tr></thead><tbody>
+  const table = hideRes || !settled.length ? "" : `<section class="mc-p"><header class="mc-sh">${MC_I.chart}<div><h2>Settled picks</h2></div></header><div class="sm-tbw"><table class="mc-rt sm-tb"><thead><tr><th>Day</th><th>Match</th><th class="r">Score</th><th>Your pick</th><th class="r">Pts</th><th>Faceoff</th></tr></thead><tbody>
     ${settled.slice().reverse().map(m => { const c = callOf(m); return `<tr><td class="dim">${fmtDay(m.day)}</td><td><a href="#m-${m.id}">${esc(shortName(m.t1))} vs ${esc(shortName(m.t2))}</a></td><td class="r num">${m.w1}:${m.w2}</td>
       <td>${logo(PICKS[m.id], "sm")}${esc(shortName(PICKS[m.id]))}${PSCORE[m.id] ? ` <span class="dim">${PSCORE[m.id]}</span>` : ""} ${tick(okW(m))}</td><td class="r"><b>${pts(PICKS[m.id], PSCORE[m.id], m)}</b></td><td>${c ? `${logo(c.fav, "sm")}${Math.round(c.fp * 100)}% ${tick(c.hit, c.fp)}` : `<span class="dim">No call</span>`}</td></tr>`; }).join("")}</tbody></table></div></section>`;
   return `<div class="mc sm">
-    ${pageHead("Simulate")}<div class="mc-one">
+    ${pageHead("Simulate", `<nav class="crumb" aria-label="Breadcrumb"><a href="#user">Profile</a><span>/</span><span>Simulate</span></nav>`)}<div class="mc-one">
     <section class="mc-p sm-head"><header class="mc-sh">${MC_I.trophy}<div><h2>Pick'em: you against the model</h2><p>Pick each winner (1 point) and the exact score (1 more). A pick locks when the match starts.</p></div>
       <button type="button" class="btn mc-clr" data-mxclear="1"${ids.length ? "" : ` style="visibility:hidden" tabindex="-1" aria-hidden="true"`}>Clear picks</button></header>
       ${board}
       <p class="sm-note dim">Your picks are saved in this browser's own storage. Each visitor has their own; nothing is sent anywhere or shared with anyone else.</p></section>
-    <section class="mc-p mc-tb sm-list"><div class="mc-hd sm" role="row"><span>Start</span><span>Team 1</span><span></span><span>Team 2</span><span>Score call</span><span>Face-Off</span><span>Event</span></div>
+    <section class="mc-p mc-tb sm-list"><div class="mc-hd sm" role="row"><span>Start</span><span>Team 1</span><span></span><span>Team 2</span><span>Score call</span><span>Faceoff</span><span>Event</span></div>
       ${open.length ? list : `<p class="empty">No matches in the next 7 days to pick.</p>`}</section>
     ${table}</div></div>`;
 }
@@ -7563,7 +7692,7 @@ function rkSpark(pts) {
 }
 function rkHead() {
   const S = DATA.stats || {};
-  const line = `Face-Off Elo from every tracked series${S.as_of ? `, as of ${fmtDate(S.as_of)}` : ""}`;
+  const line = `Faceoff Elo from every tracked series${S.as_of ? `, as of ${fmtDate(S.as_of)}` : ""}`;
   return `${pageHead("Rankings")}<div class="rk-tabrow"><p class="rk-line">${esc(line)}</p></div>`;
 }
 function rkElo() {
@@ -7580,7 +7709,7 @@ function rkElo() {
     return `<tr><td class="n rk-r">${now}</td><td class="rk-m">${rkMove(now, then)}</td><td class="rk-t">${tlink(t)}</td><td class="n rk-e">${elo}</td>
       <td class="n">${f}</td><td class="rk-spc">${rkSpark(st.elo)}</td><td class="n">${sk}</td><td class="n">${pk}</td><td class="rk-pl">${pl || `<span class="dim">-</span>`}</td></tr>`;
   }).join("");
-  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Face-Off Elo <small>${rows.length} active teams</small></h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div></div>
+  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Faceoff Elo <small>${rows.length} active teams</small></h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div></div>
     <div class="tablewrap"><table class="rk-tb"><thead><tr><th class="n">#</th><th></th><th>Team</th><th class="n">Elo</th><th class="n">30-day form</th><th>Last year</th><th class="n">Streak</th><th class="n">Peak</th><th>Lineup</th></tr></thead><tbody>${body}</tbody></table></div>
     ${rows.length > 30 ? `<button type="button" class="btn rk-more" data-rkall="1">${rkUi.all ? "Show top 30" : `Show all ${rows.length}`}</button>` : ""}</section>`;
 }
@@ -7646,7 +7775,6 @@ function viewPlayer(raw) {
 /* ================= FE-C: team page helpers and the matchup Analytics tab ================= */
 /* All counts come from DATA.stats (viewer/stats_build.py); nothing here estimates. */
 const scT = n => ((DATA.stats || {}).teams || {})[n] || null;
-const TC_WEEKS = 53;   // stats_build samples the Elo rank weekly: as_of, as_of - 7, ... back 364 days
 ICON.analytics = svgI(`<path d="M4 4v16h16"/><path d="M7.5 15.5l4-4.5 3 3L20 7.5"/>`);
 const tcPct = (k, n, d = 0) => n ? (k / n * 100).toFixed(d) + "%" : "-";
 const tcSign = v => v > 0 ? `+${v}` : `${v}`;
@@ -7661,104 +7789,7 @@ const tcTeam = (n, short = false) => T[n] ? `<a class="tc-tm" href="#t-${T[n].sl
   : `<span class="tc-tm">${logo(n, "sm")}<span>${esc(n)}</span></span>`;
 const tcHead = (title, sub = "", icon = HI.bars) => `<header class="ho-h">${icon}<div><h2>${title}${sub ? ` <small>${sub}</small>` : ""}</h2></div></header>`;
 
-/* ---------- team page pieces ---------- */
-function tcTiles(n, s) {
-  const r = tcEloRank(n), mv = r && r.ago != null ? r.ago - r.now : null;
-  const mvTxt = !r ? "" : mv == null ? "new in the ranking" : mv > 0 ? `<span class="win">up ${mv}</span> in 30 days` : mv < 0 ? `<span class="loss">down ${-mv}</span> in 30 days` : "same as 30 days ago";
-  const [w9, l9] = s.rec.d90, [mw, ml] = s.rec.maps90, [wa, la] = s.rec.all, st = s.streak;
-  const tile = (lbl, big, sub, cls = "", tip = "") => `<div class="tc-tile"${tip ? ` title="${esc(tip)}"` : ""}><span class="tc-tl">${lbl}</span><b class="${cls}">${big}</b><span class="tc-ts">${sub}</span></div>`;
-  return `<section class="tc-tiles" aria-label="Key numbers">${[
-    tile("Elo rank", r ? `#${r.now}` : "-", r ? `Elo ${r.elo}, ${mvTxt}` : "No Elo yet", "", "Rank among the teams on this site by current Elo"),
-    tile("Peak rank", s.peak ? `#${s.peak[0]}` : "-", s.peak ? `first reached ${fmtDate(s.peak[1])}` : "Not ranked in the last year", "", "Best Elo rank at weekly samples over the last 52 weeks"),
-    tile("Weeks in top 10", `${s.top10w}<small>/${TC_WEEKS}</small>`, "weekly Elo samples, last year", "", "Weekly samples at which the team ranked 1-10 by Elo"),
-    tile("Last 90 days", `${w9}-${l9}`, `${tcPct(w9, w9 + l9)} of series; maps ${mw}-${ml}`, "", "Series and maps won and lost in the last 90 days"),
-    tile("Streak", st ? `${st[0]}${st[1]}` : "-", `${st ? (st[0] === "W" ? "series won in a row" : "series lost in a row") : "No series"}; best run ${s.best} (180 days)`, st ? (st[0] === "W" ? "win" : "loss") : ""),
-    tile("Overtime", tcPct(s.ot[0], s.ot[1], 1), `${s.ot[0]} of ${s.ot[1]} maps with round data`, "", "Maps that went to overtime in the last 180 days"),
-    tile("All series", `${wa}-${la}`, `${tcPct(wa, wa + la)} won since 2023`),
-  ].join("")}</section>`;
-}
-
-function tcEloChart(pts) {
-  if (!pts || pts.length < 2) return `<p class="empty">Not enough series in the last year to chart.</p>`;
-  const W = 760, H = 240, L = 44, R = 16, Tp = 18, B = 26;
-  const ys = pts.map(p => p[1]), mn = Math.min(...ys), mx = Math.max(...ys);
-  const step = mx - mn > 220 ? 50 : 25;
-  const lo = Math.floor((mn - 8) / step) * step, hi = Math.ceil((mx + 8) / step) * step;
-  const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
-  const x = d => L + (Date.parse(d) - t0) / (t1 - t0 || 1) * (W - L - R);
-  const y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B);
-  let grid = [];
-  for (let v = lo; v <= hi; v += step) grid.push(v);
-  if (grid.length > 6) grid = grid.filter((_, i) => i % 2 === 0);
-  const ticks = [], d = new Date(pts[0][0] + "T00:00:00Z");
-  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
-  while (d.getTime() <= t1) { ticks.push(new Date(d)); d.setUTCMonth(d.getUTCMonth() + 1); }
-  const tk = ticks.length > 8 ? ticks.filter((_, i) => i % 2 === 0) : ticks;
-  const line = pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
-  const iMax = ys.indexOf(mx), last = pts[pts.length - 1];
-  const dots = pts.map((p, i) => {
-    const dv = i ? p[1] - pts[i - 1][1] : null;
-    return `<g class="tc-dot"><circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="10" fill="transparent"/><circle class="v" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="2.6"/><title>${esc(`Week to ${fmtDate(p[0])}: Elo ${p[1]}${dv == null ? "" : ` (${tcSign(dv)})`}`)}</title></g>`;
-  }).join("");
-  return `<svg class="tc-elo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Elo by week over the last year, from ${ys[0]} to ${last[1]}; peak ${mx} on ${fmtDate(pts[iMax][0])}`)}">
-    ${grid.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${v}</text>`).join("")}
-    ${tk.map(t => `<line x1="${x(t.toISOString().slice(0, 10)).toFixed(1)}" x2="${x(t.toISOString().slice(0, 10)).toFixed(1)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--line2)"/><text x="${x(t.toISOString().slice(0, 10)).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--dim)">${MONTHS[t.getUTCMonth()]}${t.getUTCMonth() === 0 ? ` ${t.getUTCFullYear()}` : ""}</text>`).join("")}
-    <polygon points="${x(pts[0][0]).toFixed(1)},${H - B} ${line} ${x(last[0]).toFixed(1)},${H - B}" fill="var(--ct)" fill-opacity=".1"/>
-    <polyline points="${line}" fill="none" stroke="var(--ct)" stroke-width="2.2" stroke-linejoin="round"/>
-    <text x="${Math.min(W - R - 40, Math.max(L + 30, x(pts[iMax][0])))}" y="${y(mx) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Peak ${mx}</text>
-    ${dots}
-    <circle cx="${x(last[0]).toFixed(1)}" cy="${y(last[1]).toFixed(1)}" r="4.5" fill="var(--ct)"/>
-  </svg>`;
-}
-
-function tcMapTable(s, team) {
-  const pool = activePool(), M = s.maps || {};
-  const lg = mapLog(team, daysBefore(DATA.as_of, -1), 180);
-  const rows = Object.entries(M).sort((p, q) => q[1].n - p[1].n || q[1].w - p[1].w);
-  const unplayed = pool.filter(m => !M[m]);
-  const side = v => v && v[1] ? `<span title="${v[0]} of ${v[1]} rounds">${tcPct(v[0], v[1], 1)}</span>` : `<span class="dim">-</span>`;
-  const body = rows.map(([m, v]) => {
-    const few = v.n < 3, wr = v.n ? v.w / v.n : 0;
-    return `<tr class="${few ? "few" : ""}"${few ? ` title="Fewer than 3 maps: too few to read much into"` : ""}>
-      <td><span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b>${pool.includes(m) ? "" : `<span class="tc-off">out of pool</span>`}</span>${mapEventsHtml(lg, m)}</td>
-      <td class="n">${v.n}</td><td class="n">${v.w}-${v.n - v.w}</td>
-      <td class="n tc-ref" title="${esc(`${MAP_REF}, last 180 days: ${MAP_REF_NOTE}`)}">${(a => a && a[1] > v.n ? `${a[1]} · ${a[0]}-${a[1] - a[0]}` : "same")(lg.all[m])}</td>
-      <td class="tc-wrc"><span class="tc-wr"><span class="tc-bar"><b class="${wr >= .5 ? "up" : "dn"}" style="width:${(wr * 100).toFixed(1)}%"></b><i></i></span><span>${tcPct(v.w, v.n, 1)}</span></span></td>
-      <td class="n ${v.rn ? (v.rd > 0 ? "win" : v.rd < 0 ? "loss" : "") : "dim"}"${v.rn && v.rn < v.n ? ` title="Round scores for ${v.rn} of ${v.n} maps"` : ""}>${v.rn ? tcSign(v.rd) : "-"}</td>
-      <td class="n">${side(v.ct)}</td><td class="n">${side(v.t)}</td>
-      <td class="n">${v.hw == null ? `<span class="dim">-</span>` : v.hw.toFixed(1)}</td><td class="n">${v.hl == null ? `<span class="dim">-</span>` : v.hl.toFixed(1)}</td>
-      <td class="n tc-dt">${v.last ? fmtDate(v.last) : "-"}</td></tr>`;
-  }).join("") + unplayed.map(m => {
-    const a = lg.all[m];
-    return `<tr class="few"><td><span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b></span>${mapEventsHtml(lg, m)}</td><td class="n">0</td><td class="n">-</td><td class="n tc-ref">${a ? `${a[1]} · ${a[0]}-${a[1] - a[0]}` : "-"}</td><td colspan="7" class="dim">0 maps (${MAP_BASIS})</td></tr>`;
-  }).join("");
-  const cov = lg.coverage == null ? "" : `<p class="mcov">${MAP_BASIS} coverage: <b>${covPct(lg.coverage)}</b> (${lg.maps[0]} of ${lg.maps[1]} maps)</p>`;
-  return `<section class="ho-p tc-maps">${tcHead("Map stats", `${MAP_BASIS}, 180 days`)}${cov}
-    <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>Map</th><th class="n" title="Maps in ${MAP_BASIS}">Played</th><th class="n">W-L</th><th class="n" title="${esc(`${MAP_REF}: ${MAP_REF_NOTE}`)}">All events (ref)</th><th>Win rate</th>
-      <th class="n" title="Rounds won minus rounds lost, maps with round scores">Round diff</th><th class="n" title="Share of regulation rounds won on CT">CT rounds</th><th class="n" title="Share of regulation rounds won on T">T rounds</th>
-      <th class="n" title="Average rounds the opponent won in the maps this team won">Conceded in wins</th><th class="n" title="Average rounds this team won in the maps it lost">Won in losses</th><th class="n">Last played</th></tr></thead>
-      <tbody>${body || `<tr><td colspan="11" class="dim">No maps in the last 180 days.</td></tr>`}</tbody></table></div>
-    <p class="tc-foot">Counted: ${MAP_BASIS}. All events (ref): Liquipedia, incl. qualifiers and online cups, not counted. Dimmed: under 3 maps. CT / T: regulation rounds.</p></section>`;
-}
-
 const TC_SL = [["20", "2-0", "w2"], ["21", "2-1", "w1"], ["12", "1-2", "l1"], ["02", "0-2", "l2"]];
-function tcScorelines(sl) {
-  const tot = TC_SL.reduce((a, [k]) => a + (sl[k] || 0), 0);
-  if (!tot) return `<p class="empty">No best-of-three series in the last 180 days.</p>`;
-  return `<div class="tc-slbar" role="img" aria-label="${esc(TC_SL.map(([k, l]) => `${l}: ${sl[k] || 0}`).join(", "))}">${TC_SL.map(([k, l, c]) => sl[k] ? `<b class="${c}" style="flex:${sl[k]}" title="${l}: ${sl[k]} of ${tot}"></b>` : "").join("")}</div>
-    <div class="tc-sllg">${TC_SL.map(([k, l, c]) => `<span><i class="${c}"></i><b>${l}</b><em>${sl[k] || 0}</em><small>${tcPct(sl[k] || 0, tot)}</small></span>`).join("")}</div>`;
-}
-
-function tcEras(eras) {
-  if (!eras || !eras.length) return `<p class="empty">No published lineups for this team.</p>`;
-  return `<ol class="tc-eras">${eras.map((e, i) => {
-    const older = eras[i + 1] ? new Set(eras[i + 1].p) : null;
-    return `<li${i === 0 ? ` class="now"` : ""}><span class="tc-erd"><b>${esc(tcRange(e.from, e.to))}</b><small>${i === 0 ? "Latest lineup, " : ""}${e.n} series</small></span>
-      <span class="tc-erp">${e.p.map(k => `<a ${pext(k)}${older && !older.has(k) ? ` class="nw" title="New compared with the lineup before"` : ""}>${esc(tcHandle(k))}</a>`).join("")}</span>
-      <span class="tc-err"><b>${e.w}-${e.n - e.w}</b><small>${tcPct(e.w, e.n)}</small></span></li>`;
-  }).join("")}</ol>`;
-}
-
 function tcRecent(rows, own) {
   if (!rows || !rows.length) return `<p class="empty">No series in the last 180 days.</p>`;
   return `<div class="tc-scroll"><table class="tc-tbl tc-rec"><thead><tr><th>Date</th><th></th><th>Opponent</th><th class="n">Score</th><th class="n" title="The opponent's Elo before that day">Opp. Elo</th><th>Event</th></tr></thead><tbody>
@@ -7769,20 +7800,6 @@ function tcRecent(rows, own) {
         <td class="n${oe != null && own != null && oe > own ? " tc-hi" : ""}"${oe != null && own != null && oe > own ? ` title="Rated above this team's Elo today"` : ""}>${oe ?? `<span class="dim" title="No Elo for this opponent in the data">N/A</span>`}</td>
         <td class="tc-ev"><span>${esc(shortEv(ev))}</span>${bo && bo !== 3 ? ` <small>Bo${bo}</small>` : ""}</td></tr>`;
     }).join("")}</tbody></table></div>`;
-}
-
-function tcUpcoming(n) {
-  const keyOf = m => (m.day || "") + (m.when || "");
-  const list = Object.values(MATCH).filter(m => !m.finished && (m.t1 === n || m.t2 === n) && isTeamSlot(m.t1) && isTeamSlot(m.t2) && m.day && m.day >= daysBefore(DATA.as_of, 1))
-    .sort((x, y) => keyOf(x).localeCompare(keyOf(y))).slice(0, 6);
-  if (!list.length) return `<p class="empty">No scheduled matches in the data.</p>`;
-  return `<div class="tc-ups">${list.map(m => {
-    const opp = m.t1 === n ? m.t2 : m.t1, e = EV_BY[m.ev], bo = [1, 3, 5].includes(m.bo) ? m.bo : 3;
-    let ch = "";
-    if (m.pred) { const p = pFor(decode(m.pred), bo).p, q = m.t1 === n ? p : 1 - p; ch = `<span class="tc-upp ${q >= .5 ? "win" : "loss"}" title="The model's chance for ${esc(n)}">${displayPercent([q, 1 - q], 0)[0]}%</span>`; }
-    return `<a class="tc-up" href="#m-${m.id}"><span class="tc-upd">${isLive(m) ? `<b class="tc-live">LIVE</b>` : esc(dayTime(m))}</span>
-      <span class="tc-upo">${logo(opp, "sm")}<b>vs ${esc(opp)}</b><small>${esc(shortEv(e.name))}, ${esc(m.stage)}, Bo${bo}</small></span>${ch}</a>`;
-  }).join("")}</div>`;
 }
 
 /* ---------- matchup Analytics tab ---------- */
@@ -7860,12 +7877,12 @@ function anMaps(a, b, sa, sb, pool, V) {
       <td class="n">${rate(va, "ct", ok && d > 0, a, la, m)}</td><td class="n">${rate(vb, "t", ok && d < 0, b, lb, m)}</td><td>${edge}</td><td class="an-m">${mdl}</td>
       <td class="n">${hc(va)}</td><td class="n">${hc(vb)}</td><td class="n">${sides(va)}</td><td class="n">${sides(vb)}</td></tr>`;
   }).join("");
-  return `<section class="ho-p an-maps">${tcHead("Map by map", `${MAP_BASIS}, 180 days`, ICON.pools)}
+  return `<section class="ho-p an-maps">${tcHead("Map by map", "180 days", ICON.pools)}
     <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>Map</th><th class="n ct">${esc(A)} win</th><th class="n t">${esc(B)} win</th><th>Edge</th><th>Model veto</th>
       <th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(A)} handicap</th><th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(B)} handicap</th>
       <th class="n" title="Share of regulation rounds won on CT / on T">${esc(A)} CT / T</th><th class="n" title="Share of regulation rounds won on CT / on T">${esc(B)} CT / T</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <p class="tc-foot">Win: maps (small) · win %, ${MAP_BASIS}; under ${MAP_MIN} maps, count only. Hover for all events (ref). Edge: ${MAP_MIN}+ maps each, gap in points. Handicap: average rounds conceded in wins / rounds won in losses. Model veto: the simulated veto for this format; the percentage is ${esc(A)}'s chance on that map.</p></section>`;
+    <p class="tc-foot">Win: maps (small) · win %; under ${MAP_MIN} maps, count only. Hover for all events (ref). Edge: ${MAP_MIN}+ maps each, gap in points. Handicap: average rounds conceded in wins / rounds won in losses. Model veto: the simulated veto for this format; the percentage is ${esc(A)}'s chance on that map.</p></section>`;
 }
 function anScores(pred, a, b, sa, sb) {
   const A = shortName(a), B = shortName(b);
@@ -7921,13 +7938,14 @@ function route() {
   else if (h === "record" || h.startsWith("record.")) { html = viewRecord(h.split(".")[1] || ""); tab = "record"; }
   else if (h === "matches" || h.startsWith("matches.")) { html = viewMatches(h.split(".")[1] || ""); tab = "matches"; }
   else if (h === "rankings" || h.startsWith("rankings.")) { html = viewRankings(); tab = "rankings"; }
+  else if (h === "user") { html = viewUser(); tab = ""; }
   else if (h.startsWith("p-")) { html = viewPlayer(h.slice(2)); tab = "rankings"; }
   else if (h.startsWith("m-")) { html = viewMatch(h.slice(2)); tab = "events"; }
   else if (h.startsWith("t-")) { html = viewTeam(h.slice(2)); tab = "rankings"; }
   else if (h.startsWith("e-")) { const [slug, sub = ""] = h.slice(2).split("."); html = viewEvent(slug, sub); tab = "events"; }
   else html = viewHome();
   $("#view").classList.toggle("wide", !h || h === "home" || h === "compare");
-  const hubWide = tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-");
+  const hubWide = tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-") || h === "user";
   $("#view").classList.toggle("rwide", tab === "record" || hubWide);
   // the top bar follows the page width so its edges line up with the content
   document.body.dataset.w = (tab === "record" || hubWide || !h || h === "home" || h === "compare") ? "wide" : "";
@@ -7935,21 +7953,66 @@ function route() {
   const evWide = h === "events" || h.startsWith("e-"); $("#view").classList.toggle("ewide", evWide); if (evWide) document.body.dataset.w = "wide";
   const v = $("#view");
   // a match page is the home dashboard for one series: same width and spacing as Home
-  const homeLike = tab === "home" || h.startsWith("m-");
-  if (h.startsWith("m-")) document.body.dataset.w = "wide";
+  const homeLike = tab === "home" || h.startsWith("m-") || h.startsWith("t-");
+  if (h.startsWith("m-") || h.startsWith("t-")) document.body.dataset.w = "wide";
   document.body.dataset.page = homeLike ? "home" : "";
   v.innerHTML = html;
   ddEnhance(v);
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
-  updateBell();
   applyPair(v);
-  hoFitRes(); anPaginate(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); mxFit(); });
+  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v);
   return h;
 }
 // Analytics pages: group the tab's sections into pages that fit the fixed panel; arrows step through them
+let h2Page = 0;
+function h2Fit() {
+  const list = document.querySelector(".h2h-tab .h2-list"), pg = document.querySelector(".h2h-tab .h2-pg");
+  if (!list) return;
+  const rows = [...list.children];
+  rows.forEach(r => { r.hidden = false; });
+  if (pg) pg.hidden = true;
+  if (matchMedia("(max-width: 1100px)").matches) return;
+  if (pg) { $("#h2Cnt").textContent = "00–00 of 00"; pg.hidden = false; }   // the pager takes header room: measure with it in place
+  // stacked under the lineups (a narrow tab): the page scrolls, so every meeting shows
+  const grid = list.closest(".h2h-grid");
+  if (grid && getComputedStyle(grid).gridTemplateColumns.split(" ").length < 2) { if (pg) pg.hidden = true; return; }
+  const body = document.getElementById("hoBody");
+  if (!body || !rows.length) return;
+  const hs = rows.map(r => r.offsetHeight);
+  if (!hs[0]) return;
+  // measure the room with the list collapsed to one row, so a long list cannot stretch the tab it is measured against
+  rows.forEach((r, i) => { r.hidden = i > 0; });
+  // the room under the header row: the tab body's bottom edge less the panel's own bottom padding
+  const panel = list.closest(".h2h-p"), pcs = getComputedStyle(panel);
+  const room = body.getBoundingClientRect().bottom - parseFloat(getComputedStyle(body).paddingBottom) - list.getBoundingClientRect().top - parseFloat(pcs.paddingBottom) - 2;
+  // pages of whole rows (they differ in height when a long tournament name wraps)
+  const pages = [];
+  let cur = [], used = 0;
+  hs.forEach((h, i) => {
+    if (cur.length && used + h > room) { pages.push(cur); cur = []; used = 0; }
+    cur.push(i); used += h;
+  });
+  pages.push(cur);
+  if (pages.length < 2) { rows.forEach(r => { r.hidden = false; }); if (pg) pg.hidden = true; return; }
+  h2Page = Math.min(Math.max(0, h2Page), pages.length - 1);
+  rows.forEach((r, i) => { r.hidden = !pages[h2Page].includes(i); });
+  if (pg) {
+    pg.hidden = false;
+    const pr = pages[h2Page];
+    $("#h2Cnt").textContent = `${pr[0] + 1}\u2013${pr[pr.length - 1] + 1} of ${rows.length}`;
+    pg.querySelector('[data-h2pg="-1"]').disabled = h2Page <= 0;
+    pg.querySelector('[data-h2pg="1"]').disabled = h2Page >= pages.length - 1;
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-h2pg]");
+  if (!b || b.disabled) return;
+  h2Page += +b.dataset.h2pg; h2Fit();
+});
+addEventListener("resize", () => h2Fit());
 function anPaginate() {
   const box = document.getElementById("anPages"), body = document.getElementById("hoBody");
   if (!box || !body) return;
@@ -8014,7 +8077,7 @@ function mxFit() {
 let mxFitT = 0;
 addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxFit, 150); });
 // rows measure taller before the web font arrives: fit again once it has
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
 
 let lastHash = null;
 function go() {
@@ -8049,7 +8112,7 @@ document.addEventListener("click", e => {
   if (fav) {
     const slug = fav.dataset.fav;
     if (FAVS.has(slug)) FAVS.delete(slug); else FAVS.add(slug);
-    saveFavs(); rerender(); refreshPop(); updateBell(); return;
+    saveFavs(); rerender(); return;
   }
   if (e.target.closest("[data-rkall]")) {   // rankings: show all rows
     rkUi.all = !rkUi.all; rerender(); return;
@@ -8194,10 +8257,7 @@ document.addEventListener("keydown", e => {
 let tzRz = 0;
 addEventListener("resize", () => { clearTimeout(tzRz); tzRz = setTimeout(() => {
   if (!$("#tzList")) return;
-  tzFitStrips(); tzFitTeams();
-  if (tzFit() === TZ_PER) return;
-  const k = tzOrder().filter(tzShown).findIndex(e => e.slug === tzSel);
-  TZ_PER = tzFit(); tzPage = k > 0 ? Math.floor(k / TZ_PER) : 0; tzRefreshList();
+  tzFitStrips(); tzFitTeams(); tzRefit();
 }, 150); });
 document.addEventListener("input", e => { if (e.target.id === "tzQ") { tzF.q = e.target.value; tzPage = 0; tzRefreshList(); } });
 document.addEventListener("change", e => { if (e.target.id === "tzRg") { tzF.rg = e.target.value; tzPage = 0; tzRefreshList(); } });
@@ -8264,27 +8324,29 @@ document.addEventListener("pointerleave", e => {
   if (e.target.matches && e.target.matches("svg.spark")) e.target.querySelector(".hover").setAttribute("visibility", "hidden");
 }, true);
 
-// Stats: hover the season chart to read the nearest point
+// Stats: hover the season chart to read the nearest point (the team Elo chart's tooltip)
 document.addEventListener("pointermove", e => {
   const svg = e.target.closest && e.target.closest("svg.rchart");
   if (!svg) return;
-  const pts = JSON.parse(svg.dataset.pts), [W, H, L, R] = svg.dataset.geo.split(",").map(Number);
-  const box = svg.getBoundingClientRect(), sx = (e.clientX - box.left) * W / box.width;
+  const pts = JSON.parse(svg.dataset.pts), [W, H] = svg.dataset.geo.split(",").map(Number);
+  const box = svg.getBoundingClientRect(), sc = box.width / W, sx = (e.clientX - box.left) / sc;
   let k = 0;
   for (let i = 1; i < pts.length; i++) if (Math.abs(pts[i][0] - sx) < Math.abs(pts[k][0] - sx)) k = i;
-  const [px, py, day, v, what] = pts[k], g = svg.querySelector(".hover");
+  const [px, py, day, v, what, hit] = pts[k], g = svg.querySelector(".hover"), tip = svg.parentElement.querySelector(".tm-tip");
   g.setAttribute("visibility", "visible");
   const ln = g.querySelector("line"); ln.setAttribute("x1", px); ln.setAttribute("x2", px);
   const c = g.querySelector("circle"); c.setAttribute("cx", px); c.setAttribute("cy", py);
-  const tx = g.querySelector("text"), t1 = tx.querySelector(".t1"), t2 = tx.querySelector(".t2");
-  t1.textContent = `${day}: ${v}%`; t2.textContent = what;
-  const left = px > W / 2, tw = Math.max(t1.textContent.length, what.length) * 5.6 + 16;
-  const bx = left ? px - tw - 10 : px + 10, by = Math.min(Math.max(py - 40, 4), H - 48);
-  t1.setAttribute("x", bx + 8); t1.setAttribute("y", by + 15); t2.setAttribute("x", bx + 8); t2.setAttribute("y", by + 30);
-  const rc = g.querySelector("rect"); rc.setAttribute("x", bx); rc.setAttribute("y", by); rc.setAttribute("width", tw); rc.setAttribute("height", 38);
+  if (!tip) return;
+  tip.innerHTML = `<b>${esc(fmtDate(day))}</b><span>Share right <strong>${v}%</strong></span><span class="tm-tg"><i class="${hit ? "win" : "loss"}">${hit ? "Right" : "Wrong"}</i> ${esc(what)}</span>`;
+  tip.hidden = false;
+  const X = px * sc, Y = py * (box.height / H), tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = `${Math.min(box.width - tw - 4, Math.max(4, X + 12 + tw > box.width ? X - tw - 12 : X + 12))}px`;
+  tip.style.top = `${Math.max(4, Math.min(box.height - th - 4, Y - th / 2))}px`;
 });
 document.addEventListener("pointerleave", e => {
-  if (e.target.matches && e.target.matches("svg.rchart")) e.target.querySelector(".hover").setAttribute("visibility", "hidden");
+  if (!e.target.matches || !e.target.matches("svg.rchart")) return;
+  e.target.querySelector(".hover").setAttribute("visibility", "hidden");
+  const tip = e.target.parentElement.querySelector(".tm-tip"); if (tip) tip.hidden = true;
 }, true);
 
 /* ---------------- header search: teams, players and matches ----------------
@@ -8295,6 +8357,9 @@ let QIDX = null;
 function searchIndex() {
   if (QIDX) return QIDX;
   const teams = NAMES.map(n => ({ n, k: fold(n) }));
+  // every other team with a page (the context index: unrated teams, B-tier only teams)
+  const ix = ctxIdx();
+  if (ix) for (const n in ix.byName) if (!NAMES.includes(n)) teams.push({ n, k: fold(n) });
   // players: current rosters first, then the latest event lineup for anyone not on a roster now
   const players = new Map();
   const person = (id, team, extra) => { const d = DATA.players[id.toLowerCase()] || {}; return { id: d.id || id, name: d.name || "", team, ...extra }; };
@@ -8338,7 +8403,7 @@ function renderSearch() {
   if (!R) { closeList(); return; }
   const opt = (href, label, body) => ({ href, label, body });
   const groups = [
-    ["Teams", R.teams.map(n => opt(`#t-${T[n].slug}`, `${n}, team`, `${logo(n)}<span class="qm"><b>${hl(n, R.q)}</b><span>${esc(eloLine(n))}</span></span><span class="qr">Team</span>`))],
+    ["Teams", R.teams.map(n => opt(`#t-${teamSlug(n)}`, `${n}, team`, `${logo(n)}<span class="qm"><b>${hl(n, R.q)}</b><span>${esc(T[n] ? eloLine(n) : ctxLine(n))}</span></span><span class="qr">Team</span>`))],
     ["Players", R.players.map(p => opt(phref(p.id), `${p.id}, ${p.team} (opens HLTV)`, `<span class="qpl">${ICON.user}</span><span class="qm"><b>${hl(p.id, R.q)}${p.coach ? ` <span class="dim">(coach)</span>` : ""}</b><span>${p.name ? `${hl(p.name, R.q)}, ` : ""}${esc(p.past ? `with ${p.team} at ${p.past}` : p.team)}</span></span>${logo(p.team, "sm")}`))],
     ["Matches", R.matches.map(m => {
       const st = recentLive(m) ? `<span class="loss">Live</span>` : m.finished ? `${m.w1}:${m.w2}` : m.day ? fmtDay(m.day) : "To be announced";
@@ -8423,12 +8488,12 @@ $("#qKey").title = `Press ${IS_MAC ? "⌘ K" : "Ctrl K"} or / to search`;
 document.addEventListener("keydown", e => {
   if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== "k") return;
   if (document.querySelector("dialog[open]")) return;
-  e.preventDefault(); closePop(false); openSearch();
+  e.preventDefault(); openSearch();
 });
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#qwrap")) { closeList(); if (!$("#q").value.trim()) closeSearch(false); } });
 window.addEventListener("hashchange", () => closeSearch(true));
 
-/* ---------------- Ask FaceOff: settings, chat and alerts ----------------
+/* ---------------- Ask Faceoff: settings, chat and alerts ----------------
    Everything runs in the visitor's browser. The chat sends one request straight to the LLM
    provider the visitor chose, with their own key; this site has no server and sees neither.
    Secrets (the API key and the Discord webhook) are never stored as plain text: they are
@@ -8661,7 +8726,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
     return JSON.stringify(ctx);
   }
   const SYSTEM = style => [
-    "You are Ask FaceOff, the assistant inside FaceOff Analytics, a fan-analytics site for professional Counter-Strike 2.",
+    "You are Ask Faceoff, the assistant inside Faceoff Analytics, a fan-analytics site for professional Counter-Strike 2.",
     "Answer only from the CONTEXT block below. If it does not hold the answer, say so plainly and point to the page that would (Home, Matches, Tournaments, Rankings, Simulate or Stats). Never invent results, rosters, ranks, maps or probabilities.",
     "Probabilities are the model's pre-match win chances: estimates with uncertainty, never certainties. Say 'win chance'. Do not give betting advice, wager picks, odds or stake suggestions; if asked for them, decline in one sentence and offer the analysis instead.",
     style === "detailed"
@@ -9010,7 +9075,6 @@ window.addEventListener("hashchange", () => closeSearch(true));
     startAlerts();
     setTimeout(closeSettings, 400);
   });
-  el("setOpen").addEventListener("click", openSettings);
   // the header bell reads the alert set-up and opens these settings on a tab
   window.FO_ALERTS = { load: alLoad, toggle: n => { const a = alLoad(), ts = new Set(a.teams || []); if (ts.has(n)) ts.delete(n); else ts.add(n); alSave({ ...a, teams: [...ts] }); }, open: async tab => { await openSettings(); if (dlg.open) { showTab(tab === "al" ? "al" : "ai"); el(tab === "al" ? "tabAl" : "tabAi").focus(); } } };
 
@@ -9037,7 +9101,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
       try { await Notification.requestPermission(); } catch { /* ignore */ }
     }
     browser = browser && "Notification" in window && Notification.permission === "granted";
-    const sent = await deliver({ browser }, hook, "FaceOff test alert", "Alerts for your followed teams arrive like this.");
+    const sent = await deliver({ browser }, hook, "Faceoff test alert", "Alerts for your followed teams arrive like this.");
     el("alTestNote").textContent = sent.length ? "Sent via " + sent.join(" and ") + "." : "Nothing sent: pick a delivery method first.";
   });
   const alertsOn = a => a.teams.length && (a.browser || (a.discord && (secrets.webhook || locked)));

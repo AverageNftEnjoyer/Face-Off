@@ -1,4 +1,4 @@
--- Migration 0001: the Face-Off Postgres schema (Postgres 18, stock, no extensions).
+-- Migration 0001: the Faceoff Postgres schema (Postgres 18, stock, no extensions).
 -- Applied by db/migrate.py in one transaction and recorded in schema_migrations;
 -- never edit this file once applied anywhere (the runner refuses a changed
 -- checksum): add db/migrations/NNNN_<name>.sql instead.

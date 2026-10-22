@@ -58,7 +58,7 @@ def local_hash():
 
 def site_hash(url):
     """data_hash of the page at `url`, '' when the page predates the stamp."""
-    req = urllib.request.Request(url, headers={"User-Agent": "FaceOff-freshness-check/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Faceoff-freshness-check/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         html = r.read(40_000_000).decode("utf-8", "replace")
     m = re.search(r'"data_hash":"([0-9a-f]{12})"', html)

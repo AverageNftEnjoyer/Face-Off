@@ -22,7 +22,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 REPO = "ValveSoftware/counter-strike_regional_standings"
 TREE_URL = f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"
 RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/"
-UA = "FaceOff-CS2-insights/0.2 (non-commercial fan analytics; https://github.com/AverageNftEnjoyer/Face-Off)"
+UA = "Faceoff-CS2-insights/0.2 (non-commercial fan analytics; https://github.com/AverageNftEnjoyer/Face-Off)"
 
 
 def _get(url, api=False):

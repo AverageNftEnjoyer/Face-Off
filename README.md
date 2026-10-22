@@ -1,4 +1,4 @@
-# Face-Off
+# Faceoff
 
 **Calibrated win probabilities, map-veto simulation and evidence-backed match context for professional Counter-Strike 2.**
 
@@ -9,7 +9,7 @@
 ![Python](https://img.shields.io/badge/python-3.12%20·%20stdlib%20only-3776AB)
 ![Tests](https://img.shields.io/badge/tests-385%20unittest-2FD4A2)
 
-Face-Off predicts every tracked S- and A-tier CS2 series. Each prediction comes with an
+Faceoff predicts every tracked S- and A-tier CS2 series. Each prediction comes with an
 honest uncertainty band, the simulated map veto, the factors behind the number, and a
 fact sheet of the context a human analyst would check before the match. Every number on
 the site is a pure function of committed data, recomputed at build time, and every
@@ -59,7 +59,7 @@ The numbers below are measured on the **739 series played after the weights were
 
 | Model | Accuracy | Brier score | Log loss |
 |---|---|---|---|
-| Face-Off engine (shipped) | 63.9% | 0.218 | 0.625 |
+| Faceoff engine (shipped) | 63.9% | 0.218 | 0.625 |
 | Elo only (baseline) | 64.1% | 0.217 | 0.624 |
 
 The engine is **as accurate as a strong Elo baseline and well calibrated**: when it says 70%,

@@ -48,6 +48,17 @@ class PageSmokeTest(unittest.TestCase):
         errs = PS.check(self.write(page("const w = 1;\nconst w = 2;")))
         self.assertTrue(any("does not parse" in e for e in errs))
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_participant_read_as_placeholder_fails(self):
+        # a real team named like a placeholder (PRIVATE) must never be read as an empty slot
+        data = '{"teams": {}, "events": [{"name": "Cup", "participants": [{"team": "PRIVATE"}, {"team": "Alpha"}]}]}'
+        name_only = 'const isTeamSlot = n => !!n && !/^(tbd|private)$/i.test(String(n).trim());'
+        errs = PS.check(self.write(page(name_only, data=data)))
+        self.assertTrue(any("PRIVATE" in e for e in errs), errs)
+        fixed = ('const REAL_TEAMS = new Set([...Object.keys(T), ...EV.flatMap(e => e.participants.map(p => p.team))]);\n'
+                 'const isTeamSlot = n => !!n && (REAL_TEAMS.has(n) || !/^(tbd|private)$/i.test(String(n).trim()));')
+        self.assertEqual(PS.check(self.write(page("const T = DATA.teams, EV = DATA.events;\n" + fixed, data=data))), [])
+
 
 if __name__ == "__main__":
     unittest.main()

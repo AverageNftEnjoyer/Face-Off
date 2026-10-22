@@ -15,11 +15,15 @@ Checks:
     the check that catches a typo or a duplicate declaration, which would
     otherwise ship a blank page. Node is present on Vercel and GitHub's
     runners; where it is missing the check is skipped with a warning, and
-    in CI / on Vercel a missing node is itself a failure.
+    in CI / on Vercel a missing node is itself a failure;
+  * every event participant counts as a team on the page: the page's own
+    isTeamSlot runs on the built data (a name-only placeholder rule once
+    hid the real team PRIVATE and its matches).
 
 USAGE (repo root):  python checks/page_smoke.py public/index.html
 Stdlib only.
 """
+import json
 import os
 import re
 import shutil
@@ -72,7 +76,32 @@ def check(path):
             if r.returncode:
                 detail = (r.stderr or r.stdout).strip().replace(tmp, "<page>")
                 errs.append(f"page script {i} does not parse:\n{detail[:1500]}")
+        if not errs:
+            errs += team_slots(html, node, tmp)
     return errs
+
+
+def team_slots(html, node, tmp):
+    """Every event participant must count as a team on the page. Runs the page's own
+    isTeamSlot (and REAL_TEAMS) on the built DATA: a name-only rule once read the team
+    PRIVATE as an empty bracket slot, which hid it and its matches (1win Private Club #2).
+    Pages without events (synthetic test pages) are skipped."""
+    m = re.search(r"\bconst DATA = (\{.*\});$", html, re.M)
+    if not m or '"events":' not in m.group(1):
+        return []
+    defs = re.findall(r"^const (?:REAL_TEAMS|isTeamSlot) = .*?;(?=\s*(?:</script>|$))", html, re.M)
+    if not any(d.startswith("const isTeamSlot") for d in defs):
+        return ["isTeamSlot not found: the team-slot check could not run"]
+    p = os.path.join(tmp, "slots.js")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(f"const DATA = {m.group(1)};\nconst T = DATA.teams || {{}};\nconst EV = DATA.events || [];\n" + "\n".join(defs)
+                + "\nconst bad = [];\nfor (const e of EV) for (const x of e.participants || []) if (!isTeamSlot(x.team)) bad.push(`${e.name}: ${x.team}`);"
+                + "\nconsole.log(JSON.stringify(bad));\n")
+    r = subprocess.run([node, p], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        return [f"team-slot check failed to run: {(r.stderr or r.stdout).strip()[:500]}"]
+    bad = json.loads(r.stdout or "[]")
+    return [f"event participants the page treats as empty slots (hidden): {', '.join(bad[:10])}"] if bad else []
 
 
 def main(argv=None):

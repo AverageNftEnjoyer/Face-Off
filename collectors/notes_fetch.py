@@ -114,7 +114,7 @@ PRICE_WEB_SEARCH_PER_CALL = 0.01    # per web_search tool call ($10 / 1k calls)
 
 DEFAULT_MODEL = "gpt-5-nano"
 API_URL = "https://api.openai.com/v1/responses"
-UA = ("FaceOff-CS2-insights/0.3 (non-commercial fan analytics; "
+UA = ("Faceoff-CS2-insights/0.3 (non-commercial fan analytics; "
       "https://github.com/AverageNftEnjoyer/Face-Off; python-urllib; low volume)")
 
 SCOPE_DAYS = 3          # teams with a fixture in [as_of, as_of + 3]
