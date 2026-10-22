@@ -3,7 +3,12 @@
 Status: accepted, 2026-10-22 (Stage 1, Prediction Ledger & Live Scoring).
 §3 (no retroactivity) superseded 2026-10-22 by ADR-L3
 (`adr-l3-ledger-backfill.md`): historical entries are entered, labelled by
-origin. §3's rules still govern the live recorder; §1, §2 and §4 stand.
+origin. §3's rules still govern the live recorder. §1's storage (one file)
+and §2's git-prefix check superseded 2026-10-22 by ADR-L4
+(`adr-l4-ledger-store-postgres.md`): the store is the Postgres table
+`prediction_ledger`, append-only by permission and trigger, its head
+committed as `data/ledger_checkpoint.json`. The semantics of §1, §2 and §4
+stand.
 Contract: `docs/architecture/prediction-ledger.md`.
 
 ## Context

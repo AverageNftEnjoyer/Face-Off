@@ -103,12 +103,14 @@ and the layout above.
  checks/data_gates.py   schema, duplicates, counts, names, Elo bounds, cross-source
           │             FAIL ─► publish blocked + GitHub issue with the report
           ▼ pass
- pipeline/ledger_refresh.py ─► data/prediction_ledger.jsonl   (daily refresh, after the bundle:
-          │      the build's calls for unplayed rated matches + viewer/ledger-inputs.json,
-          │      scored from matches.json; data/ledger_metrics.json, data/ledger_audit.json;
+ pipeline/ledger_refresh.py ─► Postgres prediction_ledger   (daily refresh, after the bundle,
+          │      DATABASE_URL required: the build's calls for unplayed rated matches +
+          │      viewer/ledger-inputs.json, scored from matches.json; data/ledger_metrics.json,
+          │      data/ledger_audit.json (summary) + table ledger_audit_steps,
+          │      data/ledger_checkpoint.json (the table's head, committed);
           │      checks/ledger_verify.py; never blocks the data)
-          │      ledger/ledger_backfill.py (by hand, once, full clone): finished rated series
-          │      since 2026-01-01 appended as published (git history) / reconstructed entries
+          │      ledger/ledger_import.py (Ledger bootstrap workflow, once): the file ledger
+          │      committed at 2fc585a (the 2026 backfill) copied in line for line
           ▼
  pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
           │
@@ -196,7 +198,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
 | `pipeline/promote_rosters.py` | Rebuilds and promotes the reviewed roster candidate (`--yes`). |
 | `pipeline/build_db.py` | Rebuilds `data/faceoff.db` (read-only SQLite copy with a `schema_doc` table). |
-| `pipeline/ledger_refresh.py` | The prediction ledger's refresh step (daily refresh, after the bundle): record the build's calls, score finished matches, rewrite `data/ledger_metrics.json` and `data/ledger_audit.json`; exit 1 when a call cannot be recorded or a result disagrees with its event page. |
+| `pipeline/ledger_refresh.py` | The prediction ledger's refresh step (daily refresh, after the bundle, `DATABASE_URL` required): refuse unless the table holds the committed checkpoint, record the build's calls, score finished matches, `write_reports` (`data/ledger_metrics.json`, the `data/ledger_audit.json` summary, the `ledger_audit_steps` rows, `data/ledger_checkpoint.json`); exit 1 when a call cannot be recorded, a result disagrees with its event page, or the database is unavailable. |
 
 ### `checks/`: quality and freshness
 
@@ -211,7 +213,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `checks/context_wall.py` | The rated/context wall (V1, V2): `static_violations()` (no `model/`/`evaluation/` module imports `context/`; only sanctioned consumers import `context_api`, only the wall check imports `context_store` from outside `context/`; `backtest.LOWER_TIER_ELO_WEIGHT` is 0), run by every ingestion into the DQ report; `--bundle` builds the site data on real and on mutated context files (winners flipped, synthetic series, lineups and environments changed) and fails if any model number differs. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, the page script parses (`node --check`), and every event participant counts as a team (the page's own `isTeamSlot` run on the built data). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
-| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines, status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), origin rules and caveats, each published entry against its cited commit's page (when that commit is in the clone), scores recomputed, and the committed file a byte prefix of the working one (append-only); names the entry, exit 1. |
+| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines (and, in Postgres, the stored seq / prev_hash / entry_hash), status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), origin rules and caveats, each published entry against its cited commit's page (when that commit is in the clone), scores recomputed; Postgres: the chain / rewrite / truncate triggers enabled and the writer role INSERT + SELECT only, `data/ledger_checkpoint.json` equal to the head and HEAD's committed checkpoint still a row of the table (a file: the committed file a byte prefix of the working one); names the entry, exit 1. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
 
 ### `viewer/`: the site
@@ -260,14 +262,14 @@ equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 |---|---|
 | `db/pgconn.py` | `connect()` (URL from `DATABASE_URL` or `.env`, one retry for a Neon cold start, `FACEOFF_PG_SCHEMA` -> search_path, non-public schemas on the direct host because the pooler drops `SET search_path`), `DBError` / `DBUnavailable`, `redact()`, `drop_schema()` for test schemas. |
 | `db/migrate.py` | Applies `db/schema.sql` (version 0001) then `db/migrations/NNNN_*.sql`, each in its own transaction, recorded with a checksum in `schema_migrations`; re-run = no-op, a changed applied file is an error. `--status`. |
-| `db/queries.py` | The only SQL used by the model, refresh and build: `load_records`, `series_since`, `maps_for_series`, `upsert_series` (COPY into temp tables, snapshot reconcile, `IS DISTINCT FROM`), `table_counts`, `record_prediction(s)`, `prediction_history`, `player_form`, `team_form_delta`, `upsert_player_map_stats`; for the backfill `records_between`, `window_counts`, `delete_predictions`. |
+| `db/queries.py` | The only SQL used by the model, refresh and build: `load_records`, `series_since`, `maps_for_series`, `upsert_series` (COPY into temp tables, snapshot reconcile, `IS DISTINCT FROM`), `table_counts`, `record_prediction(s)`, the ledger's rows (`ledger_rows`, `ledger_head`, `ledger_hash_at`, `ledger_begin_append` as the writer role under the append lock, `ledger_insert`, `ledger_guards`, `ledger_write_audit_steps`), `prediction_history`, `player_form`, `team_form_delta`, `upsert_player_map_stats`; for the backfill `records_between`, `window_counts`, `delete_predictions`. |
 | `db/pgrows.py` | Pure, lossless JSON record <-> `series` / `maps` row mapping (`SERIES_COLS`, `MAP_COLS`, `to_rows`, `from_rows`); byte-identical round trip of both match files. |
 | `db/scoreboard.py` | `PlayerMapStat` shape, `parse_scoreboard()` stub (no per-player K-D source yet: returns []), `validate()` for `player_map_stats` rows. |
 | `db/backfill.py` | CLI loader + verification report: `--since/--until/--month/--all` (default: 90 days to the newest series), `--table`, `--dry-run`, `--report PATH`; migrate first, one transaction per (table, source, month chunk), failed chunks rolled back and reported, re-run resumes (idempotent upserts). Loads series/maps from both match files, player_map_stats via `scoreboard.parse_scoreboard` over cached event pages (0 rows today), predictions = `walkforward.oof_picks()` as `walkforward-<SHIPPED_FIT_END>`; compares every id of the window JSON vs Postgres field by field. |
 | `db/pgsync.py` | Dual-write after a refresh (workflow step after `build_db.py`), always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
 
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
-`db/migrations/` (later migrations, none yet), `db/DATA_DICTIONARY.md`.
+`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4), `db/DATA_DICTIONARY.md`.
 
 ### `context/`: context plane
 
@@ -294,19 +296,23 @@ once played; plus a one-off backfill of every finished rated series from
 2026-01-01 on, each entry labelled by origin (`live`, `published` from the
 committed page builds in git history, `reconstructed` by the current model
 over point-in-time inputs) with its point-in-time caveats. Append-only,
-changes no prediction. Contract: `docs/architecture/prediction-ledger.md`;
-ADR-L1 (append-only), ADR-L2 (state hash, audit) and ADR-L3 (the backfill,
-superseding ADR-L1's no-retroactivity rule) in `docs/architecture/`.
+changes no prediction. Stored in the Postgres table `prediction_ledger`
+(append-only by permission and trigger; its head committed as
+`data/ledger_checkpoint.json`). Contract: `docs/architecture/prediction-ledger.md`;
+ADR-L1 (append-only), ADR-L2 (state hash, audit), ADR-L3 (the backfill,
+superseding ADR-L1's no-retroactivity rule) and ADR-L4 (the Postgres store) in
+`docs/architecture/`.
 
 | File | Role |
 |---|---|
 | `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION` 2), origins (`live` / `published` / `reconstructed`), `BACKFILL_FLOOR`, `PIT_CAVEATS` and `pit_caveats()`, statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
-| `ledger/ledger_store.py` | S1-C1: `data/prediction_ledger.jsonl`, one canonical hash-chained line per entry / status / score; `read` (chain check), `append` (old bytes + new lines, atomic), `materialize`, `in_force`, `write_json` (reports, rewritten only on change). |
+| `ledger/ledger_store.py` | S1-C1: one canonical hash-chained line per entry / status / score, in the Postgres table `prediction_ledger` (target `LC.LEDGER`, the default; `LedgerUnavailable` without a database, never a file) or a JSONL file (fixtures); `read` (chain check, stored hashes checked), `append` (one transaction as the writer role; `supersedes` from the batch), `head`, `hash_at`, `guards`, `write_audit_steps`, the checkpoint (`write_checkpoint`, `read_checkpoint`), `materialize`, `in_force`, `write_json` (reports, rewritten only on change). |
+| `ledger/ledger_import.py` | S1-B2: the one-off move to Postgres (ADR-L4): the JSONL ledger as committed at a revision, chain checked, copied into the table line for line (an exact prefix already there is resumed, anything else refused); fails unless the table's head hash equals the file's; then the reports and the checkpoint. |
 | `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest live entry); unplayed, unstarted rated matches; origin `live`; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check against the published value; idempotent on (match, state_hash, model); a change supersedes. |
 | `ledger/ledger_score.py` | S1-C3: the scorer. Open entries whose match finished are joined to their `matches.json` record (`pgsync.resolve_id`), winner checked against the event page, scored (outcome, log loss, Brier); unplayed or unlisted 7 days past their day: void. |
 | `ledger/ledger_backfill.py` | S1-B: the historical backfill (ADR-L3), run by hand in a full clone: every finished rated series from `BACKFILL_FLOOR` as an event match joined to `matches.json`; published first (the committed `out/index.html` builds whose embedded `data_hash` matches their commit, the engine input captured by re-running that commit's build in a temporary worktree), else reconstructed (`build_viewer.predict` on the point-in-time `Timeline`); full snapshot; appended, idempotent, scored by `ledger_score`; reports rewritten. |
 | `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table, the Elo pick-the-favourite baseline on the same set, per-origin counts, the gate scoreboard (reserved field), coverage defects by name (go-live = the first live entry) and backfill gaps. |
-| `ledger/ledger_audit.py` | S1-C5: `data/ledger_audit.json`: every pairing with more than one entry, in match order (day, start), the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
+| `ledger/ledger_audit.py` | S1-C5: the audit (`summary()` → `data/ledger_audit.json`, `step_rows()` → the table `ledger_audit_steps`): every pairing with more than one entry, in match order (day, start), the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
 
 ### `tests/`
 
@@ -351,9 +357,9 @@ this document and the layout in step.
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
 | `notes_summaries.json` | `collectors/notes_summarize.py` | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
-| `prediction_ledger.jsonl` | `pipeline/ledger_refresh.py` (daily refresh); `ledger/ledger_backfill.py` (the one-off backfill, ADR-L3) | The prediction ledger: append-only, hash-chained; never edited by hand (a correction is a new line). Entries carry `origin` (live / published / reconstructed) and `pit_caveats`. Checked by `checks/ledger_verify.py`. |
+| `ledger_checkpoint.json` | `pipeline/ledger_refresh.py`, `ledger/ledger_import.py`, `ledger/ledger_backfill.py` | The prediction ledger's committed head (ADR-L4): `{row_count, head_entry_hash, computed_at}` of the Postgres table `prediction_ledger`, rewritten when the head moves; `checks/ledger_verify.py` holds the table to it. The ledger itself is not a data file any more (until 2026-10-22: `prediction_ledger.jsonl`, in git history). |
 | `ledger_metrics.json` | `pipeline/ledger_refresh.py` | Live metrics over the scored ledger (windows, calibration, baseline, gate, coverage); rewritten only when it changes. |
-| `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit of repeat pairings and its flags; rewritten only when it changes. |
+| `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit summary: pairings, comparisons, classes, every flag with its disposition; the comparisons themselves are rows of the Postgres table `ledger_audit_steps`; rewritten only when it changes. |
 | `ledger_dispositions.json` | by hand | Written dispositions of audit flags with no standing disposition (`{flag id: {disposition, by, date}}`); absent until the first one. |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
 | `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
@@ -367,11 +373,12 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger; never blocks, red at the end on failure) → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) |
+| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, red at the end on failure) → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
 | `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
-| `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; the code gate (branch protection can require it) |
+| `ci.yml` | every push (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; job `ledger-postgres`: the ledger's live Postgres tests (and the dual-write's) on a throwaway `postgres:18` service; the code gate (branch protection can require it) |
+| `ledger-bootstrap.yml` | by hand, once | Move the prediction ledger into Postgres (ADR-L4): `DATABASE_URL` secret required → `db/migrate.py` → `ledger/ledger_import.py --from-git <source_rev>` (default `2fc585a`, full clone) → `checks/ledger_verify.py` → commit `data/ledger_checkpoint.json` + the reports, push; shares the refresh concurrency group; a re-run changes nothing |
 
 Both refresh workflows share one concurrency group, so two runs never write
 the cache together (`notes-facts.yml` has its own: it writes only the
@@ -399,6 +406,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Prediction ledger store moves to Postgres (ADR-L4, superseding ADR-L1's one file and git-prefix check): migration `db/migrations/0002_prediction_ledger.sql` (table `prediction_ledger`: the canonical line + seq / prev_hash / entry_hash, every other column generated from the line, `supersedes`; unique idempotency index; chain, no-rewrite and no-truncate triggers; role `faceoff_ledger_writer` with INSERT / SELECT only; table `ledger_audit_steps`); ledger SQL in `db/queries.py`; `ledger_store` writes the table by default (no file fallback; a JSONL path for fixtures); new `ledger/ledger_import.py` and workflow `ledger-bootstrap.yml` copy the committed backfill in line for line; `data/prediction_ledger.jsonl` removed (in history at `2fc585a`); new `data/ledger_checkpoint.json`; `data/ledger_audit.json` is now the summary (73,401 lines → 11), its comparisons in `ledger_audit_steps`; `daily-refresh.yml` passes `DATABASE_URL` to the ledger step and fails it when missing; `ci.yml` job `ledger-postgres` runs the live tests on a `postgres:18` service. Nothing on the site changes.
 - **2026-10-22**: Prediction ledger backfill (ADR-L3, superseding ADR-L1 §3): new `ledger/ledger_backfill.py` appends every finished rated series from 2026-01-01 to `data/prediction_ledger.jsonl`, labelled `published` (the committed `out/index.html` builds in git history whose embedded `data_hash` matches their commit, the engine input captured by re-running that commit's build) or `reconstructed` (the current model over point-in-time inputs), with `pit_caveats` (`matches_known_now`, `roster_events_unverified`); schema 2 adds `origin`, `source`, `recorded_at`, `pit_caveats` (live entries: `origin: live`); `ledger_metrics` reports per-origin counts per window, takes go-live from live entries only and lists backfill gaps; `ledger_audit` orders pairings by match day and start; the recorder's publish-time guard compares live entries only; `checks/ledger_verify.py` checks origins, caveats and each published entry against its commit. Nothing on the site changes.
 - **2026-10-22**: Prediction ledger, Stage 1 (docs/architecture/prediction-ledger.md, ADR-L1, ADR-L2): new code folder `ledger/` (contract, store, recorder, scorer, metrics, audit), `pipeline/ledger_refresh.py`, `checks/ledger_verify.py`; new data files `data/prediction_ledger.jsonl` (append-only, hash-chained), `data/ledger_metrics.json`, `data/ledger_audit.json`, optional `data/ledger_dispositions.json`; `viewer/build_bundle.py` also writes `viewer/ledger-inputs.json` (gitignored) from `build_viewer.predict(keep=...)`; `daily-refresh.yml` records, scores, reports and verifies after the site build (never blocks the data); `context_contract`: consumer `ledger` on, `ledger_record` sanctioned. The live refresh does not record (a call changed by a live push is recorded at the next daily run). No prediction and nothing on the site changes (bundle byte-identical).
 - **2026-10-21**: Simulated veto cards (Home and match pages): the BAN / PICK / DECIDER tag and team-name strip is gone; every card has the same neutral border, and the team that took the step has its name in red (banned the map) or green (picked it), the decider neither; the map image takes the freed space, and the step and team stay in the card's tooltip and screen-reader label.

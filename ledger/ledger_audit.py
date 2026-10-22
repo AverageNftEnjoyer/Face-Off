@@ -25,6 +25,11 @@ Each step gets a class:
 A flag with no standing disposition needs an entry in
 data/ledger_dispositions.json ({flag id: {disposition, by, date}}); the report
 counts those still missing.
+
+audit() builds the whole document. What is kept (ADR-L4): summary() is the
+committed data/ledger_audit.json (counts, classes, every flag with its
+disposition); step_rows() are the comparisons, one row each, written to the
+Postgres table ledger_audit_steps (rebuilt from the ledger every refresh).
 """
 import json
 import os
@@ -171,6 +176,26 @@ def audit(entries, dispositions=None):
     return {"schema": LC.SCHEMA_VERSION, "pairings": len(pairs),
             "comparisons": sum(len(p["entries"]) - 1 for p in pairs), "classes": classes,
             "flags": flags, "undispositioned": [f["id"] for f in flags if not f["disposition"]], "pairs": pairs}
+
+
+def summary(doc):
+    """The committed report: everything but the per-comparison detail."""
+    out = {k: v for k, v in doc.items() if k != "pairs"}
+    out["detail"] = "one row per comparison in the Postgres table ledger_audit_steps"
+    return out
+
+
+def step_rows(doc):
+    """The comparisons as ledger_audit_steps rows (queries.AUDIT_STEP_COLS)."""
+    rows = []
+    for p in doc["pairs"]:
+        x, y = p["pair"]
+        for prev, r in zip(p["entries"], p["entries"][1:]):
+            rows.append({"from_id": prev["prediction_id"], "to_id": r["prediction_id"], "pair_x": x, "pair_y": y,
+                         "same_match": r["same_match"], "class": r["class"], "p_from": prev["p"], "p_to": r["p"],
+                         "origin_to": r.get("origin"), "published_at_to": r.get("published_at"),
+                         "flag_id": r.get("flag"), "delta": r["delta"]})
+    return rows
 
 
 def load_dispositions(path=LC.DISPOSITIONS_PATH):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 ledger_verify.py -- the prediction ledger's integrity pass (ADR-L1,
-docs/architecture/adr-l1-ledger-append-only.md). Every problem names the
-entry; any problem exits 1.
+docs/architecture/adr-l1-ledger-append-only.md; the store is Postgres since
+ADR-L4). Every problem names the entry; any problem exits 1.
 
   * the hash chain and canonical form of every line (ledger_store.read), the
     status rules and one open entry per match (materialize / in_force);
@@ -21,10 +21,17 @@ entry; any problem exits 1.
     and input_hash; a published entry cites a commit, and when that commit is
     in the clone its prob_a must equal the call on the page committed there
     (skipped with a note in a shallow clone);
-  * APPEND-ONLY: the file at --base (default HEAD) is a byte prefix of the
-    working file (skipped with a note when git or that file is missing).
+  * APPEND-ONLY, database (the default store, ADR-L4): every stored seq /
+    prev_hash / entry_hash agrees with its line (ledger_store.read); the
+    chain, rewrite and truncate triggers are present and enabled, and the
+    writer role holds INSERT and SELECT only; data/ledger_checkpoint.json
+    equals the table's head; and the checkpoint committed at --base (default
+    HEAD) is still in the table (its row has its hash), so nothing committed
+    was rewritten (skipped with a note when git or that file is missing);
+  * APPEND-ONLY, file (--ledger PATH, fixtures): the file at --base is a byte
+    prefix of the working file.
 
-USAGE (repo root):  python checks/ledger_verify.py [--ledger PATH] [--base REV]
+USAGE (repo root):  python checks/ledger_verify.py [--ledger postgres|PATH] [--base REV]
 """
 import argparse
 import json
@@ -145,14 +152,49 @@ def prefix_problem(path, base):
     return None
 
 
+def guard_problems(g):
+    """The database's append-only guards (ledger_store.guards) -> problems."""
+    bad = [f"database: trigger {t} is missing or disabled" for t, on in g["triggers"].items() if not on]
+    want = {"SELECT": True, "INSERT": True, "UPDATE": False, "DELETE": False, "TRUNCATE": False}
+    bad += [f"database: the writer role {'lacks' if v else 'has'} {p} on prediction_ledger"
+            for p, v in want.items() if g["writer"].get(p) != v]
+    return bad
+
+
+def checkpoint_problems(target, base, path=LC.CHECKPOINT_PATH):
+    """(problems, note or None): the working checkpoint is the table's head; the
+    checkpoint committed at `base` is still a row of the table."""
+    bad = []
+    n, h = LS.head(target)
+    cp = LS.read_checkpoint(path)
+    if cp is None:
+        bad.append(f"no {os.path.basename(path)}: the ledger is not bootstrapped")
+    elif (cp["row_count"], cp["head_entry_hash"]) != (n, h):
+        bad.append(f"{os.path.basename(path)} says {cp['row_count']} rows / {cp['head_entry_hash'][:12]}, "
+                   f"the table has {n} / {h[:12]}")
+    rel = os.path.relpath(path, paths.ROOT).replace(os.sep, "/")
+    try:
+        r = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=paths.ROOT, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return bad, f"committed-checkpoint check skipped: git unavailable ({e})"
+    if r.returncode:
+        return bad, f"committed-checkpoint check skipped: {rel} is not in {base}"
+    old = json.loads(r.stdout)
+    if n < old["row_count"] or LS.hash_at(old["row_count"], target) != old["head_entry_hash"]:
+        bad.append(f"the table no longer holds {base}'s checkpoint (row {old['row_count']}, "
+                   f"{old['head_entry_hash'][:12]}): committed rows were changed or removed")
+    return bad, None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    ap.add_argument("--ledger", default=LC.LEDGER_PATH)
+    ap.add_argument("--ledger", default=LC.LEDGER, help="postgres (default) or a JSONL file (fixtures)")
     ap.add_argument("--base", default="HEAD")
+    ap.add_argument("--checkpoint", default=LC.CHECKPOINT_PATH)
     a = ap.parse_args(argv)
     try:
         lines = LS.read(a.ledger)
-    except LS.LedgerCorrupt as e:
+    except (LS.LedgerCorrupt, LS.LedgerUnavailable) as e:
         print(f"::error::prediction ledger: {e}", file=sys.stderr)
         return 1
     bad, info = verify(lines)
@@ -162,7 +204,12 @@ def main(argv=None):
         info["published_checked"] = sum(1 for e in LS.materialize(lines).values() if LC.origin(e) == "published")
         if pnote:
             print(f"ledger_verify: {pnote}")
-    note = prefix_problem(a.ledger, a.base) if os.path.exists(a.ledger) else None
+    if LS.is_db(a.ledger):
+        bad += guard_problems(LS.guards(a.ledger))
+        cbad, note = checkpoint_problems(a.ledger, a.base, a.checkpoint)
+        bad += cbad
+    else:
+        note = prefix_problem(a.ledger, a.base) if os.path.exists(a.ledger) else None
     if isinstance(note, tuple):
         bad.append(note[1])
     elif note:

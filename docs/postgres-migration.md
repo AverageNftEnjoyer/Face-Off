@@ -148,6 +148,15 @@ file in the checkout; equal -> use the Postgres records (`print` one line);
 different or `DBUnavailable` -> `WARNING` on stderr, JSON records. JSON stays
 authoritative until cutover. The ordering/`id` assignment is unchanged.
 
+## The prediction ledger (ADR-L4)
+
+The one store where Postgres is the record, not a copy: the tables
+`prediction_ledger` and `ledger_audit_steps` (migration 0002), written by the
+ledger's own modules through `ledger/ledger_store.py`, never by `pgsync`.
+Append-only by permission (role `faceoff_ledger_writer`) and by trigger; its
+head is committed as `data/ledger_checkpoint.json`. Contract:
+`docs/architecture/prediction-ledger.md`, "Store".
+
 ## Dual-write (`pgsync`, Agent 4)
 
 - `python db/pgsync.py` runs as a workflow step after "Build the SQLite copy"

@@ -3,8 +3,10 @@
 Status: frozen 2026-10-22, schema version 2 (`ledger/ledger_contract.py`
 `SCHEMA_VERSION`; 2 adds `origin`, `source`, `recorded_at`, `pit_caveats`).
 Decisions are in ADR-L1 (`adr-l1-ledger-append-only.md`), ADR-L2
-(`adr-l2-state-hash.md`) and ADR-L3 (`adr-l3-ledger-backfill.md`, the
-historical backfill, superseding ADR-L1 §3).
+(`adr-l2-state-hash.md`), ADR-L3 (`adr-l3-ledger-backfill.md`, the
+historical backfill, superseding ADR-L1 §3) and ADR-L4
+(`adr-l4-ledger-store-postgres.md`, the Postgres store, superseding ADR-L1's
+file and git-prefix check).
 
 The ledger records every call the site publishes for an unplayed rated match,
 scores each one once the match is played, and reports live metrics from those
@@ -16,15 +18,16 @@ the later stages. It changes no prediction and nothing the site shows.
 
 | ID | Module | Does |
 |---|---|---|
-| S1-C1 | `ledger/ledger_store.py` | Append-only store `data/prediction_ledger.jsonl`: hash-chained lines, `materialize()` to entries, `in_force()` (one open entry per match). |
+| S1-C1 | `ledger/ledger_store.py` | Append-only store, the Postgres table `prediction_ledger` (see "Store"; a JSONL file for fixtures): hash-chained lines, `materialize()` to entries, `in_force()` (one open entry per match), the checkpoint. |
 | S1-C2 | `ledger/ledger_record.py` | Recorder: the build's calls for unplayed, unstarted rated matches → entries (snapshot, recompute check, idempotent, supersede). |
 | S1-C3 | `ledger/ledger_score.py` | Scorer: results from `data/matches.json` → score lines (outcome, log loss, Brier); void for cancelled or unlisted matches. |
 | S1-C4 | `ledger/ledger_metrics.py` | Metrics report `data/ledger_metrics.json`. |
-| S1-C5 | `ledger/ledger_audit.py` | State-delta audit `data/ledger_audit.json` (ADR-L2). |
+| S1-C5 | `ledger/ledger_audit.py` | State-delta audit (ADR-L2): summary `data/ledger_audit.json`, comparisons in the table `ledger_audit_steps`. |
 | S1-B | `ledger/ledger_backfill.py` | Historical backfill (ADR-L3): one pass, published calls from git history first, point-in-time reconstructions second, appended and scored. |
 | — | `ledger/ledger_contract.py` | This contract in code: constants, hashes, `model_version`, `match_key`, scoring rules. |
-| — | `checks/ledger_verify.py` | Integrity pass: chain, hashes, immutability recompute, scores, append-only vs git. |
-| — | `pipeline/ledger_refresh.py` | The refresh step: record → score → metrics → audit. |
+| S1-B2 | `ledger/ledger_import.py` | The one-off move of the file ledger into the table (ADR-L4): line for line, head hash checked. |
+| — | `checks/ledger_verify.py` | Integrity pass: chain, hashes, immutability recompute, scores, origins, the database's guards, the checkpoint. |
+| — | `pipeline/ledger_refresh.py` | The refresh step: record → score → metrics → audit → checkpoint. |
 
 ## Where it runs
 
@@ -34,14 +37,16 @@ bundle as `viewer/ledger-inputs.json` (gitignored), stamped with the bundle's
 `generated_at` and `data_hash`.
 
 `.github/workflows/daily-refresh.yml`, step "Record and score the prediction
-ledger", runs after the bundle and site build and before the data commit:
+ledger", runs after the bundle and site build and before the data commit, with
+the `DATABASE_URL` secret:
 
 ```
 python pipeline/ledger_refresh.py && python checks/ledger_verify.py
 ```
 
-The ledger and its reports are committed with the data. A failure never blocks
-the data commit; a final step turns the run red.
+The ledger lives in Postgres. The reports and `data/ledger_checkpoint.json`
+are committed with the data. A failure never blocks the data commit; a final
+step turns the run red.
 
 The publish event is the bundle build. Vercel rebuilds the same bundle from
 the pushed commit; the build is deterministic, so the calls are the same.
@@ -56,6 +61,51 @@ The gap is narrow for results: a match on day D is priced from results before
 D, so live results on day D do not change day-D calls. Closing it needs a
 recorder step in the live workflow, which commits and pushes the ledger
 itself (pending the owner's decision).
+
+## Store (ADR-L4)
+
+**Table `prediction_ledger`** (`db/migrations/0002_prediction_ledger.sql`,
+`db/DATA_DICTIONARY.md`): one row per line.
+- `line` is the canonical JSON that `ledger_store` writes, `entry_hash` =
+  sha256(line), and `prev_hash` = the previous row's `entry_hash`. That is the
+  same chain a JSONL file of those lines has (proved by
+  `TestPostgresStore.test_n1_chain_is_identical_across_stores`).
+- Every other column is generated from `line`. `supersedes`, the entry an
+  entry replaced, is the only column not in the hashed line.
+
+**Append-only, twice over:**
+- the pipeline appends as `faceoff_ledger_writer`, which has INSERT and
+  SELECT only (`SET LOCAL ROLE`, `queries.ledger_begin_append`);
+- triggers refuse UPDATE, DELETE and TRUNCATE for every role, and refuse an
+  insert that does not extend the chain.
+
+**Idempotency:** a unique index on (match_key, state_hash, model_key,
+supersedes) over entries. A re-run inserts nothing, and a call that changes
+back is recorded.
+
+**Checkpoint:** `data/ledger_checkpoint.json` `{row_count, head_entry_hash,
+computed_at}`.
+- It is rewritten when the head moves (refresh, import, backfill) and
+  committed with the data.
+- `ledger_refresh` appends only when the table still holds the committed
+  checkpoint's row.
+- `ledger_verify` requires the working checkpoint to equal the head, HEAD's
+  committed checkpoint to still be a row of the table, and the triggers and
+  role privileges to be as above.
+
+**No file fallback:** without `DATABASE_URL` (or psycopg, or a connection),
+`ledger_store` raises `LedgerUnavailable` and the step fails.
+`--ledger PATH` reads and writes a JSONL file instead (fixtures).
+
+**Bootstrap:** the "Ledger bootstrap" workflow (`ledger-bootstrap.yml`, run by
+hand once):
+- applies the migrations;
+- imports `data/prediction_ledger.jsonl` as committed at `2fc585a` (the
+  ADR-L3 backfill: 861 entries, 1,722 lines) with `ledger/ledger_import.py`,
+  which fails unless the table's head hash equals the file's last line hash;
+- verifies, and commits the checkpoint and the reports.
+
+Until the checkpoint exists, `ledger_refresh` refuses to run.
 
 ## Entry (materialized)
 
@@ -200,3 +250,11 @@ time.
 | B2 reconstruction | `TestBackfill.test_reconstructed_entry_recomputes_from_its_snapshot` |
 | B3 chain and growth | `TestBackfill.test_backfill_appends_after_live_lines_and_verifies` |
 | B4 idempotency | `TestBackfill.test_rerun_adds_nothing` |
+| N1 chain across stores | `TestPostgresStore.test_n1_chain_is_identical_across_stores` (live) |
+| N2 rewrites refused | `TestPostgresStore.test_n2_rewrites_fail_by_permission_and_by_trigger` (live) |
+| N3 idempotency | `TestPostgresStore.test_n3_rerun_inserts_nothing_and_duplicates_are_refused`, `test_n3_a_call_that_changes_back_is_recorded` (live) |
+| N4 checkpoint | `TestPostgresStore.test_n4_checkpoint_round_trip` (live) |
+| no fallback | `TestStoreWithoutDatabase` |
+
+Live tests run with `FACEOFF_PG_TESTS=1` and a `DATABASE_URL`, in a throwaway
+schema; CI's `ledger-postgres` job runs them on a `postgres:18` service.

@@ -91,17 +91,29 @@ jobs:
           set -o pipefail
           { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public; } 2>&1 | tee /tmp/steplog-site.txt
 
-      # The prediction ledger (docs/architecture/prediction-ledger.md): records the calls this
-      # bundle publishes for unplayed rated matches, scores finished ones from data/matches.json,
-      # rewrites data/ledger_metrics.json and data/ledger_audit.json, then checks the ledger's
-      # integrity (hash chain, probabilities recomputed from their snapshots, append-only vs HEAD).
+      # The prediction ledger (docs/architecture/prediction-ledger.md): its store is the Postgres
+      # table prediction_ledger (ADR-L4), so this step needs the DATABASE_URL secret and psycopg,
+      # and fails without them (it never falls back to a file). Records the calls this bundle
+      # publishes for unplayed rated matches, scores finished ones from data/matches.json,
+      # rewrites data/ledger_metrics.json, data/ledger_audit.json (summary; the comparisons go to
+      # the table ledger_audit_steps) and data/ledger_checkpoint.json (the table's head, committed
+      # below), then checks the ledger's integrity (hash chain, probabilities recomputed from
+      # their snapshots, the append-only guards, the table still holding HEAD's checkpoint).
       # Never blocks the data: a failure turns the run red after the push (step at the end).
       - name: Record and score the prediction ledger
         id: ledger
         continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           set -o pipefail
-          { python pipeline/ledger_refresh.py && python checks/ledger_verify.py; } 2>&1 | tee /tmp/steplog-ledger.txt
+          {
+            if [ -z "$DATABASE_URL" ]; then
+              echo "::error::DATABASE_URL secret is missing: the prediction ledger lives in Postgres (ADR-L4)"
+              exit 1
+            fi
+            python pipeline/ledger_refresh.py && python checks/ledger_verify.py
+          } 2>&1 | tee /tmp/steplog-ledger.txt
 
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py

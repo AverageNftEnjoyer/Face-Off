@@ -35,7 +35,13 @@ PRED_ACTUAL = ("actual_winner", "actual_scoreline")
 PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
-TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations")
+TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
+          "prediction_ledger", "ledger_audit_steps")
+LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
+LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
+LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
+AUDIT_STEP_COLS = ("from_id", "to_id", "pair_x", "pair_y", "same_match", "class", "p_from", "p_to",
+                   "origin_to", "published_at_to", "flag_id", "delta")
 
 
 @contextlib.contextmanager
@@ -471,3 +477,109 @@ def prediction_history(model_version=None, conn=None):
     for d in out:
         d["date"] = _iso(d["date"])
     return out
+
+
+# ---------------------------------------------------------------- prediction ledger
+# The ledger's store (ADR-L4, migration 0002): append-only, hash-chained. The
+# chain itself is computed by ledger/ledger_store.py; these functions only move
+# rows. Appends run as LEDGER_WRITER (SET LOCAL ROLE), which can INSERT and
+# SELECT the ledger and nothing else; triggers refuse UPDATE / DELETE / TRUNCATE
+# for every role and check that each insert extends the chain.
+
+def ledger_rows(conn=None):
+    """Every ledger row in chain order.
+
+    SQL: SELECT seq, prev_hash, entry_hash, line FROM prediction_ledger ORDER BY seq.
+    Returns [(seq, prev_hash, entry_hash, line)]."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT seq, prev_hash, entry_hash, line FROM prediction_ledger ORDER BY seq")
+        return cur.fetchall()
+
+
+def ledger_head(conn=None):
+    """(row count, the head row's entry_hash or '').
+
+    SQL: SELECT count(*), max(seq) FROM prediction_ledger; the head's entry_hash.
+    Raises DBError when the count is not the head's seq (a gap: the chain trigger
+    makes that impossible unless it was bypassed)."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT count(*), coalesce(max(seq), 0) FROM prediction_ledger")
+        n, top = cur.fetchone()
+        if n != top:
+            raise DBError(f"prediction_ledger: {n} rows but head seq {top}")
+        if not n:
+            return 0, ""
+        cur.execute("SELECT entry_hash FROM prediction_ledger WHERE seq = %s", (top,))
+        return n, cur.fetchone()[0]
+
+
+def ledger_hash_at(seq, conn=None):
+    """The entry_hash of row `seq`, or None when there is no such row.
+
+    SQL: SELECT entry_hash FROM prediction_ledger WHERE seq = %s."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT entry_hash FROM prediction_ledger WHERE seq = %s", (seq,))
+        r = cur.fetchone()
+        return r[0] if r else None
+
+
+def ledger_begin_append(conn):
+    """Start an append on the caller's transaction: switch to the writer role,
+    take the append lock, return the head (seq, entry_hash) or (0, '').
+
+    SQL: SET LOCAL ROLE faceoff_ledger_writer; SELECT pg_advisory_xact_lock(%s);
+    SELECT seq, entry_hash FROM prediction_ledger ORDER BY seq DESC LIMIT 1.
+    The caller commits (which also ends the role switch)."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SET LOCAL ROLE {LEDGER_WRITER}")
+        cur.execute("SELECT pg_advisory_xact_lock(%s)", (LEDGER_LOCK,))
+        cur.execute("SELECT seq, entry_hash FROM prediction_ledger ORDER BY seq DESC LIMIT 1")
+        r = cur.fetchone()
+        return (r[0], r[1]) if r else (0, "")
+
+
+def ledger_insert(conn, rows):
+    """Insert ledger rows [(seq, prev_hash, entry_hash, line, supersedes)] in
+    order, on the caller's transaction (after ledger_begin_append).
+
+    SQL: INSERT INTO prediction_ledger (seq, prev_hash, entry_hash, line,
+    supersedes) VALUES (%s, %s, %s, %s, %s), one statement per row (the chain
+    trigger reads the row before). Returns the number inserted."""
+    with _session(conn) as c, c.cursor() as cur:
+        for r in rows:
+            cur.execute("INSERT INTO prediction_ledger (seq, prev_hash, entry_hash, line, supersedes) "
+                        "VALUES (%s, %s, %s, %s, %s)", r)
+        return len(rows)
+
+
+def ledger_guards(conn=None):
+    """What keeps the ledger append-only, as found in the database.
+
+    SQL: pg_trigger for LEDGER_GUARDS (enabled), has_table_privilege of the
+    writer role for each privilege. Returns {"triggers": {name: enabled},
+    "writer": {privilege: bool}}."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT tgname, tgenabled <> 'D' FROM pg_trigger "
+                    "WHERE tgrelid = 'prediction_ledger'::regclass AND NOT tgisinternal")
+        trig = dict(cur.fetchall())
+        priv = {}
+        for p in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+            cur.execute("SELECT has_table_privilege(%s, 'prediction_ledger', %s)", (LEDGER_WRITER, p))
+            priv[p] = cur.fetchone()[0]
+        return {"triggers": {t: trig.get(t, False) for t in LEDGER_GUARDS}, "writer": priv}
+
+
+def ledger_write_audit_steps(rows, conn=None):
+    """Replace the audit's comparisons (derived from the ledger, rebuilt whole).
+
+    SQL: DELETE FROM ledger_audit_steps; INSERT INTO ledger_audit_steps
+    (AUDIT_STEP_COLS) VALUES (...), delta as jsonb. `rows`: dicts with
+    AUDIT_STEP_COLS. Returns the number written."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("DELETE FROM ledger_audit_steps")
+        cols = ", ".join(AUDIT_STEP_COLS)
+        vals = ", ".join("%s::jsonb" if k == "delta" else "%s" for k in AUDIT_STEP_COLS)
+        cur.executemany(f"INSERT INTO ledger_audit_steps ({cols}) VALUES ({vals})",
+                        [tuple(json.dumps(r[k], sort_keys=True) if k == "delta" else r[k] for k in AUDIT_STEP_COLS)
+                         for r in rows])
+        return len(rows)

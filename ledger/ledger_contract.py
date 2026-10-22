@@ -50,7 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 
 SCHEMA_VERSION = 2            # 2: origin, source, recorded_at, pit_caveats (ADR-L3)
-LEDGER_PATH = os.path.join(paths.DATA, "prediction_ledger.jsonl")
+LEDGER = "postgres"           # the store: the prediction_ledger table (ADR-L4); ledger_store targets
+CHECKPOINT_PATH = os.path.join(paths.DATA, "ledger_checkpoint.json")   # committed head of the table
+LEGACY_JSONL = "data/prediction_ledger.jsonl"   # the file store before ADR-L4 (in git history; the import's source)
 METRICS_PATH = os.path.join(paths.DATA, "ledger_metrics.json")
 AUDIT_PATH = os.path.join(paths.DATA, "ledger_audit.json")
 DISPOSITIONS_PATH = os.path.join(paths.DATA, "ledger_dispositions.json")

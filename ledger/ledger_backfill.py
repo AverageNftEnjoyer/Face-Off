@@ -31,8 +31,10 @@ is reconstructed instead. No third source: a series with neither is skipped
 and listed. Each entry
 carries the full state snapshot (ledger_record.snapshot), as live entries do.
 
-Appends only, after the existing lines. Idempotent: a series whose match
-already has a non-superseded entry (backfilled or live) gets nothing. Then the
+Appends only, after the existing lines of the ledger's store (the Postgres
+table prediction_ledger, ADR-L4; a JSONL file with --ledger PATH).
+Idempotent: a series whose match already has a non-superseded entry
+(backfilled or live) gets nothing. Then the
 existing scorer closes the new entries against today's event pages and
 matches.json, and the metrics and audit reports are rewritten.
 
@@ -374,7 +376,7 @@ def select(cands, lines):
     return new, already
 
 
-def run(ledger=LC.LEDGER_PATH, now=None, dry_run=False, log=print):
+def run(ledger=LC.LEDGER, now=None, dry_run=False, log=print):
     """The backfill pass -> report (dict)."""
     import backtest as bt
     import events as E
@@ -387,8 +389,14 @@ def run(ledger=LC.LEDGER_PATH, now=None, dry_run=False, log=print):
     events = E.discover()
     index = pgsync.series_index()
     api = LR.context_api()
+    if LS.is_db(ledger):
+        import ledger_refresh
+        empty = LS.head(ledger)[0] == 0 and LS.read_checkpoint() is None   # a new store: the backfill starts it
+        why = None if empty else ledger_refresh.checkpoint_problem(ledger)
+        if why:
+            raise BackfillError(why)
     lines = LS.read(ledger)
-    size_before = os.path.getsize(ledger) if os.path.exists(ledger) else 0
+    rows_before = LS.head(ledger)[0]
     tg, skipped, absent = targets(events, matches, index)
     rep = {"floor": LC.BACKFILL_FLOOR, "run_at": iso(now), "targets": len(tg), "absent_context": absent,
            "skipped": skipped, "errors": []}
@@ -409,22 +417,18 @@ def run(ledger=LC.LEDGER_PATH, now=None, dry_run=False, log=print):
     LS.append(srecs, ledger)
     rep["scored"], rep["score_errors"], rep["pending"] = len(srep["scored"]), srep["errors"], srep["pending"]
     rep["voided"] = srep["voided"]
-    rep["size"] = [size_before, os.path.getsize(ledger)]
+    rep["rows"] = [rows_before, LS.head(ledger)[0]]
     return rep
 
 
-def write_reports(ledger=LC.LEDGER_PATH, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH):
-    import backtest as bt
-    import ledger_audit as LA
-    import ledger_metrics as LM
-    entries = LS.materialize(LS.read(ledger))
-    LS.write_json(LM.report(entries, bt.load_matches()), metrics)
-    LS.write_json(LA.audit(entries, LA.load_dispositions()), audit)
+def write_reports(ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH):
+    import ledger_refresh
+    return ledger_refresh.write_reports(ledger, metrics, audit)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    ap.add_argument("--ledger", default=LC.LEDGER_PATH)
+    ap.add_argument("--ledger", default=LC.LEDGER, help="postgres (default) or a JSONL file")
     ap.add_argument("--metrics", default=LC.METRICS_PATH)
     ap.add_argument("--audit", default=LC.AUDIT_PATH)
     ap.add_argument("--dry-run", action="store_true", help="compute and report, append nothing")
@@ -432,7 +436,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         rep = run(a.ledger, dry_run=a.dry_run)
-    except BackfillError as e:
+    except (BackfillError, LS.LedgerUnavailable) as e:
         print(f"::error::ledger backfill: {e}", file=sys.stderr)
         return 1
     if not a.dry_run:
