@@ -164,6 +164,20 @@ jobs:
             python pipeline/ledger_refresh.py && python checks/ledger_verify.py
           } 2>&1 | tee /tmp/steplog-ledger.txt
 
+      # The calibration map (Stage 2, ADR-L5): refit on the scored ledger after the scorer
+      # above; rewrites data/calibration.json (committed below) only when a version is minted.
+      # This build already published under the map in force at its start: a new version
+      # applies from the next build. Never blocks the data: a failure keeps the map in force
+      # and turns the run red after the push. Rollback: model/calibration.py CONFIG.
+      - name: Refit the calibration map
+        id: refit
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -o pipefail
+          python ledger/ledger_refit.py 2>&1 | tee /tmp/steplog-refit.txt
+
       - name: Build the SQLite copy (data/faceoff.db)
         run: python pipeline/build_db.py
 
@@ -378,6 +392,12 @@ jobs:
         if: ${{ !cancelled() && steps.ledger.outcome == 'failure' }}
         run: |
           echo "::error::the prediction ledger step failed (its log is in the step above); the data was still published"
+          exit 1
+
+      - name: Fail loudly if the calibration refit failed
+        if: ${{ !cancelled() && steps.refit.outcome == 'failure' }}
+        run: |
+          echo "::error::the calibration refit failed (its log is in the step above); the map in force stays and the data was still published"
           exit 1
 
       # Why the run is red, on the run page (no admin log access needed): failed steps

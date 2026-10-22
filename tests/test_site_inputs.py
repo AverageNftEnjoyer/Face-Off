@@ -44,6 +44,7 @@ INPUTS = {
     "vrs_snapshots.json": "refresh:refresh_vrs",
     # written by evaluation/fit_weights.py (gitignored): present only where the weights were refitted
     "fit_report.json": "manual: rewritten only when the weights are refitted (a model change)",
+    "calibration.json": "workflow: .github/workflows/daily-refresh.yml (ledger/ledger_refit.py, step refit)",
 }
 
 

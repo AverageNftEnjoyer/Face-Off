@@ -1,0 +1,184 @@
+{
+ "in_force": 1,
+ "rollback": "Rollback: set CONFIG['calibration_enabled'] = False in model/calibration.py; every build then publishes the raw probability (calibration version 0, the identity) whatever this file holds.",
+ "schema": 1,
+ "versions": [
+  {
+   "calibration_version": 1,
+   "decision": "platt: the walk-forward gate passed",
+   "fit": {
+    "method": "platt",
+    "n": 577,
+    "params": {
+     "a": 0.859416569608082,
+     "b": 0.0
+    }
+   },
+   "fitted_at": "2026-10-22T17:41:51Z",
+   "gate": {
+    "aggregate": {
+     "raw": {
+      "brier": 0.22111215563855655,
+      "log_loss": 0.6327159773636232
+     },
+     "recalibrated": {
+      "brier": 0.2207539871081364,
+      "log_loss": 0.6317981577783288
+     }
+    },
+    "checks": {
+     "brier_not_worse": true,
+     "log_loss_improves": true,
+     "no_fold_worse_than_tol": true
+    },
+    "folds": [
+     {
+      "delta_log_loss": -0.0010906585625080067,
+      "from": "2026-04-29",
+      "method": "platt",
+      "n": 115,
+      "params": {
+       "a": 0.9231043900435784,
+       "b": 0.0
+      },
+      "raw": {
+       "brier": 0.21637782680662035,
+       "log_loss": 0.62183984575977
+      },
+      "recalibrated": {
+       "brier": 0.21596953481773037,
+       "log_loss": 0.620749187197262
+      },
+      "to": "2026-05-20",
+      "train_n": 284
+     },
+     {
+      "delta_log_loss": 0.001123762459269595,
+      "from": "2026-05-20",
+      "method": "platt",
+      "n": 116,
+      "params": {
+       "a": 0.910238394052228,
+       "b": 0.0
+      },
+      "raw": {
+       "brier": 0.2179312639920814,
+       "log_loss": 0.624836580804219
+      },
+      "recalibrated": {
+       "brier": 0.2182779218310878,
+       "log_loss": 0.6259603432634886
+      },
+      "to": "2026-06-12",
+      "train_n": 397
+     },
+     {
+      "delta_log_loss": -0.0005934254561741348,
+      "from": "2026-06-12",
+      "method": "platt",
+      "n": 115,
+      "params": {
+       "a": 0.9317569851381038,
+       "b": 0.0
+      },
+      "raw": {
+       "brier": 0.22456807244016724,
+       "log_loss": 0.6401245330826202
+      },
+      "recalibrated": {
+       "brier": 0.2243358827197269,
+       "log_loss": 0.639531107626446
+      },
+      "to": "2026-08-14",
+      "train_n": 514
+     },
+     {
+      "delta_log_loss": 0.00038836492866201056,
+      "from": "2026-08-14",
+      "method": "platt",
+      "n": 116,
+      "params": {
+       "a": 0.94037666028536,
+       "b": 0.0
+      },
+      "raw": {
+       "brier": 0.2048712566712945,
+       "log_loss": 0.59587728320686
+      },
+      "recalibrated": {
+       "brier": 0.20489280383825667,
+       "log_loss": 0.596265648135522
+      },
+      "to": "2026-09-18",
+      "train_n": 629
+     },
+     {
+      "delta_log_loss": -0.004446252309272758,
+      "from": "2026-09-18",
+      "method": "platt",
+      "n": 115,
+      "params": {
+       "a": 0.9369028501699826,
+       "b": 0.0
+      },
+      "raw": {
+       "brier": 0.24198124341839097,
+       "log_loss": 0.6812904969273955
+      },
+      "recalibrated": {
+       "brier": 0.2404532466690709,
+       "log_loss": 0.6768442446181228
+      },
+      "to": "2026-10-21",
+      "train_n": 740
+     }
+    ],
+    "merges": [],
+    "passed": true
+   },
+   "identity": false,
+   "in_window": {
+    "by_caveats": {
+     "matches_known_now": 486,
+     "matches_known_now+roster_events_unverified": 82,
+     "none": 9
+    },
+    "by_origin": {
+     "published": 9,
+     "reconstructed": 568
+    },
+    "n": 577
+   },
+   "ledger_head": {
+    "head_entry_hash": "c84d1ba9b929e8a83dc79676fb2e398cd7bba68dec07b202e45aaaddf37f4494",
+    "row_count": 1758
+   },
+   "method": "platt",
+   "params": {
+    "a": 0.859416569608082,
+    "b": 0.0
+   },
+   "reduction": {
+    "dropped_after_start": 0,
+    "matches": 861,
+    "scored_eligible": 861
+   },
+   "sensitivity": {
+    "decision": "identity: 9 scored matches in the window, under the minimum of 300",
+    "fit": null,
+    "gate": null,
+    "origins": [
+     "published",
+     "live"
+    ]
+   },
+   "window": {
+    "cap": 1000,
+    "days": 180,
+    "from": "2026-04-25",
+    "n": 577,
+    "to": "2026-10-22"
+   }
+  }
+ ]
+}
