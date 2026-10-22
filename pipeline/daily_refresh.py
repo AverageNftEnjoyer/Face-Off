@@ -35,9 +35,11 @@ Daily data refresh for the Faceoff hub (run by .github/workflows/daily-refresh.y
    signal for checks/vrs_divergence.py, a failure only warns), and last
    data/matches_lower.json (pipeline/lower_refresh.py: B-tier results for team
    pages and rating data, never events; own request budget; a failure only
-   warns and never blocks the S/A data), then data/context_store.json and
-   data/context_dq.json (context/context_ingest.py: the context plane, never a
-   model input; no network; a failure keeps the prior store and only warns).
+   warns and never blocks the S/A data; once a day, FACEOFF_LOWER_SWEEP=1, the
+   deeper sweep plus checks/lower_coverage.py, the B-tier completeness audit),
+   then the context store in Postgres (DATABASE_URL) and data/context_dq.json
+   (context/context_ingest.py: the context plane, never a model input; no
+   network; a failure keeps the prior store and only warns).
 
 The site itself is built from these files on each deploy
 (python viewer/build_viewer.py public/index.html, see vercel.json).
@@ -579,6 +581,10 @@ def main(argv=None):
         print("valve_results: data/valve_results.json unchanged", file=sys.stderr)
     soft_step("vrs snapshots", refresh_vrs)
     refresh_lower()
+    # the daily sweep's completeness audit (FACEOFF_LOWER_SWEEP=1, the evening run): pages it
+    # finds are added and the lower file rebuilt here, so the context store below gets them today
+    if os.environ.get("FACEOFF_LOWER_SWEEP") == "1":
+        soft_step("B-tier coverage audit", refresh_lower_coverage)
     # derived files the site reads that no other step rewrites: without these the
     # Stats page's backtest / track-record boxes and the notes' squad tenure stay at
     # the day someone last ran them by hand (2026-10-19: frozen since 10-07 / 10-08)
@@ -702,6 +708,13 @@ def refresh_context():
     import context_ingest
     import context_quality
     print(context_quality.summary(context_ingest.run()))
+
+
+def refresh_lower_coverage():
+    """checks/lower_coverage.py: no B-tier series our teams played may be missing
+    (data/lower_coverage.json; the workflow opens an issue for what it cannot fix)."""
+    import lower_coverage
+    print(lower_coverage.summary(lower_coverage.run()))
 
 
 def refresh_lower(run=None):

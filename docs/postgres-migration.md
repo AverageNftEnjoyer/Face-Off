@@ -148,9 +148,11 @@ file in the checkout; equal -> use the Postgres records (`print` one line);
 different or `DBUnavailable` -> `WARNING` on stderr, JSON records. JSON stays
 authoritative until cutover. The ordering/`id` assignment is unchanged.
 
-## The prediction ledger (ADR-L4)
+## The prediction ledger (ADR-L4) and the context store
 
-The one store where Postgres is the record, not a copy: the tables
+The two stores where Postgres is the record, not a copy. The context store
+(`context_records`, `context_meta`, migration 0003, `context/context_store.py`)
+replaced `data/context_store.json`. The ledger: the tables
 `prediction_ledger` and `ledger_audit_steps` (migration 0002), written by the
 ledger's own modules through `ledger/ledger_store.py`, never by `pgsync`.
 Append-only by permission (role `faceoff_ledger_writer`) and by trigger; its

@@ -8,8 +8,9 @@ columns defined there. Contracts: `docs/postgres-migration.md`.
 The JSON files in `data/` stay authoritative until cutover; the database is a
 copy written after each refresh (`db/pgsync.py`) or by the backfill
 (`db/backfill.py`). The exception is the prediction ledger
-(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4): there the
-database is the record and git holds its checkpoint. All SQL lives in `db/queries.py`; the JSON record <-> row
+(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the
+context store (`context_records`, `context_meta`, migration 0003): there the
+database is the record (the ledger's head is committed as a checkpoint). All SQL lives in `db/queries.py`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
 `public`), see `db/pgconn.py`.
 
@@ -233,6 +234,52 @@ the ledger; rebuilt whole by every refresh.
 | `flag_id` | text | The flag's id when the comparison is flagged (its disposition is in `data/ledger_audit.json`). |
 | `delta` | jsonb NOT NULL | What moved between the two states, per team and for the pair. |
 | `computed_at` | timestamptz NOT NULL | When the audit wrote the row (default `now()`). |
+
+### context_records
+
+The context plane's records (B-tier and below, `context/context_store.py`): one
+row per series, with environment, per-team lineups and lineage. Authoritative
+(no JSON copy since 2026-10-22).
+
+- **PK**: `match_id`
+- **Indexes**: `(date)`, `(team_a, date)`, `(team_b, date)`, `(event_page)`
+- **Upsert rule**: `queries.context_write`: `ON CONFLICT (match_id) DO UPDATE ... WHERE record IS DISTINCT FROM excluded.record` (only changed records are sent); never deleted (a series the source drops keeps its row with `lineage.absent_since`).
+- **Written by**: `context/context_ingest.py` (daily refresh) through `context_store.save`
+- **Read by**: `context/context_store.load` (the Context API, `context_export`, `checks/context_freshness.py`)
+
+| column | type | meaning |
+|---|---|---|
+| `match_id` | text NOT NULL | The series id (`collect_liquipedia.stable_match_id`); CHECK equals `record.match_id`. |
+| `record` | jsonb NOT NULL | The canonical record (context_contract 5.1): date, event, event_page, tier, kind, teams, winner, best_of, maps, environment, lineups, lineage. |
+| `date` | date | Generated: the series date. |
+| `event` | text | Generated: event name. |
+| `event_page` | text | Generated: the Liquipedia page the record came from. |
+| `tier` | text | Generated: S, A or B. |
+| `kind` | text | Generated: `main`, `qualifier` or `sa_gap`. |
+| `team_a` | text | Generated: first team (`teams[0]`). |
+| `team_b` | text | Generated: second team (`teams[1]`). |
+| `winner` | text | Generated: the winner. |
+| `environment` | text | Generated: `lan`, `online` or `unknown`. |
+| `rev` | integer | Generated: the record's revision (`lineage.rev`). |
+| `absent_since` | date | Generated: the day the source stopped listing it (`lineage.absent_since`), else null. |
+| `updated_at` | timestamptz NOT NULL | Last write that changed the record (default `now()`). |
+
+### context_meta
+
+The context store's header, one row per key: `schema`, `api`, `refreshed`,
+`pool` (the tracked pool, information only), `envs` (environment per event page).
+
+- **PK**: `key`
+- **Indexes**: the PK only
+- **Upsert rule**: `queries.context_write`, only when the value changed.
+- **Written by**: `context/context_ingest.py` through `context_store.save`
+- **Read by**: `context/context_store.load`
+
+| column | type | meaning |
+|---|---|---|
+| `key` | text NOT NULL | `schema`, `api`, `refreshed`, `pool` or `envs`. |
+| `value` | jsonb NOT NULL | Its value. |
+| `updated_at` | timestamptz NOT NULL | Last change (default `now()`). |
 
 ### schema_migrations
 

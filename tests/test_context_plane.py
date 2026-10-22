@@ -48,8 +48,10 @@ class TestV1Isolation(unittest.TestCase):
         with open(cls.lower, "w", encoding="utf-8") as f:
             json.dump(low, f)
         cls.store = os.path.join(cls.tmp.name, "store.json")
-        with open(CS.STORE_PATH, encoding="utf-8") as f:
-            st = W.mutate_store(json.load(f), rated)
+        import context_ingest as CI
+        st = CI.fresh_store()   # from the committed sources (the store itself is in Postgres)
+        st["records"] = sorted(st["records"].values(), key=lambda r: (r["date"], r["match_id"]))
+        st = W.mutate_store(st, rated)
         with open(cls.store, "w", encoding="utf-8") as f:
             json.dump(st, f)
         cls.base = golden()
@@ -84,6 +86,79 @@ class TestV3Private(unittest.TestCase):
         prof = api.team_context_profile("Team Vitality", "2026-10-21")
         self.assertIn("context_unavailable", CC.insufficient_data(prof))
         self.assertIsNone(api.coverage("Team Vitality", 90, "2026-10-21")["all_maps"])
+
+
+
+@unittest.skipUnless(os.environ.get("FACEOFF_PG_TESTS") == "1", "live Postgres tests: FACEOFF_PG_TESTS=1 and a DATABASE_URL")
+class TestContextStorePostgres(unittest.TestCase):
+    """The store in Postgres (migration 0003): the old JSON carried over once,
+    a round trip that changes nothing, a second save that writes nothing, a
+    changed record written alone. Throwaway schema per test."""
+
+    def setUp(self):
+        import uuid
+        from unittest import mock
+        import pgconn
+        import context_ingest as CI
+        self.pgconn, self.schema = pgconn, f"t_{uuid.uuid4().hex[:10]}"
+        self.env = mock.patch.dict(os.environ, {"FACEOFF_PG_SCHEMA": self.schema})
+        self.env.start()
+        self.tmp = tempfile.TemporaryDirectory()
+        st = CI.fresh_store(date(2026, 10, 22))
+        st["records"] = sorted(st["records"].values(), key=lambda r: (r["date"], r["match_id"]))[-300:]
+        self.legacy = os.path.join(self.tmp.name, "context_store.json")
+        with open(self.legacy, "w", encoding="utf-8") as f:
+            json.dump(st, f)
+        self.saved = CS.LEGACY_PATH
+        CS.LEGACY_PATH = self.legacy
+
+    def tearDown(self):
+        CS.LEGACY_PATH = self.saved
+        self.pgconn.drop_schema(self.schema)
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def test_carry_over_round_trip_and_no_op(self):
+        first = CS.load()
+        self.assertTrue(first.get("_legacy"))
+        self.assertEqual(CS.save(first), 300)
+        back = CS.load()
+        self.assertFalse(back.get("_legacy"))
+        self.assertEqual(list(back["records"]), list(first["records"]))           # the file's order
+        self.assertEqual(back["records"], first["records"])
+        self.assertEqual({k: back[k] for k in CS.HEADER}, {k: first[k] for k in CS.HEADER})
+        self.assertEqual(CS.save(back), 0)
+        mid = next(iter(back["records"]))
+        back["records"][mid]["environment"] = "lan" if back["records"][mid]["environment"] != "lan" else "online"
+        self.assertEqual(CS.save(back), 1)
+        self.assertEqual(CS.load()["records"][mid]["environment"], back["records"][mid]["environment"])
+
+
+
+class TestLowerCoverage(unittest.TestCase):
+    """checks/lower_coverage.py, the B-tier completeness audit, on synthetic data."""
+
+    def test_a_series_we_lack_is_a_gap_and_one_we_have_is_not(self):
+        import lower_coverage as LCOV
+        have = [{"team_a": "Alpha", "team_b": "Bravo", "date": "2026-09-10"}]
+        valve = [{"date": "2026-09-11", "team_a": "alpha", "team_b": "BRAVO"},       # ours, a day off
+                 {"date": "2026-09-12", "team_a": "Alpha", "team_b": "Charlie"},     # missing
+                 {"date": "2026-09-12", "team_a": "Alpha", "team_b": "Nobody"}]      # a team we do not know
+        lower = [{"team_a": "Charlie", "team_b": "Bravo", "date": "2026-08-01"}]
+        gaps, through = LCOV.valve_gaps(valve, have, lower)
+        self.assertEqual((gaps, through), ([("2026-09-12", "Alpha", "Charlie")], "2026-09-12"))
+
+    def test_classification_by_the_event_page_tier(self):
+        import lower_coverage as LCOV
+        page = lambda tier: f"{{{{Infobox league|liquipediatier={tier}|sdate=2026-09-01|edate=2026-09-30}}}}"  # noqa: E731
+        texts = {"B Cup": page("B-Tier"), "C Cup": page("C-Tier"), "A Cup": page("A-Tier"), "Alpha": "team page"}
+        of = lambda ts: {t: texts[t] for t in ts if t in texts}  # noqa: E731
+        gap = ("2026-09-12", "Alpha", "Charlie")
+        for found, outcome in ((["Alpha", "B Cup"], "added"), (["C Cup"], "out_of_scope"), (["A Cup"], "rated"),
+                               (["Alpha"], "unresolved"), ([], "unresolved")):
+            self.assertEqual(LCOV.classify(gap, lambda a, b, f=found: f, of)["outcome"], outcome, found)
+        self.assertEqual(LCOV.classify(("2026-10-12", "Alpha", "Charlie"), lambda a, b: ["B Cup"], of)["outcome"],
+                         "unresolved")   # the page's event does not cover the date
 
 
 if __name__ == "__main__":

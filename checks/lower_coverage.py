@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""
+lower_coverage.py -- the B-tier completeness audit: no lower-tier series our
+teams played may be missing from data/matches_lower.json (and so from the
+context store). Runs once a day in the daily sweep (pipeline/daily_refresh.py,
+after pipeline/lower_refresh.py), a soft step that never blocks the data.
+
+Two independent checks, then a fix for what they find:
+
+  1. OUR PAGES (no network). Every match on a tracked lower-tier page
+     (data/raw/lp_titles_lower.txt) dated in the last INTERNAL_DAYS that is
+     finished and was played (at least one map result: a forfeit or walkover
+     is not a series) must be in data/matches_lower.json (same pair, date
+     within a day). A miss here is a build defect, never fixed silently: it
+     goes to the issue.
+  2. VALVE (data/valve_results.json, the second source; it lists every series
+     that counts toward the VRS, about a month late, with no event or tier).
+     Every Valve series in the last VALVE_DAYS of its data between two teams
+     either plane knows, that neither data/matches.json nor the lower file has
+     (pair within GAP_DAYS of the date), is a gap. A gap that is a forfeit on a
+     cached page is closed as such. Every other gap is searched on Liquipedia
+     (list=search, both team names; at most SEARCHES_PER_RUN a run, newest
+     first, each gap once):
+       B-tier page covering the date   -> the page is added to the tracked
+                                          list and the lower file rebuilt now
+       S/A-tier page                    -> rated: the issue (matches.json misses it)
+       another tier / no event page     -> out_of_scope (C-tier, open qualifier...)
+       nothing found                    -> unresolved
+     Outcomes are kept in data/lower_coverage.json, so a gap is searched once.
+
+data/lower_coverage.json: the latest run's counts, the pages it added, the
+lines for the issue (our-page misses, rated gaps, unresolved gaps of the last
+ISSUE_DAYS), and every searched gap's outcome. The daily workflow opens (or
+comments on) one "B-tier coverage gaps" issue while `issue` is not empty.
+
+USAGE (repo root):  python checks/lower_coverage.py [--offline] [--searches N]
+"""
+import argparse
+import json
+import os
+import sys
+from collections import defaultdict
+from datetime import date, timedelta
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402
+
+REPORT = os.path.join(paths.DATA, "lower_coverage.json")
+INTERNAL_DAYS = 14
+VALVE_DAYS = 120
+GAP_DAYS = 2
+SEARCHES_PER_RUN = 15
+ISSUE_DAYS = 60
+LOWER_SCOPE = ("B",)
+RATED = ("S", "A")
+
+
+def _norm(t):
+    import lineups
+    return lineups.norm(t or "")
+
+
+def _pair(a, b):
+    return frozenset((_norm(a), _norm(b)))
+
+
+def _near(dates, d, days):
+    x = date.fromisoformat(d)
+    return any(abs((date.fromisoformat(y) - x).days) <= days for y in dates)
+
+
+def series_index(records):
+    """{normalised pair: [dates]} over series records (matches.json / matches_lower.json)."""
+    idx = defaultdict(list)
+    for m in records:
+        idx[_pair(m["team_a"], m["team_b"])].append(m["date"])
+    return idx
+
+
+def page_matches(titles, texts, alias):
+    """Every named match on the pages: (title, day, t1, t2, played, forfeit)."""
+    import events as E
+    out = []
+    for t in titles:
+        txt = texts.get(t)
+        if not txt:
+            continue
+        for m in E.parse_matches(t, txt, alias):
+            if not (m["t1"] and m["t2"] and m["day"] and m["finished"]):
+                continue
+            played = any(x.get("w") in (1, 2) for x in m["maps"])
+            out.append((t, m["day"], m["t1"], m["t2"], played, not played))
+    return out
+
+
+def in_scope(title, texts, listed):
+    """Does the lower file take this page's matches? The builder's rule
+    (collect_liquipedia.build_lower): the event's tier (the page's infobox or its
+    nearest ancestor's) is B, or S / A on a qualifier or gap page; never C or below."""
+    import events as E
+    chain = [title] + [title[:i] for i in range(len(title) - 1, 0, -1) if title[i] == "/"]
+    tier = next((E.event_info(texts[c])[0] for c in chain if texts.get(c) and E.event_info(texts[c])[0]), "")
+    if tier in LOWER_SCOPE:
+        return True
+    if tier not in RATED:
+        return False
+    if any(c in listed for c in chain):
+        return True
+    return any(E.event_info(texts[c])[1].lower() == "qualifier" for c in chain if texts.get(c))
+
+
+def internal_misses(today, lower, titles, texts, alias, listed=None, days=INTERNAL_DAYS):
+    """Played matches on our in-scope lower-tier pages in the last `days` that the lower file lacks."""
+    lo = (today - timedelta(days=days)).isoformat()
+    idx = series_index(lower)
+    scoped = [t for t in titles if in_scope(t, texts, listed or {})]
+    return [f"{d} {t}: {a} vs {b}" for t, d, a, b, played, _ in page_matches(scoped, texts, alias)
+            if played and lo <= d <= today.isoformat() and not _near(idx.get(_pair(a, b), []), d, 1)]
+
+
+def valve_gaps(valve, rated, lower, days=VALVE_DAYS):
+    """Valve series between known teams that neither file has -> [(date, a, b)], newest first."""
+    known = {_norm(t) for m in rated + lower for t in (m["team_a"], m["team_b"])}
+    names = {}
+    for m in rated + lower:
+        for t in (m["team_a"], m["team_b"]):
+            names.setdefault(_norm(t), t)
+    if not valve:
+        return [], None
+    through = max(r["date"] for r in valve)
+    lo = (date.fromisoformat(through) - timedelta(days=days)).isoformat()
+    idx = series_index(rated + lower)
+    out = []
+    for r in valve:
+        a, b = _norm(r["team_a"]), _norm(r["team_b"])
+        if r["date"] < lo or a not in known or b not in known or a == b:
+            continue
+        if not _near(idx.get(frozenset((a, b)), []), r["date"], GAP_DAYS):
+            out.append((r["date"], names[a], names[b]))
+    return sorted(set(out), reverse=True), through
+
+
+def gap_key(g):
+    d, a, b = g
+    return "|".join([d] + sorted([a, b]))
+
+
+def classify(gap, search, texts_of):
+    """One gap -> {outcome, page, tier}: search Liquipedia for a page with both
+    teams, keep the one whose event (its own infobox or its nearest ancestor's)
+    covers the date, and sort it by tier."""
+    import events as E
+    d, a, b = gap
+    titles = search(a, b)
+    if not titles:
+        return {"outcome": "unresolved", "page": None, "tier": None}
+    texts = texts_of(sorted({x for t in titles for x in [t] + [t[:i] for i in range(len(t)) if t[i] == "/"]}))
+    cands = []
+    for t in titles:
+        chain = [t] + [t[:i] for i in range(len(t) - 1, 0, -1) if t[i] == "/"]
+        info = next((E.event_info(texts[c]) for c in chain if texts.get(c) and E.event_info(texts[c])[2]), None)
+        if info and info[2] <= d <= (info[3] or info[2]):
+            cands.append((t, info[0]))
+    if not cands:
+        return {"outcome": "unresolved", "page": None, "tier": None}
+    best = next((c for c in cands if c[1] in LOWER_SCOPE + RATED), cands[0])
+    t, tier = best
+    if tier in LOWER_SCOPE:
+        return {"outcome": "added", "page": t, "tier": tier}
+    if tier in RATED:
+        return {"outcome": "rated", "page": t, "tier": tier}
+    return {"outcome": "out_of_scope", "page": t, "tier": tier or None}
+
+
+def live_search(a, b, limit=20):
+    import lpfetch
+    resp = lpfetch.query({"action": "query", "list": "search", "srsearch": f'"{a}" "{b}"', "srnamespace": "0",
+                          "srlimit": str(limit), "srprop": ""}) or {}
+    return [r["title"] for r in resp.get("query", {}).get("search", [])]
+
+
+def live_texts(titles):
+    import daily_refresh as DR
+    return DR.page_texts(titles)
+
+
+def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT, search=None, texts_of=None,
+        rebuild=True):
+    """The audit -> report (also written to `report_path`)."""
+    import backtest as bt
+    import collect_liquipedia as C
+    import lower_refresh as LR
+    import lpfetch
+    import valve_results as VR
+    today = today or date.today()
+    old = {}
+    if os.path.exists(report_path):
+        with open(report_path, encoding="utf-8") as f:
+            old = json.load(f)
+    searched = dict(old.get("searched") or {})
+    rated, lower = bt.load_matches(), bt.read_lower()
+    titles = LR.read_lines(LR.TITLES)
+    idx = lpfetch.cached_pages()
+    texts = {t: idx[t][1] for t in titles if t in idx}
+    alias = C.cached_aliases()
+    kinds = {}
+    if os.path.exists(LR.KINDS):
+        with open(LR.KINDS, encoding="utf-8") as f:
+            kinds = json.load(f)
+    listed = {t: k for k in ("qualifier", "sa_gap") for t in kinds.get(k, [])}
+    ancestors = {t[:i] for t in titles for i in range(len(t)) if t[i] == "/"}
+    texts.update({t: idx[t][1] for t in ancestors if t in idx and t not in texts})
+    internal = internal_misses(today, lower, titles, texts, alias, listed)
+    vr = VR.load()
+    gaps, through = valve_gaps(vr["series"] if vr else [], rated, lower)
+    # forfeits on any cached page we track (rated or lower): a walkover is not a missing series
+    import daily_refresh as DR
+    all_titles = titles + LR.read_lines(DR.TITLES_FILE)
+    ff = series_index([{"team_a": a, "team_b": b, "date": d}
+                       for _, d, a, b, _, forfeit in page_matches(all_titles, {t: idx[t][1] for t in all_titles
+                                                                              if t in idx}, alias) if forfeit])
+    forfeits = [g for g in gaps if _near(ff.get(_pair(g[1], g[2]), []), g[0], 1)]
+    todo = [g for g in gaps if g not in forfeits and gap_key(g) not in searched]
+    added = []
+    if not offline:
+        search = search or live_search
+        texts_of = texts_of or live_texts
+        for g in todo[:searches]:
+            try:
+                res = classify(g, search, texts_of)
+            except Exception as e:   # noqa: BLE001  one failed search never stops the audit
+                res = {"outcome": "error", "page": None, "tier": None, "error": f"{type(e).__name__}: {e}"}
+            if res["outcome"] == "error":
+                continue
+            searched[gap_key(g)] = dict(res, at=today.isoformat())
+            if res["outcome"] == "added" and res["page"] not in titles and res["page"] not in added:
+                added.append(res["page"])
+    rebuilt = None
+    if added:
+        LR.write_titles(added, [])
+        if rebuild:
+            rep = {"warnings": []}
+            LR.rebuild(rep)
+            rebuilt = {k: rep.get(k) for k in ("series", "added_series", "written", "warnings")}
+    open_gaps = [g for g in gaps if g not in forfeits]
+    outcome = lambda g: (searched.get(gap_key(g)) or {}).get("outcome", "pending")  # noqa: E731
+    recent = (today - timedelta(days=ISSUE_DAYS)).isoformat()
+    issue = [f"our page, not in matches_lower.json: {x}" for x in internal]
+    issue += [f"rated event, not in matches.json: {g[0]} {g[1]} vs {g[2]} ({searched[gap_key(g)]['page']})"
+              for g in open_gaps if outcome(g) == "rated"]
+    issue += [f"not found on Liquipedia: {g[0]} {g[1]} vs {g[2]}"
+              for g in open_gaps if outcome(g) == "unresolved" and g[0] >= recent]
+    counts = defaultdict(int)
+    for g in open_gaps:
+        counts[outcome(g)] += 1
+    report = {"schema": 1, "checked": today.isoformat(), "valve_through": through,
+              "internal": {"pages": len(texts), "days": INTERNAL_DAYS, "missing": internal},
+              "valve": {"days": VALVE_DAYS, "gaps": len(gaps), "forfeits": len(forfeits), **dict(sorted(counts.items()))},
+              "added_pages": added, "rebuilt": rebuilt, "issue": issue,
+              "searched": dict(sorted(searched.items()))}
+    with open(report_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(report, f, indent=1, ensure_ascii=False, sort_keys=True)
+        f.write("\n")
+    return report
+
+
+def summary(rep):
+    v = rep["valve"]
+    return (f"B-tier coverage: our pages {rep['internal']['pages']}, {len(rep['internal']['missing'])} missing; "
+            f"Valve gaps {v['gaps']} (forfeits {v['forfeits']}, added {v.get('added', 0)}, rated {v.get('rated', 0)}, "
+            f"out of scope {v.get('out_of_scope', 0)}, unresolved {v.get('unresolved', 0)}, "
+            f"pending {v.get('pending', 0)}); {len(rep['added_pages'])} page(s) added; {len(rep['issue'])} for the issue")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--offline", action="store_true", help="no Liquipedia search (classify nothing new)")
+    ap.add_argument("--searches", type=int, default=SEARCHES_PER_RUN)
+    a = ap.parse_args(argv)
+    rep = run(offline=a.offline, searches=a.searches)
+    print(summary(rep))
+    for x in rep["issue"][:20]:
+        print(f"  {x}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

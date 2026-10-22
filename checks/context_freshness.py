@@ -4,8 +4,8 @@ Context freshness check: the context plane (every S/A/B series, shown on the
 team pages; never read by the model) must be current, and a stale or broken
 context store must be impossible to miss.
 
-The team pages show every series a team played, from data/context_store.json
-(written by context/context_ingest.py on every daily refresh) and its DQ report
+The team pages show every series a team played, from the context store in
+Postgres (written by context/context_ingest.py on every daily refresh) and its DQ report
 (data/context_dq.json, context/context_quality.py). If ingestion silently stops
 (Liquipedia throttling, a crash that leaves the prior store standing), the pages
 keep showing an old list with nothing to say so. This check is the guard.

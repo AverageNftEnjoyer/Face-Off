@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-context_store.py -- C2, the context store: data/context_store.json.
+context_store.py -- C2, the context store: the Postgres tables context_records and
+context_meta (db/migrations/0003; ADR-L4's pattern: the database is the record).
 
 Canonical context records (context_contract, 5.1) keyed by match_id, each
 with its lineage (source page, the cache time that page was retrieved, the
@@ -13,14 +14,22 @@ refresh (a newer retrieved_at); a changed record gets rev + 1 and
 lineage.revised; a record the source no longer lists is kept with
 lineage.absent_since (the store is durable, never shrinks on a bad run).
 
-Writes are atomic (temp file + replace) and one record per line, so the daily
-commit diff is the records that changed. Only the modules in
-context_contract.STORE_READERS import this (checks/context_wall.py).
-
-File:
+Where it lives is STORE_PATH (a target): STORE ("postgres", the default) is the
+database; any other value is a JSON file of the old shape (tests and the
+isolation checks write mutated copies there):
   {"schema": 1, "api": "1.0", "refreshed": "YYYY-MM-DD",
    "pool": [team, ...], "envs": {page: [env, env_page]},
    "records": [record, ...]}            # sorted by (date, match_id)
+In the database a save sends only the records that changed since the load
+(one upsert each) and the header. No database (no DATABASE_URL, no driver, no
+connection) raises from load(); the Context API then degrades to rated-only.
+
+The move: while the tables are empty, load() reads the last committed
+data/context_store.json (LEGACY_PATH) so lineage and revisions carry over; the
+first save writes every record, and context_ingest then deletes the file.
+
+Only the modules in context_contract.STORE_READERS import this
+(checks/context_wall.py).
 """
 import hashlib
 import json
@@ -31,7 +40,18 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401
 import context_contract as CC  # noqa: E402
 
-STORE_PATH = os.path.join(paths.DATA, "context_store.json")
+STORE = "postgres"                                              # the database target
+LEGACY_PATH = os.path.join(paths.DATA, "context_store.json")     # the file store before the move
+STORE_PATH = STORE                                              # where load / save go by default
+HEADER = ("schema", "api", "refreshed", "pool", "envs")
+
+
+def is_db(target):
+    return target == STORE
+
+
+def _dump(x):
+    return json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def empty():
@@ -39,15 +59,54 @@ def empty():
             "pool": [], "envs": {}, "records": {}}
 
 
-def load(path=None):
-    """The store with records as {match_id: record}. Raises on a missing,
-    unreadable or wrong-schema file (the caller decides how to degrade)."""
-    with open(path or STORE_PATH, encoding="utf-8") as f:
+def _load_file(path):
+    with open(path, encoding="utf-8") as f:
         s = json.load(f)
     if s.get("schema") != CC.STORE_SCHEMA:
         raise ValueError(f"context store schema {s.get('schema')!r}, expected {CC.STORE_SCHEMA}")
     s["records"] = {r["match_id"]: r for r in s["records"]}
     return s
+
+
+def _load_db():
+    import pgconn
+    import queries
+    if not pgconn.configured():
+        raise OSError("DATABASE_URL is not set: the context store lives in Postgres")
+    try:
+        conn = pgconn.connect()
+    except pgconn.DBUnavailable as e:
+        raise OSError(f"context store database unavailable: {e}") from None
+    try:
+        import migrate
+        migrate.migrate(conn)
+        rows, meta = queries.context_rows(conn), queries.context_meta(conn)
+        conn.commit()
+    except pgconn.DBError as e:
+        raise OSError(f"context store database error: {e}") from None
+    finally:
+        conn.close()
+    if not rows and os.path.exists(LEGACY_PATH):
+        s = _load_file(LEGACY_PATH)
+        s["_loaded"] = {}                     # nothing in the database yet: the first save writes all
+        s["_legacy"] = True
+        return s
+    if not rows:
+        raise FileNotFoundError("the context store is empty")
+    s = {k: json.loads(v) for k, v in meta.items() if k in HEADER}
+    if s.get("schema") != CC.STORE_SCHEMA:
+        raise ValueError(f"context store schema {s.get('schema')!r}, expected {CC.STORE_SCHEMA}")
+    recs = sorted((json.loads(text) for _, text in rows), key=lambda r: (r["date"], r["match_id"]))
+    s["records"] = {r["match_id"]: r for r in recs}       # the file's order: readers depend on it for ties
+    s["_loaded"] = {mid: _dump(r) for mid, r in s["records"].items()}
+    return s
+
+
+def load(path=None):
+    """The store with records as {match_id: record}. Raises on a missing (empty),
+    unreachable, unreadable or wrong-schema store (the caller decides how to degrade)."""
+    target = path or STORE_PATH
+    return _load_db() if is_db(target) else _load_file(target)
 
 
 def content_hash(r):
@@ -92,9 +151,29 @@ def upsert(store, records, today):
 
 
 def save(store, path=None):
-    """Write atomically, one record per line."""
+    """Write the store: to the database (changed records + the header), or a file
+    atomically, one record per line. -> records written (database) or None."""
     path = path or STORE_PATH
-    head = {k: v for k, v in store.items() if k != "records"}
+    if is_db(path):
+        import pgconn
+        import queries
+        loaded = store.get("_loaded") or {}
+        rows = [(mid, t) for mid, t in ((mid, _dump(r)) for mid, r in sorted(store["records"].items()))
+                if loaded.get(mid) != t]
+        meta = [(k, _dump(store.get(k))) for k in HEADER]
+        conn = pgconn.connect()
+        try:
+            queries.context_write(rows, meta, conn)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        store["_loaded"] = {mid: _dump(r) for mid, r in store["records"].items()}
+        store.pop("_legacy", None)
+        return len(rows)
+    head = {k: v for k, v in store.items() if k in HEADER}
     recs = sorted(store["records"].values(), key=lambda r: (r["date"], r["match_id"]))
     dump = lambda x: json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False)  # noqa: E731
     lines = [dump(head)[:-1] + ',"records":[']
