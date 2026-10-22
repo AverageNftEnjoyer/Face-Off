@@ -50,6 +50,7 @@ Face-Off/
 ├── tests/              unittest suite (python -m unittest discover -s tests)
 ├── data/               working copy of the data in Neon (gitignored) + the images (data/raw/media/, in git); no code
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
+├── scripts/vercel-build.sh  the Vercel site build; vercel.json's buildCommand runs this file
 └── vercel.json         site build: pull from Neon -> bundle -> page -> status feed, served from public/
 ```
 
@@ -411,7 +412,7 @@ the cache together (`notes-facts.yml` has its own: it publishes only the
 `data/notes_*` files, compare and set). Every workflow keeps the data working copy in the
 Actions cache (`data-<run>` keys, the newest restored), saved only after a successful
 publish. Vercel rebuilds on a push (code, new images) and on the deploy hook the refreshes
-call after publishing (secret `VERCEL_DEPLOY_HOOK`); its `buildCommand` pulls from Neon
+call after publishing (secret `VERCEL_DEPLOY_HOOK`); its build (`scripts/vercel-build.sh`, which `buildCommand` runs) pulls from Neon
 first (`DATABASE_URL` in Vercel's environment; no database = a failed build, and the last
 good site stays up). Every workflow and the build install `requirements.txt` (psycopg).
 
@@ -437,6 +438,8 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: The Vercel site build moved into `scripts/vercel-build.sh`. `buildCommand` in `vercel.json` is capped at 256 characters and the inline command was 302; the command itself is unchanged.
+- **2026-10-22**: Vercel Web Analytics on the page. The static HTML snippet in `viewer/template.html` (no npm package: the Vercel build installs nothing) reports one page view per hash route from `go()`, grouped (`/home`, `/matches`, `/stats`, `/team/[team]`, `/match/[match]`, and the other sections). Nothing is recorded until Web Analytics is enabled on the Vercel project.
 - **2026-10-22**: Repo cleanup: removed the finished overhaul plan (`docs/OVERHAUL_PLAN.md`), the 2026-10-13 improvements report and the one-off test audit (`docs/test-audit.md`), all in git history; change-log entries up to 2026-10-19 moved to `docs/changelog-archive.md`; `db/migrations/.gitkeep` dropped.
 - **2026-10-22**: Neon is the record for every data file; git holds no data but the images. Migration `0004_data_files.sql` (`data_files`: each file under `data/` gzip-compressed with its sha256); new `db/datastore.py` (what is managed, the sync state, on-demand reads) and `db/datasync.py` (`pull` / `push` compare-and-set / `status` / `local` / `import` / `archive`); SQL in `db/queries.py` (`data_index`, `data_get`, `data_put`, `data_force`, `data_delete`). Every workflow pulls from Neon (through an Actions cache of the working copy, so a quiet live or validate run never wakes Neon), publishes what it changed and starts the site with a Vercel deploy hook; the only git push left is new images. `vercel.json` pulls from Neon before the build (no page cache: `FACEOFF_DATA_STORE=neon` reads pages one by one through the new `data/raw/pages_index.json`, `lpfetch.write_index`; a simulated build from an empty copy fetched 105 of 667 pages and produced a byte-identical bundle). `data_gates --old-store` and `ledger_verify --base store` (the default) compare with Neon's published copy instead of git; `validate_freshness` reads publish times from the sync state. Removed: `data/faceoff.db` and `pipeline/build_db.py` (nothing read them). The 22 local research reports moved to Neon under `archive/` (`docs/data-archive.md`). Design and the cut-over: `docs/data-in-neon.md`.
 - **2026-10-22**: Calibration layer, Stage 2 (ADR-L5): published probability = a versioned map of the engine's raw probability. New `model/calibration.py` (the map, `data/calibration.json`, the `calibration_enabled` rollback flag) and `ledger/ledger_refit.py` (daily refit after the scorer, rules pre-registered: 180-day window capped at 1,000, identity under 300, Platt with the intercept fixed at 0 so the map is symmetric in team order, 5-fold walk-forward gate, 0.002 noise rule); new data file `data/calibration.json` (version 1: slope-only Platt a 0.859 on 577 scored matches); `daily-refresh.yml` gains the refit step (never blocks, red at the end on failure); `build_viewer.compact` publishes each series win chance, its band and scorelines under the version in force at the build's start (per-map chances stay raw), `ledger-inputs.json` carries that version; ledger schema 3 stamps `raw_probability`, `published_probability`, `calibration_version` (older entries verify as the identity; none rewritten); `ledger_metrics` adds a raw-probability line per window; `ledger_verify` recomputes raw from the snapshot and applies the stamped map. The site's win chances move by up to 3.4 points; a coin flip stays 50/50.

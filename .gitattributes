@@ -2,3 +2,4 @@
 
 # shell hooks must keep LF line endings to run
 .githooks/* text eol=lf
+scripts/*.sh text eol=lf

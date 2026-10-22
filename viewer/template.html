@@ -3606,6 +3606,14 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 @container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
 </style>
 
+<!-- Vercel Web Analytics. Plain HTML: the package is not installed. Auto page
+     views are off because every screen is a hash on this one URL; go() reports
+     the route. The script 404s until Web Analytics is enabled on the project. -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js" data-disable-auto-track="1"></script>
+
 <header class="top" id="top">
   <div class="top-in">
     <a class="brand" href="#home" aria-label="Faceoff Analytics, home">
@@ -8132,9 +8140,28 @@ addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxF
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
 
 let lastHash = null;
+// One page name per kind of screen. A filter (matches.live, record.maps) stays
+// on its section; a team, player, match or event shares one route.
+function vaPage(h) {
+  const raw = (h || "home").split(".")[0];
+  const route = raw === "events" ? "/events"
+    : raw === "teams" || raw === "rankings" ? "/rankings"
+    : raw === "simulate" ? "/simulate"
+    : raw === "record" ? "/stats"
+    : raw === "matches" ? "/matches"
+    : raw === "user" ? "/user"
+    : raw.startsWith("p-") ? "/player/[player]"
+    : raw.startsWith("m-") ? "/match/[match]"
+    : raw.startsWith("t-") ? "/team/[team]"
+    : raw.startsWith("e-") ? "/event/[event]"
+    : "/home";
+  if (route === vaPage.last) return;
+  vaPage.last = route;
+  if (window.va) window.va("pageview", { route, path: route });
+}
 function go() {
   const h = route();
-  if (h !== lastHash) { window.scrollTo(0, 0); lastHash = h; }
+  if (h !== lastHash) { window.scrollTo(0, 0); lastHash = h; vaPage(h); }
 }
 // scrollbars show only while something scrolls (capture: scroll events do not bubble)
 (() => {
