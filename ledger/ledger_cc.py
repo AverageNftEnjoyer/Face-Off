@@ -4,6 +4,8 @@ ledger_cc.py -- Stage 3, the champion / challenger pipeline (ADR-L6,
 docs/architecture/adr-l6-champion-challenger.md): how a config change earns
 production on forward, live, paired evidence, or doesn't.
 
+  commission      the first run with no registry and no shadow entry admits the
+                  null challenger (and writes champion version 0) on its own
   admit    S3-C1  a registry act: a named delta over the champion's config
                   (model/champion.py) enters data/cc_registry.json, active when
                   no challenger is, else queued. The first admission also writes
@@ -40,10 +42,13 @@ Pre-registered in the Stage 3 directive before any live paired data existed
   demote     the displaced champion shadows as the incumbent; on matches scored
              since the promotion: n >= 50, mean dLL (champion - incumbent) >=
              +0.005 and the CI entirely above 0 flips the champion back; the
-             demoted config is retired and banned. No minimum time
+             demoted config is retired and banned. No minimum time. At
+             INCUMBENT_MAX_N (120) such matches without a demotion the incumbent
+             stands down (retired, not banned) and the slot frees
   null       a variant with an empty delta must match the champion to float
              precision; any paired difference beyond NULL_TOL is a pipeline
-             defect: reported, never decided on
+             defect: reported, never decided on; its rejection bans nothing
+             (its config is the champion's)
 
 CONFIG["champion_challenger_enabled"] off: no shadow entries, no evaluations,
 no decisions; the champion and every published probability are untouched
@@ -84,6 +89,10 @@ DEMOTE_MIN_N = 50
 DEMOTE_MARGIN = 0.005
 Z = 1.96
 NULL_TOL = 1e-12          # the null variant's paired differences beyond this are a pipeline defect
+# owner, 2026-10-22, before any paired data: the incumbent stands down (retired, not banned) once
+# it has twice the promotion sample since the promotion without the demotion rule firing
+INCUMBENT_MAX_N = 2 * PROMOTE_MIN_N
+NULL_ID = "null"
 
 STATUSES = ("queued", "active", "promoted", "rejected", "retired")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -319,6 +328,8 @@ def evaluate(entries, v, champ, now):
                              "ci_above_0": ci is not None and ci[0] > 0}
         if out["eligibility"]["eligible"] and all(out["conditions"].values()):
             out["decision"] = "demote"
+        elif st["n"] >= INCUMBENT_MAX_N:
+            out["decision"] = "stand_down"
         return out
     out["sign"] = "challenger - champion"
     out["eligibility"] = {"n": st["n"], "min_n": PROMOTE_MIN_N, "days": round(days, 3), "min_days": PROMOTE_MIN_DAYS,
@@ -400,7 +411,8 @@ def control(entries, reg, pointer, decisions, now, log=print):
             made.append(_decision(decisions, "reject", v, _ref(champ), _ref(champ), ev, now))
             v.update(status="rejected", role=None, decided_at=at, decision=did)
             _hist(v, at, f"{did}: rejected, retired")
-            reg["banned"].append(v["config_hash"])
+            if v["delta"]:   # the null control is no hypothesis: its config is the champion's, never banned
+                reg["banned"].append(v["config_hash"])
         elif kind == "demote":
             old = _ref(champ)
             cur = _displaced(reg, champ, now)
@@ -413,6 +425,11 @@ def control(entries, reg, pointer, decisions, now, log=print):
             reg["banned"].append(cur["config_hash"])
             v.update(status="promoted", role="champion", decided_at=at, decision=did)
             _hist(v, at, f"{did}: champion again")
+        elif kind == "stand_down":
+            did = f"d{len(decisions['decisions']) + 1:04d}"
+            made.append(_decision(decisions, "stand_down", v, _ref(champ), _ref(champ), ev, now))
+            v.update(status="retired", role=None, decided_at=at, decision=did)
+            _hist(v, at, f"{did}: incumbent stood down, the promotion holds (not banned)")
     if active(reg) is None:
         nxt = next((x for x in reg["variants"] if x["status"] == "queued"), None)
         if nxt is not None:
@@ -471,13 +488,13 @@ def read_state(log=print):
     pointer is None with a loud line (no challenger, no decision)."""
     reg = pointer = None
     try:
-        reg = CH.load_registry()
+        reg = CH.load_registry(CH.REGISTRY_PATH)
     except FileNotFoundError:
         log("::warning::champion/challenger: no data/cc_registry.json: no challenger admitted, nothing to do")
     except Exception as e:   # noqa: BLE001
         log(f"::error::champion/challenger: data/cc_registry.json unusable ({e}): no challenger, no decisions")
     try:
-        pointer = CH.load_pointer() if os.path.exists(CH.CHAMPION_PATH) else None
+        pointer = CH.load_pointer(CH.CHAMPION_PATH) if os.path.exists(CH.CHAMPION_PATH) else None
     except Exception as e:   # noqa: BLE001
         log(f"::error::champion/challenger: data/cc_champion.json unusable ({e}): no challenger, no decisions")
         reg = None
@@ -488,6 +505,21 @@ def read_state(log=print):
     return reg, pointer, decisions
 
 
+def commission(lines, now, log=print):
+    """The one-time commissioning: no registry file and no shadow entry ever
+    written -> the production record, champion version 0 and the null challenger
+    admitted (ADR-L6). -> True when it ran. Never over an existing registry."""
+    if os.path.exists(CH.REGISTRY_PATH) or any(r.get("kind") == "entry" and LC.is_shadow(r) for r in lines):
+        return False
+    pointer = CH.load_pointer(CH.CHAMPION_PATH) if os.path.exists(CH.CHAMPION_PATH) else None
+    reg, pointer, v = admit(None, pointer, NULL_ID, "commissioning control: empty delta, must equal the champion",
+                            {}, now)
+    LS.write_json(reg, CH.REGISTRY_PATH)
+    LS.write_json(pointer, CH.CHAMPION_PATH)
+    log(f"::notice::champion/challenger: commissioned: the null challenger admitted ({v['config_hash'][:12]})")
+    return True
+
+
 def run_shadow(bundle_path, ledger=LC.LEDGER):
     import ledger_refresh as LRF
     if not CONFIG["champion_challenger_enabled"]:
@@ -496,6 +528,7 @@ def run_shadow(bundle_path, ledger=LC.LEDGER):
         why = LRF.checkpoint_problem(ledger)
         if why:
             return [why], "champion/challenger: nothing done"
+    commission(LS.read(ledger), datetime.now(timezone.utc))
     reg, _, _ = read_state()
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
@@ -516,6 +549,7 @@ def run_control(ledger=LC.LEDGER, now=None):
     if not CONFIG["champion_challenger_enabled"]:
         wrote = LRF.write_reports(ledger)
         return [], f"champion/challenger: off (champion_challenger_enabled); no evaluation; wrote {wrote or 'nothing'}"
+    commission(LS.read(ledger), now)
     reg, pointer, decisions = read_state()
     made, ev = [], None
     if reg is not None:
@@ -562,7 +596,7 @@ def main(argv=None):
     if a.cmd == "admit":
         now = datetime.now(timezone.utc)
         reg = CH.load_registry() if os.path.exists(CH.REGISTRY_PATH) else None
-        pointer = CH.load_pointer() if os.path.exists(CH.CHAMPION_PATH) else None
+        pointer = CH.load_pointer(CH.CHAMPION_PATH) if os.path.exists(CH.CHAMPION_PATH) else None
         try:
             reg, pointer, v = admit(reg, pointer, a.id, a.description, json.loads(a.delta), now)
         except ValueError as e:

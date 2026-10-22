@@ -261,6 +261,7 @@ class TestDecisionRules(Case):
         self.assertEqual((ev["paired_n"], ev["mean_delta_log_loss"], ev["delta_brier"], ev["defect"]), (60, 0.0, 0.0, None))
         self.assertEqual(ev["sensitivity_raw"]["mean"], 0.0)
         self.assertEqual((ev["decision"], ptr2["in_force"]), ("reject", 0))
+        self.assertEqual(reg2["banned"], [])   # the null control bans nothing: its config is the champion's
 
         # (d) eligibility: n 59 at 20 days, or n 60 at 13 days: no decision, nothing changes
         reg, pointer, v, h16 = self.state("early", {"w_base": 0.9})
@@ -298,6 +299,12 @@ class TestDemotionAndRollback(Case):
                          ("retired", "promoted"))
         self.assertIn(v["config_hash"], reg2["banned"])
         self.assertEqual([d["kind"] for d in dec2["decisions"]], ["promote", "demote"])
+        # an incumbent that is never demoted stands down at INCUMBENT_MAX_N: retired, not banned, no flip
+        calm = corpus(CCX.INCUMBENT_MAX_N, lambda i: 0.66, lambda i: 0.66, CH.PRODUCTION, new16, t1)
+        calm = {f"y{k}": dict(e, prediction_id=f"y{k}", match_key=f"y{e['match_key']}") for k, e in calm.items()}
+        reg3, ptr3, dec3, made3, ev3 = CCX.control(dict(es, **calm), reg, pointer, dec, t1 + timedelta(days=10))
+        self.assertEqual(([m["kind"] for m in made3], ptr3), (["stand_down"], pointer))
+        self.assertEqual((CH.variant(reg3, CH.PRODUCTION)["status"], reg3["banned"]), ("retired", reg["banned"]))
         # the manual rollback: one change to the pointer restores the previous version's config
         back = dict(ptr2, in_force=1)
         self.assertEqual(CH.resolve(back, reg2)["config_hash"], v["config_hash"])
@@ -325,6 +332,15 @@ class TestDemotionAndRollback(Case):
 
 class TestVerifierRoundTrip(Case):
     def test_shadow_verifies_across_later_variants_and_tampering_fails(self):
+        # commissioning: once, only with no registry and no shadow entry; the null challenger active
+        ptr_path = os.path.join(self.tmp.name, "cc_champion.json")
+        with mock.patch.object(CH, "REGISTRY_PATH", self.reg_path), mock.patch.object(CH, "CHAMPION_PATH", ptr_path):
+            self.assertTrue(CCX.commission([], NOW, log=lambda *_: None))
+            self.assertEqual(CCX.active(CH.load_registry(self.reg_path))["variant_id"], CCX.NULL_ID)
+            self.assertEqual(CH.load_pointer(ptr_path)["in_force"], 0)
+            self.assertFalse(CCX.commission([], NOW, log=lambda *_: None))
+            os.remove(self.reg_path)
+            self.assertFalse(CCX.commission([{"kind": "entry", "entry_kind": "shadow"}], NOW, log=lambda *_: None))
         reg, pointer, _ = self.admit("k1", {"w_base": 0.75})
         bundle, inputs = self.matches(1)
         self.record(bundle, inputs)

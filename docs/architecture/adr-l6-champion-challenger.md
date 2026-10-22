@@ -1,6 +1,6 @@
 # ADR-L6: Champion / challenger (Stage 3)
 
-Status: proposed, 2026-10-22, on branch `claude/stage3-champion-challenger`
+Status: accepted, 2026-10-22, by the owner, on branch `claude/stage3-champion-challenger`
 (the Stage 3 directive). ADR-L1 to L5 stand. Code: `model/champion.py`
 (the variant config surface, the registry and the champion pointer) and
 `ledger/ledger_cc.py` (admission, the shadow runner, the paired comparison,
@@ -105,19 +105,23 @@ flip, never a code change or a deploy.
    No minimum time applies. A demotion flips the pointer back to the
    incumbent; the demoted config is `retired` and banned. There are no
    other automatic flips. The thresholds are asymmetric on purpose: the
-   reversal needs less evidence than the promotion. How long an incumbent
-   that is never demoted keeps shadowing is not set here. It holds the
-   single slot until an owner registry act retires it, which is an open
-   owner decision.
+   reversal needs less evidence than the promotion.
+   **Stand-down** (the owner, 2026-10-22, before any paired data): an
+   incumbent that reaches 120 such matches (twice the promotion sample)
+   without the demotion rule firing stands down. It is `retired`, not
+   banned, and the slot frees. The decision log records the stand-down;
+   the pointer does not change.
 10. **The null challenger (commissioning control).** The first admission is
-    `null`, with an empty delta. Its calls must equal the champion's to
-    float precision; any paired difference beyond `NULL_TOL` (1e-12) is a
+    `null`, with an empty delta. The daily refresh admits it on its own the
+    first time it runs with no registry file and no shadow entry in the
+    ledger (`ledger_cc.commission`). That happens once, and never over an
+    existing registry. Its calls must equal the champion's to float
+    precision; any paired difference beyond `NULL_TOL` (1e-12) is a
     **pipeline defect**, logged and never decided on. Within tolerance, its
     mean ΔLL is 0, the margin fails, and once eligible it is rejected. That
-    completes one full shadow → decision cycle at zero model risk. Its
-    config hash equals the production config's, so that hash is banned from
-    re-admission afterwards; the production config itself is the champion
-    (version 0) and needs no admission.
+    completes one full shadow → decision cycle at zero model risk. The
+    rejection bans nothing: the null's config is the champion's, so it
+    tests no hypothesis.
 11. **Flags and rollback.**
     - `ledger_cc.CONFIG["champion_challenger_enabled"]` off: no shadow
       entries, no evaluations, no decisions. The champion and every
