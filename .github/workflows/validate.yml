@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30     # room to wait for the live refresh it starts (usually 2-8 min)
     steps:
       - uses: actions/checkout@v5

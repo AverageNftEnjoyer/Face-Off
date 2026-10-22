@@ -438,6 +438,8 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Actions runners pinned to `ubuntu-24.04`. `ubuntu-latest` is moving to Ubuntu 26 through 19 November 2026, and that label prints a migration warning on every run; the jobs stay on the image they already use.
+- **2026-10-22**: Vercel Web Analytics records every screen, not one row per kind of page. A second team, player, match or event each sends its own view, and so does a section such as `matches.live` or a tournament tab.
 - **2026-10-22**: The Vercel site build moved into `scripts/vercel-build.sh`. `buildCommand` in `vercel.json` is capped at 256 characters and the inline command was 302; the command itself is unchanged.
 - **2026-10-22**: Vercel Web Analytics on the page. The static HTML snippet in `viewer/template.html` (no npm package: the Vercel build installs nothing) reports one page view per hash route from `go()`, grouped (`/home`, `/matches`, `/stats`, `/team/[team]`, `/match/[match]`, and the other sections). Nothing is recorded until Web Analytics is enabled on the Vercel project.
 - **2026-10-22**: Repo cleanup: removed the finished overhaul plan (`docs/OVERHAUL_PLAN.md`), the 2026-10-13 improvements report and the one-off test audit (`docs/test-audit.md`), all in git history; change-log entries up to 2026-10-19 moved to `docs/changelog-archive.md`; `db/migrations/.gitkeep` dropped.

@@ -8140,24 +8140,30 @@ addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxF
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
 
 let lastHash = null;
-// One page name per kind of screen. A filter (matches.live, record.maps) stays
-// on its section; a team, player, match or event shares one route.
+// Every screen sends its own page view: a second team, match, player or event
+// counts, and so does a section inside a page (matches.live, a tournament tab).
+function vaSeg(s) {
+  const t = String(s).replace(/[^A-Za-z0-9._~-]+/g, "-").replace(/^-+|-+$/g, "");
+  return t || "page";
+}
 function vaPage(h) {
-  const raw = (h || "home").split(".")[0];
-  const route = raw === "events" ? "/events"
-    : raw === "teams" || raw === "rankings" ? "/rankings"
-    : raw === "simulate" ? "/simulate"
-    : raw === "record" ? "/stats"
-    : raw === "matches" ? "/matches"
-    : raw === "user" ? "/user"
-    : raw.startsWith("p-") ? "/player/[player]"
-    : raw.startsWith("m-") ? "/match/[match]"
-    : raw.startsWith("t-") ? "/team/[team]"
-    : raw.startsWith("e-") ? "/event/[event]"
-    : "/home";
-  if (route === vaPage.last) return;
-  vaPage.last = route;
-  if (window.va) window.va("pageview", { route, path: route });
+  const page = h || "home";
+  const dot = page.indexOf(".");
+  const head = dot < 0 ? page : page.slice(0, dot);
+  const sub = dot < 0 ? "" : page.slice(dot + 1);
+  let path = "/home";
+  if (head === "events") path = "/events";
+  else if (head === "teams" || head === "rankings") path = "/rankings";
+  else if (head === "simulate") path = "/simulate";
+  else if (head === "record") path = "/stats";
+  else if (head === "matches") path = "/matches";
+  else if (head === "user") path = "/user";
+  else if (head.startsWith("p-")) path = "/player/" + vaSeg(head.slice(2));
+  else if (head.startsWith("m-")) path = "/match/" + vaSeg(head.slice(2));
+  else if (head.startsWith("t-")) path = "/team/" + vaSeg(head.slice(2));
+  else if (head.startsWith("e-")) path = "/event/" + vaSeg(head.slice(2));
+  if (sub) path += "/" + vaSeg(sub);
+  if (window.va) window.va("pageview", { path });
 }
 function go() {
   const h = route();
