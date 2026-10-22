@@ -12,8 +12,8 @@ Run by pipeline/daily_refresh.py at the END of the daily run (never in --live),
 after every S/A step, inside a try/except: any failure here is a WARNING and the
 committed file stays as it was. All requests go through collectors/lpfetch.py (cache,
 2.5 s spacing, backoff); this step stops asking once REQUEST_BUDGET requests were
-sent (what it did not get to is picked up by the next run: everything fetched is
-cached).
+sent or REQUEST_SECONDS have passed (what it did not get to is picked up by the
+next run: everything fetched is cached).
 
 Steps
   1. Discovery: the newest 500 additions to each tier category in LOWER_TIERS
@@ -48,7 +48,8 @@ two event pages), so no series is stored twice.
 SWEEP (once a day: the evening daily refresh and manual runs, FACEOFF_LOWER_SWEEP=1,
 or --sweep): the category's additions of the last WINDOW_HOURS are read page by
 page (cmcontinue, normally one page), every running event's stage listing is
-read again whatever its age, the request budget is SWEEP_BUDGET, and
+read again whatever its age, the budget is SWEEP_BUDGET requests or
+SWEEP_SECONDS, and
 checks/lower_coverage.py then audits what was built.
 
 USAGE (repo root):  python pipeline/lower_refresh.py [--dry-run] [--sweep]
@@ -91,6 +92,10 @@ REREAD_HOURS = 3
 # the daily sweep (see SWEEP): budget, at most this many category pages
 SWEEP_BUDGET = 60
 SWEEP_LIST_PAGES = 3
+# wall clock (seconds) this step may spend asking Liquipedia; past it, it stops
+# asking like a spent request budget (a throttled Liquipedia never stalls the run)
+REQUEST_SECONDS = 180
+SWEEP_SECONDS = 300
 SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
@@ -101,17 +106,22 @@ OUT = os.path.join(ROOT, "data", "matches_lower.json")
 
 
 class Budget:
-    """Requests sent by this step, by purpose; `left()` against REQUEST_BUDGET."""
+    """Requests sent by this step, by purpose; `left()` against REQUEST_BUDGET,
+    0 once `seconds` have passed."""
 
-    def __init__(self, cap=REQUEST_BUDGET):
+    def __init__(self, cap=REQUEST_BUDGET, seconds=REQUEST_SECONDS):
         self.cap, self.start, self.by = cap, lpfetch.NETWORK_REQUESTS[0], {}
         self._mark = self.start
+        self.deadline = time.monotonic() + seconds
+
+    def timed_out(self):
+        return time.monotonic() >= self.deadline
 
     def used(self):
         return lpfetch.NETWORK_REQUESTS[0] - self.start
 
     def left(self):
-        return self.cap - self.used()
+        return 0 if self.timed_out() else self.cap - self.used()
 
     def note(self, what):
         n = lpfetch.NETWORK_REQUESTS[0] - self._mark
@@ -362,7 +372,7 @@ def run(today=None, dry=False, out_path=OUT, sweep=None):
     today = today or date.today()
     sweep = os.environ.get(SWEEP_ENV) == "1" if sweep is None else sweep
     rep = {"requests": 0, "by_purpose": {}, "warnings": [], "sweep": sweep}
-    budget = Budget(SWEEP_BUDGET if sweep else REQUEST_BUDGET)
+    budget = Budget(*((SWEEP_BUDGET, SWEEP_SECONDS) if sweep else (REQUEST_BUDGET, REQUEST_SECONDS)))
     saved = (list(lpfetch.RETRY_BACKOFF), lpfetch.MAX_RETRY_AFTER)
     lpfetch.RETRY_BACKOFF[:] = LOWER_RETRY_BACKOFF
     lpfetch.MAX_RETRY_AFTER = 60
@@ -382,7 +392,10 @@ def run(today=None, dry=False, out_path=OUT, sweep=None):
                                                            | set(quals)), today, have, budget, sweep)
             if stale:
                 rep["warnings"].append(f"{len(stale)} running lower-tier page(s) served from the cache")
-            if budget.left() <= 0:
+            if budget.timed_out():
+                rep["warnings"].append(f"time limit ({SWEEP_SECONDS if sweep else REQUEST_SECONDS}s) reached; "
+                                       "the rest waits for the next run")
+            elif budget.left() <= 0:
                 rep["warnings"].append(f"request budget ({budget.cap}) reached; the rest waits for the next run")
         add = new_mains + stages + quals + live_stages
         rep.update(new_events=new_mains, new_stages=stages + live_stages, new_qualifiers=quals,

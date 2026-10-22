@@ -20,7 +20,8 @@ Two independent checks, then a fix for what they find:
      either plane knows, that neither data/matches.json nor the lower file has
      (pair within GAP_DAYS of the date), is a gap. A gap that is a forfeit on a
      cached page is closed as such. Every other gap is searched on Liquipedia
-     (list=search, both team names; at most SEARCHES_PER_RUN a run, newest
+     (list=search, both team names; at most SEARCHES_PER_RUN a run and
+     SEARCH_SECONDS, never retried, stopping at the first refusal; newest
      first, each gap once):
        B-tier page covering the date   -> the page is added to the tracked
                                           list and the lower file rebuilt now
@@ -40,6 +41,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -50,6 +52,9 @@ REPORT = os.path.join(paths.DATA, "lower_coverage.json")
 VALVE_DAYS = 120
 GAP_DAYS = 2
 SEARCHES_PER_RUN = 15
+# searches stop after this many seconds, or at the first refusal (429 / 5xx):
+# a search is never retried (the next run asks again), so the audit never waits on Liquipedia
+SEARCH_SECONDS = 90
 ISSUE_DAYS = 60
 LOWER_SCOPE = ("B",)
 RATED = ("S", "A")
@@ -222,20 +227,30 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
                                                                               if t in idx}, alias) if forfeit])
     forfeits = [g for g in gaps if _near(ff.get(_pair(g[1], g[2]), []), g[0], 1)]
     todo = [g for g in gaps if g not in forfeits and gap_key(g) not in searched]
-    added = []
+    added, stopped = [], None
     if not offline:
         search = search or live_search
         texts_of = texts_of or live_texts
-        for g in todo[:searches]:
-            try:
-                res = classify(g, search, texts_of)
-            except Exception as e:   # noqa: BLE001  one failed search never stops the audit
-                res = {"outcome": "error", "page": None, "tier": None, "error": f"{type(e).__name__}: {e}"}
-            if res["outcome"] == "error":
-                continue
-            searched[gap_key(g)] = dict(res, at=today.isoformat())
-            if res["outcome"] == "added" and res["page"] not in titles and res["page"] not in added:
-                added.append(res["page"])
+        deadline = time.monotonic() + SEARCH_SECONDS
+        saved = list(lpfetch.RETRY_BACKOFF)
+        lpfetch.RETRY_BACKOFF[:] = []
+        try:
+            for g in todo[:searches]:
+                if time.monotonic() >= deadline or lpfetch._THROTTLED[0]:
+                    stopped = "time limit" if time.monotonic() >= deadline else "Liquipedia throttled"
+                    break
+                try:
+                    res = classify(g, search, texts_of)
+                except Exception as e:   # noqa: BLE001  one failed search never stops the audit
+                    if getattr(e, "code", None) in (429, 500, 502, 503, 504):
+                        stopped = f"Liquipedia answered {e.code}"
+                        break
+                    continue
+                searched[gap_key(g)] = dict(res, at=today.isoformat())
+                if res["outcome"] == "added" and res["page"] not in titles and res["page"] not in added:
+                    added.append(res["page"])
+        finally:
+            lpfetch.RETRY_BACKOFF[:] = saved
     rebuilt = None
     if added:
         LR.write_titles(added, [])
@@ -257,7 +272,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
     report = {"schema": 1, "checked": today.isoformat(), "valve_through": through,
               "internal": {"pages": len(texts), "since": LR.window_start(today).isoformat(), "missing": internal},
               "valve": {"days": VALVE_DAYS, "gaps": len(gaps), "forfeits": len(forfeits), **dict(sorted(counts.items()))},
-              "added_pages": added, "rebuilt": rebuilt, "issue": issue,
+              "added_pages": added, "searches_stopped": stopped, "rebuilt": rebuilt, "issue": issue,
               "searched": dict(sorted(searched.items()))}
     with open(report_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=1, ensure_ascii=False, sort_keys=True)
@@ -270,7 +285,8 @@ def summary(rep):
     return (f"B-tier coverage: our pages {rep['internal']['pages']}, {len(rep['internal']['missing'])} missing; "
             f"Valve gaps {v['gaps']} (forfeits {v['forfeits']}, added {v.get('added', 0)}, rated {v.get('rated', 0)}, "
             f"out of scope {v.get('out_of_scope', 0)}, unresolved {v.get('unresolved', 0)}, "
-            f"pending {v.get('pending', 0)}); {len(rep['added_pages'])} page(s) added; {len(rep['issue'])} for the issue")
+            f"pending {v.get('pending', 0)}); {len(rep['added_pages'])} page(s) added; {len(rep['issue'])} for the issue"
+            + (f"; searches stopped: {rep['searches_stopped']}" if rep.get("searches_stopped") else ""))
 
 
 def main(argv=None):
