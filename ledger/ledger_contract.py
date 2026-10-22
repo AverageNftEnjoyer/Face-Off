@@ -3,7 +3,8 @@
 ledger_contract.py -- the frozen contract of the prediction ledger (Stage 1):
 the entry schema, the state and model fingerprints, the scoring rules and the
 metric definitions. Design and decisions: docs/architecture/prediction-ledger.md,
-ADR-L1 (append-only, no retroactivity) and ADR-L2 (state hash, audit flags).
+ADR-L1 (append-only), ADR-L2 (state hash, audit flags) and ADR-L3 (the labelled
+historical backfill, superseding ADR-L1's no-retroactivity rule).
 
 Every other ledger module reads its constants and hashes from here, so a change
 to what an entry means is a change to this file (and to SCHEMA_VERSION).
@@ -13,7 +14,15 @@ ENTRY (ledger_store.materialize gives one per prediction_id):
   match_key       stable identity of the match (match_key())
   match_ref       {source_id, event, event_slug, tier, stage, team_a, team_b,
                    best_of, day, start}  as published; source_id may be None
-  published_at    the build that published the call (bundle generated_at, UTC)
+  origin          live (the daily refresh's recorder) | published (backfill: the
+                  site's committed page in git history) | reconstructed (backfill:
+                  the current model over point-in-time inputs); ADR-L3
+  source          live {build, data_hash}; published {commit, file, generated_at,
+                  data_hash}; reconstructed {model_version, input_hash}
+  recorded_at     when the entry was appended (UTC)
+  pit_caveats     known point-in-time weaknesses of the inputs (PIT_CAVEATS), [] if none
+  published_at    when the call was published (live: the bundle's generated_at;
+                  published: the commit's time), UTC; None for reconstructed
   model_version   {code, config, git}  (model_version())
   probability     the picked team's win probability at full precision
   prob_a          team_a's win probability at full precision (prob_a = probability
@@ -40,7 +49,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2            # 2: origin, source, recorded_at, pit_caveats (ADR-L3)
 LEDGER_PATH = os.path.join(paths.DATA, "prediction_ledger.jsonl")
 METRICS_PATH = os.path.join(paths.DATA, "ledger_metrics.json")
 AUDIT_PATH = os.path.join(paths.DATA, "ledger_audit.json")
@@ -51,6 +60,18 @@ STATUSES = ("open", "scored", "superseded", "void")
 TRANSITIONS = {"open": ("scored", "superseded", "void")}
 KINDS = ("entry", "status", "score")
 
+# where an entry's probability comes from (ADR-L3); an entry without the field is live (schema 1)
+ORIGINS = ("live", "published", "reconstructed")
+BACKFILL_ORIGINS = ("published", "reconstructed")
+BACKFILL_FLOOR = "2026-01-01"  # the backfill covers finished rated series from this day on (owner's floor)
+# known point-in-time caveats of an entry's inputs (ADR-L3)
+PIT_CAVEATS = {
+    "matches_known_now": "reconstructed from data/matches.json as rebuilt today: results before the match day "
+                         "as known now (late additions and corrections included), not as known that day",
+    "roster_events_unverified": "the engine input carries stand-in / missing-IGL flags from "
+                                "data/roster_events.json, an undated present-day scrape (evaluation/leakage_check.py)",
+}
+
 # reserved for the data-sufficiency gate (a separate program): recorded, never set here
 GATE_RESERVED = {"gated": False, "reasons": []}
 
@@ -60,12 +81,28 @@ MODEL_FILES = ("model/predictor.py", "model/veto.py")
 
 RATED_TIERS = ("S", "A")       # the rated plane: data/matches.json's events
 VOID_AFTER_DAYS = 7            # an unplayed match this long past its day is void (build_bundle's stale rule)
-MAX_PUBLISH_AGE_H = 2          # a bundle older than this is not a live publish (no retroactive entries)
+MAX_PUBLISH_AGE_H = 2          # a bundle older than this is not a live publish (no retroactive live entries)
 
 # metrics (ledger_metrics): windows by the match's date, newest scored date as the anchor
 WINDOWS = (("30d", 30), ("90d", 90), ("all", None))
 CAL_LO, CAL_BUCKETS = 0.5, 10  # calibration: the pick's probability in 10 equal buckets over [0.5, 1]
 LL_EPS = 1e-15                 # log loss clamp (a certain call that loses is finite)
+
+
+def origin(e):
+    """An entry's origin; schema-1 entries (no field) are live."""
+    return e.get("origin", "live")
+
+
+def pit_caveats(engine_input, entry_origin):
+    """The caveats an entry carries (ADR-L3). Only a reconstruction has any: a live
+    or published call's inputs are, by construction, what the site knew then."""
+    if entry_origin != "reconstructed":
+        return []
+    out = ["matches_known_now"]
+    if engine_input.get("roster_a") or engine_input.get("roster_b"):
+        out.append("roster_events_unverified")
+    return out
 
 
 def canon(obj):

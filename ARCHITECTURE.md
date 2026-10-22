@@ -107,6 +107,8 @@ and the layout above.
           │      the build's calls for unplayed rated matches + viewer/ledger-inputs.json,
           │      scored from matches.json; data/ledger_metrics.json, data/ledger_audit.json;
           │      checks/ledger_verify.py; never blocks the data)
+          │      ledger/ledger_backfill.py (by hand, once, full clone): finished rated series
+          │      since 2026-01-01 appended as published (git history) / reconstructed entries
           ▼
  pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
           │
@@ -209,7 +211,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `checks/context_wall.py` | The rated/context wall (V1, V2): `static_violations()` (no `model/`/`evaluation/` module imports `context/`; only sanctioned consumers import `context_api`, only the wall check imports `context_store` from outside `context/`; `backtest.LOWER_TIER_ELO_WEIGHT` is 0), run by every ingestion into the DQ report; `--bundle` builds the site data on real and on mutated context files (winners flipped, synthetic series, lineups and environments changed) and fails if any model number differs. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, the page script parses (`node --check`), and every event participant counts as a team (the page's own `isTeamSlot` run on the built data). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
-| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines, status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), scores recomputed, and the committed file a byte prefix of the working one (append-only); names the entry, exit 1. |
+| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines, status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), origin rules and caveats, each published entry against its cited commit's page (when that commit is in the clone), scores recomputed, and the committed file a byte prefix of the working one (append-only); names the entry, exit 1. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
 
 ### `viewer/`: the site
@@ -288,18 +290,23 @@ ADRs in `docs/architecture/`.
 
 Every call the site publishes for an unplayed rated match, recorded before the
 match with the state it was computed from, scored from `data/matches.json`
-once played. Append-only, no retroactive entries, changes no prediction.
-Contract: `docs/architecture/prediction-ledger.md`; ADR-L1 (append-only) and
-ADR-L2 (state hash, audit) in `docs/architecture/`.
+once played; plus a one-off backfill of every finished rated series from
+2026-01-01 on, each entry labelled by origin (`live`, `published` from the
+committed page builds in git history, `reconstructed` by the current model
+over point-in-time inputs) with its point-in-time caveats. Append-only,
+changes no prediction. Contract: `docs/architecture/prediction-ledger.md`;
+ADR-L1 (append-only), ADR-L2 (state hash, audit) and ADR-L3 (the backfill,
+superseding ADR-L1's no-retroactivity rule) in `docs/architecture/`.
 
 | File | Role |
 |---|---|
-| `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION`), statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
+| `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION` 2), origins (`live` / `published` / `reconstructed`), `BACKFILL_FLOOR`, `PIT_CAVEATS` and `pit_caveats()`, statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
 | `ledger/ledger_store.py` | S1-C1: `data/prediction_ledger.jsonl`, one canonical hash-chained line per entry / status / score; `read` (chain check), `append` (old bytes + new lines, atomic), `materialize`, `in_force`, `write_json` (reports, rewritten only on change). |
-| `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest entry); unplayed, unstarted rated matches; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check against the published value; idempotent on (match, state_hash, model); a change supersedes. |
+| `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest live entry); unplayed, unstarted rated matches; origin `live`; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check against the published value; idempotent on (match, state_hash, model); a change supersedes. |
 | `ledger/ledger_score.py` | S1-C3: the scorer. Open entries whose match finished are joined to their `matches.json` record (`pgsync.resolve_id`), winner checked against the event page, scored (outcome, log loss, Brier); unplayed or unlisted 7 days past their day: void. |
-| `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table, the Elo pick-the-favourite baseline on the same set, the gate scoreboard (reserved field), coverage defects by name. |
-| `ledger/ledger_audit.py` | S1-C5: `data/ledger_audit.json`: every pairing with more than one entry, the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
+| `ledger/ledger_backfill.py` | S1-B: the historical backfill (ADR-L3), run by hand in a full clone: every finished rated series from `BACKFILL_FLOOR` as an event match joined to `matches.json`; published first (the committed `out/index.html` builds whose embedded `data_hash` matches their commit, the engine input captured by re-running that commit's build in a temporary worktree), else reconstructed (`build_viewer.predict` on the point-in-time `Timeline`); full snapshot; appended, idempotent, scored by `ledger_score`; reports rewritten. |
+| `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table, the Elo pick-the-favourite baseline on the same set, per-origin counts, the gate scoreboard (reserved field), coverage defects by name (go-live = the first live entry) and backfill gaps. |
+| `ledger/ledger_audit.py` | S1-C5: `data/ledger_audit.json`: every pairing with more than one entry, in match order (day, start), the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
 
 ### `tests/`
 
@@ -344,7 +351,7 @@ this document and the layout in step.
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
 | `notes_summaries.json` | `collectors/notes_summarize.py` | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
-| `prediction_ledger.jsonl` | `pipeline/ledger_refresh.py` (daily refresh) | The prediction ledger: append-only, hash-chained; never edited by hand (a correction is a new line). Checked by `checks/ledger_verify.py`. |
+| `prediction_ledger.jsonl` | `pipeline/ledger_refresh.py` (daily refresh); `ledger/ledger_backfill.py` (the one-off backfill, ADR-L3) | The prediction ledger: append-only, hash-chained; never edited by hand (a correction is a new line). Entries carry `origin` (live / published / reconstructed) and `pit_caveats`. Checked by `checks/ledger_verify.py`. |
 | `ledger_metrics.json` | `pipeline/ledger_refresh.py` | Live metrics over the scored ledger (windows, calibration, baseline, gate, coverage); rewritten only when it changes. |
 | `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit of repeat pairings and its flags; rewritten only when it changes. |
 | `ledger_dispositions.json` | by hand | Written dispositions of audit flags with no standing disposition (`{flag id: {disposition, by, date}}`); absent until the first one. |
@@ -392,6 +399,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Prediction ledger backfill (ADR-L3, superseding ADR-L1 §3): new `ledger/ledger_backfill.py` appends every finished rated series from 2026-01-01 to `data/prediction_ledger.jsonl`, labelled `published` (the committed `out/index.html` builds in git history whose embedded `data_hash` matches their commit, the engine input captured by re-running that commit's build) or `reconstructed` (the current model over point-in-time inputs), with `pit_caveats` (`matches_known_now`, `roster_events_unverified`); schema 2 adds `origin`, `source`, `recorded_at`, `pit_caveats` (live entries: `origin: live`); `ledger_metrics` reports per-origin counts per window, takes go-live from live entries only and lists backfill gaps; `ledger_audit` orders pairings by match day and start; the recorder's publish-time guard compares live entries only; `checks/ledger_verify.py` checks origins, caveats and each published entry against its commit. Nothing on the site changes.
 - **2026-10-22**: Prediction ledger, Stage 1 (docs/architecture/prediction-ledger.md, ADR-L1, ADR-L2): new code folder `ledger/` (contract, store, recorder, scorer, metrics, audit), `pipeline/ledger_refresh.py`, `checks/ledger_verify.py`; new data files `data/prediction_ledger.jsonl` (append-only, hash-chained), `data/ledger_metrics.json`, `data/ledger_audit.json`, optional `data/ledger_dispositions.json`; `viewer/build_bundle.py` also writes `viewer/ledger-inputs.json` (gitignored) from `build_viewer.predict(keep=...)`; `daily-refresh.yml` records, scores, reports and verifies after the site build (never blocks the data); `context_contract`: consumer `ledger` on, `ledger_record` sanctioned. The live refresh does not record (a call changed by a live push is recorded at the next daily run). No prediction and nothing on the site changes (bundle byte-identical).
 - **2026-10-21**: Simulated veto cards (Home and match pages): the BAN / PICK / DECIDER tag and team-name strip is gone; every card has the same neutral border, and the team that took the step has its name in red (banned the map) or green (picked it), the decider neither; the map image takes the freed space, and the step and team stay in the card's tooltip and screen-reader label.
 - **2026-10-21**: Team pages: the Maps table is plain numbers (Map, Record, Win rate, Veto right); the bars and their colours are gone.

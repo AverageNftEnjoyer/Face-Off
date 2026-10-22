@@ -1,6 +1,9 @@
 # ADR-L1: The prediction ledger is append-only, with no retroactive entries
 
 Status: accepted, 2026-10-22 (Stage 1, Prediction Ledger & Live Scoring).
+§3 (no retroactivity) superseded 2026-10-22 by ADR-L3
+(`adr-l3-ledger-backfill.md`): historical entries are entered, labelled by
+origin. §3's rules still govern the live recorder; §1, §2 and §4 stand.
 Contract: `docs/architecture/prediction-ledger.md`.
 
 ## Context
@@ -47,7 +50,8 @@ construction.
 
    The daily refresh runs it after every recording, before the commit.
 
-3. **No retroactivity.** Go-live is the first entry. Historical matches are
+3. **No retroactivity.** *(Superseded by ADR-L3; kept as the record of the
+   original rationale and as the live recorder's rules.)* Go-live is the first entry. Historical matches are
    never entered: backtests stay in `model/backtest.py` and
    `evaluation/walkforward.py`, labelled as simulations. The recorder enters
    a match only when all three hold:

@@ -12,6 +12,15 @@
                            cache is refused by the recorder and flagged by the audit
   L4 scoring correctness   known outcomes give the exact log loss and Brier,
                            through the scorer and the metrics
+  B1-B4 the backfill       (ADR-L3) a published entry's prob_a is the value on the
+                           page committed at its cited commit (a synthetic git
+                           history), and a build whose data_hash is not its
+                           commit's data is excluded; a reconstructed entry
+                           recomputes from its snapshot and carries its caveats;
+                           backfilled lines append after live ones, the chain
+                           verifies, the file only grows and live go-live, the
+                           publish guard and match-order audit hold; a re-run
+                           adds nothing
 
 Built on one frozen engine input (tests/fixtures/ledger/engine_input.json);
 no probability is pinned: each test compares the ledger with the engine.
@@ -20,6 +29,7 @@ import copy
 import json
 import math
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,6 +38,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 import ledger_audit as LA  # noqa: E402
+import ledger_backfill as LB  # noqa: E402
 import ledger_contract as LC  # noqa: E402
 import ledger_metrics as LM  # noqa: E402
 import ledger_record as LR  # noqa: E402
@@ -319,6 +330,7 @@ class TestL4Scoring(LedgerCase):
         self.assertEqual(base["n"], 3)
         self.assertAlmostEqual(base["brier"], (0.16 + 0.16 + 0.36) / 3, places=15)
         self.assertEqual(doc["gate_field_present"], 3)
+        self.assertEqual(doc["windows"]["all"]["origins"], {"n_live": 3, "n_published": 0, "n_reconstructed": 0})
         self.assertEqual(doc["windows"]["all"]["gate"]["gated"], 0)
 
     def test_completed_match_without_an_entry_is_a_named_defect(self):
@@ -326,6 +338,131 @@ class TestL4Scoring(LedgerCase):
                  "winner": "X", "best_of": 3, "maps": []}
         doc = LM.report(LS.materialize(self.lines), self.matches + [extra], today=(T0 + timedelta(days=5)).date())
         self.assertTrue(any("X vs Y (sid9)" in d for d in doc["coverage"]["defects"]), doc["coverage"])
+
+
+class TestBackfill(LedgerCase):
+    """B1-B4 (ADR-L3). Synthetic history: a throwaway git repository holds the
+    committed page; the engine input is the frozen fixture."""
+
+    DAY, WHEN = "2026-03-10", "2026-03-10T15:00:00+00:00"
+
+    def target(self, key, sid="sid1"):
+        ev = {"name": EVENT, "slug": SLUG, "tl": "A"}
+        return {"key": key, "event": ev, "sid": sid, "bo": 3, "name": f"{self.DAY} {EVENT}"}
+
+    def ref_match(self, stage="Round 1"):
+        return {"t1": self.inp["team_a"], "t2": self.inp["team_b"], "day": self.DAY, "when": self.WHEN, "stage": stage}
+
+    def reconstructed(self, inp=None, stage="Round 1"):
+        inp = inp or self.inp
+        mv = LC.model_version()
+        prob_a = LC.engine_prob_a(predictor.predict_match(copy.deepcopy(inp)), 3)
+        snap = LR.snapshot(inp, self.DAY, None)
+        key = LC.match_key(SLUG, inp["team_a"], inp["team_b"], stage, 1)
+        return LB.entry(self.target(key), "reconstructed", prob_a, "2-1", 0.5, mv, snap,
+                        {"model_version": mv, "input_hash": LC.input_hash(inp)}, None, self.ref_match(stage), T0)
+
+    def git_repo(self, pred, data_hash=None, matches=b"[]\n"):
+        """A one-commit repository with a page and its data -> (root, commit)."""
+        root = os.path.join(self.tmp.name, "repo")
+        os.makedirs(os.path.join(root, "out"))
+        os.makedirs(os.path.join(root, "data"))
+        with open(os.path.join(root, "data", "matches.json"), "wb") as f:
+            f.write(matches)
+        import hashlib
+        dh = data_hash or hashlib.sha1(matches).hexdigest()[:12]
+        ev = {"name": EVENT, "slug": SLUG, "tl": "A",
+              "matches": [dict(self.ref_match(), id="m1", bo=3, finished=False, pred=pred)]}
+        meta = {"generated_at": "2026-03-09T10:00:00Z", "data_through": "2026-03-08", "data_hash": dh}
+        with open(os.path.join(root, "out", "index.html"), "w", encoding="utf-8") as f:
+            f.write(f"<script>const DATA = {json.dumps({'events': [ev]})};\nconst META = {json.dumps(meta)};</script>")
+        env = dict(os.environ, GIT_AUTHOR_DATE="2026-03-09T12:00:00Z", GIT_COMMITTER_DATE="2026-03-09T12:00:00Z")
+        run = lambda *a: subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=root,  # noqa: E731
+                                        env=env, capture_output=True, text=True, check=True).stdout.strip()
+        run("init", "-q")
+        run("add", "-A")
+        run("commit", "-q", "-m", "page")
+        return root, run("rev-parse", "HEAD")
+
+    def test_published_value_is_the_committed_one(self):          # B1
+        pred = pred_for(self.inp)
+        root, commit = self.git_repo(pred)
+        builds = LB.page_builds(root)
+        self.assertEqual([b["accepted"] for b in builds], [True])
+        key = LC.match_key(SLUG, self.inp["team_a"], self.inp["team_b"], "Round 1", 1)
+        self.assertIn(key, builds[0]["calls"])
+        val, sc = LB.published_value(pred, 3)
+        mv = {"code": "old", "config": "old", "git": commit}
+        e = LB.entry(self.target(key), "published", val, sc, pred["q"], mv, LR.snapshot(self.inp, self.DAY, None),
+                     {"commit": commit, "file": LB.PAGE}, "2026-03-09T12:00:00Z", self.ref_match(), T0)
+        LS.append([e], self.path)
+        entries = self.entries()
+        self.assertEqual(LV.verify(LS.read(self.path))[0], [])
+        self.assertEqual(LV.published_problems(entries, root), ([], None))
+        entries[e["prediction_id"]]["prob_a"] = val + 1e-9
+        bad, _ = LV.published_problems(entries, root)
+        self.assertEqual(len(bad), 1)
+        self.assertIn(e["prediction_id"], bad[0])
+
+    def test_build_whose_data_hash_is_not_its_commit_is_excluded(self):
+        root, _ = self.git_repo(pred_for(self.inp), data_hash="000000000000")
+        self.assertEqual([b["accepted"] for b in LB.page_builds(root)], [False])
+
+    def test_reconstructed_entry_recomputes_from_its_snapshot(self):   # B2
+        e = self.reconstructed()
+        self.assertEqual(e["pit_caveats"], ["matches_known_now"])
+        LS.append([e], self.path)
+        bad, info = LV.verify(LS.read(self.path))
+        self.assertEqual((bad, info["recomputed"]), ([], 1))
+        flagged = copy.deepcopy(self.inp)
+        flagged["roster_a"] = {"standin": True, "missing_igl": False}
+        self.assertEqual(self.reconstructed(flagged, stage="Round 2")["pit_caveats"],
+                         ["matches_known_now", "roster_events_unverified"])
+        for field, value in (("prob_a", e["prob_a"] + 1e-12), ("pit_caveats", []), ("published_at", "2026-03-09T00:00:00Z")):
+            bad_e = dict(e, **{field: value})
+            if field == "prob_a":
+                bad_e["probability"] = value if e["pick"] == e["match_ref"]["team_a"] else 1.0 - value
+            path = os.path.join(self.tmp.name, f"bad-{field}.jsonl")
+            LS.append([bad_e], path)
+            problems = LV.verify(LS.read(path))[0]
+            self.assertTrue(any(e["prediction_id"] in p for p in problems), (field, problems))
+
+    def test_backfill_appends_after_live_lines_and_verifies(self):   # B3
+        b, i = build([match("m1", self.inp, "Round 1")], {"m1": self.inp})
+        self.record(b, i)
+        with open(self.path, "rb") as f:
+            before = f.read()
+        new, _ = LB.select({e["match_key"]: e for e in [self.reconstructed(stage="Round 0")]}, LS.read(self.path))
+        LS.append(new, self.path)
+        with open(self.path, "rb") as f:
+            after = f.read()
+        self.assertTrue(after.startswith(before) and len(after) > len(before))
+        lines = LS.read(self.path)
+        self.assertEqual(LV.verify(lines)[0], [])
+        entries = LS.materialize(lines)
+        self.assertEqual(sorted(LC.origin(e) for e in entries.values()), ["live", "reconstructed"])
+        cov = LM.coverage(list(entries.values()), [], T0.date())
+        self.assertEqual(cov["go_live"], T0.date().isoformat())       # the live entry's day, not the backfill's
+        doc = LM.report(entries, [], today=T0.date())
+        self.assertEqual(doc["windows"]["all"]["origins"], {"n_live": 0, "n_published": 0, "n_reconstructed": 0})
+        # a later live build still records: the backfilled line does not move the publish guard
+        later = T0 + timedelta(hours=6)
+        inp2 = copy.deepcopy(self.inp)
+        inp2["rating_a"] += 0.01
+        b2, i2 = build([match("m1", inp2, "Round 1")], {"m1": inp2}, at=later)
+        _, rep = self.record(b2, i2, now=later + timedelta(minutes=5))
+        self.assertIsNone(rep["refused"])
+        # the audit orders the pairing by match day (the March reconstruction first), not by line
+        order = [r["origin"] for r in LA.audit(self.entries())["pairs"][0]["entries"]]
+        self.assertEqual(order, ["reconstructed", "live", "live"])
+
+    def test_rerun_adds_nothing(self):          # B4
+        cands = {e["match_key"]: e for e in [self.reconstructed()]}
+        new, _ = LB.select(cands, LS.read(self.path))
+        LS.append(new, self.path)
+        again = {e["match_key"]: dict(e, prediction_id="other") for e in [self.reconstructed()]}
+        new2, already = LB.select(again, LS.read(self.path))
+        self.assertEqual((new2, already["unchanged"]), ([], 1))
 
 
 if __name__ == "__main__":
