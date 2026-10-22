@@ -20,8 +20,9 @@ The project runs two planes.
 
 - **Rated plane:** `data/matches.json`. It is the sole input to Elo, the blend
   and every published probability.
-- **Context plane:** `data/context_store.json`, built from
-  `matches_lower.json`. It holds coverage, roster continuity, map-pool depth
+- **Context plane:** the context store, built from `matches_lower.json`
+  (`data/context_store.json` until 2026-10-22; since then the Postgres tables
+  `context_records` / `context_meta`, migration 0003). It holds coverage, roster continuity, map-pool depth
   and new-team history.
 
 **The wall:** context data may decide whether a pick is published and what

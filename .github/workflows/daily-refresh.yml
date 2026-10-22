@@ -79,6 +79,10 @@ jobs:
           # "daily" on the 06:17 / 12:17 / 18:17 runs: the evaluation reports are rebuilt only when behind;
           # the evening run (it passed the gate) and manual runs rebuild them
           FACEOFF_EVAL_REPORTS: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && 'daily' || 'always' }}
+          # the B-tier daily sweep + completeness audit (pipeline/lower_refresh.py, checks/lower_coverage.py):
+          # the evening run and manual runs; the other runs do the normal lower-tier refresh
+          FACEOFF_LOWER_SWEEP: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && '0' || '1' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # the context store lives in Postgres (context/context_store.py)
 
       # Quality gates run BEFORE anything is published: a red gate blocks the
       # commit below and opens an issue with the report. Never ship bad data.
@@ -118,9 +122,23 @@ jobs:
 
       - name: Check the site builds
         id: site
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # context/context_export.py reads the context store
         run: |
           set -o pipefail
           { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public; } 2>&1 | tee /tmp/steplog-site.txt
+
+      # AI match reads (collectors/notes_summarize.py) for matches that have none yet: a matchup
+      # set since the notes workflow ran (a final whose teams were decided this afternoon) gets
+      # its read within hours. --missing-only: the notes workflow writes and refreshes the rest,
+      # so most runs make no call. Display only; never blocks the data (its own budget cap).
+      - name: Write AI reads for matches that have none
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
+          FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}
+        run: python collectors/notes_summarize.py --missing-only --max-calls 8
 
       # The prediction ledger (docs/architecture/prediction-ledger.md): its store is the Postgres
       # table prediction_ledger (ADR-L4), so this step needs the DATABASE_URL secret and psycopg,
@@ -298,6 +316,8 @@ jobs:
       - name: Check the context data is current
         id: context
         if: ${{ !cancelled() && steps.refresh.outcome == 'success' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           set -o pipefail
           python checks/context_freshness.py 2>&1 | tee /tmp/context.txt /tmp/steplog-context.txt
@@ -322,6 +342,35 @@ jobs:
             gh issue comment "$existing" --body-file /tmp/issue.md
           else
             gh issue create --title "Context data is stale ($(date -u +%Y-%m-%d))" \
+              --body-file /tmp/issue.md --label data-pipeline
+          fi
+
+      # The B-tier completeness audit (checks/lower_coverage.py, the evening sweep) writes what it
+      # could not fix to data/lower_coverage.json "issue": a played match on our pages the lower file
+      # lacks, a gap that is a rated event, a recent gap Liquipedia search did not place. One open
+      # issue, commented on while gaps remain; the data still publishes.
+      - name: Open an issue when B-tier matches are missing
+        if: ${{ !cancelled() && steps.refresh.outcome == 'success' && hashFiles('data/lower_coverage.json') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(python -c "import json; r=json.load(open('data/lower_coverage.json')); print(len(r['issue']) if r.get('checked') == __import__('datetime').date.today().isoformat() else 0)")
+          if [ "$n" = "0" ]; then echo "No B-tier coverage gaps to report."; exit 0; fi
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          {
+            echo "The B-tier coverage audit found $n gap(s) it could not fix. Run: $RUN_URL"
+            echo
+            echo '```'
+            python -c "import json; [print(x) for x in json.load(open('data/lower_coverage.json'))['issue'][:60]]"
+            echo '```'
+          } > /tmp/issue.md
+          existing=$(gh issue list --label data-pipeline --state open --search "B-tier coverage gaps in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "B-tier coverage gaps ($(date -u +%Y-%m-%d))" \
               --body-file /tmp/issue.md --label data-pipeline
           fi
 

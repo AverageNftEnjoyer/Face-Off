@@ -165,8 +165,9 @@ def bundle_isolation(tmp_dir):
     with open(mpath, "w", encoding="utf-8") as f:
         json.dump(mutate_series(low, rated), f)
     spath = os.path.join(tmp_dir, "context_store.mutated.json")
-    with open(CS.STORE_PATH, encoding="utf-8") as f:
-        st = json.load(f)
+    import context_ingest as CI
+    st = CI.fresh_store()       # built from the committed sources (the store itself is in Postgres)
+    st["records"] = sorted(st["records"].values(), key=lambda r: (r["date"], r["match_id"]))
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(mutate_store(st, rated), f)
     saved = bt.LOWER_PATH, CS.STORE_PATH

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-context_ingest.py -- C1, context ingestion: data/matches_lower.json ->
-data/context_store.json, then the DQ report (context_quality).
+context_ingest.py -- C1, context ingestion: data/matches_lower.json -> the
+context store (Postgres, context/context_store.py), then the DQ report
+(context_quality). The first run against an empty database carries the last
+data/context_store.json over (lineage and revisions) and deletes the file.
 
 Runs inside the daily refresh, after the lower-tier results and the event
 lineups (pipeline/daily_refresh.py, a soft step). No network: every input is
@@ -149,7 +151,11 @@ def run(today=None, path=None, dq_path=None, dry=False, scheduled=None):
         store.update(refreshed=today.isoformat(), pool=pool, envs=envs,
                      schema=CC.STORE_SCHEMA, api=CC.API_VERSION)
         if not dry:
+            moved = store.get("_legacy")
             CS.save(store, path)
+            if moved and CS.is_db(path) and os.path.exists(CS.LEGACY_PATH):
+                os.remove(CS.LEGACY_PATH)     # the database holds it now; the refresh commits the removal
+                notes.append("context store moved to Postgres; data/context_store.json removed")
         rep = DQ.report(store, stats, today, notes=notes)
     except Exception as e:   # noqa: BLE001
         rep = DQ.failed(path, today, e)
@@ -159,6 +165,21 @@ def run(today=None, path=None, dq_path=None, dry=False, scheduled=None):
     if not dry:
         DQ.write(rep, dq_path)
     return rep
+
+
+def fresh_store(today=None, scheduled=None):
+    """A store built from the committed sources alone (no database, no network):
+    what the isolation checks mutate. -> store (context_store.load() shape)."""
+    import backtest as bt
+    import event_lineups as EL
+    import lpfetch
+    today = today or date.today()
+    recs, envs, pool = build([m for m in bt.read_lower() if m.get("tier") in CC.TIERS], bt.load_matches(), today,
+                             scheduled if scheduled is not None else {}, EL.load(), lpfetch.cached_pages())
+    store = CS.empty()
+    CS.upsert(store, recs, today.isoformat())
+    store.update(refreshed=today.isoformat(), pool=pool, envs=envs)
+    return store
 
 
 def main(argv=None):

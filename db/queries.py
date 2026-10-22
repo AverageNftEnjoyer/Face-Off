@@ -36,7 +36,7 @@ PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
-          "prediction_ledger", "ledger_audit_steps")
+          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
 LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
@@ -582,4 +582,45 @@ def ledger_write_audit_steps(rows, conn=None):
         cur.executemany(f"INSERT INTO ledger_audit_steps ({cols}) VALUES ({vals})",
                         [tuple(json.dumps(r[k], sort_keys=True) if k == "delta" else r[k] for k in AUDIT_STEP_COLS)
                          for r in rows])
+        return len(rows)
+
+
+# ---------------------------------------------------------------- context plane
+# The context store (migration 0003, context/context_store.py): one row per context
+# record (B-tier and lower series), upserted, never deleted; the header in context_meta.
+
+def context_rows(conn=None):
+    """Every context record.
+
+    SQL: SELECT match_id, record::text FROM context_records.
+    Returns [(match_id, record JSON text)]."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT match_id, record::text FROM context_records")
+        return cur.fetchall()
+
+
+def context_meta(conn=None):
+    """The store header.
+
+    SQL: SELECT key, value::text FROM context_meta. Returns {key: JSON text}."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT key, value::text FROM context_meta")
+        return dict(cur.fetchall())
+
+
+def context_write(rows, meta, conn=None):
+    """Upsert context records and the header.
+
+    SQL: INSERT INTO context_records (match_id, record) VALUES (%s, %s::jsonb)
+    ON CONFLICT (match_id) DO UPDATE SET record = excluded.record, updated_at = now()
+    WHERE context_records.record IS DISTINCT FROM excluded.record; the same for
+    context_meta (key, value). `rows`: [(match_id, record JSON)], `meta`:
+    [(key, value JSON)]. Returns the number of record rows sent."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.executemany("INSERT INTO context_records (match_id, record) VALUES (%s, %s::jsonb) "
+                        "ON CONFLICT (match_id) DO UPDATE SET record = excluded.record, updated_at = now() "
+                        "WHERE context_records.record IS DISTINCT FROM excluded.record", rows)
+        cur.executemany("INSERT INTO context_meta (key, value) VALUES (%s, %s::jsonb) "
+                        "ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = now() "
+                        "WHERE context_meta.value IS DISTINCT FROM excluded.value", meta)
         return len(rows)

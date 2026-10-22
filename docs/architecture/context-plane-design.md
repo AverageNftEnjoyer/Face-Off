@@ -10,7 +10,7 @@ Verification: [verification.md](verification.md).
 | Plane | Data | May influence |
 |---|---|---|
 | Rated | `data/matches.json` (S/A) | Elo, the blend, every probability, every pick |
-| Context | `data/context_store.json` (B-tier and below, from `data/matches_lower.json`) | whether a pick is published (a future gate), what context is shown |
+| Context | the Postgres context store (`context_records`, `context_meta`; B-tier and below, from `data/matches_lower.json`) | whether a pick is published (a future gate), what context is shown |
 
 Context data never moves a rating, a probability or a pick's direction. Zero is
 the spec: there is no small influence.
@@ -43,7 +43,7 @@ How it is enforced, not just agreed:
  data/matches.json ────────┘   (tracked pool, rated ids: read only)
           │
           ▼
- C1 context/context_ingest.py ──► C2 context/context_store.py ──► data/context_store.json
+ C1 context/context_ingest.py ──► C2 context/context_store.py ──► Postgres context_records / context_meta
           │                                                           │
           ▼                                                           ▼
  C4 context/context_quality.py ──► data/context_dq.json      C3 context/context_api.py
@@ -175,3 +175,38 @@ Gaps found:
   profile carries `roster_unknown`, and `insufficient_data()` returns it.
 - **Removing the dormant Elo path** from `model/backtest.py` would edit rated
   code, which §10 forbids. It is pinned at 0 instead.
+
+## Store in Postgres and the daily B-tier audit (2026-10-22)
+
+- **Store:** the context store is the Postgres tables `context_records` (one row
+  per record, `match_id`, the record as JSONB, queryable columns generated from
+  it) and `context_meta` (schema, api, refreshed, pool, envs). Migration 0003,
+  `db/DATA_DICTIONARY.md`. `context_store.load()` / `save()` keep their
+  interface. A save writes only the records that changed. A missing database
+  degrades the Context API to rated-only, as a missing file did. The first
+  refresh against an empty database carries the last `data/context_store.json`
+  over (lineage and revisions) and deletes it.
+- **Who needs `DATABASE_URL`:**
+  - the daily refresh (ingest);
+  - the site build check, and the Vercel build (`context_export`);
+  - the context freshness check;
+  - the ledger step (its context snapshot).
+
+  Without it the team pages show rated series only.
+- **Sweep:** once a day (the evening refresh) `pipeline/lower_refresh.py`:
+  - reads the whole B-tier category back to the start of last year, not just
+    its newest 500 additions;
+  - lists every running event's stages again;
+  - re-reads events that ended in the last 7 days;
+  - spends up to 150 requests.
+- **Audit:** `checks/lower_coverage.py`, `data/lower_coverage.json`.
+  - **Our pages:** every played match on our in-scope pages from the last 14
+    days must be in the lower file.
+  - **Valve:** Valve's series between teams we know that neither results file
+    has are classified. Forfeits are closed as such. Every other gap is
+    searched on Liquipedia once:
+    - a B-tier page is added and the lower file rebuilt in the same run, so the
+      context store gets it the same day;
+    - a rated event, or nothing found, goes to the "B-tier coverage gaps" issue;
+    - any other tier is out of scope.
+

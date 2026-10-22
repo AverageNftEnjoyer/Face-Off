@@ -38,7 +38,15 @@ Steps
      keeps at least MIN_KEEP_FRAC of the old series; otherwise the old file
      stays and a warning is printed.
 
-USAGE (repo root):  python pipeline/lower_refresh.py [--dry-run]
+SWEEP (once a day: the evening daily refresh and manual runs, FACEOFF_LOWER_SWEEP=1,
+or --sweep): the same steps, deeper, so no B-tier event slips through. The
+category is read page by page (cmcontinue) back to the start of last year,
+not just its newest 500 additions; every running event's stage listing is read
+again whatever its age; pages of events that ended in the last
+SWEEP_REFRESH_DAYS are re-read (results Liquipedia fills in late); the request
+budget is SWEEP_BUDGET. checks/lower_coverage.py then audits what it built.
+
+USAGE (repo root):  python pipeline/lower_refresh.py [--dry-run] [--sweep]
 Stdlib only.
 """
 import json
@@ -72,6 +80,11 @@ REQUEST_BUDGET = 40
 RELIST_DAYS = 3
 # a rebuilt file with fewer series than this share of the old one is not written
 MIN_KEEP_FRAC = 0.98
+# the daily sweep (see SWEEP): budget, category pages, how far back finished events are re-read
+SWEEP_BUDGET = 150
+SWEEP_LIST_PAGES = 12
+SWEEP_REFRESH_DAYS = 7
+SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
 
@@ -134,19 +147,35 @@ def texts_within(titles, budget, batch=20):
     return out
 
 
-def discover_events(today, have, budget):
-    """New lower-tier main events (and their stage pages) from the tier categories."""
+def category_members(cat, budget, full=False, back_to=None):
+    """[(title, timestamp)] of a tier category, newest additions first: one page of
+    500, or (full) page after page until the additions are older than `back_to`
+    or SWEEP_LIST_PAGES pages were read."""
+    out, cont = [], None
+    for _ in range(SWEEP_LIST_PAGES if full else 1):
+        if budget.left() <= 0:
+            break
+        params = {"action": "query", "list": "categorymembers", "cmtitle": cat, "cmnamespace": "0",
+                  "cmprop": "title|timestamp", "cmsort": "timestamp", "cmdir": "desc", "cmlimit": "500"}
+        if cont:
+            params["cmcontinue"] = cont
+        resp = lpfetch.query(params, refresh=True) or {}
+        page = [(r["title"], r.get("timestamp", "")) for r in resp.get("query", {}).get("categorymembers", [])]
+        out += page
+        cont = (resp.get("continue") or {}).get("cmcontinue")
+        if not cont or not page or (back_to and page[-1][1] and page[-1][1] < back_to):
+            break
+    return out
+
+
+def discover_events(today, have, budget, full=False):
+    """New lower-tier main events (and their stage pages) from the tier categories
+    (full: the whole category back to the start of last year, the daily sweep)."""
     years = (str(today.year), str(today.year + 1))
     since = (today - timedelta(days=NEW_SINCE_DAYS)).isoformat()
     members = []
     for tier, cat in LOWER_TIER_CATEGORIES.items():
-        if budget.left() <= 0:
-            break
-        resp = lpfetch.query({"action": "query", "list": "categorymembers", "cmtitle": cat, "cmnamespace": "0",
-                              "cmprop": "title|timestamp", "cmsort": "timestamp", "cmdir": "desc",
-                              "cmlimit": "500"}, refresh=True) or {}
-        members += [(tier, r["title"], r.get("timestamp", ""))
-                    for r in resp.get("query", {}).get("categorymembers", [])]
+        members += [(tier, t, ts) for t, ts in category_members(cat, budget, full, f"{today.year - 1}-01-01")]
     budget.note("category listings")
     cands = [t for t in DR.tier_candidates(members, years, since) if t not in have]
     idx = lpfetch.cached_pages()
@@ -221,9 +250,9 @@ def page_dates(titles):
     return out
 
 
-def live_lower(titles, today):
-    """Lower-tier pages whose event is on now or ended in the last REFRESH_DAYS days."""
-    lo = (today - timedelta(days=DR.REFRESH_DAYS)).isoformat()
+def live_lower(titles, today, days=None):
+    """Lower-tier pages whose event is on now or ended in the last `days` (REFRESH_DAYS) days."""
+    lo = (today - timedelta(days=DR.REFRESH_DAYS if days is None else days)).isoformat()
     hi = (today + timedelta(days=1)).isoformat()
     return sorted(t for t, (sd, ed) in page_dates(titles).items() if sd and ed and sd <= hi and ed >= lo)
 
@@ -243,10 +272,11 @@ def listing_age_days(prefix, today):
         return None
 
 
-def refresh_live(titles, today, have, budget):
+def refresh_live(titles, today, have, budget, sweep=False):
     """Re-read the live lower-tier pages; list a live event's stage pages again
-    when its cached listing is older than RELIST_DAYS. Returns new stage pages."""
-    live = live_lower(titles, today)
+    when its cached listing is older than RELIST_DAYS (sweep: always, and events
+    that ended in the last SWEEP_REFRESH_DAYS count as live). Returns new stage pages."""
+    live = live_lower(titles, today, SWEEP_REFRESH_DAYS if sweep else None)
     tops = [t for t in live if not any(t.startswith(o + "/") for o in live if o != t)]
     new_stages = []
     for e in tops:
@@ -254,7 +284,7 @@ def refresh_live(titles, today, have, budget):
             break
         parent = e.rsplit("/", 1)[0] + "/" if "/" in e else e + "/"
         age = listing_age_days(parent, today)
-        if age is None or age >= RELIST_DAYS:
+        if age is None or age >= RELIST_DAYS or sweep:
             new_stages += [s for s in DR.stage_pages([e], have | set(new_stages), refresh=True)
                            if s not in new_stages]
     budget.note("stage listings (running events)")
@@ -296,13 +326,14 @@ def write_titles(add, qualifiers):
     return len(out) - len(old)
 
 
-def run(today=None, dry=False, out_path=OUT):
-    """One refresh. Returns a report dict; raises nothing it can catch (the
-    caller still wraps it). The old file stays unless the rebuild passes."""
-    import collect_liquipedia as C
+def run(today=None, dry=False, out_path=OUT, sweep=None):
+    """One refresh (sweep: the deeper daily pass, default from FACEOFF_LOWER_SWEEP).
+    Returns a report dict; raises nothing it can catch (the caller still wraps
+    it). The old file stays unless the rebuild passes."""
     today = today or date.today()
-    rep = {"requests": 0, "by_purpose": {}, "warnings": []}
-    budget = Budget()
+    sweep = os.environ.get(SWEEP_ENV) == "1" if sweep is None else sweep
+    rep = {"requests": 0, "by_purpose": {}, "warnings": [], "sweep": sweep}
+    budget = Budget(SWEEP_BUDGET if sweep else REQUEST_BUDGET)
     saved = (list(lpfetch.RETRY_BACKOFF), lpfetch.MAX_RETRY_AFTER)
     lpfetch.RETRY_BACKOFF[:] = LOWER_RETRY_BACKOFF
     lpfetch.MAX_RETRY_AFTER = 60
@@ -314,16 +345,16 @@ def run(today=None, dry=False, out_path=OUT):
         else:
             have_titles = read_lines(TITLES)
             have = set(have_titles) | set(read_lines(DR.TITLES_FILE))
-            new_mains, stages = discover_events(today, have, budget)
+            new_mains, stages = discover_events(today, have, budget, full=sweep)
             have |= set(new_mains) | set(stages)
             quals = discover_qualifiers(today, have, budget) if budget.left() > 0 else []
             have |= set(quals)
             live, live_stages, stale = refresh_live(sorted(set(have_titles) | set(new_mains) | set(stages)
-                                                           | set(quals)), today, have, budget)
+                                                           | set(quals)), today, have, budget, sweep)
             if stale:
                 rep["warnings"].append(f"{len(stale)} running lower-tier page(s) served from the cache")
             if budget.left() <= 0:
-                rep["warnings"].append(f"request budget ({REQUEST_BUDGET}) reached; the rest waits for the next run")
+                rep["warnings"].append(f"request budget ({budget.cap}) reached; the rest waits for the next run")
         add = new_mains + stages + quals + live_stages
         rep.update(new_events=new_mains, new_stages=stages + live_stages, new_qualifiers=quals,
                    refreshed_pages=len(live))
@@ -333,29 +364,8 @@ def run(today=None, dry=False, out_path=OUT):
         # every lower-tier page that needed reading was read above: the
         # builder's own batches (8 titles) must not ask again
         lpfetch.FRESH_TITLES -= set(read_lines(TITLES))
-        C.OFFLINE = False
-        records = C.build_lower() or []
+        rebuild(rep, out_path)
         budget.note("builder (team codes)")
-        old = []
-        if os.path.exists(out_path):
-            try:
-                with open(out_path, encoding="utf-8") as f:
-                    old = json.load(f)
-            except (OSError, ValueError):
-                old = []
-        bad = check(records)
-        if bad:
-            rep["warnings"].append(f"rebuilt lower-tier data fails the schema check ({len(bad)} issues, "
-                                   f"e.g. {bad[0]}); data/matches_lower.json unchanged")
-        elif old and len(records) < MIN_KEEP_FRAC * len(old):
-            rep["warnings"].append(f"rebuilt lower-tier data has {len(records)} series, the published file "
-                                   f"{len(old)}; data/matches_lower.json unchanged")
-        elif records != old:
-            C.write_lower(records, out_path)
-            rep["written"] = True
-        rep["series"] = len(records)
-        rep["newest"] = records[-1]["date"] if records else None
-        rep["added_series"] = len(records) - len(old)
     finally:
         lpfetch.RETRY_BACKOFF[:], lpfetch.MAX_RETRY_AFTER = saved
         rep["requests"] = budget.used()
@@ -363,8 +373,38 @@ def run(today=None, dry=False, out_path=OUT):
     return rep
 
 
+def rebuild(rep, out_path=OUT):
+    """Rebuild data/matches_lower.json from the listed pages (cache first) into
+    `rep`; written only when it passes the schema check and keeps MIN_KEEP_FRAC
+    of the old series. The coverage audit calls it again after adding pages."""
+    import collect_liquipedia as C
+    C.OFFLINE = False
+    records = C.build_lower() or []
+    old = []
+    if os.path.exists(out_path):
+        try:
+            with open(out_path, encoding="utf-8") as f:
+                old = json.load(f)
+        except (OSError, ValueError):
+            old = []
+    bad = check(records)
+    if bad:
+        rep["warnings"].append(f"rebuilt lower-tier data fails the schema check ({len(bad)} issues, "
+                               f"e.g. {bad[0]}); data/matches_lower.json unchanged")
+    elif old and len(records) < MIN_KEEP_FRAC * len(old):
+        rep["warnings"].append(f"rebuilt lower-tier data has {len(records)} series, the published file "
+                               f"{len(old)}; data/matches_lower.json unchanged")
+    elif records != old:
+        C.write_lower(records, out_path)
+        rep["written"] = True
+    rep["series"] = len(records)
+    rep["newest"] = records[-1]["date"] if records else None
+    rep["added_series"] = len(records) - len(old)
+    return records
+
+
 def report_line(rep):
-    return (f"lower tier: {len(rep.get('new_events', []))} new events, {len(rep.get('new_stages', []))} stage "
+    return (f"lower tier{' (daily sweep)' if rep.get('sweep') else ''}: {len(rep.get('new_events', []))} new events, {len(rep.get('new_stages', []))} stage "
             f"pages, {len(rep.get('new_qualifiers', []))} qualifiers, {rep.get('refreshed_pages', 0)} running "
             f"pages re-read; {rep.get('series', '?')} series (newest {rep.get('newest')}, "
             f"{rep.get('added_series', 0):+d}){' written' if rep.get('written') else ''}; "
@@ -379,7 +419,7 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     t0 = time.time()
-    rep = run(dry="--dry-run" in argv)
+    rep = run(dry="--dry-run" in argv, sweep=True if "--sweep" in argv else None)
     print(report_line(rep) + f" ({time.time() - t0:.0f}s)")
     for w in rep["warnings"]:
         print(f"WARNING lower tier: {w}", file=sys.stderr)

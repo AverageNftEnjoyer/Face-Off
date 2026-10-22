@@ -467,28 +467,39 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 .bar .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--bg); transform: translateX(-1px); }
 .tug .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-size: var(--s-1); color: var(--dim); align-items: center; }
 
-/* map cards */
-.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+/* map cards: slim fixed-height tiles; the first team in white and the second in gold on every match
+   (fixed, not the logo colours), the winner marked by the tile's edge; a tap swaps the tile to its halves in place (nothing below moves) */
+.maps { --mc-a: #F4F7F6; --mc-b: #E7AB3F; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr)); gap: .5rem; }
 .mapcard {
-  position: relative; border-radius: var(--r); overflow: hidden; min-height: 9.5rem;
+  position: relative; border-radius: var(--r); overflow: hidden; height: 3.9rem; width: 100%;
   background: var(--raise) center / cover no-repeat; border: 1px solid var(--line);
-  display: grid; align-content: end; gap: .35rem; padding: .75rem;
-  cursor: pointer; text-align: left; width: 100%;
+  padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
 }
-.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 23, 30, .25), var(--scrim) 65%); transition: background .2s; }
-.mapcard > * { position: relative; }
-.mapcard .role { font-size: .72rem; color: var(--dim); display: flex; gap: .4rem; align-items: center; }
-.mapcard .nm { font-size: var(--s2); }
-.mapcard .sc { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--s2); }
-.mapcard .sc .x { font-size: var(--s-1); color: var(--dim); font-stretch: 100%; font-weight: 400; text-transform: none; }
-.mapcard.wa { box-shadow: inset 0 -3px 0 var(--ct); }
-.mapcard.wb { box-shadow: inset 0 -3px 0 var(--t); }
-.mapcard .halves { display: none; font-size: var(--s-1); gap: .15rem; }
-.mapcard[aria-expanded="true"] .halves { display: grid; }
+.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--scrim) 30%, rgba(5, 11, 13, .55)); transition: background .2s; }
+.mapcard.wa { box-shadow: inset 3px 0 0 var(--mc-a); }
+.mapcard.wb { box-shadow: inset 3px 0 0 var(--mc-b); }
+.mapcard .face, .mapcard .halves { position: absolute; inset: .4rem .8rem .4rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; transition: opacity .18s; }
+.mapcard .id { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.mapcard .role { font-size: .62rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.mapcard .nm { font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapcard .sc { display: flex; align-items: baseline; gap: .25rem; font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mapcard .sc i { font-style: normal; color: var(--dim); font-size: 1rem; }
+.mapcard .sc .a { color: var(--mc-a); }
+.mapcard .sc .b { color: var(--mc-b); }
+.mapcard .sc .ot { align-self: flex-start; margin-left: .15rem; font-size: .58rem; color: var(--dim); letter-spacing: .06em; font-family: inherit; }
+.mapcard .halves { opacity: 0; pointer-events: none; }
+.mapcard[aria-expanded="true"] .face { opacity: 0; }
+.mapcard[aria-expanded="true"] .halves { opacity: 1; pointer-events: auto; }
 .mapcard[aria-expanded="true"]::before { background: var(--scrim); }
-.halves .hr { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 3rem 3rem; gap: .25rem; }
-.halves .hr span:not(:first-child) { text-align: right; }
-.halves .hd { color: var(--dim); font-size: .7rem; }
+.halves .ht { display: grid; grid-auto-flow: row; column-gap: .2rem; align-items: center; font-size: .74rem; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.halves .ht > span { text-align: right; font-weight: 700; }
+.halves .ht .h { color: var(--dim); font-size: .58rem; font-weight: 600; letter-spacing: .05em; }
+.halves .ht .a { color: var(--mc-a); }
+.halves .ht .b { color: var(--mc-b); }
+.halves .ht .dot { justify-self: start; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.halves .ft { color: var(--dim); font-size: .66rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.halves .ft a { color: inherit; text-decoration: underline; }
+.halves .ft .sd { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--mc-a); margin-right: .3rem; }
 .mapcard .odds { height: .45rem; border-radius: 3px; overflow: hidden; background: var(--t); position: relative; }
 .mapcard .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
 .mapcard.ban { min-height: 5.5rem; cursor: default; filter: grayscale(1); opacity: .55; }
@@ -4231,21 +4242,25 @@ function animateBars(root) {
 }
 
 function playedMaps(m) {
+  const a = shortName(m.t1), b = shortName(m.t2);
   return `<div class="maps">${m.maps.map((x, i) => {
     const aWon = x.w === 1;
     const has = x.s1 != null;
     const half = (team, side) => team === 1 ? x.side1[side] : x.side2[side];
     const otv = (team) => (team === 1 ? x.s1 : x.s2) - half(team, "ct") - half(team, "t");
-    return `<button type="button" class="mapcard reveal ${aWon ? "wa" : "wb"}" style="${mapBg(x.map)};animation-delay:${i * 90}ms" aria-expanded="false" aria-label="${esc(x.map)}: ${has ? `${esc(m.t1)} ${x.s1}, ${esc(m.t2)} ${x.s2}` : `won by ${esc(aWon ? m.t1 : m.t2)}`}. Show halves">
-      <span class="role">Map ${i + 1}${x.ot ? `<span class="chip plain">Overtime</span>` : ""}</span>
-      <span class="nm cond">${esc(x.map)}</span>
-      <span class="sc cond"><span class="${aWon ? "ct" : "dim"}">${has ? x.s1 : aWon ? "W" : "L"}</span><span class="x">${has ? "tap for halves" : "no round data"}</span><span class="${aWon ? "dim" : "t"}">${has ? x.s2 : aWon ? "L" : "W"}</span></span>
+    // the first team's number in white, the second's in gold; the winner is the tile's edge colour
+    const score = has ? `<span class="a">${x.s1}</span><i>:</i><span class="b">${x.s2}</span>${x.ot ? `<span class="ot">OT</span>` : ""}`
+      : `<span class="${aWon ? "a" : "b"}">${esc(aWon ? a : b)}</span>`;
+    const cols = x.ot ? 3 : 2;
+    const row = (t, c) => `<span class="dot ${c}"></span><span class="${c}">${half(t, "ct")}</span><span class="${c}">${half(t, "t")}</span>${x.ot ? `<span class="${c}">${otv(t)}</span>` : ""}`;
+    return `<button type="button" class="mapcard reveal ${aWon ? "wa" : "wb"}" style="${mapBg(x.map)};animation-delay:${i * 90}ms"${has ? ` aria-expanded="false"` : " disabled"} aria-label="${esc(x.map)}: ${has ? `${esc(m.t1)} ${x.s1}, ${esc(m.t2)} ${x.s2}${x.ot ? ", overtime" : ""}. Show halves` : `won by ${esc(aWon ? m.t1 : m.t2)}`}" title="${has ? "Tap for the halves" : "No round data"}">
+      <span class="face">
+        <span class="id"><span class="role">Map ${i + 1}</span><span class="nm cond">${esc(x.map)}</span></span>
+        <span class="sc cond">${score}</span>
+      </span>
       ${has ? `<span class="halves">
-        <span class="hr hd"><span></span><span>CT</span><span>T</span><span>OT</span></span>
-        <span class="hr"><span class="ct">${esc(m.t1)}</span><span>${half(1, "ct")}</span><span>${half(1, "t")}</span><span>${x.ot ? otv(1) : "-"}</span></span>
-        <span class="hr"><span class="t">${esc(m.t2)}</span><span>${half(2, "ct")}</span><span>${half(2, "t")}</span><span>${x.ot ? otv(2) : "-"}</span></span>
-        ${x.first1 ? `<span class="hd">${esc(m.t1)} started on ${x.first1 === "ct" ? "CT" : "T"}</span>` : ""}
-        ${x.vod ? `<a class="btn" href="${esc(x.vod)}" target="_blank" rel="noopener">Watch VOD</a>` : ""}
+        <span class="ht" style="grid-template-columns:.6rem repeat(${cols}, 1.7rem)"><span></span><span class="h">CT</span><span class="h">T</span>${x.ot ? `<span class="h">OT</span>` : ""}${row(1, "a")}${row(2, "b")}</span>
+        <span class="ft"${x.first1 ? ` title="${esc(m.t1)} started on ${x.first1 === "ct" ? "CT" : "T"}"` : ""}>${x.first1 ? `<i class="sd"></i>started ${x.first1 === "ct" ? "CT" : "T"}` : ""}${x.vod ? `${x.first1 ? " · " : ""}<a href="${esc(x.vod)}" target="_blank" rel="noopener">VOD</a>` : ""}</span>
       </span>` : ""}
     </button>`;
   }).join("")}</div>`;
@@ -4990,7 +5005,7 @@ function hoVeto(pred, a, b, bo) {
       const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
       const tip = mapTip(t, s.map, v, mapLog(t, mapDay(pred)), when);
       const n = v ? plural(v[1], "map") : "";
-      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}, too few</small>`
+      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}</small>`
         : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
@@ -5096,7 +5111,7 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "notes") desk.tab = "overview";   // the model's read now sits in Overview
   if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series shows the maps it was actually played on instead of the simulated veto
-  const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its CT and T halves", HI.veto)}${o.played}</section>` : hoVeto(pred, a, b, bo);
+  const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its halves", HI.veto)}${o.played}</section>` : hoVeto(pred, a, b, bo);
   return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}${hoNotes(rfSides(o.rf, a, b), a, b, pred)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
@@ -6291,7 +6306,9 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   if (!pred) return "";
   const m = whyModel(pred, a, b, bo), ctx = whyContext(pred, a, b, sheet);
   const ai = mid && NOTES && NOTES.sum && NOTES.sum[mid];
-  const fresh = ai && bo === 3 && ai.favourite === m.fav && Math.abs(ai.win_prob_a - pred.p) <= WHY_DRIFT;
+  // the AI read of this format (written with that format's numbers; a read without `bo` is a BO3 one)
+  // while the call has not moved more than WHY_DRIFT since it was written
+  const fresh = ai && (ai.bo || 3) === bo && ai.favourite === m.fav && Math.abs(ai.win_prob_a - pFor(pred, bo).p) <= WHY_DRIFT;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   // the AI read: headline, the read, what decides it, and the underdog's way through
   const keys = fresh && (ai.keys || []).length ? `<ul class="fx-keys">${ai.keys.map(k => `<li><b>${esc(k.title)}</b> ${esc(k.detail)}</li>`).join("")}</ul>` : "";

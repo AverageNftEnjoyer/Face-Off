@@ -2,8 +2,8 @@
 """
 context_contract.py -- the frozen contracts of the context plane (Phase 0).
 
-The context plane holds B-tier and lower series (data/context_store.json,
-built from data/matches_lower.json). THE WALL: context data may decide
+The context plane holds B-tier and lower series (the Postgres context store,
+context/context_store.py, built from data/matches_lower.json). THE WALL: context data may decide
 whether a pick is published and what context is shown; it never moves a
 rating, a probability or a pick's direction. docs/architecture/ has the
 design and ADR-001..003; checks/context_wall.py enforces the wall.

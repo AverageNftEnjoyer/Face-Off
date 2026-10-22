@@ -40,10 +40,10 @@ jobs:
       - name: Page smoke check (the page script parses, the data is inlined)
         run: python checks/page_smoke.py public/index.html
 
-  # The prediction ledger's Postgres store (ADR-L4) against a real database: the chain
-  # across stores, the append-only guards (permission and trigger), idempotency and the
-  # checkpoint (tests/test_prediction_ledger.py TestPostgresStore), plus the dual-write's
-  # live tests. A throwaway postgres service, never Neon.
+  # The Postgres stores against a real database: the prediction ledger (ADR-L4: the chain
+  # across stores, the append-only guards, idempotency, the checkpoint), the context store
+  # (carry-over, round trip, no-op save) and the dual-write's live tests. A throwaway
+  # postgres service, never Neon.
   ledger-postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -71,4 +71,4 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Ledger and database tests on Postgres
-        run: python -m unittest -v tests.test_prediction_ledger tests.test_db_pipeline tests.test_db_schema
+        run: python -m unittest -v tests.test_prediction_ledger tests.test_db_pipeline tests.test_db_schema tests.test_context_plane.TestContextStorePostgres
