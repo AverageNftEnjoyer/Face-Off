@@ -529,6 +529,7 @@ class History:
         self.lower_w = None              # lower-tier Elo weight; None = LOWER_TIER_ELO_WEIGHT
         self.lower_mode = None           # None = LOWER_TIER_MODE
         self.lower_n = defaultdict(int)  # team -> lower-tier series folded in (display only)
+        self.all_tier = False            # True only in the simulator's history: see add_lower
         self.decay = None                # None = ELO_DECAY (the ablation passes its own dict)
         self.last_rated = {}             # team -> date of its last rated (S/A) series
         self.return_left = {}            # team -> boosted series left after a gap (return_k)
@@ -623,7 +624,8 @@ class History:
         """Fold in one lower-tier series: series Elo only, step K x best-of
         weight x LOWER_TIER_ELO_WEIGHT. games[] (form, last-5, maps, h2h,
         volatility, prior-series counts), veto evidence and first_day are not
-        touched. Returns True when the series moved Elo."""
+        touched, except in an all_tier history (the simulator's). Returns True
+        when the series moved Elo."""
         w = LOWER_TIER_ELO_WEIGHT if self.lower_w is None else self.lower_w
         if not w:
             return False
@@ -637,6 +639,21 @@ class History:
         self.elo[a], self.elo[b] = na, nb
         self.lower_n[a] += 1
         self.lower_n[b] += 1
+        if self.all_tier:
+            # the simulator's history only (viewer/sim_build.py): the series also counts as
+            # games (form, maps, h2h, volatility) and as veto evidence; the map pool stays the
+            # S/A one (map_dates untouched)
+            dt, bo, a_won = self.clock, m.get("best_of", 3), m["winner"] == a
+            exp_a = elo_expected(ea, eb)
+            for t, o, won, exp, oe in ((a, b, a_won, exp_a, eb), (b, a, not a_won, 1 - exp_a, ea)):
+                self.games[t].append({"date": dt, "opp": o, "won": won, "exp": exp, "opp_elo": oe,
+                                      "maps": [(x["map"], x["winner"] == t, map_prob_from_series(exp, bo))
+                                               for x in m.get("maps", [])]})
+            pool_dt = self.pool_at(dt)
+            self._invalidate(dt)
+            self.vseries.append((dt, pool_dt, frozenset(x["map"] for x in m.get("maps", [])), bo))
+            for t in (a, b):
+                self.vteam[t].append(len(self.vseries) - 1)
         return True
 
     # ------------------------------------------------------------ veto evidence

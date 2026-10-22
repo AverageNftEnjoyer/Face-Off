@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "python3 -m pip install -r requirements.txt || python3 -m pip install --user -r requirements.txt || python3 -m pip install --break-system-packages -r requirements.txt || echo 'psycopg unavailable: building from JSON'",
-  "buildCommand": "python3 viewer/build_bundle.py && python3 viewer/build_viewer.py public/index.html && python3 checks/page_smoke.py public/index.html && python3 context/context_export.py public && python3 viewer/write_status.py public/status.json",
+  "buildCommand": "python3 viewer/build_bundle.py && python3 viewer/build_viewer.py public/index.html && python3 checks/page_smoke.py public/index.html && python3 context/context_export.py public && python3 viewer/sim_build.py public && python3 viewer/write_status.py public/status.json",
   "outputDirectory": "public",
   "cleanUrls": true,
   "headers": [

@@ -36,6 +36,7 @@ jobs:
           python viewer/build_bundle.py viewer/data-bundle.json
           python viewer/build_viewer.py public/index.html
           python context/context_export.py public
+          python viewer/sim_build.py public --check
 
       - name: Page smoke check (the page script parses, the data is inlined)
         run: python checks/page_smoke.py public/index.html

@@ -12,6 +12,9 @@ STATIC (V2; also run by every ingestion, its status lands in the DQ report):
      outside context/ names the store file
   4. backtest.LOWER_TIER_ELO_WEIGHT is 0: the rated history's dormant
      lower-tier path stays switched off (matches_lower.json is context data)
+  5. the simulator stays off the rated plane (ADR-001 amendment 1): no module
+     imports viewer/sim_build.py, and only backtest.py and sim_build.py name
+     the all-tier history (History.all_tier)
 
 END TO END (V1, --bundle, ~3 min): builds the site data twice, the second time
 with data/matches_lower.json and data/context_store.json replaced by mutated
@@ -35,6 +38,8 @@ import context_contract as CC  # noqa: E402
 CONTEXT_DIR = "context"
 # the store's file name as a string literal (a path built to read it directly)
 STORE_LITERAL = re.compile(r"['\"]context_store\.json['\"]")
+SIM_MODULE = "sim_build"
+ALL_TIER = re.compile(r"\ball_tier\b")
 
 
 def _modules():
@@ -75,6 +80,10 @@ def static_violations(modules=None):
             bad.append(f"{d}/{m}.py imports context_store (only the Context API reads the store)")
         if d != CONTEXT_DIR and m != "context_wall" and STORE_LITERAL.search(src):
             bad.append(f"{d}/{m}.py names data/context_store.json")
+        if m != SIM_MODULE and SIM_MODULE in imp:
+            bad.append(f"{d}/{m}.py imports {SIM_MODULE} (simulator output is never an input)")
+        if m not in ("backtest", SIM_MODULE, "context_wall") and ALL_TIER.search(src):
+            bad.append(f"{d}/{m}.py names the all-tier history (only viewer/{SIM_MODULE}.py may switch it on)")
     import backtest as bt
     if bt.LOWER_TIER_ELO_WEIGHT:
         bad.append(f"backtest.LOWER_TIER_ELO_WEIGHT is {bt.LOWER_TIER_ELO_WEIGHT}: lower-tier "

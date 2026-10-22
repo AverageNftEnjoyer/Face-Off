@@ -65,3 +65,32 @@ rated code, which the directive forbids (§10). It is pinned at 0 instead.
 - Wiring any consumer is an explicit change: it adds the consumer to
   `SANCTIONED_CONSUMERS`, puts its reads behind its rollout flag, and passes
   that consumer's own ship gate.
+
+## Amendment 1 (2026-10-22, by the owner): the matchup simulator
+
+The rated plane is unchanged: Elo, the blend, every published pick, the
+prediction ledger, rankings and stats read S/A series only, and
+`LOWER_TIER_ELO_WEIGHT` stays 0.
+
+The site's free matchup simulator (any two teams, picked by the visitor) is a
+third output. It is not a prediction:
+- It runs the same engine on a separate history: `backtest.History` with
+  `all_tier` on and `lower_w = 0.25` (`viewer/sim_build.py`). A B-tier or
+  qualifier series moves its Elo at a quarter of an S/A series (the best variant
+  of the 2026-10-13 and 2026-10-22 re-tests), and counts fully as form, map
+  records and veto evidence. The map pool stays the S/A one.
+- Its odds are static files (`sim/index.json`, `sim/teams/<slug>.json`), built
+  beside the page and never part of the bundle. The page shows them with no
+  pick and the label "Simulation, not a prediction".
+- A pair with a real upcoming match shows that match's official call instead,
+  so the site never shows two numbers for one match.
+- It adds B-tier regulars (20+ series of any tier in 180 days) to the picker.
+- Nothing reads its output: `checks/context_wall.py` fails when any module
+  imports `sim_build`, or when a module other than `backtest.py` and
+  `sim_build.py` names the all-tier history. The V1 check still compares every
+  model number in the bundle.
+
+Why: a team that plays mostly B-tier events (Eternal Fire: last S/A series
+2025-03-29) was simulated from an Elo frozen at a former roster's value, and
+the visitor had no current view of it. The owner's rule is that the site's
+statistics and picks stay S/A, and all the data is still available to explore.

@@ -126,7 +126,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # context/context_export.py reads the context store
         run: |
           set -o pipefail
-          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public; } 2>&1 | tee /tmp/steplog-site.txt
+          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public && python viewer/sim_build.py public --check; } 2>&1 | tee /tmp/steplog-site.txt
 
       # AI match reads (collectors/notes_summarize.py) for matches that have none yet: a matchup
       # set since the notes workflow ran (a final whose teams were decided this afternoon) gets

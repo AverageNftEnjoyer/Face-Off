@@ -10,4 +10,5 @@ tmp="$(mktemp -d)"
 python viewer/build_viewer.py "$tmp/index.html" > /dev/null
 python checks/page_smoke.py "$tmp/index.html"
 python context/context_export.py "$tmp" > /dev/null
+python viewer/sim_build.py "$tmp" --check > /dev/null
 rm -rf "$tmp"
