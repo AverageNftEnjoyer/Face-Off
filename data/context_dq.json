@@ -29,15 +29,13 @@
   "roster_asof": 215,
   "roster_asof_pct": 1.2
  },
- "notes": [
-  "context store moved to Postgres; data/context_store.json removed"
- ],
+ "notes": [],
  "pool": 80,
  "run": {
   "absent": 2,
-  "added": 5,
-  "lineage_refreshed": 732,
-  "unchanged": 8273,
+  "added": 0,
+  "lineage_refreshed": 0,
+  "unchanged": 9010,
   "updated": 0
  },
  "store": {
