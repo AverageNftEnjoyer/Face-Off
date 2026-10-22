@@ -537,9 +537,11 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 a.player { color: inherit; text-decoration: none; }
 a.player:hover .nick { text-decoration: underline; text-underline-offset: 2px; }
 .chip.new { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
-.chip.lowc { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); cursor: help; }
-/* a low-confidence call: the numbers stay readable but stop looking certain */
-.ho-court.thin .ho-big, .ho-court.thin .ho-pred, .ho-court.thin .cbar { opacity: .5; }
+/* a low-confidence call: the numbers stay readable but stop looking certain; the pick carries the caution mark */
+.ho-court.thin .ho-big, .ho-court.thin .cbar { opacity: .5; }
+.ho-pred.lowc { cursor: help; }
+.ho-pred.lowc .rfi { display: inline-flex; }
+.ho-pred.lowc .ico { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* factors */
 .frow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -4970,7 +4972,9 @@ function hoCourt(pred, a, b, o, bo) {
   let pick = "", bar = `<p class="empty">No model call: one of these teams has no results in the data.</p>`, unc = "";
   if (pred) {
     const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)];
-    if (top) pick = `<span class="ho-pred">${HI.spark}Predicted: ${esc(shortName(winOf(top) ? a : b))}${bo === 1 ? "" : ` ${scoreFrom(top, winOf(top))}`}</span>`;
+    // a low-confidence call (a team with no recent S/A-tier series) carries the caution mark, not the spark; Notes says why
+    const lowc = [a, b].some(thinTeam);
+    if (top) pick = `<span class="ho-pred${lowc ? " lowc" : ""}"${lowc ? ` title="${esc(THIN_TIP)}"` : ""}>${lowc ? `<span class="rfi" aria-label="Low confidence">${ICON.caution}</span>` : HI.spark}Predicted: ${esc(shortName(winOf(top) ? a : b))}${bo === 1 ? "" : ` ${scoreFrom(top, winOf(top))}`}</span>`;
     bar = `<div class="cbar"><div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is the estimate." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
         <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
         <div class="band" data-l="${(F.band[0] * 100).toFixed(2)}" data-bw="${((F.band[1] - F.band[0]) * 100).toFixed(2)}"
@@ -4982,8 +4986,7 @@ function hoCourt(pred, a, b, o, bo) {
   const nav = o.nav || {};
   const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} match: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
   const thin = [a, b].filter(thinTeam);
-  const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || "",
-    pred && thin.length ? `<span class="chip lowc" title="${esc(THIN_TIP)}">Low confidence: ${thin.map(t => esc(shortName(t))).join(" and ")} ${thin.length > 1 ? "have" : "has"} no recent S/A-tier series</span>` : ""].join("");
+  const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || ""].join("");
   const mid = `<div class="ho-mid">
       <span class="ho-fmt">CS2 • Bo${bo}${o.evName ? ` • ${esc(o.evName)}` : ""}</span>
       ${pick}
