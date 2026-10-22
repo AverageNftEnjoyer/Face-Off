@@ -48,8 +48,8 @@ All numbers below are as of the run that wrote each report (mostly 2026-10-08 to
 
 The map-veto simulator was refitted in phases, each a held-out test of one change (split:
 train to 2025-11-05, test from 2025-11-07). Phase reports with an `a` suffix are the
-re-gated runs after the exclusion alpha changed. `docs/improvements-report-2026-10-13.md`
-records what shipped.
+re-gated runs after the exclusion alpha changed. What shipped is in `model/predictor.py`
+CONFIG (`veto_*`) and ARCHITECTURE.md's change log.
 
 | File | What it is |
 |---|---|

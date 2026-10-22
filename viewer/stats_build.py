@@ -6,8 +6,7 @@ and Elo ranking movement.
 
 Pure and deterministic: no I/O, no model math, only counting. build_viewer's
 build_data() loads the inputs and calls build(); the contract (shape and
-meaning of every field) is in docs/OVERHAUL_PLAN.md and docs/bundle-schema.md
-("data.stats").
+meaning of every field) is in docs/bundle-schema.md ("data.stats").
 
 Sources, one per number (so no series is counted twice):
   * series / map counts, records, streaks, map n/w/last, player results:

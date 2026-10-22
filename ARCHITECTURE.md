@@ -239,7 +239,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `viewer/notes_data.py` | The bundle's `notes` section = the notes snapshot: engine inputs from `data/`, cleaned web facts, freshness, next fixtures, `inputs_version`; `write_inputs` writes `viewer/notes-inputs.json`; `page_payload` is the page's small `NOTES` (no notes: the page asks `api/notes_api.py`). |
 | `viewer/build_viewer.py` | Computes everything from the data (`build_data`; the calibration version in force is read once at its start and `compact` publishes each series win chance, its band and its scorelines under that map, ADR-L5) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
 | `viewer/map_record.py` | Map records with provenance for the page (`data.maplog`): counted maps (S/A events, the model's map records) and reference maps (Liquipedia lower tier, never counted), dated, by event; `record()` gives a day's counted / all-events record and coverage. Display only; nothing in `model/` imports it. |
-| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
+| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/bundle-schema.md`. |
 | `viewer/events.py` | Tournament discovery and parsing from cached pages (infobox, format, brackets, schedule). |
 | `viewer/event_art.py` | Generated per-tournament key art: a small seeded SVG per event (beams, glow, pattern) in its logo's colours. |
 | `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`; `icons`: the team-template icon of every other team the page can name (`site_teams`: S/A teams, event teams, lower-tier opponents on team pages), so every team shows a logo. |
@@ -339,7 +339,7 @@ ADR-L5 (the calibration layer, Stage 2) in `docs/architecture/`.
 One `test_<area>.py` per area, `unittest` only, for the large baseline
 guarantees and what can break unnoticed (leakage, probability coherence, data
 gates, page smoke, refresh resilience, the wall, spend caps and secrets); not
-for one past incident or numbers pinned to live data (docs/test-audit.md).
+for one past incident or numbers pinned to live data (the 2026-10-21 audit that set this bar is in git history: `docs/test-audit.md`).
 `test_architecture.py` keeps
 this document and the layout in step.
 
@@ -437,6 +437,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Repo cleanup: removed the finished overhaul plan (`docs/OVERHAUL_PLAN.md`), the 2026-10-13 improvements report and the one-off test audit (`docs/test-audit.md`), all in git history; change-log entries up to 2026-10-19 moved to `docs/changelog-archive.md`; `db/migrations/.gitkeep` dropped.
 - **2026-10-22**: Neon is the record for every data file; git holds no data but the images. Migration `0004_data_files.sql` (`data_files`: each file under `data/` gzip-compressed with its sha256); new `db/datastore.py` (what is managed, the sync state, on-demand reads) and `db/datasync.py` (`pull` / `push` compare-and-set / `status` / `local` / `import` / `archive`); SQL in `db/queries.py` (`data_index`, `data_get`, `data_put`, `data_force`, `data_delete`). Every workflow pulls from Neon (through an Actions cache of the working copy, so a quiet live or validate run never wakes Neon), publishes what it changed and starts the site with a Vercel deploy hook; the only git push left is new images. `vercel.json` pulls from Neon before the build (no page cache: `FACEOFF_DATA_STORE=neon` reads pages one by one through the new `data/raw/pages_index.json`, `lpfetch.write_index`; a simulated build from an empty copy fetched 105 of 667 pages and produced a byte-identical bundle). `data_gates --old-store` and `ledger_verify --base store` (the default) compare with Neon's published copy instead of git; `validate_freshness` reads publish times from the sync state. Removed: `data/faceoff.db` and `pipeline/build_db.py` (nothing read them). The 22 local research reports moved to Neon under `archive/` (`docs/data-archive.md`). Design and the cut-over: `docs/data-in-neon.md`.
 - **2026-10-22**: Calibration layer, Stage 2 (ADR-L5): published probability = a versioned map of the engine's raw probability. New `model/calibration.py` (the map, `data/calibration.json`, the `calibration_enabled` rollback flag) and `ledger/ledger_refit.py` (daily refit after the scorer, rules pre-registered: 180-day window capped at 1,000, identity under 300, Platt with the intercept fixed at 0 so the map is symmetric in team order, 5-fold walk-forward gate, 0.002 noise rule); new data file `data/calibration.json` (version 1: slope-only Platt a 0.859 on 577 scored matches); `daily-refresh.yml` gains the refit step (never blocks, red at the end on failure); `build_viewer.compact` publishes each series win chance, its band and scorelines under the version in force at the build's start (per-map chances stay raw), `ledger-inputs.json` carries that version; ledger schema 3 stamps `raw_probability`, `published_probability`, `calibration_version` (older entries verify as the identity; none rewritten); `ledger_metrics` adds a raw-probability line per window; `ledger_verify` recomputes raw from the snapshot and applies the stamped map. The site's win chances move by up to 3.4 points; a coin flip stays 50/50.
 - **2026-10-22**: Matchup pages flag a low-confidence call: when a team has no S/A-tier series in the last 90 days (unranked), the court's predicted pick carries a caution mark instead of the spark and the win percentages are dimmed, Notes says when its last S/A series was, its form dots include its B-tier series (ringed), and a veto map with too few counted maps shows the all-events record (B-tier included, dimmed, labelled). Display only: the model still counts S/A only (the lower-tier Elo re-test of 2026-10-22 failed its ship rule again; `backtest.py` records it).
@@ -500,93 +501,5 @@ file, a workflow or a public behaviour of the site.
 - **2026-10-20**: Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the page arrows below it, so the arrows no longer run off the screen.
 - **2026-10-20**: No model call for PRIVATE (`build_viewer.NO_CALL_TEAMS`): its matches stay on the tournament pages but carry no prediction, so they are out of Stats and the Home / match-page Latest results, which now list only series the model called. Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the arrows below it, so the arrows no longer run off the screen.
 - **2026-10-20**: Mobile layout fixes: on screens up to 1100px the home / match tab panel grows with its content (it was a fixed 36rem, which cut off the overview's veto, "What moves the number" and "The read", and let Analytics spill over Latest results) and the overview's two halves stack; on phones (up to 640px) Stats' "Every call" rows are stacked cards (date and verdict, match, model's pick) instead of a table you swipe sideways, and every Stats pager (Every call, By tournament, Every team, Most / Least consistent) is the same arrow pair at the right of its panel title; the season range buttons drop under the title on phones; Most / Least consistent lose their subtitles. Matchup card: the court arrows wrap (after the last match comes the first), the "New lineup" badge is no longer on the card (the caution panel still has it), both logo hexagons are the same size on phones, and Fnatic's logo is its icon instead of the wordmark (`assets/logos/fnatic.png`, kept by `fetch_assets.LOCAL_ICONS` across refreshes).
-- **2026-10-19**: Rankings are our own Elo everywhere: `stats.elo_rank` (`viewer/stats_build.py`) ranks only teams with a series in the last 90 days, the page uses it as the single rank (`T[t].rank`) for the Home / match-page standings ("Elo rankings"), the matchup hero, team lists, pickers, search, group tables, Match Center importance, event seeds and the team page's world and region ranks. No outside ranking is read or shown any more (the old standings collector, its data files, freshness gate, workflow check, DB table, bundle fields and Rankings tabs are removed; bundle v3). The team pool's extra 50 is the Elo top 50 active teams (`events.elo_top_teams`, shared with `fetch_assets`); a team's region comes from its Liquipedia region (`regionOf` on the page). Lineups and the results cross-check read Valve's public repository through the new `collectors/valve_repo.py`. Site UX: every `<select>` opens a styled list (Match Center's own boxes, `ddEnhance` for the rest), the Match Center list fits the window height, and result rows are one layout (event, date and verdict; teams on one line; scores split by a hairline).
-- **2026-10-19**: The daily refresh also rewrites `data/event_lineups.json` and the evaluation reports (`backtest_report.json`, `walkforward_report.json`); before, nothing did, and the Stats page's backtest / track-record boxes sat at 10-07. `validate_freshness` check E fails when a report trails the data; `tests/test_site_inputs.py` requires every data file the site build reads to declare what refreshes it.
-- **2026-10-17**: `.githooks/pre-push` drops the test suite (CI runs it on GitHub after the push); it keeps only the quick page build + `page_smoke` check.
-- **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative. `db/backfill.py` loads the history (month-chunked, resumable, with a JSON-vs-Postgres verification report) and stores the walk-forward out-of-fold picks (`walkforward.oof_picks()`, same fold loop as `run()`, report unchanged) as predictions `walkforward-<SHIPPED_FIT_END>`. `db/pgsync.py` dual-writes after both refresh workflows (new step after the SQLite copy; `requirements.txt` installed with a warning fallback, also as Vercel's `installCommand`; `api/requirements.txt` keeps the notes function stdlib): series, maps, the bundle's live picks and their results; `refresh_status.json` gains a `postgres` key (kept by `daily_refresh.write_status`). `FACEOFF_DATA_SOURCE=postgres` makes `backtest.load_matches` / `read_lower` read Postgres when it equals the JSON.
-- **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
-- **2026-10-17**: `#rankings` (Faceoff Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
-- **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.
-- **2026-10-17**: New `#matches` hub (`viewMatches` in `viewer/template.html`): Upcoming (live pinned, grouped by local day,
-  model win % split bar, 0-3 importance stars from tier/stage/Elo ranks; filters tier, format, region, stars, "For you"),
-  Results (last 30 days, model hit/miss, UPSET under 35%, map scores, filters incl. misses only) and Pick'em (picks in
-  localStorage `fo.picks`, scored vs the model). Spoiler-free "Hide results" (`fo.spoil`) also hides home's latest results.
-- **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
-  streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
-  histories, global map meta, Elo rank movement, counted from matches.json, the event pages,
-  lineups.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
-- **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
-  lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
-  lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for
-  the refresh it starts before turning red, and keeps one tracking issue; refresh runs write
-  `checks/run_summary.py` to the run page.
-- **2026-10-17**: Refresh workflows (daily, live, notes) check out the branch tip, not the triggering
-  commit, and rebase with `-X theirs` (a run's own fresh fetch wins a data-file conflict): a run queued
-  behind another refresh no longer fails to push.
-- **2026-10-17**: Deploy safety: `checks/page_smoke.py` runs after every page build (Vercel build,
-  refresh, CI, pre-push) and fails the build on a page that would not run, so the live site stays on
-  the last good deployment; new `ci.yml` (tests + build + smoke on every code push); `.githooks/pre-push`
-  (enable with `git config core.hooksPath .githooks`).
-- **2026-10-17**: `daily-refresh.yml`: code tests no longer block publishing (the data gates and the
-  site build do); a red test opens a "Code tests failed" issue. `tests/test_architecture.py` no
-  longer checks file names in the change log (history may name deleted files).
-- **2026-10-16**: Missing-result fix (Legacy-FURIA of 2026-10-15 reached the site 4.5 h late, with the next
-  match already naming Legacy): the live refresh now keeps asking for an unfinished match up to 12 h after its
-  scheduled start (24 h once a map is on the page), not 4 h. `checks/validate_freshness.py` gains an overdue
-  check (a match unfinished 12+ h after its start fails the run), and starts the live refresh with the new
-  `force` input of `live-refresh.yml` so the window cannot hide it.
-- **2026-10-16**: Per-tournament generated art: `viewer/event_art.py` draws a seeded SVG per event in its logo's
-  colours, inlined as `IMG.evgen`; art order is now `IMG.evart[slug]`, `IMG.evgen[slug]`, then a map from the pool.
-  The shared photo (`viewer/media/tournament_bg.jpg`, `IMG.tourbg`) is gone.
 
-- **2026-10-16**: Tournaments list (`#events`) redone after the owner's mockup: a "Tournaments" hero over the
-  selected event's art, pill status filters + search + region + tier switches, bordered cards (art thumbnail
-  tinted with the event logo's colour, condensed italic title, icon meta row, team logos, status pill) on the
-  left and a preview on the right (banner, meta, section tabs, facts, stat tiles, top 5 teams, map pool).
-  `build_viewer.py` now inlines `IMG.evcolor` (event logo colours via `team_colors`) and `IMG.tourbg`
-  (`viewer/media/tournament_bg.<ext>`, the shared tournament art placeholder).
-- **2026-10-16**: Tournaments pages rebuilt from the home page's own components (`viewer/template.html`):
-  `#events` is the `.ho` grid with a filter panel (`.seg` status, search, region, tier), the event list
-  (a row selects the event into the right column, its arrow opens it) and the selected event's card,
-  facts, top teams by Elo, sections and map pool; a tournament page is the match page's layout
-  (coming up, event card, `hoCourt` on the live / latest / next match, the current group table,
-  section tabs, a fixed right rail of next matches and latest results). New sub-routes
-  `#e-<slug>.matches`, `.bracket`, `.standings`, `.maps` (the old match list moves to `.matches`).
-  Art order: `IMG.evart[slug]`, then `IMG.tourbg`, then a map from the pool.
-- **2026-10-15**: Post-match recaps at the top of a finished match's Notes tab: AI-written
-  by `collectors/notes_summarize.py` in the house style (cause-first lede, map by map,
-  the model check, what's next), rule-based from the same match data otherwise. The
-  "why" text is now plain words with no figures and covers every factor.
-- **2026-10-15**: Smoother scrolling: the content panels no longer use a backdrop blur
-  (re-blurred every scroll frame; 21-29 ms frames -> 16.7 ms); scroll listeners passive.
-  The Notes tab and team facts restyled to the site's panels; the notes list is not shown.
-- **2026-10-15**: "Why the model picks X" at the top of the Notes tab: AI-written for
-  scheduled matches (`collectors/notes_summarize.py`, step in `notes-facts.yml`,
-  `data/notes_summaries.json`, $5/month cap), rule-based from the same factor numbers
-  otherwise. Teams Liquipedia lists under `{{FormerParticipants}}` (withdrew / replaced)
-  are no longer event participants (`viewer/events.py`; Virtus.pro at Thunderpick 2026).
-- **2026-10-15**: Matchup notes move into a **Notes** tab (next to Veto simulation on
-  the home and match pages, and in the event matchup tool) and gain an always-filled
-  fact sheet (`notes.team_sheet` / `h2h_sheet`, tool 1.1.0); team pages show the
-  sheet too. The panel under the match court is gone.
-- **2026-10-15**: Notes are generated on request: new `api/` folder with the Vercel
-  function `api/notes_api.py` (CDN-cached per URL, pinned to the snapshot's
-  `inputs_version`); the page ships no notes and fills its panels from it;
-  notes panels also on the home matchup and the event matchup tool. Decision
-  record and asof semantics: `docs/notes-contracts.md` section 4.
-- **2026-10-15**: Matchup notes (display only, never a model input): rule
-  engine + tool `model/notes.py` (contracts `docs/notes-contracts.md`, manifest
-  `docs/notes-tool-manifest.json`), fact schema `model/notes_facts.py`, tenure
-  ported to `model/tenure.py`, bundle section `notes` (`viewer/notes_data.py`,
-  page `NOTES`), web-fact fetcher `collectors/notes_fetch.py` + `notes-facts.yml`
-  (`data/notes_facts.json`, manifests), `evaluation/notes_eval.py`, leakage test 8.
-  Match pages get a "Matchup context" panel, team pages a "Team context" strip.
-- **2026-10-14**: Repository reorganised into role folders: root-level model
-  code → `model/` and `evaluation/`; code that lived in `data/` → `collectors/`;
-  `scripts/` split into `pipeline/` and `checks/`; background originals →
-  `assets/backgrounds/`. One `paths.py` replaces the per-file `sys.path` edits.
-  Added this document and `tests/test_architecture.py`. Site output unchanged.
-- **2026-10-14**: Refresh fetches live pages first; a single Liquipedia refusal
-  heals on the next run instead of failing (`--max-stale-minutes 30` on live).
-- **2026-10-14**: UX overhaul: dashboard home, match pages, Stats page,
-  site background, inactive teams (`data/inactive_teams.json`).
+Older entries (2026-10-14 to 2026-10-19): `docs/changelog-archive.md`.
