@@ -41,7 +41,7 @@ jobs:
 
       - name: Restore the data working copy
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/
@@ -113,7 +113,7 @@ jobs:
       # the working copy that refresh saved after publishing (the newest cache)
       - name: Restore the data that refresh published
         if: steps.wait.outcome == 'success'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/

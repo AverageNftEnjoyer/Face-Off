@@ -63,7 +63,7 @@ jobs:
 
       # the refreshes' cached working copy (read only here), then exactly what Neon holds
       - name: Restore the data working copy
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/

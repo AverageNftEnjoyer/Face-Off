@@ -1042,7 +1042,8 @@ def main(out_path):
     gha = bool(os.environ.get("GITHUB_ACTIONS"))
     print(f"form guardrails: {len(lines)} scheduled call(s) flagged")
     for ln in lines:
-        print(("::warning title=Form guardrail::" if gha else "  FORM GUARDRAIL ") + ln)
+        # a notice: the call is published and labelled on its match card; nothing in the run failed
+        print(("::notice title=Form guardrail::" if gha else "  FORM GUARDRAIL ") + ln)
 
 
 if __name__ == "__main__":

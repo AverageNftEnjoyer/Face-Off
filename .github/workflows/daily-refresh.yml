@@ -71,7 +71,7 @@ jobs:
       # The working copy of data/ from the last refresh (any workflow that published), so the
       # pull below downloads only what changed since; images come from the checkout.
       - name: Restore the data working copy
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/
@@ -251,7 +251,7 @@ jobs:
       # the working copy as published, for the next run's pull (only when it matches Neon)
       - name: Save the data working copy
         if: ${{ !cancelled() && steps.push.outcome == 'success' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             data/
