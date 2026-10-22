@@ -1,6 +1,7 @@
 """Tests for the refresh pipeline's stale-page handling (collectors/lpfetch.py,
 pipeline/daily_refresh.py). Everything is SYNTHETIC: a temporary cache and a
 fake network; nothing touches Liquipedia or data/."""
+import contextlib
 import email.message
 import io
 import json
@@ -162,7 +163,9 @@ class TestRefreshReliability(unittest.TestCase):
             json.dump({"ok": False, "stale_pages": ["Live Cup"], "stale_since": since}, f)
         out = os.path.join(tmp, "gh_out")
         with mock.patch.object(vf, "ROOT", tmp), mock.patch.object(vf, "site_hash", return_value="h"),                 mock.patch.object(vf, "local_hash", return_value="h"),                 mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out}):
-            code = vf.main(["--no-liquipedia", "--site", "http://x/"])
+            # the check prints ::warning:: / ::error:: lines: keep them out of the real run's annotations
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = vf.main(["--no-liquipedia", "--site", "http://x/"])
         return code, open(out, encoding="utf-8").read()
 
     def test_a_fresh_refusal_heals_without_failing(self):

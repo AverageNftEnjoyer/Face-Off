@@ -2,7 +2,9 @@
 crashes the freshness check, an optional refresh step that fails is recorded and
 skipped instead of failing the run, and a red run explains itself on its summary
 page. Everything is SYNTHETIC: temporary files and a fake network."""
+import contextlib
 import email.message
+import io
 import json
 import os
 import sys
@@ -30,7 +32,8 @@ class TestValidatorSurvivesRefusals(unittest.TestCase):
     def test_a_429_means_unverified_not_a_crash(self):
         with mock.patch.object(lpfetch, "cached_pages", return_value={}), \
                 mock.patch.object(lpfetch, "wikitext", side_effect=_http_429()):
-            self.assertIsNone(vf.live_pages_behind({"Live Cup"}))
+            with contextlib.redirect_stderr(io.StringIO()):   # its ::warning:: line stays out of the real run's annotations
+                self.assertIsNone(vf.live_pages_behind({"Live Cup"}))
 
     def _main(self, behind=(), overdue=()):
         tmp = tempfile.mkdtemp()
@@ -44,7 +47,8 @@ class TestValidatorSurvivesRefusals(unittest.TestCase):
                 mock.patch.object(dr, "live_titles", return_value={"Live Cup"}), \
                 mock.patch.object(dr, "overdue_matches", return_value=list(overdue)), \
                 mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out, "GITHUB_STEP_SUMMARY": summ}):
-            code = vf.main(["--site", "http://x/"])
+            with contextlib.redirect_stdout(io.StringIO()):   # its ::warning:: lines stay out of the real run's annotations
+                code = vf.main(["--site", "http://x/"])
         with open(out, encoding="utf-8") as f:
             outputs = dict(line.split("=", 1) for line in f.read().splitlines())
         with open(summ, encoding="utf-8") as f:
