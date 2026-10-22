@@ -4990,7 +4990,7 @@ function hoVeto(pred, a, b, bo) {
       const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
       const tip = mapTip(t, s.map, v, mapLog(t, mapDay(pred)), when);
       const n = v ? plural(v[1], "map") : "";
-      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}, too few</small>`
+      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}</small>`
         : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
