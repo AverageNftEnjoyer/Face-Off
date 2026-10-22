@@ -240,6 +240,9 @@ def compact(r, bo=3):
 _B32 = "0123456789abcdefghijklmnopqrstuv"
 VD_FORMATS = (3, 1)
 VD_JOBS = []                  # (prediction dict, engine input), filled by predict()
+# event match id -> {"day", "input"}: the engine input behind each unplayed match's call, as
+# predicted (a JSON copy); build_bundle writes it beside the bundle for the prediction ledger
+PUBLISHED_INPUTS = {}
 MARG_KEYS = {3: ("picked_a", "picked_b", "decider", "banned_a", "banned_b"),
              1: ("decider", "banned_a", "banned_b")}
 
@@ -402,18 +405,21 @@ def valid_pool(pool):
     return pool if len(pool) >= 5 else None
 
 
-def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False):
+def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False, keep=None):
     """Engine call with point-in-time features; `title` (the tournament page)
     lets the feature builder attach stand-in / missing-IGL flags. `pool` is the
     event's own map pool: the veto must be played on the maps the event uses,
     not on the pool inferred from recent plays. `recs` attaches each team's
-    90-day map record as of `day` (the page shows it beside the veto)."""
+    90-day map record as of `day` (the page shows it beside the veto). `keep`
+    (a dict) receives a JSON copy of the engine input under "input"."""
     inp, meta = h.features({"team_a": a, "team_b": b, "date": day.isoformat(), "event_title": title})
     pool = valid_pool(pool)
     if pool and pool != inp["map_pool"]:
         inp["map_pool"] = pool
         inp["veto_ev_a"] = h.veto_evidence(a, day, pool)
         inp["veto_ev_b"] = h.veto_evidence(b, day, pool)
+    if keep is not None:
+        keep["input"] = json.loads(json.dumps(inp))
     out = compact(pr.predict_match(inp), bo)
     out["fx"] = evidence(h, inp, day)
     if recs:
@@ -715,8 +721,11 @@ def build_data():
         for kind, obj in jobs[d]:
             if kind == "match":
                 m, ev = obj
+                keep = {"day": d.isoformat()} if not m.get("finished") else None
                 m["pred"] = predict(h, m["t1"], m["t2"], d, ev["title"], m.get("bo") or 3, elo=True,
-                                    pool=ev["pool"], recs=True)
+                                    pool=ev["pool"], recs=True, keep=keep)
+                if keep:
+                    PUBLISHED_INPUTS[m["id"]] = keep
             else:
                 ps = [t for t in obj["participants"] if t in teams]
                 epairs[obj["slug"]] = {f"{a}|{b}": predict(h, a, b, d, obj["title"], pool=obj["pool"])

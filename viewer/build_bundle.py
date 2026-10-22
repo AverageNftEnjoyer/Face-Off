@@ -19,6 +19,11 @@ Envelope:
                    pre-rendered team / match notes (viewer/notes_data.py;
                    display only, never read by the predictor)
 
+Beside it, ledger-inputs.json: the engine input behind each unplayed match's
+call (build_viewer.PUBLISHED_INPUTS), stamped with the bundle's generated_at
+and data_hash; the prediction ledger records from the pair
+(pipeline/ledger_refresh.py). Not part of the site.
+
 Determinism: identical inputs produce byte-identical output when
 FACEOFF_GENERATED_AT is pinned (acceptance: delete + rebuild = identical).
 
@@ -186,6 +191,10 @@ def main(out_path=None):
     ND.write_inputs(bundle["notes"], os.path.join(os.path.dirname(os.path.abspath(out_path)), "notes-inputs.json"))
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(bundle, f, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    # the prediction ledger's inputs, from the same build (ledger/ledger_record.py)
+    with open(os.path.join(os.path.dirname(os.path.abspath(out_path)), "ledger-inputs.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated_at": bundle["generated_at"], "data_hash": bundle["data_hash"],
+                   "inputs": bv.PUBLISHED_INPUTS}, f, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     kb = os.path.getsize(out_path) // 1024
     print(f"wrote {out_path}: bundle v{BUNDLE_VERSION}, data through {info['data_through']}, "
           f"{len(fixtures)} fixtures, {len(results)} results, {kb} KB")

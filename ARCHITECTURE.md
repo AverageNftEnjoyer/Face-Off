@@ -40,6 +40,7 @@ Face-Off/
 ├── api/                Vercel serverless functions: the on-demand notes endpoint
 ├── db/                 Postgres (Neon) copy: schema, migrations, connection, the only SQL
 ├── context/            context plane (B-tier and below): store, ingestion, API, data quality; never a model input
+├── ledger/             prediction ledger: append-only record of every published call, scoring, metrics, state audit
 ├── tests/              unittest suite (python -m unittest discover -s tests)
 ├── data/               inputs, caches and committed outputs: data only, no code; every image is under data/raw/media/
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
@@ -102,6 +103,11 @@ and the layout above.
  checks/data_gates.py   schema, duplicates, counts, names, Elo bounds, cross-source
           │             FAIL ─► publish blocked + GitHub issue with the report
           ▼ pass
+ pipeline/ledger_refresh.py ─► data/prediction_ledger.jsonl   (daily refresh, after the bundle:
+          │      the build's calls for unplayed rated matches + viewer/ledger-inputs.json,
+          │      scored from matches.json; data/ledger_metrics.json, data/ledger_audit.json;
+          │      checks/ledger_verify.py; never blocks the data)
+          ▼
  pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
           │
  db/pgsync.py ─► Postgres (Neon) copy: series, maps, live picks from the bundle, results;
@@ -188,6 +194,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
 | `pipeline/promote_rosters.py` | Rebuilds and promotes the reviewed roster candidate (`--yes`). |
 | `pipeline/build_db.py` | Rebuilds `data/faceoff.db` (read-only SQLite copy with a `schema_doc` table). |
+| `pipeline/ledger_refresh.py` | The prediction ledger's refresh step (daily refresh, after the bundle): record the build's calls, score finished matches, rewrite `data/ledger_metrics.json` and `data/ledger_audit.json`; exit 1 when a call cannot be recorded or a result disagrees with its event page. |
 
 ### `checks/`: quality and freshness
 
@@ -202,13 +209,14 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `checks/context_wall.py` | The rated/context wall (V1, V2): `static_violations()` (no `model/`/`evaluation/` module imports `context/`; only sanctioned consumers import `context_api`, only the wall check imports `context_store` from outside `context/`; `backtest.LOWER_TIER_ELO_WEIGHT` is 0), run by every ingestion into the DQ report; `--bundle` builds the site data on real and on mutated context files (winners flipped, synthetic series, lineups and environments changed) and fails if any model number differs. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, the page script parses (`node --check`), and every event participant counts as a team (the page's own `isTeamSlot` run on the built data). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
+| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines, status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), scores recomputed, and the committed file a byte prefix of the working one (append-only); names the entry, exit 1. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
 
 ### `viewer/`: the site
 
 | File | Role |
 |---|---|
-| `viewer/build_bundle.py` | Emits `viewer/data-bundle.json`, the single versioned derived-data bundle. |
+| `viewer/build_bundle.py` | Emits `viewer/data-bundle.json`, the single versioned derived-data bundle, and beside it `viewer/ledger-inputs.json` (the engine input behind each unplayed match's call, `build_viewer.PUBLISHED_INPUTS`) for the prediction ledger. |
 | `viewer/notes_data.py` | The bundle's `notes` section = the notes snapshot: engine inputs from `data/`, cleaned web facts, freshness, next fixtures, `inputs_version`; `write_inputs` writes `viewer/notes-inputs.json`; `page_payload` is the page's small `NOTES` (no notes: the page asks `api/notes_api.py`). |
 | `viewer/build_viewer.py` | Computes everything from the data (`build_data`) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
 | `viewer/map_record.py` | Map records with provenance for the page (`data.maplog`): counted maps (S/A events, the model's map records) and reference maps (Liquipedia lower tier, never counted), dated, by event; `record()` gives a day's counted / all-events record and coverage. Display only; nothing in `model/` imports it. |
@@ -268,13 +276,30 @@ ADRs in `docs/architecture/`.
 
 | File | Role |
 |---|---|
-| `context/context_contract.py` | Frozen contracts: store schema (`STORE_SCHEMA`), API version (`API_VERSION`), canonical record fields, environment and lineup-source enums, insufficient-data flags, Phase 3 rollout flags (`CONSUMERS`, all off; `enabled()`, `FACEOFF_CONTEXT_<NAME>=1`), sanctioned consumers and store readers; `check_record()`. |
+| `context/context_contract.py` | Frozen contracts: store schema (`STORE_SCHEMA`), API version (`API_VERSION`), canonical record fields, environment and lineup-source enums, insufficient-data flags, Phase 3 rollout flags (`CONSUMERS`: presentation and ledger on; `enabled()`, `FACEOFF_CONTEXT_<NAME>=1`), sanctioned consumers and store readers; `check_record()`. |
 | `context/context_store.py` | C2: `data/context_store.json` (records by `match_id` with lineage: source page, retrieved_at, env page, rev), idempotent `upsert()` (unchanged = no-op except a lineage refresh; changed = rev + 1; dropped = `absent_since`), atomic one-record-per-line `save()`. |
 | `context/context_ingest.py` | C1: `matches_lower.json` -> canonical records for event pages with a tracked-pool team (rated in 365 days or scheduled), environment from the infobox `type` chain (never inferred), lineups with their source (event page / squad as of the date / missing); writes the store and the DQ report; a failure keeps the prior store. |
 | `context/context_api.py` | C3, Context API v1: `coverage`, `roster_together`, `map_depth`, `team_context_profile`, all point-in-time (`as_of`), indexed once at load; `unknown` is a result (None, never 0); degraded (no store / DQ degraded) answers rated-only and flags `context_unavailable`. |
 | `context/team_index.py` | Every team in either plane with its rating state from the rated plane only (`unrated`: no S/A series, Elo null shown "N/A"; `provisional`: 1-4; `rated`: 5+), the site's Elo and rank (`self_check` against the bundle: Elo, rank, series count and newest result), context series, last played, logo flag (`build(api, rated, as_of)`). Recomputed every build, so a team is rated from its first S/A series. |
 | `context/context_export.py` | `python context/context_export.py OUT_DIR [--asof]`: writes `OUT_DIR/ctx/index.json` (team_index) and `OUT_DIR/ctx/teams/<slug>.json` per team (every series of both planes newest first with tier / plane / environment / maps, 365-day map table rated vs all vs LAN/online, coverage, roster, profile). D = the site's day (newest S/A date + 1). Runs after every page build and fails it (exit 1) when a team's Elo, rank, series count or newest result disagrees with the bundle; display data only. Contract: `docs/architecture/context-site-contract.md`. |
 | `context/context_quality.py` | C4: `data/context_dq.json` per refresh: records added/revised/lineage-refreshed, pool size, environment resolution, lineup-source shares, lineage gaps, isolation check status, health. |
+
+### `ledger/`: prediction ledger
+
+Every call the site publishes for an unplayed rated match, recorded before the
+match with the state it was computed from, scored from `data/matches.json`
+once played. Append-only, no retroactive entries, changes no prediction.
+Contract: `docs/architecture/prediction-ledger.md`; ADR-L1 (append-only) and
+ADR-L2 (state hash, audit) in `docs/architecture/`.
+
+| File | Role |
+|---|---|
+| `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION`), statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
+| `ledger/ledger_store.py` | S1-C1: `data/prediction_ledger.jsonl`, one canonical hash-chained line per entry / status / score; `read` (chain check), `append` (old bytes + new lines, atomic), `materialize`, `in_force`, `write_json` (reports, rewritten only on change). |
+| `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest entry); unplayed, unstarted rated matches; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check against the published value; idempotent on (match, state_hash, model); a change supersedes. |
+| `ledger/ledger_score.py` | S1-C3: the scorer. Open entries whose match finished are joined to their `matches.json` record (`pgsync.resolve_id`), winner checked against the event page, scored (outcome, log loss, Brier); unplayed or unlisted 7 days past their day: void. |
+| `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table, the Elo pick-the-favourite baseline on the same set, the gate scoreboard (reserved field), coverage defects by name. |
+| `ledger/ledger_audit.py` | S1-C5: `data/ledger_audit.json`: every pairing with more than one entry, the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
 
 ### `tests/`
 
@@ -319,10 +344,14 @@ this document and the layout in step.
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
 | `notes_summaries.json` | `collectors/notes_summarize.py` | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
+| `prediction_ledger.jsonl` | `pipeline/ledger_refresh.py` (daily refresh) | The prediction ledger: append-only, hash-chained; never edited by hand (a correction is a new line). Checked by `checks/ledger_verify.py`. |
+| `ledger_metrics.json` | `pipeline/ledger_refresh.py` | Live metrics over the scored ledger (windows, calibration, baseline, gate, coverage); rewritten only when it changes. |
+| `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit of repeat pairings and its flags; rewritten only when it changes. |
+| `ledger_dispositions.json` | by hand | Written dispositions of audit flags with no standing disposition (`{flag id: {disposition, by, date}}`); absent until the first one. |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
 | `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
 
-Generated and gitignored: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `public/`, roster and
+Generated and gitignored: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `viewer/ledger-inputs.json`, `public/`, roster and
 fill-in candidates, research reports.
 
 ---
@@ -331,7 +360,7 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) |
+| `daily-refresh.yml` | every 6 h + nightly | `pipeline/daily_refresh.py` → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger; never blocks, red at the end on failure) → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) |
 | `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → bundle → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
 | `validate.yml` | every 30 min | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
@@ -363,6 +392,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Prediction ledger, Stage 1 (docs/architecture/prediction-ledger.md, ADR-L1, ADR-L2): new code folder `ledger/` (contract, store, recorder, scorer, metrics, audit), `pipeline/ledger_refresh.py`, `checks/ledger_verify.py`; new data files `data/prediction_ledger.jsonl` (append-only, hash-chained), `data/ledger_metrics.json`, `data/ledger_audit.json`, optional `data/ledger_dispositions.json`; `viewer/build_bundle.py` also writes `viewer/ledger-inputs.json` (gitignored) from `build_viewer.predict(keep=...)`; `daily-refresh.yml` records, scores, reports and verifies after the site build (never blocks the data); `context_contract`: consumer `ledger` on, `ledger_record` sanctioned. The live refresh does not record (a call changed by a live push is recorded at the next daily run). No prediction and nothing on the site changes (bundle byte-identical).
 - **2026-10-21**: Simulated veto cards (Home and match pages): the BAN / PICK / DECIDER tag and team-name strip is gone; every card has the same neutral border, and the team that took the step has its name in red (banned the map) or green (picked it), the decider neither; the map image takes the freed space, and the step and team stay in the card's tooltip and screen-reader label.
 - **2026-10-21**: Team pages: the Maps table is plain numbers (Map, Record, Win rate, Veto right); the bars and their colours are gone.
 - **2026-10-21**: Stats: the "Through the season" chart is drawn like the team Elo chart (smooth line, gradient fill, dashed grid, outlined latest value, month / day labels, the same hover tooltip); the line and its fill are green above 50% and red below it (the fill runs between the line and the 50% line). Team pages: in Match history and Model's picks one number is coloured, the series' winning score, green when the page's team won and red when it lost; the other number stays white; the list scrollbars keep their room, so rows no longer shift when the scrollbar appears on hover.

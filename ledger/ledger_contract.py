@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""
+ledger_contract.py -- the frozen contract of the prediction ledger (Stage 1):
+the entry schema, the state and model fingerprints, the scoring rules and the
+metric definitions. Design and decisions: docs/architecture/prediction-ledger.md,
+ADR-L1 (append-only, no retroactivity) and ADR-L2 (state hash, audit flags).
+
+Every other ledger module reads its constants and hashes from here, so a change
+to what an entry means is a change to this file (and to SCHEMA_VERSION).
+
+ENTRY (ledger_store.materialize gives one per prediction_id):
+  prediction_id   uuid4
+  match_key       stable identity of the match (match_key())
+  match_ref       {source_id, event, event_slug, tier, stage, team_a, team_b,
+                   best_of, day, start}  as published; source_id may be None
+  published_at    the build that published the call (bundle generated_at, UTC)
+  model_version   {code, config, git}  (model_version())
+  probability     the picked team's win probability at full precision
+  prob_a          team_a's win probability at full precision (prob_a = probability
+                  when team_a is the pick)
+  baseline_prob_a the Elo-only expectation for team_a, as published (pred "q"):
+                  the pick-the-favourite baseline
+  pick, scoreline the page's pick (team_a when prob_a >= 0.5) and its most likely
+                  scoreline, written from team_a's side ("2-1" = team_a 2, team_b 1)
+  gate_state      GATE_RESERVED until the data-sufficiency gate exists
+  state_snapshot  {state_day, engine_input, teams: {a, b: {team, vrs, five}}, context}
+  state_hash      sha256 of the canonical state_snapshot
+  input_hash      sha256 of the canonical engine_input (the part the model reads)
+  outcome         {winner, score, source_id, date} or None until scored
+  scored_at, log_loss, brier   written by the scorer only
+  status          open | scored | superseded | void
+"""
+import hashlib
+import json
+import math
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402
+
+SCHEMA_VERSION = 1
+LEDGER_PATH = os.path.join(paths.DATA, "prediction_ledger.jsonl")
+METRICS_PATH = os.path.join(paths.DATA, "ledger_metrics.json")
+AUDIT_PATH = os.path.join(paths.DATA, "ledger_audit.json")
+DISPOSITIONS_PATH = os.path.join(paths.DATA, "ledger_dispositions.json")
+
+STATUSES = ("open", "scored", "superseded", "void")
+# allowed status changes; scored, superseded and void are final
+TRANSITIONS = {"open": ("scored", "superseded", "void")}
+KINDS = ("entry", "status", "score")
+
+# reserved for the data-sufficiency gate (a separate program): recorded, never set here
+GATE_RESERVED = {"gated": False, "reasons": []}
+
+# the files whose source decides a probability given its engine input; their content
+# hash is the code half of model_version (predictor.CONFIG lives in predictor.py)
+MODEL_FILES = ("model/predictor.py", "model/veto.py")
+
+RATED_TIERS = ("S", "A")       # the rated plane: data/matches.json's events
+VOID_AFTER_DAYS = 7            # an unplayed match this long past its day is void (build_bundle's stale rule)
+MAX_PUBLISH_AGE_H = 2          # a bundle older than this is not a live publish (no retroactive entries)
+
+# metrics (ledger_metrics): windows by the match's date, newest scored date as the anchor
+WINDOWS = (("30d", 30), ("90d", 90), ("all", None))
+CAL_LO, CAL_BUCKETS = 0.5, 10  # calibration: the pick's probability in 10 equal buckets over [0.5, 1]
+LL_EPS = 1e-15                 # log loss clamp (a certain call that loses is finite)
+
+
+def canon(obj):
+    """The one serialisation every hash and every ledger line uses."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def sha256(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def state_hash(snapshot):
+    return sha256(canon(snapshot))
+
+
+def input_hash(engine_input):
+    return sha256(canon(engine_input))
+
+
+def match_key(event_slug, team_a, team_b, stage, ordinal):
+    """Identity of one match across refreshes. The page's match id is positional
+    (viewer/events.py numbers matches by schedule order) and the source id carries
+    the HLTV id, which can be filled in later, so neither is stable before the
+    match. Teams are order-free; `ordinal` separates two meetings of the same pair
+    in the same stage (a GSL group's opening match and decider)."""
+    a, b = sorted([team_a, team_b])
+    return sha256("|".join([event_slug, a, b, stage or "", str(ordinal)]))[:16]
+
+
+def bundle_match_keys(events):
+    """[(match_key, event, match)] for every event match with both teams known,
+    the ordinal counting meetings of a pair within a stage in schedule order."""
+    out = []
+    for e in events:
+        seen = {}
+        named = [m for m in e["matches"] if m.get("t1") and m.get("t2")]
+        for m in sorted(named, key=lambda m: (m.get("day") or "9999", m.get("when") or "", m["id"])):
+            k = (frozenset((m["t1"], m["t2"])), m.get("stage") or "")
+            seen[k] = seen.get(k, 0) + 1
+            out.append((match_key(e["slug"], m["t1"], m["t2"], m.get("stage"), seen[k]), e, m))
+    return out
+
+
+def _git_head():
+    try:
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=paths.ROOT, capture_output=True, text=True, timeout=10)
+        return (r.stdout.strip() or None) if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def model_version():
+    """{code, config, git}: code = sha256 of MODEL_FILES (line endings normalised),
+    config = sha256 of predictor.CONFIG, git = HEAD when known (informational:
+    every data commit moves HEAD, so it is not part of model_key)."""
+    import predictor
+    h = hashlib.sha256()
+    for rel in MODEL_FILES:
+        with open(os.path.join(paths.ROOT, rel), "rb") as f:
+            h.update(f.read().replace(b"\r\n", b"\n"))
+    return {"code": h.hexdigest()[:16], "config": sha256(canon(predictor.CONFIG))[:16], "git": _git_head()}
+
+
+def model_key(mv):
+    """The part of a model_version that decides a probability: idempotency and the
+    recompute check key on it."""
+    return f"{mv['code']}-{mv['config']}"
+
+
+def engine_prob_a(result, best_of):
+    """Team A's win probability for the match's format from a predict_match result."""
+    return {1: result["p_a_bo1_exact"], 3: result["p_a_exact"], 5: result["p_a_bo5_exact"]}[best_of or 3]
+
+
+def log_loss(p, won):
+    """Log loss of one call: p the picked team's probability, won whether it won."""
+    q = p if won else 1.0 - p
+    return -math.log(min(1.0, max(LL_EPS, q)))
+
+
+def brier(p, won):
+    """Brier score of one call (one term: (p - outcome)^2)."""
+    return (p - (1.0 if won else 0.0)) ** 2

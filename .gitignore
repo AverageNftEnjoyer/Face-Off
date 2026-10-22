@@ -51,6 +51,8 @@ out/
 viewer/data-bundle.json
 # notes engine inputs snapshot (viewer/build_bundle.py), read by api/notes_api.py
 viewer/notes-inputs.json
+# the prediction ledger's engine inputs for the same build (viewer/build_bundle.py)
+viewer/ledger-inputs.json
 
 # --- supervised roster flow: built each refresh, reviewed via an issue, never committed ---
 # (pipeline/promote_rosters.py rebuilds the candidate from the committed cache)

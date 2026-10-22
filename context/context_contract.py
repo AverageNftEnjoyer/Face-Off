@@ -39,12 +39,14 @@ INSUFFICIENT_DATA_FLAGS = ("roster_unknown", "no_history", "context_unavailable"
 
 # Phase 3 rollout: one flag per consumer, all off (shadow mode: ingestion and
 # the API run, nothing reads them). Turn one on only under its own ship gate.
-CONSUMERS = {"gate": False, "presentation": True, "notes": False}   # presentation: context_export (site data files)
+CONSUMERS = {"gate": False, "presentation": True, "notes": False,   # presentation: context_export (site data files)
+             "ledger": True}   # ledger: the prediction ledger records context features beside each call (never an input)
 
 # modules OUTSIDE context/ allowed to import context_api (checks/context_wall.py,
 # V2). Empty in shadow mode: a consumer is added here in the change that wires
 # it, behind its CONSUMERS flag.
-SANCTIONED_CONSUMERS = frozenset({"context_freshness"})   # checks/context_freshness.py (docs/architecture/context-site-contract.md)
+SANCTIONED_CONSUMERS = frozenset({"context_freshness",   # checks/context_freshness.py (docs/architecture/context-site-contract.md)
+                                  "ledger_record"})      # ledger/ledger_record.py (docs/architecture/prediction-ledger.md)
 # modules outside context/ allowed to import context_store: only the wall
 # check (V1 swaps the store for a mutated copy). Inside context/ the API and
 # ingestion read it; everything else goes through context_api.

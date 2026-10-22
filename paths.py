@@ -28,6 +28,7 @@ CODE_DIRS = (
     "api",          # Vercel serverless functions (the on-demand notes endpoint)
     "db",           # Postgres (Neon) schema, migrations, connection and queries
     "context",      # context plane (B-tier and below): store, ingestion, API, data quality
+    "ledger",       # prediction ledger: append-only record of published calls, scoring, metrics, audit
 )
 
 for _d in reversed(CODE_DIRS):

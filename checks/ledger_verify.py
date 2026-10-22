@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""
+ledger_verify.py -- the prediction ledger's integrity pass (ADR-L1,
+docs/architecture/adr-l1-ledger-append-only.md). Every problem names the
+entry; any problem exits 1.
+
+  * the hash chain and canonical form of every line (ledger_store.read), the
+    status rules and one open entry per match (materialize / in_force);
+  * every entry has the contract's fields, its state_hash and input_hash match
+    its snapshot, and probability agrees with prob_a and the pick;
+  * IMMUTABILITY: each entry stamped with the current model (model_key) has
+    its probability recomputed from its stored engine input with
+    predictor.predict_match; a stored value that differs at full precision
+    fails. Entries under another model are counted, not recomputed (that needs
+    their code: model_version.git);
+  * each score's log loss and Brier are recomputed from its probability and
+    outcome;
+  * APPEND-ONLY: the file at --base (default HEAD) is a byte prefix of the
+    working file (skipped with a note when git or that file is missing).
+
+USAGE (repo root):  python checks/ledger_verify.py [--ledger PATH] [--base REV]
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402
+import ledger_contract as LC  # noqa: E402
+import ledger_store as LS  # noqa: E402
+
+FIELDS = ("prediction_id", "match_key", "match_ref", "published_at", "model_version", "probability", "prob_a",
+          "baseline_prob_a", "pick", "scoreline", "gate_state", "state_snapshot", "state_hash", "input_hash")
+
+
+def verify(lines, mv=None):
+    """-> (problems, {checked, recomputed, other_model}) for chain-checked lines."""
+    import predictor
+    try:
+        entries = LS.materialize(lines)
+        LS.in_force(entries)
+    except LS.LedgerCorrupt as e:
+        return [str(e)], {}
+    mkey = LC.model_key(mv or LC.model_version())
+    bad, info = [], {"checked": len(entries), "recomputed": 0, "other_model": 0}
+    for pid, e in entries.items():
+        miss = [f for f in FIELDS if f not in e]
+        if miss:
+            bad.append(f"{pid}: missing {', '.join(miss)}")
+            continue
+        snap, ref = e["state_snapshot"], e["match_ref"]
+        if LC.state_hash(snap) != e["state_hash"]:
+            bad.append(f"{pid}: state_hash does not match its state_snapshot")
+        if LC.input_hash(snap["engine_input"]) != e["input_hash"]:
+            bad.append(f"{pid}: input_hash does not match its engine input")
+        want = e["prob_a"] if e["pick"] == ref["team_a"] else 1.0 - e["prob_a"]
+        if e["pick"] not in (ref["team_a"], ref["team_b"]) or e["probability"] != want:
+            bad.append(f"{pid}: probability {e['probability']!r} does not follow from prob_a and the pick")
+        if LC.model_key(e["model_version"]) == mkey:
+            got = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(snap["engine_input"]))), ref["best_of"])
+            info["recomputed"] += 1
+            if got != e["prob_a"]:
+                bad.append(f"{pid}: stored probability {e['prob_a']!r}, its snapshot gives {got!r} "
+                           f"({ref['event']}: {ref['team_a']} vs {ref['team_b']})")
+        else:
+            info["other_model"] += 1
+        if e["status"] == "scored":
+            won = e["outcome"]["winner"] == e["pick"]
+            if e["outcome"]["winner"] not in (ref["team_a"], ref["team_b"]):
+                bad.append(f"{pid}: outcome winner {e['outcome']['winner']!r} is neither team")
+            if e["log_loss"] != LC.log_loss(e["probability"], won) or e["brier"] != LC.brier(e["probability"], won):
+                bad.append(f"{pid}: log loss / Brier do not follow from its probability and outcome")
+    return bad, info
+
+
+def prefix_problem(path, base):
+    """None when the file at git `base` is a prefix of `path`; a note string when
+    it cannot be checked; ("FAIL", msg) when it is not a prefix."""
+    rel = os.path.relpath(os.path.abspath(path), paths.ROOT).replace(os.sep, "/")
+    try:
+        r = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=paths.ROOT, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"append-only check skipped: git unavailable ({e})"
+    if r.returncode:
+        return f"append-only check skipped: {rel} is not in {base}"
+    with open(path, "rb") as f:
+        now = f.read()
+    old = r.stdout.replace(b"\r\n", b"\n")
+    if not now.replace(b"\r\n", b"\n").startswith(old):
+        return ("FAIL", f"{rel} is not an append of {base}'s version: earlier lines were changed or removed")
+    return None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--ledger", default=LC.LEDGER_PATH)
+    ap.add_argument("--base", default="HEAD")
+    a = ap.parse_args(argv)
+    try:
+        lines = LS.read(a.ledger)
+    except LS.LedgerCorrupt as e:
+        print(f"::error::prediction ledger: {e}", file=sys.stderr)
+        return 1
+    bad, info = verify(lines)
+    note = prefix_problem(a.ledger, a.base) if os.path.exists(a.ledger) else None
+    if isinstance(note, tuple):
+        bad.append(note[1])
+    elif note:
+        print(f"ledger_verify: {note}")
+    for b in bad:
+        print(f"::error::prediction ledger: {b}", file=sys.stderr)
+    print(f"ledger_verify: {len(lines)} lines, {info.get('checked', 0)} predictions, "
+          f"{info.get('recomputed', 0)} recomputed under the current model, "
+          f"{info.get('other_model', 0)} under another; {'FAIL' if bad else 'OK'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -75,9 +75,9 @@ class TestSiteInputs(unittest.TestCase):
 
 
     def test_every_input_has_a_declared_refresher(self):
-        # the bundle itself and the notes snapshot are build outputs, not inputs
+        # the bundle itself, the notes snapshot and the ledger inputs are build outputs, not inputs
         missing = {n: where for n, where in self.found.items()
-                   if n not in INPUTS and n not in ("data-bundle.json", "notes-inputs.json")}
+                   if n not in INPUTS and n not in ("data-bundle.json", "notes-inputs.json", "ledger-inputs.json")}
         self.assertEqual(missing, {}, "data files the site build reads with no entry in INPUTS (file: first module "
                                       "naming it). Add each with the step that keeps it current.")
 
