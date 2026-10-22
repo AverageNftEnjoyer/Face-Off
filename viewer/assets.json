@@ -5266,75 +5266,90 @@
    "path": "data/raw/media/teams/regain-light.png",
    "dark_path": "data/raw/media/teams/regain-dark.png"
   },
-  "ex-MIBR Academy": {
+  "NOMERCY (European team)": {
    "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/ex-mibr-academy.png",
-   "dark_path": "data/raw/media/teams/ex-mibr-academy.png"
-  },
-  "Back to Back": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/back-to-back.png",
-   "dark_path": "data/raw/media/teams/back-to-back.png"
-  },
-  "6yuBoJlbl": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/6yubojlbl.png",
-   "dark_path": "data/raw/media/teams/6yubojlbl.png"
+   "path": "data/raw/media/teams/nomercy-european-team.png",
+   "dark_path": "data/raw/media/teams/nomercy-european-team.png"
   },
   "Fake do Biru": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/fake-do-biru.png",
    "dark_path": "data/raw/media/teams/fake-do-biru.png"
   },
+  "PRIVATE": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/private.png",
+   "dark_path": "data/raw/media/teams/private.png"
+  },
+  "Chaos Gaming (Chinese team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/chaos-gaming-chinese-team.png",
+   "dark_path": "data/raw/media/teams/chaos-gaming-chinese-team.png"
+  },
+  "6yuBoJlbl": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/6yubojlbl.png",
+   "dark_path": "data/raw/media/teams/6yubojlbl.png"
+  },
+  "LFO 4": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/lfo-4.png",
+   "dark_path": "data/raw/media/teams/lfo-4.png"
+  },
   "Beyman Esports": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/beyman-esports.jpg",
    "dark_path": "data/raw/media/teams/beyman-esports.jpg"
+  },
+  "WASHINGTON (British team)": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/washington-british-team.png",
+   "dark_path": "data/raw/media/teams/washington-british-team.png"
+  },
+  "Back to Back": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/back-to-back.png",
+   "dark_path": "data/raw/media/teams/back-to-back.png"
   },
   "Anteiku": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/anteiku.png",
    "dark_path": "data/raw/media/teams/anteiku.png"
   },
-  "PRIVATE": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/private.png",
-   "dark_path": "data/raw/media/teams/private.png"
-  },
-  "CarritoSpain": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/carritospain.webp",
-   "dark_path": "data/raw/media/teams/carritospain.webp"
-  },
-  "NOMERCY (European team)": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/nomercy-european-team.png",
-   "dark_path": "data/raw/media/teams/nomercy-european-team.png"
-  },
-  "Color": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/color.jpg",
-   "dark_path": "data/raw/media/teams/color.jpg"
-  },
   "KOLESIE": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/kolesie.png",
    "dark_path": "data/raw/media/teams/kolesie.png"
-  },
-  "Vagrants": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/vagrants.webp",
-   "dark_path": "data/raw/media/teams/vagrants.webp"
   },
   "ex-MINLATE": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/ex-minlate.png",
    "dark_path": "data/raw/media/teams/ex-minlate.png"
   },
-  "WASHINGTON (British team)": {
+  "ex-MIBR Academy": {
    "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/washington-british-team.png",
-   "dark_path": "data/raw/media/teams/washington-british-team.png"
+   "path": "data/raw/media/teams/ex-mibr-academy.png",
+   "dark_path": "data/raw/media/teams/ex-mibr-academy.png"
+  },
+  "Last Bullet": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/last-bullet.png",
+   "dark_path": "data/raw/media/teams/last-bullet.png"
+  },
+  "Haunted House": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/haunted-house.jpg",
+   "dark_path": "data/raw/media/teams/haunted-house.jpg"
+  },
+  "Vagrants": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/vagrants.webp",
+   "dark_path": "data/raw/media/teams/vagrants.webp"
+  },
+  "CarritoSpain": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/carritospain.webp",
+   "dark_path": "data/raw/media/teams/carritospain.webp"
   },
   "Matrix (Ukrainian team)": {
    "file": "data/team_logos.json",
@@ -5346,40 +5361,25 @@
    "path": "data/raw/media/teams/cswalkers.jpg",
    "dark_path": "data/raw/media/teams/cswalkers.jpg"
   },
-  "LFO 4": {
+  "Color": {
    "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/lfo-4.png",
-   "dark_path": "data/raw/media/teams/lfo-4.png"
-  },
-  "Last Bullet": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/last-bullet.png",
-   "dark_path": "data/raw/media/teams/last-bullet.png"
-  },
-  "boomerang": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/boomerang.jpg",
-   "dark_path": "data/raw/media/teams/boomerang.jpg"
+   "path": "data/raw/media/teams/color.jpg",
+   "dark_path": "data/raw/media/teams/color.jpg"
   },
   "MANTRA": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/mantra.png",
    "dark_path": "data/raw/media/teams/mantra.png"
   },
-  "Chaos Gaming (Chinese team)": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/chaos-gaming-chinese-team.png",
-   "dark_path": "data/raw/media/teams/chaos-gaming-chinese-team.png"
-  },
   "Players (Brazilian team)": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/players-brazilian-team.png",
    "dark_path": "data/raw/media/teams/players-brazilian-team.png"
   },
-  "Haunted House": {
+  "boomerang": {
    "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/haunted-house.jpg",
-   "dark_path": "data/raw/media/teams/haunted-house.jpg"
+   "path": "data/raw/media/teams/boomerang.jpg",
+   "dark_path": "data/raw/media/teams/boomerang.jpg"
   }
  },
  "maps": {
