@@ -90951,29 +90951,6 @@
   "kind": "main"
  },
  {
-  "match_id": "1d1bbbeb8eb0",
-  "date": "2025-10-01",
-  "event": "Exort The Proving Grounds Season 5",
-  "team_a": "Tricked Esport",
-  "team_b": "SINNERS Esports",
-  "winner": "SINNERS Esports",
-  "best_of": 3,
-  "maps": [
-   {
-    "map": "Inferno",
-    "winner": "SINNERS Esports"
-   },
-   {
-    "map": "Mirage",
-    "winner": "SINNERS Esports"
-   }
-  ],
-  "event_page": "Exort/Proving Grounds/Season 5",
-  "ext_match_id": "2386350",
-  "tier": "B",
-  "kind": "main"
- },
- {
   "match_id": "1ac3fa3c6b4f",
   "date": "2025-10-01",
   "event": "Exort The Proving Grounds Season 5",
@@ -175326,29 +175303,6 @@
   "kind": "main"
  },
  {
-  "match_id": "91bf83c78801",
-  "date": "2026-05-24",
-  "event": "CCT Europe 2026 Series #2",
-  "team_a": "PsychoFace",
-  "team_b": "boomerang",
-  "winner": "boomerang",
-  "best_of": 3,
-  "maps": [
-   {
-    "map": "Mirage",
-    "winner": "boomerang"
-   },
-   {
-    "map": "Dust2",
-    "winner": "boomerang"
-   }
-  ],
-  "event_page": "CCT/2026/Europe/Series 2",
-  "ext_match_id": "2394421",
-  "tier": "B",
-  "kind": "main"
- },
- {
   "match_id": "b799da8980ec",
   "date": "2026-05-24",
   "event": "CCT Europe 2026 Series #2",
@@ -215891,6 +215845,33 @@
   "kind": "qualifier"
  },
  {
+  "match_id": "70882a414cef",
+  "date": "2026-10-22",
+  "event": "CCT Europe 2026 Series #11",
+  "team_a": "GenOne",
+  "team_b": "Team Spirit Academy",
+  "winner": "Team Spirit Academy",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Anubis",
+    "winner": "GenOne"
+   },
+   {
+    "map": "Nuke",
+    "winner": "Team Spirit Academy"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team Spirit Academy"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 11",
+  "ext_match_id": "2399327",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "80703b058c71",
   "date": "2026-10-22",
   "event": "CCT Europe 2026 Series #12",
@@ -215914,6 +215895,75 @@
   "kind": "main"
  },
  {
+  "match_id": "668b16aadb13",
+  "date": "2026-10-22",
+  "event": "CCT Europe 2026 Series #12",
+  "team_a": "Team ACES",
+  "team_b": "ILLYRIANS",
+  "winner": "Team ACES",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Cache",
+    "winner": "Team ACES"
+   },
+   {
+    "map": "Dust2",
+    "winner": "Team ACES"
+   }
+  ],
+  "event_page": "CCT/2026/Europe/Series 12",
+  "ext_match_id": "2399494",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "ee5339b27660",
+  "date": "2026-10-22",
+  "event": "DraculaN Season 7",
+  "team_a": "BC.Game Esports",
+  "team_b": "FaZe Clan",
+  "winner": "BC.Game Esports",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "BC.Game Esports"
+   },
+   {
+    "map": "Nuke",
+    "winner": "BC.Game Esports"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399635",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "8f768b2a70d3",
+  "date": "2026-10-22",
+  "event": "DraculaN Season 7",
+  "team_a": "JiJieHao",
+  "team_b": "Nexus Gaming",
+  "winner": "JiJieHao",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Dust2",
+    "winner": "JiJieHao"
+   },
+   {
+    "map": "Mirage",
+    "winner": "JiJieHao"
+   }
+  ],
+  "event_page": "DraculaN/Season 7",
+  "ext_match_id": "2399634",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
   "match_id": "53070a612422",
   "date": "2026-10-22",
   "event": "NODWIN Clutch Series #13",
@@ -215933,6 +215983,29 @@
   ],
   "event_page": "NODWIN Gaming/Clutch Series/13",
   "ext_match_id": "2399105",
+  "tier": "B",
+  "kind": "main"
+ },
+ {
+  "match_id": "b44ae70d87c8",
+  "date": "2026-10-22",
+  "event": "NODWIN Clutch Series #13",
+  "team_a": "FORZE Reload",
+  "team_b": "Just Players",
+  "winner": "FORZE Reload",
+  "best_of": 3,
+  "maps": [
+   {
+    "map": "Mirage",
+    "winner": "FORZE Reload"
+   },
+   {
+    "map": "Cache",
+    "winner": "FORZE Reload"
+   }
+  ],
+  "event_page": "NODWIN Gaming/Clutch Series/13",
+  "ext_match_id": "2399106",
   "tier": "B",
   "kind": "main"
  }

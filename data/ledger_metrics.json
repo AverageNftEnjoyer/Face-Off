@@ -7,9 +7,10 @@
     "2026-10-19 1win Private Club #2: BIG vs PRIVATE (a143c6197bde)",
     "2026-10-20 1win Private Club #2: PRIVATE vs Alliance (e97e6211be9c)",
     "2026-10-21 1win Private Club #2: Fnatic vs PRIVATE (c4da2e1ad1c6)",
-    "2026-10-21 1win Private Club #2: PRIVATE vs The MongolZ (ff5ddf39aaf1)"
+    "2026-10-21 1win Private Club #2: PRIVATE vs The MongolZ (ff5ddf39aaf1)",
+    "2026-10-22 1win Private Club #2: BIG vs The MongolZ (0590a59db497)"
    ],
-   "series": 865,
+   "series": 866,
    "through": "2026-10-22"
   },
   "completed": 0,
@@ -17,13 +18,13 @@
   "go_live": "2026-10-22",
   "unscored": []
  },
- "entries": 873,
- "gate_field_present": 873,
+ "entries": 885,
+ "gate_field_present": 885,
  "schema": 2,
  "status": {
   "open": 12,
   "scored": 861,
-  "superseded": 0,
+  "superseded": 12,
   "void": 0
  },
  "windows": {

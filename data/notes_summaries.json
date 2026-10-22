@@ -26,6 +26,19 @@
    "team_b": "PARIVISION",
    "winner": "PARIVISION"
   },
+  "1win-private-club-2-13": {
+   "day": "2026-10-22",
+   "generated_at": "2026-10-22T16:26:23Z",
+   "headline": "MongolZ's veto plan beat BIG, not flashy plays",
+   "input_hash": "13ee40b8dfdd",
+   "model": "gpt-5-mini",
+   "prompt_v": 3,
+   "result": "correct",
+   "summary": "This wasn't individual heroics — MongolZ won by forcing the maps they wanted. BIG's shock Cache stomp (13-4) looked convincing but Inferno's 3-13 turnaround and Mirage closed the door, and both Inferno and Mirage were in the simulated veto. The model had MongolZ favoured and flagged those maps, so its read was mostly right; it just overestimated how long BIG's Cache form would carry them into the other maps.",
+   "team_a": "BIG",
+   "team_b": "The MongolZ",
+   "winner": "The MongolZ"
+  },
   "1win-private-club-2-2": {
    "day": "2026-10-19",
    "generated_at": "2026-10-20T12:18:44Z",
@@ -243,6 +256,32 @@
    "underdog": "BIG",
    "underdog_path": "BIG wins if they steer the veto to Inferno (their 75.0% map sample) and a map where The MongolZ have limited track record (e.g. Cache), replicating the tactical plan they used two days ago; otherwise The MongolZ’s Elo and map advantages should close this in two.",
    "win_prob_a": 0.3023
+  },
+  "1win-private-club-2-14": {
+   "bo": 5,
+   "day": "2026-10-22",
+   "favourite": "The MongolZ",
+   "generated_at": "2026-10-22T16:26:23Z",
+   "headline": "PARIVISION's Ancient could swing it",
+   "input_hash": "75e6b0d88259",
+   "keys": [
+    {
+     "detail": "PARIVISION won 80% of Ancient maps in the last 90 days.",
+     "title": "Ancient control"
+    },
+    {
+     "detail": "The MongolZ are 2-0 against PARIVISION in the past year.",
+     "title": "Head-to-head edge"
+    }
+   ],
+   "model": "gpt-5-mini",
+   "prompt_v": 3,
+   "summary": "The MongolZ are slight favourites (51.9%) per the model, nudged by a small Elo edge and a 2-0 head-to-head lead. PARIVISION's run at this event and an 80% Ancient win rate are the real flip factors; winning Ancient swaps veto leverage and forces MongolZ off preferred maps.",
+   "team_a": "PARIVISION",
+   "team_b": "The MongolZ",
+   "underdog": "PARIVISION",
+   "underdog_path": "Locking Ancient and riding their three-win streak at this event flips veto and lets PARIVISION pressure MongolZ into mistakes.",
+   "win_prob_a": 0.4808
   },
   "1win-private-club-2-2": {
    "day": "2026-10-19",
@@ -556,5 +595,5 @@
    "win_prob_a": 0.8138
   }
  },
- "updated_at": "2026-10-22T12:31:36Z"
+ "updated_at": "2026-10-22T16:26:23Z"
 }
