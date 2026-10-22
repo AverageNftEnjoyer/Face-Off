@@ -3676,7 +3676,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 
 <div class="tos-bar" id="tosBar" role="region" aria-label="Terms of Service" hidden>
   <p>By using Faceoff Analytics you agree to our <button type="button" class="lnk" data-tos>Terms of Service</button>, including binding individual arbitration and a waiver of jury trials and class actions.</p>
-  <button type="button" class="btn" id="tosAgree">I agree</button>
+  <button type="button" class="btn" id="tosAgree">Agree</button>
 </div>
 
 <button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask Faceoff, the assistant" aria-expanded="false" aria-controls="chat">
@@ -3808,7 +3808,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>1. Agreement to these Terms</h3>
       <p>These Terms of Service ("Terms") are a legally binding agreement between you and the owner and operator of Faceoff Analytics ("Faceoff", "we", "us", "our"). They cover your access to and use of faceoffcs.com, its subdomains and mirrors, every page, file, data feed, simulator, chat feature, notification, alert and other feature we provide, and all content shown through them (together, the "Service").</p>
       <p>By opening, browsing or otherwise using any part of the Service, you confirm that you have read, understood and agree to be bound by these Terms and by every policy or notice they refer to. <b>If you do not agree, you may not use the Service and must leave it now.</b> If you use the Service for an organization, you confirm that you have authority to bind it, and "you" includes that organization.</p>
-      <p>When you first visit, the Service asks you to confirm that you agree to these Terms. Clicking "I agree", or continuing to use the Service after these Terms have been made available to you, is your acceptance. You acknowledge that you have had the opportunity to read these Terms in full, including <b>Section 21, under which you give up the right to go to court, to a trial by jury and to take part in a class action</b>, and that you accept them knowingly and voluntarily.</p>
+      <p>When you first visit, the Service asks you to confirm that you agree to these Terms. Clicking "Agree", or continuing to use the Service after these Terms have been made available to you, is your acceptance. You acknowledge that you have had the opportunity to read these Terms in full, including <b>Section 21, under which you give up the right to go to court, to a trial by jury and to take part in a class action</b>, and that you accept them knowingly and voluntarily.</p>
 
       <h3>2. Definitions</h3>
       <p>"Content" means any data, statistic, rating, ranking, Elo figure, probability, win chance, pick, scoreline, simulation, map or veto projection, note, summary, chart, text, image or other material on or through the Service. "Prediction" means any forward-looking statement or estimate about a match, map, series, tournament, team or player. "Third-Party Content" means Content that originates with, or is derived from, a source other than us. "AI Output" means any text or answer generated in whole or in part by an automated language model.</p>
@@ -5507,7 +5507,7 @@ document.addEventListener("click", e => {
     if (b) { b.scrollTop = 0; b.focus({ preventScroll: true }); }
   });
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
-  // the one-time acceptance (clickwrap): shown until "I agree" for this version of the Terms
+  // the one-time acceptance (clickwrap): shown until "Agree" for this version of the Terms
   const TOS_VERSION = "2026-10-22", bar = $("#tosBar");
   let seen = null;
   try { seen = localStorage.getItem("faceoff.tos"); } catch (_) { /* no storage: ask each visit */ }
