@@ -74,7 +74,8 @@ jobs:
 
       # Plain-English "why the model picks X" for scheduled matches, from the model's own
       # numbers (no web search); grounding-checked; own budget, default $5.00 a month.
-      # Rebuild the bundle first so the new facts are in the notes it reads.
+      # Refresh the bundle's notes first so the new facts are in the notes it reads
+      # (--notes-only: the notes section alone, under a second, equal to a full rebuild's).
       - name: Write AI summaries of the model's calls
         id: summarize
         if: ${{ !cancelled() }}
@@ -84,7 +85,7 @@ jobs:
           FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}   # optional; empty = $10.00 a month
         run: |
           set -o pipefail
-          python viewer/build_bundle.py viewer/data-bundle.json
+          python viewer/build_bundle.py --notes-only viewer/data-bundle.json
           python collectors/notes_summarize.py 2>&1 | tee -a /tmp/notes.txt
 
       - name: Tests

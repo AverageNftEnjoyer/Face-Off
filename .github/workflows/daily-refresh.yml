@@ -24,36 +24,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Which scheduled run this is. The two 8 pm crons: the one that is 8 pm in New York
-  # today (by daylight saving, not by the clock, so a late start cannot skip both) runs
-  # the refresh, the other stops here. The evening run and manual runs rebuild the
-  # evaluation reports; the 06:17 / 12:17 / 18:17 runs leave them to it.
+  # The two 8 pm crons only (the 06:17 / 12:17 / 18:17 runs and manual runs skip this job):
+  # the one that is 8 pm in New York today (by daylight saving, not by the clock, so a
+  # late start cannot skip both) runs the refresh, the other stops here. The evening run
+  # and manual runs rebuild the evaluation reports; the other runs leave them to it.
   gate:
+    if: github.event_name == 'schedule' && (github.event.schedule == '7 0 * * *' || github.event.schedule == '7 1 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
       run: ${{ steps.when.outputs.run }}
-      reports: ${{ steps.when.outputs.reports }}
     steps:
       - id: when
         env:
-          EVENT: ${{ github.event_name }}
           CRON: ${{ github.event.schedule }}
         run: |
           evening="7 1 * * *"
           [ "$(TZ=America/New_York date +%Z)" = "EDT" ] && evening="7 0 * * *"
-          if [ "$EVENT" != "schedule" ]; then run=true; reports=always
-          elif [ "$CRON" = "7 0 * * *" ] || [ "$CRON" = "7 1 * * *" ]; then
-            if [ "$CRON" = "$evening" ]; then run=true; reports=always; else run=false; reports=daily; fi
-          else run=true; reports=daily
-          fi
-          echo "schedule '${CRON:-none}', New York evening cron '$evening': run=$run reports=$reports"
+          run=false
+          [ "$CRON" = "$evening" ] && run=true
+          echo "schedule '$CRON', New York evening cron '$evening': run=$run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "reports=$reports" >> "$GITHUB_OUTPUT"
 
   refresh:
     needs: gate
-    if: needs.gate.outputs.run == 'true'
+    # runs when the gate was skipped (not an 8 pm cron) or let this 8 pm cron through
+    if: ${{ !cancelled() && (needs.gate.result == 'skipped' || needs.gate.outputs.run == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -80,7 +76,9 @@ jobs:
           python pipeline/daily_refresh.py 2>&1 | tee /tmp/steplog-refresh.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call in collectors/valve_repo.py (lineups and the results cross-check)
-          FACEOFF_EVAL_REPORTS: ${{ needs.gate.outputs.reports }}   # "daily": the evaluation reports are rebuilt only when behind
+          # "daily" on the 06:17 / 12:17 / 18:17 runs: the evaluation reports are rebuilt only when behind;
+          # the evening run (it passed the gate) and manual runs rebuild them
+          FACEOFF_EVAL_REPORTS: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && 'daily' || 'always' }}
 
       # Quality gates run BEFORE anything is published: a red gate blocks the
       # commit below and opens an issue with the report. Never ship bad data.
