@@ -147,6 +147,8 @@ def audit(entries, dispositions=None):
     dispositions = dispositions or {}
     by_pair = {}
     for e in entries.values():
+        if LC.is_shadow(e):   # another model on the same state differs by design (ADR-L6): not audited
+            continue
         by_pair.setdefault(tuple(sorted((e["match_ref"]["team_a"], e["match_ref"]["team_b"]))), []).append(e)
     pairs, flags, classes = [], [], {}
     for (x, y), es in sorted(by_pair.items()):

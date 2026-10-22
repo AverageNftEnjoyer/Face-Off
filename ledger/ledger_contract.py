@@ -39,6 +39,12 @@ ENTRY (ledger_store.materialize gives one per prediction_id):
   pick, scoreline the page's pick (team_a when prob_a >= 0.5) and its most likely
                   scoreline, written from team_a's side ("2-1" = team_a 2, team_b 1)
   gate_state      GATE_RESERVED until the data-sufficiency gate exists
+  entry_kind      (schema 4, shadow entries only; ADR-L6) "shadow": a challenger's
+                  call on the champion entry's own state, never published. A
+                  shadow entry also carries variant {variant_id, config_hash} and
+                  shadow_of (the champion entry's prediction_id); its model_version
+                  config is "<variant_id>.<config hash>", published_at is None and
+                  scoreline None. Entries without the field are the champion's
   state_snapshot  {state_day, engine_input, teams: {a, b: {team, vrs, five}}, context}
   state_hash      sha256 of the canonical state_snapshot
   input_hash      sha256 of the canonical engine_input (the part the model reads)
@@ -58,6 +64,8 @@ import paths  # noqa: E402
 
 SCHEMA_VERSION = 3            # 2: origin, source, recorded_at, pit_caveats (ADR-L3);
                               # 3: raw_probability, published_probability, calibration_version (ADR-L5)
+SHADOW_SCHEMA = 4             # 4: a shadow entry's entry_kind, variant, shadow_of (ADR-L6); champion
+                              # entries stay schema 3, so champion recording is unchanged
 LEDGER = "postgres"           # the store: the prediction_ledger table (ADR-L4); ledger_store targets
 CHECKPOINT_PATH = os.path.join(paths.DATA, "ledger_checkpoint.json")   # committed head of the table
 LEGACY_JSONL = "data/prediction_ledger.jsonl"   # the file store before ADR-L4 (in git history; the import's source)
@@ -97,6 +105,11 @@ MAX_PUBLISH_AGE_H = 2          # a bundle older than this is not a live publish 
 WINDOWS = (("30d", 30), ("90d", 90), ("all", None))
 CAL_LO, CAL_BUCKETS = 0.5, 10  # calibration: the pick's probability in 10 equal buckets over [0.5, 1]
 LL_EPS = 1e-15                 # log loss clamp (a certain call that loses is finite)
+
+
+def is_shadow(e):
+    """A challenger's shadow entry (ADR-L6): never published, never the champion's."""
+    return e.get("entry_kind") == "shadow"
 
 
 def origin(e):

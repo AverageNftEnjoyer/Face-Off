@@ -265,10 +265,12 @@ def materialize(lines):
 
 
 def in_force(entries):
-    """{match_key: the open entry} (one per match: a re-publish supersedes)."""
+    """{match_key: the champion's open entry} (one per match: a re-publish
+    supersedes). Shadow entries (ADR-L6) are never in force: a challenger's
+    open entries are ledger_cc.open_shadows."""
     out = {}
     for e in entries.values():
-        if e["status"] == "open":
+        if e["status"] == "open" and not LC.is_shadow(e):
             if e["match_key"] in out:
                 raise LedgerCorrupt(f"two open entries for match {e['match_key']}: "
                                     f"{out[e['match_key']]['prediction_id']}, {e['prediction_id']}")

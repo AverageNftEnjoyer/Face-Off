@@ -259,6 +259,19 @@ it changes. The verifier recomputes raw from the snapshot, applies the stamped
 version's map and compares with the stored published value; every version ever
 minted stays in the artifact. Rollback: `CONFIG["calibration_enabled"] = False`.
 
+## Shadow entries (ADR-L6)
+
+A challenger's call is a schema-4 entry with `entry_kind: shadow`, `variant`
+`{variant_id, config_hash}` and `shadow_of` (the champion entry whose state
+snapshot and `state_hash` it shares). Its model_version config is
+`<variant_id>.<hash16>`, `published_at` and `scoreline` are null, and it is
+never published. It supersedes only the same variant's open shadow for the
+match, and only a later shadow supersedes it. Champion entries are unchanged
+(schema 3). The scorer scores shadow entries like any other. Nothing else
+reads them: in-force, the publish guard, the calibration refit, the headline
+metrics and the audit skip them explicitly. The comparison is
+`ledger/ledger_cc.py`, reported in the metrics' `champion_challenger` section.
+
 ## Verification (critical set)
 
 | ID | Test |

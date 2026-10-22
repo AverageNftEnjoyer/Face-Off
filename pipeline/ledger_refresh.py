@@ -3,11 +3,14 @@
 ledger_refresh.py -- the prediction ledger's refresh step, run by the daily
 refresh workflow (daily-refresh.yml; the live refresh does not record) right
 after the bundle it publishes is built (docs/architecture/prediction-ledger.md);
-the calibration refit (ledger/ledger_refit.py, ADR-L5) is the workflow's next step:
+the shadow runner (ledger/ledger_cc.py shadow, ADR-L6), the calibration refit
+(ledger/ledger_refit.py, ADR-L5) and the promotion controller (ledger_cc.py
+control) are the workflow's next steps:
 
   1. record   ledger_record: the build's calls for unplayed rated matches (S1-C2)
   2. score    ledger_score: results from data/matches.json close open entries (S1-C3)
-  3. metrics  ledger_metrics -> data/ledger_metrics.json (S1-C4)
+  3. metrics  ledger_metrics -> data/ledger_metrics.json (S1-C4), with the
+              champion / challenger comparison section (ledger_cc.section, S3-C3)
   4. audit    ledger_audit -> data/ledger_audit.json (the summary) and the
               Postgres table ledger_audit_steps (every comparison) (S1-C5)
   5. checkpoint  data/ledger_checkpoint.json: the table's row count and head hash,
@@ -30,6 +33,7 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
@@ -45,10 +49,14 @@ def write_reports(ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH
     """Metrics, the audit (summary file + table rows) and the checkpoint from the
     ledger as it stands -> names of the files rewritten."""
     import backtest as bt
+    import ledger_cc as CCX
     entries = LS.materialize(LS.read(ledger))
     wrote = []
     if entries:
-        if LS.write_json(LM.report(entries, bt.load_matches()), metrics):
+        doc = LM.report(entries, bt.load_matches())
+        reg, pointer, decisions = CCX.read_state(log=lambda *_: None)
+        doc["champion_challenger"] = CCX.section(entries, reg, pointer, decisions, datetime.now(timezone.utc))
+        if LS.write_json(doc, metrics):
             wrote.append(os.path.basename(metrics))
         doc = LA.audit(entries, LA.load_dispositions())
         if LS.write_json(LA.summary(doc), audit):
@@ -79,7 +87,9 @@ def checkpoint_problem(ledger=LC.LEDGER, checkpoint=LC.CHECKPOINT_PATH):
 def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH, checkpoint=LC.CHECKPOINT_PATH):
     """-> (problems, summary line)."""
     import backtest as bt
+    import champion as CH
     import pgsync
+    CH.apply_in_force()   # the recorder recomputes each call under the config the build published with (ADR-L6)
     if LS.is_db(ledger):
         why = checkpoint_problem(ledger, checkpoint)
         if why:

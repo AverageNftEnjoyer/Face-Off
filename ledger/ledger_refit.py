@@ -9,7 +9,8 @@ Every number below was pre-registered in the Stage 2 directive before any fit
 was looked at (ADR-L5); none is tuned on results.
 
   1. leakage   entries scored after `now`, matches dated after it, superseded
-               and void entries never enter
+               and void entries never enter; nor do shadow entries (ADR-L6):
+               the map is fitted on the champion's published calls only
   2. reduce    one entry per match: the latest non-superseded entry published
                before the match's start (live / published: published_at before
                match_ref.start, or the match day's 00:00 UTC without one;
@@ -85,7 +86,7 @@ def before_start(e):
 def reduce(entries, now):
     """-> (rows, counts). One row per match: {key, date, start, raw, won, origin, pid}."""
     today = now.date().isoformat()
-    scored = [e for e in entries.values() if e["status"] == "scored"
+    scored = [e for e in entries.values() if e["status"] == "scored" and not LC.is_shadow(e)
               and parse_ts(e["scored_at"]) <= now and e["outcome"]["date"] <= today]
     ok = [e for e in scored if before_start(e)]
     best = {}
