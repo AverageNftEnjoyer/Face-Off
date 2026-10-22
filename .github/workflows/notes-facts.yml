@@ -19,7 +19,7 @@
 # in logs, and not passed to workflows run from forks. Only the fetch step
 # receives it, as an environment variable; the script sends it only in the
 # Authorization header to api.openai.com and scrubs it (and anything shaped
-# like an OpenAI key) from the committed manifest, the log and issue text.
+# like an OpenAI key) from the published manifest, the log and issue text.
 #
 # Loud by design: a missing OPENAI_API_KEY secret, more than half the fetches
 # failing or an unwritable manifest turns the run red and opens an issue; a
@@ -37,8 +37,8 @@ permissions:
 
 # its own queue: in the refresh group a queued notes run could be cancelled by
 # the next queued live refresh (GitHub keeps one pending run per group). It
-# writes only the three data/notes_* files the refreshes never touch, and its
-# commit step rebases onto whatever a refresh pushed meanwhile.
+# publishes only the data/notes_* files to Neon (db/datasync.py push --only notes_), compare
+# and set, so a refresh publishing meanwhile is never overwritten.
 concurrency:
   group: notes-facts
   cancel-in-progress: false
@@ -48,8 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # the branch tip, not the triggering commit: a run queued behind another refresh
-      # must start from the data that run just pushed
+      # the branch tip, not the triggering commit (the code of the latest push)
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref_name }}
@@ -57,6 +56,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # psycopg: the data lives in Neon (db/datastore.py)
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      # the refreshes' cached working copy (read only here), then exactly what Neon holds
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       # the scope (teams with a fixture in the next 3 days) comes from the bundle
       - name: Build the derived data bundle
@@ -92,24 +110,27 @@ jobs:
         id: tests
         run: python -m unittest discover -s tests
 
-      - name: Commit and push changed notes facts
+      - name: Publish the notes to Neon
+        id: push
         # also after a red fetch (its good facts and the manifest are the record), never after red tests
         if: ${{ !cancelled() && steps.fetch.outcome != 'skipped' && steps.tests.outcome != 'failure' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          git config user.name "faceoff-refresh-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/notes_facts.json data/notes_manifest.json data/notes_manifest_log.jsonl data/notes_summaries.json data/notes_summary_log.jsonl; do
-            if [ -e "$f" ]; then git add "$f"; fi
-          done
-          if git diff --cached --quiet; then
-            echo "No notes changes."
+          rc=0
+          python db/datasync.py push --only notes_ || rc=$?
+          if [ "$rc" = "3" ]; then echo "::warning::a notes file was skipped (a refresh changed it meanwhile)"; elif [ "$rc" != "0" ]; then exit "$rc"; fi
+
+      - name: Rebuild the site
+        if: ${{ !cancelled() && steps.push.outputs.changed == 'true' }}
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with these notes"
             exit 0
           fi
-          git commit -m "Notes facts $(date -u +%Y-%m-%dT%H:%MZ)"
-          # someone may have pushed while this ran: replay the data commit on top
-          # on a conflict in the data files keep this run's own fresh fetch (-X theirs = the commit being replayed)
-          git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}"
-          git push
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
 
       # Loud on failure: failure() is REQUIRED (a step with no status-check
       # function gets an implicit success() and is skipped after a failure).

@@ -5,12 +5,13 @@ no extensions). The DDL is `db/schema.sql` (migration 0001) plus
 `db/migrations/NNNN_*.sql`; this file must list exactly the tables, views and
 columns defined there. Contracts: `docs/postgres-migration.md`.
 
-The JSON files in `data/` stay authoritative until cutover; the database is a
-copy written after each refresh (`db/pgsync.py`) or by the backfill
-(`db/backfill.py`). The exception is the prediction ledger
+The database is the record for every data file: `data_files` (migration 0004) holds each
+file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/data-in-neon.md`).
+`series` / `maps` are the same results as rows, written after each refresh
+(`db/pgsync.py`) or by the backfill (`db/backfill.py`). The prediction ledger
 (`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the
-context store (`context_records`, `context_meta`, migration 0003): there the
-database is the record (the ledger's head is committed as a checkpoint). All SQL lives in `db/queries.py`; the JSON record <-> row
+context store (`context_records`, `context_meta`, migration 0003) are records of
+their own (the ledger's head is published as a checkpoint file). All SQL lives in `db/queries.py`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
 `public`), see `db/pgconn.py`.
 
@@ -280,6 +281,30 @@ The context store's header, one row per key: `schema`, `api`, `refreshed`,
 | `key` | text NOT NULL | `schema`, `api`, `refreshed`, `pool` or `envs`. |
 | `value` | jsonb NOT NULL | Its value. |
 | `updated_at` | timestamptz NOT NULL | Last change (default `now()`). |
+
+### data_files
+
+Every data file (`docs/data-in-neon.md`), one row per path under `data/`; research
+reports kept for later under `archive/` (`docs/data-archive.md`).
+
+- **PK**: `path`
+- **Indexes**: `data_files_updated` (`updated_at`)
+- **Upsert rule**: compare and set: `queries.data_put` writes a file only when the stored
+  `sha256` is the one the writer last synced (none = must not exist), else `DataConflict`;
+  `queries.data_delete` likewise; `queries.data_force` (the one-time import, `archive`)
+  writes unconditionally when the content differs.
+- **Written by**: `db/datasync.py` (`push`, `import`, `archive`)
+- **Read by**: `db/datasync.py` (`pull`, `status`), `db/datastore.py` (`fetch`, `fetch_all`,
+  `remote`: `checks/data_gates.py --old-store`, `checks/ledger_verify.py --base store`)
+
+| column | type | meaning |
+|---|---|---|
+| `path` | text NOT NULL | Path under `data/`, posix (`matches.json`, `raw/pages/<key>.json`, `archive/<report>.json`); no leading `/`, no `..`, no backslash. |
+| `sha256` | text NOT NULL | sha256 of the uncompressed bytes (64 hex). |
+| `size` | bigint NOT NULL | Uncompressed size in bytes. |
+| `body` | bytea NOT NULL | The bytes, gzip-compressed (mtime 0). |
+| `updated_at` | timestamptz NOT NULL | Last write (default `now()`). |
+| `updated_by` | text NOT NULL | The writer: `<workflow> #<run id>`, `local`, with ` import` / ` archive` for those. |
 
 ### schema_migrations
 

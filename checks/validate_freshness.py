@@ -8,7 +8,7 @@ GitHub skipped scheduled runs for nine hours and one run reported success with
 old data. This script looks from the outside and answers three questions.
 
   A. LIVE PAGES  Does Liquipedia hold newer content for a live tournament than
-                 the repo's cache? (one request per run, only while a tracked
+                 the published page cache? (one request per run, only while a tracked
                  tournament is on; none otherwise)
   A2. OVERDUE    Is any tracked match unfinished in the data 12+ hours after its
                  start? (a missing result; no network, starts a forced live refresh)
@@ -18,13 +18,13 @@ old data. This script looks from the outside and answers three questions.
                  walk-forward track record) cover the newest series? They are
                  rewritten by the DAILY refresh, which the verdict starts.
                  (no network)
-  C. SITE        Is the deployed site built from the repo's current
+  C. SITE        Is the deployed site built from the published (Neon) current
                  data/matches.json? (its page carries a data_hash; a mismatch
                  right after a push is a deploy in progress, not a failure)
 
 Exit code 0 = everything current. 1 = the data is behind Liquipedia or the
 refresh reported stale pages (the workflow then starts the live refresh and
-fails the run). 2 = only the deployed site is behind the repo. When running in
+fails the run). 2 = only the deployed site is behind the published data. When running in
 GitHub Actions the verdict is also written to $GITHUB_OUTPUT.
 
 USAGE (repo root):  python checks/validate_freshness.py [--site URL] [--no-liquipedia]
@@ -33,10 +33,8 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
-import time
 import urllib.request
 from datetime import date, datetime, timezone
 
@@ -65,13 +63,18 @@ def site_hash(url):
     return m.group(1) if m else ""
 
 
-def minutes_since_data_commit(path="data/matches.json"):
+def minutes_since_data_update(path="matches.json"):
+    """Minutes since `path` under data/ ("" = any data file) was last published to Neon, as
+    the working copy's sync state records it (db/datastore.py; no database access: the
+    workflow restores the refreshes' cached copy); 1e9 when unknown."""
     try:
-        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path],
-                             cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-        return (time.time() - int(out)) / 60.0
-    except (OSError, ValueError, subprocess.CalledProcessError):
+        import datastore
+        at = datastore.synced_at(path)
+    except (OSError, ValueError):
         return 1e9
+    if at is None:
+        return 1e9
+    return (datetime.now(timezone.utc) - at).total_seconds() / 60.0
 
 
 def live_pages_behind(live):
@@ -150,9 +153,9 @@ def main(argv=None):
     import daily_refresh as dr
     if "--no-liquipedia" not in argv:
         live = dr.live_titles(date.today())
-        recent = minutes_since_data_commit("data")
+        recent = minutes_since_data_update("")
         if live and recent < RECENT_REFRESH_MIN:
-            # the live refresh just ran and committed: asking Liquipedia again adds a request and tells us nothing
+            # the live refresh just ran and published: asking Liquipedia again adds a request and tells us nothing
             print(f"data was refreshed {recent:.0f} min ago: not asking Liquipedia again")
         elif live:
             behind = live_pages_behind(live)
@@ -161,7 +164,7 @@ def main(argv=None):
             elif behind:
                 # healable: a live match moves faster than the 15-min refresh; the workflow
                 # starts the live refresh and only goes red if that does not fix it
-                problems.append(f"Liquipedia has newer content than the repo for: {behind}")
+                problems.append(f"Liquipedia has newer content than the published data for: {behind}")
             else:
                 print(f"live pages current with Liquipedia: {sorted(live)}")
         else:
@@ -207,16 +210,16 @@ def main(argv=None):
     hard.extend(rep_bad)
     daily_bad = rep_bad                    # what only the daily refresh can fix
 
-    # C. the deployed site against the repo
+    # C. the deployed site against the published data
     try:
         theirs, mine = site_hash(url), local_hash()
         if theirs == mine:
-            print(f"site is built from the repo's data ({mine})")
-        elif minutes_since_data_commit() < DEPLOY_GRACE_MIN:
-            print(f"site shows {theirs or 'no stamp'}, repo has {mine}: data was committed in the last "
+            print(f"site is built from the published data ({mine})")
+        elif minutes_since_data_update() < DEPLOY_GRACE_MIN:
+            print(f"site shows {theirs or 'no stamp'}, Neon has {mine}: data was published in the last "
                   f"{DEPLOY_GRACE_MIN} minutes, so a deploy is probably still running")
         else:
-            site_only.append(f"the site is built from data {theirs or '(no stamp)'} but the repo has {mine}; "
+            site_only.append(f"the site is built from data {theirs or '(no stamp)'} but Neon has {mine}; "
                              f"check the Vercel deployment")
     except (OSError, ValueError) as e:
         site_only.append(f"could not read the site at {url}: {e}")
@@ -252,7 +255,7 @@ def write_summary(code, fails, hard, notes, heal):
         lines.append("- a fresh Liquipedia refusal: the live refresh was started")
     lines += [f"- note: {n}" for n in notes]
     if len(lines) == 2:
-        lines.append("- Liquipedia, the repo and the deployed site agree.")
+        lines.append("- Liquipedia, the published data and the deployed site agree.")
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n\n")
 

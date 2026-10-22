@@ -30,13 +30,14 @@ ADR-L4). Every problem names the entry; any problem exits 1.
     prev_hash / entry_hash agrees with its line (ledger_store.read); the
     chain, rewrite and truncate triggers are present and enabled, and the
     writer role holds INSERT and SELECT only; data/ledger_checkpoint.json
-    equals the table's head; and the checkpoint committed at --base (default
-    HEAD) is still in the table (its row has its hash), so nothing committed
-    was rewritten (skipped with a note when git or that file is missing);
+    equals the table's head; and the checkpoint published at --base (default
+    "store": the database's copy of data/ledger_checkpoint.json, db/datastore.py;
+    or a git revision) is still in the table (its row has its hash), so nothing
+    published was rewritten (skipped with a note when that copy is missing);
   * APPEND-ONLY, file (--ledger PATH, fixtures): the file at --base is a byte
     prefix of the working file.
 
-USAGE (repo root):  python checks/ledger_verify.py [--ledger postgres|PATH] [--base REV]
+USAGE (repo root):  python checks/ledger_verify.py [--ledger postgres|PATH] [--base store|REV]
 """
 import argparse
 import json
@@ -182,19 +183,36 @@ def published_problems(entries, root=None):
     return bad, note
 
 
+def at_base(base, rel):
+    """(bytes or None, note or None): the file at `rel` (repo-relative) as `base` holds it.
+    base "store" = the database's copy of a data file (db/datastore.py: the last published
+    version), else a git revision."""
+    if base == "store":
+        try:
+            import datastore
+            data = datastore.remote(os.path.relpath(os.path.join(paths.ROOT, rel), paths.DATA).replace(os.sep, "/"))
+        except Exception as e:  # noqa: BLE001 - database unreachable, driver missing: a skipped check, said so
+            return None, f"skipped: the database copy of {rel} could not be read ({e})"
+        return (data, None) if data is not None else (None, f"skipped: {rel} is not in the database")
+    try:
+        r = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=paths.ROOT, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, f"skipped: git unavailable ({e})"
+    if r.returncode:
+        return None, f"skipped: {rel} is not in {base}"
+    return r.stdout, None
+
+
 def prefix_problem(path, base):
     """None when the file at git `base` is a prefix of `path`; a note string when
     it cannot be checked; ("FAIL", msg) when it is not a prefix."""
     rel = os.path.relpath(os.path.abspath(path), paths.ROOT).replace(os.sep, "/")
-    try:
-        r = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=paths.ROOT, capture_output=True, timeout=30)
-    except (OSError, subprocess.SubprocessError) as e:
-        return f"append-only check skipped: git unavailable ({e})"
-    if r.returncode:
-        return f"append-only check skipped: {rel} is not in {base}"
+    got, note = at_base(base, rel)
+    if got is None:
+        return f"append-only check {note}"
     with open(path, "rb") as f:
         now = f.read()
-    old = r.stdout.replace(b"\r\n", b"\n")
+    old = got.replace(b"\r\n", b"\n")
     if not now.replace(b"\r\n", b"\n").startswith(old):
         return ("FAIL", f"{rel} is not an append of {base}'s version: earlier lines were changed or removed")
     return None
@@ -221,13 +239,10 @@ def checkpoint_problems(target, base, path=LC.CHECKPOINT_PATH):
         bad.append(f"{os.path.basename(path)} says {cp['row_count']} rows / {cp['head_entry_hash'][:12]}, "
                    f"the table has {n} / {h[:12]}")
     rel = os.path.relpath(path, paths.ROOT).replace(os.sep, "/")
-    try:
-        r = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=paths.ROOT, capture_output=True, timeout=30)
-    except (OSError, subprocess.SubprocessError) as e:
-        return bad, f"committed-checkpoint check skipped: git unavailable ({e})"
-    if r.returncode:
-        return bad, f"committed-checkpoint check skipped: {rel} is not in {base}"
-    old = json.loads(r.stdout)
+    got, note = at_base(base, rel)
+    if got is None:
+        return bad, f"published-checkpoint check {note}"
+    old = json.loads(got)
     if n < old["row_count"] or LS.hash_at(old["row_count"], target) != old["head_entry_hash"]:
         bad.append(f"the table no longer holds {base}'s checkpoint (row {old['row_count']}, "
                    f"{old['head_entry_hash'][:12]}): committed rows were changed or removed")
@@ -237,7 +252,9 @@ def checkpoint_problems(target, base, path=LC.CHECKPOINT_PATH):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--ledger", default=LC.LEDGER, help="postgres (default) or a JSONL file (fixtures)")
-    ap.add_argument("--base", default="HEAD")
+    ap.add_argument("--base", default="store",
+                    help="the published version to hold the ledger to: store (the database's copy, "
+                         "default) or a git revision")
     ap.add_argument("--checkpoint", default=LC.CHECKPOINT_PATH)
     a = ap.parse_args(argv)
     try:

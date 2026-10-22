@@ -9,7 +9,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["data/**"]      # the refresh bots' data-only commits have their own gates
+    paths-ignore: ["data/raw/media/**", "viewer/assets.json"]   # the refresh bots' image commits have their own gates
   pull_request:
   workflow_dispatch: {}
 
@@ -27,6 +27,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # the data lives in Neon (db/datastore.py): the refreshes' cached working copy, then
+      # exactly what Neon holds (secrets are not given to pull requests from forks)
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Tests
         run: python -m unittest discover -s tests

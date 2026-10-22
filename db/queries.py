@@ -36,7 +36,7 @@ PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
-          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta")
+          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
 LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
@@ -624,3 +624,96 @@ def context_write(rows, meta, conn=None):
                         "ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = now() "
                         "WHERE context_meta.value IS DISTINCT FROM excluded.value", meta)
         return len(rows)
+
+
+# ---------------------------------------------------------------- data files
+# Every file under data/ (migration 0004, db/datastore.py, db/datasync.py): the body
+# gzip-compressed, sha256 / size of the uncompressed bytes. Writes are compare-and-set on
+# the sha256 the writer read, so two runs never overwrite each other's file unseen.
+
+class DataConflict(DBError):
+    """A data file changed in the database since the writer read it."""
+
+
+def data_index(prefix="", conn=None):
+    """{path: (sha256, size, updated_at ISO)} of every data file under `prefix`.
+
+    SQL: SELECT path, sha256, size, updated_at FROM data_files WHERE path LIKE prefix%."""
+    like = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT path, sha256, size, updated_at FROM data_files WHERE path LIKE %s", (like,))
+        return {p: (h, n, u.isoformat()) for p, h, n, u in cur.fetchall()}
+
+
+def data_get(paths_, conn=None):
+    """{path: (sha256, gzip body bytes)} for the paths that exist.
+
+    SQL: SELECT path, sha256, body FROM data_files WHERE path = ANY(%s)."""
+    paths_ = list(paths_)
+    if not paths_:
+        return {}
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT path, sha256, body FROM data_files WHERE path = ANY(%s)", (paths_,))
+        return {p: (h, bytes(b)) for p, h, b in cur.fetchall()}
+
+
+def data_put(conn, rows, by=""):
+    """Write data files, compare-and-set. `rows`: [(path, expected sha256 or None,
+    new sha256, size, gzip body)]; expected None = the file must not exist yet. One
+    statement per row inside the caller's transaction; the first row whose stored sha256
+    is not `expected` raises DataConflict (the caller rolls back, nothing is written).
+
+    SQL: UPDATE data_files SET ... WHERE path = %s AND sha256 = %s; INSERT ... ON CONFLICT
+    (path) DO NOTHING. Returns the number of rows written."""
+    try:
+        with conn.cursor() as cur:
+            for path, expected, sha, size, body in rows:
+                if expected is None:
+                    cur.execute("INSERT INTO data_files (path, sha256, size, body, updated_by) "
+                                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (path) DO NOTHING",
+                                (path, sha, size, body, by))
+                else:
+                    cur.execute("UPDATE data_files SET sha256 = %s, size = %s, body = %s, updated_at = now(), "
+                                "updated_by = %s WHERE path = %s AND sha256 = %s",
+                                (sha, size, body, by, path, expected))
+                if cur.rowcount != 1:
+                    raise DataConflict(f"{path}: changed in the database since it was read "
+                                       f"(expected {expected[:12] if expected else 'no file'})")
+    except DBError:
+        raise
+    except Exception as e:
+        raise pgconn.as_db_error(e) from None
+    return len(rows)
+
+
+def data_force(conn, rows, by=""):
+    """Write data files unconditionally (the one-time import). `rows`: [(path, sha256,
+    size, gzip body)]. SQL: INSERT ... ON CONFLICT (path) DO UPDATE ... WHERE the
+    sha256 differs. Returns the number of rows sent."""
+    try:
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO data_files (path, sha256, size, body, updated_by) VALUES (%s, %s, %s, %s, %s) "
+                            "ON CONFLICT (path) DO UPDATE SET sha256 = excluded.sha256, size = excluded.size, "
+                            "body = excluded.body, updated_at = now(), updated_by = excluded.updated_by "
+                            "WHERE data_files.sha256 IS DISTINCT FROM excluded.sha256",
+                            [(p, h, n, b, by) for p, h, n, b in rows])
+    except Exception as e:
+        raise pgconn.as_db_error(e) from None
+    return len(rows)
+
+
+def data_delete(conn, rows):
+    """Delete data files, compare-and-set. `rows`: [(path, expected sha256)]; a row
+    whose stored sha256 differs (or that is gone) raises DataConflict.
+    SQL: DELETE FROM data_files WHERE path = %s AND sha256 = %s."""
+    try:
+        with conn.cursor() as cur:
+            for path, expected in rows:
+                cur.execute("DELETE FROM data_files WHERE path = %s AND sha256 = %s", (path, expected))
+                if cur.rowcount != 1:
+                    raise DataConflict(f"{path}: changed or removed in the database since it was read")
+    except DBError:
+        raise
+    except Exception as e:
+        raise pgconn.as_db_error(e) from None
+    return len(rows)

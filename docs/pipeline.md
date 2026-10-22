@@ -2,7 +2,8 @@
 
 Fan-analytics CS2 prediction hub. One principle governs everything below:
 **`data/matches.json` is the only thing ingested; every other number is a pure
-function of it, recomputed at build time.**
+function of it, recomputed at build time.** Every data file lives in Neon (`data_files`);
+`data/` is the working copy a run pulls first and pushes back (`docs/data-in-neon.md`).
 
 ## Data flow
 
@@ -50,8 +51,11 @@ viewer/build_bundle.py ──► viewer/data-bundle.json   (versioned; see
  track record)                                     on every deploy)
         |
         v
+db/datasync.py push ──► Neon data_files (what the run changed) ──► Vercel deploy hook
+        |
+        v
 viewer/build_viewer.py ──► static HTML (bundle inlined: DATA + FIXTURES +
-(renders EXCLUSIVELY from        RESULTS + META) ──► Vercel builds on push
+(renders EXCLUSIVELY from        RESULTS + META) ──► Vercel builds (pulling from Neon first)
  the bundle; fails loud
  on missing/corrupt/
  foreign-version bundle)
@@ -124,24 +128,18 @@ few that do not normalise); tolerances live in one block at the top of the file.
   maps, best-of or event would fail the schema gate and starve the map model, so
   merging is not offered.
 
-## SQLite copy for querying (`data/faceoff.db`)
+## Querying the data (Neon)
 
-`pipeline/build_db.py` rebuilds `data/faceoff.db` from `data/*.json` after the
-gates pass, in both refresh workflows, and it is committed with the data. It is
-a read-only convenience copy: nothing in the pipeline reads it, and
-`matches.json` stays the source of truth. Tables: `matches`, `maps`,
-`elo_history` (point-in-time series Elo before / after every series), `teams`,
-`lineups`, `standins`, `lower_matches`, `lower_maps`; views
-`team_matches` (one row per team per series) and `team_map_stats`. Every table
-and column is described in `schema_doc` (`SELECT * FROM schema_doc`). The file
-is replaced only when its bytes change, so an unchanged input never commits.
+The SQLite copy (`data/faceoff.db`, `pipeline/build_db.py`) was removed on
+2026-10-22: nothing read it, and Neon holds the same results as rows (`series`,
+`maps`; `db/DATA_DICTIONARY.md`) next to every data file (`data_files`).
 
 ## Schedules (`.github/workflows/`)
 
 | Workflow | Cadence | Job |
 |---|---|---|
-| `daily-refresh.yml` | 06:17 / 12:17 / 18:17 UTC + 8 pm ET (gated) | full refresh → gates → bundle → build check → commit+push → Vercel rebuild |
-| `live-refresh.yml` | every 10 min | `--live`: while a tracked event is on, re-read its pages (1–3 requests), rebuild, push |
+| `daily-refresh.yml` | 06:17 / 12:17 / 18:17 UTC + 8 pm ET (gated) | pull from Neon → full refresh → gates → bundle → build check → publish to Neon → deploy hook → Vercel rebuild |
+| `live-refresh.yml` | every 15 min | `--live`: while a tracked event is on, re-read its pages (1–3 requests); publish to Neon and start a rebuild only when something changed |
 | `validate.yml` | hourly | independent freshness check (Liquipedia vs repo vs deployed site); restarts live refresh when behind; fails red |
 
 Concurrency: refresh workflows share one queue (`daily-refresh` group) — two runs
@@ -149,7 +147,7 @@ never write the cache together.
 
 ## Veto distribution cache
 
-`data/veto_dist_cache.json` (committed; Vercel's clean checkout reads it) caches
+`data/veto_dist_cache.json` (published to Neon; a Vercel build pulls it) caches
 the per-matchup pick / ban chances that `viewer/build_viewer.py::run_vdist`
 otherwise enumerates (about 80% of a bundle build, ~13,500 veto trees). A warm
 build only recomputes matchups whose veto inputs changed.
@@ -173,9 +171,9 @@ build only recomputes matchups whose veto inputs changed.
 - `FACEOFF_NO_VD_CACHE=1` disables reading and writing. `FACEOFF_VD_CACHE_FILE`
   points a build at another cache file (tests, experiments).
 - The last line of `run_vdist` reports inputs, hits, computed and seconds.
-- The cache is refreshed by whatever run builds the bundle and commits `data/`
-  (the daily refresh, or a developer build); a build that only renders the
-  committed data never needs to recompute.
+- The cache is refreshed by whatever run builds the bundle and publishes `data/`
+  (the daily refresh, or a developer build and `datasync push`); a site build
+  reads it and never writes it back.
 
 ## Failure philosophy
 

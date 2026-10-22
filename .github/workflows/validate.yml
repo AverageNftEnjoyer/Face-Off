@@ -1,5 +1,5 @@
 # The check that the updates actually happened. It does not update anything
-# itself: it compares Liquipedia, the repo and the deployed site, starts the
+# itself: it compares Liquipedia, the published data and the deployed site, starts the
 # live refresh when the data is behind, and turns the run red so a problem is
 # seen the same hour instead of the next day.
 #
@@ -7,6 +7,10 @@
 # missed check would have to coincide), and every hour (the daily refresh runs
 # every 6 hours; an hourly check still catches a miss the same hour, at half the
 # Actions minutes of the 30-minute schedule).
+#
+# The data comes from the Actions cache every refresh saves after it publishes to Neon
+# (db/datasync.py), so an hourly check never wakes the database; it pulls from Neon only
+# when no cached copy exists.
 name: Validate freshness
 
 on:
@@ -35,7 +39,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compare Liquipedia, the repo and the deployed site
+      - name: Restore the data working copy
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon (no cached copy)
+        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python -m pip install -r requirements.txt
+          python db/datasync.py pull --reset
+
+      - name: Compare Liquipedia, the published data and the deployed site
         id: check
         continue-on-error: true
         run: |
@@ -63,8 +85,8 @@ jobs:
       # Healable (a live page a little behind, a fresh refusal): wait for the refresh just
       # started, then check again. A behind-check that the refresh heals is the system
       # working, not an incident: only a refresh that fails or does not heal turns this red.
-      - name: Wait for that refresh, then check again
-        id: recheck
+      - name: Wait for that refresh
+        id: wait
         if: steps.check.outcome == 'failure' && steps.check.outputs.hard != 'true' && steps.dispatch.outcome == 'success'
         continue-on-error: true
         env:
@@ -87,7 +109,24 @@ jobs:
             echo "the live refresh it started failed: run $id" | tee /tmp/recheck.txt
             exit 1
           fi
-          git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard FETCH_HEAD   # the data that refresh pushed
+
+      # the working copy that refresh saved after publishing (the newest cache)
+      - name: Restore the data that refresh published
+        if: steps.wait.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-recheck-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Check again
+        id: recheck
+        if: steps.wait.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
           python checks/validate_freshness.py 2>&1 | tee /tmp/recheck.txt
 
       - name: Fail the run when anything is behind

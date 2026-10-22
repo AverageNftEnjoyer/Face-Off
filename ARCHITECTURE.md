@@ -6,8 +6,14 @@ stdlib-only Python plus one static HTML page, rebuilt by GitHub Actions and
 served by Vercel.
 
 One rule governs the design: **`data/matches.json` is the only thing ingested
-as results; every number on the site is a pure function of the committed data,
+as results; every number on the site is a pure function of the published data,
 recomputed at build time.**
+
+**Where the data lives.** Neon (Postgres) is the record for every data file: the table
+`data_files` holds each file under `data/` (compressed, with its sha256), and `data/` on a
+machine or a runner is only a working copy that `db/datasync.py` pulls before a run and
+pushes back after it. Git holds no data except the images (`data/raw/media/`) and
+`data/SOURCES.md`. Design and the cut-over: `docs/data-in-neon.md`.
 
 **The wall.** Two data planes: the *rated plane* (`data/matches.json`) is the
 only input to Elo, the prediction blend and every published probability; the
@@ -38,13 +44,13 @@ Face-Off/
 ├── checks/             data-quality gates and freshness / consistency checks
 ├── viewer/             bundle + static page builder, page template, site media
 ├── api/                Vercel serverless functions: the on-demand notes endpoint
-├── db/                 Postgres (Neon) copy: schema, migrations, connection, the only SQL
+├── db/                 Postgres (Neon): schema, migrations, connection, the only SQL, the data store + sync
 ├── context/            context plane (B-tier and below): store, ingestion, API, data quality; never a model input
 ├── ledger/             prediction ledger: append-only record of every published call, scoring, metrics, state audit
 ├── tests/              unittest suite (python -m unittest discover -s tests)
-├── data/               inputs, caches and committed outputs: data only, no code; every image is under data/raw/media/
+├── data/               working copy of the data in Neon (gitignored) + the images (data/raw/media/, in git); no code
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
-└── vercel.json         site build: bundle -> page -> status feed, served from public/
+└── vercel.json         site build: pull from Neon -> bundle -> page -> status feed, served from public/
 ```
 
 Folders hold code by **role**, not by layer of an import graph: `model/` may be
@@ -108,7 +114,7 @@ and the layout above.
           │      DATABASE_URL required: the build's calls for unplayed rated matches +
           │      viewer/ledger-inputs.json, scored from matches.json; data/ledger_metrics.json,
           │      data/ledger_audit.json (summary) + table ledger_audit_steps,
-          │      data/ledger_checkpoint.json (the table's head, committed);
+          │      data/ledger_checkpoint.json (the table's head, published);
           │      checks/ledger_verify.py; never blocks the data)
           │      ledger/ledger_refit.py: the calibration map refitted on the scored
           │      ledger ─► data/calibration.json (only when a version is minted; read
@@ -116,12 +122,16 @@ and the layout above.
           │      ledger/ledger_import.py (Ledger bootstrap workflow, once): the file ledger
           │      committed at 2fc585a (the 2026 backfill) copied in line for line
           ▼
- pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
-          │
- db/pgsync.py ─► Postgres (Neon) copy: series, maps, live picks from the bundle, results;
-          │      never fails the run; "postgres" key in data/refresh_status.json
-          │      (skipped without the DATABASE_URL secret)
-          ▼  commit data/ + push  ─►  Vercel build (vercel.json)
+ db/pgsync.py ─► Postgres (Neon) series / maps tables (queryable): series, maps, live picks
+          │      from the bundle, results; never fails the run; "postgres" key in
+          │      data/refresh_status.json (skipped without the DATABASE_URL secret)
+          ▼
+ db/datasync.py push ─► Neon data_files (every changed data file, compare and set)
+          │      (before the run: db/datasync.py pull ◄─ Neon; the working copy is kept
+          │       between runs in the Actions cache, so a quiet live run never wakes Neon)
+          ▼  Vercel deploy hook (secret VERCEL_DEPLOY_HOOK) ─► Vercel build (vercel.json):
+          │      db/datasync.py pull --build (no page cache: FACEOFF_DATA_STORE=neon reads
+          │      cached pages one by one through data/raw/pages_index.json)
  viewer/build_bundle.py ─► viewer/data-bundle.json  (Elo, form, pools, H2H,
           │                                          predictions, veto, track record,
           │                                          notes: viewer/notes_data.py + model/notes.py
@@ -182,7 +192,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 
 | File | Role |
 |---|---|
-| `collectors/lpfetch.py` | Polite, cached Liquipedia API fetcher (`data/raw/pages/`), throttling and stale-page ledger. |
+| `collectors/lpfetch.py` | Polite, cached Liquipedia API fetcher (`data/raw/pages/`), throttling and stale-page ledger; the cache's title index (`write_index` -> `data/raw/pages_index.json`, with the files the whole-cache scans read), which a site build uses to read pages on demand from Neon (`FACEOFF_DATA_STORE=neon`). |
 | `collectors/collect_liquipedia.py` | Parses cached tournament wikitext into `data/matches.json`, `team_aliases.json`, `matches_lower.json`. `cached_team_icons()`: the icon each `{{Team|code}}` template shows, from the cached expansions. |
 | `collectors/rosters.py` | Stand-in / missing-IGL roster events from team pages (supervised: builds a candidate). |
 | `collectors/event_lineups.py` | Per-team, per-event lineups from cached tournament pages (no network). |
@@ -202,7 +212,6 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `pipeline/backfill_lower.py` | Slow, resumable one-off backfill of 2025 lower-tier results. |
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
 | `pipeline/promote_rosters.py` | Rebuilds and promotes the reviewed roster candidate (`--yes`). |
-| `pipeline/build_db.py` | Rebuilds `data/faceoff.db` (read-only SQLite copy with a `schema_doc` table). |
 | `pipeline/ledger_refresh.py` | The prediction ledger's refresh step (daily refresh, after the bundle, `DATABASE_URL` required): refuse unless the table holds the committed checkpoint, record the build's calls, score finished matches, `write_reports` (`data/ledger_metrics.json`, the `data/ledger_audit.json` summary, the `ledger_audit_steps` rows, `data/ledger_checkpoint.json`); exit 1 when a call cannot be recorded, a result disagrees with its event page, or the database is unavailable. |
 
 ### `checks/`: quality and freshness
@@ -253,11 +262,13 @@ with no logo falls back to map art from its pool.
 |---|---|
 | `api/notes_api.py` | `GET /api/notes_api`: matchup / team notes on request from the snapshot `viewer/notes-inputs.json` via `model/notes.py`; structured errors, version pinning (409), CDN cache headers, in-instance LRU; `--serve` runs it locally. Decision record: `docs/notes-contracts.md` section 4. |
 
-### `db/`: Postgres (Neon) copy
+### `db/`: Postgres (Neon)
 
-Optional: the only code that needs a package outside the stdlib (`psycopg`,
+The only code that needs a package outside the stdlib (`psycopg`,
 `requirements.txt`), imported lazily in `db/pgconn.py` only, so every module
-imports without it and callers fall back to the JSON files. Contracts:
+imports without it. The data store (`data_files`, migration 0004) makes the
+database the record for every data file: the refreshes and the site build need
+it (`docs/data-in-neon.md`); tests and the model read the working copy. Contracts:
 `docs/postgres-migration.md`; tables and columns: `db/DATA_DICTIONARY.md`.
 The model reads Postgres only when `FACEOFF_DATA_SOURCE=postgres`
 (`backtest.load_matches` / `read_lower`, real files only): it compares
@@ -272,10 +283,12 @@ equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 | `db/pgrows.py` | Pure, lossless JSON record <-> `series` / `maps` row mapping (`SERIES_COLS`, `MAP_COLS`, `to_rows`, `from_rows`); byte-identical round trip of both match files. |
 | `db/scoreboard.py` | `PlayerMapStat` shape, `parse_scoreboard()` stub (no per-player K-D source yet: returns []), `validate()` for `player_map_stats` rows. |
 | `db/backfill.py` | CLI loader + verification report: `--since/--until/--month/--all` (default: 90 days to the newest series), `--table`, `--dry-run`, `--report PATH`; migrate first, one transaction per (table, source, month chunk), failed chunks rolled back and reported, re-run resumes (idempotent upserts). Loads series/maps from both match files, player_map_stats via `scoreboard.parse_scoreboard` over cached event pages (0 rows today), predictions = `walkforward.oof_picks()` as `walkforward-<SHIPPED_FIT_END>`; compares every id of the window JSON vs Postgres field by field. |
-| `db/pgsync.py` | Dual-write after a refresh (workflow step after `build_db.py`), always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
+| `db/datastore.py` | Which data files live in Neon (`managed`: everything under `data/` but the images, the Valve page cache, `SOURCES.md` and local-only outputs; `archive/` for kept research reports), gzip + sha256, the working copy's sync state (`data/.datasync.json`: sha and publish time per file, `synced_at` for the freshness check), `fetch` / `fetch_all` (on-demand reads with `FACEOFF_DATA_STORE=neon`), `remote` (the published version: the baseline of `data_gates --old-store` and `ledger_verify --base store`). |
+| `db/datasync.py` | CLI: `pull [--build] [--reset]` (download what differs), `push [--only PREFIX] [--dry-run]` (upload what this copy changed, compare and set; a file another run changed is skipped and named, exit 3; rewrites the page index first), `status`, `local` (changed since the last sync, no database: the live refresh's quiet-run test), `import [--from-git REV]` (the cut-over), `archive FILE...`. |
+| `db/pgsync.py` | Dual-write after a refresh, always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
 
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
-`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`), `db/DATA_DICTIONARY.md`.
+`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`; `0004_data_files.sql`: `data_files`, every data file), `db/DATA_DICTIONARY.md`.
 
 ### `context/`: context plane
 
@@ -334,6 +347,11 @@ this document and the layout in step.
 
 ## Data files (`data/`)
 
+Every file below lives in Neon's `data_files` table (`db/datastore.py`); `data/` is the
+working copy (`python db/datasync.py pull`), gitignored, except the images under
+`raw/media/` and `SOURCES.md`, which stay in git. Research reports kept for later are in the
+table under `archive/` only (`docs/data-archive.md`).
+
 | File | Written by | Notes |
 |---|---|---|
 | `matches.json` | `collect_liquipedia` | Source of truth for S/A results. |
@@ -354,26 +372,26 @@ this document and the layout in step.
 | `form_ablation_report.json` | `evaluation/form_ablation.py` | Form ablation and guardrail evidence (by hand, not in the refresh; gitignored like the other `form_*_report.json`: the numbers are in docs/fix-form-windows.md). |
 | `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `roster_status.json` | `daily_refresh.record_roster_status` | Last day Liquipedia answered each in-scope team page (`lpfetch.VERIFIED`), for `checks/roster_freshness.py`. |
-| `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
+| `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, published so Vercel builds stay warm (a build reads it and never writes it back). |
 | `backtest_report.json`, `walkforward_report.json` | `backtest`, `walkforward` | Read by the viewer's track record and the Stats backtest panel. Rewritten by every daily refresh (`refresh_reports`, ~2 min); `validate_freshness` check E goes red when either trails the newest series by more than 3 days. |
 | `veto_fixtures.json` | by hand | Test fixtures for the veto engine. |
-| `faceoff.db` | `build_db` | Read-only SQLite copy. |
 | `notes_eval_report.json` | `evaluation/notes_eval.py` | Notes rule fire rates + threshold sweeps (informational). |
 | `notes_facts.json` | `collectors/notes_fetch.py` | Web facts for the matchup notes (fact schema v1, append-only, 400-day prune). Never read by the model. |
 | `notes_manifest.json` | `collectors/notes_fetch.py` | Latest fetch run: scope, calls, tokens, estimated cost, monthly budget, rejected facts, failures, the `checked` ledger (24 h TTL). |
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
 | `notes_summaries.json` | `collectors/notes_summarize.py` (notes workflow; daily refresh `--missing-only`) | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
-| `ledger_checkpoint.json` | `pipeline/ledger_refresh.py`, `ledger/ledger_import.py`, `ledger/ledger_backfill.py` | The prediction ledger's committed head (ADR-L4): `{row_count, head_entry_hash, computed_at}` of the Postgres table `prediction_ledger`, rewritten when the head moves; `checks/ledger_verify.py` holds the table to it. The ledger itself is not a data file any more (until 2026-10-22: `prediction_ledger.jsonl`, in git history). |
+| `ledger_checkpoint.json` | `pipeline/ledger_refresh.py`, `ledger/ledger_import.py`, `ledger/ledger_backfill.py` | The prediction ledger's published head (ADR-L4): `{row_count, head_entry_hash, computed_at}` of the Postgres table `prediction_ledger`, rewritten when the head moves; `checks/ledger_verify.py` holds the table to it. The ledger itself is not a data file any more (until 2026-10-22: `prediction_ledger.jsonl`, in git history). |
 | `ledger_metrics.json` | `pipeline/ledger_refresh.py` | Live metrics over the scored ledger (windows, calibration, baseline, gate, coverage); rewritten only when it changes. |
 | `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit summary: pairings, comparisons, classes, every flag with its disposition; the comparisons themselves are rows of the Postgres table `ledger_audit_steps`; rewritten only when it changes. |
 | `calibration.json` | `ledger/ledger_refit.py` | The calibration map (ADR-L5): `{schema, in_force, versions, rollback}`, every version ever minted (method, parameters, the window and counts, the walk-forward gate that authorized it, the published + live sensitivity fit); version 0, the identity, is built in. Read by the site build (`model/calibration.py`) and by `checks/ledger_verify.py`; rewritten only when a version is minted. |
 | `ledger_dispositions.json` | by hand | Written dispositions of audit flags with no standing disposition (`{flag id: {disposition, by, date}}`); absent until the first one. |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
-| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
+| `data/raw/pages_index.json` | `lpfetch.write_index` (before every `datasync push`) | The page cache's title index: title -> the cache file with its newest text, missing pages, and the files the whole-cache scans read; a site build reads pages through it, one by one. |
+| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images (in git), tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
 
-Generated and gitignored: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `viewer/ledger-inputs.json`, `public/`, roster and
-fill-in candidates, research reports.
+Generated and never published: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `viewer/ledger-inputs.json`, `public/`, roster and
+fill-in candidates, `data/.datasync.json` (the working copy's sync state), local research reports.
 
 ---
 
@@ -381,23 +399,28 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | 06:17, 12:17, 18:17 UTC + 8 pm New York (a `gate` job lets only the one of its two crons that is 8 pm in New York run) | `pipeline/daily_refresh.py` (`DATABASE_URL`: the context store; evaluation reports rebuilt by the evening run and manual runs, on the others only when more than a day behind, `FACEOFF_EVAL_REPORTS=daily`; the evening run and manual runs also do the B-tier sweep and the coverage audit, `FACEOFF_LOWER_SWEEP=1`) → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `collectors/notes_summarize.py --missing-only` (AI reads for matches with none yet; never blocks) → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, red at the end on failure) → `ledger/ledger_refit.py` (calibration refit, `data/calibration.json`; never blocks, red at the end on failure) → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) → "B-tier coverage gaps" issue when `data/lower_coverage.json` lists gaps |
-| `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
-| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → `build_bundle.py --notes-only` → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
-| `validate.yml` | hourly | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
-| `ci.yml` | every push to main (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; job `ledger-postgres`: the ledger's live Postgres tests (and the dual-write's) on a throwaway `postgres:18` service; the code gate (branch protection can require it) |
-| `ledger-bootstrap.yml` | by hand, once | Move the prediction ledger into Postgres (ADR-L4): `DATABASE_URL` secret required → `db/migrate.py` → `ledger/ledger_import.py --from-git <source_rev>` (default `2fc585a`, full clone) → `checks/ledger_verify.py` → commit `data/ledger_checkpoint.json` + the reports, push; shares the refresh concurrency group; a re-run changes nothing |
+| `daily-refresh.yml` | 06:17, 12:17, 18:17 UTC + 8 pm New York (a `gate` job lets only the one of its two crons that is 8 pm in New York run) | data working copy from the Actions cache → `db/datasync.py pull --reset` → `pipeline/daily_refresh.py` (`DATABASE_URL`: the context store; evaluation reports rebuilt by the evening run and manual runs, on the others only when more than a day behind, `FACEOFF_EVAL_REPORTS=daily`; the evening run and manual runs also do the B-tier sweep and the coverage audit, `FACEOFF_LOWER_SWEEP=1`) → `checks/data_gates.py --old-store` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` → `collectors/notes_summarize.py --missing-only` (AI reads for matches with none yet; never blocks) → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, red at the end on failure) → `ledger/ledger_refit.py` (calibration refit, `data/calibration.json`; never blocks, red at the end on failure) → `db/pgsync.py` (series / maps tables, never blocks) → `db/datasync.py push` (publish to Neon) → new images committed (the one git push) → Vercel deploy hook → cache saved → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) → "B-tier coverage gaps" issue when `data/lower_coverage.json` lists gaps |
+| `live-refresh.yml` | every 15 min | data working copy from the Actions cache (pulled from Neon only when there is none) → `daily_refresh.py --live` while a tracked event runs → `db/datasync.py local` (no database) → only when it changed a file: gates → `db/pgsync.py` (no picks: no bundle) → `datasync push` → deploy hook → cache saved |
+| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → `build_bundle.py --notes-only` → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → `datasync push --only notes_` → deploy hook; issue on failure (starts from the cached copy + `datasync pull --reset`) |
+| `validate.yml` | hourly | data working copy from the Actions cache (no database; pulled only when there is none) → `checks/validate_freshness.py` (publish times from the sync state); restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
+| `ci.yml` | every push to main (not image-only) + pull requests | `datasync pull --reset` (`DATABASE_URL`) → full test suite → bundle + page build → `checks/page_smoke.py`; job `ledger-postgres`: the ledger's live Postgres tests (and the dual-write's) on a throwaway `postgres:18` service; the code gate (branch protection can require it) |
+| `ledger-bootstrap.yml` | by hand, once | Move the prediction ledger into Postgres (ADR-L4): `DATABASE_URL` secret required → `db/migrate.py` → `ledger/ledger_import.py --from-git <source_rev>` (default `2fc585a`, full clone) → `checks/ledger_verify.py` → `datasync push --only ledger_` (checkpoint + reports); shares the refresh concurrency group; a re-run changes nothing |
 
 Both refresh workflows share one concurrency group, so two runs never write
-the cache together (`notes-facts.yml` has its own: it writes only the
-`data/notes_*` files). Vercel rebuilds on every push using `vercel.json`'s
-`buildCommand`; its `installCommand` installs `requirements.txt` (psycopg, for the optional
-Postgres source) and falls back to an echo, so the build never depends on it. The refresh
-workflows install it the same way (`|| echo ::warning::`).
+the cache together (`notes-facts.yml` has its own: it publishes only the
+`data/notes_*` files, compare and set). Every workflow keeps the data working copy in the
+Actions cache (`data-<run>` keys, the newest restored), saved only after a successful
+publish. Vercel rebuilds on a push (code, new images) and on the deploy hook the refreshes
+call after publishing (secret `VERCEL_DEPLOY_HOOK`); its `buildCommand` pulls from Neon
+first (`DATABASE_URL` in Vercel's environment; no database = a failed build, and the last
+good site stays up). Every workflow and the build install `requirements.txt` (psycopg).
 
 ## Running locally
 
 ```sh
+python db/datasync.py pull                       # the data from Neon (DATABASE_URL in .env); first, always
+python db/datasync.py push                       # publish a data file changed by hand (e.g. roster_overrides.json)
+python db/datasync.py status                     # what differs between this copy and Neon
 python -m unittest discover -s tests            # full suite
 python viewer/build_bundle.py viewer/data-bundle.json
 python viewer/build_viewer.py out/index.html     # open out/index.html   # local only, gitignored
@@ -414,6 +437,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-22**: Neon is the record for every data file; git holds no data but the images. Migration `0004_data_files.sql` (`data_files`: each file under `data/` gzip-compressed with its sha256); new `db/datastore.py` (what is managed, the sync state, on-demand reads) and `db/datasync.py` (`pull` / `push` compare-and-set / `status` / `local` / `import` / `archive`); SQL in `db/queries.py` (`data_index`, `data_get`, `data_put`, `data_force`, `data_delete`). Every workflow pulls from Neon (through an Actions cache of the working copy, so a quiet live or validate run never wakes Neon), publishes what it changed and starts the site with a Vercel deploy hook; the only git push left is new images. `vercel.json` pulls from Neon before the build (no page cache: `FACEOFF_DATA_STORE=neon` reads pages one by one through the new `data/raw/pages_index.json`, `lpfetch.write_index`; a simulated build from an empty copy fetched 105 of 667 pages and produced a byte-identical bundle). `data_gates --old-store` and `ledger_verify --base store` (the default) compare with Neon's published copy instead of git; `validate_freshness` reads publish times from the sync state. Removed: `data/faceoff.db` and `pipeline/build_db.py` (nothing read them). The 22 local research reports moved to Neon under `archive/` (`docs/data-archive.md`). Design and the cut-over: `docs/data-in-neon.md`.
 - **2026-10-22**: Calibration layer, Stage 2 (ADR-L5): published probability = a versioned map of the engine's raw probability. New `model/calibration.py` (the map, `data/calibration.json`, the `calibration_enabled` rollback flag) and `ledger/ledger_refit.py` (daily refit after the scorer, rules pre-registered: 180-day window capped at 1,000, identity under 300, Platt with the intercept fixed at 0 so the map is symmetric in team order, 5-fold walk-forward gate, 0.002 noise rule); new data file `data/calibration.json` (version 1: slope-only Platt a 0.859 on 577 scored matches); `daily-refresh.yml` gains the refit step (never blocks, red at the end on failure); `build_viewer.compact` publishes each series win chance, its band and scorelines under the version in force at the build's start (per-map chances stay raw), `ledger-inputs.json` carries that version; ledger schema 3 stamps `raw_probability`, `published_probability`, `calibration_version` (older entries verify as the identity; none rewritten); `ledger_metrics` adds a raw-probability line per window; `ledger_verify` recomputes raw from the snapshot and applies the stamped map. The site's win chances move by up to 3.4 points; a coin flip stays 50/50.
 - **2026-10-22**: Time caps so a throttled Liquipedia never stalls the daily run: the lower-tier step stops asking after 180 s (sweep: 300 s), and the B-tier coverage audit's searches stop after 90 s or at the first 429/5xx, never retried (`searches_stopped` in data/lower_coverage.json).
 - **2026-10-22**: Lower tier: every run works on the last 30 hours only (pages of events on in that window are re-read, not the last 3 days; a page fetched under 3 hours ago is not fetched again); the evening sweep reads the category's additions of the last 30 hours (not back to January 2025) with a 60-request budget (was 150); the rebuild drops a series listed on two event pages (2 in today's file), so no series is stored twice; the coverage audit's own-page check uses the same window.

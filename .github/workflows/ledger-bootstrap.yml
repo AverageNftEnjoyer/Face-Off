@@ -1,8 +1,9 @@
 # One-off: move the prediction ledger into Postgres (ADR-L4, docs/architecture/prediction-ledger.md,
 # "Store"). Applies the migrations, imports the ledger committed in git history
 # (data/prediction_ledger.jsonl at source_rev) into the prediction_ledger table line for line,
-# fails unless the table's head hash equals the file's, verifies, then commits
-# data/ledger_checkpoint.json (and the reports) so the daily refresh can append from here.
+# fails unless the table's head hash equals the file's, verifies, then publishes
+# data/ledger_checkpoint.json (and the reports) to Neon (db/datasync.py) so the daily
+# refresh can append from here.
 # Safe to re-run: an imported ledger imports nothing and changes no file.
 name: Ledger bootstrap
 
@@ -15,7 +16,7 @@ on:
         default: "2fc585ae8fb064c79e7bfa56bb186fd24335fb03"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: daily-refresh          # never alongside a refresh that writes the same files
@@ -51,21 +52,14 @@ jobs:
       - name: Apply the migrations
         run: python db/migrate.py
 
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+
       - name: Import the ledger
         run: python ledger/ledger_import.py --from-git "$SOURCE_REV"
 
       - name: Verify the ledger
         run: python checks/ledger_verify.py
 
-      - name: Commit and push the checkpoint and reports
-        run: |
-          git config user.name "faceoff-refresh-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ledger_checkpoint.json data/ledger_metrics.json data/ledger_audit.json
-          if git diff --cached --quiet; then
-            echo "Already bootstrapped: nothing changed."
-            exit 0
-          fi
-          git commit -m "Prediction ledger: bootstrap the Postgres store ($(date -u +%Y-%m-%d))"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+      - name: Publish the checkpoint and reports to Neon
+        run: python db/datasync.py push --only ledger_

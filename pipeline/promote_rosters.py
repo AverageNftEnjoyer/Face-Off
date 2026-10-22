@@ -4,17 +4,17 @@
 The daily refresh never rewrites data/roster_events.json (stand-ins and missing
 IGLs feed every prediction, so a misread page must not go live unreviewed). It
 builds a candidate, diffs it against the live file and opens a "roster-review"
-issue. The candidate itself is not committed (.gitignore); this script rebuilds
-it from the committed Liquipedia cache, shows the diff, and promotes it on
-request.
+issue. The candidate itself is never published; this script rebuilds it from
+the Liquipedia page cache, shows the diff, and promotes it on request.
 
 USAGE (repo root):
   python pipeline/promote_rosters.py            show the diff only (changes nothing)
   python pipeline/promote_rosters.py --yes      promote: candidate -> data/roster_events.json
   python pipeline/promote_rosters.py --keep-candidate   leave the candidate file in data/
 
-Run it after `git pull`, review the diff, then commit data/roster_events.json.
-Offline: it reads only the cache already in the repo. Stdlib only.
+Run it after `python db/datasync.py pull`, review the diff, then publish
+data/roster_events.json with `python db/datasync.py push`.
+Offline: it reads only the pulled page cache. Stdlib only.
 """
 import json
 import os
@@ -61,7 +61,7 @@ def main(argv=None):
     shutil.copyfile(CAND, LIVE)
     if "--keep-candidate" not in argv:
         os.remove(CAND)
-    print(f"\npromoted: {os.path.relpath(LIVE, ROOT)} updated; commit it to publish")
+    print(f"\npromoted: {os.path.relpath(LIVE, ROOT)} updated; publish it with: python db/datasync.py push")
     return 0
 
 

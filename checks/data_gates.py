@@ -34,11 +34,12 @@ Gates:
                  publish. The Elo bounds above stay S/A-only for the same reason.
 
 USAGE:
-  python checks/data_gates.py [--new data/matches.json] [--old PATH | --old-git]
+  python checks/data_gates.py [--new data/matches.json] [--old PATH | --old-store | --old-git]
          [--elo-bound N] [--allow-backfill] [--allow-no-baseline]
-  --old-git compares against git HEAD (what the workflows use). Without --old or
-  --old-git there is no baseline and the count / change / Elo gates are skipped
-  (reported as such). With --old-git a missing baseline is an ERROR (exit 2)
+  --old-store compares against the matches.json the database holds (db/datastore.py: the
+  last published version; what the workflows use), --old-git against git HEAD. Without a
+  baseline flag the count / change / Elo gates are skipped (reported as such). With
+  --old-store or --old-git a missing baseline is an ERROR (exit 2)
   unless --allow-no-baseline is given: a gate that cannot compare must not pass.
   --allow-backfill is for an intentional large historical backfill: it lifts the
   append-only rule and the spike cap (env FACEOFF_ALLOW_BACKFILL=1 does the same).
@@ -86,6 +87,19 @@ def load(path):
 
 class NoBaseline(Exception):
     """The baseline (the last published matches.json) could not be read."""
+
+
+def load_old_store():
+    """matches.json as the database holds it (the last published version). Raises
+    NoBaseline with the reason."""
+    try:
+        import datastore
+        raw = datastore.remote("matches.json")
+    except Exception as e:  # noqa: BLE001 - pgconn.DBError, driver missing: reported as the reason
+        raise NoBaseline(f"the database copy of matches.json could not be read: {e}") from e
+    if raw is None:
+        raise NoBaseline("matches.json is not in the database (run db/datasync.py import)")
+    return json.loads(raw.decode("utf-8"))
 
 
 def load_old_git():
@@ -338,10 +352,12 @@ def main(argv=None):
     try:
         if "--old" in argv:
             old_raw = load(argv[argv.index("--old") + 1])
+        elif "--old-store" in argv:
+            old_raw = load_old_store()
         elif "--old-git" in argv:
             old_raw = load_old_git()
         else:
-            baseline_note = "no --old / --old-git given: count, change and Elo gates skipped"
+            baseline_note = "no --old / --old-store / --old-git given: count, change and Elo gates skipped"
     except NoBaseline as e:
         if "--allow-no-baseline" not in argv:
             print(json.dumps({"passed": False, "error": f"no baseline: {e}",
