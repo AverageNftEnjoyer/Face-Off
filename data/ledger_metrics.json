@@ -14,14 +14,14 @@
   },
   "completed": 0,
   "defects": [],
-  "go_live": null,
+  "go_live": "2026-10-22",
   "unscored": []
  },
- "entries": 861,
- "gate_field_present": 861,
+ "entries": 873,
+ "gate_field_present": 873,
  "schema": 2,
  "status": {
-  "open": 0,
+  "open": 12,
   "scored": 861,
   "superseded": 0,
   "void": 0

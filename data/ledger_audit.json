@@ -1,11 +1,11 @@
 {
  "classes": {
-  "healthy": 318
+  "healthy": 324
  },
- "comparisons": 318,
+ "comparisons": 324,
  "detail": "one row per comparison in the Postgres table ledger_audit_steps",
  "flags": [],
- "pairings": 184,
+ "pairings": 186,
  "schema": 2,
  "undispositioned": []
 }
