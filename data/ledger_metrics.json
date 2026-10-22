@@ -1,87 +1,98 @@
 {
  "as_of": "2026-10-22",
  "coverage": {
+  "backfill": {
+   "floor": "2026-01-01",
+   "gaps": [
+    "2026-10-19 1win Private Club #2: BIG vs PRIVATE (a143c6197bde)",
+    "2026-10-20 1win Private Club #2: PRIVATE vs Alliance (e97e6211be9c)",
+    "2026-10-21 1win Private Club #2: Fnatic vs PRIVATE (c4da2e1ad1c6)",
+    "2026-10-21 1win Private Club #2: PRIVATE vs The MongolZ (ff5ddf39aaf1)"
+   ],
+   "series": 865,
+   "through": "2026-10-22"
+  },
   "completed": 0,
   "defects": [],
-  "go_live": "2026-10-22",
+  "go_live": null,
   "unscored": []
  },
- "entries": 13,
- "gate_field_present": 13,
- "schema": 1,
+ "entries": 861,
+ "gate_field_present": 861,
+ "schema": 2,
  "status": {
-  "open": 13,
-  "scored": 0,
+  "open": 0,
+  "scored": 861,
   "superseded": 0,
   "void": 0
  },
  "windows": {
   "30d": {
    "baseline": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
+    "accuracy": 0.6170212765957447,
+    "brier": 0.24136933511380934,
+    "log_loss": 0.6787445556286775,
     "missing": 0,
-    "n": 0,
+    "n": 94,
     "rule": "Elo favourite at its Elo-only probability",
-    "stated": null
+    "stated": 0.6599572001476348
    },
    "calibration": [
     {
      "hi": 0.55,
      "lo": 0.5,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 15,
+     "realized": 0.6,
+     "stated": 0.5187866193522788
     },
     {
      "hi": 0.6,
      "lo": 0.55,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 10,
+     "realized": 0.6,
+     "stated": 0.5716009980497344
     },
     {
      "hi": 0.65,
      "lo": 0.6,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 13,
+     "realized": 0.6923076923076923,
+     "stated": 0.6265470055552964
     },
     {
      "hi": 0.7,
      "lo": 0.65,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 11,
+     "realized": 0.45454545454545453,
+     "stated": 0.6688971938398408
     },
     {
      "hi": 0.75,
      "lo": 0.7,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 16,
+     "realized": 0.5625,
+     "stated": 0.7192527321632156
     },
     {
      "hi": 0.8,
      "lo": 0.75,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 9,
+     "realized": 0.6666666666666666,
+     "stated": 0.7748157882156264
     },
     {
      "hi": 0.85,
      "lo": 0.8,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 18,
+     "realized": 0.7222222222222222,
+     "stated": 0.8194630320912748
     },
     {
      "hi": 0.9,
      "lo": 0.85,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 2,
+     "realized": 0.5,
+     "stated": 0.8533478115834803
     },
     {
      "hi": 0.95,
@@ -100,83 +111,88 @@
    ],
    "gate": {
     "gated": 0,
-    "gated_share": null,
+    "gated_share": 0.0,
     "would_be": null
    },
    "model": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
-    "n": 0,
-    "stated": null
+    "accuracy": 0.6170212765957447,
+    "brier": 0.2471785160035092,
+    "log_loss": 0.6931843656232638,
+    "n": 94,
+    "stated": 0.680204313665964
+   },
+   "origins": {
+    "n_live": 0,
+    "n_published": 9,
+    "n_reconstructed": 85
    }
   },
   "90d": {
    "baseline": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
+    "accuracy": 0.6398467432950191,
+    "brier": 0.21937439628797517,
+    "log_loss": 0.6331707308576541,
     "missing": 0,
-    "n": 0,
+    "n": 261,
     "rule": "Elo favourite at its Elo-only probability",
-    "stated": null
+    "stated": 0.6727012671682275
    },
    "calibration": [
     {
      "hi": 0.55,
      "lo": 0.5,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 39,
+     "realized": 0.5641025641025641,
+     "stated": 0.5221196092886142
     },
     {
      "hi": 0.6,
      "lo": 0.55,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 29,
+     "realized": 0.3448275862068966,
+     "stated": 0.5716271596066406
     },
     {
      "hi": 0.65,
      "lo": 0.6,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 36,
+     "realized": 0.6944444444444444,
+     "stated": 0.6228735541235039
     },
     {
      "hi": 0.7,
      "lo": 0.65,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 31,
+     "realized": 0.5483870967741935,
+     "stated": 0.6752361130709544
     },
     {
      "hi": 0.75,
      "lo": 0.7,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 41,
+     "realized": 0.7073170731707317,
+     "stated": 0.7226612473137602
     },
     {
      "hi": 0.8,
      "lo": 0.75,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 35,
+     "realized": 0.8285714285714286,
+     "stated": 0.778795164529457
     },
     {
      "hi": 0.85,
      "lo": 0.8,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 48,
+     "realized": 0.75,
+     "stated": 0.8166919765184414
     },
     {
      "hi": 0.9,
      "lo": 0.85,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 2,
+     "realized": 0.5,
+     "stated": 0.8533478115834803
     },
     {
      "hi": 0.95,
@@ -195,83 +211,88 @@
    ],
    "gate": {
     "gated": 0,
-    "gated_share": null,
+    "gated_share": 0.0,
     "would_be": null
    },
    "model": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
-    "n": 0,
-    "stated": null
+    "accuracy": 0.6475095785440613,
+    "brier": 0.21895610576626687,
+    "log_loss": 0.6293694656629849,
+    "n": 261,
+    "stated": 0.6823389740955615
+   },
+   "origins": {
+    "n_live": 0,
+    "n_published": 9,
+    "n_reconstructed": 252
    }
   },
   "all": {
    "baseline": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
+    "accuracy": 0.6480836236933798,
+    "brier": 0.2185498599960816,
+    "log_loss": 0.6282113292856288,
     "missing": 0,
-    "n": 0,
+    "n": 861,
     "rule": "Elo favourite at its Elo-only probability",
-    "stated": null
+    "stated": 0.6556446126425065
    },
    "calibration": [
     {
      "hi": 0.55,
      "lo": 0.5,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 155,
+     "realized": 0.5741935483870968,
+     "stated": 0.5232607952756623
     },
     {
      "hi": 0.6,
      "lo": 0.55,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 119,
+     "realized": 0.4957983193277311,
+     "stated": 0.5728419047328753
     },
     {
      "hi": 0.65,
      "lo": 0.6,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 127,
+     "realized": 0.5826771653543307,
+     "stated": 0.626138322814653
     },
     {
      "hi": 0.7,
      "lo": 0.65,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 109,
+     "realized": 0.6880733944954128,
+     "stated": 0.675269912468801
     },
     {
      "hi": 0.75,
      "lo": 0.7,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 103,
+     "realized": 0.6601941747572816,
+     "stated": 0.725150297377391
     },
     {
      "hi": 0.8,
      "lo": 0.75,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 80,
+     "realized": 0.725,
+     "stated": 0.777585645652568
     },
     {
      "hi": 0.85,
      "lo": 0.8,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 160,
+     "realized": 0.825,
+     "stated": 0.8169193880326102
     },
     {
      "hi": 0.9,
      "lo": 0.85,
-     "n": 0,
-     "realized": null,
-     "stated": null
+     "n": 8,
+     "realized": 0.75,
+     "stated": 0.8574312766097002
     },
     {
      "hi": 0.95,
@@ -290,15 +311,20 @@
    ],
    "gate": {
     "gated": 0,
-    "gated_share": null,
+    "gated_share": 0.0,
     "would_be": null
    },
    "model": {
-    "accuracy": null,
-    "brier": null,
-    "log_loss": null,
-    "n": 0,
-    "stated": null
+    "accuracy": 0.6515679442508711,
+    "brier": 0.2175277444087334,
+    "log_loss": 0.6248173280797462,
+    "n": 861,
+    "stated": 0.6699901068149501
+   },
+   "origins": {
+    "n_live": 0,
+    "n_published": 9,
+    "n_reconstructed": 852
    }
   }
  }
