@@ -25,6 +25,9 @@ UA = ("Faceoff-CS2-insights/0.2 (non-commercial fan analytics; "
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
 CACHE = os.path.join(paths.RAW, "pages")
+# title -> the cache file holding its newest text, written with the cache (write_index, before
+# db/datasync.py pushes it): a site build reads it instead of every cached page (FACEOFF_DATA_STORE=neon)
+INDEX_FILE = os.path.join(paths.RAW, "pages_index.json")
 MIN_GAP = 2.5
 _last = [0.0]
 # Daily refresh (pipeline/daily_refresh.py): pages named here are re-fetched
@@ -71,6 +74,8 @@ def query(params, offline=False, refresh=False):
     k, qs = _key(params)
     path = os.path.join(CACHE, k + ".json")
     cached = {}
+    if not os.path.exists(path):
+        _from_store(path)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             cached = json.load(f)
@@ -152,6 +157,14 @@ _PAGE_INDEX = None
 _MISSING = {}              # title -> fetch time of a response saying the page does not exist
 
 
+def _from_store(path):
+    """A cache file this working copy lacks, from the database (db/datastore.py) when on
+    demand reads are on (FACEOFF_DATA_STORE=neon: a site build pulls no page cache)."""
+    import datastore
+    if datastore.lazy():
+        datastore.fetch(datastore.rel(path))
+
+
 def cached_pages():
     """{requested or resolved title: (fetched, wikitext)} across EVERY cached
     revisions response, newest fetch wins. Lets offline reads find a page no
@@ -159,17 +172,113 @@ def cached_pages():
     batch, and so the cache key, of the last batch)."""
     global _PAGE_INDEX
     if _PAGE_INDEX is None:
-        idx = {}
-        _MISSING.clear()
-        if os.path.isdir(CACHE):
-            for fn in sorted(os.listdir(CACHE)):
-                with open(os.path.join(CACHE, fn), encoding="utf-8") as f:
-                    _index_add(idx, json.load(f))
-        _PAGE_INDEX = idx
+        import datastore
+        if datastore.lazy() and os.path.exists(INDEX_FILE):
+            _PAGE_INDEX = _LazyPages(INDEX_FILE)   # a build: read pages one by one, on first use
+            return _PAGE_INDEX
+        if datastore.lazy():   # no title index: fetch the whole cache this copy lacks
+            datastore.fetch_all(datastore.rel(CACHE) + "/")
+        _PAGE_INDEX = _full_index()[0]
     return _PAGE_INDEX
 
 
-def _index_add(idx, rec):
+def _full_index():
+    """(idx, src, scan): cached_pages() over every cache file, title -> the file it came from,
+    and the files the whole-cache scans read (template expansions, redirects:
+    collect_liquipedia.cached_aliases / cached_team_icons / cached_page_redirects)."""
+    idx, src, scan = {}, {}, []
+    _MISSING.clear()
+    if os.path.isdir(CACHE):
+        for fn in sorted(os.listdir(CACHE)):
+            with open(os.path.join(CACHE, fn), encoding="utf-8") as f:
+                rec = json.load(f)
+            _index_add(idx, rec, src, fn)
+            resp = rec.get("response", {})
+            if "expandtemplates" in resp or resp.get("query", {}).get("redirects"):
+                scan.append(fn)
+    return idx, src, scan
+
+
+_SCAN_READY = [False]
+
+
+def scan_ready():
+    """Before a scan of the whole cache (os.listdir(CACHE)) in a site build: fetch the files
+    such scans read, listed in INDEX_FILE. A no-op outside on-demand reads."""
+    import datastore
+    if _SCAN_READY[0] or not datastore.lazy():
+        return
+    _SCAN_READY[0] = True
+    if not os.path.exists(INDEX_FILE):
+        datastore.fetch_all(datastore.rel(CACHE) + "/")
+        return
+    with open(INDEX_FILE, encoding="utf-8") as f:
+        files = json.load(f).get("scan", [])
+    for fn in files:
+        path = os.path.join(CACHE, fn)
+        if not os.path.exists(path):
+            _from_store(path)
+
+
+def write_index():
+    """Write INDEX_FILE from the whole cache: {"titles": {title: [fetched, file]}, "missing":
+    {title: fetched}, "scan": [files the whole-cache scans read]}; rewritten only when it
+    changes. Returns True when it was written."""
+    idx, src, scan = _full_index()
+    doc = {"titles": {t: [idx[t][0], src[t]] for t in sorted(idx)}, "missing": dict(sorted(_MISSING.items())),
+           "scan": scan}
+    body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    try:
+        with open(INDEX_FILE, "rb") as f:
+            if f.read() == body:
+                return False
+    except OSError:
+        pass
+    with open(INDEX_FILE, "wb") as f:
+        f.write(body)
+    return True
+
+
+class _LazyPages(dict):
+    """cached_pages() for a site build: the titles from INDEX_FILE; a page's text is read
+    from its cache file (fetched from the database when this copy lacks it) on first use."""
+
+    def __init__(self, path):
+        super().__init__()
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        self._src = doc["titles"]
+        _MISSING.clear()
+        _MISSING.update(doc.get("missing", {}))
+
+    def __contains__(self, t):
+        return t in self._src
+
+    def __getitem__(self, t):
+        if not dict.__contains__(self, t):
+            path = os.path.join(CACHE, self._src[t][1])   # KeyError for a title not in the cache
+            if not os.path.exists(path):
+                _from_store(path)
+            with open(path, encoding="utf-8") as f:
+                one = {}
+                _index_add(one, json.load(f))
+            dict.__setitem__(self, t, one[t])
+        return dict.__getitem__(self, t)
+
+    def get(self, t, default=None):
+        return self[t] if t in self._src else default
+
+    def __iter__(self):
+        return iter(self._src)
+
+    def __len__(self):
+        return len(self._src)
+
+    def keys(self):
+        return self._src.keys()
+
+
+def _index_add(idx, rec, src=None, fn=None):
     q = rec.get("response", {}).get("query", {})
     pages = {p.get("title"): p for p in q.get("pages", {}).values()}
     alias = {r["from"]: r["to"] for r in q.get("normalized", []) + q.get("redirects", [])}
@@ -187,6 +296,8 @@ def _index_add(idx, rec):
         for n in names:
             if n not in idx or idx[n][0] < rec.get("fetched", ""):
                 idx[n] = (rec.get("fetched", ""), text)
+                if src is not None:
+                    src[n] = fn
 
 
 def wikitext(titles, offline=False, strict=True):

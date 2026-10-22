@@ -8,11 +8,14 @@
 # is why this runs every 15 minutes (a skipped run costs at most one more wait)
 # and why "Run workflow" exists as the manual push.
 #
-# This job commits DATA only, after the same quality gates as the daily run.
-# It does not rebuild the site: Vercel does that on every push (buildCommand
-# builds the bundle first), and the daily run keeps the pre-commit build check.
-# Skipping the ~5 min bundle build here keeps a live update at about 1 minute
-# from Liquipedia to the repo.
+# This job publishes DATA only (to Neon, db/datasync.py), after the same quality gates as
+# the daily run, then starts a site rebuild with the Vercel deploy hook (the build reads
+# Neon); the daily run keeps the pre-publish build check. Skipping the ~5 min bundle build
+# here keeps a live update at about 1 minute from Liquipedia to Neon.
+#
+# Neon is not woken by a quiet run: the data working copy comes from the Actions cache that
+# every refresh saves after it publishes, and the database is contacted only when this run
+# changed a file (or no cached copy exists).
 name: Live tournament refresh
 
 on:
@@ -36,7 +39,7 @@ concurrency:
 
 jobs:
   live:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       # the branch tip, not the triggering commit: a run queued behind another refresh
@@ -49,10 +52,26 @@ jobs:
         with:
           python-version: "3.12"
 
-      # psycopg for the Postgres copy (db/pgsync.py) only; a PyPI outage costs one skipped sync
+      # psycopg: the data lives in Neon (db/datastore.py)
       - name: Install the Postgres driver
-        run: |
-          python -m pip install -r requirements.txt || echo "::warning::psycopg not installed: postgres sync skipped"
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore the data working copy
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      # only without a cached copy (first run, or evicted): a quiet run must not wake Neon
+      - name: Pull the data from Neon (no cached copy)
+        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Refresh the live tournament pages (1 to 3 requests; exits at once when nothing is live)
         id: refresh
@@ -60,44 +79,68 @@ jobs:
           set -o pipefail
           python pipeline/daily_refresh.py --live ${{ inputs.force && '--force' || '' }} 2>&1 | tee /tmp/steplog-refresh.txt
 
+      # what this run changed, from the working copy alone (no database access)
+      - name: Did the data change?
+        id: local
+        run: python db/datasync.py local
+
       - name: Data quality gates
         id: gates
+        if: ${{ steps.local.outputs.dirty == 'true' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          if git diff --quiet -- data; then
-            echo "No data changes."
-            echo '{"passed": true, "note": "no data changes"}' > /tmp/gates.json
-            exit 0
-          fi
           set -o pipefail
-          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
-
-      - name: Build the SQLite copy (data/faceoff.db)
-        run: python pipeline/build_db.py
+          python checks/data_gates.py --old-store 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
 
       # Dual-write to Postgres (Neon): series, maps and results (no bundle here, so no
       # picks). Always exits 0; when the data files are unchanged since the last good
       # sync it does not connect at all, so a quiet 15-minute run never wakes Neon.
       - name: Sync the Postgres copy
+        if: ${{ steps.local.outputs.dirty == 'true' }}
         continue-on-error: true
         run: python db/pgsync.py
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      - name: Commit and push changed data
+      # compare and set: a file another run changed meanwhile is skipped and named (exit 3), and
+      # the working copy is then re-pulled so the next run starts from what Neon holds
+      - name: Publish the data to Neon
         id: push
+        if: ${{ steps.local.outputs.dirty == 'true' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           exec > >(tee /tmp/steplog-push.txt) 2>&1
-          git config user.name "faceoff-refresh-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then
-            echo "No data changes."
+          rc=0
+          python db/datasync.py push || rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "::warning::some data files were skipped (changed by another run meanwhile)"
+            python db/datasync.py pull --reset
+          elif [ "$rc" != "0" ]; then
+            exit "$rc"
+          fi
+
+      - name: Rebuild the site
+        if: ${{ steps.push.outputs.changed == 'true' }}
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with this data"
             exit 0
           fi
-          git commit -m "Live data refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          # on a conflict in the data files keep this run's own fresh fetch (-X theirs = the commit being replayed)
-          git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}"
-          git push
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
+
+      # the working copy as published (or as pulled), for the next run
+      - name: Save the data working copy
+        if: ${{ !cancelled() && (steps.push.outcome == 'success' || (steps.local.outputs.dirty == 'false' && steps.cache.outputs.cache-matched-key == '')) }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Open an issue when the gates fail
         if: failure() && steps.gates.outcome == 'failure'

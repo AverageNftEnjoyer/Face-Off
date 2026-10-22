@@ -14,14 +14,17 @@ publish time, the recorder
      (model/vrs_ref.py, published before the state day) and active five, and
      the context features as read through the Context API (coverage, roster
      together, profile) as of the state day;
-  2. recomputes the probability from that engine input under the current
-     model and checks it against the published value (rounded as the page
-     rounds it), so the ledger holds what was published and the snapshot
-     really produced it; a mismatch is an error and nothing is recorded for
-     the match;
-  3. writes a new entry unless the match's open entry already has the same
-     state_hash and model_key (idempotent re-runs); a changed state or model
-     supersedes the open entry, which stays in the ledger.
+  2. recomputes the raw probability from that engine input under the current
+     model, maps it with the calibration version the build published under
+     (ledger-inputs.json's calibration_version, model/calibration.py, ADR-L5)
+     and checks it against the published value (rounded as the page rounds
+     it), so the ledger holds what was published and the snapshot really
+     produced it; a mismatch is an error and nothing is recorded for the match;
+  3. writes a new entry (raw_probability, published_probability and
+     calibration_version stamped) unless the match's open entry already has
+     the same state_hash, model_key and calibration version (idempotent
+     re-runs); a changed state, model or map supersedes the open entry, which
+     stays in the ledger.
 
 Live only (ADR-L1; the historical record is ledger_backfill's, ADR-L3): a
 bundle built more than MAX_PUBLISH_AGE_H ago, dated before its own data, from
@@ -120,9 +123,11 @@ def context_api():
     return CA.load()
 
 
-def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new_id=None):
+def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new_id=None, cal_path=None):
     """-> (records to append, report). `api` "load" reads the Context API (when
-    its flag is on); `index` is pgsync.series_index() (built when None)."""
+    its flag is on); `index` is pgsync.series_index() (built when None);
+    `cal_path` the calibration artifact (default data/calibration.json)."""
+    import calibration as CAL
     import pgsync
     import predictor
     now = now or datetime.now(timezone.utc)
@@ -133,6 +138,12 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
         rep["refused"] = why
         return [], rep
     at = parse_ts(bundle["generated_at"])
+    cal_n = inputs.get("calibration_version", 0)
+    try:
+        cal = CAL.get(cal_n, CAL.load(cal_path or CAL.PATH) if cal_n else None)
+    except (OSError, ValueError, KeyError) as x:
+        rep["errors"].append(f"the build's calibration version {cal_n} cannot be read ({x}): nothing recorded")
+        return [], rep
     mv = mv or LC.model_version()
     mkey = LC.model_key(mv)
     if api == "load":
@@ -162,15 +173,18 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
             continue
         bo = m.get("bo") or 3
         inp = got["input"]
-        prob_a = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(inp))), bo)
+        raw_a = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(inp))), bo)
+        prob_a = CAL.apply(cal, raw_a)
         pub, places, scoreline = published(m["pred"], bo)
         if abs(round(prob_a, places) - pub) > 10 ** -(places + 2):
-            rep["errors"].append(f"{name}: published {pub} but its engine input gives {prob_a!r}")
+            rep["errors"].append(f"{name}: published {pub} but its engine input gives {prob_a!r} "
+                                 f"(raw {raw_a!r}, calibration version {cal_n})")
             continue
         snap = snapshot(inp, got["day"], api)
         sh = LC.state_hash(snap)
         old = force.get(key)
-        if old and old["state_hash"] == sh and LC.model_key(old["model_version"]) == mkey:
+        if (old and old["state_hash"] == sh and LC.model_key(old["model_version"]) == mkey
+                and LC.calibration_version(old) == cal_n):
             rep["unchanged"] += 1
             continue
         sid, _ = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"])
@@ -185,13 +199,14 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
                           "day": m["day"], "start": m.get("when")},
             "published_at": iso(at), "model_version": mv,
             "probability": prob_a if pick == m["t1"] else 1.0 - prob_a, "prob_a": prob_a,
+            "raw_probability": raw_a, "published_probability": prob_a, "calibration_version": cal_n,
             "baseline_prob_a": m["pred"].get("q"), "pick": pick, "scoreline": scoreline,
             "gate_state": dict(LC.GATE_RESERVED), "state_snapshot": snap, "state_hash": sh,
             "input_hash": LC.input_hash(inp),
         })
         if old:
             out.append({"kind": "status", "prediction_id": old["prediction_id"], "status": "superseded",
-                        "at": iso(at), "reason": "re-published: state or model changed", "by": pid})
+                        "at": iso(at), "reason": "re-published: state, model or calibration changed", "by": pid})
             rep["superseded"] += 1
         rep["recorded"].append(name)
     return out, rep

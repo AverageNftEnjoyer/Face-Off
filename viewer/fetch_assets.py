@@ -403,7 +403,7 @@ def main():
 
     out = {"fetched_for": as_of.isoformat(), "event": EVENT,
            "event_logos": {e["slug"]: fetch(ev_urls.get(e["logo_file"]), "events/" + file_slug(e["slug"])) for e in evs},
-           "teams": recs, "icons": icons,
+           "teams": recs, "icons": dict(sorted(icons.items())),   # sorted: set order varies per run
            "maps": maps, "flags": flag_paths}
     with open(os.path.join(HERE, "assets.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

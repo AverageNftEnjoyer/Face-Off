@@ -286,6 +286,7 @@ def cached_aliases():
     reproducing the exact request text. data/team_aliases.json is an OUTPUT
     only (never read back), so a bad run cannot poison later runs."""
     alias = {}
+    lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
         for fn in sorted(os.listdir(lpfetch.CACHE)):
             with open(os.path.join(lpfetch.CACHE, fn), encoding="utf-8") as f:
@@ -305,6 +306,7 @@ def cached_team_icons():
     expandtemplates response. Covers teams with no Liquipedia team page
     (their template carries an icon, or Liquipedia's default one)."""
     out = {}
+    lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
         for fn in sorted(os.listdir(lpfetch.CACHE)):
             with open(os.path.join(lpfetch.CACHE, fn), encoding="utf-8") as f:
@@ -327,6 +329,7 @@ def cached_page_redirects():
     how codes and page names are looked up. Namespaced (Template:, File:) and
     sub-page redirects (maps, tournaments) are left out."""
     out = {}
+    lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
         for fn in sorted(os.listdir(lpfetch.CACHE)):
             with open(os.path.join(lpfetch.CACHE, fn), encoding="utf-8") as f:

@@ -9,7 +9,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["data/**"]      # the refresh bots' data-only commits have their own gates
+    paths-ignore: ["data/raw/media/**", "viewer/assets.json"]   # the refresh bots' image commits have their own gates
   pull_request:
   workflow_dispatch: {}
 
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -27,6 +27,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # the data lives in Neon (db/datastore.py): the refreshes' cached working copy, then
+      # exactly what Neon holds (secrets are not given to pull requests from forks)
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Tests
         run: python -m unittest discover -s tests
@@ -46,7 +65,7 @@ jobs:
   # (carry-over, round trip, no-op save) and the dual-write's live tests. A throwaway
   # postgres service, never Neon.
   ledger-postgres:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -70,6 +89,22 @@ jobs:
 
       - name: Install the Postgres driver
         run: python -m pip install -r requirements.txt
+
+      # some of these tests read the data working copy (data/matches.json ...): the same
+      # restore + pull as the check job, from Neon (the job's own DATABASE_URL is the throwaway service)
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Ledger and database tests on Postgres
         run: python -m unittest -v tests.test_prediction_ledger tests.test_db_pipeline tests.test_db_schema tests.test_context_plane.TestContextStorePostgres

@@ -1,12 +1,15 @@
 # Prediction ledger: contract (Stage 1)
 
-Status: frozen 2026-10-22, schema version 2 (`ledger/ledger_contract.py`
-`SCHEMA_VERSION`; 2 adds `origin`, `source`, `recorded_at`, `pit_caveats`).
+Status: frozen 2026-10-22, schema version 3 (`ledger/ledger_contract.py`
+`SCHEMA_VERSION`; 2 adds `origin`, `source`, `recorded_at`, `pit_caveats`;
+3 adds `raw_probability`, `published_probability`, `calibration_version`,
+ADR-L5).
 Decisions are in ADR-L1 (`adr-l1-ledger-append-only.md`), ADR-L2
 (`adr-l2-state-hash.md`), ADR-L3 (`adr-l3-ledger-backfill.md`, the
 historical backfill, superseding ADR-L1 §3) and ADR-L4
 (`adr-l4-ledger-store-postgres.md`, the Postgres store, superseding ADR-L1's
-file and git-prefix check).
+file and git-prefix check) and ADR-L5 (`adr-l5-recalibration.md`, the
+calibration layer, Stage 2).
 
 The ledger records every call the site publishes for an unplayed rated match,
 scores each one once the match is played, and reports live metrics from those
@@ -120,8 +123,11 @@ Until the checkpoint exists, `ledger_refresh` refuses to run.
 | `pit_caveats` | known point-in-time weaknesses of the inputs (`PIT_CAVEATS`; see "Backfill"), `[]` for live and published entries |
 | `published_at` | live: the bundle's `generated_at`; published: the commit's time; reconstructed: null (UTC) |
 | `model_version` | `{code, config, git}`; the key is `code-config` (ADR-L2); a published entry carries its commit's model |
-| `probability` | the pick's win probability for the match's format, at full precision: BO3 `p_a_exact`, BO1 `p_a_bo1_exact`, BO5 `p_a_bo5_exact` |
+| `probability` | the pick's PUBLISHED win probability for the match's format, at full precision: the calibration map of BO3 `p_a_exact`, BO1 `p_a_bo1_exact` or BO5 `p_a_bo5_exact` |
 | `prob_a` | the same for team_a |
+| `raw_probability` | schema 3: team_a's engine probability before the map |
+| `published_probability` | schema 3: team_a's published probability (= `prob_a`) |
+| `calibration_version` | schema 3: the map's version (`data/calibration.json`; 0 = the identity). Before schema 3 none of the three exists: raw = published, version 0 |
 | `baseline_prob_a` | Elo-only probability for team_a as published (pred `q`). The baseline. |
 | `pick` | team_a when the published probability is ≥ 0.5, else team_b (the page's rule) |
 | `scoreline` | the published most likely scoreline, from team_a's side |
@@ -219,9 +225,12 @@ time.
 
 - **model:** n, accuracy (the pick won), mean log loss, mean Brier, mean
   stated probability.
-- **calibration:** 10 buckets of the pick's probability, each 0.05 wide over
-  [0.5, 1]. For each bucket: n, stated (mean probability) and realized (share
-  won).
+- **calibration:** 10 buckets of the pick's published probability, each 0.05
+  wide over [0.5, 1]. For each bucket: n, stated (mean probability) and
+  realized (share won).
+- **raw:** `model` and `calibration` again on the RAW probability (before the
+  map, ADR-L5), each call's pick being the raw favourite: the calibration
+  layer's live effect is the difference from the two lines above.
 - **baseline:** pick-the-favourite on the same entries, where the favourite is
   the Elo favourite and its probability is the Elo-only one
   (`baseline_prob_a`). Same metrics; `missing` counts entries without one.
@@ -237,6 +246,18 @@ time.
   - `unscored`: series with an entry that is not scored yet;
   - `backfill` (once the ledger has backfilled entries): the floor, and by
     name every rated series from the floor through go-live with no entry.
+
+## Calibration (ADR-L5)
+
+The published probability is `model/calibration.py`'s map of the raw one,
+under the version in force when the build started (`data/calibration.json`,
+refitted daily by `ledger/ledger_refit.py`). The build stamps that version in
+`viewer/ledger-inputs.json`; the recorder recomputes raw from the engine input,
+applies that version's map and checks the published value, then stamps all
+three fields. A new version supersedes the open entries whose published value
+it changes. The verifier recomputes raw from the snapshot, applies the stamped
+version's map and compares with the stored published value; every version ever
+minted stays in the artifact. Rollback: `CONFIG["calibration_enabled"] = False`.
 
 ## Verification (critical set)
 
@@ -255,6 +276,10 @@ time.
 | N3 idempotency | `TestPostgresStore.test_n3_rerun_inserts_nothing_and_duplicates_are_refused`, `test_n3_a_call_that_changes_back_is_recorded` (live) |
 | N4 checkpoint | `TestPostgresStore.test_n4_checkpoint_round_trip` (live) |
 | no fallback | `TestStoreWithoutDatabase` |
+| C1 refit leakage | `tests/test_calibration.py` `TestC1Leakage` |
+| C2 identity fallback | `TestC2IdentityFallback` |
+| C3 gate, both ways | `TestC3Gate` |
+| C4 map properties, version round trip | `TestC4MapAndVersions` |
 
 Live tests run with `FACEOFF_PG_TESTS=1` and a `DATABASE_URL`, in a throwaway
 schema; CI's `ledger-postgres` job runs them on a `postgres:18` service.

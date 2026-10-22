@@ -3,8 +3,9 @@
 ledger_contract.py -- the frozen contract of the prediction ledger (Stage 1):
 the entry schema, the state and model fingerprints, the scoring rules and the
 metric definitions. Design and decisions: docs/architecture/prediction-ledger.md,
-ADR-L1 (append-only), ADR-L2 (state hash, audit flags) and ADR-L3 (the labelled
-historical backfill, superseding ADR-L1's no-retroactivity rule).
+ADR-L1 (append-only), ADR-L2 (state hash, audit flags), ADR-L3 (the labelled
+historical backfill, superseding ADR-L1's no-retroactivity rule) and ADR-L5
+(the calibration layer: raw vs published probability).
 
 Every other ledger module reads its constants and hashes from here, so a change
 to what an entry means is a change to this file (and to SCHEMA_VERSION).
@@ -24,9 +25,15 @@ ENTRY (ledger_store.materialize gives one per prediction_id):
   published_at    when the call was published (live: the bundle's generated_at;
                   published: the commit's time), UTC; None for reconstructed
   model_version   {code, config, git}  (model_version())
-  probability     the picked team's win probability at full precision
-  prob_a          team_a's win probability at full precision (prob_a = probability
-                  when team_a is the pick)
+  probability     the picked team's PUBLISHED win probability at full precision
+  prob_a          team_a's published win probability at full precision (prob_a =
+                  probability when team_a is the pick)
+  raw_probability       (schema 3) team_a's engine probability before the map
+  published_probability (schema 3) team_a's published probability (= prob_a):
+                  the calibration version's map of raw_probability
+  calibration_version   (schema 3) the map's version (model/calibration.py); 0 is
+                  the identity. Entries before schema 3 carry none of the three:
+                  raw = published, version 0 (raw_prob_a, calibration_version)
   baseline_prob_a the Elo-only expectation for team_a, as published (pred "q"):
                   the pick-the-favourite baseline
   pick, scoreline the page's pick (team_a when prob_a >= 0.5) and its most likely
@@ -49,7 +56,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 
-SCHEMA_VERSION = 2            # 2: origin, source, recorded_at, pit_caveats (ADR-L3)
+SCHEMA_VERSION = 3            # 2: origin, source, recorded_at, pit_caveats (ADR-L3);
+                              # 3: raw_probability, published_probability, calibration_version (ADR-L5)
 LEDGER = "postgres"           # the store: the prediction_ledger table (ADR-L4); ledger_store targets
 CHECKPOINT_PATH = os.path.join(paths.DATA, "ledger_checkpoint.json")   # committed head of the table
 LEGACY_JSONL = "data/prediction_ledger.jsonl"   # the file store before ADR-L4 (in git history; the import's source)
@@ -94,6 +102,16 @@ LL_EPS = 1e-15                 # log loss clamp (a certain call that loses is fi
 def origin(e):
     """An entry's origin; schema-1 entries (no field) are live."""
     return e.get("origin", "live")
+
+
+def raw_prob_a(e):
+    """team_a's raw engine probability; before schema 3 the published one (identity)."""
+    return e.get("raw_probability", e["prob_a"])
+
+
+def calibration_version(e):
+    """The calibration version an entry was published under; 0 (identity) before schema 3."""
+    return e.get("calibration_version", 0)
 
 
 def pit_caveats(engine_input, entry_origin):

@@ -62,8 +62,8 @@ def report_md(diffs):
              "",
              "The roster scraper found changes. **Do not auto-apply.** Review each",
              "entry, then promote with: `python pipeline/promote_rosters.py --yes`",
-             "(it rebuilds the candidate from the committed cache), and commit",
-             "data/roster_events.json.",
+             "(after `python db/datasync.py pull`; it rebuilds the candidate from the page cache),",
+             "then publish data/roster_events.json with `python db/datasync.py push`.",
              "",
              f"{len(diffs)} difference(s):", ""]
     for kind, team, tour, detail in diffs:

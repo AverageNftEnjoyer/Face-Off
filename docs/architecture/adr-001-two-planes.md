@@ -78,7 +78,8 @@ third output. It is not a prediction:
   `all_tier` on and `lower_w = 0.25` (`viewer/sim_build.py`). A B-tier or
   qualifier series moves its Elo at a quarter of an S/A series (the best variant
   of the 2026-10-13 and 2026-10-22 re-tests), and counts fully as form, map
-  records and veto evidence. The map pool stays the S/A one.
+  records and veto evidence. The map pool stays the S/A one. Its win chances go
+  through the calibration version in force (ADR-L5), as the page's own calls do.
 - Its odds are static files (`sim/index.json`, `sim/teams/<slug>.json`), built
   beside the page and never part of the bundle. The page shows them with no
   pick and the label "Simulation, not a prediction".

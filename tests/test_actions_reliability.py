@@ -39,7 +39,7 @@ class TestValidatorSurvivesRefusals(unittest.TestCase):
         with mock.patch.object(vf, "ROOT", tmp), \
                 mock.patch.object(vf, "site_hash", return_value="h"), \
                 mock.patch.object(vf, "local_hash", return_value="h"), \
-                mock.patch.object(vf, "minutes_since_data_commit", return_value=999), \
+                mock.patch.object(vf, "minutes_since_data_update", return_value=999), \
                 mock.patch.object(vf, "live_pages_behind", return_value=behind), \
                 mock.patch.object(dr, "live_titles", return_value={"Live Cup"}), \
                 mock.patch.object(dr, "overdue_matches", return_value=list(overdue)), \

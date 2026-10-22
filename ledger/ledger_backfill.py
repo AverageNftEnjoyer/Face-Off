@@ -267,6 +267,8 @@ def entry(t, origin, prob_a, scoreline, baseline, mv, snap, source, published_at
                       "best_of": t["bo"], "day": m["day"], "start": m.get("when")},
         "published_at": published_at, "model_version": mv,
         "probability": prob_a if pick == m["t1"] else 1.0 - prob_a, "prob_a": prob_a,
+        # pre-calibration calls (ADR-L5): raw = published, the identity version
+        "raw_probability": prob_a, "published_probability": prob_a, "calibration_version": 0,
         "baseline_prob_a": baseline, "pick": pick, "scoreline": scoreline,
         "gate_state": dict(LC.GATE_RESERVED), "state_snapshot": snap, "state_hash": LC.state_hash(snap),
         "input_hash": LC.input_hash(inp),

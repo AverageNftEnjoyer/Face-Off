@@ -24,7 +24,8 @@ team with at least SIM_MIN_SERIES series (all tiers) in the last SIM_DAYS.
                                  first: [date, opponent, won 0|1, score, tier]
   OUT_DIR/sim/teams/<slug>.json  {v, n, p: {opponent: pred}}: the team as
                                  team A against every other team (the page's
-                                 pair format, build_viewer.compact, plus fx and
+                                 pair format, build_viewer.compact under the
+                                 calibration version in force, plus fx and
                                  both teams' 90-day map records in mr)
 
 Team files no longer in the index are removed. Work is split across CPU
@@ -46,6 +47,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
 import build_viewer as bv  # noqa: E402
+import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
 import events as E  # noqa: E402
 import predictor as pr  # noqa: E402
 
@@ -58,6 +60,7 @@ BUNDLE = os.path.join(paths.ROOT, "viewer", "data-bundle.json")
 _H = None          # the simulator's history, built once before the workers fork
 _ASOF = None
 _TEAMS = []
+_CAL = CAL.IDENTITY   # the calibration version in force, as the page's own calls use it
 
 
 def history(as_of):
@@ -91,7 +94,7 @@ def form(team, top, lower, as_of, k=5):
 
 def pair(a, b):
     inp, _ = _H.features({"team_a": a, "team_b": b, "date": _ASOF.isoformat(), "event_title": None})
-    out = bv.compact(pr.predict_match(inp))
+    out = bv.compact(pr.predict_match(inp), 3, _CAL)
     out["fx"] = bv.evidence(_H, inp, _ASOF)
     out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
     out["dy"] = _ASOF.isoformat()
@@ -104,8 +107,9 @@ def team_file(a):
 
 
 def build(out_dir, check=False):
-    global _H, _ASOF, _TEAMS
+    global _H, _ASOF, _TEAMS, _CAL
     bundle = bv.load_bundle(BUNDLE)
+    _CAL = CAL.in_force()
     _ASOF = date.fromisoformat(bundle["data"]["as_of"])
     # veto steps name maps by their index in the page's DATA.vmaps: the same list, in the same order
     bv.VMAPS[:] = bundle["data"]["vmaps"]

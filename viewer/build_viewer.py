@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
+import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
 import event_art as EA  # noqa: E402  (generated per-tournament key art)
 import events as E  # noqa: E402
 import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
@@ -197,7 +198,12 @@ def veto_code(log):
     return "".join(out)
 
 
-def compact(r, bo=3):
+def _rescale(s, p, q):
+    """Scoreline chances for one side's total moved from p to q (each side kept in proportion)."""
+    return [x * q / p if p else q / len(s) for x in s]
+
+
+def compact(r, bo=3, cal=CAL.IDENTITY):
     """Engine output trimmed to what the page draws.
 
     Probabilities stay at full precision, except the BO5 per-map chances
@@ -205,15 +211,30 @@ def compact(r, bo=3):
     teams, a map, the four scorelines) with largest-remainder rounding so the
     labels add to 100.00. v1 / v5 are the BO1 / BO5 vetoes in veto_code form;
     the BO1 map chance is p, and the BO5 maps are v5's picks and decider.
+
+    `cal` is the calibration version in force (model/calibration.py): the
+    series win chances (p, pf) and their bands are its map of the engine's raw
+    values, and each side's scorelines are rescaled to that side's mapped
+    chance. Per-map chances stay raw. The identity map changes nothing.
     """
     s = r["series_probs_exact"]
     fac = {f["factor"]: f["marginal_pp"] for f in r["factor_breakdown"]}
     v5 = r.get("veto_bo5")
+    m = lambda x: CAL.apply(cal, x)  # noqa: E731
+    p, s, s5 = r["p_a_exact"], [s["p_2_0"], s["p_2_1"], s["p_1_2"], s["p_0_2"]], None
+    if bo == 5:
+        s5 = [r["series_probs_bo5_exact"][k] for k in pr.BO5_KEYS]
+    if not cal["identity"]:
+        s = _rescale(s[:2], p, m(p)) + _rescale(s[2:], 1 - p, 1 - m(p))
+        if s5:
+            p5 = r["p_a_bo5_exact"]
+            s5 = _rescale(s5[:3], p5, m(p5)) + _rescale(s5[3:], 1 - p5, 1 - m(p5))
+    band = lambda b: b if cal["identity"] else [round(m(x), 3) for x in b]  # noqa: E731
     return {
-        "p": r["p_a_exact"],
-        "b": r["confidence_interval"],
+        "p": m(p),
+        "b": band(r["confidence_interval"]),
         "r": r["reliability"][0],
-        "s": [s["p_2_0"], s["p_2_1"], s["p_1_2"], s["p_0_2"]],
+        "s": s,
         "vm": r["veto_maps"], "vp": r["map_probs_exact"],
         "v": [re.sub(r"^(A|B) (bans|picks) ", lambda m: m.group(1) + ("-" if m.group(2) == "bans" else "+"), x)
               .replace(" (permaban)", "").replace("decider: ", "D") for x in r["veto_log"]],
@@ -221,11 +242,11 @@ def compact(r, bo=3):
         "w": r["warnings"],
         "v1": veto_code(r["veto_bo1"]["veto_log"]),
         # win chance and likely range by series length: [BO1, BO5] (p / b above are BO3)
-        "pf": [round(r["p_a_bo1_exact"], 6), round(r["p_a_bo5_exact"], 6)],
-        "bf": [r["confidence_interval_bo1"], r["confidence_interval_bo5"]],
+        "pf": [round(m(r["p_a_bo1_exact"]), 6), round(m(r["p_a_bo5_exact"]), 6)],
+        "bf": [band(r["confidence_interval_bo1"]), band(r["confidence_interval_bo5"])],
         **({"v5": veto_code(v5["veto_log"]), "p5": [round(p, 5) for p in v5["map_probs_exact"]]} if v5 else {}),
         # best-of-five matches also carry the exact BO5 scorelines (3-0 .. 0-3)
-        **({"s5": [r["series_probs_bo5_exact"][k] for k in pr.BO5_KEYS]} if bo == 5 else {}),
+        **({"s5": s5} if bo == 5 else {}),
     }
 
 
@@ -243,6 +264,9 @@ VD_JOBS = []                  # (prediction dict, engine input), filled by predi
 # event match id -> {"day", "input"}: the engine input behind each unplayed match's call, as
 # predicted (a JSON copy); build_bundle writes it beside the bundle for the prediction ledger
 PUBLISHED_INPUTS = {}
+# the calibration version every call of this build is published under: read once, at the
+# start of build_data (no mid-build swaps); the identity until then (ADR-L5)
+CALIBRATION = CAL.IDENTITY
 MARG_KEYS = {3: ("picked_a", "picked_b", "decider", "banned_a", "banned_b"),
              1: ("decider", "banned_a", "banned_b")}
 
@@ -420,7 +444,7 @@ def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False, ke
         inp["veto_ev_b"] = h.veto_evidence(b, day, pool)
     if keep is not None:
         keep["input"] = json.loads(json.dumps(inp))
-    out = compact(pr.predict_match(inp), bo)
+    out = compact(pr.predict_match(inp), bo, CALIBRATION)
     out["fx"] = evidence(h, inp, day)
     if recs:
         out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
@@ -573,6 +597,8 @@ def build_data():
     (bundle builds pin generated_at via FACEOFF_GENERATED_AT for byte-exact
     reproducibility).
     """
+    global CALIBRATION
+    CALIBRATION = CAL.in_force()
     assets = json.load(open(os.path.join(HERE, "assets.json"), encoding="utf-8"))
     all_matches = sorted(bt.load_matches(), key=lambda m: m["date"])
     events = sorted(E.discover(), key=lambda e: e["start"])

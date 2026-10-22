@@ -6,9 +6,14 @@ changes). Definitions: docs/architecture/prediction-ledger.md, "Metrics".
 
 Per window (rolling 30d and 90d by the match's date, up to the report's day,
 and all-time), over the scored entries:
-  model        n, accuracy, mean log loss, Brier, mean stated probability
-  calibration  10 buckets of the pick's probability over [0.5, 1]: n, stated
-               (mean probability), realized (share won)
+  model        n, accuracy, mean log loss, Brier, mean stated probability, of
+               the PUBLISHED probability (after the calibration map, ADR-L5)
+  calibration  10 buckets of the pick's published probability over [0.5, 1]:
+               n, stated (mean probability), realized (share won)
+  raw          the same model scores and calibration table on the engine's RAW
+               probability (before the map; = published before schema 3), each
+               call's pick being the raw favourite: the layer's live effect is
+               the difference between this line and the two above
   baseline     pick-the-favourite on the identical set: the Elo favourite at
                its Elo-only probability (the entry's baseline_prob_a)
   gate         the reserved gate field: entries carrying it, gated share (0
@@ -59,6 +64,15 @@ def model_rows(es):
     return [(e["probability"], e["outcome"]["winner"] == e["pick"]) for e in es]
 
 
+def raw_rows(es):
+    out = []
+    for e in es:
+        r, ref = LC.raw_prob_a(e), e["match_ref"]
+        fav = ref["team_a"] if r >= 0.5 else ref["team_b"]
+        out.append((max(r, 1.0 - r), e["outcome"]["winner"] == fav))
+    return out
+
+
 def baseline_rows(es):
     out = []
     for e in es:
@@ -72,7 +86,9 @@ def window(es):
     with_q = [e for e in es if e.get("baseline_prob_a") is not None]
     gated = [e for e in es if (e.get("gate_state") or {}).get("gated")]
     rows = model_rows(es)
+    raw = raw_rows(es)
     return {"model": scores(rows), "calibration": calibration(rows),
+            "raw": {"model": scores(raw), "calibration": calibration(raw)},
             "origins": {f"n_{o}": sum(1 for e in es if LC.origin(e) == o) for o in LC.ORIGINS},
             "baseline": dict(scores(baseline_rows(with_q)), missing=len(es) - len(with_q),
                              rule="Elo favourite at its Elo-only probability"),

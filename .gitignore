@@ -35,12 +35,14 @@ viewer/data-b.*.json
 *.html.js
 
 # --- data ---
-# Valve repository cache (tree and lineup pages): rebuilt by the collectors
-data/raw/valve/
-# Team logos and map art (trademarks of their owners). Kept so the hub can be
-# rebuilt offline; uncomment if this repo is public and you'd rather not
-# republish them (python viewer/fetch_assets.py downloads them again).
-# data/raw/media/
+# The data lives in Neon (table data_files; db/datastore.py, db/datasync.py): data/ is a
+# working copy (python db/datasync.py pull), never committed. Kept in git: the images
+# (team logos, map art, flags: data/raw/media/) and SOURCES.md.
+/data/*
+!/data/SOURCES.md
+!/data/raw/
+/data/raw/*
+!/data/raw/media/
 
 # --- site build output (Vercel builds it: see vercel.json) ---
 public/
@@ -55,7 +57,7 @@ viewer/notes-inputs.json
 viewer/ledger-inputs.json
 
 # --- supervised roster flow: built each refresh, reviewed via an issue, never committed ---
-# (pipeline/promote_rosters.py rebuilds the candidate from the committed cache)
+# (pipeline/promote_rosters.py rebuilds the candidate from the page cache)
 data/roster_events.candidate.json
 data/roster_diff.md
 .claude/worktrees/

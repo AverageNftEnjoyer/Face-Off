@@ -6,8 +6,14 @@ stdlib-only Python plus one static HTML page, rebuilt by GitHub Actions and
 served by Vercel.
 
 One rule governs the design: **`data/matches.json` is the only thing ingested
-as results; every number on the site is a pure function of the committed data,
+as results; every number on the site is a pure function of the published data,
 recomputed at build time.**
+
+**Where the data lives.** Neon (Postgres) is the record for every data file: the table
+`data_files` holds each file under `data/` (compressed, with its sha256), and `data/` on a
+machine or a runner is only a working copy that `db/datasync.py` pulls before a run and
+pushes back after it. Git holds no data except the images (`data/raw/media/`) and
+`data/SOURCES.md`. Design and the cut-over: `docs/data-in-neon.md`.
 
 **The wall.** Two data planes: the *rated plane* (`data/matches.json`) is the
 only input to Elo, the prediction blend and every published probability; the
@@ -38,13 +44,14 @@ Face-Off/
 ├── checks/             data-quality gates and freshness / consistency checks
 ├── viewer/             bundle + static page builder, page template, site media
 ├── api/                Vercel serverless functions: the on-demand notes endpoint
-├── db/                 Postgres (Neon) copy: schema, migrations, connection, the only SQL
+├── db/                 Postgres (Neon): schema, migrations, connection, the only SQL, the data store + sync
 ├── context/            context plane (B-tier and below): store, ingestion, API, data quality; never a model input
 ├── ledger/             prediction ledger: append-only record of every published call, scoring, metrics, state audit
 ├── tests/              unittest suite (python -m unittest discover -s tests)
-├── data/               inputs, caches and committed outputs: data only, no code; every image is under data/raw/media/
+├── data/               working copy of the data in Neon (gitignored) + the images (data/raw/media/, in git); no code
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
-└── vercel.json         site build: bundle -> page -> status feed, served from public/
+├── scripts/vercel-build.sh  the Vercel site build; vercel.json's buildCommand runs this file
+└── vercel.json         site build: pull from Neon -> bundle -> page -> status feed, served from public/
 ```
 
 Folders hold code by **role**, not by layer of an import graph: `model/` may be
@@ -108,17 +115,24 @@ and the layout above.
           │      DATABASE_URL required: the build's calls for unplayed rated matches +
           │      viewer/ledger-inputs.json, scored from matches.json; data/ledger_metrics.json,
           │      data/ledger_audit.json (summary) + table ledger_audit_steps,
-          │      data/ledger_checkpoint.json (the table's head, committed);
+          │      data/ledger_checkpoint.json (the table's head, published);
           │      checks/ledger_verify.py; never blocks the data)
+          │      ledger/ledger_refit.py: the calibration map refitted on the scored
+          │      ledger ─► data/calibration.json (only when a version is minted; read
+          │      by the next build's publish path, model/calibration.py; never blocks)
           │      ledger/ledger_import.py (Ledger bootstrap workflow, once): the file ledger
           │      committed at 2fc585a (the 2026 backfill) copied in line for line
           ▼
- pipeline/build_db.py ─► data/faceoff.db   (read-only SQLite copy, committed)
-          │
- db/pgsync.py ─► Postgres (Neon) copy: series, maps, live picks from the bundle, results;
-          │      never fails the run; "postgres" key in data/refresh_status.json
-          │      (skipped without the DATABASE_URL secret)
-          ▼  commit data/ + push  ─►  Vercel build (vercel.json)
+ db/pgsync.py ─► Postgres (Neon) series / maps tables (queryable): series, maps, live picks
+          │      from the bundle, results; never fails the run; "postgres" key in
+          │      data/refresh_status.json (skipped without the DATABASE_URL secret)
+          ▼
+ db/datasync.py push ─► Neon data_files (every changed data file, compare and set)
+          │      (before the run: db/datasync.py pull ◄─ Neon; the working copy is kept
+          │       between runs in the Actions cache, so a quiet live run never wakes Neon)
+          ▼  Vercel deploy hook (secret VERCEL_DEPLOY_HOOK) ─► Vercel build (vercel.json):
+          │      db/datasync.py pull --build (no page cache: FACEOFF_DATA_STORE=neon reads
+          │      cached pages one by one through data/raw/pages_index.json)
  viewer/build_bundle.py ─► viewer/data-bundle.json  (Elo, form, pools, H2H,
           │                                          predictions, veto, track record,
           │                                          notes: viewer/notes_data.py + model/notes.py
@@ -153,6 +167,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `model/predictor.py` | The engine: a log-odds blend of factors (skill, form, H2H, maps/veto, roster, stakes) with `CONFIG` holding every tunable weight. `predict_match(input)` is the entry point. |
 | `model/veto.py` | Veto subsystem: an exact probability distribution over legal map vetoes (`CONFIG["veto_mode"]`). |
+| `model/calibration.py` | The calibration layer (Stage 2, ADR-L5): the versioned, monotone map from the engine's raw probability to the published one (`apply`: identity, Platt or isotonic; outputs clamped to [0.001, 0.999], the identity untouched), `load` / `get` of `data/calibration.json` (version 0 = the identity, built in), `in_force()` for the publish path (identity with a loud line when the file is missing or broken), and `CONFIG["calibration_enabled"]`, the one-config rollback. Not part of `model_version`: the engine and its inputs are untouched. |
 | `model/backtest.py` | Point-in-time history: loads `matches.json` / `matches_lower.json` / roster events, folds series Elo day by day (`Timeline`, `build_dataset`), and runs the train/test backtest. Shared by the viewer, gates and evaluation. Holds the Elo decay candidates (`ELO_DECAY`: inactivity decay, K scale, return-K, VRS anchor; all off, docs/fix-elo-decay.md) and `form_evidence` (opponent-adjusted, recency-weighted form, series counts, inactivity; in every row's meta, docs/fix-form-windows.md). |
 | `model/vrs_ref.py` | Point-in-time access to the VRS snapshots: `snapshot_for(day)` returns only tables published before the day; `pool_ranks` re-ranks VRS among our active teams. |
 | `model/lineup_features.py` | Point-in-time lineup features from `data/lineups.json` + manual `data/roster_overrides.json`. |
@@ -178,7 +193,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 
 | File | Role |
 |---|---|
-| `collectors/lpfetch.py` | Polite, cached Liquipedia API fetcher (`data/raw/pages/`), throttling and stale-page ledger. |
+| `collectors/lpfetch.py` | Polite, cached Liquipedia API fetcher (`data/raw/pages/`), throttling and stale-page ledger; the cache's title index (`write_index` -> `data/raw/pages_index.json`, with the files the whole-cache scans read), which a site build uses to read pages on demand from Neon (`FACEOFF_DATA_STORE=neon`). |
 | `collectors/collect_liquipedia.py` | Parses cached tournament wikitext into `data/matches.json`, `team_aliases.json`, `matches_lower.json`. `cached_team_icons()`: the icon each `{{Team|code}}` template shows, from the cached expansions. |
 | `collectors/rosters.py` | Stand-in / missing-IGL roster events from team pages (supervised: builds a candidate). |
 | `collectors/event_lineups.py` | Per-team, per-event lineups from cached tournament pages (no network). |
@@ -198,7 +213,6 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `pipeline/backfill_lower.py` | Slow, resumable one-off backfill of 2025 lower-tier results. |
 | `pipeline/roster_watch.py` | Diffs the roster candidate against the live roster file for the review issue. |
 | `pipeline/promote_rosters.py` | Rebuilds and promotes the reviewed roster candidate (`--yes`). |
-| `pipeline/build_db.py` | Rebuilds `data/faceoff.db` (read-only SQLite copy with a `schema_doc` table). |
 | `pipeline/ledger_refresh.py` | The prediction ledger's refresh step (daily refresh, after the bundle, `DATABASE_URL` required): refuse unless the table holds the committed checkpoint, record the build's calls, score finished matches, `write_reports` (`data/ledger_metrics.json`, the `data/ledger_audit.json` summary, the `ledger_audit_steps` rows, `data/ledger_checkpoint.json`); exit 1 when a call cannot be recorded, a result disagrees with its event page, or the database is unavailable. |
 
 ### `checks/`: quality and freshness
@@ -215,7 +229,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `checks/context_wall.py` | The rated/context wall (V1, V2): `static_violations()` (no `model/`/`evaluation/` module imports `context/`; only sanctioned consumers import `context_api`, only the wall check imports `context_store` from outside `context/`; `backtest.LOWER_TIER_ELO_WEIGHT` is 0), run by every ingestion into the DQ report; no module imports `viewer/sim_build.py` and only `backtest.py` / `sim_build.py` name the all-tier history (the simulator stays off the rated plane); `--bundle` builds the site data on real and on mutated context files (winners flipped, synthetic series, lineups and environments changed) and fails if any model number differs. |
 | `checks/roster_overrides_check.py` | Validates `data/roster_overrides.json` names against known players and teams. |
 | `checks/page_smoke.py` | Refuses to ship a broken page: placeholders filled, data inlined, the page script parses (`node --check`), and every event participant counts as a team (the page's own `isTeamSlot` run on the built data). Runs after every page build (Vercel, `daily-refresh.yml`, `ci.yml`, the pre-push hook); a failure fails the build so the last good deployment keeps serving. |
-| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines (and, in Postgres, the stored seq / prev_hash / entry_hash), status rules, state / input hashes, every probability under the current model recomputed from its stored engine input (immutability), origin rules and caveats, each published entry against its cited commit's page (when that commit is in the clone), scores recomputed; Postgres: the chain / rewrite / truncate triggers enabled and the writer role INSERT + SELECT only, `data/ledger_checkpoint.json` equal to the head and HEAD's committed checkpoint still a row of the table (a file: the committed file a byte prefix of the working one); names the entry, exit 1. |
+| `checks/ledger_verify.py` | The prediction ledger's integrity pass: hash chain and canonical lines (and, in Postgres, the stored seq / prev_hash / entry_hash), status rules, state / input hashes, every probability under the current model recomputed from its stored engine input and mapped by its stamped calibration version (immutability; entries before schema 3 under the identity), origin rules and caveats, each published entry against its cited commit's page (when that commit is in the clone), scores recomputed; Postgres: the chain / rewrite / truncate triggers enabled and the writer role INSERT + SELECT only, `data/ledger_checkpoint.json` equal to the head and HEAD's committed checkpoint still a row of the table (a file: the committed file a byte prefix of the working one); names the entry, exit 1. |
 | `checks/run_summary.py` | Last step of the refresh workflows: writes each failed step with its last output lines, plus stale pages and skipped steps from `refresh_status.json`, to the run's summary page. |
 
 ### `viewer/`: the site
@@ -224,11 +238,10 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 |---|---|
 | `viewer/build_bundle.py` | Emits `viewer/data-bundle.json`, the single versioned derived-data bundle, and beside it `viewer/ledger-inputs.json` (the engine input behind each unplayed match's call, `build_viewer.PUBLISHED_INPUTS`) for the prediction ledger. `--notes-only`: recompute only the `notes` section (and `viewer/notes-inputs.json`) of an existing bundle from the current facts, equal to a full rebuild's notes (the notes workflow, after fetching). |
 | `viewer/notes_data.py` | The bundle's `notes` section = the notes snapshot: engine inputs from `data/`, cleaned web facts, freshness, next fixtures, `inputs_version`; `write_inputs` writes `viewer/notes-inputs.json`; `page_payload` is the page's small `NOTES` (no notes: the page asks `api/notes_api.py`). |
-| `viewer/build_viewer.py` | Computes everything from the data (`build_data`) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
+| `viewer/build_viewer.py` | Computes everything from the data (`build_data`; the calibration version in force is read once at its start and `compact` publishes each series win chance, its band and its scorelines under that map, ADR-L5) and renders the static page from `template.html` + the bundle; inlines the images, event logo colours (`IMG.evcolor`) and the generated tournament art (`IMG.evgen`, written to `img/` as hashed SVGs). |
 | `viewer/map_record.py` | Map records with provenance for the page (`data.maplog`): counted maps (S/A events, the model's map records) and reference maps (Liquipedia lower tier, never counted), dated, by event; `record()` gives a day's counted / all-events record and coverage. Display only; nothing in `model/` imports it. |
-| `viewer/sim_build.py` | `python viewer/sim_build.py OUT_DIR [--check]`: the matchup simulator's odds (ADR-001 amendment 1). The engine on an all-tier history (`History.all_tier`, B-tier series at 0.25 in Elo, fully in form, maps and veto evidence) for every site matchup team plus B-tier regulars (20+ series in 180 days); writes `OUT_DIR/sim/index.json` and `OUT_DIR/sim/teams/<slug>.json` (one team's pairs as team 1), never the bundle. Full run in the Vercel build (`viewer/site_build.py`, about 25 s on 4 cores); `--check` (3 teams) in CI, the daily refresh and pre-push. The page shows these odds with no pick; nothing reads them back (`checks/context_wall.py`). |
-| `viewer/site_build.py` | `python viewer/site_build.py OUT_DIR`: the Vercel build in one command (`vercel.json`'s `buildCommand` is capped at 256 characters): bundle, page, page smoke check, `ctx/` team files, `sim/` simulator files, `status.json`, stopping at the first failure. |
-| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/OVERHAUL_PLAN.md`, `docs/bundle-schema.md`. |
+| `viewer/sim_build.py` | `python viewer/sim_build.py OUT_DIR [--check]`: the matchup simulator's odds (ADR-001 amendment 1). The engine on an all-tier history (`History.all_tier`, B-tier series at 0.25 in Elo, fully in form, maps and veto evidence) for every site matchup team plus B-tier regulars (20+ series in 180 days); writes `OUT_DIR/sim/index.json` and `OUT_DIR/sim/teams/<slug>.json` (one team's pairs as team 1), never the bundle. Full run in the Vercel build (`scripts/vercel-build.sh`, about 25 s on 4 cores); `--check` (3 teams) in CI, the daily refresh and pre-push. The page shows these odds with no pick; nothing reads them back (`checks/context_wall.py`). |
+| `viewer/stats_build.py` | The bundle's `data.stats` (`build()`): records, streaks, scorelines, per-map n/w + rounds/sides/handicap, weekly Elo history and peak rank, lineup eras, player team histories (key = lowercase handle), global map meta, Elo rank movement. Pure counting over matches.json, the parsed events, lineups.json and the Elo trace; no model math. Contract: `docs/bundle-schema.md`. |
 | `viewer/events.py` | Tournament discovery and parsing from cached pages (infobox, format, brackets, schedule). |
 | `viewer/event_art.py` | Generated per-tournament key art: a small seeded SVG per event (beams, glow, pattern) in its logo's colours. |
 | `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`; `icons`: the team-template icon of every other team the page can name (`site_teams`: S/A teams, event teams, lower-tier opponents on team pages), so every team shows a logo. |
@@ -251,11 +264,13 @@ with no logo falls back to map art from its pool.
 |---|---|
 | `api/notes_api.py` | `GET /api/notes_api`: matchup / team notes on request from the snapshot `viewer/notes-inputs.json` via `model/notes.py`; structured errors, version pinning (409), CDN cache headers, in-instance LRU; `--serve` runs it locally. Decision record: `docs/notes-contracts.md` section 4. |
 
-### `db/`: Postgres (Neon) copy
+### `db/`: Postgres (Neon)
 
-Optional: the only code that needs a package outside the stdlib (`psycopg`,
+The only code that needs a package outside the stdlib (`psycopg`,
 `requirements.txt`), imported lazily in `db/pgconn.py` only, so every module
-imports without it and callers fall back to the JSON files. Contracts:
+imports without it. The data store (`data_files`, migration 0004) makes the
+database the record for every data file: the refreshes and the site build need
+it (`docs/data-in-neon.md`); tests and the model read the working copy. Contracts:
 `docs/postgres-migration.md`; tables and columns: `db/DATA_DICTIONARY.md`.
 The model reads Postgres only when `FACEOFF_DATA_SOURCE=postgres`
 (`backtest.load_matches` / `read_lower`, real files only): it compares
@@ -270,10 +285,12 @@ equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 | `db/pgrows.py` | Pure, lossless JSON record <-> `series` / `maps` row mapping (`SERIES_COLS`, `MAP_COLS`, `to_rows`, `from_rows`); byte-identical round trip of both match files. |
 | `db/scoreboard.py` | `PlayerMapStat` shape, `parse_scoreboard()` stub (no per-player K-D source yet: returns []), `validate()` for `player_map_stats` rows. |
 | `db/backfill.py` | CLI loader + verification report: `--since/--until/--month/--all` (default: 90 days to the newest series), `--table`, `--dry-run`, `--report PATH`; migrate first, one transaction per (table, source, month chunk), failed chunks rolled back and reported, re-run resumes (idempotent upserts). Loads series/maps from both match files, player_map_stats via `scoreboard.parse_scoreboard` over cached event pages (0 rows today), predictions = `walkforward.oof_picks()` as `walkforward-<SHIPPED_FIT_END>`; compares every id of the window JSON vs Postgres field by field. |
-| `db/pgsync.py` | Dual-write after a refresh (workflow step after `build_db.py`), always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
+| `db/datastore.py` | Which data files live in Neon (`managed`: everything under `data/` but the images, the Valve page cache, `SOURCES.md` and local-only outputs; `archive/` for kept research reports), gzip + sha256, the working copy's sync state (`data/.datasync.json`: sha and publish time per file, `synced_at` for the freshness check), `fetch` / `fetch_all` (on-demand reads with `FACEOFF_DATA_STORE=neon`), `remote` (the published version: the baseline of `data_gates --old-store` and `ledger_verify --base store`). |
+| `db/datasync.py` | CLI: `pull [--build] [--reset]` (download what differs), `push [--only PREFIX] [--dry-run]` (upload what this copy changed, compare and set; a file another run changed is skipped and named, exit 3; rewrites the page index first), `status`, `local` (changed since the last sync, no database: the live refresh's quiet-run test), `import [--from-git REV]` (the cut-over), `archive FILE...`. |
+| `db/pgsync.py` | Dual-write after a refresh, always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
 
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
-`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`), `db/DATA_DICTIONARY.md`.
+`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`; `0004_data_files.sql`: `data_files`, every data file), `db/DATA_DICTIONARY.md`.
 
 ### `context/`: context plane
 
@@ -304,18 +321,19 @@ changes no prediction. Stored in the Postgres table `prediction_ledger`
 (append-only by permission and trigger; its head committed as
 `data/ledger_checkpoint.json`). Contract: `docs/architecture/prediction-ledger.md`;
 ADR-L1 (append-only), ADR-L2 (state hash, audit), ADR-L3 (the backfill,
-superseding ADR-L1's no-retroactivity rule) and ADR-L4 (the Postgres store) in
-`docs/architecture/`.
+superseding ADR-L1's no-retroactivity rule), ADR-L4 (the Postgres store) and
+ADR-L5 (the calibration layer, Stage 2) in `docs/architecture/`.
 
 | File | Role |
 |---|---|
-| `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION` 2), origins (`live` / `published` / `reconstructed`), `BACKFILL_FLOOR`, `PIT_CAVEATS` and `pit_caveats()`, statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
+| `ledger/ledger_contract.py` | Frozen contract: entry schema (`SCHEMA_VERSION` 3: `raw_probability`, `published_probability`, `calibration_version`; `raw_prob_a` / `calibration_version` read older entries as the identity), origins (`live` / `published` / `reconstructed`), `BACKFILL_FLOOR`, `PIT_CAVEATS` and `pit_caveats()`, statuses and transitions, the reserved `gate_state`, `canon` / `state_hash` / `input_hash`, `match_key` (event, teams, stage, ordinal: the page id is positional) and `bundle_match_keys`, `model_version` (content hash of the model files + `predictor.CONFIG` hash + git HEAD), log loss / Brier, metric windows and calibration buckets. |
 | `ledger/ledger_store.py` | S1-C1: one canonical hash-chained line per entry / status / score, in the Postgres table `prediction_ledger` (target `LC.LEDGER`, the default; `LedgerUnavailable` without a database, never a file) or a JSONL file (fixtures); `read` (chain check, stored hashes checked), `append` (one transaction as the writer role; `supersedes` from the batch), `head`, `hash_at`, `guards`, `write_audit_steps`, the checkpoint (`write_checkpoint`, `read_checkpoint`), `materialize`, `in_force`, `write_json` (reports, rewritten only on change). |
 | `ledger/ledger_import.py` | S1-B2: the one-off move to Postgres (ADR-L4): the JSONL ledger as committed at a revision, chain checked, copied into the table line for line (an exact prefix already there is resumed, anything else refused); fails unless the table's head hash equals the file's; then the reports and the checkpoint. |
-| `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest live entry); unplayed, unstarted rated matches; origin `live`; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check against the published value; idempotent on (match, state_hash, model); a change supersedes. |
+| `ledger/ledger_record.py` | S1-C2: the recorder. A live publish only (same build, under 2 h old, not before its data, not older than the newest live entry); unplayed, unstarted rated matches; origin `live`; snapshot = engine input + VRS standing + active five + context features via the Context API (sanctioned consumer `ledger`); recompute check: raw from the engine input, mapped by the build's calibration version (`ledger-inputs.json`), against the published value; raw, published and the version stamped; idempotent on (match, state_hash, model, calibration version); a change supersedes. |
 | `ledger/ledger_score.py` | S1-C3: the scorer. Open entries whose match finished are joined to their `matches.json` record (`pgsync.resolve_id`), winner checked against the event page, scored (outcome, log loss, Brier); unplayed or unlisted 7 days past their day: void. |
 | `ledger/ledger_backfill.py` | S1-B: the historical backfill (ADR-L3), run by hand in a full clone: every finished rated series from `BACKFILL_FLOOR` as an event match joined to `matches.json`; published first (the committed `out/index.html` builds whose embedded `data_hash` matches their commit, the engine input captured by re-running that commit's build in a temporary worktree), else reconstructed (`build_viewer.predict` on the point-in-time `Timeline`); full snapshot; appended, idempotent, scored by `ledger_score`; reports rewritten. |
-| `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table, the Elo pick-the-favourite baseline on the same set, per-origin counts, the gate scoreboard (reserved field), coverage defects by name (go-live = the first live entry) and backfill gaps. |
+| `ledger/ledger_metrics.py` | S1-C4: `data/ledger_metrics.json`: 30-day / 90-day / all-time accuracy, log loss, Brier, a 10-bucket calibration table (published probability), the same on the raw probability (`raw`, the calibration layer's effect), the Elo pick-the-favourite baseline on the same set, per-origin counts, the gate scoreboard (reserved field), coverage defects by name (go-live = the first live entry) and backfill gaps. |
+| `ledger/ledger_refit.py` | S2-C2: the daily calibration refit (ADR-L5, rules pre-registered): scored entries known by now, one per match (the latest published before the start; a reconstruction's state day not after the match day), the trailing 180 days capped at 1,000, identity under 300; Platt on the raw log-odds, slope only (intercept 0: symmetric in team order; isotonic from 2,000); a 5-fold walk-forward gate; a published + live sensitivity fit; mints a version in `data/calibration.json` only when the map moves by 0.002 or more; red on failure, the map in force untouched. |
 | `ledger/ledger_audit.py` | S1-C5: the audit (`summary()` → `data/ledger_audit.json`, `step_rows()` → the table `ledger_audit_steps`): every pairing with more than one entry, in match order (day, start), the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
 
 ### `tests/`
@@ -323,13 +341,18 @@ superseding ADR-L1's no-retroactivity rule) and ADR-L4 (the Postgres store) in
 One `test_<area>.py` per area, `unittest` only, for the large baseline
 guarantees and what can break unnoticed (leakage, probability coherence, data
 gates, page smoke, refresh resilience, the wall, spend caps and secrets); not
-for one past incident or numbers pinned to live data (docs/test-audit.md).
+for one past incident or numbers pinned to live data (the 2026-10-21 audit that set this bar is in git history: `docs/test-audit.md`).
 `test_architecture.py` keeps
 this document and the layout in step.
 
 ---
 
 ## Data files (`data/`)
+
+Every file below lives in Neon's `data_files` table (`db/datastore.py`); `data/` is the
+working copy (`python db/datasync.py pull`), gitignored, except the images under
+`raw/media/` and `SOURCES.md`, which stay in git. Research reports kept for later are in the
+table under `archive/` only (`docs/data-archive.md`).
 
 | File | Written by | Notes |
 |---|---|---|
@@ -351,25 +374,26 @@ this document and the layout in step.
 | `form_ablation_report.json` | `evaluation/form_ablation.py` | Form ablation and guardrail evidence (by hand, not in the refresh; gitignored like the other `form_*_report.json`: the numbers are in docs/fix-form-windows.md). |
 | `refresh_status.json` | `daily_refresh` | Pages Liquipedia refused, with `stale_since`; `errors`: optional steps that failed and were skipped this run (step, error type, message, time). `postgres` (`db/pgsync.py`, kept by `daily_refresh`): ok, at, rows, error, synced; rewritten only on change. |
 | `roster_status.json` | `daily_refresh.record_roster_status` | Last day Liquipedia answered each in-scope team page (`lpfetch.VERIFIED`), for `checks/roster_freshness.py`. |
-| `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, committed so Vercel builds stay warm. |
+| `veto_dist_cache.json` | `viewer/build_viewer.py` | Build cache, published so Vercel builds stay warm (a build reads it and never writes it back). |
 | `backtest_report.json`, `walkforward_report.json` | `backtest`, `walkforward` | Read by the viewer's track record and the Stats backtest panel. Rewritten by every daily refresh (`refresh_reports`, ~2 min); `validate_freshness` check E goes red when either trails the newest series by more than 3 days. |
 | `veto_fixtures.json` | by hand | Test fixtures for the veto engine. |
-| `faceoff.db` | `build_db` | Read-only SQLite copy. |
 | `notes_eval_report.json` | `evaluation/notes_eval.py` | Notes rule fire rates + threshold sweeps (informational). |
 | `notes_facts.json` | `collectors/notes_fetch.py` | Web facts for the matchup notes (fact schema v1, append-only, 400-day prune). Never read by the model. |
 | `notes_manifest.json` | `collectors/notes_fetch.py` | Latest fetch run: scope, calls, tokens, estimated cost, monthly budget, rejected facts, failures, the `checked` ledger (24 h TTL). |
 | `notes_manifest_log.jsonl` | `collectors/notes_fetch.py` | One compact summary line per fetch run (history; the monthly budget is summed from it). |
 | `notes_summaries.json` | `collectors/notes_summarize.py` (notes workflow; daily refresh `--missing-only`) | AI pre-match reads (`summaries`: headline, summary, keys, underdog path) and post-match recaps (`recaps`), by event match id (kept 120 days). Display only. |
 | `notes_summary_log.jsonl` | `collectors/notes_summarize.py` | One line per summary run: calls, tokens, cost, rejections (the budget is summed from it). |
-| `ledger_checkpoint.json` | `pipeline/ledger_refresh.py`, `ledger/ledger_import.py`, `ledger/ledger_backfill.py` | The prediction ledger's committed head (ADR-L4): `{row_count, head_entry_hash, computed_at}` of the Postgres table `prediction_ledger`, rewritten when the head moves; `checks/ledger_verify.py` holds the table to it. The ledger itself is not a data file any more (until 2026-10-22: `prediction_ledger.jsonl`, in git history). |
+| `ledger_checkpoint.json` | `pipeline/ledger_refresh.py`, `ledger/ledger_import.py`, `ledger/ledger_backfill.py` | The prediction ledger's published head (ADR-L4): `{row_count, head_entry_hash, computed_at}` of the Postgres table `prediction_ledger`, rewritten when the head moves; `checks/ledger_verify.py` holds the table to it. The ledger itself is not a data file any more (until 2026-10-22: `prediction_ledger.jsonl`, in git history). |
 | `ledger_metrics.json` | `pipeline/ledger_refresh.py` | Live metrics over the scored ledger (windows, calibration, baseline, gate, coverage); rewritten only when it changes. |
 | `ledger_audit.json` | `pipeline/ledger_refresh.py` | State-delta audit summary: pairings, comparisons, classes, every flag with its disposition; the comparisons themselves are rows of the Postgres table `ledger_audit_steps`; rewritten only when it changes. |
+| `calibration.json` | `ledger/ledger_refit.py` | The calibration map (ADR-L5): `{schema, in_force, versions, rollback}`, every version ever minted (method, parameters, the window and counts, the walk-forward gate that authorized it, the published + live sensitivity fit); version 0, the identity, is built in. Read by the site build (`model/calibration.py`) and by `checks/ledger_verify.py`; rewritten only when a version is minted. |
 | `ledger_dispositions.json` | by hand | Written dispositions of audit flags with no standing disposition (`{flag id: {disposition, by, date}}`); absent until the first one. |
 | `SOURCES.md` | by hand | Where every record comes from, and the terms followed. |
-| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images, tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
+| `data/raw/pages_index.json` | `lpfetch.write_index` (before every `datasync push`) | The page cache's title index: title -> the cache file with its newest text, missing pages, and the files the whole-cache scans read; a site build reads pages through it, one by one. |
+| `raw/pages/`, `raw/media/`, `raw/*.txt` | `lpfetch`, `fetch_assets`, `daily_refresh` | Fetch cache, images (in git), tracked page titles. Images are named by what they are: `raw/media/teams/<team>.png` (`-light` / `-dark` when the two themes differ), `maps/<map>`, `flags/<country code>`, `events/<event>` (`fetch_assets.download` / `file_slug`). |
 
-Generated and gitignored: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `viewer/ledger-inputs.json`, `public/`, roster and
-fill-in candidates, research reports.
+Generated and never published: `viewer/data-bundle.json`, `viewer/notes-inputs.json`, `viewer/ledger-inputs.json`, `public/`, roster and
+fill-in candidates, `data/.datasync.json` (the working copy's sync state), local research reports.
 
 ---
 
@@ -377,23 +401,28 @@ fill-in candidates, research reports.
 
 | Workflow | Cadence | Does |
 |---|---|---|
-| `daily-refresh.yml` | 06:17, 12:17, 18:17 UTC + 8 pm New York (a `gate` job lets only the one of its two crons that is 8 pm in New York run) | `pipeline/daily_refresh.py` (`DATABASE_URL`: the context store; evaluation reports rebuilt by the evening run and manual runs, on the others only when more than a day behind, `FACEOFF_EVAL_REPORTS=daily`; the evening run and manual runs also do the B-tier sweep and the coverage audit, `FACEOFF_LOWER_SWEEP=1`) → `checks/data_gates.py` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` + `viewer/sim_build.py --check` → `collectors/notes_summarize.py --missing-only` (AI reads for matches with none yet; never blocks) → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, red at the end on failure) → `pipeline/build_db.py` → `db/pgsync.py` (Postgres copy, `DATABASE_URL` secret, never blocks) → commit + push → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) → "B-tier coverage gaps" issue when `data/lower_coverage.json` lists gaps |
-| `live-refresh.yml` | every 15 min | `daily_refresh.py --live` while a tracked event runs → gates → db → `db/pgsync.py` (no picks: no bundle) → push |
-| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → `build_bundle.py --notes-only` → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → commit the `notes_*` data files + push; issue on failure |
-| `validate.yml` | hourly | `checks/validate_freshness.py`; restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
-| `ci.yml` | every push to main (not data-only) + pull requests | Full test suite → bundle + page build → `checks/page_smoke.py`; job `ledger-postgres`: the ledger's live Postgres tests (and the dual-write's) on a throwaway `postgres:18` service; the code gate (branch protection can require it) |
-| `ledger-bootstrap.yml` | by hand, once | Move the prediction ledger into Postgres (ADR-L4): `DATABASE_URL` secret required → `db/migrate.py` → `ledger/ledger_import.py --from-git <source_rev>` (default `2fc585a`, full clone) → `checks/ledger_verify.py` → commit `data/ledger_checkpoint.json` + the reports, push; shares the refresh concurrency group; a re-run changes nothing |
+| `daily-refresh.yml` | 06:17, 12:17, 18:17 UTC + 8 pm New York (a `gate` job lets only the one of its two crons that is 8 pm in New York run) | data working copy from the Actions cache → `db/datasync.py pull --reset` → `pipeline/daily_refresh.py` (`DATABASE_URL`: the context store; evaluation reports rebuilt by the evening run and manual runs, on the others only when more than a day behind, `FACEOFF_EVAL_REPORTS=daily`; the evening run and manual runs also do the B-tier sweep and the coverage audit, `FACEOFF_LOWER_SWEEP=1`) → `checks/data_gates.py --old-store` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` + `viewer/sim_build.py --check` → `collectors/notes_summarize.py --missing-only` (AI reads for matches with none yet; never blocks) → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, red at the end on failure) → `ledger/ledger_refit.py` (calibration refit, `data/calibration.json`; never blocks, red at the end on failure) → `db/pgsync.py` (series / maps tables, never blocks) → `db/datasync.py push` (publish to Neon) → new images committed (the one git push) → Vercel deploy hook → cache saved → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) → "B-tier coverage gaps" issue when `data/lower_coverage.json` lists gaps |
+| `live-refresh.yml` | every 15 min | data working copy from the Actions cache (pulled from Neon only when there is none) → `daily_refresh.py --live` while a tracked event runs → `db/datasync.py local` (no database) → only when it changed a file: gates → `db/pgsync.py` (no picks: no bundle) → `datasync push` → deploy hook → cache saved |
+| `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → `build_bundle.py --notes-only` → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → `datasync push --only notes_` → deploy hook; issue on failure (starts from the cached copy + `datasync pull --reset`) |
+| `validate.yml` | hourly | data working copy from the Actions cache (no database; pulled only when there is none) → `checks/validate_freshness.py` (publish times from the sync state); restarts the live refresh when behind, the daily refresh when the evaluation reports are behind. Healable: waits for that refresh and re-checks, red only if it fails or does not heal. Hard: red at once. Each red run comments on the one open "Freshness check failures" issue |
+| `ci.yml` | every push to main (not image-only) + pull requests | `datasync pull --reset` (`DATABASE_URL`) → full test suite → bundle + page build + `viewer/sim_build.py --check` → `checks/page_smoke.py`; job `ledger-postgres`: the ledger's live Postgres tests (and the dual-write's) on a throwaway `postgres:18` service; the code gate (branch protection can require it) |
+| `ledger-bootstrap.yml` | by hand, once | Move the prediction ledger into Postgres (ADR-L4): `DATABASE_URL` secret required → `db/migrate.py` → `ledger/ledger_import.py --from-git <source_rev>` (default `2fc585a`, full clone) → `checks/ledger_verify.py` → `datasync push --only ledger_` (checkpoint + reports); shares the refresh concurrency group; a re-run changes nothing |
 
 Both refresh workflows share one concurrency group, so two runs never write
-the cache together (`notes-facts.yml` has its own: it writes only the
-`data/notes_*` files). Vercel rebuilds on every push using `vercel.json`'s
-`buildCommand`; its `installCommand` installs `requirements.txt` (psycopg, for the optional
-Postgres source) and falls back to an echo, so the build never depends on it. The refresh
-workflows install it the same way (`|| echo ::warning::`).
+the cache together (`notes-facts.yml` has its own: it publishes only the
+`data/notes_*` files, compare and set). Every workflow keeps the data working copy in the
+Actions cache (`data-<run>` keys, the newest restored), saved only after a successful
+publish. Vercel rebuilds on a push (code, new images) and on the deploy hook the refreshes
+call after publishing (secret `VERCEL_DEPLOY_HOOK`); its build (`scripts/vercel-build.sh`, which `buildCommand` runs) pulls from Neon
+first (`DATABASE_URL` in Vercel's environment; no database = a failed build, and the last
+good site stays up). Every workflow and the build install `requirements.txt` (psycopg).
 
 ## Running locally
 
 ```sh
+python db/datasync.py pull                       # the data from Neon (DATABASE_URL in .env); first, always
+python db/datasync.py push                       # publish a data file changed by hand (e.g. roster_overrides.json)
+python db/datasync.py status                     # what differs between this copy and Neon
 python -m unittest discover -s tests            # full suite
 python viewer/build_bundle.py viewer/data-bundle.json
 python viewer/build_viewer.py out/index.html     # open out/index.html   # local only, gitignored
@@ -411,6 +440,13 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 - **2026-10-22**: Matchup simulator with every tier (ADR-001 amendment 1): new `viewer/sim_build.py` writes `sim/index.json` + `sim/teams/<slug>.json` beside the page (Vercel build; `--check` in CI, daily refresh and pre-push) from an all-tier history (`backtest.History.all_tier`: B-tier series at 0.25 in Elo, fully in form, map records and veto evidence). The home court's free matchup shows those odds with no pick ("Simulation · all tiers · not a prediction", sim Elo, form of every tier), adds B-tier regulars to the team picker, and shows the official call when the two teams have a real upcoming match. Published picks, the ledger, rankings and stats stay S/A only; `checks/context_wall.py` fails if anything imports the simulator or switches on the all-tier history.
+- **2026-10-22**: Actions runners pinned to `ubuntu-24.04`. `ubuntu-latest` is moving to Ubuntu 26 through 19 November 2026, and that label prints a migration warning on every run; the jobs stay on the image they already use.
+- **2026-10-22**: Vercel Web Analytics records every screen, not one row per kind of page. A second team, player, match or event each sends its own view, and so does a section such as `matches.live` or a tournament tab.
+- **2026-10-22**: The Vercel site build moved into `scripts/vercel-build.sh`. `buildCommand` in `vercel.json` is capped at 256 characters and the inline command was 302; the command itself is unchanged.
+- **2026-10-22**: Vercel Web Analytics on the page. The static HTML snippet in `viewer/template.html` (no npm package: the Vercel build installs nothing) reports one page view per hash route from `go()`, grouped (`/home`, `/matches`, `/stats`, `/team/[team]`, `/match/[match]`, and the other sections). Nothing is recorded until Web Analytics is enabled on the Vercel project.
+- **2026-10-22**: Repo cleanup: removed the finished overhaul plan (`docs/OVERHAUL_PLAN.md`), the 2026-10-13 improvements report and the one-off test audit (`docs/test-audit.md`), all in git history; change-log entries up to 2026-10-19 moved to `docs/changelog-archive.md`; `db/migrations/.gitkeep` dropped.
+- **2026-10-22**: Neon is the record for every data file; git holds no data but the images. Migration `0004_data_files.sql` (`data_files`: each file under `data/` gzip-compressed with its sha256); new `db/datastore.py` (what is managed, the sync state, on-demand reads) and `db/datasync.py` (`pull` / `push` compare-and-set / `status` / `local` / `import` / `archive`); SQL in `db/queries.py` (`data_index`, `data_get`, `data_put`, `data_force`, `data_delete`). Every workflow pulls from Neon (through an Actions cache of the working copy, so a quiet live or validate run never wakes Neon), publishes what it changed and starts the site with a Vercel deploy hook; the only git push left is new images. `vercel.json` pulls from Neon before the build (no page cache: `FACEOFF_DATA_STORE=neon` reads pages one by one through the new `data/raw/pages_index.json`, `lpfetch.write_index`; a simulated build from an empty copy fetched 105 of 667 pages and produced a byte-identical bundle). `data_gates --old-store` and `ledger_verify --base store` (the default) compare with Neon's published copy instead of git; `validate_freshness` reads publish times from the sync state. Removed: `data/faceoff.db` and `pipeline/build_db.py` (nothing read them). The 22 local research reports moved to Neon under `archive/` (`docs/data-archive.md`). Design and the cut-over: `docs/data-in-neon.md`.
+- **2026-10-22**: Calibration layer, Stage 2 (ADR-L5): published probability = a versioned map of the engine's raw probability. New `model/calibration.py` (the map, `data/calibration.json`, the `calibration_enabled` rollback flag) and `ledger/ledger_refit.py` (daily refit after the scorer, rules pre-registered: 180-day window capped at 1,000, identity under 300, Platt with the intercept fixed at 0 so the map is symmetric in team order, 5-fold walk-forward gate, 0.002 noise rule); new data file `data/calibration.json` (version 1: slope-only Platt a 0.859 on 577 scored matches); `daily-refresh.yml` gains the refit step (never blocks, red at the end on failure); `build_viewer.compact` publishes each series win chance, its band and scorelines under the version in force at the build's start (per-map chances stay raw), `ledger-inputs.json` carries that version; ledger schema 3 stamps `raw_probability`, `published_probability`, `calibration_version` (older entries verify as the identity; none rewritten); `ledger_metrics` adds a raw-probability line per window; `ledger_verify` recomputes raw from the snapshot and applies the stamped map. The site's win chances move by up to 3.4 points; a coin flip stays 50/50.
 - **2026-10-22**: Matchup pages flag a low-confidence call: when a team has no S/A-tier series in the last 90 days (unranked), the court's predicted pick carries a caution mark instead of the spark and the win percentages are dimmed, Notes says when its last S/A series was, its form dots include its B-tier series (ringed), and a veto map with too few counted maps shows the all-events record (B-tier included, dimmed, labelled). Display only: the model still counts S/A only (the lower-tier Elo re-test of 2026-10-22 failed its ship rule again; `backtest.py` records it).
 - **2026-10-22**: Time caps so a throttled Liquipedia never stalls the daily run: the lower-tier step stops asking after 180 s (sweep: 300 s), and the B-tier coverage audit's searches stop after 90 s or at the first 429/5xx, never retried (`searches_stopped` in data/lower_coverage.json).
 - **2026-10-22**: Lower tier: every run works on the last 30 hours only (pages of events on in that window are re-read, not the last 3 days; a page fetched under 3 hours ago is not fetched again); the evening sweep reads the category's additions of the last 30 hours (not back to January 2025) with a 60-request budget (was 150); the rebuild drops a series listed on two event pages (2 in today's file), so no series is stored twice; the coverage audit's own-page check uses the same window.
@@ -472,93 +508,5 @@ file, a workflow or a public behaviour of the site.
 - **2026-10-20**: Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the page arrows below it, so the arrows no longer run off the screen.
 - **2026-10-20**: No model call for PRIVATE (`build_viewer.NO_CALL_TEAMS`): its matches stay on the tournament pages but carry no prediction, so they are out of Stats and the Home / match-page Latest results, which now list only series the model called. Match pages on phones: the "Coming up at <tournament>" header puts its long title on its own row, with View all and the arrows below it, so the arrows no longer run off the screen.
 - **2026-10-20**: Mobile layout fixes: on screens up to 1100px the home / match tab panel grows with its content (it was a fixed 36rem, which cut off the overview's veto, "What moves the number" and "The read", and let Analytics spill over Latest results) and the overview's two halves stack; on phones (up to 640px) Stats' "Every call" rows are stacked cards (date and verdict, match, model's pick) instead of a table you swipe sideways, and every Stats pager (Every call, By tournament, Every team, Most / Least consistent) is the same arrow pair at the right of its panel title; the season range buttons drop under the title on phones; Most / Least consistent lose their subtitles. Matchup card: the court arrows wrap (after the last match comes the first), the "New lineup" badge is no longer on the card (the caution panel still has it), both logo hexagons are the same size on phones, and Fnatic's logo is its icon instead of the wordmark (`assets/logos/fnatic.png`, kept by `fetch_assets.LOCAL_ICONS` across refreshes).
-- **2026-10-19**: Rankings are our own Elo everywhere: `stats.elo_rank` (`viewer/stats_build.py`) ranks only teams with a series in the last 90 days, the page uses it as the single rank (`T[t].rank`) for the Home / match-page standings ("Elo rankings"), the matchup hero, team lists, pickers, search, group tables, Match Center importance, event seeds and the team page's world and region ranks. No outside ranking is read or shown any more (the old standings collector, its data files, freshness gate, workflow check, DB table, bundle fields and Rankings tabs are removed; bundle v3). The team pool's extra 50 is the Elo top 50 active teams (`events.elo_top_teams`, shared with `fetch_assets`); a team's region comes from its Liquipedia region (`regionOf` on the page). Lineups and the results cross-check read Valve's public repository through the new `collectors/valve_repo.py`. Site UX: every `<select>` opens a styled list (Match Center's own boxes, `ddEnhance` for the rest), the Match Center list fits the window height, and result rows are one layout (event, date and verdict; teams on one line; scores split by a hairline).
-- **2026-10-19**: The daily refresh also rewrites `data/event_lineups.json` and the evaluation reports (`backtest_report.json`, `walkforward_report.json`); before, nothing did, and the Stats page's backtest / track-record boxes sat at 10-07. `validate_freshness` check E fails when a report trails the data; `tests/test_site_inputs.py` requires every data file the site build reads to declare what refreshes it.
-- **2026-10-17**: `.githooks/pre-push` drops the test suite (CI runs it on GitHub after the push); it keeps only the quick page build + `page_smoke` check.
-- **2026-10-17**: New code folder `db/` (in `paths.CODE_DIRS`): Postgres (Neon) schema `db/schema.sql` (series, maps, player_map_stats, predictions, schema_migrations; views player_form_90d, team_form_delta), `db/migrate.py`, `db/pgconn.py`, `db/queries.py`, `db/pgrows.py`, `db/scoreboard.py`, `db/DATA_DICTIONARY.md`; optional `requirements.txt` (`psycopg`). Nothing in the pipeline or the site reads it yet; JSON stays authoritative. `db/backfill.py` loads the history (month-chunked, resumable, with a JSON-vs-Postgres verification report) and stores the walk-forward out-of-fold picks (`walkforward.oof_picks()`, same fold loop as `run()`, report unchanged) as predictions `walkforward-<SHIPPED_FIT_END>`. `db/pgsync.py` dual-writes after both refresh workflows (new step after the SQLite copy; `requirements.txt` installed with a warning fallback, also as Vercel's `installCommand`; `api/requirements.txt` keeps the notes function stdlib): series, maps, the bundle's live picks and their results; `refresh_status.json` gains a `postgres` key (kept by `daily_refresh.write_status`). `FACEOFF_DATA_SOURCE=postgres` makes `backtest.load_matches` / `read_lower` read Postgres when it equals the JSON.
-- **2026-10-17**: Stats page (`#record`) becomes a hub with underlined sub-tabs: Model record (unchanged, plus a Backtest panel from `DATA.track.backtest`: shipped model vs Elo only), Map meta (`#record.maps`: per-map CT/T balance, avg rounds, OT and close rates, most played by / best on it, from `DATA.stats`) and Leaderboards (`#record.leaders`: team and player top-10s from `DATA.stats`).
-- **2026-10-17**: `#rankings` (Faceoff Elo with 30-day movement, form, Elo sparkline, streak, peak and lineup) and `#p-<player>` pages (profile, team-history timeline, stints, teammates, current lineup) from `DATA.stats`; player names in lineups, tournament team cards and search now link to the player page.
-- **2026-10-17**: Team page (`#t-`) overhaul from `data.stats`: stat tiles (Elo rank and movement, peak rank, weeks in top 10, 90-day record, streak, overtime), a weekly Elo history chart, a 180-day map stats table (rounds, CT/T, round handicap), series scorelines, lineup eras, the newest 12 series with opponent Elo and upcoming matches (replaces the 90-day map pool bars). New matchup tab "Analytics" (home and `#m-`): generated reasons each side could win, map-by-map comparison with the model's veto, history vs model scorelines, head-to-head by map and both teams' last 3 months.
-- **2026-10-17**: New `#matches` hub (`viewMatches` in `viewer/template.html`): Upcoming (live pinned, grouped by local day,
-  model win % split bar, 0-3 importance stars from tier/stage/Elo ranks; filters tier, format, region, stars, "For you"),
-  Results (last 30 days, model hit/miss, UPSET under 35%, map scores, filters incl. misses only) and Pick'em (picks in
-  localStorage `fo.picks`, scored vs the model). Spoiler-free "Hide results" (`fo.spoil`) also hides home's latest results.
-- **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
-  streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
-  histories, global map meta, Elo rank movement, counted from matches.json, the event pages,
-  lineups.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
-- **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
-  lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
-  lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for
-  the refresh it starts before turning red, and keeps one tracking issue; refresh runs write
-  `checks/run_summary.py` to the run page.
-- **2026-10-17**: Refresh workflows (daily, live, notes) check out the branch tip, not the triggering
-  commit, and rebase with `-X theirs` (a run's own fresh fetch wins a data-file conflict): a run queued
-  behind another refresh no longer fails to push.
-- **2026-10-17**: Deploy safety: `checks/page_smoke.py` runs after every page build (Vercel build,
-  refresh, CI, pre-push) and fails the build on a page that would not run, so the live site stays on
-  the last good deployment; new `ci.yml` (tests + build + smoke on every code push); `.githooks/pre-push`
-  (enable with `git config core.hooksPath .githooks`).
-- **2026-10-17**: `daily-refresh.yml`: code tests no longer block publishing (the data gates and the
-  site build do); a red test opens a "Code tests failed" issue. `tests/test_architecture.py` no
-  longer checks file names in the change log (history may name deleted files).
-- **2026-10-16**: Missing-result fix (Legacy-FURIA of 2026-10-15 reached the site 4.5 h late, with the next
-  match already naming Legacy): the live refresh now keeps asking for an unfinished match up to 12 h after its
-  scheduled start (24 h once a map is on the page), not 4 h. `checks/validate_freshness.py` gains an overdue
-  check (a match unfinished 12+ h after its start fails the run), and starts the live refresh with the new
-  `force` input of `live-refresh.yml` so the window cannot hide it.
-- **2026-10-16**: Per-tournament generated art: `viewer/event_art.py` draws a seeded SVG per event in its logo's
-  colours, inlined as `IMG.evgen`; art order is now `IMG.evart[slug]`, `IMG.evgen[slug]`, then a map from the pool.
-  The shared photo (`viewer/media/tournament_bg.jpg`, `IMG.tourbg`) is gone.
 
-- **2026-10-16**: Tournaments list (`#events`) redone after the owner's mockup: a "Tournaments" hero over the
-  selected event's art, pill status filters + search + region + tier switches, bordered cards (art thumbnail
-  tinted with the event logo's colour, condensed italic title, icon meta row, team logos, status pill) on the
-  left and a preview on the right (banner, meta, section tabs, facts, stat tiles, top 5 teams, map pool).
-  `build_viewer.py` now inlines `IMG.evcolor` (event logo colours via `team_colors`) and `IMG.tourbg`
-  (`viewer/media/tournament_bg.<ext>`, the shared tournament art placeholder).
-- **2026-10-16**: Tournaments pages rebuilt from the home page's own components (`viewer/template.html`):
-  `#events` is the `.ho` grid with a filter panel (`.seg` status, search, region, tier), the event list
-  (a row selects the event into the right column, its arrow opens it) and the selected event's card,
-  facts, top teams by Elo, sections and map pool; a tournament page is the match page's layout
-  (coming up, event card, `hoCourt` on the live / latest / next match, the current group table,
-  section tabs, a fixed right rail of next matches and latest results). New sub-routes
-  `#e-<slug>.matches`, `.bracket`, `.standings`, `.maps` (the old match list moves to `.matches`).
-  Art order: `IMG.evart[slug]`, then `IMG.tourbg`, then a map from the pool.
-- **2026-10-15**: Post-match recaps at the top of a finished match's Notes tab: AI-written
-  by `collectors/notes_summarize.py` in the house style (cause-first lede, map by map,
-  the model check, what's next), rule-based from the same match data otherwise. The
-  "why" text is now plain words with no figures and covers every factor.
-- **2026-10-15**: Smoother scrolling: the content panels no longer use a backdrop blur
-  (re-blurred every scroll frame; 21-29 ms frames -> 16.7 ms); scroll listeners passive.
-  The Notes tab and team facts restyled to the site's panels; the notes list is not shown.
-- **2026-10-15**: "Why the model picks X" at the top of the Notes tab: AI-written for
-  scheduled matches (`collectors/notes_summarize.py`, step in `notes-facts.yml`,
-  `data/notes_summaries.json`, $5/month cap), rule-based from the same factor numbers
-  otherwise. Teams Liquipedia lists under `{{FormerParticipants}}` (withdrew / replaced)
-  are no longer event participants (`viewer/events.py`; Virtus.pro at Thunderpick 2026).
-- **2026-10-15**: Matchup notes move into a **Notes** tab (next to Veto simulation on
-  the home and match pages, and in the event matchup tool) and gain an always-filled
-  fact sheet (`notes.team_sheet` / `h2h_sheet`, tool 1.1.0); team pages show the
-  sheet too. The panel under the match court is gone.
-- **2026-10-15**: Notes are generated on request: new `api/` folder with the Vercel
-  function `api/notes_api.py` (CDN-cached per URL, pinned to the snapshot's
-  `inputs_version`); the page ships no notes and fills its panels from it;
-  notes panels also on the home matchup and the event matchup tool. Decision
-  record and asof semantics: `docs/notes-contracts.md` section 4.
-- **2026-10-15**: Matchup notes (display only, never a model input): rule
-  engine + tool `model/notes.py` (contracts `docs/notes-contracts.md`, manifest
-  `docs/notes-tool-manifest.json`), fact schema `model/notes_facts.py`, tenure
-  ported to `model/tenure.py`, bundle section `notes` (`viewer/notes_data.py`,
-  page `NOTES`), web-fact fetcher `collectors/notes_fetch.py` + `notes-facts.yml`
-  (`data/notes_facts.json`, manifests), `evaluation/notes_eval.py`, leakage test 8.
-  Match pages get a "Matchup context" panel, team pages a "Team context" strip.
-- **2026-10-14**: Repository reorganised into role folders: root-level model
-  code → `model/` and `evaluation/`; code that lived in `data/` → `collectors/`;
-  `scripts/` split into `pipeline/` and `checks/`; background originals →
-  `assets/backgrounds/`. One `paths.py` replaces the per-file `sys.path` edits.
-  Added this document and `tests/test_architecture.py`. Site output unchanged.
-- **2026-10-14**: Refresh fetches live pages first; a single Liquipedia refusal
-  heals on the next run instead of failing (`--max-stale-minutes 30` on live).
-- **2026-10-14**: UX overhaul: dashboard home, match pages, Stats page,
-  site background, inactive teams (`data/inactive_teams.json`).
+Older entries (2026-10-14 to 2026-10-19): `docs/changelog-archive.md`.

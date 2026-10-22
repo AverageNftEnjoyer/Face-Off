@@ -1,6 +1,7 @@
-# Refresh Faceoff's data from Liquipedia every day and push it. Vercel is
-# connected to this repo, so the push triggers a rebuild of
-# https://cs2faceoffanalytics.vercel.app (buildCommand in vercel.json).
+# Refresh Faceoff's data from Liquipedia every day and publish it to Neon (data_files:
+# db/datasync.py), then start a rebuild of https://cs2faceoffanalytics.vercel.app with the
+# Vercel deploy hook (secret VERCEL_DEPLOY_HOOK); the build reads the data from Neon
+# (buildCommand in vercel.json). Git holds no data: only new images are committed.
 name: Daily data refresh
 
 on:
@@ -30,7 +31,7 @@ jobs:
   # and manual runs rebuild the evaluation reports; the other runs leave them to it.
   gate:
     if: github.event_name == 'schedule' && (github.event.schedule == '7 0 * * *' || github.event.schedule == '7 1 * * *')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
       run: ${{ steps.when.outputs.run }}
@@ -50,7 +51,7 @@ jobs:
     needs: gate
     # runs when the gate was skipped (not an 8 pm cron) or let this 8 pm cron through
     if: ${{ !cancelled() && (needs.gate.result == 'skipped' || needs.gate.outputs.run == 'true') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       # the branch tip, not the triggering commit: a run queued behind another refresh
@@ -63,11 +64,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      # psycopg for the Postgres copy (db/pgsync.py) only; the refresh itself is stdlib,
-      # so a PyPI outage costs one skipped sync, never the run
+      # psycopg: the data lives in Neon (db/datastore.py), so the run needs the driver
       - name: Install the Postgres driver
-        run: |
-          python -m pip install -r requirements.txt || echo "::warning::psycopg not installed: postgres sync skipped"
+        run: python -m pip install -r requirements.txt
+
+      # The working copy of data/ from the last refresh (any workflow that published), so the
+      # pull below downloads only what changed since; images come from the checkout.
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      # Neon is the record: the working copy becomes exactly what it holds (--reset drops any
+      # unpublished file a cached copy might carry)
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Refresh Liquipedia data and Valve's lineup pages (rate-limited, cached)
         id: refresh
@@ -85,13 +102,16 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # the context store lives in Postgres (context/context_store.py)
 
       # Quality gates run BEFORE anything is published: a red gate blocks the
-      # commit below and opens an issue with the report. Never ship bad data.
+      # publish below and opens an issue with the report. Never ship bad data.
+      # The baseline is Neon's matches.json (the last published version).
       # stderr goes into the report too, so a crash is readable in the issue.
       - name: Data quality gates
         id: gates
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           set -o pipefail
-          python checks/data_gates.py --old-git 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
+          python checks/data_gates.py --old-store 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
 
       # The viewer renders exclusively from the bundle (gitignored; Vercel
       # rebuilds it via buildCommand). Building it here validates the bundle
@@ -145,9 +165,9 @@ jobs:
       # and fails without them (it never falls back to a file). Records the calls this bundle
       # publishes for unplayed rated matches, scores finished ones from data/matches.json,
       # rewrites data/ledger_metrics.json, data/ledger_audit.json (summary; the comparisons go to
-      # the table ledger_audit_steps) and data/ledger_checkpoint.json (the table's head, committed
+      # the table ledger_audit_steps) and data/ledger_checkpoint.json (the table's head, published
       # below), then checks the ledger's integrity (hash chain, probabilities recomputed from
-      # their snapshots, the append-only guards, the table still holding HEAD's checkpoint).
+      # their snapshots, the append-only guards, the table still holding the published checkpoint).
       # Never blocks the data: a failure turns the run red after the push (step at the end).
       - name: Record and score the prediction ledger
         id: ledger
@@ -164,11 +184,22 @@ jobs:
             python pipeline/ledger_refresh.py && python checks/ledger_verify.py
           } 2>&1 | tee /tmp/steplog-ledger.txt
 
-      - name: Build the SQLite copy (data/faceoff.db)
-        run: python pipeline/build_db.py
+      # The calibration map (Stage 2, ADR-L5): refit on the scored ledger after the scorer
+      # above; rewrites data/calibration.json (published below) only when a version is minted.
+      # This build already published under the map in force at its start: a new version
+      # applies from the next build. Never blocks the data: a failure keeps the map in force
+      # and turns the run red after the push. Rollback: model/calibration.py CONFIG.
+      - name: Refit the calibration map
+        id: refit
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -o pipefail
+          python ledger/ledger_refit.py 2>&1 | tee /tmp/steplog-refit.txt
 
       # Dual-write to Postgres (Neon): series, maps, the published picks (from the bundle
-      # built above) and their results. Never blocks the commit: always exits 0, and a
+      # built above) and their results. Never blocks the publish: always exits 0, and a
       # failure is a ::warning:: plus "postgres": {"ok": false} in data/refresh_status.json.
       # Without the DATABASE_URL secret it prints one line and writes nothing.
       - name: Sync the Postgres copy
@@ -177,22 +208,55 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      - name: Commit and push changed data
+      # Publish: every data file this run changed goes to Neon (compare and set: a file another
+      # run changed meanwhile is skipped and named, exit 3, a warning; the rest is published).
+      - name: Publish the data to Neon
         id: push
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           exec > >(tee /tmp/steplog-push.txt) 2>&1
+          rc=0
+          python db/datasync.py push || rc=$?
+          if [ "$rc" = "3" ]; then echo "::warning::some data files were skipped (changed by another run meanwhile)"; elif [ "$rc" != "0" ]; then exit "$rc"; fi
+
+      # Images are the one kind of data kept in git (data/raw/media/, viewer/assets.json):
+      # committed only when the refresh fetched a new one, which also rebuilds the site.
+      - name: Commit new images
+        id: images
+        run: |
           git config user.name "faceoff-refresh-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data viewer/assets.json
+          git add data/raw/media viewer/assets.json
           if git diff --cached --quiet; then
-            echo "No data changes today."
+            echo "No new images."
             exit 0
           fi
-          git commit -m "Daily data refresh $(date -u +%Y-%m-%d)"
-          # someone may have pushed code while this ran: replay the data commit on top
-          # on a conflict in the data files keep this run's own fresh fetch (-X theirs = the commit being replayed)
-          git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}"
+          git commit -m "New images $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the site
+        if: ${{ steps.push.outputs.changed == 'true' && steps.images.outputs.pushed != 'true' }}
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with this data"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
+
+      # the working copy as published, for the next run's pull (only when it matches Neon)
+      - name: Save the data working copy
+        if: ${{ !cancelled() && steps.push.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Loud on failure: a red run must produce a visible issue, never silence.
       # failure() is REQUIRED here: a step with no status-check function gets an
@@ -245,9 +309,9 @@ jobs:
             gh issue create --title "Code tests failed ($(date -u +%Y-%m-%d))" --body-file /tmp/issue.md --label data-pipeline
           fi
 
-      # The roster candidate and its diff are NOT committed (.gitignore): the
+      # The roster candidate and its diff are NOT published (local only): the
       # issue is the review request, and pipeline/promote_rosters.py rebuilds the
-      # candidate from the committed cache when someone approves it.
+      # candidate from the page cache when someone approves it.
       - name: Open an issue when roster changes need review
         if: ${{ !cancelled() && steps.gates.outcome == 'success' && hashFiles('data/roster_diff.md') != '' }}
         env:
@@ -265,7 +329,7 @@ jobs:
 
       # fails only when a live page has stayed stale for 30 minutes: one refusal is
       # healed by the 15-minute live refresh (validate.yml also starts it at once),
-      # so a red run means Liquipedia kept refusing (the data is still committed above)
+      # so a red run means Liquipedia kept refusing (the data is still published above)
       - name: Fail loudly if a live page could not be refreshed
         id: stale
         run: |
@@ -275,7 +339,7 @@ jobs:
       # Roster freshness (checks/roster_freshness.py): every team with a match in the
       # next 14 days must have its Liquipedia team page verified within 2 days, and the
       # squad data and the roster the site shows must match that page. Runs after the
-      # commit, so the results still publish; a stale lineup turns the run red and
+      # publish, so the results still publish; a stale lineup turns the run red and
       # opens (or comments on) an issue. Never silent: the 2026-10-20 MongolZ card
       # described a lineup five weeks old and nothing said so.
       - name: Check the roster data is current
@@ -311,7 +375,7 @@ jobs:
       # Context freshness (checks/context_freshness.py): the context store behind the
       # team pages (every S/A/B series) must hold a record from the last 2 days and
       # have been refreshed within 2 days, with DQ health ok and isolation pass. Runs
-      # after the commit like the roster check: the results still publish; a stale or
+      # after the publish like the roster check: the results still publish; a stale or
       # degraded store turns the run red and opens (or comments on) an issue.
       - name: Check the context data is current
         id: context
@@ -378,6 +442,12 @@ jobs:
         if: ${{ !cancelled() && steps.ledger.outcome == 'failure' }}
         run: |
           echo "::error::the prediction ledger step failed (its log is in the step above); the data was still published"
+          exit 1
+
+      - name: Fail loudly if the calibration refit failed
+        if: ${{ !cancelled() && steps.refit.outcome == 'failure' }}
+        run: |
+          echo "::error::the calibration refit failed (its log is in the step above); the map in force stays and the data was still published"
           exit 1
 
       # Why the run is red, on the run page (no admin log access needed): failed steps

@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "python3 -m pip install -r requirements.txt || python3 -m pip install --user -r requirements.txt || python3 -m pip install --break-system-packages -r requirements.txt || echo 'psycopg unavailable: building from JSON'",
-  "buildCommand": "python3 viewer/site_build.py public",
+  "installCommand": "python3 -m pip install -r requirements.txt || python3 -m pip install --user -r requirements.txt || python3 -m pip install --break-system-packages -r requirements.txt",
+  "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "public",
   "cleanUrls": true,
   "headers": [

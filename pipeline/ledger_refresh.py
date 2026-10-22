@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-ledger_refresh.py -- the prediction ledger's refresh step, run by both refresh
-workflows right after the bundle they publish is built
-(docs/architecture/prediction-ledger.md):
+ledger_refresh.py -- the prediction ledger's refresh step, run by the daily
+refresh workflow (daily-refresh.yml; the live refresh does not record) right
+after the bundle it publishes is built (docs/architecture/prediction-ledger.md);
+the calibration refit (ledger/ledger_refit.py, ADR-L5) is the workflow's next step:
 
   1. record   ledger_record: the build's calls for unplayed rated matches (S1-C2)
   2. score    ledger_score: results from data/matches.json close open entries (S1-C3)

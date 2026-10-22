@@ -12,7 +12,7 @@
 Faceoff predicts every tracked S- and A-tier CS2 series. Each prediction comes with an
 honest uncertainty band, the simulated map veto, the factors behind the number, and a
 fact sheet of the context a human analyst would check before the match. Every number on
-the site is a pure function of committed data, recomputed at build time, and every
+the site is a pure function of the published data, recomputed at build time, and every
 prediction is computed strictly from information available before the match.
 
 > Fan analytics, not betting advice. Not affiliated with Valve, HLTV, Liquipedia or any team.
@@ -80,7 +80,7 @@ display context.
 flowchart LR
     LP[Liquipedia API<br/>polite, cached] --> COL[collectors/]
     VR[Valve repository<br/>lineups, results] --> COL
-    COL --> DATA[(data/*.json<br/>committed)]
+    COL --> DATA[(data files<br/>in Neon)]
     DATA --> GATES{checks/data_gates.py}
     GATES -- fail --> ISSUE[GitHub issue,<br/>publish blocked]
     GATES -- pass --> BUNDLE[viewer/build_bundle.py<br/>Elo, form, predictions,<br/>veto, track record]
@@ -94,7 +94,7 @@ flowchart LR
     FACTS --> SNAP
 ```
 
-1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Per-series lineups and a second results source come from Valve's public repository. Team rankings are the site's own series Elo. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results.
+1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Per-series lineups and a second results source come from Valve's public repository. Team rankings are the site's own series Elo. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results, and is published to Neon (Postgres), the record for every data file (`docs/data-in-neon.md`).
 2. **Gate.** `checks/data_gates.py` checks every rebuild before it can be published: schema, duplicates, counts, team names, Elo bounds, and agreement with an independent second results source. A failing gate blocks the publish and opens a GitHub issue with the report.
 3. **Model.** `model/backtest.py` replays history day by day into a point-in-time Elo and feature timeline. `model/predictor.py` blends the factors into a log-odds estimate with an uncertainty band, and `model/veto.py` computes the exact probability distribution over map vetoes.
 4. **Bundle.** `viewer/build_bundle.py` computes everything the site shows into one versioned bundle, `viewer/data-bundle.json`, whose schema is documented in `docs/bundle-schema.md`. The same inputs always produce byte-identical output.
@@ -142,11 +142,13 @@ flat name and every script runs directly from the repository root.
 
 ## Run it locally
 
-Requires Python 3.12+. Nothing to install.
+Requires Python 3.12+ and `pip install -r requirements.txt` (psycopg), with a
+`DATABASE_URL` for the Neon database in `.env`: the data lives there, not in git.
 
 ```sh
 git clone https://github.com/AverageNftEnjoyer/Face-Off.git
 cd Face-Off
+python db/datasync.py pull                            # the data from Neon into data/
 
 python -m unittest discover -s tests                  # full test suite (~1.5 min)
 python viewer/build_bundle.py viewer/data-bundle.json # compute the bundle (~1.5 min)
@@ -173,8 +175,8 @@ To see the Notes tab working on a local build, start the endpoint and open
 
 | Workflow | When | What it does |
 |---|---|---|
-| `daily-refresh.yml` | Every 6 h, plus nightly | Refresh from Liquipedia → data gates → bundle → tests → page build → commit and push → roster-review issue → freshness checks |
-| `live-refresh.yml` | Every 15 min while an event runs | Refresh running events only → gates → push |
+| `daily-refresh.yml` | Every 6 h, plus nightly | Pull from Neon → refresh from Liquipedia → data gates → bundle → tests → page build → publish to Neon → site rebuild → roster-review issue → freshness checks |
+| `live-refresh.yml` | Every 15 min while an event runs | Refresh running events only → gates → publish to Neon → site rebuild |
 | `validate.yml` | Every 30 min | Compares Liquipedia, the repository and the deployed site; restarts the live refresh if the site is behind |
 | `notes-facts.yml` | Daily | Player-form and roster facts via OpenAI web search, then AI "why" summaries for scheduled matches. Each has a hard monthly budget. |
 
