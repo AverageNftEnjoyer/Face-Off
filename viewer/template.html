@@ -467,38 +467,39 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 .bar .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--bg); transform: translateX(-1px); }
 .tug .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-size: var(--s-1); color: var(--dim); align-items: center; }
 
-/* map cards: fixed-size tiles; a tap swaps the tile to its halves in place (nothing below moves) */
-.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: .5rem; }
+/* map cards: slim fixed-height tiles; each score in its own team's colour, the winner marked by the
+   tile's edge; a tap swaps the tile to its halves in place (nothing below moves) */
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr)); gap: .5rem; }
 .mapcard {
-  position: relative; border-radius: var(--r); overflow: hidden; height: 7.5rem; width: 100%;
+  position: relative; border-radius: var(--r); overflow: hidden; height: 3.9rem; width: 100%;
   background: var(--raise) center / cover no-repeat; border: 1px solid var(--line);
   padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
 }
-.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 23, 30, .2), var(--scrim) 70%); transition: background .2s; }
-.mapcard.wa { box-shadow: inset 0 -3px 0 var(--ct); }
-.mapcard.wb { box-shadow: inset 0 -3px 0 var(--t); }
-.mapcard .face, .mapcard .halves { position: absolute; inset: .55rem .6rem .7rem; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; transition: opacity .18s; }
-.mapcard .role { font-size: .68rem; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 3px rgba(0, 0, 0, .85); display: flex; gap: .35rem; align-items: center; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
-.mapcard .nm, .mapcard .sc { text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
-.mapcard .role .chip { font-size: .6rem; padding: 0 .35rem; }
-.mapcard .nm { font-size: 1.15rem; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mapcard .sc { display: flex; align-items: baseline; gap: .3rem; font-size: 1.6rem; line-height: 1; }
+.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--scrim) 30%, rgba(5, 11, 13, .55)); transition: background .2s; }
+.mapcard.wa { box-shadow: inset 3px 0 0 var(--ct); }
+.mapcard.wb { box-shadow: inset 3px 0 0 var(--t); }
+.mapcard .face, .mapcard .halves { position: absolute; inset: .4rem .8rem .4rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; transition: opacity .18s; }
+.mapcard .id { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.mapcard .role { font-size: .62rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.mapcard .nm { font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapcard .sc { display: flex; align-items: baseline; gap: .25rem; font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .mapcard .sc i { font-style: normal; color: var(--dim); font-size: 1rem; }
 .mapcard .sc .a { color: var(--ct); }
 .mapcard .sc .b { color: var(--t); }
-.mapcard .sc .lo { color: var(--dim); }
-.mapcard .halves { opacity: 0; pointer-events: none; font-size: .75rem; justify-content: flex-start; gap: .2rem; }
+.mapcard .sc .ot { align-self: flex-start; margin-left: .15rem; font-size: .58rem; color: var(--dim); letter-spacing: .06em; font-family: inherit; }
+.mapcard .halves { opacity: 0; pointer-events: none; }
 .mapcard[aria-expanded="true"] .face { opacity: 0; }
 .mapcard[aria-expanded="true"] .halves { opacity: 1; pointer-events: auto; }
 .mapcard[aria-expanded="true"]::before { background: var(--scrim); }
-.halves .hr { display: grid; grid-template-columns: 1.6rem 1fr 1fr; align-items: baseline; font-variant-numeric: tabular-nums; max-width: 10rem; }
-.halves .hr span:not(:first-child) { text-align: right; font-weight: 700; }
-.halves .hr .a { color: var(--ct); }
-.halves .hr .b { color: var(--t); }
-.halves .hr.hd { margin-bottom: .1rem; }
-.halves .hr.hd i { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
-.halves .ft { margin-top: auto; color: var(--dim); font-size: .62rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.halves .ht { display: grid; grid-auto-flow: row; column-gap: .2rem; align-items: center; font-size: .74rem; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.halves .ht > span { text-align: right; font-weight: 700; }
+.halves .ht .h { color: var(--dim); font-size: .58rem; font-weight: 600; letter-spacing: .05em; }
+.halves .ht .a { color: var(--ct); }
+.halves .ht .b { color: var(--t); }
+.halves .ht .dot { justify-self: start; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.halves .ft { color: var(--dim); font-size: .66rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .halves .ft a { color: inherit; text-decoration: underline; }
+.halves .ft .sd { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ct); margin-right: .3rem; }
 .mapcard .odds { height: .45rem; border-radius: 3px; overflow: hidden; background: var(--t); position: relative; }
 .mapcard .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
 .mapcard.ban { min-height: 5.5rem; cursor: default; filter: grayscale(1); opacity: .55; }
@@ -4247,20 +4248,19 @@ function playedMaps(m) {
     const has = x.s1 != null;
     const half = (team, side) => team === 1 ? x.side1[side] : x.side2[side];
     const otv = (team) => (team === 1 ? x.s1 : x.s2) - half(team, "ct") - half(team, "t");
-    const score = has ? `<span class="${aWon ? "a" : "lo"}">${x.s1}</span><i>:</i><span class="${aWon ? "lo" : "b"}">${x.s2}</span>`
+    // each team's number in its own colour; the winner is the tile's edge colour
+    const score = has ? `<span class="a">${x.s1}</span><i>:</i><span class="b">${x.s2}</span>${x.ot ? `<span class="ot">OT</span>` : ""}`
       : `<span class="${aWon ? "a" : "b"}">${esc(aWon ? a : b)}</span>`;
-    return `<button type="button" class="mapcard reveal ${aWon ? "wa" : "wb"}" style="${mapBg(x.map)};animation-delay:${i * 90}ms"${has ? ` aria-expanded="false"` : " disabled"} aria-label="${esc(x.map)}: ${has ? `${esc(m.t1)} ${x.s1}, ${esc(m.t2)} ${x.s2}. Show halves` : `won by ${esc(aWon ? m.t1 : m.t2)}`}" title="${has ? "Tap for the halves" : "No round data"}">
+    const cols = x.ot ? 3 : 2;
+    const row = (t, c) => `<span class="dot ${c}"></span><span class="${c}">${half(t, "ct")}</span><span class="${c}">${half(t, "t")}</span>${x.ot ? `<span class="${c}">${otv(t)}</span>` : ""}`;
+    return `<button type="button" class="mapcard reveal ${aWon ? "wa" : "wb"}" style="${mapBg(x.map)};animation-delay:${i * 90}ms"${has ? ` aria-expanded="false"` : " disabled"} aria-label="${esc(x.map)}: ${has ? `${esc(m.t1)} ${x.s1}, ${esc(m.t2)} ${x.s2}${x.ot ? ", overtime" : ""}. Show halves` : `won by ${esc(aWon ? m.t1 : m.t2)}`}" title="${has ? "Tap for the halves" : "No round data"}">
       <span class="face">
-        <span class="role">Map ${i + 1}${x.ot ? `<span class="chip plain">OT</span>` : ""}</span>
-        <span class="nm cond">${esc(x.map)}</span>
+        <span class="id"><span class="role">Map ${i + 1}</span><span class="nm cond">${esc(x.map)}</span></span>
         <span class="sc cond">${score}</span>
       </span>
       ${has ? `<span class="halves">
-        <span class="hr hd"><span></span><span class="a" title="${esc(m.t1)}"><i></i></span><span class="b" title="${esc(m.t2)}"><i></i></span></span>
-        <span class="hr"><span>CT</span><span class="a">${half(1, "ct")}</span><span class="b">${half(2, "ct")}</span></span>
-        <span class="hr"><span>T</span><span class="a">${half(1, "t")}</span><span class="b">${half(2, "t")}</span></span>
-        ${x.ot ? `<span class="hr"><span>OT</span><span class="a">${otv(1)}</span><span class="b">${otv(2)}</span></span>` : ""}
-        <span class="ft">${x.first1 ? `${esc(a)} started ${x.first1 === "ct" ? "CT" : "T"}` : ""}${x.vod ? `${x.first1 ? " · " : ""}<a href="${esc(x.vod)}" target="_blank" rel="noopener">VOD</a>` : ""}</span>
+        <span class="ht" style="grid-template-columns:.6rem repeat(${cols}, 1.7rem)"><span></span><span class="h">CT</span><span class="h">T</span>${x.ot ? `<span class="h">OT</span>` : ""}${row(1, "a")}${row(2, "b")}</span>
+        <span class="ft"${x.first1 ? ` title="${esc(m.t1)} started on ${x.first1 === "ct" ? "CT" : "T"}"` : ""}>${x.first1 ? `<i class="sd"></i>started ${x.first1 === "ct" ? "CT" : "T"}` : ""}${x.vod ? `${x.first1 ? " · " : ""}<a href="${esc(x.vod)}" target="_blank" rel="noopener">VOD</a>` : ""}</span>
       </span>` : ""}
     </button>`;
   }).join("")}</div>`;
