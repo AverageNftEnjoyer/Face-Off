@@ -7,7 +7,9 @@ columns defined there. Contracts: `docs/postgres-migration.md`.
 
 The JSON files in `data/` stay authoritative until cutover; the database is a
 copy written after each refresh (`db/pgsync.py`) or by the backfill
-(`db/backfill.py`). All SQL lives in `db/queries.py`; the JSON record <-> row
+(`db/backfill.py`). The exception is the prediction ledger
+(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4): there the
+database is the record and git holds its checkpoint. All SQL lives in `db/queries.py`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
 `public`), see `db/pgconn.py`.
 
@@ -136,6 +138,101 @@ series row).
 | `actual_scoreline` | text | Actual scoreline once known. |
 | `created_at` | timestamptz NOT NULL | First recorded (default `now()`; never changes). |
 | `updated_at` | timestamptz NOT NULL | Last change (default `now()`). |
+
+### prediction_ledger
+
+The prediction ledger (ADR-L4, `docs/architecture/prediction-ledger.md`): one
+row per ledger line (entry, status or score), append-only and hash-chained.
+**Authoritative**: unlike the tables above it is not a copy of a JSON file;
+`data/ledger_checkpoint.json` is its committed head.
+
+- **PK**: `seq`; UNIQUE `entry_hash`
+- **Indexes**: UNIQUE `(match_key, state_hash, model_key, coalesce(supersedes, ''))` WHERE `kind = 'entry'` (the idempotency key); UNIQUE `(prediction_id)` WHERE `kind = 'entry'`; `(prediction_id)`, `(match_day)`, `(origin)`, `(team_a)`, `(team_b)`
+- **Upsert rule**: insert only. Triggers: `prediction_ledger_extend` (each insert extends the chain: seq = head + 1, prev_hash = head's entry_hash, entry_hash = sha256(line), the line's own seq / prev agree), `prediction_ledger_no_rewrite` and `prediction_ledger_no_truncate` (UPDATE, DELETE, TRUNCATE refused for every role). Role `faceoff_ledger_writer` (no login): SELECT and INSERT only; the connecting role switches to it for every append (`queries.ledger_begin_append`).
+- **Written by**: `ledger/ledger_store.py` (`queries.ledger_insert`): `pipeline/ledger_refresh.py`, `ledger/ledger_backfill.py`, `ledger/ledger_import.py`
+- **Read by**: `ledger/ledger_store.py` (`queries.ledger_rows`, `ledger_head`, `ledger_hash_at`), `checks/ledger_verify.py` (`queries.ledger_guards`)
+
+Every column but `seq`, `prev_hash`, `entry_hash`, `line` and `supersedes` is
+`GENERATED ALWAYS AS (...) STORED` from `line` (timestamps and dates through
+the immutable helpers `ledger_ts` / `ledger_date`), so none can disagree with
+the hashed text.
+
+| column | type | meaning |
+|---|---|---|
+| `seq` | bigint NOT NULL | Chain position (PK), 1, 2, ...: the line's own `seq`. Not match order. |
+| `prev_hash` | text NOT NULL | `entry_hash` of row `seq - 1` (`''` for row 1). |
+| `entry_hash` | text NOT NULL | sha256 of `line` (UNIQUE). |
+| `line` | text NOT NULL | The canonical JSON line (`ledger_contract.canon`), the hashed record; every generated column below is read from it. |
+| `supersedes` | text | The `prediction_id` this entry replaced (null for a first call); the only column not in the line; part of the idempotency key. |
+| `kind` | text | Generated: `entry`, `status` or `score`. |
+| `prediction_id` | text | Generated: the prediction the line is about. |
+| `schema_version` | integer | Generated: the entry's schema (2). |
+| `match_key` | text | Generated: the match's identity (`ledger_contract.match_key`). |
+| `origin` | text | Generated: `live`, `published` or `reconstructed` for an entry (`live` when absent, schema 1); null otherwise. |
+| `source` | jsonb | Generated: where the probability came from (per origin). |
+| `recorded_at` | timestamptz | Generated: when the entry was appended. |
+| `pit_caveats` | jsonb | Generated: the entry's point-in-time caveats. |
+| `match_ref` | jsonb | Generated: the match as published. |
+| `source_id` | text | Generated: the `data/matches.json` id (`match_ref.source_id`). |
+| `event` | text | Generated: event name. |
+| `event_slug` | text | Generated: event slug. |
+| `tier` | text | Generated: S or A. |
+| `stage` | text | Generated: stage on the event page. |
+| `team_a` | text | Generated: first team. |
+| `team_b` | text | Generated: second team. |
+| `best_of` | integer | Generated: format. |
+| `match_day` | date | Generated: the match's day. |
+| `match_start` | timestamptz | Generated: scheduled start. |
+| `published_at` | timestamptz | Generated: when the call was published (null for reconstructed). |
+| `model_version` | jsonb | Generated: `{code, config, git}`. |
+| `model_key` | text | Generated: `code-config`. |
+| `probability` | double precision | Generated: the pick's probability. |
+| `prob_a` | double precision | Generated: team_a's probability. |
+| `baseline_prob_a` | double precision | Generated: the Elo-only probability for team_a. |
+| `pick` | text | Generated: the picked team. |
+| `scoreline` | text | Generated: the most likely scoreline (team_a's side). |
+| `gate_state` | jsonb | Generated: reserved (`{gated: false, reasons: []}`). |
+| `state_snapshot` | jsonb | Generated: the full input snapshot (engine input, VRS, five, context). |
+| `state_hash` | text | Generated: sha256 of the snapshot. |
+| `input_hash` | text | Generated: sha256 of the engine input. |
+| `status` | text | Generated: `superseded` or `void` (status lines). |
+| `status_at` | timestamptz | Generated: when the status was set. |
+| `status_reason` | text | Generated: why. |
+| `status_by` | text | Generated: the superseding entry's id. |
+| `outcome` | jsonb | Generated: `{winner, score, source_id, date}` (score lines). |
+| `outcome_winner` | text | Generated: the series winner. |
+| `outcome_date` | date | Generated: the series date. |
+| `scored_at` | timestamptz | Generated: when it was scored. |
+| `log_loss` | double precision | Generated: log loss of the pick. |
+| `brier` | double precision | Generated: Brier score of the pick. |
+
+### ledger_audit_steps
+
+The state-delta audit's comparisons (`ledger/ledger_audit.py`, ADR-L2), one
+row per pair of consecutive entries of a pairing in match order. Derived from
+the ledger; rebuilt whole by every refresh.
+
+- **PK**: `(from_id, to_id)`
+- **Indexes**: `(pair_x, pair_y)`
+- **Upsert rule**: replaced whole (`DELETE` + `INSERT`) by `queries.ledger_write_audit_steps`.
+- **Written by**: `pipeline/ledger_refresh.py` (`write_reports`)
+- **Read by**: nothing in the repo yet (diagnostics, Stages 2–5)
+
+| column | type | meaning |
+|---|---|---|
+| `from_id` | text NOT NULL | The earlier entry of the comparison. |
+| `to_id` | text NOT NULL | The later entry. |
+| `pair_x` | text NOT NULL | The team the probabilities are read for. |
+| `pair_y` | text NOT NULL | The other team. |
+| `same_match` | boolean NOT NULL | Both entries are calls for one match (a re-publish). |
+| `class` | text NOT NULL | `healthy`, `identical_state`, `model_changed`, `outside_model`, `ignored_state` or `nondeterministic` (ADR-L2). |
+| `p_from` | double precision NOT NULL | pair_x's probability in the earlier entry. |
+| `p_to` | double precision NOT NULL | pair_x's probability in the later entry. |
+| `origin_to` | text | The later entry's origin. |
+| `published_at_to` | text | The later entry's publish time. |
+| `flag_id` | text | The flag's id when the comparison is flagged (its disposition is in `data/ledger_audit.json`). |
+| `delta` | jsonb NOT NULL | What moved between the two states, per team and for the pair. |
+| `computed_at` | timestamptz NOT NULL | When the audit wrote the row (default `now()`). |
 
 ### schema_migrations
 

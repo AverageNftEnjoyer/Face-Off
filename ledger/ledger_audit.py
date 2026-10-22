@@ -5,8 +5,9 @@ Principle): data/ledger_audit.json, rewritten by every refresh (only when it
 changes). Rules: ADR-L2, docs/architecture/adr-l2-state-hash.md.
 
 Every pairing (two teams, order-free) with more than one entry is audited:
-its entries in publish order (re-publishes of one match and later meetings
-alike), and between each entry and the one before it the state delta (Elo,
+its entries in match order (match day, scheduled start, then publish time and
+line: re-publishes of one match and later meetings alike; never line order
+alone, since backfilled entries are appended after live ones, ADR-L3), and between each entry and the one before it the state delta (Elo,
 form, roster, map pool and records, VRS, head-to-head, other engine inputs,
 context) beside both probabilities at full precision, read for the same team.
 
@@ -24,6 +25,11 @@ Each step gets a class:
 A flag with no standing disposition needs an entry in
 data/ledger_dispositions.json ({flag id: {disposition, by, date}}); the report
 counts those still missing.
+
+audit() builds the whole document. What is kept (ADR-L4): summary() is the
+committed data/ledger_audit.json (counts, classes, every flag with its
+disposition); step_rows() are the comparisons, one row each, written to the
+Postgres table ledger_audit_steps (rebuilt from the ledger every refresh).
 """
 import json
 import os
@@ -122,6 +128,16 @@ def compare(e1, e2, x, y):
     return {"class": cls, "parts": parts, "p": [p1, p2], "delta": delta}
 
 
+def match_order(e):
+    """Audit order: the match's day and scheduled start, then its publish time and
+    line (a match's re-publishes). Start times compare as UTC; a match with none
+    sorts first in its day. Reconstructed entries have no publish time."""
+    import ledger_record as LR
+    ref = e["match_ref"]
+    start = LR.iso(LR.parse_ts(ref["start"])) if ref.get("start") else ""
+    return (ref["day"] or "", start, e.get("published_at") or "", e["seq"])
+
+
 def flag_id(pid1, pid2):
     return LC.sha256(f"{pid1}|{pid2}")[:12]
 
@@ -136,14 +152,16 @@ def audit(entries, dispositions=None):
     for (x, y), es in sorted(by_pair.items()):
         if len(es) < 2:
             continue
-        es.sort(key=lambda e: (e["published_at"], e["seq"]))
+        es.sort(key=match_order)
         rows = [{"prediction_id": es[0]["prediction_id"], "match_key": es[0]["match_key"],
-                 "published_at": es[0]["published_at"], "status": es[0]["status"], "p": p_for(es[0], x)}]
+                 "published_at": es[0]["published_at"], "origin": LC.origin(es[0]), "status": es[0]["status"],
+                 "p": p_for(es[0], x)}]
         for e1, e2 in zip(es, es[1:]):
             c = compare(e1, e2, x, y)
             classes[c["class"]] = classes.get(c["class"], 0) + 1
             row = {"prediction_id": e2["prediction_id"], "match_key": e2["match_key"],
                    "same_match": e1["match_key"] == e2["match_key"], "published_at": e2["published_at"],
+                   "origin": LC.origin(e2),
                    "status": e2["status"], "p": c["p"][1], "class": c["class"], "delta": c["delta"]}
             if c["class"] in ("outside_model", "ignored_state", "nondeterministic"):
                 fid = flag_id(e1["prediction_id"], e2["prediction_id"])
@@ -158,6 +176,26 @@ def audit(entries, dispositions=None):
     return {"schema": LC.SCHEMA_VERSION, "pairings": len(pairs),
             "comparisons": sum(len(p["entries"]) - 1 for p in pairs), "classes": classes,
             "flags": flags, "undispositioned": [f["id"] for f in flags if not f["disposition"]], "pairs": pairs}
+
+
+def summary(doc):
+    """The committed report: everything but the per-comparison detail."""
+    out = {k: v for k, v in doc.items() if k != "pairs"}
+    out["detail"] = "one row per comparison in the Postgres table ledger_audit_steps"
+    return out
+
+
+def step_rows(doc):
+    """The comparisons as ledger_audit_steps rows (queries.AUDIT_STEP_COLS)."""
+    rows = []
+    for p in doc["pairs"]:
+        x, y = p["pair"]
+        for prev, r in zip(p["entries"], p["entries"][1:]):
+            rows.append({"from_id": prev["prediction_id"], "to_id": r["prediction_id"], "pair_x": x, "pair_y": y,
+                         "same_match": r["same_match"], "class": r["class"], "p_from": prev["p"], "p_to": r["p"],
+                         "origin_to": r.get("origin"), "published_at_to": r.get("published_at"),
+                         "flag_id": r.get("flag"), "delta": r["delta"]})
+    return rows
 
 
 def load_dispositions(path=LC.DISPOSITIONS_PATH):

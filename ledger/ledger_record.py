@@ -23,10 +23,11 @@ publish time, the recorder
      state_hash and model_key (idempotent re-runs); a changed state or model
      supersedes the open entry, which stays in the ledger.
 
-No retroactivity (ADR-L1): a bundle built more than MAX_PUBLISH_AGE_H ago,
-dated before its own data, from the future, or older than the newest entry
-is not a live publish and records nothing. Finished or started matches are
-never entered.
+Live only (ADR-L1; the historical record is ledger_backfill's, ADR-L3): a
+bundle built more than MAX_PUBLISH_AGE_H ago, dated before its own data, from
+the future, or older than the newest live entry is not a live publish and
+records nothing. Finished or started matches are never entered. Entries are
+stamped origin "live"; backfilled entries never move the publish-time guard.
 
 The context features are display data read for the record: they never reach
 the probability (the engine input holds everything predict_match reads).
@@ -75,9 +76,10 @@ def publish_problem(bundle, inputs, lines, now):
         return f"the bundle was built {bundle['generated_at']}, more than {LC.MAX_PUBLISH_AGE_H} h ago: not a live publish"
     if at.date().isoformat() < bundle["data_through"]:
         return f"the bundle is dated {bundle['generated_at']}, before its own data ({bundle['data_through']}): a replay"
-    last = max((r["published_at"] for r in lines if r["kind"] == "entry"), default=None)
+    # like with like: live publish times only (a backfilled entry's published_at is a past commit or None)
+    last = max((r["published_at"] for r in lines if r["kind"] == "entry" and LC.origin(r) == "live"), default=None)
     if last and parse_ts(last) > at:
-        return f"the bundle ({bundle['generated_at']}) is older than the newest entry ({last})"
+        return f"the bundle ({bundle['generated_at']}) is older than the newest entry ({last}; live entries only)"
     return None
 
 
@@ -176,6 +178,8 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
         pid = new_id()
         out.append({
             "kind": "entry", "schema": LC.SCHEMA_VERSION, "prediction_id": pid, "match_key": key,
+            "origin": "live", "source": {"build": bundle["generated_at"], "data_hash": bundle.get("data_hash")},
+            "recorded_at": iso(now), "pit_caveats": LC.pit_caveats(inp, "live"),
             "match_ref": {"source_id": sid, "event": e["name"], "event_slug": e["slug"], "tier": e.get("tl"),
                           "stage": m.get("stage"), "team_a": m["t1"], "team_b": m["t2"], "best_of": bo,
                           "day": m["day"], "start": m.get("when")},

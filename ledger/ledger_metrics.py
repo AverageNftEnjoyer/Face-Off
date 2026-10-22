@@ -14,8 +14,14 @@ and all-time), over the scored entries:
   gate         the reserved gate field: entries carrying it, gated share (0
                until the gate exists), and the engine's would-be scores on
                gated entries (None while there are none)
+  origins      n_live, n_published, n_reconstructed: the window's entries by
+               origin (ADR-L3), so a reader can weight or split by source
+The windows cover the whole ledger, backfilled entries included; they select
+by the match's date, never by line order.
 Coverage: every rated series in data/matches.json dated after the go-live day
-(the first entry's day) that no ledger entry covers is a defect, by name.
+(the first LIVE entry's day) that no ledger entry covers is a defect, by name;
+every rated series from the backfill floor up to go-live with no entry is a
+backfill gap, by name.
 """
 import os
 import sys
@@ -67,6 +73,7 @@ def window(es):
     gated = [e for e in es if (e.get("gate_state") or {}).get("gated")]
     rows = model_rows(es)
     return {"model": scores(rows), "calibration": calibration(rows),
+            "origins": {f"n_{o}": sum(1 for e in es if LC.origin(e) == o) for o in LC.ORIGINS},
             "baseline": dict(scores(baseline_rows(with_q)), missing=len(es) - len(with_q),
                              rule="Elo favourite at its Elo-only probability"),
             "gate": {"gated": len(gated), "gated_share": len(gated) / len(es) if es else None,
@@ -89,17 +96,24 @@ def report(entries, matches, today=None):
 
 
 def coverage(es, matches, today):
-    """Completed rated series after the go-live day with no ledger entry (defects),
-    and covered ones not scored yet."""
-    if not es:
-        return {"go_live": None, "completed": 0, "defects": [], "unscored": []}
-    go_live = min(e["published_at"] for e in es)[:10]
-    done = [m for m in matches if go_live < m["date"] <= today.isoformat()]
-    live = [e for e in es if e["status"] != "superseded"]
-    scored = {e["outcome"]["source_id"] for e in live if e["status"] == "scored"}
-    entered = scored | {e["match_ref"]["source_id"] for e in live if e["match_ref"].get("source_id")}
+    """Completed rated series after the go-live day (the first live entry's day,
+    never a backfilled one) with no ledger entry (defects), covered ones not
+    scored yet, and rated series from the backfill floor through go-live (or
+    today, before go-live) with no entry (backfill gaps)."""
+    rated = [m for m in matches if m.get("tier", "S") in LC.RATED_TIERS]
+    live_es = [e for e in es if LC.origin(e) == "live"]
+    go_live = min(e["published_at"] for e in live_es)[:10] if live_es else None
+    kept = [e for e in es if e["status"] != "superseded"]
+    scored = {e["outcome"]["source_id"] for e in kept if e["status"] == "scored"}
+    entered = scored | {e["match_ref"]["source_id"] for e in kept if e["match_ref"].get("source_id")}
     name = lambda m: f"{m['date']} {m['event']}: {m['team_a']} vs {m['team_b']} ({m['match_id']})"  # noqa: E731
-    return {"go_live": go_live, "completed": len(done),
-            "defects": [name(m) for m in done if m["match_id"] not in entered],
-            "unscored": [name(m) for m in done if m["match_id"] in entered and m["match_id"] not in scored]}
+    done = [m for m in rated if go_live < m["date"] <= today.isoformat()] if go_live else []
+    back = [m for m in rated if LC.BACKFILL_FLOOR <= m["date"] <= (go_live or today.isoformat())]
+    out = {"go_live": go_live, "completed": len(done),
+           "defects": [name(m) for m in done if m["match_id"] not in entered],
+           "unscored": [name(m) for m in done if m["match_id"] in entered and m["match_id"] not in scored]}
+    if any(LC.origin(e) in LC.BACKFILL_ORIGINS for e in es):
+        out["backfill"] = {"floor": LC.BACKFILL_FLOOR, "through": go_live or today.isoformat(), "series": len(back),
+                           "gaps": [name(m) for m in back if m["match_id"] not in entered]}
+    return out
 

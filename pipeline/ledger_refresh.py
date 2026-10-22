@@ -7,15 +7,23 @@ workflows right after the bundle they publish is built
   1. record   ledger_record: the build's calls for unplayed rated matches (S1-C2)
   2. score    ledger_score: results from data/matches.json close open entries (S1-C3)
   3. metrics  ledger_metrics -> data/ledger_metrics.json (S1-C4)
-  4. audit    ledger_audit -> data/ledger_audit.json (S1-C5)
+  4. audit    ledger_audit -> data/ledger_audit.json (the summary) and the
+              Postgres table ledger_audit_steps (every comparison) (S1-C5)
+  5. checkpoint  data/ledger_checkpoint.json: the table's row count and head hash,
+              committed with the data (checks/ledger_verify.py holds the table to it)
 
-Appends to data/prediction_ledger.jsonl only; the reports are rewritten only
-when they change. Changes no prediction and nothing the site shows.
+The ledger is the Postgres table prediction_ledger (ADR-L4): DATABASE_URL is
+required, and without it (or without a reachable database) the step fails;
+it never writes a file instead. It also refuses to run before the ledger is
+bootstrapped (no data/ledger_checkpoint.json yet: run the "Ledger bootstrap"
+workflow, ledger/ledger_import.py). Appends only; the reports are rewritten
+only when they change. Changes no prediction and nothing the site shows.
 Exit 1 when a call could not be recorded (its published value does not follow
-from its engine input) or a result disagrees with its event page; a build
-that is not a live publish records nothing and only warns.
+from its engine input), a result disagrees with its event page, or the
+database is unavailable; a build that is not a live publish records nothing
+and only warns.
 
-USAGE (repo root):  python pipeline/ledger_refresh.py [--bundle PATH] [--ledger PATH] [--metrics PATH] [--audit PATH]
+USAGE (repo root):  python pipeline/ledger_refresh.py [--bundle PATH] [--ledger postgres|PATH] [--metrics PATH] [--audit PATH]
 """
 import argparse
 import json
@@ -32,10 +40,49 @@ import ledger_score as LSC  # noqa: E402
 import ledger_store as LS  # noqa: E402
 
 
-def run(bundle_path, ledger=LC.LEDGER_PATH, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH):
+def write_reports(ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH, checkpoint=LC.CHECKPOINT_PATH):
+    """Metrics, the audit (summary file + table rows) and the checkpoint from the
+    ledger as it stands -> names of the files rewritten."""
+    import backtest as bt
+    entries = LS.materialize(LS.read(ledger))
+    wrote = []
+    if entries:
+        if LS.write_json(LM.report(entries, bt.load_matches()), metrics):
+            wrote.append(os.path.basename(metrics))
+        doc = LA.audit(entries, LA.load_dispositions())
+        if LS.write_json(LA.summary(doc), audit):
+            wrote.append(os.path.basename(audit))
+        LS.write_audit_steps(LA.step_rows(doc), ledger)
+    if LS.is_db(ledger):
+        before = LS.read_checkpoint(checkpoint)
+        if LS.write_checkpoint(ledger, checkpoint) != before:
+            wrote.append(os.path.basename(checkpoint))
+    return wrote
+
+
+def checkpoint_problem(ledger=LC.LEDGER, checkpoint=LC.CHECKPOINT_PATH):
+    """Why the database may not be appended to (None when it may): no checkpoint
+    yet (not bootstrapped), or the table no longer holds the checkpoint's head
+    (a different, reset or rewritten database)."""
+    cp = LS.read_checkpoint(checkpoint)
+    if cp is None:
+        return (f"the ledger is not bootstrapped: no {os.path.basename(checkpoint)} (run the Ledger bootstrap "
+                "workflow, ledger/ledger_import.py)")
+    n, _ = LS.head(ledger)
+    if n < cp["row_count"] or LS.hash_at(cp["row_count"], ledger) != cp["head_entry_hash"]:
+        return (f"the database does not hold the committed checkpoint (row {cp['row_count']}, "
+                f"{cp['head_entry_hash'][:12]}); it has {n} rows: wrong, reset or rewritten database")
+    return None
+
+
+def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH, checkpoint=LC.CHECKPOINT_PATH):
     """-> (problems, summary line)."""
     import backtest as bt
     import pgsync
+    if LS.is_db(ledger):
+        why = checkpoint_problem(ledger, checkpoint)
+        if why:
+            return [why], "prediction ledger: nothing done"
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
     inputs = LR.load_inputs(bundle_path)
@@ -46,13 +93,8 @@ def run(bundle_path, ledger=LC.LEDGER_PATH, metrics=LC.METRICS_PATH, audit=LC.AU
     LS.append(recs, ledger)
     srecs, srep = LSC.score(LS.read(ledger), bundle, bt.load_matches(), index=index)
     LS.append(srecs, ledger)
+    wrote = write_reports(ledger, metrics, audit, checkpoint)
     entries = LS.materialize(LS.read(ledger))
-    wrote = []
-    if entries:
-        if LS.write_json(LM.report(entries, bt.load_matches()), metrics):
-            wrote.append(os.path.basename(metrics))
-        if LS.write_json(LA.audit(entries, LA.load_dispositions()), audit):
-            wrote.append(os.path.basename(audit))
     for x in rrep["recorded"]:
         print(f"  recorded  {x}")
     for x in srep["scored"]:
@@ -69,11 +111,15 @@ def run(bundle_path, ledger=LC.LEDGER_PATH, metrics=LC.METRICS_PATH, audit=LC.AU
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--bundle", default=os.path.join(paths.VIEWER, "data-bundle.json"))
-    ap.add_argument("--ledger", default=LC.LEDGER_PATH)
+    ap.add_argument("--ledger", default=LC.LEDGER, help="postgres (default) or a JSONL file (fixtures)")
     ap.add_argument("--metrics", default=LC.METRICS_PATH)
     ap.add_argument("--audit", default=LC.AUDIT_PATH)
     a = ap.parse_args(argv)
-    bad, summary = run(a.bundle, a.ledger, a.metrics, a.audit)
+    try:
+        bad, summary = run(a.bundle, a.ledger, a.metrics, a.audit)
+    except LS.LedgerUnavailable as e:
+        print(f"::error::prediction ledger: {e}", file=sys.stderr)
+        return 1
     for b in bad:
         print(f"::error::prediction ledger: {b}", file=sys.stderr)
     print(summary)
