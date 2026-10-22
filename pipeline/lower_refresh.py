@@ -38,13 +38,18 @@ Steps
      keeps at least MIN_KEEP_FRAC of the old series; otherwise the old file
      stays and a warning is printed.
 
+WINDOW: a run works on the last WINDOW_HOURS only (that day's events, with a
+buffer): pages of events on in that window are re-read, nothing older. A page
+fetched less than REREAD_HOURS ago is not fetched again (two runs close
+together cost nothing), and the rebuild drops a series that is the same as one
+already kept (same day, same pair, same winner and maps: one series listed on
+two event pages), so no series is stored twice.
+
 SWEEP (once a day: the evening daily refresh and manual runs, FACEOFF_LOWER_SWEEP=1,
-or --sweep): the same steps, deeper, so no B-tier event slips through. The
-category is read page by page (cmcontinue) back to the start of last year,
-not just its newest 500 additions; every running event's stage listing is read
-again whatever its age; pages of events that ended in the last
-SWEEP_REFRESH_DAYS are re-read (results Liquipedia fills in late); the request
-budget is SWEEP_BUDGET. checks/lower_coverage.py then audits what it built.
+or --sweep): the category's additions of the last WINDOW_HOURS are read page by
+page (cmcontinue, normally one page), every running event's stage listing is
+read again whatever its age, the request budget is SWEEP_BUDGET, and
+checks/lower_coverage.py then audits what was built.
 
 USAGE (repo root):  python pipeline/lower_refresh.py [--dry-run] [--sweep]
 Stdlib only.
@@ -53,7 +58,7 @@ import json
 import os
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -80,10 +85,12 @@ REQUEST_BUDGET = 40
 RELIST_DAYS = 3
 # a rebuilt file with fewer series than this share of the old one is not written
 MIN_KEEP_FRAC = 0.98
-# the daily sweep (see SWEEP): budget, category pages, how far back finished events are re-read
-SWEEP_BUDGET = 150
-SWEEP_LIST_PAGES = 12
-SWEEP_REFRESH_DAYS = 7
+# the run's window (see WINDOW): that day's events plus a buffer; no page twice within REREAD_HOURS
+WINDOW_HOURS = 30
+REREAD_HOURS = 3
+# the daily sweep (see SWEEP): budget, at most this many category pages
+SWEEP_BUDGET = 60
+SWEEP_LIST_PAGES = 3
 SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
@@ -170,12 +177,13 @@ def category_members(cat, budget, full=False, back_to=None):
 
 def discover_events(today, have, budget, full=False):
     """New lower-tier main events (and their stage pages) from the tier categories
-    (full: the whole category back to the start of last year, the daily sweep)."""
+    (full: every addition of the last WINDOW_HOURS, page by page, the daily sweep)."""
     years = (str(today.year), str(today.year + 1))
     since = (today - timedelta(days=NEW_SINCE_DAYS)).isoformat()
+    back_to = (datetime.now(timezone.utc) - timedelta(hours=WINDOW_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     members = []
     for tier, cat in LOWER_TIER_CATEGORIES.items():
-        members += [(tier, t, ts) for t, ts in category_members(cat, budget, full, f"{today.year - 1}-01-01")]
+        members += [(tier, t, ts) for t, ts in category_members(cat, budget, full, back_to)]
     budget.note("category listings")
     cands = [t for t in DR.tier_candidates(members, years, since) if t not in have]
     idx = lpfetch.cached_pages()
@@ -250,9 +258,14 @@ def page_dates(titles):
     return out
 
 
-def live_lower(titles, today, days=None):
-    """Lower-tier pages whose event is on now or ended in the last `days` (REFRESH_DAYS) days."""
-    lo = (today - timedelta(days=DR.REFRESH_DAYS if days is None else days)).isoformat()
+def window_start(today):
+    """The first day of the run's window: WINDOW_HOURS back from now (UTC), never after `today`."""
+    return min(today, (datetime.now(timezone.utc) - timedelta(hours=WINDOW_HOURS)).date())
+
+
+def live_lower(titles, today):
+    """Lower-tier pages whose event is on in the run's window (window_start .. today)."""
+    lo = window_start(today).isoformat()
     hi = (today + timedelta(days=1)).isoformat()
     return sorted(t for t, (sd, ed) in page_dates(titles).items() if sd and ed and sd <= hi and ed >= lo)
 
@@ -272,11 +285,25 @@ def listing_age_days(prefix, today):
         return None
 
 
+def fetched_hours_ago(title, idx, now=None):
+    """Hours since the cached copy of a page was fetched (None: not cached)."""
+    got = idx.get(title)
+    if not got or not got[0]:
+        return None
+    try:
+        at = datetime.fromisoformat(str(got[0]).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    at = at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+    return ((now or datetime.now(timezone.utc)) - at).total_seconds() / 3600
+
+
 def refresh_live(titles, today, have, budget, sweep=False):
-    """Re-read the live lower-tier pages; list a live event's stage pages again
-    when its cached listing is older than RELIST_DAYS (sweep: always, and events
-    that ended in the last SWEEP_REFRESH_DAYS count as live). Returns new stage pages."""
-    live = live_lower(titles, today, SWEEP_REFRESH_DAYS if sweep else None)
+    """Re-read the lower-tier pages of events on in the run's window (a page fetched
+    less than REREAD_HOURS ago is not fetched again); list a live event's stage
+    pages again when its cached listing is older than RELIST_DAYS (sweep: always).
+    Returns new stage pages."""
+    live = live_lower(titles, today)
     tops = [t for t in live if not any(t.startswith(o + "/") for o in live if o != t)]
     new_stages = []
     for e in tops:
@@ -288,7 +315,9 @@ def refresh_live(titles, today, have, budget, sweep=False):
             new_stages += [s for s in DR.stage_pages([e], have | set(new_stages), refresh=True)
                            if s not in new_stages]
     budget.note("stage listings (running events)")
-    want = sorted(set(live) | set(new_stages))
+    idx = lpfetch.cached_pages()
+    ages = {t: fetched_hours_ago(t, idx) for t in set(live) | set(new_stages)}
+    want = sorted(t for t, h in ages.items() if h is None or h >= REREAD_HOURS)
     stale = set()
     if want and budget.left() > 0:
         lpfetch.FRESH_TITLES |= set(want)
@@ -373,13 +402,30 @@ def run(today=None, dry=False, out_path=OUT, sweep=None):
     return rep
 
 
+def dedup(records):
+    """Drop a series that is the same as one already kept: same day, same pair,
+    same winner and the same maps in the same order (one series listed on two
+    event pages; a same-day rematch has other maps and stays). -> (records, dropped)."""
+    seen, out, dropped = set(), [], []
+    for m in records:
+        key = (m["date"], frozenset((m["team_a"], m["team_b"])), m.get("winner"),
+               tuple((x.get("map"), x.get("winner")) for x in m.get("maps") or []))
+        if m.get("maps") and key in seen:
+            dropped.append(f"{m['date']} {m['team_a']} vs {m['team_b']} ({m['event_page']})")
+            continue
+        seen.add(key)
+        out.append(m)
+    return out, dropped
+
+
 def rebuild(rep, out_path=OUT):
     """Rebuild data/matches_lower.json from the listed pages (cache first) into
     `rep`; written only when it passes the schema check and keeps MIN_KEEP_FRAC
     of the old series. The coverage audit calls it again after adding pages."""
     import collect_liquipedia as C
     C.OFFLINE = False
-    records = C.build_lower() or []
+    records, dropped = dedup(C.build_lower() or [])
+    rep["duplicates_dropped"] = dropped
     old = []
     if os.path.exists(out_path):
         try:
@@ -408,6 +454,7 @@ def report_line(rep):
             f"pages, {len(rep.get('new_qualifiers', []))} qualifiers, {rep.get('refreshed_pages', 0)} running "
             f"pages re-read; {rep.get('series', '?')} series (newest {rep.get('newest')}, "
             f"{rep.get('added_series', 0):+d}){' written' if rep.get('written') else ''}; "
+            f"{len(rep.get('duplicates_dropped') or [])} duplicate series dropped; "
             f"Liquipedia requests {rep['requests']} {rep.get('by_purpose') or ''}")
 
 
