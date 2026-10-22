@@ -537,6 +537,11 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 a.player { color: inherit; text-decoration: none; }
 a.player:hover .nick { text-decoration: underline; text-underline-offset: 2px; }
 .chip.new { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+/* a low-confidence call: the numbers stay readable but stop looking certain; the pick carries the caution mark */
+.ho-court.thin .ho-big, .ho-court.thin .cbar { opacity: .5; }
+.ho-pred.lowc { cursor: help; }
+.ho-pred.lowc .rfi { display: inline-flex; }
+.ho-pred.lowc .ico { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* factors */
 .frow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -1738,6 +1743,8 @@ body[data-page="home"] .page { padding-block: 1.4rem 1.6rem; }
 .ho-dots i.L b { background: var(--loss); box-shadow: 0 0 8px color-mix(in srgb, var(--loss) 70%, transparent); }
 .ho-dots i.W { color: color-mix(in srgb, var(--win) 75%, #fff); }
 .ho-dots i.L { color: color-mix(in srgb, var(--loss) 80%, #fff); }
+.ho-dots i.bt b { background: transparent; box-shadow: none; border: 2px solid; }
+.ho-dots i.W.bt b { border-color: var(--win); } .ho-dots i.L.bt b { border-color: var(--loss); }
 .ho-pct { grid-area: pct; display: grid; justify-items: start; gap: .25rem; }
 .ho-big { font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: clamp(2.8rem, 4.6vw, 4.6rem); line-height: .85; letter-spacing: -.01em; text-shadow: 0 4px 22px rgba(0, 0, 0, .5); }
 .ho-big small { font-size: .62em; font-weight: 700; }
@@ -1849,6 +1856,7 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-mst .ct .wb u { background: var(--ct); } .ho-mst .t .wb u { background: var(--t); }
 .ho-mst small { grid-column: 1 / -1; font-size: .66rem; color: var(--dim); line-height: 1; }
 .ho-mst .na b { color: var(--dim); font-weight: 500; font-size: .76rem; }
+.ho-mst .ref b { color: var(--dim); } .ho-mst .ref .wb u { background: var(--dim); opacity: .7; }
 .ho-veto .warn { margin-top: -.2rem; }
 .ho-veto.ho-p { grid-template-rows: auto 1fr; align-content: stretch; }
 
@@ -4186,6 +4194,27 @@ function rfItems(sides, a, b) {
   }
   return items;
 }
+// Teams with no S/A-tier series in the last 90 days (unranked) or none at all. Their win chance rests
+// on an Elo that B-tier results never move (ADR-001), so the page calls it low confidence and shows
+// their B-tier form and map rates beside it: display only, the model counts none of it.
+const thinTeam = t => !T[t] || !T[t].rank;
+const lastRated = t => (((T[t] || {}).results || [])[0] || {}).date || null;
+const THIN_TIP = "Low confidence: the model's Elo only counts S-tier and A-tier series, so a team that has mostly played B-tier events lately is rated on old results. Form dots with a ring and map rates marked B-tier come from those B-tier events; they are shown, not counted.";
+function thinItems(a, b) {
+  return [a, b].filter(thinTeam).map(t => { const d = lastRated(t);
+    return `<b>${esc(shortName(t))}</b> ${d ? `has no S/A-tier series since ${fmtDate(d)}` : "has no S/A-tier series"}: low confidence, the win chance rests on ${d ? "an old" : "a starting"} Elo. Its form and map rates here include B-tier events, which the model does not count`; });
+}
+function thinNote(a, b) {
+  const items = thinItems(a, b);
+  return items.length ? `<p class="rfnote" title="${esc(THIN_TIP)}"><span class="rfi" aria-label="Low confidence">${ICON.caution}</span><span>${items.join(`<span class="sep"> · </span>`)}</span></p>` : "";
+}
+// the last series of every tier, newest first: B-tier ones (the bundle's lower list) only for a thin team
+function formRows(t) {
+  const r = ((T[t] || {}).results || []).map(x => ({ ...x, bt: false }));
+  if (!thinTeam(t)) return r;
+  const l = ((T[t] || {}).lower || []).map(x => ({ date: x.date, opp: x.opp, won: x.won, score: x.score, event: x.event, bt: true }));
+  return r.concat(l).sort((x, y) => y.date.localeCompare(x.date));
+}
 const rfTip = sides => `Treat with caution. ${sides.length ? RF_WHY[rfSev(sides)] + " " : ""}${RF_FOOT}`;
 function rfNote(sides, a, b) {
   const items = rfItems(sides, a, b);
@@ -4195,7 +4224,7 @@ function rfNote(sides, a, b) {
 }
 // Overview's Notes: one line per thing to keep in mind (roster cautions), the yellow icon first
 function hoNotes(sides, a, b, pred) {
-  const items = [...rfItems(sides, a, b), ...(pred ? mapLowItems(pred, a, b) : [])], tip = rfTip(sides);
+  const items = [...thinItems(a, b), ...rfItems(sides, a, b), ...(pred ? mapLowItems(pred, a, b) : [])], tip = rfTip(sides);
   return `<section class="ho-p ho-notes"><header class="ho-h"><div><h2>Notes</h2></div></header>
     ${items.length ? `<ul>${items.map(t => `<li title="${esc(tip)}"><span class="rfi" aria-label="Treat with caution">${ICON.caution}</span><span>${t}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing to flag for this matchup.</p>`}</section>`;
 }
@@ -4644,7 +4673,7 @@ function matchDesk(pred, a, b, o = {}) {
   const bo = o.fixedBo && [1, 3, 5].includes(o.fixedBo) ? o.fixedBo : desk.bo;
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
   let body;
-  const caution = rfNote(rfSides(o.rf, a, b), a, b);
+  const caution = thinNote(a, b) + rfNote(rfSides(o.rf, a, b), a, b);
   if (desk.tab === "lineups") body = `<div class="grid2">${lineup(a, "a", o.ev, o.rs && o.rs.a)}${lineup(b, "b", o.ev, o.rs && o.rs.b)}</div>`;
   else if (desk.tab === "h2h") body = `${h2hList(a, b)}<div class="grid2">${formList(a)}${formList(b)}</div>`;
   else if (desk.tab === "pools") body = poolCompare(a, b, pool);
@@ -4921,10 +4950,10 @@ function hoCourt(pred, a, b, o, bo) {
   const F = pred ? pFor(pred, bo) : null;
   const shown = pred ? displayPercent([F.p, 1 - F.p]) : null;
   const dots = t => {
-    const r = (T[t]?.results || []).slice(0, 5).reverse();
+    const r = formRows(t).slice(0, 5).reverse();
     if (!r.length) return `<span class="ho-dots small dim">No series yet</span>`;
-    return `<span class="ho-dots" role="img" aria-label="${esc(`Last ${r.length} series, oldest first: ${r.map(x => x.won ? "won" : "lost").join(", ")}`)}">${r.map(x =>
-      `<i class="${x.won ? "W" : "L"}" title="${esc(`${x.won ? "Won" : "Lost"} ${x.score} vs ${x.opp}, ${fmtDay(x.date)}`)}"><b></b>${x.won ? "W" : "L"}</i>`).join("")}</span>`;
+    return `<span class="ho-dots" role="img" aria-label="${esc(`Last ${r.length} series, oldest first: ${r.map(x => `${x.won ? "won" : "lost"}${x.bt ? " (B-tier)" : ""}`).join(", ")}`)}">${r.map(x =>
+      `<i class="${x.won ? "W" : "L"}${x.bt ? " bt" : ""}" title="${esc(`${x.won ? "Won" : "Lost"} ${x.score} vs ${x.opp}, ${fmtDay(x.date)}${x.bt ? `, ${x.event} (B-tier, not counted)` : ""}`)}"><b></b>${x.won ? "W" : "L"}</i>`).join("")}</span>`;
   };
   const rank = t => !T[t] ? `<span>No results in the data</span>`
     : `<b>${T[t].rank ? `#${T[t].rank}` : "Unranked"}</b><i aria-hidden="true"></i><span>${T[t].series ? `ELO ${T[t].elo}` : "No series yet"}</span>`;
@@ -4943,7 +4972,9 @@ function hoCourt(pred, a, b, o, bo) {
   let pick = "", bar = `<p class="empty">No model call: one of these teams has no results in the data.</p>`, unc = "";
   if (pred) {
     const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)];
-    if (top) pick = `<span class="ho-pred">${HI.spark}Predicted: ${esc(shortName(winOf(top) ? a : b))}${bo === 1 ? "" : ` ${scoreFrom(top, winOf(top))}`}</span>`;
+    // a low-confidence call (a team with no recent S/A-tier series) carries the caution mark, not the spark; Notes says why
+    const lowc = [a, b].some(thinTeam);
+    if (top) pick = `<span class="ho-pred${lowc ? " lowc" : ""}"${lowc ? ` title="${esc(THIN_TIP)}"` : ""}>${lowc ? `<span class="rfi" aria-label="Low confidence">${ICON.caution}</span>` : HI.spark}Predicted: ${esc(shortName(winOf(top) ? a : b))}${bo === 1 ? "" : ` ${scoreFrom(top, winOf(top))}`}</span>`;
     bar = `<div class="cbar"><div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is the estimate." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
         <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
         <div class="band" data-l="${(F.band[0] * 100).toFixed(2)}" data-bw="${((F.band[1] - F.band[0]) * 100).toFixed(2)}"
@@ -4954,6 +4985,7 @@ function hoCourt(pred, a, b, o, bo) {
   }
   const nav = o.nav || {};
   const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} match: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
+  const thin = [a, b].filter(thinTeam);
   const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || ""].join("");
   const mid = `<div class="ho-mid">
       <span class="ho-fmt">CS2 • Bo${bo}${o.evName ? ` • ${esc(o.evName)}` : ""}</span>
@@ -4961,7 +4993,7 @@ function hoCourt(pred, a, b, o, bo) {
       <div class="ho-vsrow">${arw(-1, nav.prev, "a")}${o.centre || `<span class="ho-vs" aria-hidden="true">VS</span>`}${arw(1, nav.next, "b")}</div>
       ${bar}${unc}${chips ? `<div class="ho-chips">${chips}</div>` : ""}
     </div>`;
-  return `<section class="ho-court" aria-label="${esc(`${a} against ${b}`)}">${side(a, "a", 0)}${mid}${side(b, "b", 1)}<div class="ho-chgrow">${chgBtn(a, "a", 0, `Change ${esc(shortName(a))}`)}${chgBtn(b, "b", 1, `Change ${esc(shortName(b))}`)}</div></section>`;
+  return `<section class="ho-court${pred && thin.length ? " thin" : ""}" aria-label="${esc(`${a} against ${b}`)}">${side(a, "a", 0)}${mid}${side(b, "b", 1)}<div class="ho-chgrow">${chgBtn(a, "a", 0, `Change ${esc(shortName(a))}`)}${chgBtn(b, "b", 1, `Change ${esc(shortName(b))}`)}</div></section>`;
 }
 
 function hoStand(top) {
@@ -5002,14 +5034,17 @@ function hoVeto(pred, a, b, bo) {
     const cls = s.verb === "bans" ? "k-ban" : s.verb === "picks" ? "k-pick" : "k-dec";
     const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
     const st = (t, c) => {
-      const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
-      const tip = mapTip(t, s.map, v, mapLog(t, mapDay(pred)), when);
+      const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN, rec = mapLog(t, mapDay(pred));
+      const tip = mapTip(t, s.map, v, rec, when);
       const n = v ? plural(v[1], "map") : "";
-      const body = !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}</small>`
+      // too few counted maps: the all-events record (B-tier included) when it has enough, marked and dimmed
+      const all = (!v || few) && rec.all[s.map] && rec.all[s.map][1] >= MAP_MIN ? rec.all[s.map] : null;
+      const body = all ? `<b>${Math.round(all[0] / all[1] * 100)}%</b><i class="wb"><u style="width:${Math.round(all[0] / all[1] * 100)}%"></u></i><small>${plural(all[1], "map")} · ${thinTeam(t) ? "B-tier" : "all events"}</small>`
+        : !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}</small>`
         : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
-      return `<span class="${v && !few ? c : ""}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(tip)}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
+      return `<span class="${all ? "ref" : v && !few ? c : ""}${v || all ? "" : " na"}${few && !all ? " few" : ""}" title="${esc(tip)}${all ? `\nShown from all events, B-tier included: not counted by the model` : ""}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
     };
     return `<button type="button" class="ho-map ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-vspot="${esc(s.map)}" title="${esc(`${s.map}: ${s.verb === "decider" ? "decider" : `${shortName(who)} ${tag.toLowerCase()}`}`)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
       <span class="ho-mart" style="${mapBg(s.map)}"><b>${esc(s.map)}</b></span>
@@ -5100,7 +5135,7 @@ function hoResults(done, empty = "No finished series in this snapshot.", more = 
 
 function hoBody(pred, a, b, o, bo) {
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
-  const caution = rfNote(rfSides(o.rf, a, b), a, b);
+  const caution = thinNote(a, b) + rfNote(rfSides(o.rf, a, b), a, b);
   const none = `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
   if (desk.tab === "lineups") desk.tab = "h2h";   // the lineups now sit in the Head-to-head tab
   // Analytics never scrolls: its sections are split into pages that fit the panel (anPaginate), with arrows

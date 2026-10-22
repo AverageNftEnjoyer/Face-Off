@@ -111,6 +111,10 @@ POOL_SIZE = 7
 # [-0.0092, +0.0054]), L3 pass, but the second half is worse (0.6255 vs
 # 0.6247), so L2 fails and the setting is OFF. Candidate when re-tested:
 # 0.25 (best Elo-only variant in both runs; full weight was worse in both).
+# Re-run 2026-10-22 (2,431 S/A + 9,010 lower series, 603 primary rows): elo_0.25
+# 0.6146 vs base 0.6166 (-0.0020, CI [-0.0090, +0.0054]), L3 pass, second half
+# worse again (0.6341 vs 0.6323): L2 fails, stays OFF. On the 47 rows where a team
+# had no S/A series in the 90 days before: 0.5439 vs 0.5664 (CI [-0.057, +0.010]).
 # 0 = off: lower-tier series are still shown on team pages, never rated.
 LOWER_TIER_ELO_WEIGHT = 0.0
 LOWER_TIER_CANDIDATE_WEIGHT = 0.25   # the value a re-test would switch on; leakage_check tests it
