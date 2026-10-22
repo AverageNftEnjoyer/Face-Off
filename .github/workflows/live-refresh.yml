@@ -58,7 +58,7 @@ jobs:
 
       - name: Restore the data working copy
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/
@@ -135,7 +135,7 @@ jobs:
       # the working copy as published (or as pulled), for the next run
       - name: Save the data working copy
         if: ${{ !cancelled() && (steps.push.outcome == 'success' || (steps.local.outputs.dirty == 'false' && steps.cache.outputs.cache-matched-key == '')) }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             data/

@@ -227,8 +227,8 @@ def report(res, out=sys.stdout, gh=None):
     for t, rs in res["warn"].items():
         for r in rs:
             print(f"  warn {t}: {r}", file=out)
-            if gh:
-                print(f"::warning title=Roster data::{t}: {r}", file=out)
+            if gh:   # handled (the site uses the squad history): a notice, not a warning
+                print(f"::notice title=Roster data::{t}: {r}", file=out)
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if gh and path:
         with open(path, "a", encoding="utf-8") as f:

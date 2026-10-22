@@ -89,7 +89,7 @@ the status quo included). Slices not worse? no (schedule-stronger 0.5799 vs 0.57
   days since the last series (and the gap before it when it was 30+ days), and wins
   above / below Elo expectation over the 90-day window; plus the flags in words.
 - **Build flags** (`viewer/build_viewer.py`, printed by every site build; GitHub
-  `::warning::` in Actions): every scheduled call where
+  `::notice::` in Actions): every scheduled call where
   - **thin**: either team has fewer than 2 rated series in 30 days. Evidence: where one
     side had exactly one (a team just back, n = 142) favourites won **61%** when the
     model said **67%** (log loss 0.687 vs 0.618 overall); with none on either side
