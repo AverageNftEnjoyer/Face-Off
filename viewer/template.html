@@ -3759,8 +3759,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .mpt { min-height: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "n" "s"; row-gap: .3rem; } }
 .ho-recap .fx-h3 { display: none; }   /* the winner and score ride in the panel's subtitle */
 .ho-recap { border: 0; border-radius: 0; box-shadow: none; background: none; }
-/* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
-.ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
 .ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
 </style>
 
@@ -8631,7 +8629,7 @@ function route() {
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
+  h2Page = 0; hoFit(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFit(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v);
   return h;
@@ -8730,7 +8728,23 @@ function hoFitRes() {
   const lim = r.getBoundingClientRect().bottom - parseFloat(getComputedStyle(r).paddingBottom || 0) - (ft ? ft.offsetHeight : 0);
   rows.forEach(x => { if (x.getBoundingClientRect().bottom > lim + 1) x.hidden = true; });
 }
-addEventListener("resize", () => hoFitRes());
+addEventListener("resize", () => hoFit());
+// Home and the match pages end at the screen's foot, as the Match Center does: on desktop the tab box
+// (Overview, Analytics, ...) takes the height left between its top and the site footer, never under 18rem;
+// a longer tab scrolls inside it. Then the latest-results column fits its rows to the new height.
+const HO_BODY_MIN = 288;
+function hoFit() {
+  const body = document.querySelector(".ho > .ho-body");
+  if (body) {
+    if (matchMedia("(max-width: 1100px)").matches) body.style.height = "";
+    else {
+      const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
+      const room = innerHeight - (body.getBoundingClientRect().top + scrollY) - foot - pad;
+      body.style.height = `${Math.max(HO_BODY_MIN, Math.floor(room))}px`;
+    }
+  }
+  hoFitRes();
+}
 // Match Center / Simulate list: as many slots as fit between the list's top and the bottom of the
 // window (less its pager and the site footer), so the panel ends at the screen's foot. Re-renders
 // only when the count changes; the phone layout (rows sized by content) is left alone.
@@ -8769,7 +8783,7 @@ addEventListener("resize", () => { clearTimeout(recFitT); recFitT = setTimeout(r
 let mxFitT = 0;
 addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxFit, 150); });
 // rows measure taller before the web font arrives: fit again once it has
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFit(); anPaginate(); h2Fit(); });
 
 let lastHash = null;
 // Every screen sends its own page view: a second team, match, player or event
