@@ -1609,7 +1609,9 @@ header.top { background: rgba(7, 17, 23, .94); }
 .us .btn:disabled { opacity: .45; cursor: default; }
 
 /* footer strip under every page */
-#view { min-height: calc(100dvh - var(--toph) - 3.4rem); align-content: start; }
+/* a page shorter than the window still puts the footer at the screen's foot: the real header and footer
+   heights (--headh, --footh, set by footFit) are taken off, not estimates */
+#view { min-height: calc(100dvh - var(--headh, var(--toph)) - var(--footh, 3.4rem)); align-content: start; }
 .sitefoot { border-top: 1px solid var(--line); background: rgba(6, 15, 20, .7); }
 .sf-in { max-width: var(--pagew); margin: 0 auto; padding: .8rem var(--gut) calc(.8rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem;
   font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
@@ -3759,6 +3761,9 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .mpt { min-height: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "n" "s"; row-gap: .3rem; } }
 .ho-recap .fx-h3 { display: none; }   /* the winner and score ride in the panel's subtitle */
 .ho-recap { border: 0; border-radius: 0; box-shadow: none; background: none; }
+/* Overview never clips: on desktop it grows to its content (36rem at the least); the other tabs keep the fixed box
+   they page their content to */
+@media (min-width: 1101px) { .ho > .ho-body:has(> .ho-ov2) { height: auto; min-height: 36rem; overflow: visible; } }
 /* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
 .ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
 .ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
@@ -8631,7 +8636,7 @@ function route() {
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
+  h2Page = 0; footFit(); hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { footFit(); hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v);
   return h;
@@ -8730,7 +8735,14 @@ function hoFitRes() {
   const lim = r.getBoundingClientRect().bottom - parseFloat(getComputedStyle(r).paddingBottom || 0) - (ft ? ft.offsetHeight : 0);
   rows.forEach(x => { if (x.getBoundingClientRect().bottom > lim + 1) x.hidden = true; });
 }
-addEventListener("resize", () => hoFitRes());
+addEventListener("resize", () => { hoFitRes(); footFit(); });
+// #view's min-height (CSS) reads the measured header and footer heights, so a short page ends exactly at the
+// screen's foot whatever the footer wraps to; a long page simply scrolls to its footer
+function footFit() {
+  const r = document.documentElement.style, h = document.querySelector("header.top"), f = $("#siteFoot");
+  if (h) r.setProperty("--headh", `${h.offsetHeight}px`);
+  if (f) r.setProperty("--footh", `${f.offsetHeight}px`);
+}
 // Match Center / Simulate list: as many slots as fit between the list's top and the bottom of the
 // window (less its pager and the site footer), so the panel ends at the screen's foot. Re-renders
 // only when the count changes; the phone layout (rows sized by content) is left alone.
