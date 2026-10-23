@@ -3179,6 +3179,67 @@
    "logo_path": "data/raw/media/teams/sinners-esports.png",
    "logo_dark_path": "data/raw/media/teams/sinners-esports.png"
   },
+  "Sangal Esports": {
+   "page": "Sangal Esports",
+   "logo": "Sangal Esports 2020 allmode.png",
+   "logo_dark": "Sangal Esports 2020 allmode.png",
+   "location": "Netherlands",
+   "region": "Europe",
+   "roster": [
+    {
+     "id": "R4DYX",
+     "name": "Selman Ozan",
+     "flag": "tr",
+     "igl": false,
+     "role": "",
+     "joined": "2026-01-11"
+    },
+    {
+     "id": "Joey",
+     "name": "Yeray Perez",
+     "flag": "es",
+     "igl": false,
+     "role": "",
+     "joined": "2026-06-02"
+    },
+    {
+     "id": "puuha",
+     "name": "Luka Eklund",
+     "flag": "fi",
+     "igl": true,
+     "role": "",
+     "joined": "2026-06-02"
+    },
+    {
+     "id": "adamS",
+     "name": "Adam Marian",
+     "flag": "ro",
+     "igl": false,
+     "role": "",
+     "joined": "2026-06-02"
+    },
+    {
+     "id": "bnox",
+     "name": "Bartosz Niebisz",
+     "flag": "pl",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-08"
+    },
+    {
+     "id": "Jumpy",
+     "name": "Jimmy Berndtsson",
+     "flag": "se",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2024-02-26"
+    }
+   ],
+   "icon": "Sangal Esports 2020 allmode.png",
+   "icon_dark": "Sangal Esports 2020 allmode.png",
+   "logo_path": "data/raw/media/teams/sangal-esports.png",
+   "logo_dark_path": "data/raw/media/teams/sangal-esports.png"
+  },
   "SemperFi Esports": {
    "page": "SemperFi Esports",
    "logo": "SemperFI Esports allmode.png",
@@ -4151,6 +4212,67 @@
    "logo_path": "data/raw/media/teams/the-mongolz.png",
    "logo_dark_path": "data/raw/media/teams/the-mongolz.png"
   },
+  "UNiTY esports": {
+   "page": "UNiTY esports",
+   "logo": "UNiTY esports allmode.png",
+   "logo_dark": "UNiTY esports allmode.png",
+   "location": "Slovakia",
+   "region": "eu",
+   "roster": [
+    {
+     "id": "M1key",
+     "name": "Jakub Krausko",
+     "flag": "sk",
+     "igl": false,
+     "role": "",
+     "joined": "2025-10-08"
+    },
+    {
+     "id": "KWERTZZ",
+     "name": "Simon Horák",
+     "flag": "cz",
+     "igl": false,
+     "role": "",
+     "joined": "2026-04-09"
+    },
+    {
+     "id": "2high",
+     "name": "Ahmet Baftijari",
+     "flag": "mk",
+     "igl": true,
+     "role": "",
+     "joined": "2026-05-11"
+    },
+    {
+     "id": "Sn0w",
+     "name": "Timmy Brun",
+     "flag": "se",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-02"
+    },
+    {
+     "id": "Dytor",
+     "name": "Martin Handl",
+     "flag": "cz",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-21"
+    },
+    {
+     "id": "replay",
+     "name": "Pavel Vaněk",
+     "flag": "cz",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-01-01"
+    }
+   ],
+   "icon": "UNiTY esports allmode.png",
+   "icon_dark": "UNiTY esports allmode.png",
+   "logo_path": "data/raw/media/teams/unity-esports.png",
+   "logo_dark_path": "data/raw/media/teams/unity-esports.png"
+  },
   "Wildcard": {
    "page": "Wildcard",
    "logo": "Wildcard 2024 full lightmode.png",
@@ -4861,6 +4983,11 @@
    "path": "data/raw/media/teams/legion-pakistani-team.png",
    "dark_path": "data/raw/media/teams/legion-pakistani-team.png"
   },
+  "Leo Team": {
+   "file": "L&G 2023 allmode.png",
+   "path": "data/raw/media/teams/leo-team.png",
+   "dark_path": "data/raw/media/teams/leo-team.png"
+  },
   "Life's A Game": {
    "file": "LAG Gaming US darkmode.png",
    "path": "data/raw/media/teams/life-s-a-game-light.png",
@@ -5086,11 +5213,6 @@
    "path": "data/raw/media/teams/sparta-esports.png",
    "dark_path": "data/raw/media/teams/sparta-esports.png"
   },
-  "Sangal Esports": {
-   "file": "Sangal Esports 2020 allmode.png",
-   "path": "data/raw/media/teams/sangal-esports.png",
-   "dark_path": "data/raw/media/teams/sangal-esports.png"
-  },
   "Sashi Esport": {
    "file": "Sashi Esport 2023 allmode.png",
    "path": "data/raw/media/teams/sashi-esport.png",
@@ -5220,11 +5342,6 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/uno-mille-light.png",
    "dark_path": "data/raw/media/teams/uno-mille-dark.png"
-  },
-  "UNiTY esports": {
-   "file": "UNiTY_esports_allmode.png",
-   "path": "data/raw/media/teams/unity-esports.png",
-   "dark_path": "data/raw/media/teams/unity-esports.png"
   },
   "Ursa": {
    "file": "Ursa CS allmode.png",
@@ -5375,6 +5492,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/lavked-light.png",
    "dark_path": "data/raw/media/teams/lavked-dark.png"
+  },
+  "mellren": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/mellren-light.png",
+   "dark_path": "data/raw/media/teams/mellren-dark.png"
   },
   "regain": {
    "file": "Regain 2025 darkmode.png",
