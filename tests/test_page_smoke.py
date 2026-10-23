@@ -39,6 +39,11 @@ class PageSmokeTest(unittest.TestCase):
         self.assertTrue(PS.check(os.path.join(self.dir, "nope.html")))
         self.assertTrue(any("KB" in e for e in PS.check(self.write("<script>const DATA = {};</script>"))))
 
+    def test_oversized_page_fails(self):
+        # the 14.4 MB page: an inlined store that grew with the square of the team count
+        big = page("") + "<!--" + "x" * PS.MAX_BYTES + "-->"
+        self.assertTrue(any("ceiling" in e for e in PS.check(self.write(big))))
+
     def test_null_data_and_placeholder(self):
         self.assertTrue(any("null" in e for e in PS.check(self.write(page("", data="null")))))
         self.assertTrue(any("placeholder" in e for e in PS.check(self.write(page("const NOTES = /*__NOTES__*/null;")))))

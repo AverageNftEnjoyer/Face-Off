@@ -7,7 +7,9 @@ ci.yml and the pre-push hook. A non-zero exit fails that build, so Vercel
 keeps serving the last good deployment instead of a blank or broken site.
 
 Checks:
-  * the page exists and is a plausible size;
+  * the page exists and is a plausible size, and stays under MAX_BYTES: data that
+    grows with the number of teams or pairs is served as files, never inlined
+    (CLAUDE.md, "Build for scale");
   * every build placeholder was filled (no /*__X__*/ left) and the data
     constants the page cannot start without are not null (DATA, FIXTURES,
     RESULTS, META), and the page's bundle version is set;
@@ -31,7 +33,8 @@ import subprocess
 import sys
 import tempfile
 
-MIN_BYTES = 1_000_000          # the real page is ~13 MB; anything tiny is a failed build
+MIN_BYTES = 1_000_000          # the real page is ~4 MB; anything tiny is a failed build
+MAX_BYTES = 6_000_000          # payload ceiling: over it, something unbounded was inlined (it was 14.4 MB once)
 REQUIRED = ("DATA", "FIXTURES", "RESULTS", "META")
 
 
@@ -44,6 +47,9 @@ def check(path):
     errs = []
     if len(html.encode("utf-8")) < MIN_BYTES:
         errs.append(f"page is only {len(html) // 1024} KB")
+    elif len(html.encode("utf-8")) > MAX_BYTES:
+        errs.append(f"page is {len(html.encode('utf-8')) // 1024} KB, over the {MAX_BYTES // 1024} KB ceiling: "
+                    "serve the data that grew as files fetched on demand, never inline it (CLAUDE.md, Build for scale)")
     left = sorted(set(re.findall(r"/\*__([A-Z]+)__\*/", html)))
     if left:
         errs.append(f"unfilled build placeholders: {left}")

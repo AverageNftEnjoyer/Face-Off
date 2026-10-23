@@ -41,6 +41,43 @@ where data goes, so they must change in the same change as the code:
    the acceptance-bar script so every visitor sees the Agree bar again.
 4. **Never** claim in either document something the code does not do.
 
+## Build for scale (every change)
+
+Build as the foundation of a site that will grow: more teams, more tournaments, more
+seasons, more features. Design every piece of data for 10x today's size, not for what
+fits now. The page once reached 14.4 MB (7.6 s to render on a phone) because two stores
+holding every team pair and every tournament's pairs were inlined: they grow with the
+square of the team count.
+
+1. **The page inlines only what first paint needs.** That means Home, Matches and team
+   pages before any click. Anything a view reads only after the visitor opens it is a
+   file next to the page, fetched on demand. Examples: a matchup, an event tab, a match
+   page, a player page, the chat.
+2. **Size data by its growth.** Before you add or extend a data store, write down how it
+   grows (per team, per pair, per match, per day), and put the answer in a code comment
+   next to it.
+   - Anything that grows per pair (team x team) or with time never goes inline; the
+     same goes for anything else unbounded.
+   - Shard it: one file per team, event or season. Keep each file small: tens of KB,
+     never over 500 KB.
+   - Cap histories, e.g. the last N meetings.
+3. **Lazy data follows the pattern of the matchup grids** (`viewer/build_viewer.py
+   pair_shards`, template `pairCode`):
+   - files under a folder named by a hash of their content, older versions deleted,
+     and an immutable cache header in `vercel.json`;
+   - an index in `DATA` saying which files exist, so the page never guesses a URL;
+   - one accessor that answers loaded / absent / still loading;
+   - a failed fetch shows the view's existing no-data state, never a blank page or a
+     thrown error, and a file is fetched once per visit;
+   - first paint makes zero fetches.
+4. **The ceiling is enforced.** `checks/page_smoke.py` fails the build (Vercel, CI,
+   pre-push) when the page passes `MAX_BYTES` (6 MB; it is ~4 MB today). Never raise
+   the ceiling to make a build pass: move the data that grew out of the page instead.
+   After a change that adds data, report the page size and its gzip size.
+5. **Serving changes never change values.** Moving data in or out of the page must
+   leave every prediction, probability and rendered number identical. Check it by
+   diffing the data before and after.
+
 ## Conventions
 
 - Code lives only in the folders listed in `paths.CODE_DIRS`; `data/` holds
