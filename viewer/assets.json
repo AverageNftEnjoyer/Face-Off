@@ -2608,8 +2608,8 @@
   },
   "NEXVOID": {
    "page": "NEXVOID",
-   "logo": "NEXVOID allmode.png",
-   "logo_dark": "NEXVOID allmode.png",
+   "logo": "NEXVOID 2026 allmode.png",
+   "logo_dark": "NEXVOID 2026 allmode.png",
    "location": "Mongolia",
    "region": "Asia",
    "roster": [
@@ -2617,7 +2617,7 @@
      "id": "erkaSt",
      "name": "Erdenetsogt Gantulga",
      "flag": "mn",
-     "igl": false,
+     "igl": true,
      "role": "",
      "joined": "2026-02-03"
     },
@@ -2659,11 +2659,11 @@
      "flag": "mn",
      "igl": false,
      "role": "Coach",
-     "joined": "2026-02-03"
+     "joined": "2026-02-??"
     }
    ],
-   "icon": "NEXVOID allmode.png",
-   "icon_dark": "NEXVOID allmode.png",
+   "icon": "NEXVOID 2026 allmode.png",
+   "icon_dark": "NEXVOID 2026 allmode.png",
    "logo_path": "data/raw/media/teams/nexvoid.png",
    "logo_dark_path": "data/raw/media/teams/nexvoid.png"
   },
@@ -5378,11 +5378,6 @@
    "path": "data/raw/media/teams/wopa-esport-light.png",
    "dark_path": "data/raw/media/teams/wopa-esport-dark.png"
   },
-  "WRAITH PCIFIC": {
-   "file": "WRAITH PCIFIC allmode.png",
-   "path": "data/raw/media/teams/wraith-pcific.png",
-   "dark_path": "data/raw/media/teams/wraith-pcific.png"
-  },
   "WW TEAM": {
    "file": "WW Team (Russian team) 2024 allmode.png",
    "path": "data/raw/media/teams/ww-team.png",
@@ -5447,6 +5442,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/elitenergy-light.png",
    "dark_path": "data/raw/media/teams/elitenergy-dark.png"
+  },
+  "ex-6666 Esports": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/ex-6666-esports-light.png",
+   "dark_path": "data/raw/media/teams/ex-6666-esports-dark.png"
   },
   "ex-MIBR Academy": {
    "file": "data/team_logos.json",
