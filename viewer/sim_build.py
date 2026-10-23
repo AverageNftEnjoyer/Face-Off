@@ -120,9 +120,13 @@ def build(out_dir, check=False):
     todo = [t for t, _ in _TEAMS][:SIM_CHECK_TEAMS] if check else [t for t, _ in _TEAMS]
     d = os.path.join(out_dir, "sim", "teams")
     os.makedirs(d, exist_ok=True)
-    ctx = multiprocessing.get_context("fork")
-    with ctx.Pool(max(1, min(len(todo), os.cpu_count() or 1))) as pool:
-        files = dict(pool.imap_unordered(team_file, todo, chunksize=1))
+    # workers inherit the module's state by fork; where there is no fork (Windows, the pre-push hook
+    # there) the teams are built one after the other
+    if "fork" in multiprocessing.get_all_start_methods():
+        with multiprocessing.get_context("fork").Pool(max(1, min(len(todo), os.cpu_count() or 1))) as pool:
+            files = dict(pool.imap_unordered(team_file, todo, chunksize=1))
+    else:
+        files = dict(map(team_file, todo))
     known = set(bundle["data"]["vmaps"])
     for f in files.values():
         for p in f["p"].values():
