@@ -453,6 +453,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-23**: Map records never read "too few to rate" or "–": a team that played a map in the 90 days shows its percentage (0% included) with the number of maps, one that never did shows N/A (`mapCountedText`, the veto spotlight cards); opening a team's Tournaments in the veto spotlight no longer grows the image and the tab: the cards scroll inside it.
 - **2026-10-23**: Veto simulation tab: the map image takes a third less width and the space goes to the map's detail, rebuilt from cards: a step / BAN-PICK-DECIDER / team header, the map win chance split by team (or a plain note when the map is banned in every format), and one card per team with its win rate on the map in large type, a bar and the maps it is based on (`spotlight` in `viewer/template.html`).
 - **2026-10-23**: Veto simulation tab: one box instead of a panel inside the tab's panel; the map spotlight takes the height that is left, so the tab fills its space without scrolling (`.vt-tab` in `viewer/template.html`).
 - **2026-10-23**: New manual workflow `matchup-reads.yml` (Run workflow): writes the read for every scheduled matchup up to N days ahead in one go, for days with many matches or after a prompt change; `collectors/notes_summarize.py` gains `--days N`, `--force` (rewrite fresh reads too) and `--why-only`.

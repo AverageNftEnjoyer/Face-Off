@@ -1013,10 +1013,12 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 /* the Veto simulation tab: header, the map tape, then the spotlight filling the rest of the tab */
-.vt-tab { display: flex; flex-direction: column; gap: .75rem; min-height: 100%; }
-.vt-tab > .spot { flex: 1 1 auto; min-height: 0; }
-.vt-tab > .spot .img { min-height: 12rem; }
-.vt-tab > .spot .info { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr); }
+.vt-tab { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
+.vt-tab > .spot { flex: 1 1 0; min-height: 0; }
+.vt-tab > .spot .img { min-height: 0; }
+.vt-tab > .spot .info { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; }
+.vt-tab .si-teams { min-height: 0; }
+.vt-tab .si-t { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .spot .info { gap: .85rem; }
 .si-h { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; }
 .si-step { font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
@@ -1048,7 +1050,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .si-t .cnt { font-size: .82rem; color: var(--dim); }
 .si-t .cnt.ref { font-style: italic; font-size: .76rem; }
 .si-t .mprov { font-size: .8rem; }
-@media (max-width: 1100px) { .vt-tab { min-height: 0; } .vt-tab > .spot { flex: none; } }
+@media (max-width: 1100px) { .vt-tab { height: auto; } .vt-tab > .spot { flex: none; } .vt-tab > .spot .img { min-height: 12rem; } .vt-tab .si-t { overflow: visible; } }
 .spot .role { font-size: var(--s-1); color: var(--dim); }
 /* map data provenance: basis at the number, reference record dimmed, tournaments on demand */
 .mprov { grid-column: 2 / -1; font-size: .74rem; color: var(--dim); }
@@ -4358,12 +4360,11 @@ function mapLog(t, day, win = MAP_WIN) {
   }
   return (MAPLOG_CACHE[key] = out);
 }
-// the counted record in words, sample first; below MAP_MIN maps no percentage at all
+// the counted record in words, sample first, always with the percentage; N/A when the map was never played
 function mapCountedText(v) {
-  if (!v || !v[1]) return `0 maps`;
-  const [w, n] = v, wl = `${w}-${n - w}`;
-  return n < MAP_MIN ? `${plural(n, "map")} · ${wl} · too few to rate`
-    : `${plural(n, "map")} · ${wl} · ${Math.round(w / n * 100)}%`;
+  if (!v || !v[1]) return `N/A: no maps played`;
+  const [w, n] = v;
+  return `${plural(n, "map")} · ${w}-${n - w} · ${Math.round(w / n * 100)}%`;
 }
 // the reference record, only when it adds maps the counted record does not have
 function mapRefText(rec, mp) {
@@ -4933,10 +4934,10 @@ function spotlight(pred, a, b, bo = 3) {
   const card = (t, cls) => {
     const v = mapRec(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
     const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m);
-    const cnt = !n ? "No maps played here" : `${plural(n, "map")} · won ${w}, lost ${n - w}${few ? " · too few to rate" : ""}`;
+    const cnt = !n ? "No maps played in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
     return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
-      <div class="pct">${v && !few ? `${Math.round(v[0] * 100)}<small>%</small>` : "–"}</div>
-      <div class="bar" aria-hidden="true">${v && !few ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
+      <div class="pct">${n ? `${Math.round(v[0] * 100)}<small>%</small>` : "N/A"}</div>
+      <div class="bar" aria-hidden="true">${n ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
       <div class="cnt">${esc(cnt)}</div>${ref ? `<div class="cnt ref">${esc(ref)}</div>` : ""}${mapEventsHtml(lg, m)}</div>`;
   };
   const poss = t => /s$/i.test(t) ? `${t}'` : `${t}'s`;
