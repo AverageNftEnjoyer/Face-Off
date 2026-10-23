@@ -18,6 +18,29 @@ In the same change as the code:
 
 `python -m unittest tests.test_architecture` checks the module map and layout.
 
+## Keep the Privacy Policy and Terms current
+
+The site's Privacy Policy (`#privDlg`) and Terms of Service (`#tosDlg`) live in
+`viewer/template.html`. Each one describes exactly what the site collects and
+where data goes, so they must change in the same change as the code:
+
+1. **Privacy Policy**: update it whenever a change adds, removes or changes:
+   - data the site collects or receives;
+   - a cookie, browser storage key or IndexedDB store;
+   - analytics or tracking, or a third-party script, font, embed or API the
+     browser calls;
+   - where data is sent, or how long it is kept;
+   - ads, accounts, sign-ups, payments or email collection.
+   When you change it:
+   - set its "Effective" and "Last updated" dates;
+   - name the new data or service in Sections 2 to 7.
+2. **Terms of Service**: update the Terms when the change touches what the
+   Terms describe. That includes features, paid plans, ads or affiliate links,
+   data sources, and the chat or alerts.
+3. **Re-acceptance**: on a material change to the Terms, bump `TOS_VERSION` in
+   the acceptance-bar script so every visitor sees the Agree bar again.
+4. **Never** claim in either document something the code does not do.
+
 ## Conventions
 
 - Code lives only in the folders listed in `paths.CODE_DIRS`; `data/` holds
