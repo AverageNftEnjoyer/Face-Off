@@ -2301,7 +2301,7 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 @media (max-width: 1499px) { .rec-tab.rec-t3 { height: auto !important; } }
 /* Best calls: one compact line a call (pick over opponent, rating gap, model chance, series score) */
 .bcl { display: grid; gap: 0; }
-.bcl .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) auto 3.4rem 2.4rem; gap: .5rem; align-items: center; padding: .38rem 0;
+.bcl .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) 2.4rem 3.4rem 2.4rem; gap: .5rem; align-items: center; padding: .38rem 0;
   border-bottom: 1px solid var(--line); font-size: var(--s-1); color: var(--text); text-decoration: none; }
 .bcl .row:last-child { border-bottom: 0; }
 .bcl .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3767,6 +3767,28 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 /* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
 .ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
 .ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
+/* Teams & best calls: the three columns line up row for row: the same title, toolbar strip, header row and row
+   height (--rh); the page size is shared too (recFit) */
+.rec-t3 { --rh: 2.2rem; }
+.rec-t3 > .panel > h2 { min-height: 1.75rem; align-items: center; box-sizing: content-box; }   /* the same with or without page arrows */
+.rec-t3 .rbar { height: 3.4rem; margin: 0 0 .35rem; box-sizing: border-box; }
+.rec-t3 p.rbar { display: flex; align-items: flex-end; padding-bottom: .55rem; font-size: .76rem; color: var(--dim); line-height: 1.3; }
+#rec-teams .filters.rbar { align-items: end; margin-bottom: .35rem; }
+.rec-t3 .tteam th, .rec-t3 .tteam td { height: var(--rh); padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.rec-t3 .lb, .rec-t3 .bcl { gap: 0; align-content: start; }
+.rec-t3 .lb .row, .rec-t3 .bcl .row { height: var(--rh); padding: 0; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+.rec-t3 .lb .row:last-child, .rec-t3 .bcl .row:last-child { border-bottom: 1px solid var(--line); }
+.rec-t3 .row.lh { color: var(--dim); font-weight: 600; font-size: .78rem; }
+.rec-t3 .row.lh span { grid-column: auto !important; grid-row: auto !important; }
+.rec-t3 .row.lh .r { text-align: right; }
+/* Every team's headers explain themselves on hover or keyboard focus */
+.tteam th[data-tip] { position: relative; cursor: help; text-decoration: underline dotted; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.tteam th[data-tip]:hover, .tteam th[data-tip]:focus-visible { color: var(--text); outline: none; }
+.tteam th[data-tip]:hover::after, .tteam th[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 25; width: 16rem;
+  white-space: normal; text-align: left; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .74rem; line-height: 1.45;
+  padding: .55rem .7rem; color: var(--text); background: #0F222B; border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
+.tteam th[data-tip]:nth-child(-n+3):hover::after, .tteam th[data-tip]:nth-child(-n+3):focus-visible::after { right: auto; left: 0; }
 </style>
 
 <!-- Vercel Web Analytics. Plain HTML: the package is not installed. Auto page
@@ -5683,7 +5705,7 @@ function viewHome() {
   const bo = desk.bo, L = homeLists();
   o.nav = hoNav(L.next);
   return `${pageHead("Home")}<div class="ho">
-    ${hoComing(L.next)}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo)}
+    ${hoComing(L.next, "Upcoming Picks")}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, desk.a, desk.b, o, bo)}</div>
     ${hoResults(L.done)}
   </div>${builder()}`;
@@ -7654,7 +7676,9 @@ function leaderboard(calls) {
     <span class="rec">${r.h} of ${r.n}</span><span class="v ${pcc(acc2(r.h, r.n))}">${acc2(r.h, r.n)}%</span>
     <span class="trk" title="Range consistent with ${r.n} calls: ${(lo * 100).toFixed(2)}% to ${(hi * 100).toFixed(2)}%"><span class="ci" style="left:${(lo * 100).toFixed(1)}%;width:${((hi - lo) * 100).toFixed(1)}%"></span><span class="pt" style="left:${(r.h / r.n * 100).toFixed(1)}%"></span></span></div>`; };
   return rows.length ? `
-    <section class="panel" id="rec-best"><h2>Most consistent <span class="dim">${ob + 1}–${Math.min(ob + LB, rows.length)} of ${rows.length}</span>${recPager("lbBest", ob, LB, rows.length, "Page through the most consistent teams")}</h2><div class="lb best">${best.map(row).join("")}</div></section>`
+    <section class="panel" id="rec-best"><h2>Most consistent <span class="dim">${ob + 1}–${Math.min(ob + LB, rows.length)} of ${rows.length}</span>${recPager("lbBest", ob, LB, rows.length, "Page through the most consistent teams")}</h2>
+      <p class="rbar">Teams with ${TRACK.minTeamCalls} or more calls, by the share the model called right</p>
+      <div class="lb best"><div class="row lh" aria-hidden="true"><span></span><span>Team</span><span>95% range</span><span class="r">Record</span><span class="r">Share</span></div>${best.map(row).join("")}</div></section>`
     : `<section class="panel" id="rec-best"><h2>Most consistent</h2><p class="empty">No team has ${TRACK.minTeamCalls} calls yet.</p></section>`;
 }
 
@@ -7663,7 +7687,8 @@ function bestCalls(calls) {
   const all = calls.filter(c => c.hit && c.pickElo != null && c.pickElo < c.oppElo).sort((p, q) => (q.oppElo - q.pickElo) - (p.oppElo - p.pickElo));
   const off = Math.min(rec.bcOff || 0, Math.max(0, all.length - 1)), shown = all.slice(off, off + TRACK.cards);
   return `<section class="panel" id="rec-bc"><h2>Best calls <span class="dim">${all.length ? `${off + 1}–${Math.min(off + TRACK.cards, all.length)} of ${all.length}` : "none"}</span>${recPager("bcOff", off, TRACK.cards, all.length, "Page through the best calls")}</h2>
-    ${all.length ? `<div class="bcl">${shown.map(c => `<a class="row" href="#m-${c.id}" title="${esc(`${c.e.name}, ${c.stage}, ${isoDate(c.day)}. Model: ${c.pick} ${c.pickShown}%, rated ${c.pickElo} against ${c.oppElo}`)}">${logo(c.pick, "sm")}<span class="nm"><b>${esc(c.pick)}</b> <span class="dim">over</span> ${esc(c.opp)}</span>
+    <p class="rbar">The model backed the lower-rated team and it won, biggest rating gap first</p>
+    ${all.length ? `<div class="bcl"><div class="row lh" aria-hidden="true"><span></span><span>Call</span><span>Gap</span><span class="r">Model</span><span class="r">Score</span></div>${shown.map(c => `<a class="row" href="#m-${c.id}" title="${esc(`${c.e.name}, ${c.stage}, ${isoDate(c.day)}. Model: ${c.pick} ${c.pickShown}%, rated ${c.pickElo} against ${c.oppElo}`)}">${logo(c.pick, "sm")}<span class="nm"><b>${esc(c.pick)}</b> <span class="dim">over</span> ${esc(c.opp)}</span>
       <span class="gap" title="Rating gap">−${c.oppElo - c.pickElo}</span><span class="dim">${c.pickShown}%</span><b class="sc">${c.score}</b></a>`).join("")}</div>`
     : `<p class="empty">The model hasn't backed a lower-rated team that went on to win yet.</p>`}</section>`;
 }
@@ -7702,6 +7727,19 @@ function callHistory(calls) {
   </section>`;
 }
 
+// Every team's columns and what each one means (shown when the header is hovered or focused)
+const TEAM_COLS = [
+  ["Calls", "Finished matches of this team's that the model called. Click a number to see those calls in the log."],
+  ["Right", "How many of those calls picked the winner."],
+  ["Share", "Right divided by Calls: how often the model picked the winner in this team's matches."],
+  ["95% range", "Where the true share most likely sits, given this many calls (Wilson 95% interval). Fewer calls, wider range."],
+  ["Brier", "Brier score: the average squared gap between the model's win chance and what happened (1 won, 0 lost). Lower is better; always saying 50% scores 0.250."],
+  ["Elo only", "The Brier score a plain Elo rating gets on the same matches, for comparison."],
+  ["Minus Elo", "The model's Brier minus Elo's. Below zero (green) means the model was more accurate than Elo alone on this team's matches."],
+  ["Log loss", "Log loss: like Brier, but punishes confident misses much harder. Lower is better; always saying 50% scores 0.693."],
+  ["Elo only", "The log loss a plain Elo rating gets on the same matches, for comparison."],
+  ["Minus Elo", "The model's log loss minus Elo's. Below zero (green) means the model beat Elo alone."],
+];
 function teamTable(calls) {
   const by = new Map();
   for (const c of calls) for (const t of [c.a, c.b]) { if (!by.has(t)) by.set(t, []); by.get(t).push(c); }
@@ -7717,8 +7755,8 @@ function teamTable(calls) {
   const toff = Math.min(rec.toff || 0, Math.max(0, hit.length - 1)), shown = hit.slice(toff, toff + TRACK.page);
   const sorts = [["n", "Most calls"], ["share", "Share right"], ["brier", "Lowest Brier"], ["edge", "Most ahead of Elo"]];
   return `<section class="panel" id="rec-teams"><h2>Every team <span class="dim">${hit.length ? `${toff + 1}–${Math.min(toff + TRACK.page, hit.length)} of ${hit.length}` : "no match"}</span>${recPager("toff", toff, TRACK.page, hit.length, "Page through the teams")}</h2>
-    <div class="filters"><label>Team<input type="search" data-rq="tq" placeholder="Search teams" value="${esc(rec.tq || "")}" autocomplete="off"></label><label>Sort<select data-rf="tsort">${sorts.map(([v, l]) => `<option value="${v}" ${rec.tsort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
-    <div class="tablewrap"><table class="tteam"><thead><tr><th>Team</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th><th class="n">95% range</th><th class="n">Brier</th><th class="n">Elo only</th><th class="n">Minus Elo</th><th class="n">Log loss</th><th class="n">Elo only</th><th class="n">Minus Elo</th></tr></thead><tbody>
+    <div class="filters rbar"><label>Team<input type="search" data-rq="tq" placeholder="Search teams" value="${esc(rec.tq || "")}" autocomplete="off"></label><label>Sort<select data-rf="tsort">${sorts.map(([v, l]) => `<option value="${v}" ${rec.tsort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <div class="tablewrap"><table class="tteam"><thead><tr><th>Team</th>${TEAM_COLS.map(([l, tip]) => `<th class="n" data-tip="${esc(tip)}" tabindex="0">${l}</th>`).join("")}</tr></thead><tbody>
       ${shown.map(r => `<tr><td><span class="tl">${logo(r.t, "sm")}${T[r.t] ? `<a href="#t-${T[r.t].slug}">${esc(r.t)}</a>` : esc(r.t)}</span></td>
         <td class="n"><button type="button" class="lnk" data-rteam="${esc(r.t)}" title="Show these calls in the log">${r.n}</button></td><td class="n">${r.h}</td>
         <td class="n ${pcc(acc2(r.h, r.n))}">${acc2(r.h, r.n)}%</td><td class="n dim">${pctRange(r.ci)}</td>
@@ -8765,14 +8803,20 @@ function recFit() {
   const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
   box.style.height = `${Math.max(560, innerHeight - (box.getBoundingClientRect().top + scrollY) - foot - pad - 2)}px`;
   let again = false;
-  const lim = { evPage: [3, 20], lb: [10, 20], cards: [10, 20] };
-  for (const [id, key, sel] of [["rec-log", "logPage"], ["rec-teams", "page"], ["rec-tours", "evPage"], ["rec-best", "lb", ".lb .row"], ["rec-bc", "cards", ".bcl .row"]]) {
+  const t3 = !!document.querySelector(".rec-t3");   // the lists follow the team table there (below)
+  const lim = { evPage: [3, 20], lb: [10, 20], cards: [10, 20], page: t3 ? [10, 20] : [5, 30] };
+  for (const [id, key, sel] of [["rec-log", "logPage"], ["rec-teams", "page"], ["rec-tours", "evPage"], ...(t3 ? [] : [["rec-best", "lb", ".lb .row:not(.lh)"], ["rec-bc", "cards", ".bcl .row:not(.lh)"]])]) {
     const pnl = document.getElementById(id), rows = pnl ? pnl.querySelectorAll(sel || "tbody tr") : [];
     if (rows.length < 2 || rows.length < TRACK[key]) continue;   // a short last page says nothing about the fit
     const rh = rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
     const spare = pnl.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pnl).paddingBottom || 0) - rows[rows.length - 1].getBoundingClientRect().bottom;
     const [lo, hi] = lim[key] || [5, 30], n = Math.max(lo, Math.min(hi, rows.length + Math.floor(spare / rh)));
     if (rh > 0 && n !== TRACK[key]) { TRACK[key] = n; again = true; }
+  }
+  // Teams & best calls: the three columns line up row for row, so they share the team table's page size (10-20)
+  if (document.querySelector(".rec-t3")) {
+    const n = Math.max(10, Math.min(20, TRACK.page));
+    for (const k of ["page", "lb", "cards"]) if (TRACK[k] !== n) { TRACK[k] = n; again = true; }
   }
   if (again) rerender();
 }
