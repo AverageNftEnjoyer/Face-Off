@@ -249,14 +249,21 @@ CONFIG = {
     # n/(n+10). A missing map is n=0 (no data), never a fabricated sample.
 
     # --- roster: penalties are ODDS multipliers, entered as log(pen_a) -
-    # log(pen_b) into the log-odds sum. Reasoned defaults, NOT fitted. ---
-    "standin_penalty": 0.92,
-    # -8% on the odds: a stand-in disrupts roles, defaults, and chemistry.
-    "no_igl_penalty": 0.88,
-    # -12% on the odds: missing IGL, no stand-in flagged (role reshuffle).
-    "standin_igl_penalty": 0.84,
+    # log(pen_b) into the log-odds sum. Strengthened 2026-10-23 (owner's call,
+    # not a Stage 3 promotion): on the 265 rated series 2023-26 where one side
+    # had a stand-in or missing IGL, that side won 39.2% while the engine gave
+    # it 46.0% (no penalty: 47.9%): the old 0.92 / 0.88 / 0.84 were too soft.
+    # Scaling all three log-penalties, the earlier half of those series was
+    # best near 3x; 2x is taken (log loss on them 0.6713 -> 0.6666, later half
+    # 0.6705 -> 0.6636), the IGL cases a little beyond it. Caveat: the stand-in
+    # lists are a present-day scrape (data/roster_events.json), not as known then. ---
+    "standin_penalty": 0.85,
+    # -15% on the odds: a stand-in disrupts roles, defaults, and chemistry.
+    "no_igl_penalty": 0.77,
+    # -23% on the odds: missing IGL, no stand-in flagged (role reshuffle).
+    "standin_igl_penalty": 0.68,
     # Both flags = usually ONE absent player (the IGL) replaced by a stand-in.
-    # Not 0.92*0.88=0.81 (that double-penalizes one absence); the IGL loss is
+    # Not 0.85*0.77=0.65 (that double-penalizes one absence); the IGL loss is
     # treated as incremental on top of the stand-in disruption.
 
     # --- newcomer: log-odds against a team with fewer than newcomer_series
