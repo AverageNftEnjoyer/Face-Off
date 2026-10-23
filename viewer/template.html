@@ -1009,6 +1009,12 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
   background: rgba(5, 11, 13, .62); border: 1px solid rgba(228, 238, 236, .32); border-radius: 9px;
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
+/* the Veto simulation tab: header, the map tape, then the spotlight filling the rest of the tab */
+.vt-tab { display: flex; flex-direction: column; gap: .75rem; min-height: 100%; }
+.vt-tab > .spot { flex: 1 1 auto; min-height: 0; }
+.vt-tab > .spot .img { min-height: 12rem; }
+.vt-tab > .spot .info { align-content: center; }
+@media (max-width: 1100px) { .vt-tab { min-height: 0; } .vt-tab > .spot { flex: none; } }
 .snext:hover { border-color: var(--acc); color: var(--acc); }
 .snext .ico { width: 1.2rem; height: 1.2rem; }
 .spot .info { display: grid; gap: .9rem; align-content: start; }
@@ -5456,7 +5462,8 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "h2h") return `<div class="h2h-tab"><div class="h2h-grid"><div class="h2h-lu">${lineup(a, "a", o.ev, o.rs && o.rs.a)}${lineup(b, "b", o.ev, o.rs && o.rs.b)}</div>${h2hList(a, b)}</div></div>`;
   if (desk.tab === "pools") return poolCompare(a, b, pool);
   if (desk.tab === "notes") desk.tab = "overview";   // the model's read now sits in Overview
-  if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}</section>` : none;
+  // the tab body is the one box: no second panel inside it, and the map spotlight takes the room that is left
+  if (desk.tab === "veto") return pred ? `<section class="vt-tab"><header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</small></h2></div></header>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series shows the maps it was actually played on instead of the simulated veto
   const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its halves", HI.veto)}${o.played}</section>` : pred ? hoVeto(pred, a, b, bo) : "";
   return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
