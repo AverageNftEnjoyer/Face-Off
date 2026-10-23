@@ -176,7 +176,12 @@ def assess(today, teams, checked, squads, pages, shown, published=None, cards=No
         if not rows and t not in gone:
             w.append("no Liquipedia squad history: lineup changes come only from Valve's monthly files and hand overrides")
         elif published and published.get(t):
-            if last and published[t] < last:
+            # the published five-man lineups (Valve's monthly files) lag a squad move for weeks. That only
+            # matters while the roster the site shows is unverified: once the team page, the squad history
+            # and the shown roster all agree on the latest five, the lag is nothing to act on
+            verified = bool(page and page[0] and rows and RS.five_on(rows, day) == page[0]
+                            and (t not in shown or sorted(shown[t]) == page[0]))
+            if last and published[t] < last and not verified:
                 w.append(f"published five-man lineups end {published[t]}, before the {last} squad move "
                          f"(the site uses the squad history)")
         if f:

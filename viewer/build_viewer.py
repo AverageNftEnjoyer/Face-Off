@@ -693,7 +693,14 @@ def build_data():
     names = sorted(t for t in set(names) if has_lineup(t))
     pool = {t for t in pool if has_lineup(t)}
     if dropped:
-        print(f"teams without a lineup left off the site ({len(dropped)}): {', '.join(dropped)}")
+        # by design: a team with no Liquipedia page or no active players keeps its results in the rating
+        # history and shows as a plain name. Only one with a match coming up is worth reading about
+        day = as_of.isoformat()
+        soon = {t for e in events for m in e["matches"] if not m.get("finished") and (m.get("day") or "") >= day
+                for t in (m.get("t1"), m.get("t2"))}
+        cur = [t for t in dropped if t in soon]
+        print(f"teams left off the site for having no lineup: {len(dropped)}"
+              + (f"; with a match coming up (no page or no active players on Liquipedia): {', '.join(cur)}" if cur else "; none has a match coming up"))
     teams = {}
     for t in names:
         rec = assets["teams"].get(t, {"roster": [], "location": "", "region": ""})
