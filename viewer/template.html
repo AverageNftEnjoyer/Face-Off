@@ -3721,6 +3721,18 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
 }
 @container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
+/* the matchup court sizes its logos, names and big percentages by its own width (container units), not
+   the window's: on a laptop the court is ~800-1000px wide and window-sized type spilled out of each side,
+   the percentage under the middle bar and the text under team 2's logo. Phones keep their own layout. */
+@media (min-width: 761px) {
+  .ho-court { container-type: inline-size; grid-template-columns: minmax(0, 1fr) minmax(13rem, min(30%, 24rem)) minmax(0, 1fr); column-gap: clamp(.6rem, 1.6cqi, 1.25rem); }
+  .ho-side { column-gap: clamp(.6rem, 1.6cqi, 1.6rem); }
+  .ho-clogo .logo.xl { width: clamp(4.25rem, 10.5cqi, 11rem); height: clamp(4.25rem, 10.5cqi, 11rem); }
+  .ho-name { font-size: clamp(1.25rem, 2.6cqi, 2.3rem); }
+  .ho-big { font-size: clamp(2.2rem, 5.8cqi, 4.6rem); white-space: nowrap; }
+  .ho-lbl { font-size: clamp(.6rem, 1.05cqi, .74rem); letter-spacing: clamp(.08em, .2cqi, .16em); white-space: nowrap; }
+  .ho-evlogo { --evh: clamp(3rem, 7.5cqi, 6rem); }
+}
 </style>
 
 <!-- Vercel Web Analytics. Plain HTML: the package is not installed. Auto page
