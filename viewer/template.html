@@ -6627,6 +6627,30 @@ function whyContext(pred, a, b, sheet) {
     out.push(wa === wb ? `across all their meetings in the data the record is even` : `across all their meetings in the data, ${wa > wb ? a : b} have the upper hand`);
     if (last) out.push(`${last.winner} won the most recent one`);
   } else if (h) out.push(`the two have not met before in the data`);
+// the plain-text read, from the bundle alone (no notes API): what the page's numbers do not say. Used
+// until an AI read of the current prompt version exists for the match.
+const plainText = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
+function whyFacts(pred, a, b, m) {
+  const story = [], caution = [];
+  const rec5 = t => { const r = ((T[t] || {}).results || []).slice(0, 5); return r.length >= 3 ? [r.filter(x => x.won).length, r.length] : null; };
+  const ra = rec5(a), rb = rec5(b);
+  if (ra && rb) story.push(`${shortName(a)} won ${ra[0]} of their last ${ra[1]} series, ${shortName(b)} ${rb[0]} of their last ${rb[1]}.`);
+  const day = m && m.day;
+  for (const t of [a, b]) {
+    const last = (((T[t] || {}).results || [])[0] || {}).date;
+    const gap = day && last ? dayDiff(last, day) : null;
+    if (gap != null && gap >= 21) story.push(`${shortName(t)} have not played an S/A series in ${gap} days, so expect some rust.`);
+    else if (gap != null && gap <= 1) story.push(`${shortName(t)} are on a very short turnaround.`);
+  }
+  for (const [t, side] of [[a, "a"], [b, "b"]]) {
+    const s = m && m.rs && m.rs[side];
+    if (!s) continue;
+    if (s.t && s.t[0] <= 3) story.push(`${shortName(t)}'s current five has played ${s.t[0] ? `only ${s.t[0]} series` : "no series"} together.`);
+    else if (s.c && s.d != null && s.d <= 45) story.push(`${shortName(t)} changed their lineup ${s.d} days before this match.`);
+  }
+  for (const h of [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])]) caution.push(plainText(h));
+  return { story, caution };
+}
   return out;
 }
 /* Post-match recap at the top of a finished match's Notes tab: the AI-written one
@@ -6684,9 +6708,8 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   const path = fresh && ai.underdog_path ? `<p class="fx-why fx-path"><b>How ${esc(shortName(ai.underdog || (m.fav === a ? b : a)))} win${played ? "" : "s"} it:</b> ${esc(ai.underdog_path)}</p>` : "";
   const body = fresh
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>${keys}${path}`
-    : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>What else matters:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}`;
-  return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}
-    ${fresh ? "" : `<p class="fx-src">From the model's factors and the facts${bo !== 3 ? ` for a best of ${bo}` : ""}.</p>`}</div>`;
+    : `<p class="fx-why">${esc(m.text)}</p>${facts.story.length ? `<p class="fx-why">${esc(facts.story.join(" "))}</p>` : ""}${ctx.length ? `<p class="fx-why"><b>What else matters:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}${facts.caution.length ? `<p class="fx-why fx-path"><b>Worth knowing:</b> ${esc(facts.caution.join(" · "))}</p>` : ""}`;
+  return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}</div>`;
 }
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines
 function storyPanel(w, a, b, sheet, at) {
@@ -6706,6 +6729,7 @@ function nxApi() {
   // ?notesapi=http://127.0.0.1:8787/api/notes_api points a local build at `python api/notes_api.py --serve`
   let o = null;
   try { o = new URLSearchParams(location.search).get("notesapi"); } catch (e) { o = null; }
+  const facts = whyFacts(pred, a, b, mid && MATCH[mid]);
   return o && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(o) ? o : (NOTES && NOTES.api) || "/api/notes_api";
 }
 function nxUrl(p) {
