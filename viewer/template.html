@@ -3733,6 +3733,35 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .ho-lbl { font-size: clamp(.6rem, 1.05cqi, .74rem); letter-spacing: clamp(.08em, .2cqi, .16em); white-space: nowrap; }
   .ho-evlogo { --evh: clamp(3.4rem, 8.5cqi, 7rem); }
 }
+/* a finished match page: its maps as one row of tiles filling the top panel */
+.ho-mp { display: flex; flex-direction: column; }
+.ho-mp .ho-mps { margin-left: auto; font-size: .78rem; color: var(--dim); letter-spacing: .04em; text-transform: uppercase; }
+.ho-mp .ho-mps b { color: var(--text); font-weight: 700; margin-left: .25rem; }
+.mpl { flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .6rem; min-height: 6.5rem; }
+.mpt { position: relative; isolation: isolate; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
+  background-size: cover; background-position: center; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr; grid-template-areas: "i i" "n s"; align-items: end; column-gap: .75rem;
+  padding: .6rem .85rem .75rem; min-width: 0; }
+.mpt::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(6, 14, 19, .55) 0%, rgba(6, 14, 19, .78) 55%, rgba(6, 14, 19, .94) 100%); }
+.mpt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--wc); box-shadow: 0 0 12px var(--wc); }
+.mpt-i { grid-area: i; align-self: start; display: flex; align-items: center; gap: .4rem; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(228, 238, 236, .7); }
+.mpt-i i { font-style: normal; padding: .05rem .35rem; border-radius: 3px; background: rgba(255, 255, 255, .12); color: var(--text); letter-spacing: .08em; }
+.mpt-n { font-size: clamp(1.15rem, 1.6vw, 1.45rem); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; line-height: 1;
+  color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; grid-area: n; padding-bottom: .1rem; }
+.mpt-s { grid-area: s; display: flex; align-items: center; gap: .5rem; }
+.mpt-s .logo { width: 1.4rem; height: 1.4rem; flex: none; }
+.mpt-s b { font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.mpt-s b.w { color: color-mix(in srgb, var(--wc) 55%, #fff); text-shadow: 0 0 14px color-mix(in srgb, var(--wc) 45%, transparent); }
+.mpt-s b.l { color: rgba(228, 238, 236, .45); }
+.mpt-s em { font-style: normal; color: rgba(228, 238, 236, .35); font-weight: 700; }
+@media (max-width: 760px) { .mpl { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); }
+  .mpt { min-height: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "n" "s"; row-gap: .3rem; } }
+.ho-recap .fx-h3 { display: none; }   /* the winner and score ride in the panel's subtitle */
+.ho-recap { border: 0; border-radius: 0; box-shadow: none; background: none; }
+/* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
+.ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
+.ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
 </style>
 
 <!-- Vercel Web Analytics. Plain HTML: the package is not installed. Auto page
@@ -5613,8 +5642,8 @@ function hoBody(pred, a, b, o, bo) {
   // a finished series: the maps it was played on fill this tab; the overview keeps the simulated veto like any pre-match page
   if (desk.tab === "veto" && o.played) return `<section class="vt-tab rs-tab"><header class="ho-h">${HI.veto}<div><h2>Results <small>tap a map for CT and T halves</small></h2></div></header>${o.played}</section>`;
   if (desk.tab === "veto") return pred ? `<section class="vt-tab"><header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</small></h2></div></header>${vetoBody(pred, a, b, bo)}</section>` : none;
-  // a finished series shows the maps it was actually played on instead of the simulated veto
-  const top = pred ? hoVeto(pred, a, b, bo) : "";
+  // a finished series (match page): its recap takes the simulated veto's place; The Read stays the pre-match read
+  const top = o.recap || (pred ? hoVeto(pred, a, b, bo) : "");
   return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
@@ -6877,8 +6906,8 @@ function uncPart(pred, a, b, bo) {
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines
 function storyPanel(w, a, b, sheet, at) {
   if (!w) return "";
-  const played = !!(w.m && w.m.finished);
-  const parts = recapPart(w.m, w.pred, a, b) + whyPart(w.pred, a, b, w.mid, w.bo, sheet, played);
+  const played = !!(w.m && w.m.finished) && !w.pre;   // w.pre: the read exactly as before the match
+  const parts = (played ? recapPart(w.m, w.pred, a, b) : "") + whyPart(w.pred, a, b, w.mid, w.bo, sheet, played);
   return `<section class="ho-p fx-story">${fxHead(played ? "Match story" : "The Read", played ? "What happened, and what the model expected" : "Why the model leans the way it does", HI.spark)}
     ${played ? "" : uncPart(w.pred, a, b, w.bo)}
     ${parts}<p class="fx-src fx-foot">${at ? `${at} · ` : ""}Everything beyond the model's counted factors is context only and not part of the win chance.</p></section>`;
@@ -6954,8 +6983,32 @@ document.addEventListener("click", e => {
 });
 // The Notes tab: the model's read (and, after a match, the recap), drawn straight from the page's
 // own data. The on-request facts panel is gone, so nothing here waits on the notes API or retries.
-function matchNotes(m, e, pred, bo = 3) {
-  return pred ? storyPanel({ pred, mid: m.id, bo, m }, m.t1, m.t2, null, "") : "";
+function matchNotes(m, e, pred, bo = 3, pre = false) {
+  return pred ? storyPanel({ pred, mid: m.id, bo, m, pre }, m.t1, m.t2, null, "") : "";
+}
+// a finished series' recap as its own panel: it takes the simulated veto's place in Overview
+function recapPanel(m, pred) {
+  const r = recapPart(m, pred, m.t1, m.t2);
+  const W = shortName(m.w1 > m.w2 ? m.t1 : m.t2), sc = `${Math.max(m.w1, m.w2)}-${Math.min(m.w1, m.w2)}`;
+  return r ? `<section class="ho-p fx-story ho-recap">${fxHead("Recap", `${esc(W)} win ${sc} · what happened, and what the model expected`, HI.spark)}${r}</section>` : "";
+}
+// a finished series: its own maps fill the top panel instead of the tournament's other matches
+// one tile a map: its art under a dark wash, the map name, both logos with the score (the winner lit in its
+// team colour, the loser dimmed) and a strip in the winner's colour; the halves stay in the Results tab
+function hoMapsPlayed(m) {
+  const [c1, c2] = pairColors(m.t1, m.t2), W = m.w1 > m.w2 ? m.t1 : m.t2;
+  const tile = (x, i) => {
+    const one = x.w === 1, wc = one ? c1 : c2, has = x.s1 != null;
+    const num = (v, won) => `<b class="${won ? "w" : "l"}">${has ? v : won ? "W" : "L"}</b>`;
+    return `<div class="mpt" style="${mapBg(x.map)};--wc:${wc}" role="img" aria-label="${esc(`Map ${i + 1}, ${x.map}: ${m.t1} ${has ? x.s1 : one ? "won" : "lost"}, ${m.t2} ${has ? x.s2 : one ? "lost" : "won"}${x.ot ? ", overtime" : ""}`)}">
+      <span class="mpt-i">Map ${i + 1}${x.ot ? `<i>OT</i>` : ""}</span>
+      <span class="mpt-n cond">${esc(x.map)}</span>
+      <span class="mpt-s">${logo(m.t1, "sm")}${num(x.s1, one)}<em>:</em>${num(x.s2, !one)}${logo(m.t2, "sm")}</span>
+    </div>`;
+  };
+  return `<section class="ho-cu ho-p ho-mp" aria-labelledby="hoCuT">
+    <header class="ho-h">${HI.veto}<div><h2 id="hoCuT">Maps played</h2></div><span class="ho-mps">${esc(shortName(W))} <b>${Math.max(m.w1, m.w2)}–${Math.min(m.w1, m.w2)}</b></span></header>
+    <div class="mpl" style="--n:${m.maps.length}">${m.maps.map(tile).join("")}</div></section>`;
 }
 function pairNotes(a, b, e, pred, bo = 3) {
   return pred ? storyPanel({ pred, mid: null, bo }, a, b, null, "") : "";
@@ -7035,13 +7088,14 @@ function viewMatch(id) {
   const up = evMs.filter(x => !x.finished && x.day >= daysBefore(DATA.as_of, 1));
   const done = evMs.filter(x => x.finished && x.w1 !== x.w2).reverse().slice(0, 14);
   const navList = evMs.filter(x => x.pred), j = navList.findIndex(x => x.id === id);
-  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo),
-    played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
+  const ended = m.finished && m.maps.length > 0, recap = ended && pred ? recapPanel(m, pred) : "";
+  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo, !!recap),
+    recap, played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
   // the breadcrumb rides at the right of the title row, so the page lines up with Home exactly
   return `${pageHead(`${shortName(a)} vs ${shortName(b)}`, `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>`)}
   <div class="ho ho-m">
-    ${hoComingOrPlayed(up, evMs.filter(x => x.finished && x.w1 !== x.w2).reverse(), e, `#e-${e.slug}.matches`)}${hoEvCard(e, m, path)}
+    ${ended ? hoMapsPlayed(m) : hoComingOrPlayed(up, evMs.filter(x => x.finished && x.w1 !== x.w2).reverse(), e, `#e-${e.slug}.matches`)}${hoEvCard(e, m, path)}
     ${hoCourt(pred, a, b, o, bo)}${hoStand(field.length ? field : [a, b].filter(t => T[t] && T[t].rank))}
     ${hoTabs(bo, true, !!o.played)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, a, b, o, bo)}</div>
