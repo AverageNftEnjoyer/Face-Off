@@ -8927,7 +8927,14 @@ document.addEventListener("click", e => {
   const pg = e.target.closest("[data-cupg]");
   if (pg) {
     const sc = $("#hoCards");
-    if (sc) sc.scrollBy({ left: +pg.dataset.cupg * sc.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (sc) {
+      // iOS Safari can scroll the page itself (to the top) while a snapping row scrolls programmatically; that shows
+      // on a match page, where the row sits lower than on Home. Hold the page where it was until the row settles.
+      const y = scrollY, until = performance.now() + 900;
+      const hold = () => { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); if (performance.now() < until) requestAnimationFrame(hold); };
+      sc.scrollBy({ left: +pg.dataset.cupg * sc.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      requestAnimationFrame(hold);
+    }
     return;
   }
   const dt = e.target.closest("[data-dtab]");
