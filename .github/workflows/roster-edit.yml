@@ -1,0 +1,80 @@
+# A hand-confirmed stand-in that the tournament page does not list (yet): one entry in
+# data/roster_events.json (pipeline/roster_edit.py), published to Neon, then a site rebuild.
+# The model reads it through backtest.roster_flags (stand-in / missing-IGL multipliers);
+# the match card shows the note. Run it from Actions > Roster edit > Run workflow.
+name: Roster edit
+
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: "Team, exactly as the site names it (e.g. Team Vitality)"
+        required: true
+      page:
+        description: "Liquipedia tournament page (e.g. PGL/2026/Belgrade)"
+        required: true
+      standin:
+        description: "Stand-in player (blank with remove)"
+        required: false
+      replaced:
+        description: "Player the stand-in replaces"
+        required: false
+      missing_igl:
+        description: "The replaced player is the in-game leader"
+        type: boolean
+        default: false
+      remove:
+        description: "Remove the team's entry for this page instead"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# the refreshes' queue: never writes the data while a refresh does
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --build
+
+      - name: Edit the roster entry
+        env:
+          TEAM: ${{ inputs.team }}
+          PAGE: ${{ inputs.page }}
+          STANDIN: ${{ inputs.standin }}
+          REPLACED: ${{ inputs.replaced }}
+          MISSING_IGL: ${{ inputs.missing_igl }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          args=(--team "$TEAM" --page "$PAGE")
+          if [ "$REMOVE" = "true" ]; then args+=(--remove); else args+=(--standin "$STANDIN" --replaced "$REPLACED"); fi
+          if [ "$MISSING_IGL" = "true" ]; then args+=(--missing-igl); fi
+          python pipeline/roster_edit.py "${args[@]}"
+
+      - name: Publish to Neon
+        run: python db/datasync.py push --only roster_events.json
+
+      - name: Rebuild the site
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
