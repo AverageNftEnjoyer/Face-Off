@@ -39,15 +39,19 @@ KEY
   OPENAI_API_KEY (the GitHub Actions secret), sent only to api.openai.com
   through notes_fetch.LiveLLM, which scrubs it from every error text.
 
-VOICE (PROMPT_VERSION 3): short and human: a pre-match read is a 4-10 word take,
-2-3 sentences (35-70 words), two keys and one sentence on the underdog's way in;
-a recap is 3-4 sentences (50-100 words); at most three numbers; report-speak and
-clichés are rejected (BANNED).
+VOICE (PROMPT_VERSION 4): short and human: a pre-match read is a 4-10 word take,
+2-3 sentences (40-80 words), two keys and one sentence on the underdog's way in;
+a recap is 3-4 sentences (50-100 words); at most two numbers in a read; report-speak
+and clichés are rejected (BANNED). A read tells the matchup story (maps, opposition,
+rest, roster, caution notes) and never restates what the page shows: sentences that
+explain the pick by an Elo or rating gap, and keys titled like a factor ("Elo gap",
+"Veto control"), are rejected (REPEATS, FACTOR_WORDS). The page shows only reads of
+prompt version 4 or newer (viewer/notes_data.MIN_READ_PROMPT).
 
 WHEN
   The notes workflow (daily, after the facts fetch) writes and refreshes every
   read. Each daily refresh runs it with --missing-only: only matches with no read
-  or recap yet, so a matchup set during the day (a final whose teams were decided
+  (or one written by an older prompt) or no recap yet, so a matchup set during the day (a final whose teams were decided
   that afternoon) gets its read within hours, at the cost of a few calls.
 
 USAGE (repo root):
@@ -86,7 +90,7 @@ PRICE_INPUT_PER_M = 0.25
 PRICE_OUTPUT_PER_M = 2.00
 REASONING_EFFORT = "medium"
 # bump when the prompts or the input change shape: every stored summary is rewritten once
-PROMPT_VERSION = 3                # 3: short, human reads (35-70 words, two keys)
+PROMPT_VERSION = 4                # 4: the read tells the matchup story, never restates the page's numbers; 3: short, human reads
 RECENT_SERIES = 8
 FACTORS = ["base_strength", "form_30d", "form_last5", "head_to_head", "map_veto", "roster", "map_depth"]
 LABELS = {"base_strength": "Team strength (Elo rating gap)", "form_30d": "Last 30 days (results vs what the rating expects)",
@@ -100,16 +104,28 @@ VOICE = ("Voice: a sharp CS2 analyst writing for fans on Faceoff. Sound like a p
          "'counted factors', 'context not counted', 'clear read', 'I take X as the favourite'). Never write: 'what a "
          "series', 'absolute cinema', 'banger', 'both teams battled hard', 'anyone's game', 'left it all on the "
          "server'. ")
-SYSTEM = (VOICE + "You write the pre-match read for a Counter-Strike 2 match: what a fan should know before it starts. "
+SYSTEM = (VOICE + "You write the pre-match read for a Counter-Strike 2 match: what a fan should know before it "
+          "starts. The page around your text already shows the win chance, the Elo ratings and their gap, the "
+          "scoreline odds, the map-by-map win rates and the factor bars, so do NOT restate them and never explain "
+          "the pick as 'higher Elo', 'a rating gap', 'a veto edge' or 'better form' on their own: that is the one "
+          "thing the reader already has. Tell the story the numbers do not: how these two teams actually match up. "
+          "Use whatever the input gives you for that: the maps they will fight over and who can force them, the "
+          "kind of opponents each has beaten or lost to lately (the opponents' ranks), a run or a slump at this "
+          "event, rest and rust, how settled each five is and any recent roster move, the stakes of this stage. "
+          "Then say why the model still lands where it does, in those terms (what the favourite does better, "
+          "or what the underdog has to hope for), not as a number. Anything cautionary in the input (the notes: "
+          "thin evidence, a roster change, a long layoff, maps with a small sample; prediction.warnings) belongs "
+          "in the read in plain words when it matters: that is where the reader learns how far to trust the pick. "
           "Use ONLY the facts in the input; never add players, results, history, injuries or opinions that are not "
-          "there, and give no betting advice. Numbers: at most three in the whole read, only where they land a point, "
-          "and every number must appear in the input (rounding a percentage to a whole number is fine). The win "
-          "chance comes from the model's counted factors (prediction.counted_factors); context_not_counted and the "
-          "team briefs can colour the take but are not why the number is what it is. Write: headline (a take in 4 to "
-          "10 words, not just the team names); summary (2 or 3 sentences, 35 to 70 words: who is favoured and the "
-          "real reason, then what could flip it); keys (exactly 2 items, each a title of 2 to 4 words and one "
-          "sentence of detail under 20 words); underdog_path (one sentence under 25 words: how the underdog actually "
-          "wins it). Answer only with the JSON object.")
+          "there, and give no betting advice. Numbers: at most two in the whole read, only where they land a "
+          "point (a streak, a day count), and every number must appear in the input. Write: headline (a take in 4 "
+          "to 10 words about the matchup, never 'X's Elo and veto edge' or just the team names); summary (2 or 3 "
+          "sentences, 40 to 80 words: who is favoured and the real reason in matchup terms, then what could flip "
+          "it); keys (exactly 2 items; each a title of 2 to 4 words naming a specific storyline, such as a map "
+          "('Mirage decides it') or a situation ('Rust against rhythm'), never a factor name like 'Elo gap', "
+          "'Veto control', 'Form', 'Roster', 'Head-to-head' or 'Map pool'; and one concrete sentence of detail "
+          "under 22 words); underdog_path (one sentence under 25 words: how the underdog actually wins it). "
+          "Answer only with the JSON object.")
 OUT_SCHEMA = NFX._strict({"headline": {"type": "string"}, "summary": {"type": "string"},
                           "keys": {"type": "array", "items": NFX._strict({"title": {"type": "string"},
                                                                           "detail": {"type": "string"}})},
@@ -335,6 +351,12 @@ def check(out, inp):
     hit = [x for x in BANNED if x in text.lower()]
     if hit:
         errs.append(f"banned phrases: {hit}")
+    again = sorted({m.group(0).lower() for m in REPEATS.finditer(text)})
+    if again:
+        errs.append(f"restates the analytics instead of the matchup: {again}")
+    generic = [k.get("title") for k in keys if set(re.findall(r"[a-z0-9]+", str(k.get("title") or "").lower())) <= FACTOR_WORDS]
+    if generic or re.search(r"\belo\b", head, re.I):
+        errs.append(f"a factor name as a title or an Elo headline: {generic or head}")
     bad = ungrounded_numbers(text, inp)
     if bad:
         errs.append(f"numbers not in the input: {bad[:6]}")
@@ -356,6 +378,12 @@ RECAP_SYSTEM = (VOICE + "You write the post-match recap. The reader knows the sc
 BANNED = ("what a series", "absolute cinema", "banger", "battled hard", "anyone's game", "anyones game",
           "left it all on the server", "single most telling", "counted factors", "context not counted",
           "model-counted", "clear read")
+# the read must not just say what the analytics around it already show
+FACTOR_WORDS = {"elo", "gap", "veto", "control", "map", "maps", "matter", "matters", "form", "roster", "cohesion",
+                "head", "to", "h2h", "edge", "pool", "and", "vs", "strength", "rating", "ratings", "team", "teams",
+                "advantage", "momentum", "depth", "tenure", "recent", "results"}
+REPEATS = re.compile(r"\b(elo (gap|edge|advantage|lead)|rating (gap|gulf|edge|advantage)|ratings (gap|gulf|edge)|"
+                     r"higher (elo|rating)|better (elo|rating)|veto edge|(\d+|\+\d+)[- ]point elo)\b", re.I)
 
 
 def recent_finished(bundle, as_of):
@@ -516,8 +544,8 @@ def main(argv=None, now=None, llm=None, env=None):
         book = books[kind]
         h = input_hash(inp)
         old = book.get(m["id"])
-        if old and a.missing_only:
-            stats["skipped_fresh"] += 1
+        if old and a.missing_only and (old.get("prompt_v") == PROMPT_VERSION or kind == "recap"):
+            stats["skipped_fresh"] += 1      # an older prompt's read counts as missing: the daily run rewrites it
             continue
         same_prompt = old and old.get("prompt_v") == PROMPT_VERSION
         if old and same_prompt and (old.get("input_hash") == h or (kind == "why" and

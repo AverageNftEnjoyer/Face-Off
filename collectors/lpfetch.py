@@ -34,6 +34,15 @@ _last = [0.0]
 # ONCE per run even if cached; everything else is still served from the cache.
 # A cached response fetched before RUN_STARTED counts as stale for them.
 FRESH_TITLES = set()
+# Tournaments the site never tracks: national-team events (their rosters are not club lineups, so no
+# call can be made and every team in them would be a team without a lineup). Discovery skips these
+# and every reader of the title lists drops them, so one stray line in a list cannot bring one back.
+EXCLUDED_EVENTS = ("Esports Nations Cup",)
+
+
+def excluded(title):
+    """True for a page of a tournament in EXCLUDED_EVENTS (the event page and everything under it)."""
+    return any(title == r or title.startswith(r + "/") for r in EXCLUDED_EVENTS)
 FRESH_ALL = False          # set True to refresh every request made this run (prefix listings)
 RUN_STARTED = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 NETWORK_REQUESTS = [0]     # requests actually sent this process (cache hits excluded)

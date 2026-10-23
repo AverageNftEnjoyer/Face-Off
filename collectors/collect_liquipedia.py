@@ -380,7 +380,7 @@ def event_name(title, texts):
 
 def read_titles(path):
     with open(path, encoding="utf-8") as f:
-        return [l.strip() for l in f if l.strip()]
+        return [l.strip() for l in f if l.strip() and not lpfetch.excluded(l.strip())]
 
 
 def build(titles):

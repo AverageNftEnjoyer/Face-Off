@@ -140,7 +140,7 @@ def tier_candidates(members, years, since):
     out = []
     for _, t, ts in members:
         segs = t.split("/")
-        if any("Qualifier" in x for x in segs) or t in out:
+        if any("Qualifier" in x for x in segs) or t in out or lpfetch.excluded(t):
             continue
         found = {m.group(0) for m in YEAR_RE.finditer(t)}
         if found & set(years) or (not found and ts >= since):
@@ -522,6 +522,7 @@ def main(argv=None):
     print(f"tracked tournament pages: {len(selected)}; new: {len(new)}")
     for t in new:
         print("  +", t)
+    new = [t for t in new if not lpfetch.excluded(t)]
     if new and not dry:
         with open(TITLES_FILE, "a", encoding="utf-8") as f:
             f.write("".join(t + "\n" for t in new))

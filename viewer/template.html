@@ -2487,8 +2487,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 .fx-h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; margin: 0; font-stretch: 62.5%; font-weight: 700; font-size: 1.02rem;
   text-transform: uppercase; letter-spacing: .02em; color: var(--dim); }
 .fx-h3 span { color: var(--text); }
-.fx-h3 em { font-style: normal; font-stretch: 87.5%; font-size: .66rem; letter-spacing: .08em; color: var(--acc);
-  border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); border-radius: 4px; padding: .05rem .35rem; }
 .fx-why-h { font-weight: 600; font-size: 1rem; color: var(--text); }
 .fx-why { font-size: .88rem; line-height: 1.6; color: var(--text); }
 .fx-src { font-size: .76rem; color: var(--dim); }
@@ -3511,32 +3509,17 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 @container (max-width: 1000px) { .h2h-lu .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* half-width lineups: two rows of three, so no name is cut off */
 /* ---- home v4 ---- */
 .ho > .ho-body { height: 36rem; }
-.ho-ovb { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-.ho-ovl { display: grid; grid-template-columns: minmax(13rem, .8fr) minmax(0, 1.2fr); align-items: stretch; min-width: 0; }
-.ho-ovl > * + * { border-left: 1px solid var(--line); }
-/* the score distribution as a narrow column, one scoreline per row */
-.ho-ovl .ho-dg { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
-.ho-ovl .ho-dc { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .6rem; }
-.ho-ovl .ho-dc .ho-db { grid-column: 1 / -1; grid-row: 2; }
+.ho-ovb { grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); }
+.ho-ovl { min-width: 0; }
+/* the score distribution as a narrow column, one scoreline per row (label and chance, the bar under them) */
+.ho-ovl .ho-dg { grid-template-columns: minmax(0, 1fr); gap: .95rem; }
+.ho-ovl .ho-dc { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; font-size: .84rem; }
+.ho-ovl .ho-dc .ho-db { grid-column: 1 / -1; grid-row: 2; height: .8rem; }
 .ho-ovl .ho-dc .ho-dp { grid-column: 2; grid-row: 1; }
-/* the column uses its full height: the scorelines spread top to bottom, bars a touch thicker */
-.ho-ovl .ho-dist { display: flex; flex-direction: column; }
-.ho-ovl .ho-dist .ho-dg { flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; gap: .4rem; }
-.ho-ovl .ho-dc { align-content: center; font-size: .84rem; }
-.ho-ovl .ho-dc .ho-db { height: .8rem; }
 /* the predicted scoreline: its label and percentage in amber */
 .ho-dc.top > span:first-child, .ho-dc.top .ho-dp { color: var(--amber) !important; }
-.ho-notes.ho-p { gap: .6rem; padding-top: .75rem; align-content: start; }
-.ho-notes .ho-h h2 { font-size: 1.08rem; }
-.ho-notes .ho-h h2::before { content: ""; width: 3px; height: .95rem; border-radius: 2px; background: var(--acc); align-self: center; }
-.ho-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
-.ho-notes li { display: flex; align-items: baseline; gap: .5rem; font-size: .84rem; line-height: 1.45; color: var(--dim); cursor: help; }
-.ho-notes li b { color: var(--text); font-weight: 600; }
-.ho-notes .rfi { color: var(--amber); flex: none; align-self: flex-start; margin-top: .2em; display: inline-flex; }
 .ho-ovb { container-type: inline-size; }
-@container (max-width: 820px) { .ho-ovl { grid-template-columns: minmax(0, 1fr); } .ho-ovl > * + * { border-left: 0; border-top: 1px solid var(--line); } }   /* narrow: distribution, then Notes */
-.ho-notes .rfi .ico { width: .95rem; height: .95rem; }
-.ho-ovr { min-width: 0; overflow-y: auto; }
+.ho-ovr { min-width: 0; overflow-y: auto; container-type: inline-size; }
 .ho-ovr .fx-story { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; }
 .ho-ovr .fx-story .fx-foot { display: none; }
 .ho-played { padding: .75rem .9rem .8rem; }
@@ -3558,6 +3541,14 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .ho > .ho-body > .an-pages { flex: 1 1 auto; }
 .ho > .ho-body > .an-nav { flex: none; }
 @media (max-width: 1100px) { .ho > .ho-body:has(> .an-pages) { overflow: visible; } }
+/* the read is tight in this panel: smaller text, no subtitle under its title */
+.ho-ovr .fx-story { gap: .5rem; padding-block: .6rem .6rem; }
+.ho-ovr .fx-story .ho-h p { display: none; }
+.ho-ovr .fx-why { font-size: .84rem; line-height: 1.5; }
+.ho-ovr .fx-why-h { font-size: .95rem; }
+.ho-ovr .fx-keys li { font-size: .84rem; line-height: 1.45; }
+/* a wide read flows in two columns, so it fits the panel's height without scrolling */
+@container (min-width: 640px) { .ho-ovr .fx-part { column-count: 2; column-gap: 1.6rem; display: block; } .ho-ovr .fx-part > h3 { column-span: all; margin-bottom: .45rem; } .ho-ovr .fx-keys li, .ho-ovr .fx-path { break-inside: avoid; } .ho-ovr .fx-part > * { margin-bottom: .45rem; } }
 /* phones and tablets: the tab panel grows with its content (a fixed height clipped the overview and let
    Analytics spill over Latest results), and the overview's two halves stack */
 @media (max-width: 1100px) {
@@ -4544,12 +4535,6 @@ function rfNote(sides, a, b) {
   return `<p class="rfnote" title="${esc(tip)}"><span class="rfi" aria-label="Treat with caution">${ICON.caution}</span><span>${items.join(`<span class="sep"> · </span>`)}</span></p>`;
 }
 // Overview's Notes: one line per thing to keep in mind (roster cautions), the yellow icon first
-function hoNotes(sides, a, b, pred, sim) {
-  const items = [...(sim ? simItems(sim) : thinItems(a, b)), ...rfItems(sides, a, b), ...(pred && !sim ? mapLowItems(pred, a, b) : [])], tip = rfTip(sides);
-  return `<section class="ho-p ho-notes"><header class="ho-h"><div><h2>Notes</h2></div></header>
-    ${items.length ? `<ul>${items.map(t => `<li title="${esc(tip)}"><span class="rfi" aria-label="Treat with caution">${ICON.caution}</span><span>${t}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing to flag for this matchup.</p>`}</section>`;
-}
-
 /* ---------------- roster state (roster_state.py) ----------------
    Each side's Liquipedia squad as of the match day: how many series this exact five
    has played together, the last moves and when. DISPLAY ONLY, like the flags.
@@ -5474,7 +5459,7 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "veto") return pred ? `<section class="panel"><h2>Simulated veto <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series shows the maps it was actually played on instead of the simulated veto
   const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its halves", HI.veto)}${o.played}</section>` : pred ? hoVeto(pred, a, b, bo) : "";
-  return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}${hoNotes(rfSides(o.rf, a, b), a, b, pred, o.sim)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
+  return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
 function viewHome() {
@@ -6588,23 +6573,9 @@ const fxMsg = (title, html) => `<section class="ho-p fx-box">${fxHead(esc(title)
    (collectors/notes_summarize.py, NOTES.sum, scheduled matches) replaces it while the model's call
    still matches the one it was written from (same favourite, within 5 points). */
 const WHY_DRIFT = 0.05;
-const WHY_SIZE = pp => pp < 1 ? 0 : pp < 4 ? 1 : pp < 8 ? 2 : 3;   // slight, modest, clear, strong
 // "a", "a and b", "a, b and c"
 const whyList = xs => xs.length < 2 ? (xs[0] || "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 const whyCap = t => t.charAt(0).toUpperCase() + t.slice(1);
-// one sentence per counted factor, worded by how much it moves the number (index = WHY_SIZE)
-const WHY_SAY = {
-  base_strength: [t => `${t} hold a small edge in overall rating`, t => `${t} rate a little higher on paper`,
-    t => `${t} are clearly the stronger side on rating`, t => `${t} are simply the better-rated team by a distance`],
-  form_30d: [t => `${t} have been a touch better than their rating suggests this past month`, t => `${t} have been winning more than their rating would predict over the last month`,
-    t => `${t} have been in genuinely good form this month, well ahead of what their rating expects`, t => `${t} are in outstanding form, beating their rating week after week`],
-  form_last5: [t => `${t} come in with a slightly better run of recent results`, t => `${t} have the better of the two runs across their last five series`,
-    t => `${t} arrive on a much stronger run over their last five series`, t => `${t} have been dominant across their last five series`],
-  head_to_head: [t => `${t} have nicked a few more of the meetings between these two this past year`, t => `${t} have had the better of it when these two have met this past year`,
-    t => `${t} have clearly had the upper hand in their recent meetings`, t => `${t} have owned this matchup over the past year`],
-  roster: [t => `${t} face an opponent that is not quite at full strength`, t => `${t} face an opponent missing a regular, with a stand-in or no in-game leader`,
-    t => `${t} benefit from the other side playing without a regular`, t => `${t} face a badly weakened lineup, playing without a regular or their in-game leader`],
-};
 function whyModel(pred, a, b, bo) {
   const F = pFor(pred, bo), fav = F.p >= 0.5 ? a : b, dog = fav === a ? b : a;
   const pf = fav === a ? F.p : 1 - F.p, width = F.band[1] - F.band[0];
@@ -6615,20 +6586,13 @@ function whyModel(pred, a, b, bo) {
     : `${fav} are strong favourites here, and the model would be surprised to see them lose`;
   const sure = width > 0.35 ? `It is not very sure of that read, though: the range of likely outcomes is wide.`
     : width > 0.22 ? `It holds that view with moderate confidence.` : `It is fairly confident in that read.`;
-  const rows = pred.factors.filter(f => WHY_SAY[f.factor] && Math.abs(f.pp) >= 0.05 && (!pred.fx || factFor(f.factor, pred.fx, a, b).kind === "data"))
-    .map(f => ({ toward: f.pp > 0 ? a : b, say: WHY_SAY[f.factor][WHY_SIZE(Math.abs(f.pp))], pp: Math.abs(f.pp) }))
-    .sort((x, y) => y.pp - x.pp);
-  // the team is named once per list; the reasons after the first say "they"
-  const side = t => rows.filter(r => r.toward === t).map((r, i) => r.say(i ? "they" : t));
-  const pro = side(fav), con = side(dog);
+  // the factor-by-factor reasons live in Analytics; this text says what the pick means, not what the bars say
   let t = `${open}. ${sure} `;
-  t += pro.length ? `What tips it toward ${fav}: ${whyList(pro)}. ` : `No single thing pushes hard for ${fav}; the edge comes from a lot of small margins. `;
-  if (con.length) t += `What keeps ${dog} in it: ${whyList(con)}. `;
-  else if (pf < 0.68) t += `${dog} do not lead on any one count, but the gap on each is small. `;
+  if (pf < 0.68) t += `${dog} do not lead on any one count, but the gap is small enough to close. `;
   if (pred.warn && pred.warn.some(w => /VOLATIL/i.test(w))) t += `Results lately have strayed from what the ratings expect, so an upset is more likely than usual. `;
   t += pf < 0.58 ? `Expect it to be settled on the day, by the maps and by who starts better.`
-    : pf < 0.8 ? `Anything other than a ${fav} win would be a mild surprise, not a shock.`
-    : `A ${dog} win would count as a real upset.`;
+    : pf < 0.8 ? `A win for ${dog} would be a mild surprise, not a shock.`
+    : `A win for ${dog} would count as a real upset.`;
   return { fav, dog, text: t.trim() };
 }
 // everything else, from the fact sheet and the simulated veto: context, not counted
@@ -6704,7 +6668,7 @@ function recapPart(m, pred, a, b) {
   const body = ai
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>`
     : `<p class="fx-why">${esc(recapRule(m, pred, a, b))}</p>`;
-  return `<div class="fx-part"><h3 class="fx-h3">Recap <span>${esc(W)} win ${sc}</span>${ai ? `<em>AI</em>` : ""}</h3>${body}
+  return `<div class="fx-part"><h3 class="fx-h3">Recap <span>${esc(W)} win ${sc}</span></h3>${body}
     ${ai ? "" : `<p class="fx-src">From the match data and the model's pre-match call.</p>`}</div>`;
 }
 function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
@@ -6720,8 +6684,8 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   const path = fresh && ai.underdog_path ? `<p class="fx-why fx-path"><b>How ${esc(shortName(ai.underdog || (m.fav === a ? b : a)))} win${played ? "" : "s"} it:</b> ${esc(ai.underdog_path)}</p>` : "";
   const body = fresh
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>${keys}${path}`
-    : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>Beyond the model:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}`;
-  return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span>${fresh ? `<em>AI</em>` : ""}</h3>${body}
+    : `<p class="fx-why">${esc(m.text)}</p>${ctx.length ? `<p class="fx-why"><b>What else matters:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}`;
+  return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}
     ${fresh ? "" : `<p class="fx-src">From the model's factors and the facts${bo !== 3 ? ` for a best of ${bo}` : ""}.</p>`}</div>`;
 }
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines

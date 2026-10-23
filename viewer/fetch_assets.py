@@ -129,7 +129,7 @@ def cached_event_text(title=EVENT):
     """Tournament pages were cached by collectors/collect_liquipedia.py in batches of 8
     from lp_titles_selected.txt; read them back the same way (no network)."""
     titles = [l.strip() for l in open(os.path.join(ROOT, "data", "raw", "lp_titles_selected.txt"),
-                                      encoding="utf-8") if l.strip()]
+                                      encoding="utf-8") if l.strip() and not lpfetch.excluded(l.strip())]
     for b in batched(titles, 8):
         if title in b:
             return lpfetch.wikitext(b, offline=True)[title]

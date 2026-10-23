@@ -71,6 +71,15 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+TEXT_EXT = (".json", ".jsonl", ".txt", ".md", ".csv")
+
+
+def norm(relpath, data):
+    """The bytes as stored: a text file with LF line endings. Python writes CRLF on Windows, so a
+    local rebuild would otherwise differ from the Linux runners' copy of the same content."""
+    return data.replace(b"\r\n", b"\n") if relpath.endswith(TEXT_EXT) else data
+
+
 def pack(data):
     """Raw bytes -> gzip bytes (deterministic: no name, mtime 0)."""
     return gzip.compress(data, compresslevel=9, mtime=0)
@@ -94,7 +103,7 @@ def scan():
             r = rel(os.path.join(root, fn))
             if managed(r):
                 with open(os.path.join(root, fn), "rb") as f:
-                    out[r] = sha256(f.read())
+                    out[r] = sha256(norm(r, f.read()))
     return out
 
 

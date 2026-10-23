@@ -113,7 +113,7 @@ def plan(only=None):
                              f"this copy was synced at {(expected or 'nothing')[:12]}")
             continue
         with open(DS.local(p), "rb") as f:
-            data = f.read()
+            data = DS.norm(p, f.read())
         writes.append((p, expected, h, len(data), DS.pack(data)))
     for p, h in sorted(state.items()):
         if ok(p) and p not in local and p in remote:
@@ -223,7 +223,7 @@ def _git_files(rev):
 def _local_files():
     for r in DS.scan():
         with open(DS.local(r), "rb") as f:
-            yield r, f.read()
+            yield r, DS.norm(r, f.read())
 
 
 def do_import(rev=None):
@@ -257,9 +257,9 @@ def do_import(rev=None):
 def archive(files):
     rows = []
     for f in files:
-        with open(f, "rb") as fh:
-            data = fh.read()
         r = DS.ARCHIVE + os.path.basename(f)
+        with open(f, "rb") as fh:
+            data = DS.norm(r, fh.read())
         rows.append((r, DS.sha256(data), len(data), DS.pack(data)))
     conn = pgconn.connect()
     try:

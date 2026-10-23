@@ -125,7 +125,7 @@ def owners(titles, texts):
 
 def load_texts():
     titles = [l.strip() for l in open(os.path.join(ROOT, "data", "raw", "lp_titles_selected.txt"),
-                                      encoding="utf-8") if l.strip()]
+                                      encoding="utf-8") if l.strip() and not lpfetch.excluded(l.strip())]
     texts = {}
     for b in batched(titles, 8):
         # strict=False: titles added by the daily refresh may not be fetched yet

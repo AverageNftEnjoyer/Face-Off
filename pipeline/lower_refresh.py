@@ -237,7 +237,7 @@ def discover_qualifiers(today, have, budget):
         for p, ts in listings.items():
             if (e + "/").startswith(p) or p.startswith(e + "/"):
                 found |= {t for t in ts if t.startswith(e + "/") and BL.is_qualifier_path(e, t)}
-    found = sorted(found - have)
+    found = sorted(t for t in found - have if not lpfetch.excluded(t))
     qtexts = texts_within(found, budget)
     budget.note("qualifier pages")
     keep = []
@@ -351,7 +351,7 @@ def check(records):
 
 def write_titles(add, qualifiers):
     old = read_lines(TITLES)
-    out = sorted(set(old) | set(add))
+    out = sorted(t for t in set(old) | set(add) if not lpfetch.excluded(t))
     if out != old:
         with open(TITLES, "w", encoding="utf-8") as f:
             f.write("".join(t + "\n" for t in out))

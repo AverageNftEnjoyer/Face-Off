@@ -113,7 +113,7 @@ def build():
     for fn in ("lp_titles_selected.txt", "lp_titles_lower.txt"):
         p = os.path.join(DATA, "raw", fn)
         if os.path.exists(p):
-            titles += [l.strip() for l in open(p, encoding="utf-8") if l.strip()]
+            titles += [l.strip() for l in open(p, encoding="utf-8") if l.strip() and not lpfetch.excluded(l.strip())]
     pages = {}
     # every page and its ancestors that are cached (event pages hold the lists)
     want = set()

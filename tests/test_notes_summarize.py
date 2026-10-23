@@ -35,11 +35,12 @@ def answer(text):
                               "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(text)}]}]}
 
 
-GOOD = {"headline": "Alpha's rating edge should carry the final",
-        "summary": "Alpha are the better side and it isn't close on rating: the model has them at 65%. Bravo's "
+GOOD = {"headline": "Alpha should carry the final",
+        "summary": "Alpha are the better side and it isn't close: the model has them at 65%. Bravo's "
                    "last five series are sharper, though, so if they land an early map this gets a lot tighter "
                    "than the number says.",
-        "keys": [{"title": "Rating gap", "detail": "The single biggest factor, and it points to Alpha."},
+        "keys": [{"title": "Alpha's steadier five", "detail": "Alpha have played together far longer, and it shows "
+                                                              "in close rounds."},
                  {"title": "Bravo's recent run", "detail": "Bravo have the better last five series, the one counted "
                                                             "factor that helps them."}],
         "underdog_path": "Bravo win it by carrying their recent form into an early map and making Alpha chase."}

@@ -35,6 +35,9 @@ import notes_facts as NF  # noqa: E402
 
 FACTS_PATH = os.path.join(paths.DATA, "notes_facts.json")
 SUMMARIES_PATH = os.path.join(paths.DATA, "notes_summaries.json")
+# AI pre-match reads written by an older prompt (collectors/notes_summarize.PROMPT_VERSION) restated the
+# page's own numbers: they are not shown (the page falls back to its plain text) until they are rewritten
+MIN_READ_PROMPT = 4
 def _load(path, default):
     if not os.path.exists(path):
         return default
@@ -148,7 +151,7 @@ def build(data, fixtures, facts_path=None):
     sec["summaries"] = {k: {f: v[f] for f in ("headline", "summary", "favourite", "win_prob_a", "team_a", "team_b",
                                                "model", "generated_at")}
                         | {f: v[f] for f in ("keys", "underdog_path", "underdog", "bo") if v.get(f)}
-                        for k, v in sorted(sums.items()) if k in ids}
+                        for k, v in sorted(sums.items()) if k in ids and int(v.get("prompt_v") or 0) >= MIN_READ_PROMPT}
     sec["recaps"] = {k: {f: v[f] for f in ("headline", "summary", "winner", "result", "model", "generated_at")}
                      for k, v in sorted(recs.items()) if k in ids}
     sec["inputs_version"] = inputs_version(sec)
