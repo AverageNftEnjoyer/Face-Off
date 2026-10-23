@@ -993,7 +993,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .tm:hover::before { background: linear-gradient(180deg, rgba(5, 11, 13, 0), rgba(5, 11, 13, .45) 38%, rgba(5, 11, 13, .93) 70%); }
 .tm[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
 
-.spot { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; }
+.spot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 1.1rem; align-items: stretch; }
 .spot .img {
   position: relative; min-height: 14rem; border-radius: 10px; overflow: hidden; border: 1px solid var(--line2);
   background: var(--raise) center / cover no-repeat; display: flex; align-items: flex-end; padding: 1rem 1.15rem;
@@ -1006,6 +1006,9 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .snext {
   position: absolute !important; right: .8rem; bottom: 1rem; width: 2.75rem; height: 3.5rem;
   display: grid; place-items: center; cursor: pointer; color: var(--text);
+.snext:hover { border-color: var(--acc); color: var(--acc); }
+.snext .ico { width: 1.2rem; height: 1.2rem; }
+.spot .info { display: grid; gap: .9rem; align-content: start; }
   background: rgba(5, 11, 13, .62); border: 1px solid rgba(228, 238, 236, .32); border-radius: 9px;
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
@@ -1013,26 +1016,41 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .vt-tab { display: flex; flex-direction: column; gap: .75rem; min-height: 100%; }
 .vt-tab > .spot { flex: 1 1 auto; min-height: 0; }
 .vt-tab > .spot .img { min-height: 12rem; }
-.vt-tab > .spot .info { align-content: center; }
+.vt-tab > .spot .info { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr); }
+.spot .info { gap: .85rem; }
+.si-h { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; }
+.si-step { font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+.si-chip { font-size: .64rem; font-weight: 800; letter-spacing: .08em; padding: .12rem .5rem; border-radius: 3px; line-height: 1.4; color: #fff; }
+.si-chip.si-ban { background: #D23F45; } .si-chip.si-pick { background: #2FD4A2; color: #04130E; } .si-chip.si-dec { background: #4E6E92; }
+.si-who { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.si-who .logo { width: 1.4rem; height: 1.4rem; }
+.si-role { flex-basis: 100%; margin: 0; font-size: .84rem; color: var(--dim); }
+.si-cl { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; font-size: .74rem; color: var(--dim); }
+.si-cl span:first-child { color: color-mix(in srgb, var(--ct) 80%, #fff); font-weight: 700; } .si-cl span:last-child { text-align: right; color: color-mix(in srgb, var(--t) 80%, #fff); font-weight: 700; }
+.si-chance .nums { display: flex; justify-content: space-between; align-items: baseline; }
+.si-chance .nums .cond { font-size: 2.1rem; line-height: 1.1; }
+.si-chance .odds { height: .6rem; border-radius: 999px; overflow: hidden; background: var(--t); position: relative; margin-top: .3rem; }
+.si-chance .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
+.si-none { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border: 1px dashed var(--line2); border-radius: 10px; color: var(--dim); font-size: .86rem; line-height: 1.4; }
+.si-none .ico { width: 1.3rem; height: 1.3rem; flex: none; color: var(--dim); }
+.si-teams { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; min-height: 0; align-items: stretch; }
+.si-t { --side: var(--ct); display: grid; align-content: start; gap: .45rem; padding: .85rem .95rem; border: 1px solid var(--line2); border-top: 3px solid var(--side); border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--side) 14%, transparent), transparent 75%), rgba(255, 255, 255, .02); }
+.si-t.b { --side: var(--t); }
+.si-t .n { display: flex; align-items: center; gap: .5rem; }
+.si-t .n b { font-weight: 700; }
+.si-t .pct { font-stretch: 62.5%; font-weight: 800; font-size: 3rem; line-height: 1; color: color-mix(in srgb, var(--side) 75%, #fff); }
+.si-t .pct small { font-size: 1.3rem; font-weight: 700; margin-left: .1rem; }
+.si-t.few .pct { color: var(--dim); }
+.si-t .bar { position: relative; height: .5rem; border-radius: 999px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+.si-t .bar b { position: absolute; inset: 0 auto 0 0; background: var(--side); border-radius: inherit; }
+.si-t .bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .35); }
+.si-t .cnt { font-size: .82rem; color: var(--dim); }
+.si-t .cnt.ref { font-style: italic; font-size: .76rem; }
+.si-t .mprov { font-size: .8rem; }
 @media (max-width: 1100px) { .vt-tab { min-height: 0; } .vt-tab > .spot { flex: none; } }
-.snext:hover { border-color: var(--acc); color: var(--acc); }
-.snext .ico { width: 1.2rem; height: 1.2rem; }
-.spot .info { display: grid; gap: .9rem; align-content: start; }
 .spot .role { font-size: var(--s-1); color: var(--dim); }
-.mchance .nums { display: flex; justify-content: space-between; align-items: baseline; }
-.mchance .nums .cond { font-size: var(--s3); }
-.mchance .odds { height: .55rem; border-radius: 999px; overflow: hidden; background: var(--t); position: relative; margin-top: .35rem; }
-.mchance .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
-.mrec { display: grid; gap: .55rem; font-size: var(--s-1); }
-.mrec .r { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: center; }
-.mrec .r .logo { width: 1.6rem; height: 1.6rem; grid-row: span 2; }
-.mrec .r > span:nth-of-type(1) { font-weight: 600; }
-.mrec .trk { grid-column: 2 / -1; height: .4rem; background: var(--bg); border-radius: 999px; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
-.mrec .trk b { display: block; height: 100%; border-radius: 999px; }
 /* map data provenance: basis at the number, reference record dimmed, tournaments on demand */
-.mrec .r > span:nth-of-type(2) { white-space: normal; text-align: right; font-size: .8rem; }
-.mrec .r.few > span:nth-of-type(2) { color: var(--dim); }
-.mrec .mref { grid-column: 2 / -1; font-size: .74rem; color: var(--dim); font-style: italic; }
 .mprov { grid-column: 2 / -1; font-size: .74rem; color: var(--dim); }
 .mprov summary { cursor: pointer; width: fit-content; }
 .mprov ul { margin: .25rem 0 0; padding: 0; list-style: none; display: grid; gap: .15rem; }
@@ -1043,9 +1061,6 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .mcov-low { margin: 0 0 .5rem; font-size: .76rem; }
 .tm .tst .few, .ho-mst .few b { color: var(--dim); font-weight: 600; }
 .tc-ref { color: var(--dim); font-style: italic; white-space: nowrap; }
-.mrec .trk i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--dim); }
-.mrec .a b { background: var(--ct); }
-.mrec .b b { background: var(--t); }
 
 /* pick and ban chances: one row per pool map, a bar split by who picks it / the decider */
 .vch { margin-top: 1.4rem; display: grid; gap: .6rem; }
@@ -3537,7 +3552,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .h2h-res .r .ev { font-size: .7rem; }
 .h2h-lu .panel h2 { margin-bottom: .35rem; }
 /* veto spotlight: an unmodelled map keeps the same layout */
-.mchance .odds.none { background: var(--line); }
 @media (max-width: 1100px) { .h2h-res { grid-template-columns: minmax(0, 1fr); } .ho-ovr { overflow: visible; } }
 .an-pages { display: grid; gap: .8rem; align-content: start; min-width: 0; }
 .an-pages > [hidden] { display: none !important; }
@@ -4906,26 +4920,24 @@ function spotlight(pred, a, b, bo = 3) {
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
   const role = s.verb === "decider" ? (n === 1 ? `The map left after the bans: the only map played.`
       : `The map left after the bans: played ${nth} if it goes the distance.`)
-    : s.verb === "picks" ? `${esc(who)} pick, played as map ${k + 1}.`
-    : `${esc(who)} ban at step ${i + 1}. Not played in this veto.`;
-  let chance = "";
-  if (pm !== null) {
-    const pair = displayPercent([pm, 1 - pm]);
-    const fav = pm >= .5 ? a : b;
-    chance = `<div class="mchance"><div class="small dim">${pmFrom ? `Map win chance if it were played (from the ${pmFrom} veto)` : "Map win chance"}, ${esc(fav)} favoured</div>
+    : s.verb === "picks" ? `Played as map ${k + 1}.`
+    : `Not played in this veto: banned at step ${i + 1}.`;
+  const pair = pm !== null ? displayPercent([pm, 1 - pm]) : null;
+  const chance = pair
+    ? `<div class="si-chance"><div class="si-cl"><span>${esc(shortName(a))}</span><span>${pmFrom ? `Map win chance if it were played (from the ${pmFrom} veto)` : "Map win chance"}</span><span>${esc(shortName(b))}</span></div>
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
-      <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`;
-  } else {
-    chance = `<div class="mchance"><div class="small dim">Map win chance: not modelled, this map is banned in every format's veto</div>
-      <div class="nums"><span class="cond ct dim">–</span><span class="cond t dim">–</span></div><div class="odds none" aria-hidden="true"></div></div>`;
-  }
-  const rec = (t, cls) => {
-    const v = mapRec(pred, t, m), few = !v || v[1] < MAP_MIN, lg = mapLog(t, mapDay(pred));
-    const line = mapCountedText(v ? [Math.round(v[0] * v[1]), v[1]] : null);
-    const ref = mapRefText(lg, m);
-    return `<div class="r ${cls}${few ? " few" : ""}">${logo(t, "sm")}<span>${esc(t)}</span><span>${esc(line)}</span>
-      <span class="trk">${v && !few ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></span>
-      ${ref ? `<span class="mref">${esc(ref)}</span>` : ""}${mapEventsHtml(lg, m)}</div>`;
+      <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`
+    : `<div class="si-none">${HI.veto}<span>No win chance for this map: it is banned in every format's veto, so it is never played.</span></div>`;
+  // one card per team: its win rate on this map over the 90 days before the series, how many maps that is, the record
+  const when = pred.mr ? "90 days before this series" : "last 90 days";
+  const card = (t, cls) => {
+    const v = mapRec(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
+    const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m);
+    const cnt = !n ? "No maps played here" : `${plural(n, "map")} · won ${w}, lost ${n - w}${few ? " · too few to rate" : ""}`;
+    return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
+      <div class="pct">${v && !few ? `${Math.round(v[0] * 100)}<small>%</small>` : "–"}</div>
+      <div class="bar" aria-hidden="true">${v && !few ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
+      <div class="cnt">${esc(cnt)}</div>${ref ? `<div class="cnt ref">${esc(ref)}</div>` : ""}${mapEventsHtml(lg, m)}</div>`;
   };
   const poss = t => /s$/i.test(t) ? `${t}'` : `${t}'s`;
   const caption = s.verb === "decider" ? "Decider" : `${poss(who)} ${s.verb === "picks" ? "pick" : "ban"}`;
@@ -4933,8 +4945,12 @@ function spotlight(pred, a, b, bo = 3) {
   return `<div class="spot">
     <div class="img" style="${mapBg(m)}"><span class="sname"><b class="cond">${esc(m)}</b><small>${esc(caption)}</small></span>
       ${V.veto.length > 1 ? `<button type="button" class="snext" data-spot="${esc(nxt)}" aria-label="${esc(`Next map in the veto: ${nxt}`)}" title="${esc(`Next: ${nxt}`)}">${ICON.next}</button>` : ""}</div>
-    <div class="info"><p class="role">${role}</p>${chance}
-      <div class="mrec"><span class="small dim">${esc(m)}, ${pred.mr ? "90 days before this series" : "last 90 days"}</span>${mapCoverage(pred, a, b, pred.mr ? "90 days before this series" : "last 90 days")}${rec(a, "a")}${rec(b, "b")}</div></div>
+    <div class="info">
+      <header class="si-h"><span class="si-step">Step ${i + 1} of ${V.veto.length}</span><span class="si-chip ${chip[0]}">${chip[1]}</span>${who ? `<span class="si-who">${logo(who, "sm")}${esc(shortName(who))}</span>` : ""}<p class="si-role">${role}</p></header>
+      ${chance}
+      <div class="si-teams">${card(a, "a")}${card(b, "b")}</div>
+      ${mapCoverage(pred, a, b, when)}
+    </div>
   </div>`;
 }
 
@@ -4972,6 +4988,7 @@ function scoreTiles(pred, a, b, bo) {
       <div class="scol">${idx.filter(([x]) => !winOf(x)).reverse().map(tile).join("")}</div></div><p class="small dim">${note}</p></div>`;
 }
 
+  const chip = s.verb === "decider" ? ["si-dec", "DECIDER"] : s.verb === "picks" ? ["si-pick", "PICK"] : ["si-ban", "BAN"];
 function vetoBody(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   if (!V) return `<p class="empty">This tournament's map pool has fewer than five maps, so there is no best-of-five veto to simulate. Every map gets the same win chance.</p>`;
