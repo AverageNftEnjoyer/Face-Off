@@ -15,6 +15,8 @@ Sources, one per number (so no series is counted twice):
     per-map scores (build_data's `events`; 2026 tournaments only)
   * lineups: data/lineups.json `lineups` ({"date|team_a|team_b": {a, b}})
   * Elo history: build_data's per-series trace ({team: [[date, elo, ...]]})
+  * ranking activity: the rated trace points plus every lower-tier series date
+    (data/matches_lower.json, `lower_by_team`; events.rank_active)
 
 PLAYER KEY: the lowercased player handle. DATA.players is keyed by
 `id.lower()` and data/lineups.json already stores lowercase handles, so the
@@ -25,13 +27,15 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
+import events as E
+
 STATS_VERSION = 1
 WINDOW_DAYS = 180       # maps, best streak, global map meta
 REC_DAYS = 90           # d90 / maps90 records
 ELO_DAYS = 365          # Elo history span
 ELO_STEP = 7            # at most one Elo point per this many days
 RANK_BACK = 30          # rank movement compares with this many days ago
-RANK_ACTIVE_DAYS = 90   # ranked only with a series this recent (build_viewer's teams[t]["rank"] uses the same 90)
+RANK_ACTIVE_DAYS = E.RANK_DAYS   # ranked only with a series of any tier this recent (events.rank_active)
 PLAYER_DAYS = 365       # a player outside DATA.players needs a lineup this recent
 MAX_ERAS = 6
 MAX_MATES = 5
@@ -246,25 +250,20 @@ def _team_stats(t, series, emaps, trace, era_rows, as_of, all_trace, ranks):
     }
 
 
-def _elo_rank(teams, trace, as_of):
-    """The site's one ranking: series Elo, among teams with a series in the RANK_ACTIVE_DAYS
-    before the day (a team idle longer keeps its rating but drops out, the rule build_viewer's
-    teams[t]["rank"] uses). The rank 30 days ago is among the teams active then."""
-    # a lower-tier step (a trace point with a third element, its tier label) moves a stale
-    # team's Elo but is not a rated series: activity counts rated points only
-    trace = {t: [p for p in pts if len(p) == 2] for t, pts in trace.items()}
-    back_day = as_of - timedelta(days=RANK_BACK)
-    back = back_day.isoformat()
-    since_now = (as_of - timedelta(days=RANK_ACTIVE_DAYS)).isoformat()
-    since_then = (back_day - timedelta(days=RANK_ACTIVE_DAYS)).isoformat()
-    now = sorted(((t, v["elo"]) for t, v in teams.items()
-                  if v.get("elo") is not None and trace.get(t) and trace[t][-1][0] >= since_now),
+def _elo_rank(teams, trace, as_of, lower_by_team):
+    """The site's one ranking: series Elo, among the teams in events.rank_active on the day
+    (a Faceoff Elo and a series of any tier in the RANK_ACTIVE_DAYS before it; a team idle
+    longer keeps its rating but drops out, the rule build_viewer's teams[t]["rank"] uses).
+    The rank 30 days ago is among the teams in the ranking then."""
+    # a rated series is a trace point without a tier label; a lower-tier step (a third
+    # element) moves a stale team's Elo, and lower_by_team holds every lower-tier series
+    rated = {t: [p[0] for p in trace.get(t, ()) if len(p) == 2] for t in teams}
+    back = (as_of - timedelta(days=RANK_BACK)).isoformat()
+    on_now = E.rank_active(rated, lower_by_team, as_of.isoformat(), RANK_ACTIVE_DAYS)
+    on_then = E.rank_active(rated, lower_by_team, back, RANK_ACTIVE_DAYS)
+    now = sorted(((t, teams[t]["elo"]) for t in on_now if teams[t].get("elo") is not None),
                  key=lambda r: (-r[1], r[0]))
-    then = {}
-    for t in teams:
-        prior = [p for p in trace.get(t, ()) if p[0] < back]
-        if prior and prior[-1][0] >= since_then:
-            then[t] = prior[-1][1]
+    then = {t: e for t in on_then if (e := _elo_before(trace.get(t, []), back)) is not None}
     rank_then = {t: i + 1 for i, t in enumerate(sorted(then, key=lambda t: (-then[t], t)))}
     return [[t, round(e), i + 1, rank_then.get(t)] for i, (t, e) in enumerate(now)]
 
@@ -326,7 +325,7 @@ def _map_meta(emaps):
             for k, a in sorted(acc.items())}
 
 
-def build(events, teams, all_matches, lineups, trace, as_of, players=None):
+def build(events, teams, all_matches, lineups, trace, as_of, players=None, lower_by_team=None):
     """The `data.stats` dict.
 
     events       build_data's parsed events (matches with per-map s1/s2/side1/side2/ot)
@@ -336,6 +335,8 @@ def build(events, teams, all_matches, lineups, trace, as_of, players=None):
     trace        {team: [[date, elo, (label)]]}: Elo after every series, date order
     as_of        date the stats are as of (only data dated before it is in the inputs)
     players      DATA.players (keyed by lowercase handle); these are kept regardless of recency
+    lower_by_team  {team: [ISO date]}: every lower-tier series (events.lower_days); counts
+                 toward the ranking's activity rule only
     """
     since_w = (as_of - timedelta(days=WINDOW_DAYS)).isoformat()
     series = _team_series(all_matches)
@@ -352,5 +353,5 @@ def build(events, teams, all_matches, lineups, trace, as_of, players=None):
                   for t in sorted(teams)},
         "players": _players(rows, set(players or ()), as_of),
         "maps": _map_meta(emaps),
-        "elo_rank": _elo_rank(teams, trace, as_of),
+        "elo_rank": _elo_rank(teams, trace, as_of, lower_by_team or {}),
     }

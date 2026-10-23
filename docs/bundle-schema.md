@@ -409,10 +409,11 @@ Global:
 - `maps[m]` (window, event round data): `n` maps, `ct` share of regulation
   rounds won by the CT side, `rounds` average regulation rounds (2 decimals),
   `ot` share of maps that went to overtime, `close` share decided by <= 3 rounds.
-- `elo_rank`: the site's only ranking: every `data.teams` team with a series
-  in the 90 days before `as_of`, by current Elo (ties by name);
-  `rank_30d_ago` is the rank by Elo before `as_of - 30` among the teams active
-  in the 90 days before that day.
+- `elo_rank`: the site's only ranking: every `data.teams` team with an Elo (at
+  least one rated series) and a series of any tier, rated or lower-tier
+  (`data/matches_lower.json`), in the 90 days before `as_of`, by current Elo
+  (ties by name; `events.rank_active`); `rank_30d_ago` is the rank by Elo
+  before `as_of - 30` among the teams in the ranking on that day.
 
 Shares have 4 decimals. Size about 250 KB of the bundle.
 

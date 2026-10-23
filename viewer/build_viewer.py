@@ -641,14 +641,15 @@ def build_data():
     lower_all = bt.read_lower()
     lower = lower_all if bt.LOWER_TIER_ELO_WEIGHT else []
 
-    # ---- teams: every participant, every team in a match, plus the top active teams
+    # ---- teams: every participant, every team in a match, plus every ranked team
     h_now = bt.Replay(all_matches, lower).until(as_of)
-    active = [t for t, g in h_now.games.items() if g and g[-1]["date"] >= as_of - timedelta(days=90)]
-    rank = {t: i + 1 for i, t in enumerate(sorted(active, key=lambda t: -h_now.elo[t]))}
-    top = [t for t in sorted(active, key=lambda t: -h_now.elo[t]) if len(h_now.games[t]) >= 15][:16]
-    # the matchup comparer's pool: every event team, the top active teams and
-    # the Elo top ELO_TOP_N (the same teams fetch_assets fetches pages for)
-    pool = set(E.event_teams(events)) | set(top) | set(E.elo_top_teams(h_now, as_of))
+    # the site's one ranking (events.ranked_teams): a Faceoff Elo and a series of
+    # any tier in the last 90 days, by Elo
+    ranked = E.ranked_teams(h_now, lower_all, as_of)
+    rank = {t: i + 1 for i, t in enumerate(ranked)}
+    # the matchup comparer's pool: every event team and every ranked team (the
+    # same teams fetch_assets fetches pages for)
+    pool = set(E.event_teams(events)) | set(ranked)
     names = sorted(pool)
 
     # Elo after every series; a lower-tier step carries its tier label as a
@@ -787,7 +788,8 @@ def build_data():
     rfresh = roster_freshness_data(as_of)
 
     # records, map/side stats, Elo history, lineup eras, player histories (counting only)
-    stats = SB.build(events, teams, all_matches, LF.load(), trace, as_of, players=players)
+    stats = SB.build(events, teams, all_matches, LF.load(), trace, as_of, players=players,
+                     lower_by_team=E.lower_days(lower_all))
     print(f"data.stats: {len(stats['teams'])} teams, {len(stats['players'])} players, "
           f"{len(json.dumps(stats, separators=(',', ':'), ensure_ascii=False).encode('utf-8')) // 1024} KB")
 

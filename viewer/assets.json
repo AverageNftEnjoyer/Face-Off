@@ -735,6 +735,67 @@
    "logo_path": "data/raw/media/teams/bc-game-esports.png",
    "logo_dark_path": "data/raw/media/teams/bc-game-esports.png"
   },
+  "BESTIA": {
+   "page": "BESTIA",
+   "logo": "BESTIA full lightmode.png",
+   "logo_dark": "BESTIA full darkmode.png",
+   "location": "Argentina",
+   "region": "South America",
+   "roster": [
+    {
+     "id": "cass1n",
+     "name": "Cássio Santos",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2025-02-25"
+    },
+    {
+     "id": "timo",
+     "name": "Cristhian Perez",
+     "flag": "uy",
+     "igl": false,
+     "role": "",
+     "joined": "2025-03-24"
+    },
+    {
+     "id": "buda",
+     "name": "Nicolás Kramer",
+     "flag": "ar",
+     "igl": true,
+     "role": "",
+     "joined": "2025-11-13"
+    },
+    {
+     "id": "drop",
+     "name": "André Abreu",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-09"
+    },
+    {
+     "id": "kauez",
+     "name": "Kaue Kaschuk",
+     "flag": "br",
+     "igl": false,
+     "role": "Loan",
+     "joined": "2026-09-09"
+    },
+    {
+     "id": "tge",
+     "name": "Gustavo Motta",
+     "flag": "br",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-07-22"
+    }
+   ],
+   "icon": "BESTIA lightmode.png",
+   "icon_dark": "BESTIA darkmode.png",
+   "logo_path": "data/raw/media/teams/bestia-light.png",
+   "logo_dark_path": "data/raw/media/teams/bestia-dark.png"
+  },
   "BIG": {
    "page": "BIG",
    "logo": "BIG 2020 full lightmode.png",
@@ -856,6 +917,67 @@
    "icon_dark": "BetBoom Team 2024 allmode.png",
    "logo_path": "data/raw/media/teams/betboom-team.png",
    "logo_dark_path": "data/raw/media/teams/betboom-team.png"
+  },
+  "Betclic Apogee Esports": {
+   "page": "Betclic Apogee Esports",
+   "logo": "Betclic Apogee Esports full lightmode.png",
+   "logo_dark": "Betclic Apogee Esports full darkmode.png",
+   "location": "Portugal",
+   "region": "Europe",
+   "roster": [
+    {
+     "id": "Prism",
+     "name": "Wojciech Zięba",
+     "flag": "pl",
+     "igl": true,
+     "role": "",
+     "joined": "2024-08-08"
+    },
+    {
+     "id": "Demho",
+     "name": "Patryk Tomaszewski",
+     "flag": "pl",
+     "igl": false,
+     "role": "",
+     "joined": "2024-11-21"
+    },
+    {
+     "id": "Qlocuu",
+     "name": "Konrad Klocek",
+     "flag": "pl",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-22"
+    },
+    {
+     "id": "Ex1st",
+     "name": "Mateusz Witman",
+     "flag": "pl",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-22"
+    },
+    {
+     "id": "ultimate",
+     "name": "Roland Tomkowiak",
+     "flag": "pl",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-11"
+    },
+    {
+     "id": "SZPERO",
+     "name": "Grzegorz Dziamałek",
+     "flag": "pl",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-07-22"
+    }
+   ],
+   "icon": "Betclic Apogee Esports lightmode.png",
+   "icon_dark": "Betclic Apogee Esports darkmode.png",
+   "logo_path": "data/raw/media/teams/betclic-apogee-esports-light.png",
+   "logo_dark_path": "data/raw/media/teams/betclic-apogee-esports-dark.png"
   },
   "Change The Game": {
    "page": "Change The Game",
@@ -990,6 +1112,67 @@
    "icon_dark": "DENDELE CS allmode.png",
    "logo_path": "data/raw/media/teams/dendele-cs.png",
    "logo_dark_path": "data/raw/media/teams/dendele-cs.png"
+  },
+  "ENCE": {
+   "page": "ENCE",
+   "logo": "ENCE 2020 full lightmode.png",
+   "logo_dark": "ENCE 2020 full darkmode.png",
+   "location": "Finland",
+   "region": "eu",
+   "roster": [
+    {
+     "id": "teme",
+     "name": "Teemu Korva",
+     "flag": "fi",
+     "igl": false,
+     "role": "",
+     "joined": "2026-04-01"
+    },
+    {
+     "id": "millert",
+     "name": "Aleksi Lehtopuu",
+     "flag": "fi",
+     "igl": false,
+     "role": "",
+     "joined": "2026-04-01"
+    },
+    {
+     "id": "Schwarz",
+     "name": "Giorgi Gakhokidze",
+     "flag": "ge",
+     "igl": true,
+     "role": "",
+     "joined": "2026-04-01"
+    },
+    {
+     "id": "HENU",
+     "name": "Henri Ylilehto",
+     "flag": "fi",
+     "igl": false,
+     "role": "",
+     "joined": "2026-04-01"
+    },
+    {
+     "id": "joeski",
+     "name": "Joe Holmes",
+     "flag": "fi",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-13"
+    },
+    {
+     "id": "allu",
+     "name": "Aleksi Jalli",
+     "flag": "fi",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-06-09"
+    }
+   ],
+   "icon": "ENCE 2020 full lightmode.png",
+   "icon_dark": "ENCE 2020 full darkmode.png",
+   "logo_path": "data/raw/media/teams/ence-light.png",
+   "logo_dark_path": "data/raw/media/teams/ence-dark.png"
   },
   "EYEBALLERS": {
    "page": "EYEBALLERS",
@@ -1942,6 +2125,67 @@
    "logo_path": "data/raw/media/teams/infinite.png",
    "logo_dark_path": "data/raw/media/teams/infinite.png"
   },
+  "Imperial Esports": {
+   "page": "Imperial Esports",
+   "logo": "Imperial Esports 2025 allmode.png",
+   "logo_dark": "Imperial Esports 2025 allmode.png",
+   "location": "Brazil",
+   "region": "South America",
+   "roster": [
+    {
+     "id": "VINI",
+     "name": "Vinicius Figueiredo",
+     "flag": "br",
+     "igl": true,
+     "role": "",
+     "joined": "2022-02-18"
+    },
+    {
+     "id": "noway",
+     "name": "Kaiky Santos",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2023-10-08"
+    },
+    {
+     "id": "chelo",
+     "name": "Marcelo Cespedes",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2025-07-01"
+    },
+    {
+     "id": "decenty",
+     "name": "Lucas Bacelar",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2026-02-24"
+    },
+    {
+     "id": "saadzin",
+     "name": "Guilherme Pacheco",
+     "flag": "br",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-10"
+    },
+    {
+     "id": "tacitus",
+     "name": "Marcos Castilho",
+     "flag": "br",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-08-03"
+    }
+   ],
+   "icon": "Imperial Esports 2025 allmode.png",
+   "icon_dark": "Imperial Esports 2025 allmode.png",
+   "logo_path": "data/raw/media/teams/imperial-esports.png",
+   "logo_dark_path": "data/raw/media/teams/imperial-esports.png"
+  },
   "JiJieHao": {
    "page": "JiJieHao",
    "logo": "JiJieHao International allmode.png",
@@ -2544,6 +2788,18 @@
    "logo_path": "data/raw/media/teams/metizport.png",
    "logo_dark_path": "data/raw/media/teams/metizport.png"
   },
+  "Mindfreak (Australian team)": {
+   "page": "Mindfreak (Australian team)",
+   "logo": "Mindfreak full lightmode.png",
+   "logo_dark": "Mindfreak full darkmode.png",
+   "location": "Australia",
+   "region": "Oceania",
+   "roster": [],
+   "icon": "Mindfreak full lightmode.png",
+   "icon_dark": "Mindfreak full darkmode.png",
+   "logo_path": "data/raw/media/teams/mindfreak-australian-team-light.png",
+   "logo_dark_path": "data/raw/media/teams/mindfreak-australian-team-dark.png"
+  },
   "Monte": {
    "page": "Monte",
    "logo": "Monte 2022 allmode.png",
@@ -2910,6 +3166,79 @@
    "logo_path": "data/raw/media/teams/ninjas-in-pyjamas-light.png",
    "logo_dark_path": "data/raw/media/teams/ninjas-in-pyjamas-dark.png"
   },
+  "ODDIK": {
+   "page": "ODDIK",
+   "logo": "ODDIK full lightmode.png",
+   "logo_dark": "ODDIK full darkmode.png",
+   "location": "Brazil",
+   "region": "South America",
+   "roster": [],
+   "icon": "ODDIK lightmode.png",
+   "icon_dark": "ODDIK full darkmode.png",
+   "logo_path": "data/raw/media/teams/oddik-light.png",
+   "logo_dark_path": "data/raw/media/teams/oddik-dark.png"
+  },
+  "OG": {
+   "page": "OG",
+   "logo": "",
+   "logo_dark": "",
+   "location": "Denmark",
+   "region": "Europe",
+   "roster": [
+    {
+     "id": "spooke",
+     "name": "Olle Grundström",
+     "flag": "se",
+     "igl": false,
+     "role": "",
+     "joined": "2025-01-04"
+    },
+    {
+     "id": "bodyy",
+     "name": "Alexandre Pianaro",
+     "flag": "fr",
+     "igl": true,
+     "role": "Loan",
+     "joined": "2026-03-07"
+    },
+    {
+     "id": "Ex3rcice",
+     "name": "Pierre Bulinge",
+     "flag": "fr",
+     "igl": false,
+     "role": "",
+     "joined": "2026-10-04"
+    },
+    {
+     "id": "Chuckyy",
+     "name": "Jordan Molnar",
+     "flag": "be",
+     "igl": false,
+     "role": "",
+     "joined": "2026-10-04"
+    },
+    {
+     "id": "nut nut",
+     "name": "Martin Vestergaard",
+     "flag": "dk",
+     "igl": false,
+     "role": "",
+     "joined": "2026-10-04"
+    },
+    {
+     "id": "Lambert",
+     "name": "Lambert Prigent",
+     "flag": "fr",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2024-04-18"
+    }
+   ],
+   "icon": "",
+   "icon_dark": "",
+   "logo_path": null,
+   "logo_dark_path": null
+  },
   "PARIVISION": {
    "page": "PARIVISION",
    "logo": "PARIVISION allmode.png",
@@ -3117,6 +3446,120 @@
    "logo_path": "data/raw/media/teams/rare-atom.png",
    "logo_dark_path": "data/raw/media/teams/rare-atom.png"
   },
+  "Rooster": {
+   "page": "Rooster",
+   "logo": "Rooster logo.png",
+   "logo_dark": "Rooster logo.png",
+   "location": "Australia",
+   "region": "Oceania",
+   "roster": [
+    {
+     "id": "chelleos",
+     "name": "Michael Hawkins",
+     "flag": "nz",
+     "igl": true,
+     "role": "",
+     "joined": "2022-10-23"
+    },
+    {
+     "id": "rekonz",
+     "name": "Daniel Mort",
+     "flag": "au",
+     "igl": false,
+     "role": "",
+     "joined": "2026-01-??"
+    },
+    {
+     "id": "SkulL",
+     "name": "Jordan Newland",
+     "flag": "au",
+     "igl": false,
+     "role": "",
+     "joined": "2026-01-??"
+    },
+    {
+     "id": "damyo",
+     "name": "Damon Portelli",
+     "flag": "au",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-12"
+    },
+    {
+     "id": "foggers",
+     "name": "Jayden Graham",
+     "flag": "au",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-??"
+    }
+   ],
+   "icon": "Rooster logo.png",
+   "icon_dark": "Rooster logo.png",
+   "logo_path": "data/raw/media/teams/rooster.png",
+   "logo_dark_path": "data/raw/media/teams/rooster.png"
+  },
+  "SAW": {
+   "page": "SAW",
+   "logo": "SAW 2021 full lightmode.png",
+   "logo_dark": "SAW 2021 full darkmode.png",
+   "location": "Portugal",
+   "region": "eu",
+   "roster": [
+    {
+     "id": "ewjerkz",
+     "name": "Michel Magalhães",
+     "flag": "pt",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-03"
+    },
+    {
+     "id": "NOPEEj",
+     "name": "Filipe Dias",
+     "flag": "pt",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-03"
+    },
+    {
+     "id": "MUTiRiS",
+     "name": "Christopher Fernandes",
+     "flag": "pt",
+     "igl": true,
+     "role": "",
+     "joined": "2026-07-03"
+    },
+    {
+     "id": "krazy",
+     "name": "Adones Nobre",
+     "flag": "pt",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-03"
+    },
+    {
+     "id": "story",
+     "name": "João Vieira",
+     "flag": "pt",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-03"
+    },
+    {
+     "id": "mowzassa",
+     "name": "Tiago Rodrigues",
+     "flag": "pt",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2025-10-13"
+    }
+   ],
+   "icon": "SAW 2021 full lightmode.png",
+   "icon_dark": "SAW 2021 full darkmode.png",
+   "logo_path": "data/raw/media/teams/saw-light.png",
+   "logo_dark_path": "data/raw/media/teams/saw-dark.png"
+  },
   "SINNERS Esports": {
    "page": "SINNERS Esports",
    "logo": "SINNERS Esports full allmode.png",
@@ -3238,6 +3681,51 @@
    "icon_dark": "Sangal Esports 2020 allmode.png",
    "logo_path": "data/raw/media/teams/sangal-esports.png",
    "logo_dark_path": "data/raw/media/teams/sangal-esports.png"
+  },
+  "Sashi Esport": {
+   "page": "Sashi Esport",
+   "logo": "Sashi Esport 2023 allmode.png",
+   "logo_dark": "Sashi Esport 2023 allmode.png",
+   "location": "Denmark",
+   "region": "Oceania",
+   "roster": [
+    {
+     "id": "Zyphon",
+     "name": "Rasmus Nordfoss",
+     "flag": "dk",
+     "igl": false,
+     "role": "",
+     "joined": "2025-01-03"
+    },
+    {
+     "id": "Anlelele",
+     "name": "Anton Huynh",
+     "flag": "vn",
+     "igl": false,
+     "role": "",
+     "joined": "2026-07-20"
+    },
+    {
+     "id": "TjP",
+     "name": "Tynan Purtell",
+     "flag": "au",
+     "igl": false,
+     "role": "",
+     "joined": "2026-10-05"
+    },
+    {
+     "id": "HUNDEN",
+     "name": "Nicolai Petersen",
+     "flag": "dk",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2023-07-17"
+    }
+   ],
+   "icon": "Sashi Esport 2023 allmode.png",
+   "icon_dark": "Sashi Esport 2023 allmode.png",
+   "logo_path": "data/raw/media/teams/sashi-esport.png",
+   "logo_dark_path": "data/raw/media/teams/sashi-esport.png"
   },
   "SemperFi Esports": {
    "page": "SemperFi Esports",
@@ -3984,6 +4472,59 @@
    "logo_path": "data/raw/media/teams/unity-esports.png",
    "logo_dark_path": "data/raw/media/teams/unity-esports.png"
   },
+  "Virtus.pro": {
+   "page": "Virtus.pro",
+   "logo": "Virtus.pro 2019 allmode.png",
+   "logo_dark": "Virtus.pro 2019 allmode.png",
+   "location": "Armenia",
+   "region": "CIS",
+   "roster": [
+    {
+     "id": "tO0RO",
+     "name": "Vadim Arkov",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2025-09-01"
+    },
+    {
+     "id": "b1st",
+     "name": "Vladimir Krasikov",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2025-10-20"
+    },
+    {
+     "id": "mir",
+     "name": "Nikolay Bityukov",
+     "flag": "ru",
+     "igl": true,
+     "role": "",
+     "joined": "2026-02-20"
+    },
+    {
+     "id": "AquaRS",
+     "name": "Aleksandr Kovalev",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-03-12"
+    },
+    {
+     "id": "ProbLeM",
+     "name": "Dmitriy Martynov",
+     "flag": "ru",
+     "igl": false,
+     "role": "Interim Coach",
+     "joined": "2026-01-12"
+    }
+   ],
+   "icon": "Virtus.pro 2019 allmode.png",
+   "icon_dark": "Virtus.pro 2019 allmode.png",
+   "logo_path": "data/raw/media/teams/virtus-pro.png",
+   "logo_dark_path": "data/raw/media/teams/virtus-pro.png"
+  },
   "Wildcard": {
    "page": "Wildcard",
    "logo": "Wildcard 2024 full lightmode.png",
@@ -4274,11 +4815,6 @@
    "path": "data/raw/media/teams/bbl-esports-light.png",
    "dark_path": "data/raw/media/teams/bbl-esports-dark.png"
   },
-  "BESTIA": {
-   "file": "BESTIA darkmode.png",
-   "path": "data/raw/media/teams/bestia-light.png",
-   "dark_path": "data/raw/media/teams/bestia-dark.png"
-  },
   "BESTIA Academy": {
    "file": "BESTIA darkmode.png",
    "path": "data/raw/media/teams/bestia-academy-light.png",
@@ -4323,11 +4859,6 @@
    "file": "Bayankhongor_allmode.png",
    "path": "data/raw/media/teams/bayankhongor.png",
    "dark_path": "data/raw/media/teams/bayankhongor.png"
-  },
-  "Betclic Apogee Esports": {
-   "file": "Betclic Apogee Esports darkmode.png",
-   "path": "data/raw/media/teams/betclic-apogee-esports-light.png",
-   "dark_path": "data/raw/media/teams/betclic-apogee-esports-dark.png"
   },
   "Beyman Esports": {
    "file": "data/team_logos.json",
@@ -4428,11 +4959,6 @@
    "file": "ECSTATIC 2023 allmode.png",
    "path": "data/raw/media/teams/ecstatic.png",
    "dark_path": "data/raw/media/teams/ecstatic.png"
-  },
-  "ENCE": {
-   "file": "ENCE 2020 allmode.png",
-   "path": "data/raw/media/teams/ence.png",
-   "dark_path": "data/raw/media/teams/ence.png"
   },
   "ENVY": {
    "file": "Team Envy 2018 darkmode.png",
@@ -4594,11 +5120,6 @@
    "path": "data/raw/media/teams/iberian-soul.png",
    "dark_path": "data/raw/media/teams/iberian-soul.png"
   },
-  "Imperial Esports": {
-   "file": "Imperial Esports 2025 allmode.png",
-   "path": "data/raw/media/teams/imperial-esports.png",
-   "dark_path": "data/raw/media/teams/imperial-esports.png"
-  },
   "Imperial Female": {
    "file": "Imperial Esports 2025 allmode.png",
    "path": "data/raw/media/teams/imperial-female.png",
@@ -4744,11 +5265,6 @@
    "path": "data/raw/media/teams/metanoia-wolves.png",
    "dark_path": "data/raw/media/teams/metanoia-wolves.png"
   },
-  "Mindfreak (Australian team)": {
-   "file": "Mindfreak allmode.png",
-   "path": "data/raw/media/teams/mindfreak-australian-team.png",
-   "dark_path": "data/raw/media/teams/mindfreak-australian-team.png"
-  },
   "Morningstar": {
    "file": "Morningstar 2026 July allmode.png",
    "path": "data/raw/media/teams/morningstar.png",
@@ -4798,11 +5314,6 @@
    "file": "Nuclear TigeRES darkmode.png",
    "path": "data/raw/media/teams/nuclear-tigeres-light.png",
    "dark_path": "data/raw/media/teams/nuclear-tigeres-dark.png"
-  },
-  "ODDIK": {
-   "file": "ODDIK allmode.png",
-   "path": "data/raw/media/teams/oddik.png",
-   "dark_path": "data/raw/media/teams/oddik.png"
   },
   "OG": {
    "file": "OG 2026 allmode.png",
@@ -4894,30 +5405,15 @@
    "path": "data/raw/media/teams/reign-above.png",
    "dark_path": "data/raw/media/teams/reign-above.png"
   },
-  "Rooster": {
-   "file": "Rooster logo.png",
-   "path": "data/raw/media/teams/rooster.png",
-   "dark_path": "data/raw/media/teams/rooster.png"
-  },
   "Rune Eaters Esports": {
    "file": "Rune Eaters Esports darkmode.png",
    "path": "data/raw/media/teams/rune-eaters-esports-light.png",
    "dark_path": "data/raw/media/teams/rune-eaters-esports-dark.png"
   },
-  "SAW": {
-   "file": "SAW 2021 allmode.png",
-   "path": "data/raw/media/teams/saw.png",
-   "dark_path": "data/raw/media/teams/saw.png"
-  },
   "SPARTA Esports": {
    "file": "SPARTA (Russian team) allmode.png",
    "path": "data/raw/media/teams/sparta-esports.png",
    "dark_path": "data/raw/media/teams/sparta-esports.png"
-  },
-  "Sashi Esport": {
-   "file": "Sashi Esport 2023 allmode.png",
-   "path": "data/raw/media/teams/sashi-esport.png",
-   "dark_path": "data/raw/media/teams/sashi-esport.png"
   },
   "Skele": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -5023,11 +5519,6 @@
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/vagrants.webp",
    "dark_path": "data/raw/media/teams/vagrants.webp"
-  },
-  "Virtus.pro": {
-   "file": "Virtus.pro 2019 allmode.png",
-   "path": "data/raw/media/teams/virtus-pro.png",
-   "dark_path": "data/raw/media/teams/virtus-pro.png"
   },
   "WASHINGTON (British team)": {
    "file": "data/team_logos.json",
@@ -5251,6 +5742,7 @@
   "fi": "data/raw/media/flags/fi.png",
   "fr": "data/raw/media/flags/fr.png",
   "gb": "data/raw/media/flags/gb.png",
+  "ge": "data/raw/media/flags/ge.png",
   "gt": "data/raw/media/flags/gt.png",
   "hr": "data/raw/media/flags/hr.png",
   "hu": "data/raw/media/flags/hu.png",

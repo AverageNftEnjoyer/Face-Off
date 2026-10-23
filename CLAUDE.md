@@ -59,3 +59,8 @@ where data goes, so they must change in the same change as the code:
   python viewer/build_viewer.py out/index.html`.
 - UX / visual changes: no test suite. Rebuild the page and check a screenshot
   of it, nothing more.
+- No pill / box hover effects and no Tailwind-style UI. An icon or text control
+  (close X, arrows, links) reacts on hover by changing colour (white, or an
+  underline for links), never by growing an outline, a border, a rounded
+  background or a "pill" around it. A dialog closes from its X alone: no extra
+  "Close" button.

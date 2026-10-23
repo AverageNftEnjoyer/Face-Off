@@ -537,13 +537,10 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 a.player { color: inherit; text-decoration: none; }
 a.player:hover .nick { text-decoration: underline; text-underline-offset: 2px; }
 .chip.new { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
-/* a low-confidence call: the numbers stay readable but stop looking certain; the pick carries the caution mark */
+/* a low-confidence call: the numbers stay readable but stop looking certain; the Prediction panel's pick carries the caution mark */
 .ho-court.thin .ho-big, .ho-court.thin .cbar { opacity: .5; }
-.ho-pred.lowc { cursor: help; }
 .ho-sim { display: inline-flex; padding: .22rem .95rem; border-radius: 999px; border: 1px solid rgba(230, 240, 242, .28); color: var(--dim);
   font-stretch: 75%; font-weight: 700; font-size: .9rem; text-transform: uppercase; letter-spacing: .02em; cursor: help; }
-.ho-pred.lowc .rfi { display: inline-flex; }
-.ho-pred.lowc .ico { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* factors */
 .frow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -969,28 +966,25 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 /* veto tape: every map of the pool in veto order */
 .tape { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: .45rem; }
 .tm {
-  position: relative; overflow: hidden; min-height: 8.75rem; padding: .45rem .55rem .55rem;
-  display: grid; grid-template-rows: auto 1fr; text-align: left; cursor: pointer;
+  position: relative; overflow: hidden; min-height: 6.4rem; padding: .45rem .55rem .5rem;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; text-align: center; cursor: pointer;
   background: var(--raise) center / cover no-repeat; border: 1px solid var(--line2); border-radius: 9px;
 }
-.tm::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 11, 13, .1), rgba(5, 11, 13, .55) 38%, rgba(5, 11, 13, .95) 70%); }
+.tm::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 11, 13, .4), rgba(5, 11, 13, .22) 45%, rgba(5, 11, 13, .8)); }
 .tm > * { position: relative; }
-.tm .tn { font-weight: 800; font-size: .72rem; color: rgba(228, 238, 236, .75); }
-.tm .tbody { align-self: end; display: grid; gap: .2rem; min-width: 0; }
-.tm .tnm { font-style: italic; font-weight: 900; font-size: 1.2rem; }
-.tm .trole { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; min-width: 0; font-size: .72rem; line-height: 1.25; color: var(--text); }
-/* a narrow tile puts the team name on its own line rather than cutting it */
-.tm .trole em { font-style: normal; flex: 1 1 100%; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
-.tm .trole i { flex: none; font-style: normal; font-weight: 800; font-size: .6rem; letter-spacing: .05em; text-transform: uppercase; padding: 0 .3rem; border-radius: 3px; line-height: 1.5; }
-.tm.ban .trole i { background: var(--loss); color: #fff; }
-.tm.pick .trole i { background: var(--win); color: #06100c; }
-.tm.dec .trole i { background: var(--text); color: var(--bg); }
-.tm .tst { display: grid; gap: .1rem; margin-top: .25rem; font-size: .72rem; font-weight: 700; }
-.tm .tst > span { display: flex; align-items: center; gap: .35rem; min-width: 0; white-space: nowrap; }
-.tm .tst > span > span { overflow: hidden; text-overflow: ellipsis; }
+.tm .tn { align-self: start; justify-self: start; font-weight: 800; font-size: .72rem; color: rgba(228, 238, 236, .8); }
+.tm .tchip { align-self: start; justify-self: end; display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .68rem; font-weight: 700; color: var(--text); }
+.tm .tchip i { flex: none; font-style: normal; font-weight: 800; font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; padding: 0 .32rem; border-radius: 3px; line-height: 1.55; }
+.tm .tchip em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm.ban .tchip i { background: var(--loss); color: #fff; }
+.tm.pick .tchip i { background: var(--win); color: #06100c; }
+.tm.dec .tchip i { background: var(--text); color: var(--bg); }
+.tm .tnm { grid-column: 1 / -1; align-self: center; font-stretch: 62.5%; font-weight: 800; font-size: 1.45rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); }
+.tm .tst { grid-column: 1 / -1; display: flex; justify-content: center; gap: .9rem; font-size: .72rem; font-weight: 700; }
+.tm .tst > span { display: flex; align-items: center; gap: .3rem; min-width: 0; white-space: nowrap; }
 .tm .tst .na { color: var(--dim); font-weight: 600; }
 .tm:hover { border-color: var(--dim); }
-.tm:hover::before { background: linear-gradient(180deg, rgba(5, 11, 13, 0), rgba(5, 11, 13, .45) 38%, rgba(5, 11, 13, .93) 70%); }
+.tm:hover::before { background: linear-gradient(180deg, rgba(5, 11, 13, .25), rgba(5, 11, 13, .1) 45%, rgba(5, 11, 13, .72)); }
 .tm[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
 
 .spot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 1.1rem; align-items: stretch; }
@@ -1006,29 +1000,27 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .snext {
   position: absolute !important; right: .8rem; bottom: 1rem; width: 2.75rem; height: 3.5rem;
   display: grid; place-items: center; cursor: pointer; color: var(--text);
-.snext:hover { border-color: var(--acc); color: var(--acc); }
-.snext .ico { width: 1.2rem; height: 1.2rem; }
-.spot .info { display: grid; gap: .9rem; align-content: start; }
   background: rgba(5, 11, 13, .62); border: 1px solid rgba(228, 238, 236, .32); border-radius: 9px;
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
+.snext:hover { border-color: var(--acc); color: var(--acc); }
+.snext .ico { width: 1.2rem; height: 1.2rem; }
+.spot .info { display: grid; gap: .9rem; align-content: start; }
 /* the Veto simulation tab: header, the map tape, then the spotlight filling the rest of the tab */
 .vt-tab { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
 .vt-tab > .spot { flex: 1 1 0; min-height: 0; }
 .vt-tab > .spot .img { min-height: 0; }
 .vt-tab > .spot .info { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; }
 .vt-tab .si-teams { min-height: 0; }
-.vt-tab .si-t { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.spot .info { gap: .85rem; }
+.vt-tab .si-t { min-height: 0; overflow: hidden; }
+.spot .info { gap: 1.05rem; }
 .si-h { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; }
 .si-step { font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
 .si-chip { font-size: .64rem; font-weight: 800; letter-spacing: .08em; padding: .12rem .5rem; border-radius: 3px; line-height: 1.4; color: #fff; }
 .si-chip.si-ban { background: #D23F45; } .si-chip.si-pick { background: #2FD4A2; color: #04130E; } .si-chip.si-dec { background: #4E6E92; }
 .si-who { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
 .si-who .logo { width: 1.4rem; height: 1.4rem; }
-.si-role { flex-basis: 100%; margin: 0; font-size: .84rem; color: var(--dim); }
-.si-cl { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; font-size: .74rem; color: var(--dim); }
-.si-cl span:first-child { color: color-mix(in srgb, var(--ct) 80%, #fff); font-weight: 700; } .si-cl span:last-child { text-align: right; color: color-mix(in srgb, var(--t) 80%, #fff); font-weight: 700; }
+.si-title { margin: 0 0 0 auto; text-align: right; font-family: var(--face); font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: 1.9rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
 .si-chance .nums { display: flex; justify-content: space-between; align-items: baseline; }
 .si-chance .nums .cond { font-size: 2.1rem; line-height: 1.1; }
 .si-chance .odds { height: .6rem; border-radius: 999px; overflow: hidden; background: var(--t); position: relative; margin-top: .3rem; }
@@ -1036,9 +1028,17 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .si-none { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border: 1px dashed var(--line2); border-radius: 10px; color: var(--dim); font-size: .86rem; line-height: 1.4; }
 .si-none .ico { width: 1.3rem; height: 1.3rem; flex: none; color: var(--dim); }
 .si-teams { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; min-height: 0; align-items: stretch; }
-.si-t { --side: var(--ct); display: grid; align-content: start; gap: .45rem; padding: .85rem .95rem; border: 1px solid var(--line2); border-top: 3px solid var(--side); border-radius: 10px;
+.si-t { --side: var(--ct); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-content: start; gap: .45rem 1rem; padding: .85rem .95rem; border: 1px solid var(--line2); border-top: 3px solid var(--side); border-radius: 10px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--side) 14%, transparent), transparent 75%), rgba(255, 255, 255, .02); }
 .si-t.b { --side: var(--t); }
+.si-t .st { display: grid; align-content: start; gap: .45rem; min-width: 0; }
+.si-t .ev { min-width: 0; min-height: 0; padding-left: .9rem; border-left: 1px solid var(--line2); display: grid; align-content: start; gap: .4rem; overflow-y: auto; scrollbar-width: thin; }
+.si-t .ev h4 { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+.si-t .ev ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.si-t .ev li { display: flex; justify-content: space-between; gap: .6rem; font-size: .8rem; line-height: 1.3; }
+.si-t .ev li span { color: var(--text); min-width: 0; } .si-t .ev li b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.si-t .ev li.ref { opacity: .7; font-style: italic; }
+.si-t .ev p { margin: 0; font-size: .8rem; color: var(--dim); }
 .si-t .n { display: flex; align-items: center; gap: .5rem; }
 .si-t .n b { font-weight: 700; }
 .si-t .pct { font-stretch: 62.5%; font-weight: 800; font-size: 3rem; line-height: 1; color: color-mix(in srgb, var(--side) 75%, #fff); }
@@ -1049,15 +1049,14 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .si-t .bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .35); }
 .si-t .cnt { font-size: .82rem; color: var(--dim); }
 .si-t .cnt.ref { font-style: italic; font-size: .76rem; }
-.si-t .mprov { font-size: .8rem; }
 @media (max-width: 1100px) { .vt-tab { height: auto; } .vt-tab > .spot { flex: none; } .vt-tab > .spot .img { min-height: 12rem; } .vt-tab .si-t { overflow: visible; } }
+.spot .info { container-type: inline-size; }
+/* a narrower detail panel stacks each card: the numbers, then the tournaments under them (scrolling inside the card) */
+@container (max-width: 820px) { .si-t { grid-template-columns: minmax(0, 1fr); } .si-t .ev { padding: .5rem 0 0; border-left: 0; border-top: 1px solid var(--line2); overflow: visible; }
+  .vt-tab .si-t { overflow-y: auto; scrollbar-width: thin; padding: .65rem .8rem; gap: .35rem; } .si-t .st { gap: .3rem; } .si-t .pct { font-size: 2.1rem; } }
+@media (max-width: 760px) { .si-t { grid-template-columns: minmax(0, 1fr); } .si-t .ev { padding-left: 0; border-left: 0; } }
 .spot .role { font-size: var(--s-1); color: var(--dim); }
 /* map data provenance: basis at the number, reference record dimmed, tournaments on demand */
-.mprov { grid-column: 2 / -1; font-size: .74rem; color: var(--dim); }
-.mprov summary { cursor: pointer; width: fit-content; }
-.mprov ul { margin: .25rem 0 0; padding: 0; list-style: none; display: grid; gap: .15rem; }
-.mprov li { display: flex; justify-content: space-between; gap: .6rem; }
-.mprov li.ref { opacity: .7; font-style: italic; }
 .mcov { font-size: .74rem; color: var(--dim); margin: .1rem 0 .4rem; }
 .mcov b { color: var(--text); font-weight: 600; }
 .mcov-low { margin: 0 0 .5rem; font-size: .76rem; }
@@ -1253,22 +1252,12 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 svg.rchart { cursor: crosshair; touch-action: pan-y; }
 .rc-wrap { position: relative; }
 /* track record: wide-screen layout */
-.rec-row3, .rec-quad { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .log .xw { display: none; }
 .log td.dt { white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (min-width: 761px) {
-  .rec-row3, .rec-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rq-wide, .rec-row3 > #rec-teams { grid-column: 1 / -1; }   /* Every team: full width under the two columns until a third fits */
-}
 @media (min-width: 1400px) {
-  .rec-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rec-row3 > #rec-teams { grid-column: auto; }
   .log .xw { display: table-cell; }
   .log .evd { display: none; }
   .log td { padding-block: .45rem; }
-}
-@media (min-width: 1800px) {
-  .rec-quad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1080px) {
@@ -1316,12 +1305,12 @@ svg.rchart { cursor: crosshair; touch-action: pan-y; }
    element scrolls (JS adds .sb-on for ~1 s after each scroll event) */
 * { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .35s; }
 .sb-on { scrollbar-color: #3B4757 transparent; }
-.tablewrap, .strip-wrap, .scrolly, .rec-row3 > .panel, .rec-season, .rec-quad > .panel, .tdlg .picker {
+.tablewrap, .strip-wrap, .scrolly, .rec-season, .tdlg .picker {
   scrollbar-width: thin;
 }
-.tablewrap::-webkit-scrollbar, .strip-wrap::-webkit-scrollbar, .rec-row3 > .panel::-webkit-scrollbar, .rec-season::-webkit-scrollbar, .rec-quad > .panel::-webkit-scrollbar, .tdlg .picker::-webkit-scrollbar { width: 8px; height: 8px; }
-.tablewrap::-webkit-scrollbar-thumb, .strip-wrap::-webkit-scrollbar-thumb, .rec-row3 > .panel::-webkit-scrollbar-thumb, .rec-season::-webkit-scrollbar-thumb, .rec-quad > .panel::-webkit-scrollbar-thumb, .tdlg .picker::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; border: 2px solid var(--panel); }
-.tablewrap::-webkit-scrollbar-track, .strip-wrap::-webkit-scrollbar-track, .rec-row3 > .panel::-webkit-scrollbar-track, .rec-season::-webkit-scrollbar-track, .rec-quad > .panel::-webkit-scrollbar-track, .tdlg .picker::-webkit-scrollbar-track { background: transparent; }
+.tablewrap::-webkit-scrollbar, .strip-wrap::-webkit-scrollbar, .rec-season::-webkit-scrollbar, .tdlg .picker::-webkit-scrollbar { width: 8px; height: 8px; }
+.tablewrap::-webkit-scrollbar-thumb, .strip-wrap::-webkit-scrollbar-thumb, .rec-season::-webkit-scrollbar-thumb, .tdlg .picker::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; border: 2px solid var(--panel); }
+.tablewrap::-webkit-scrollbar-track, .strip-wrap::-webkit-scrollbar-track, .rec-season::-webkit-scrollbar-track, .tdlg .picker::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -1424,7 +1413,6 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .chist .fbtns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
 /* record page: panels size to their content (no scroll boxes inside the page); columns share a row height */
 @media (min-width: 761px) {
-  .rec-row3, .rec-quad { align-items: stretch; }
 }
 
 /* phones */
@@ -1450,8 +1438,8 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 @media (max-width: 520px) {
   .tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tm { padding-inline: .45rem; }
-  .tm .tst { font-size: .66rem; }
-  .tm .tst > span { gap: .25rem; }
+  .tm .tnm { font-size: 1.25rem; }
+  .tm .tst { gap: .6rem; font-size: .66rem; }
   .tm .tst .logo.xs { width: .8rem; height: .8rem; }
   .tdlg .pick .logo.lg { width: 3rem; height: 3rem; }
   .log td, .log th { padding-inline: .3rem; }
@@ -1625,9 +1613,6 @@ header.top { background: rgba(7, 17, 23, .94); }
 .sitefoot { border-top: 1px solid var(--line); background: rgba(6, 15, 20, .7); }
 .sf-in { max-width: var(--pagew); margin: 0 auto; padding: .8rem var(--gut) calc(.8rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem;
   font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.sf-brand { display: inline-flex; align-items: center; gap: .45rem; color: var(--text); letter-spacing: 0; }
-.sf-brand b { font-style: italic; font-stretch: 62.5%; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; }
-.sf-brand span { font-size: .5rem; letter-spacing: .35em; color: var(--dim); }
 .sf-sep { width: 1px; height: .9rem; background: var(--line2); }
 .sf-live { display: inline-flex; align-items: center; gap: .45rem; color: var(--win); }
 .sf-live i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--win); box-shadow: 0 0 8px var(--win); }
@@ -1650,7 +1635,10 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 .tos-b code { font-size: .9em; }
 .tos-eff { color: var(--dim); font-size: .72rem; letter-spacing: .04em; }
 .tos-caps { font-size: .74rem; letter-spacing: .01em; }
-.tos-close { padding: .4rem 1rem; color: var(--text); font-weight: 600; }
+/* the policy popups close from the X alone: a bare icon, white on hover, no box */
+.sdlg.tos .sdlg-h .hbtn, .sdlg.tos .sdlg-h .hbtn:hover, .sdlg.tos .sdlg-h .hbtn:focus-visible { border-color: transparent; background: none; box-shadow: none; outline: none; }
+.sdlg.tos .sdlg-h .hbtn { color: var(--dim); }
+.sdlg.tos .sdlg-h .hbtn:hover, .sdlg.tos .sdlg-h .hbtn:focus-visible { color: #fff; }
 /* the acceptance bar (clickwrap): a strip along the bottom of the screen, shown on every visit until "Agree" */
 .tos-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; border-top: 1px solid var(--line2); background: var(--panel);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); padding: .7rem var(--gut) calc(.7rem + env(safe-area-inset-bottom, 0px)); }
@@ -1808,10 +1796,35 @@ body[data-page="home"] .page { padding-block: 1.4rem 1.6rem; }
 .ho-side.b .ho-lbl { color: color-mix(in srgb, var(--t) 70%, #fff); }
 .ho-side .rflag { background: rgba(4, 10, 12, .6); }
 .ho-mid { display: grid; justify-items: center; gap: .55rem; text-align: center; min-width: 0; }
-.ho-fmt { font-size: .82rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(230, 240, 242, .9); }
-.ho-pred { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .95rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--amber) 75%, transparent);
-  background: rgba(229, 196, 90, .07); color: var(--amber); font-stretch: 75%; font-weight: 700; font-size: .98rem; text-transform: uppercase; letter-spacing: .02em; }
-.ho-pred .ico { width: .85rem; height: .85rem; fill: currentColor; stroke: none; }
+/* the matchup's tournament logo (or name), above the pick */
+.ho-evh { display: grid; justify-items: center; gap: .25rem; }
+/* a fixed slot: every logo keeps the same height in the court, and a wide wordmark is held to 3:1 (contained, centred) so it never spreads into the team sides */
+.ho-evlogo { --evh: clamp(3.8rem, 7vw, 6rem); display: block; height: var(--evh); width: min(100%, calc(var(--evh) * 3)); object-fit: contain; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55)); }
+.ho-evst { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(230, 240, 242, .85); }
+.ho-fmt { font-family: var(--face); font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: clamp(1.35rem, 2.4vw, 2.1rem); line-height: 1.05; letter-spacing: .01em; text-transform: uppercase; text-align: center; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); overflow-wrap: anywhere; }
+/* the predicted series score in the court's centre (in place of VS), in the court's own type: no plate */
+.ho-psc { display: grid; justify-items: center; gap: .3rem; }
+.ho-psc > span { display: contents; }
+.ho-psc b { display: flex; align-items: baseline; gap: .18em; font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3.4rem, 5.4vw, 5.2rem); line-height: .9; color: var(--text); font-variant-numeric: tabular-nums; text-shadow: 0 6px 30px rgba(0, 0, 0, .7); padding-right: .1em; }
+.ho-psc b i { font-style: italic; font-weight: 700; font-size: .55em; color: rgba(230, 240, 242, .6); }
+/* each side's number in its team's colour, as the win probabilities */
+/* italic digits overhang their box: pad it so the clipped colour covers the slant */
+.ho-psc .sa, .ho-psc .sb { -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .16em .06em .06em; margin: -.06em -.1em -.06em 0; }
+.ho-psc .sa { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--ct) 70%, #fff)); filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--ct) 45%, transparent)); }
+.ho-psc .sb { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--t) 45%, transparent)); }
+.ho-psc b { text-shadow: none; }
+.ho-psc small { display: inline-flex; align-items: center; gap: .3rem; font-size: .66rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(230, 240, 242, .8); white-space: nowrap; }
+.ho-psc .rfi .ico { width: .8rem; height: .8rem; fill: none; stroke: var(--amber); stroke-width: 2; }
+.ho-psc.lowc { cursor: help; }
+.ho-vsrow:has(> .ho-psc) { gap: .35rem; }
+/* beside the sidebar the court's centre is narrow: a smaller plate and logo */
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .ho-psc b { font-size: 2.8rem; }
+  .ho-psc small { font-size: .55rem; letter-spacing: .1em; }
+  .ho-evlogo { --evh: 3rem; }
+}
+/* under the bar: a simulation's label */
+.ho-callrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .9rem; }
 .ho-vsrow { display: flex; align-items: center; justify-content: center; gap: clamp(.8rem, 2.4vw, 2.2rem); }
 .ho-vs { font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3rem, 5vw, 4.6rem); line-height: .9; color: var(--text); text-shadow: 0 6px 30px rgba(0, 0, 0, .7); padding-right: .1em; }
 .ho-mid .score { font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3rem, 5vw, 4.4rem); line-height: .9; display: flex; gap: .4rem; }
@@ -1831,7 +1844,6 @@ body[data-page="home"] .page { padding-block: 1.4rem 1.6rem; }
   background-image: repeating-linear-gradient(120deg, rgba(4, 10, 12, .3) 0 4px, rgba(255, 255, 255, .07) 4px 5px, transparent 5px 9px),
     linear-gradient(90deg, var(--ct) 0 var(--split, 50%), color-mix(in srgb, var(--t) 92%, #fff) var(--split, 50%) 100%); }
 .ho-court .bar .mk { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(4, 10, 12, .7), 0 0 8px rgba(255, 255, 255, .85); transition: left .9s cubic-bezier(.2, .8, .2, 1); }
-.ho-unc { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(230, 240, 242, .8); cursor: help; }
 .ho-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
 .ho-chips .chip { background: rgba(4, 10, 12, .6); }
 .ho-court .empty { color: rgba(230, 240, 242, .8); }
@@ -1926,8 +1938,6 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-frow.off .ho-fv { font-weight: 500; font-size: .76rem; }
 .ho-fac .warn { font-size: .74rem; }
 .ho-dist.ho-p { gap: .6rem; padding-top: .75rem; }
-.ho-dist .ho-h h2 { font-size: 1.08rem; }
-.ho-dist .ho-h h2::before { content: ""; width: 3px; height: .95rem; border-radius: 2px; background: var(--acc); align-self: center; }
 .ho-dist .ho-h h2 small { border-left: 0; padding-left: 0; font-size: .8rem; letter-spacing: 0; text-transform: none; }
 .ho-dg { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: .7rem; }
 .ho-dc { display: grid; gap: .3rem; min-width: 0; font-size: .78rem; }
@@ -2013,7 +2023,6 @@ a.ho-tr:hover { background: var(--raise); }
   /* phone: the two teams stacked, one logo top-left and the other bottom-right, both big, with the info on the
      opposite side and the call (bar and pick) between them; each logo shown once */
   .ho-court { grid-template-columns: minmax(0, 1fr); padding: 1.1rem .9rem; gap: 1.1rem; }
-  .ho-ghost { display: none; }
   .ho-side .ho-chg { display: none; }
   .ho-chgrow { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   .ho-chgrow .ho-chg { display: flex; justify-content: center; min-height: 2.6rem; margin: 0; padding: .3rem .6rem; font-size: .82rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -2163,13 +2172,8 @@ html {
   .ho-h.long .ho-all { margin-left: 0; }
   .ho-h.long .ho-all + .ho-pg { margin-left: auto; }
 }
-/* logo backdrops: a large faded copy of the logo, and a glowing angular plate in the team colour */
+/* the logo sits on a glowing angular plate in the team colour (no faded copy of the logo behind it) */
 .ho-side { position: relative; }
-.ho-ghost { position: absolute; z-index: -1; pointer-events: none; top: 50%; width: clamp(14rem, 22vw, 22rem); aspect-ratio: 1;
-  background: var(--img, none) center / contain no-repeat; opacity: .11; filter: saturate(1.3) blur(1px);
-  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%); mask-image: radial-gradient(circle, #000 35%, transparent 70%); }
-.ho-side.a .ho-ghost { left: -5rem; transform: translateY(-50%) rotate(-14deg); }
-.ho-side.b .ho-ghost { right: -5rem; transform: translateY(-50%) rotate(14deg); }
 .ho-clogo { position: relative; display: grid; place-items: center; isolation: isolate; }
 .ho-clogo::before { content: ""; position: absolute; inset: -14%; z-index: -1; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ct) 40%, transparent), transparent 70%), linear-gradient(140deg, color-mix(in srgb, var(--ct) 30%, transparent), transparent 60%);
@@ -2257,7 +2261,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 /* v18: the Stats page in the home dashboard's style: compact bordered panels, condensed
    upper-case titles with a teal mark, tighter spacing */
 .recpg { display: grid; gap: .65rem; }
-.recpg .rec-row3, .recpg .rec-quad { gap: .65rem; }
 .recpg .panel { background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel);
   border: 1px solid var(--line); border-radius: 8px; padding: .85rem 1rem 1rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 18px 36px -26px rgba(0, 0, 0, .9); }
@@ -2275,11 +2278,38 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 .recpg table th, .recpg table td { padding-top: .42rem; padding-bottom: .42rem; }
 .recpg .filters { gap: .5rem; margin-bottom: .6rem; }
 .recpg .fsum { margin-bottom: .6rem; }
+/* Stats: three tabs over one box. On desktop the box has one height (as the home page's tab box), so the
+   page needs no scroll; each panel scrolls inside it if it must. Phones stack the panels at their own height. */
+.rec-box { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.rec-box > .ho-tabs { grid-area: auto; border-radius: 8px 8px 0 0; border-bottom-color: var(--line); }
+.rec-tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: .65rem; min-width: 0; align-items: stretch;
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; background: var(--panel); }
+.recpg .rec-tab > .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* one box, not boxes in a box: the panels are flat sections of the tab box, divided by hairlines
+   (the box's line colour shows through a 1px gap) */
+.rec-tab { gap: 1px; padding: 0; background: var(--line); overflow: hidden; }
+.recpg .rec-tab > .panel { background: var(--panel); border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+/* the Stats page ends just above the footer, so the tab box can run down to it */
+.page:has(> .recpg) { padding-bottom: .9rem; }
+@media (min-width: 761px) {
+  .rec-t2 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .rec-t4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* highlights: consistency side by side over best calls | worst misses; four across on a very wide screen */
+@media (min-width: 1800px) { .rec-t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the call log's pick on one line (team, then its score and chance), so a page of calls fits the box */
+.recpg .rec-tab #rec-log .log td:nth-child(4) { max-width: none; }
+#rec-log .log td:nth-child(4) > a, .recpg .rec-tab #rec-log .log td:nth-child(4) > .ev { display: inline-flex; align-items: center; vertical-align: middle; }
+.recpg .rec-tab #rec-log .log td:nth-child(4) > .ev { margin-left: .5rem; }
+@media (min-width: 1101px) {
+  .rec-tab { height: 36rem; }
+  .rec-t4 { grid-auto-rows: minmax(0, 1fr); }
+  .recpg .rec-tab > .panel { overflow-y: auto; scrollbar-width: thin; }
+}
 .recpg .foot { margin-top: .3rem; font-size: .72rem; color: var(--dim); }
 .recpg .foot p { margin: 0; }
 
 /* v18b: call history as compact one-line rows; the season and splits columns sit at their own height */
-.recpg .rec-row3 { align-items: start; }
 .recpg .hlist li { grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem .8rem; padding: .45rem 0; }
 .recpg .hmatch { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; font-size: .86rem; }
 .recpg .hmatch .tl { display: inline-flex; align-items: center; gap: .3rem; }
@@ -2296,19 +2326,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 
 .recpg .panel > [data-evall] { width: fit-content !important; justify-self: start; }
 
-/* v19: Every call in the first column (narrow: date, match, pick, result chip); three columns of equal height */
-.recpg .rec-row3 { align-items: stretch; }
-.recpg .rec-row3 > .panel { height: auto; }
-/* the three columns end on one line: each panel's last table grows to the row height and spreads its rows */
-@media (min-width: 761px) {
-  .recpg .rec-row3 > .panel { display: flex; flex-direction: column; }
-  .recpg .rec-row3 > .panel > .tablewrap:last-child { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; margin-bottom: 0; }
-  .recpg .rec-row3 > .panel > .tablewrap:last-child > table { flex: 1 1 auto; height: 100%; margin: 0; }
-  .recpg .rec-row3 > .panel > .tablewrap:last-child thead tr { height: 0; }
-  /* a sideways scrollbar would take height from one table and lift its last row; they still scroll by trackpad or shift+wheel */
-  .recpg .rec-row3 > .panel > .tablewrap:last-child { scrollbar-width: none; }
-  .recpg .rec-row3 > .panel > .tablewrap:last-child::-webkit-scrollbar { display: none; }
-}
 #rec-log .log th:nth-child(2), #rec-log .log td:nth-child(2),
 #rec-log .log th:nth-child(5), #rec-log .log td:nth-child(5),
 #rec-log .log th:nth-child(6), #rec-log .log td:nth-child(6) { display: none; }
@@ -2326,6 +2343,9 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 #rec-log .log td .ev { display: inline; margin-left: .35rem; font-size: .74rem; }
 #rec-log .log td.dt { white-space: nowrap; font-size: .8rem; }
 #rec-log .log td.dt .evd { display: none; }
+/* the series format has its own column (Series); the date line carries it only on a phone */
+#rec-log .log td.bo { color: var(--dim); font-size: .8rem; white-space: nowrap; }
+@media (min-width: 641px) { #rec-log .log td.dt .bo-m { display: none; } }
 #rec-log .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem .5rem; }
 #rec-log .filters > * { min-width: 0; }
 @media (min-width: 1400px) {   /* three columns: both tables fit their column, so no sideways scrollbar pushes their last row up */
@@ -2352,7 +2372,8 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
   #rec-log .log tbody td { display: block; padding: 0; border: 0; max-width: none; min-width: 0; }
   #rec-log .log tbody td:nth-child(2), #rec-log .log tbody td:nth-child(5), #rec-log .log tbody td:nth-child(6) { display: none; }
   #rec-log .log tbody td.dt { grid-column: 1; grid-row: 1; }
-  #rec-log .log tbody td:nth-child(7) { grid-column: 2; grid-row: 1; justify-self: end; }
+  #rec-log .log tbody td:nth-child(8) { grid-column: 2; grid-row: 1; justify-self: end; }
+  #rec-log .log tbody td.bo { display: none; }   /* the date line carries the format on a phone */
   #rec-log .log tbody td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; overflow: hidden; }
   #rec-log .log tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
     font-size: .8rem; overflow: visible; white-space: normal; }
@@ -2397,12 +2418,17 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
 #rec-log .log tr:hover td { background: none; }   /* no row highlight: only the link text reacts */
 #rec-log .log td.dt { font-weight: 400; }
 #rec-log .log td:nth-child(3) .tl { color: var(--text); font-weight: 400; }   /* the match: both teams plain; only the pick is bold */
-#rec-log .log td:nth-child(4) .ev { display: block; margin: .1rem 0 0; }   /* predicted score and chance under the pick, so Hit / Miss stays in view */   /* both teams of a call, loser included, and the pick */
 /* Most / Least consistent: the rows spread down the panel instead of leaving a gap under the last one */
 @media (min-width: 761px) {
-  .recpg .rec-quad > .panel { display: flex; flex-direction: column; }
-  .recpg .rec-quad > .panel > .lb { flex: 1 1 auto; align-content: space-between; }
+  .recpg .rec-tab > .panel > .lb { flex: 1 1 auto; align-content: space-evenly; }
+  /* in the Stats tab box each consistency row is one line: team, range bar, record, share */
+  .recpg .rec-tab .lb .row { grid-template-columns: 1.35rem minmax(0, 1fr) minmax(5rem, 1.1fr) 4.6rem 3.8rem; }
+  .recpg .rec-tab .lb .row .trk { grid-column: 3; grid-row: 1; }
+  .recpg .rec-tab .lb .row .rec { grid-column: 4; grid-row: 1; }
+  .recpg .rec-tab .lb .row .v { grid-column: 5; grid-row: 1; }
 }
+/* highlights in the tab box: the consistency lists take their own height, the call cards the rest */
+@media (min-width: 1101px) and (max-width: 1799px) { .rec-t4 { grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; } }
 /* Every call: the team box and a Filters button, like Every team's Team and Sort; the rest opens in a popup */
 #rec-log .filters.rlf { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; }
 #rec-log .rfwrap { position: relative; display: grid; gap: .2rem; font-size: .78rem; color: var(--dim); min-width: 0; }
@@ -2511,6 +2537,8 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem .35rem; }
   text-transform: uppercase; letter-spacing: .02em; color: var(--dim); }
 .fx-h3 span { color: var(--text); }
 .fx-why-h { font-weight: 600; font-size: 1rem; color: var(--text); }
+.fx-unc { margin: 0; }
+.fx-unc b { color: var(--text); }
 .fx-why { font-size: .88rem; line-height: 1.6; color: var(--text); }
 .fx-src { font-size: .76rem; color: var(--dim); }
 .fx-ev { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); display: grid; gap: .3rem; }
@@ -3038,6 +3066,27 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .plink:hover { text-decoration: underline; text-underline-offset: 2px; }
 .rk-bar { width: 60%; min-width: 8rem; }
 .rk-more { justify-self: start; }
+/* phone: the table becomes a card list */
+.rk-ls { display: none; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 640px) {
+  .rk-p .tablewrap { display: none; }
+  .rk-p .ho-h p { display: none; }
+  .rk-ls { display: grid; gap: .3rem; }
+  .rk-c { display: grid; grid-template-columns: 2.3rem 2rem minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .6rem .7rem .6rem .5rem;
+    background: var(--raise); border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .rk-c .logo.sm { width: 2rem; height: 2rem; object-fit: contain; }
+  .rk-c-r { display: grid; justify-items: center; gap: .1rem; line-height: 1; }
+  .rk-c-r b { font-size: 1.05rem; font-weight: 700; color: var(--dim); }
+  .rk-c-r.top b { color: var(--acc); font-size: 1.2rem; }
+  .rk-c-r .rk-mv { font-size: .66rem; }
+  .rk-c-r .rk-mv.new { font-size: .58rem; }
+  .rk-c-n { min-width: 0; font-weight: 700; font-size: .95rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk-c-e { display: grid; justify-items: end; gap: .15rem; line-height: 1; }
+  .rk-c-e b { font-size: 1.05rem; font-weight: 700; }
+  .rk-c-e > span { font-size: .72rem; white-space: nowrap; }
+  a.rk-c:hover .rk-c-n { text-decoration: underline; text-underline-offset: 2px; }
+  .rk-more { justify-self: stretch; }
+}
 /* player page */
 .pl-hd { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; }
 .pl-id { display: flex; align-items: center; gap: .9rem; min-width: 0; }
@@ -3384,8 +3433,6 @@ a.pl-team:hover { background: var(--raise); }
 .pg-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; min-height: 2.9rem; }
 .pg-hd h1 { margin: 0; font-family: var(--face); font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: 2.75rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
 .mc, .rk, .recpg, .tzp { padding-top: 0 !important; margin-top: 0 !important; }
-.rk-tabrow { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap; }
-.rk-line { margin: 0 0 .45rem; font-size: .76rem; color: var(--dim); }
 .pg-hd .ho-pg { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; white-space: nowrap; margin-bottom: .1rem; }
 /* the section sub-tabs (Tournaments status, Rankings, Stats): one look, one starting point */
 .tz-tabs a { padding: .55rem .95rem; font-size: .95rem; font-weight: 500; }
@@ -3533,18 +3580,45 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 /* ---- home v4 ---- */
 .ho > .ho-body { height: 36rem; }
 .ho-ovb { grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); }
-.ho-ovl { min-width: 0; }
+/* the score column fills the overview's height: the rows spread from the title to the bottom */
+.ho-ovl { min-width: 0; display: grid; }
+.ho-ovl .ho-dist { grid-template-rows: auto minmax(0, 1fr); }
+.ho-ovl .ho-dist .ho-dg { align-content: space-evenly; }
 /* the score distribution as a narrow column, one scoreline per row (label and chance, the bar under them) */
 .ho-ovl .ho-dg { grid-template-columns: minmax(0, 1fr); gap: .95rem; }
 .ho-ovl .ho-dc { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; font-size: .84rem; }
 .ho-ovl .ho-dc .ho-db { grid-column: 1 / -1; grid-row: 2; height: .8rem; }
 .ho-ovl .ho-dc .ho-dp { grid-column: 2; grid-row: 1; }
+/* a BO5's six scorelines fit the same height as a BO3's four: tighter rows, thinner bars */
+.ho-ovl .ho-dg[style*="--n:6"] { gap: .5rem; }
+.ho-ovl .ho-dg[style*="--n:6"] .ho-dc { gap: .2rem .6rem; font-size: .8rem; }
+.ho-ovl .ho-dg[style*="--n:6"] .ho-dc .ho-db { height: .55rem; }
 /* the predicted scoreline: its label and percentage in amber */
 .ho-dc.top > span:first-child, .ho-dc.top .ho-dp { color: var(--amber) !important; }
 .ho-ovb { container-type: inline-size; }
 .ho-ovr { min-width: 0; overflow-y: auto; container-type: inline-size; }
 .ho-ovr .fx-story { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; }
 .ho-ovr .fx-story .fx-foot { display: none; }
+/* the read is tight in this panel: smaller text, no subtitle under its title */
+.ho-ovr .fx-story { gap: .5rem; padding-block: .6rem .6rem; }
+.ho-ovr .fx-story .ho-h p { display: none; }
+.ho-ovr .fx-why { font-size: .84rem; line-height: 1.5; }
+.ho-ovr .fx-why-h { font-size: .95rem; }
+.ho-ovr .fx-keys li { font-size: .84rem; line-height: 1.45; }
+.ho-fxs { color: var(--text); font-weight: 700; }
+/* Results tab: the played maps stacked, filling the tab like the veto spotlight does */
+.rs-tab > .maps { flex: 1 1 0; min-height: 0; grid-template-columns: 1fr; grid-auto-rows: minmax(4.5rem, 1fr); gap: .6rem; }
+.rs-tab .mapcard { height: 100%; }
+.rs-tab .mapcard::before { background: linear-gradient(90deg, var(--scrim) 12%, rgba(5, 11, 13, .2)); }
+.rs-tab .mapcard .role { font-size: .72rem; }
+.rs-tab .mapcard .nm { font-size: 1.8rem; }
+.rs-tab .mapcard .sc { font-size: 2.6rem; gap: .4rem; }
+.rs-tab .mapcard .sc i { font-size: 1.6rem; }
+.rs-tab .mapcard .face, .rs-tab .mapcard .halves { inset: .5rem 1.6rem .5rem 1.4rem; }
+.rs-tab .halves .ht { font-size: 1rem; column-gap: .5rem; }
+.rs-tab .halves .ht .h { font-size: .7rem; }
+.rs-tab .halves .ft { font-size: .85rem; }
+@media (max-width: 1100px) { .rs-tab > .maps { flex: none; grid-auto-rows: 5.2rem; } .rs-tab .mapcard .nm { font-size: 1.3rem; } .rs-tab .mapcard .sc { font-size: 1.9rem; } }
 .ho-played { padding: .75rem .9rem .8rem; }
 .ho-one .ho-played { background: none; border: 0; border-radius: 0; box-shadow: none; }
 /* head-to-head: compact two-column meeting list */
@@ -3563,14 +3637,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .ho > .ho-body > .an-pages { flex: 1 1 auto; }
 .ho > .ho-body > .an-nav { flex: none; }
 @media (max-width: 1100px) { .ho > .ho-body:has(> .an-pages) { overflow: visible; } }
-/* the read is tight in this panel: smaller text, no subtitle under its title */
-.ho-ovr .fx-story { gap: .5rem; padding-block: .6rem .6rem; }
-.ho-ovr .fx-story .ho-h p { display: none; }
-.ho-ovr .fx-why { font-size: .84rem; line-height: 1.5; }
-.ho-ovr .fx-why-h { font-size: .95rem; }
-.ho-ovr .fx-keys li { font-size: .84rem; line-height: 1.45; }
-/* a wide read flows in two columns, so it fits the panel's height without scrolling */
-@container (min-width: 640px) { .ho-ovr .fx-part { column-count: 2; column-gap: 1.6rem; display: block; } .ho-ovr .fx-part > h3 { column-span: all; margin-bottom: .45rem; } .ho-ovr .fx-keys li, .ho-ovr .fx-path { break-inside: avoid; } .ho-ovr .fx-part > * { margin-bottom: .45rem; } }
 /* phones and tablets: the tab panel grows with its content (a fixed height clipped the overview and let
    Analytics spill over Latest results), and the overview's two halves stack */
 @media (max-width: 1100px) {
@@ -3819,7 +3885,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   <form method="dialog">
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 22, 2026 · Last updated October 22, 2026</p>
+      <p class="tos-eff">Effective October 22, 2026 · Last updated October 23, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -3887,7 +3953,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>If you send us suggestions, ideas or other feedback, you grant us a perpetual, irrevocable, worldwide, royalty-free right to use it for any purpose without compensation or attribution. Please do not send anything you consider confidential.</p>
 
       <h3>13. Copyright and other complaints</h3>
-      <p>If you believe Content infringes your copyright or other rights, email <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a> and include:</p>
+      <p>If you believe Content infringes your copyright or other rights, email <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a> and include:</p>
       <ul>
         <li>your name and contact details;</li>
         <li>a description of the work or right concerned;</li>
@@ -3930,7 +3996,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>This obligation applies <b>even if the claim, loss or damage is caused in part by the negligence of the Faceoff Parties</b>, but not to the extent it is caused by their fraud, intentional misconduct or reckless conduct. We may assume the exclusive defense of any such matter, and you will cooperate with us.</p>
 
       <h3>21. Dispute resolution: arbitration, class action waiver and jury trial waiver</h3>
-      <p><b>Informal resolution first.</b> Before starting any claim, you agree to email <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a> with a written description of the dispute and the relief you seek, then try in good faith to resolve it with us informally for at least 60 days.</p>
+      <p><b>Informal resolution first.</b> Before starting any claim, you agree to email <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a> with a written description of the dispute and the relief you seek, then try in good faith to resolve it with us informally for at least 60 days.</p>
       <p><b>Binding individual arbitration.</b> Any dispute, claim or controversy arising out of or relating to these Terms or the Service that is not resolved informally will be resolved by final and binding arbitration on an individual basis. That includes disputes about the scope, validity or enforceability of this agreement to arbitrate.</p>
       <ul>
         <li>The arbitration is administered by the American Arbitration Association under its Consumer Arbitration Rules then in effect, before a single arbitrator.</li>
@@ -3943,7 +4009,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       </ul>
       <p class="tos-caps"><b>CLASS ACTION WAIVER:</b> YOU AND WE AGREE THAT EACH MAY BRING CLAIMS AGAINST THE OTHER ONLY IN AN INDIVIDUAL CAPACITY, AND NOT AS A PLAINTIFF OR CLASS MEMBER IN ANY PURPORTED CLASS, COLLECTIVE, CONSOLIDATED, PRIVATE ATTORNEY GENERAL OR REPRESENTATIVE PROCEEDING. THE ARBITRATOR MAY NOT CONSOLIDATE CLAIMS OF MORE THAN ONE PERSON OR AWARD RELIEF TO ANYONE BUT THE INDIVIDUAL PARTY.</p>
       <p class="tos-caps"><b>JURY TRIAL WAIVER:</b> YOU AND WE EACH KNOWINGLY AND VOLUNTARILY GIVE UP ANY RIGHT TO A TRIAL BY JURY OR TO HAVE A DISPUTE DECIDED IN COURT BY A JUDGE OR JURY, EXCEPT AS THIS SECTION ALLOWS. IF ANY CLAIM PROCEEDS IN COURT FOR ANY REASON, YOU AND WE WAIVE A JURY TRIAL TO THE FULLEST EXTENT PERMITTED BY LAW.</p>
-      <p><b>30-day opt-out.</b> You may opt out of this agreement to arbitrate by emailing <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a> within 30 days after you first use the Service. Include your name and the statement "I opt out of arbitration." Opting out does not affect any other part of these Terms.</p>
+      <p><b>30-day opt-out.</b> You may opt out of this agreement to arbitrate by emailing <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a> within 30 days after you first use the Service. Include your name and the statement "I opt out of arbitration." Opting out does not affect any other part of these Terms.</p>
       <p><b>Severability of this Section.</b> If the class action waiver is found unenforceable as to any claim, that claim, and only that claim, proceeds in court under Section 22. It is stayed until any arbitrable claims are decided.</p>
       <p><b>Time limit.</b> To the extent permitted by law (including 42 Pa.C.S. § 5501), you and we agree that any claim must be filed within one year after it arose, or it is permanently barred.</p>
 
@@ -3974,9 +4040,9 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>We may update these Terms at any time by posting a revised version on the Service and changing the "Last updated" date. Changes take effect when posted. Your continued use of the Service after that means you accept the revised Terms. If you do not agree, stop using the Service. Changes to Section 21 do not apply to a dispute that arose before they were posted.</p>
 
       <h3>27. Contact</h3>
-      <p>Questions, notices and requests: <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a>.</p>
+      <p>Questions, notices and requests: <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a>.</p>
     </div>
-    <footer class="sdlg-f"><span class="small dim">Using this site means you accept these Terms.</span><span class="sp"></span><button type="submit" class="btn tos-close">Close</button></footer>
+    <footer class="sdlg-f"><span class="small dim">Using this site means you accept these Terms.</span></footer>
   </form>
 </dialog>
 
@@ -4061,7 +4127,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>11. Your rights and choices</h3>
       <p>You can use the Service without giving us any personal information. You can clear the information stored in your browser at any time, and you can block analytics or fonts with browser settings or extensions.</p>
       <p>Depending on where you live, you may have rights to know about, access, correct, delete or obtain a copy of personal information we hold about you. You may also have the right to opt out of its sale, sharing, targeted advertising or profiling (we do none of these). This includes residents of California and of other states with consumer privacy laws.</p>
-      <p>To make a request, email <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a>. Because we do not maintain accounts, we may need information from you to locate any data and verify your request, and in most cases we will hold none. You may use an authorized agent where the law allows, and you may appeal a decision by replying to our response. We will not discriminate against you for exercising your rights.</p>
+      <p>To make a request, email <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a>. Because we do not maintain accounts, we may need information from you to locate any data and verify your request, and in most cases we will hold none. You may use an authorized agent where the law allows, and you may appeal a decision by replying to our response. We will not discriminate against you for exercising your rights.</p>
 
       <h3>12. Visitors outside the United States</h3>
       <p>The Service is operated from the United States, and information is processed in the United States and wherever our providers operate. If you are in the European Economic Area, the United Kingdom or Switzerland:</p>
@@ -4076,9 +4142,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>We may update this Privacy Policy from time to time. We will post the revised version on the Service and change the "Last updated" date. If a change materially affects how we handle personal information, we will give reasonable notice on the Service before it takes effect.</p>
 
       <h3>14. Contact</h3>
-      <p>Questions or requests about privacy: <a href="mailto:faceoffcs@gmail.com">faceoffcs@gmail.com</a>.</p>
+      <p>Questions or requests about privacy: <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a>.</p>
     </div>
-    <footer class="sdlg-f"><span class="sp"></span><button type="submit" class="btn tos-close">Close</button></footer>
   </form>
 </dialog>
 
@@ -4154,11 +4219,11 @@ function displayPercent(probs, places = 2) {
 }
 const T = DATA.teams;
 // one ranking on every page: the Rankings page's (stats.elo_rank, active teams on the site, 1..n
-// without gaps); a team outside it (no series in 90 days) has no rank
+// without gaps); a team outside it (no series of any tier in 90 days) has no rank
 { const er = Object.fromEntries(((DATA.stats || {}).elo_rank || []).map(r => [r[0], r[2]]));
   if (Object.keys(er).length) for (const n in T) T[n].rank = er[n] || null; }
-// The site's only ranking: series Elo among teams with a series in the last 90 days
-// (T[t].rank, built with stats.elo_rank's rule)
+// The site's only ranking: series Elo among teams with an Elo and a series of any tier (S/A or
+// B-tier) in the last 90 days (T[t].rank, built with stats.elo_rank's rule, events.rank_active)
 const eloRank = t => T[t]?.rank ?? 1e9;
 const NAMES = Object.keys(T).filter(n => !T[n].inactive).sort((a, b) => eloRank(a) - eloRank(b) || (T[b].elo ?? 0) - (T[a].elo ?? 0));
 // teams with series in the data; only these have matchup predictions
@@ -4373,12 +4438,6 @@ function mapRefText(rec, mp) {
   return `${MAP_REF}: ${plural(a[1], "map")} · ${a[0]}-${a[1] - a[0]} · ${MAP_REF_NOTE}`;
 }
 // which tournaments a map's games came from, counted first
-function mapEventsHtml(rec, mp) {
-  const l = rec.events[mp];
-  if (!l || !l.length) return "";
-  return `<details class="mprov"><summary>Tournaments</summary><ul>${l.map(([e, w, n, ref]) =>
-    `<li class="${ref ? "ref" : ""}"><span>${esc(e)}</span><span>Won ${w}/${n}${ref ? ` · ${MAP_REF_NOTE}` : ""}</span></li>`).join("")}</ul></details>`;
-}
 const covPct = c => c == null ? "no maps" : `${Math.round(c * 100)}%`;
 // the veto header's coverage line and the low-coverage flag (either team below MAP_LOW_COV)
 // teams whose maps are mostly outside the counted events: one line each, for Notes or under a map table
@@ -4518,12 +4577,13 @@ function rfItems(sides, a, b) {
   }
   return items;
 }
-// Teams with no S/A-tier series in the last 90 days (unranked) or none at all. Their Elo is kept current
+// Teams with no S/A-tier series in the last 90 days or none at all (a team playing only B-tier events
+// can still be ranked: the ranking counts a series of any tier). Their Elo is kept current
 // by their B-tier results at a quarter of an S/A step (ADR-001 amendment 2), but their form, map records
 // and veto evidence are S/A only and old, so the page calls the call low confidence and shows their
 // B-tier form and map rates beside it: display only, the model counts none of them.
-const thinTeam = t => !T[t] || !T[t].rank;
 const lastRated = t => (((T[t] || {}).results || [])[0] || {}).date || null;
+const thinTeam = t => !lastRated(t) || lastRated(t) < daysBefore(DATA.as_of, 90);
 const THIN_TIP = "Low confidence: this team has played no S-tier or A-tier series lately. Its Elo follows its B-tier results (each counts a quarter of an S/A series), but the model's form, map records and veto read S/A series only, so they are old. Form dots with a ring and map rates marked B-tier come from B-tier events; they are shown, not counted.";
 function thinItems(a, b) {
   return [a, b].filter(thinTeam).map(t => { const d = lastRated(t);
@@ -4897,11 +4957,12 @@ function tape(pred, a, b, bo = 3) {
     const role = s.verb === "decider" ? "Decider" : `${who} ${verb.toLowerCase()}`;
     const stat = (t, c) => {
       const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
-      return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, mapLog(t, mapDay(pred)), win90))}">${logo(t, "xs")}<span>${mapSlot(v)}</span></span>`;
+      return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, mapLog(t, mapDay(pred)), win90))}">${logo(t, "xs")}<span>${v ? `${Math.round(v[0] * 100)}%` : "N/A"}</span></span>`;
     };
     return `<button type="button" class="tm ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-spot="${esc(s.map)}" aria-pressed="${s.map === desk.spot}" style="${mapBg(s.map)}" title="${esc(role)}">
-      <span class="tn">${i + 1}</span><span class="tbody"><span class="tnm cond">${esc(s.map)}</span><span class="trole"><i>${verb}</i>${s.verb === "decider" ? "" : `<em>${esc(who)}</em>`}</span>
-      <span class="tst">${stat(a, "ct")}${stat(b, "t")}</span></span></button>`;
+      <span class="tn">${i + 1}</span><span class="tchip"><i>${verb}</i>${s.verb === "decider" ? "" : `<em>${esc(shortName(who))}</em>`}</span>
+      <span class="tnm cond">${esc(s.map)}</span>
+      <span class="tst">${stat(a, "ct")}${stat(b, "t")}</span></button>`;
   }).join("")}</div>`;
 }
 
@@ -4919,13 +4980,9 @@ function spotlight(pred, a, b, bo = 3) {
     if (j >= 0 && pp && pp[j] != null) { pm = pp[j]; pmFrom = lbl; break; }
   }
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
-  const role = s.verb === "decider" ? (n === 1 ? `The map left after the bans: the only map played.`
-      : `The map left after the bans: played ${nth} if it goes the distance.`)
-    : s.verb === "picks" ? `Played as map ${k + 1}.`
-    : `Not played in this veto: banned at step ${i + 1}.`;
   const pair = pm !== null ? displayPercent([pm, 1 - pm]) : null;
   const chance = pair
-    ? `<div class="si-chance"><div class="si-cl"><span>${esc(shortName(a))}</span><span>${pmFrom ? `Map win chance if it were played (from the ${pmFrom} veto)` : "Map win chance"}</span><span>${esc(shortName(b))}</span></div>
+    ? `<div class="si-chance">
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
       <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`
     : `<div class="si-none">${HI.veto}<span>No win chance for this map: it is banned in every format's veto, so it is never played.</span></div>`;
@@ -4933,21 +4990,23 @@ function spotlight(pred, a, b, bo = 3) {
   const when = pred.mr ? "90 days before this series" : "last 90 days";
   const card = (t, cls) => {
     const v = mapRec(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
-    const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m);
+    const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m), evs = (lg.events || {})[m] || [];
     const cnt = !n ? "No maps played in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
-    return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
+    return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="st"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
       <div class="pct">${n ? `${Math.round(v[0] * 100)}<small>%</small>` : "N/A"}</div>
       <div class="bar" aria-hidden="true">${n ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
-      <div class="cnt">${esc(cnt)}</div>${ref ? `<div class="cnt ref">${esc(ref)}</div>` : ""}${mapEventsHtml(lg, m)}</div>`;
+      <div class="cnt">${esc(cnt)}</div>${ref ? `<div class="cnt ref">${esc(ref)}</div>` : ""}</div>
+      <div class="ev"><h4>Tournaments</h4>${evs.length ? `<ul>${evs.map(([e, w, nn, rf]) => `<li class="${rf ? "ref" : ""}"><span>${esc(e)}</span><b>Won ${w}/${nn}</b></li>`).join("")}</ul>` : `<p>None in the ${esc(when)}</p>`}</div></div>`;
   };
   const poss = t => /s$/i.test(t) ? `${t}'` : `${t}'s`;
   const caption = s.verb === "decider" ? "Decider" : `${poss(who)} ${s.verb === "picks" ? "pick" : "ban"}`;
   const nxt = V.veto[(i + 1) % V.veto.length].map;
+  const chip = s.verb === "decider" ? ["si-dec", "DECIDER"] : s.verb === "picks" ? ["si-pick", "PICK"] : ["si-ban", "BAN"];
   return `<div class="spot">
     <div class="img" style="${mapBg(m)}"><span class="sname"><b class="cond">${esc(m)}</b><small>${esc(caption)}</small></span>
       ${V.veto.length > 1 ? `<button type="button" class="snext" data-spot="${esc(nxt)}" aria-label="${esc(`Next map in the veto: ${nxt}`)}" title="${esc(`Next: ${nxt}`)}">${ICON.next}</button>` : ""}</div>
     <div class="info">
-      <header class="si-h"><span class="si-step">Step ${i + 1} of ${V.veto.length}</span><span class="si-chip ${chip[0]}">${chip[1]}</span>${who ? `<span class="si-who">${logo(who, "sm")}${esc(shortName(who))}</span>` : ""}<p class="si-role">${role}</p></header>
+      <header class="si-h"><span class="si-step">Step ${i + 1} of ${V.veto.length}</span><span class="si-chip ${chip[0]}">${chip[1]}</span>${who ? `<span class="si-who">${logo(who, "sm")}${esc(shortName(who))}</span>` : ""}<h2 class="si-title">Map win chance</h2></header>
       ${chance}
       <div class="si-teams">${card(a, "a")}${card(b, "b")}</div>
       ${mapCoverage(pred, a, b, when)}
@@ -4989,7 +5048,6 @@ function scoreTiles(pred, a, b, bo) {
       <div class="scol">${idx.filter(([x]) => !winOf(x)).reverse().map(tile).join("")}</div></div><p class="small dim">${note}</p></div>`;
 }
 
-  const chip = s.verb === "decider" ? ["si-dec", "DECIDER"] : s.verb === "picks" ? ["si-pick", "PICK"] : ["si-ban", "BAN"];
 function vetoBody(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   if (!V) return `<p class="empty">This tournament's map pool has fewer than five maps, so there is no best-of-five veto to simulate. Every map gets the same win chance.</p>`;
@@ -5223,7 +5281,12 @@ function hoNav(next) {
   return { list, prev: n > 1 ? list[(i - 1 + n) % n] : null, next: n > 1 ? list[(i + 1) % n] : null };
 }
 
-function hoComing(next, title = "Coming up", all = "#events") {
+// A tournament with nothing left to play shows its finished series here instead, in the same cards
+// (final score under the names, the pre-match odds in the bar).
+function hoComingOrPlayed(up, done, e, all) {
+  return up.length || !done.length ? hoComing(up, `Coming up at ${shortEv(e.name)}`, all) : hoComing(done, `Played at ${shortEv(e.name)}`, all, true);
+}
+function hoComing(next, title = "Coming up", all = "#events", fin = false) {
   const card = m => {
     const e = EV_BY[m.ev], bo = [1, 3, 5].includes(m.bo) ? m.bo : 3, pred = m.pred ? decode(m.pred) : null;
     let bar = `<span class="ho-fxbar none" aria-hidden="true"></span>`, na = "", nb = "";
@@ -5234,9 +5297,9 @@ function hoComing(next, title = "Coming up", all = "#events") {
       nb = `<span style="color:color-mix(in srgb, ${c2} 80%, #fff)">${sb}%</span>`;
     }
     return `<article class="ho-fx">
-      ${logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${m.t1} vs ${m.t2}, ${e.name}, ${m.stage}`)}"><b>${esc(shortName(m.t1))} <i>vs</i> ${esc(shortName(m.t2))}</b><span>${esc(dayTime(m))}</span></a>${logo(m.t2)}
+      ${logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${m.t1} vs ${m.t2}, ${e.name}, ${m.stage}`)}"><b>${esc(shortName(m.t1))} <i>vs</i> ${esc(shortName(m.t2))}</b><span>${fin ? `${mxHidden(m) ? "Score hidden" : `<strong class="ho-fxs">${m.w1}–${m.w2}</strong>`} · ${esc(fmtDate(m.day))}` : esc(dayTime(m))}</span></a>${logo(m.t2)}
       ${bar}
-      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span>${nb || "<span></span>"}</span>
+      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(fin ? m.stage || shortEv(e.name) : shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span>${nb || "<span></span>"}</span>
     </article>`;
   };
   return `<section class="ho-cu ho-p" aria-labelledby="hoCuT">
@@ -5294,7 +5357,6 @@ function hoCourt(pred, a, b, o, bo) {
   // the Change button sits under the win probability (under the form when there is no call)
   const chgBtn = (t, cls, i, label = "Change") => `<button type="button" class="ho-chg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">${ICON.swap}${label}</button>`;
   const side = (t, cls, i, chg = chgBtn(t, cls, i)) => `<div class="ho-side ${cls}">
-      <span class="ho-ghost" aria-hidden="true"${IMG.logos[t] ? ` style="--img:url('${IMG.logos[t]}')"` : ""}></span>
       ${T[t] ? `<a class="ho-clogo" href="#t-${T[t].slug}" aria-label="${esc(t)} team page">${logo(t, "xl")}</a>` : `<span class="ho-clogo">${logo(t, "xl")}</span>`}
       <div class="ho-id">
         ${T[t] ? `<a class="ho-name" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="ho-name">${esc(t)}</span>`}
@@ -5303,33 +5365,41 @@ function hoCourt(pred, a, b, o, bo) {
       </div>
       ${shown ? `<div class="ho-pct"><span class="ho-big" aria-label="${esc(`${t} ${shown[i]}% to win`)}">${shown[i]}<small>%</small></span><span class="ho-lbl" aria-hidden="true">Win probability</span>${chg}</div>` : ""}
     </div>`;
-  let pick = "", bar = o.sim === "wait" ? `<p class="empty">Loading the simulation…</p>` : `<p class="empty">No model call: one of these teams has no results in the data.</p>`, unc = "";
+  let pick = "", psc = "", bar = o.sim === "wait" ? `<p class="empty">Loading the simulation…</p>` : `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
   if (pred) {
-    const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)];
-    // a low-confidence call (a team with no recent S/A-tier series) carries the caution mark, not the spark; Notes says why
-    const lowc = [a, b].some(thinTeam);
-    // a simulation makes no pick: its label says what the odds are built from instead
+    if (!o.sim) {
+      // the predicted series score in the centre, left team first (a BO1 shows 1-0 for the pick)
+      const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)], lowc = [a, b].some(thinTeam);
+      if (top) psc = `<span class="ho-psc${lowc ? " lowc" : ""}" role="img" aria-label="${esc(`Predicted series score: ${shortName(winOf(top) ? a : b)} ${scoreFrom(top, winOf(top))}`)}"${lowc ? ` title="${esc(THIN_TIP)}"` : ""}><span><b><span class="sa">${top.a}</span><i>–</i><span class="sb">${top.b}</span></b><small>${lowc ? `<span class="rfi">${ICON.caution}</span>` : ""}Predicted series score</small></span></span>`;
+    }
+    // a simulation makes no pick: its label says under the bar what the odds are built from instead
     if (o.sim) pick = `<span class="ho-sim" title="${esc(SIM_TIP[o.sim])}">Simulation · ${o.sim === "all" ? "all tiers" : "S/A only"} · not a prediction</span>`;
-    else if (top) pick = `<span class="ho-pred${lowc ? " lowc" : ""}"${lowc ? ` title="${esc(THIN_TIP)}"` : ""}>${lowc ? `<span class="rfi" aria-label="Low confidence">${ICON.caution}</span>` : HI.spark}Predicted: ${esc(shortName(winOf(top) ? a : b))}${bo === 1 ? "" : ` ${scoreFrom(top, winOf(top))}`}</span>`;
     bar = `<div class="cbar"><div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is the estimate." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
         <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
         <div class="band" data-l="${(F.band[0] * 100).toFixed(2)}" data-bw="${((F.band[1] - F.band[0]) * 100).toFixed(2)}"
           style="left:50%;width:0;--split:${(F.band[1] > F.band[0] ? (F.p - F.band[0]) / (F.band[1] - F.band[0]) * 100 : 50).toFixed(2)}%"></div>
         <div class="mk" data-w="${(F.p * 100).toFixed(2)}"></div></div></div>`;
-    // plus or minus half the width of the model's likely range for this win chance
-    unc = `<span class="ho-unc" title="${esc(`Half the width of the model's likely range: ${a} ${pct(F.band[0], 1)} to ${pct(F.band[1], 1)}`)}">Uncertainty: ±${((F.band[1] - F.band[0]) * 50).toFixed(1)}%</span>`;
   }
   const nav = o.nav || {};
   const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} match: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
   const thin = o.sim ? [] : [a, b].filter(thinTeam);
   const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || ""].join("");
   const mid = `<div class="ho-mid">
-      <span class="ho-fmt">CS2 • Bo${bo}${o.evName ? ` • ${esc(o.evName)}` : ""}</span>
-      ${pick}
-      <div class="ho-vsrow">${arw(-1, nav.prev, "a")}${o.centre || `<span class="ho-vs" aria-hidden="true">VS</span>`}${arw(1, nav.next, "b")}</div>
-      ${bar}${unc}${chips ? `<div class="ho-chips">${chips}</div>` : ""}
+      ${evHead(o)}
+      <div class="ho-vsrow">${arw(-1, nav.prev, "a")}${o.centre || psc || `<span class="ho-vs" aria-hidden="true">VS</span>`}${arw(1, nav.next, "b")}</div>
+      ${bar}${pick ? `<div class="ho-callrow">${pick}</div>` : ""}${chips ? `<div class="ho-chips">${chips}</div>` : ""}
     </div>`;
   return `<section class="ho-court${pred && thin.length ? " thin" : ""}" aria-label="${esc(`${a} against ${b}`)}">${side(a, "a", 0)}${mid}${side(b, "b", 1)}<div class="ho-chgrow">${chgBtn(a, "a", 0, `Change ${esc(shortName(a))}`)}${chgBtn(b, "b", 1, `Change ${esc(shortName(b))}`)}</div></section>`;
+}
+
+// the matchup's tournament: its logo (transparent art, no box) when we have one, else its name;
+// a stage after the name ("Event • Stage") stays as text under the logo
+function evHead(o) {
+  if (!o.evName) return "";
+  const src = o.ev && IMG.events[o.ev.slug];
+  if (!src) return `<span class="ho-fmt">${esc(o.evName)}</span>`;
+  const stage = o.evName.split(" • ").slice(1).join(" • ");
+  return `<span class="ho-evh"><img class="ho-evlogo" src="${src}" alt="${esc(o.ev.name)}" title="${esc(o.ev.name)}" decoding="sync">${stage ? `<span class="ho-evst">${esc(stage)}</span>` : ""}</span>`;
 }
 
 function hoStand(top) {
@@ -5352,9 +5422,9 @@ function hoStand(top) {
   </section>`;
 }
 
-function hoTabs(bo, fixed = false) {
+function hoTabs(bo, fixed = false, results = false) {
   if (!HTABS.some(([k]) => k === desk.tab)) desk.tab = "overview";
-  const tabs = HTABS.map(([k, l]) => `<button type="button" role="tab" id="hoTab-${k}" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-controls="hoBody" tabindex="${desk.tab === k ? 0 : -1}">${ICON[k]}${l}</button>`).join("");
+  const tabs = HTABS.map(([k, l]) => `<button type="button" role="tab" id="hoTab-${k}" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-controls="hoBody" tabindex="${desk.tab === k ? 0 : -1}">${ICON[k]}${results && k === "veto" ? "Results" : l}</button>`).join("");
   const fmt = `<div class="seg" role="group" aria-label="Series format">${(fixed ? [bo] : [1, 3, 5]).map(n => `<button type="button" data-bo="${n}" aria-pressed="${n === bo}"${fixed ? " disabled" : ""}>Bo${n}</button>`).join("")}</div>`;
   return `<div class="ho-tabs"><div class="ho-tl" role="tablist" aria-label="Matchup sections">${tabs}</div>
     <div class="ho-tr2"><span class="lbl">Format</span>${fmt}${fixed ? "" : `<button type="button" class="ho-swap" id="exSwap" aria-label="Swap the two teams" title="Swap teams">${ICON.swap}</button>`}</div></div>`;
@@ -5376,7 +5446,7 @@ function hoVeto(pred, a, b, bo) {
       // too few counted maps: the all-events record (B-tier included) when it has enough, marked and dimmed
       const all = (!v || few) && rec.all[s.map] && rec.all[s.map][1] >= MAP_MIN ? rec.all[s.map] : null;
       const body = all ? `<b>${Math.round(all[0] / all[1] * 100)}%</b><i class="wb"><u style="width:${Math.round(all[0] / all[1] * 100)}%"></u></i><small>${plural(all[1], "map")} · ${thinTeam(t) ? "B-tier" : "all events"}</small>`
-        : !v ? `<b>–</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>–</b><i class="wb"></i><small>${n}</small>`
+        : !v ? `<b>N/A</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`
         : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
@@ -5441,7 +5511,7 @@ function hoDist(pred, a, b, bo) {
     return `<div class="ho-dc ${w ? "a" : "b"}${i === top ? " top" : ""}" title="${esc(`${who} ${sc}: ${shown[i]}%${i === top ? ", the predicted score" : ""}`)}">
       <span>${esc(shortName(who))} ${sc}</span><span class="ho-db"><b style="width:${(x.p / mx * 100).toFixed(1)}%"></b></span><span class="ho-dp">${shown[i]}%</span></div>`;
   }).join("");
-  return `<section class="ho-p ho-dist"><header class="ho-h"><div><h2>Series score distribution <small>(Bo${bo})</small></h2></div></header>
+  return `<section class="ho-p ho-dist"><header class="ho-h">${HI.bars}<div><h2>Series score distribution <small>(Bo${bo})</small></h2></div></header>
     <div class="ho-dg" style="--n:${set.length}">${cols}</div></section>`;
 }
 
@@ -5481,9 +5551,11 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "pools") return poolCompare(a, b, pool);
   if (desk.tab === "notes") desk.tab = "overview";   // the model's read now sits in Overview
   // the tab body is the one box: no second panel inside it, and the map spotlight takes the room that is left
+  // a finished series: the maps it was played on fill this tab; the overview keeps the simulated veto like any pre-match page
+  if (desk.tab === "veto" && o.played) return `<section class="vt-tab rs-tab"><header class="ho-h">${HI.veto}<div><h2>Results <small>tap a map for CT and T halves</small></h2></div></header>${o.played}</section>`;
   if (desk.tab === "veto") return pred ? `<section class="vt-tab"><header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</small></h2></div></header>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series shows the maps it was actually played on instead of the simulated veto
-  const top = o.played ? `<section class="ho-p ho-played">${fxHead("Maps played", "Tap a map for its halves", HI.veto)}${o.played}</section>` : pred ? hoVeto(pred, a, b, bo) : "";
+  const top = pred ? hoVeto(pred, a, b, bo) : "";
   return pred ? `<div class="ho-one ho-ov2">${top}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, a, b, bo)}</div><div class="ho-ovr">${o.notes || ""}</div></div></div>` : none;
 }
 
@@ -5604,10 +5676,9 @@ document.addEventListener("click", e => {
 (() => {
   const up = new Date(META.generated_at);
   const upTxt = isNaN(up) ? String(META.generated_at) : `${MONTHS[up.getMonth()]} ${up.getDate()}, ${up.getFullYear()} ${up.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ${tz(META.generated_at)}`;
-  $("#siteFoot").innerHTML = `<div class="sf-in"><a class="sf-brand" href="#home" aria-label="Faceoff Analytics, home"><b>Faceoff</b><span>Analytics</span></a>
-    <span class="sf-sep" aria-hidden="true"></span><span>CS2 match prediction engine</span>
+  $("#siteFoot").innerHTML = `<div class="sf-in"><span>Analytics &amp; Prediction Engine</span>
     <span class="sf-sep" aria-hidden="true"></span><span title="When this page's data was built">Updated ${esc(upTxt)}</span>
-    <span class="sf-tag">Better data / Sharper calls / CS2</span>
+    <span class="sf-tag">Better data / Sharper calls</span>
     <span class="sf-sep" aria-hidden="true"></span><button type="button" class="sf-tos" data-tos aria-haspopup="dialog">Terms of Service</button>
     <button type="button" class="sf-tos" data-privacy aria-haspopup="dialog">Privacy Policy</button></div>`;
 })();
@@ -6202,7 +6273,7 @@ function viewEvent(slug, sub) {
     <div class="ho-tr2">${statusChip(e)}</div></div>`;
   return `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><span>${esc(e.name)}</span></nav>
   <div class="ho ho-m ho-ev">
-    ${hoComing(up, `Coming up at ${shortEv(e.name)}`, `#e-${slug}.matches`)}
+    ${hoComingOrPlayed(up, ms.filter(m => isTeamSlot(m.t1) && isTeamSlot(m.t2) && m.finished && m.w1 !== m.w2 && m.day).sort(byTime).reverse(), e, `#e-${slug}.matches`)}
     ${evCardHtml(e, favBtn(e, true), "h1")}
     ${court}${evStandPanel(e)}${tabs}
     <div class="ho-body" id="hoBody">${body}</div>
@@ -6620,6 +6691,30 @@ function whyModel(pred, a, b, bo) {
     : `A win for ${dog} would count as a real upset.`;
   return { fav, dog, text: t.trim() };
 }
+// the plain-text read, from the bundle alone (no notes API): what the page's numbers do not say. Used
+// until an AI read of the current prompt version exists for the match.
+const plainText = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
+function whyFacts(pred, a, b, m) {
+  const story = [], caution = [];
+  const rec5 = t => { const r = ((T[t] || {}).results || []).slice(0, 5); return r.length >= 3 ? [r.filter(x => x.won).length, r.length] : null; };
+  const ra = rec5(a), rb = rec5(b);
+  if (ra && rb) story.push(`${shortName(a)} won ${ra[0]} of their last ${ra[1]} series, ${shortName(b)} ${rb[0]} of their last ${rb[1]}.`);
+  const day = m && m.day;
+  for (const t of [a, b]) {
+    const last = (((T[t] || {}).results || [])[0] || {}).date;
+    const gap = day && last ? dayDiff(last, day) : null;
+    if (gap != null && gap >= 21) story.push(`${shortName(t)} have not played an S/A series in ${gap} days, so expect some rust.`);
+    else if (gap != null && gap <= 1) story.push(`${shortName(t)} are on a very short turnaround.`);
+  }
+  for (const [t, side] of [[a, "a"], [b, "b"]]) {
+    const s = m && m.rs && m.rs[side];
+    if (!s) continue;
+    if (s.t && s.t[0] <= 3) story.push(`${shortName(t)}'s current five has played ${s.t[0] ? `only ${s.t[0]} series` : "no series"} together.`);
+    else if (s.c && s.d != null && s.d <= 45) story.push(`${shortName(t)} changed their lineup ${s.d} days before this match.`);
+  }
+  for (const h of [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])]) caution.push(plainText(h));
+  return { story, caution };
+}
 // everything else, from the fact sheet and the simulated veto: context, not counted
 function whyContext(pred, a, b, sheet) {
   const out = [];
@@ -6652,30 +6747,6 @@ function whyContext(pred, a, b, sheet) {
     out.push(wa === wb ? `across all their meetings in the data the record is even` : `across all their meetings in the data, ${wa > wb ? a : b} have the upper hand`);
     if (last) out.push(`${last.winner} won the most recent one`);
   } else if (h) out.push(`the two have not met before in the data`);
-// the plain-text read, from the bundle alone (no notes API): what the page's numbers do not say. Used
-// until an AI read of the current prompt version exists for the match.
-const plainText = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
-function whyFacts(pred, a, b, m) {
-  const story = [], caution = [];
-  const rec5 = t => { const r = ((T[t] || {}).results || []).slice(0, 5); return r.length >= 3 ? [r.filter(x => x.won).length, r.length] : null; };
-  const ra = rec5(a), rb = rec5(b);
-  if (ra && rb) story.push(`${shortName(a)} won ${ra[0]} of their last ${ra[1]} series, ${shortName(b)} ${rb[0]} of their last ${rb[1]}.`);
-  const day = m && m.day;
-  for (const t of [a, b]) {
-    const last = (((T[t] || {}).results || [])[0] || {}).date;
-    const gap = day && last ? dayDiff(last, day) : null;
-    if (gap != null && gap >= 21) story.push(`${shortName(t)} have not played an S/A series in ${gap} days, so expect some rust.`);
-    else if (gap != null && gap <= 1) story.push(`${shortName(t)} are on a very short turnaround.`);
-  }
-  for (const [t, side] of [[a, "a"], [b, "b"]]) {
-    const s = m && m.rs && m.rs[side];
-    if (!s) continue;
-    if (s.t && s.t[0] <= 3) story.push(`${shortName(t)}'s current five has played ${s.t[0] ? `only ${s.t[0]} series` : "no series"} together.`);
-    else if (s.c && s.d != null && s.d <= 45) story.push(`${shortName(t)} changed their lineup ${s.d} days before this match.`);
-  }
-  for (const h of [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])]) caution.push(plainText(h));
-  return { story, caution };
-}
   return out;
 }
 /* Post-match recap at the top of a finished match's Notes tab: the AI-written one
@@ -6723,6 +6794,7 @@ function recapPart(m, pred, a, b) {
 function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   if (!pred) return "";
   const m = whyModel(pred, a, b, bo), ctx = whyContext(pred, a, b, sheet);
+  const facts = whyFacts(pred, a, b, mid && MATCH[mid]);
   const ai = mid && NOTES && NOTES.sum && NOTES.sum[mid];
   // the AI read of this format (written with that format's numbers; a read without `bo` is a BO3 one)
   // while the call has not moved more than WHY_DRIFT since it was written
@@ -6736,12 +6808,19 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
     : `<p class="fx-why">${esc(m.text)}</p>${facts.story.length ? `<p class="fx-why">${esc(facts.story.join(" "))}</p>` : ""}${ctx.length ? `<p class="fx-why"><b>What else matters:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}${facts.caution.length ? `<p class="fx-why fx-path"><b>Worth knowing:</b> ${esc(facts.caution.join(" · "))}</p>` : ""}`;
   return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}</div>`;
 }
+// the model's uncertainty, at the top of the read: half the width of its likely range, and the range itself
+function uncPart(pred, a, b, bo) {
+  if (!pred) return "";
+  const F = pFor(pred, bo);
+  return `<p class="fx-src fx-unc">Uncertainty: <b>±${((F.band[1] - F.band[0]) * 50).toFixed(1)}%</b> · likely range for ${esc(shortName(a))} ${pct(F.band[0], 1)} to ${pct(F.band[1], 1)}</p>`;
+}
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines
 function storyPanel(w, a, b, sheet, at) {
   if (!w) return "";
   const played = !!(w.m && w.m.finished);
   const parts = recapPart(w.m, w.pred, a, b) + whyPart(w.pred, a, b, w.mid, w.bo, sheet, played);
-  return `<section class="ho-p fx-story">${fxHead(played ? "Match story" : "The read", played ? "What happened, and what the model expected" : "Why the model leans the way it does", HI.spark)}
+  return `<section class="ho-p fx-story">${fxHead(played ? "Match story" : "The Read", played ? "What happened, and what the model expected" : "Why the model leans the way it does", HI.spark)}
+    ${played ? "" : uncPart(w.pred, a, b, w.bo)}
     ${parts}<p class="fx-src fx-foot">${at ? `${at} · ` : ""}Everything beyond the model's counted factors is context only and not part of the win chance.</p></section>`;
 }
 /* Notes are generated on request: a panel renders as a slot (skeleton), the observer below
@@ -6754,7 +6833,6 @@ function nxApi() {
   // ?notesapi=http://127.0.0.1:8787/api/notes_api points a local build at `python api/notes_api.py --serve`
   let o = null;
   try { o = new URLSearchParams(location.search).get("notesapi"); } catch (e) { o = null; }
-  const facts = whyFacts(pred, a, b, mid && MATCH[mid]);
   return o && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(o) ? o : (NOTES && NOTES.api) || "/api/notes_api";
 }
 function nxUrl(p) {
@@ -6903,9 +6981,9 @@ function viewMatch(id) {
   // the breadcrumb rides at the right of the title row, so the page lines up with Home exactly
   return `${pageHead(`${shortName(a)} vs ${shortName(b)}`, `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>`)}
   <div class="ho ho-m">
-    ${hoComing(up, `Coming up at ${shortEv(e.name)}`, `#e-${e.slug}`)}${hoEvCard(e, m, path)}
+    ${hoComingOrPlayed(up, evMs.filter(x => x.finished && x.w1 !== x.w2).reverse(), e, `#e-${e.slug}.matches`)}${hoEvCard(e, m, path)}
     ${hoCourt(pred, a, b, o, bo)}${hoStand(field.length ? field : [a, b].filter(t => T[t] && T[t].rank))}
-    ${hoTabs(bo, true)}
+    ${hoTabs(bo, true, !!o.played)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, a, b, o, bo)}</div>
     ${hoResults(done, "No finished series at this tournament yet.", `#e-${e.slug}.matches`)}
   </div>`;
@@ -7306,9 +7384,11 @@ document.addEventListener("click", e => {
    evaluation code (DATA.track, from walkforward.py), not from here. */
 const TRACK = {
   minTeamCalls: 8,   // best / worst lists skip teams with fewer calls: a share from a handful is noise
-  page: 15,          // rows added to the call log (and team table) per "Show more"
+  page: 10,          // team table rows a page (sized to the Stats tab box)
+  logPage: 10,       // call log rows a page (sized to the Stats tab box)
   streak: 20,        // calls in the "current run" strip
-  cards: 5,          // best calls / worst misses listed
+  cards: 3,          // best calls / worst misses listed (sized to the Stats tab box)
+  lb: 5,             // most / least consistent rows a page
   roll: [10, 40, 5], // season trend: share right over the previous w calls, w = n / 5 kept within 10..40
   z: 1.959964,       // 95% Wilson interval, the same z as backtest.wilson
   eps: 1e-15,        // log-loss probability clip, the same as backtest.log_loss
@@ -7449,7 +7529,7 @@ function leaderboard(calls) {
   const by = {};
   for (const c of calls) for (const t of [c.a, c.b]) { const r = by[t] = by[t] || { t, n: 0, h: 0 }; r.n++; r.h += c.hit; }
   const rows = Object.values(by).filter(r => r.n >= TRACK.minTeamCalls && !(T[r.t] && T[r.t].inactive));
-  const LB = 8, ob = Math.min(rec.lbBest || 0, Math.max(0, rows.length - 1)), ow = Math.min(rec.lbWorst || 0, Math.max(0, rows.length - 1));
+  const LB = TRACK.lb, ob = Math.min(rec.lbBest || 0, Math.max(0, rows.length - 1)), ow = Math.min(rec.lbWorst || 0, Math.max(0, rows.length - 1));
   const best = [...rows].sort((p, q) => q.h / q.n - p.h / p.n || q.n - p.n).slice(ob, ob + LB);
   const worst = [...rows].sort((p, q) => p.h / p.n - q.h / q.n || q.n - p.n).slice(ow, ow + LB);
   const row = r => { const [lo, hi] = wilsonJS(r.h, r.n); return `<div class="row">${logo(r.t, "sm")}<a class="nm" href="${T[r.t] ? `#t-${T[r.t].slug}` : "#record"}">${esc(r.t)}</a>
@@ -7547,6 +7627,38 @@ function viewRecord(sub = "") {
   const anyFilter = FILTER_KEYS.some(f => rec[f]);
   const nOn = FILTER_KEYS.filter(f => f !== "team" && rec[f]).length;   // set in the Filters popup (the team box sits outside it)
   const eloPct = c => c.qPick == null ? "" : `<span class="elo"> · Elo ${(c.qPick * 100).toFixed(1)}%</span>`;
+  // three tabs under the headline numbers, one fixed-height box (as the home page's tabs): the calls and
+  // the season; tournaments and teams; the highlights (consistency, best calls, worst misses)
+  const tab = ["teams", "highlights"].includes(sub) ? sub : "calls";
+  const tabs = [["calls", "Calls", HI.bars], ["teams", "Tournaments & teams", MC_I.trophy], ["highlights", "Highlights", MC_I.star]];
+  const body = tab === "teams" ? `<div class="rec-tab rec-t2">
+    <section class="panel rec-tours"><h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + EV_PAGE, evs.length)} of ${evs.length}` : "none"}</span>${evs.length > EV_PAGE ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + EV_PAGE >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th></tr></thead><tbody>
+        ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + EV_PAGE).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td></tr>`; }).join("")}
+      </tbody></table></div></section>
+    ${teamTable(calls)}
+  </div>` : tab === "highlights" ? `<div class="rec-tab rec-t4">
+    ${leaderboard(calls)}
+    <section class="panel"><h2>Best calls <span class="dim">backed the lower-rated team, and it won</span></h2>
+      <div class="callcards">${hitsDog.map(c => callCard(c, `${c.pick} over ${c.opp}`)).join("") || `<p class="empty">The model hasn't backed a lower-rated team that went on to win yet.</p>`}</div></section>
+    <section class="panel"><h2>Worst misses <span class="dim">the most confident picks that lost</span></h2>
+      <div class="callcards">${misses.map(c => callCard(c, `${c.pick} lost to ${c.opp}`)).join("") || `<p class="empty">No misses yet.</p>`}</div></section>
+  </div>` : `<div class="rec-tab rec-t2 rec-calls">
+    <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.logPage, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.logPage >= list.length ? " disabled" : ""}>${HI.next}</button></span></h2>
+    <div class="filters rlf"><label>Team<input type="search" data-rq="team" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"></label><div class="rfwrap"><span class="rflab" id="rfLab">Filters</span><span class="rfdd"><button type="button" class="rf-btn" data-rfopen="1" aria-haspopup="dialog" aria-expanded="${!!rec.fOpen}" aria-labelledby="rfLab rfVal"><span id="rfVal">${nOn ? `${nOn} on` : "All"}</span>${DD_CHEV}</button></span>${rec.fOpen ? `<div class="rfpop" role="dialog" aria-label="Filters"><div class="filters">${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button><button type="button" class="btn" data-rfopen="1">Done</button></div></div></div>` : ""}</div></div>
+    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th>Series</th><th><span class="sr-only">Verdict</span></th></tr></thead><tbody>
+      ${(rec.off >= list.length ? (rec.off = 0, list) : list).slice(rec.off || 0, (rec.off || 0) + TRACK.logPage).map(c => `<tr>
+        <td class="dt">${isoDate(c.day)}<span class="ev bo-m">BO${c.bo}</span><span class="ev evd">${esc(c.e.name)}</span></td>
+        <td class="xw"><a href="#e-${c.e.slug}">${esc(c.e.name)}</a><span class="ev">${esc(c.stage || "")}</span></td>
+        <td><a href="#m-${c.id}" style="display:grid;gap:.15rem">${tl(c.a)}${tl(c.b)}</a></td>
+        <td><a href="#m-${c.id}"><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span></a><span class="ev">${c.predTeam === c.pick ? "" : `${esc(c.predTeam)} `}${c.predScore} · ${c.pickShown}%${eloPct(c)}</span></td>
+        <td>${esc(c.predTeam)} ${c.predScore}${c.exact ? ` <span class="chip hit" title="The exact score also happened">exact</span>` : ""}</td>
+        <td>${esc(c.w)} ${c.score}</td>
+        <td class="bo">Bo${c.bo}</td>
+        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
+    </tbody></table></div>
+  </section>
+    <section class="panel rec-season"><h2>Through the season</h2>${timeChart(calls)}</section>
+  </div>`;
   return `<div class="recpg">
   ${pageHead("Stats")}
   <section class="board" aria-label="Headline numbers">
@@ -7556,32 +7668,9 @@ function viewRecord(sub = "") {
     <div><span class="lbl">Current run</span><span class="num cond ${lastHit ? "win" : "loss"}">${run}</span><span class="lbl">${lastHit ? "right" : "wrong"} in a row. The last ${Math.min(TRACK.streak, n)} calls, oldest first:</span>
       <span class="streak">${calls.slice(-TRACK.streak).map(c => `<i class="${c.hit ? "h" : "m"}" title="${esc(`${c.a} vs ${c.b}: ${c.hit ? "right" : "wrong"}`)}"></i>`).join("")}</span></div>
   </section>
-  <div class="rec-row3">
-    <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.page, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.page >= list.length ? " disabled" : ""}>${HI.next}</button></span></h2>
-    <div class="filters rlf"><label>Team<input type="search" data-rq="team" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"></label><div class="rfwrap"><span class="rflab" id="rfLab">Filters</span><span class="rfdd"><button type="button" class="rf-btn" data-rfopen="1" aria-haspopup="dialog" aria-expanded="${!!rec.fOpen}" aria-labelledby="rfLab rfVal"><span id="rfVal">${nOn ? `${nOn} on` : "All"}</span>${DD_CHEV}</button></span>${rec.fOpen ? `<div class="rfpop" role="dialog" aria-label="Filters"><div class="filters">${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button><button type="button" class="btn" data-rfopen="1">Done</button></div></div></div>` : ""}</div></div>
-    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th><span class="sr-only">Verdict</span></th></tr></thead><tbody>
-      ${(rec.off >= list.length ? (rec.off = 0, list) : list).slice(rec.off || 0, (rec.off || 0) + TRACK.page).map(c => `<tr>
-        <td class="dt">${isoDate(c.day)}<span class="ev">BO${c.bo}</span><span class="ev evd">${esc(c.e.name)}</span></td>
-        <td class="xw"><a href="#e-${c.e.slug}">${esc(c.e.name)}</a><span class="ev">${esc(c.stage || "")}</span></td>
-        <td><a href="#m-${c.id}" style="display:grid;gap:.15rem">${tl(c.a)}${tl(c.b)}</a></td>
-        <td><a href="#m-${c.id}"><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span></a><span class="ev">${c.predTeam === c.pick ? "" : `${esc(c.predTeam)} `}${c.predScore} · ${c.pickShown}%${eloPct(c)}</span></td>
-        <td>${esc(c.predTeam)} ${c.predScore}${c.exact ? ` <span class="chip hit" title="The exact score also happened">exact</span>` : ""}</td>
-        <td>${esc(c.w)} ${c.score}</td>
-        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No calls match these filters. Clear one to see more.</td></tr>`}
-    </tbody></table></div>
-  </section>
-    <section class="panel rec-season"><h2>Through the season</h2>${timeChart(calls)}
-      <h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + EV_PAGE, evs.length)} of ${evs.length}` : "none"}</span>${evs.length > EV_PAGE ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + EV_PAGE >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th></tr></thead><tbody>
-        ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + EV_PAGE).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td></tr>`; }).join("")}
-      </tbody></table></div></section>
-    ${teamTable(calls)}
-  </div>
-  <div class="rec-quad">
-    ${leaderboard(calls)}
-    <section class="panel"><h2>Best calls <span class="dim">backed the lower-rated team, and it won</span></h2>
-      <div class="callcards">${hitsDog.map(c => callCard(c, `${c.pick} over ${c.opp}`)).join("") || `<p class="empty">The model hasn't backed a lower-rated team that went on to win yet.</p>`}</div></section>
-    <section class="panel"><h2>Worst misses <span class="dim">the most confident picks that lost</span></h2>
-      <div class="callcards">${misses.map(c => callCard(c, `${c.pick} lost to ${c.opp}`)).join("") || `<p class="empty">No misses yet.</p>`}</div></section>
+  <div class="rec-box">
+    <div class="ho-tabs"><nav class="ho-tl" aria-label="Stats sections">${tabs.map(([k, l, ic]) => `<a href="#record${k === "calls" ? "" : "." + k}"${k === tab ? ` aria-current="page"` : ""}>${ic}${l}</a>`).join("")}</nav></div>
+    ${body}
   </div>
 </div>`;
 }
@@ -8152,9 +8241,7 @@ function rkSpark(pts) {
   return `<svg class="rk-sp ${up ? "up" : "dn"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Elo from ${ys[0]} to ${ys[ys.length - 1]} over the last year"><polyline points="${xy.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}" fill="none" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.2"/></svg>`;
 }
 function rkHead() {
-  const S = DATA.stats || {};
-  const line = `Faceoff Elo from every tracked series${S.as_of ? `, as of ${fmtDate(S.as_of)}` : ""}`;
-  return `${pageHead("Rankings")}<div class="rk-tabrow"><p class="rk-line">${esc(line)}</p></div>`;
+  return pageHead("Rankings");
 }
 function rkElo() {
   const S = DATA.stats || {}, rows = S.elo_rank || [];
@@ -8170,8 +8257,18 @@ function rkElo() {
     return `<tr><td class="n rk-r">${now}</td><td class="rk-m">${rkMove(now, then)}</td><td class="rk-t">${tlink(t)}</td><td class="n rk-e">${elo}</td>
       <td class="n">${f}</td><td class="rk-spc">${rkSpark(st.elo)}</td><td class="n">${sk}</td><td class="n">${pk}</td><td class="rk-pl">${pl || `<span class="dim">-</span>`}</td></tr>`;
   }).join("");
-  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Faceoff Elo <small>${rows.length} active teams</small></h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div></div>
+  // phone: one card per team (rank and move, team, Elo and form); the whole card opens the team page
+  const list = shown.map(([t, elo, now, then]) => {
+    const tm = T[t] || {}, w = tm.form30 != null && tm.n30 ? Math.round(tm.form30 * tm.n30) : null;
+    const fm = w == null ? `<span class="dim" title="No series in the last 30 days">0-0 30d</span>` : `<span title="Series won and lost, last 30 days"><span class="${tm.form30 >= .6 ? "win" : tm.form30 < .4 ? "loss" : ""}">${w}-${tm.n30 - w}</span> <span class="dim">30d</span></span>`;
+    const inner = `<span class="rk-c-r${now <= 3 ? " top" : ""}"><b>${now}</b>${rkMove(now, then)}</span>${logo(t, "sm")}
+      <span class="rk-c-n">${esc(t)}</span>
+      <span class="rk-c-e"><b>${elo}</b>${fm}</span>`;
+    return `<li>${T[t] ? `<a class="rk-c" href="#t-${T[t].slug}">${inner}</a>` : `<span class="rk-c">${inner}</span>`}</li>`;
+  }).join("");
+  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Faceoff Elo</h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div></div>
     <div class="tablewrap"><table class="rk-tb"><thead><tr><th class="n">#</th><th></th><th>Team</th><th class="n">Elo</th><th class="n">30-day form</th><th>Last year</th><th class="n">Streak</th><th class="n">Peak</th><th>Lineup</th></tr></thead><tbody>${body}</tbody></table></div>
+    <ol class="rk-ls">${list}</ol>
     ${rows.length > 30 ? `<button type="button" class="btn rk-more" data-rkall="1">${rkUi.all ? "Show top 30" : `Show all ${rows.length}`}</button>` : ""}</section>`;
 }
 function viewRankings() {
@@ -8422,7 +8519,7 @@ function route() {
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); });
+  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v);
   return h;
@@ -8535,6 +8632,27 @@ function mxFit() {
   const rows = Math.max(MX_ROWS_MIN, Math.min(MX_ROWS_MAX, Math.floor(avail / slot)));
   if (rows !== MX_ROWS) { MX_ROWS = rows; rerender(); }
 }
+// Stats: the tab box reaches down to the site footer (desktop; 36rem is the CSS fallback), and the call log
+// and team table take as many rows as fit it. Re-renders only when a page size changes; phones stack.
+function recFit() {
+  const box = document.querySelector(".rec-tab");
+  if (!box) return;
+  if (matchMedia("(max-width: 1100px)").matches) { box.style.height = ""; return; }
+  const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
+  box.style.height = `${Math.max(480, innerHeight - (box.getBoundingClientRect().top + scrollY) - foot - pad - 2)}px`;
+  let again = false;
+  for (const [id, key] of [["rec-log", "logPage"], ["rec-teams", "page"]]) {
+    const pnl = document.getElementById(id), rows = pnl ? pnl.querySelectorAll("tbody tr") : [];
+    if (rows.length < 2 || rows.length < TRACK[key]) continue;   // a short last page says nothing about the fit
+    const rh = rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
+    const spare = pnl.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pnl).paddingBottom || 0) - rows[rows.length - 1].getBoundingClientRect().bottom;
+    const n = Math.max(5, Math.min(30, rows.length + Math.floor(spare / rh)));
+    if (rh > 0 && n !== TRACK[key]) { TRACK[key] = n; again = true; }
+  }
+  if (again) rerender();
+}
+let recFitT = 0;
+addEventListener("resize", () => { clearTimeout(recFitT); recFitT = setTimeout(recFit, 150); });
 let mxFitT = 0;
 addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxFit, 150); });
 // rows measure taller before the web font arrives: fit again once it has
@@ -8680,11 +8798,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-more]")) { rec.limit += TRACK.page; rerender(); return; }
   const rp = e.target.closest("[data-rpg]");
   if (rp && !rp.disabled) {
-    const k = rp.dataset.rpg, size = +(rp.dataset.size || (k === "toff" ? TRACK.page : 8));
-    rec[k] = Math.max(0, (rec[k] || 0) + +rp.dataset.d * (k === "toff" ? TRACK.page : 8)); rerender(); return;
+    const k = rp.dataset.rpg;
+    rec[k] = Math.max(0, (rec[k] || 0) + +rp.dataset.d * (k === "toff" ? TRACK.page : TRACK.lb)); rerender(); return;
   }
   const lpg = e.target.closest("[data-logpg]");
-  if (lpg && !lpg.disabled) { rec.off = Math.max(0, (rec.off || 0) + +lpg.dataset.logpg * TRACK.page); rerender(); return; }
+  if (lpg && !lpg.disabled) { rec.off = Math.max(0, (rec.off || 0) + +lpg.dataset.logpg * TRACK.logPage); rerender(); return; }
   const evp = e.target.closest("[data-evpg]");
   if (evp && !evp.disabled) { rec.evOff = Math.max(0, (rec.evOff || 0) + +evp.dataset.evpg * EV_PAGE); rerender(); return; }
   if (e.target.closest("[data-hmore]")) { rec.hist = (rec.hist || 8) + 8; rerender(); return; }

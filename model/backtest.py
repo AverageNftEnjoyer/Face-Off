@@ -156,7 +156,7 @@ ELO_DECAY = {"inactivity": False, "inact_grace_days": 30, "inact_half_life_days"
              "k_scale": 1.0,
              "return_k": False, "return_k_gap_days": 30, "return_k_boost": 1.0, "return_k_series": 4,
              "vrs_anchor": False, "vrs_anchor_weight": 0.3, "vrs_anchor_cap": 80.0}
-ACTIVE_DAYS = 90                  # active pool for the VRS anchor (same window as the site's ranks)
+ACTIVE_DAYS = 90                  # active pool for the VRS anchor: rated series only (the site's ranking also counts lower-tier series, events.rank_active)
 # Form evidence (docs/fix-form-windows.md). Always computed into a row's meta (the
 # guardrails and the match card read it); fed to the engine as form_adj_* /
 # form_neff_* / days_since_* / prev_gap_* inputs only when `inputs` is True

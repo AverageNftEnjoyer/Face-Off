@@ -630,14 +630,42 @@ def is_coach(role):
     return "coach" in (role or "").lower()
 
 
-ELO_TOP_N = 50
+RANK_DAYS = 90
 
 
-def elo_top_teams(h, as_of, n=ELO_TOP_N, days=90):
-    """The `n` best-rated teams by series Elo among those with a series in the
-    `days` before `as_of` (the site's own ranking, stats.elo_rank's rule).
-    h: a backtest Replay run up to as_of."""
-    from datetime import timedelta
-    since = as_of - timedelta(days=days)
-    active = [t for t, g in h.games.items() if g and g[-1]["date"] >= since]
-    return sorted(active, key=lambda t: -h.elo[t])[:n]
+def lower_days(lower):
+    """team -> dates (ISO) of its lower-tier series (data/matches_lower.json records)."""
+    out = {}
+    for m in lower:
+        for t in (m["team_a"], m["team_b"]):
+            out.setdefault(t, []).append(m["date"])
+    return out
+
+
+def rank_active(rated_days, lower_by_team, day, days=RANK_DAYS):
+    """The teams in the site's ranking on `day` (ISO): a Faceoff Elo (at least
+    one rated S/A series dated before `day`) and a series of any tier, rated or
+    lower-tier, in the `days` before it. A team that now plays only B-tier
+    events stays ranked; its Elo follows those results (backtest
+    LOWER_TIER_MODE "stale"). The model's own active pool (backtest.ACTIVE_DAYS)
+    is a separate rule. rated_days / lower_by_team: team -> ISO dates."""
+    from datetime import date, timedelta
+    since = (date.fromisoformat(day) - timedelta(days=days)).isoformat()
+    out = set()
+    for t, ds in rated_days.items():
+        last = max((d for d in ds if d < day), default=None)
+        if last is None:
+            continue
+        last = max([last] + [d for d in lower_by_team.get(t, ()) if d < day])
+        if last >= since:
+            out.add(t)
+    return out
+
+
+def ranked_teams(h, lower, as_of, days=RANK_DAYS):
+    """The site's one ranking on `as_of` (a date): rank_active teams by series
+    Elo, best first, ties by name. h: a backtest Replay run up to as_of; lower:
+    every lower-tier record (bt.read_lower(), whatever the Elo weight)."""
+    day = as_of.isoformat()
+    rated = {t: [g[-1]["date"].isoformat()] for t, g in h.games.items() if g}
+    return sorted(rank_active(rated, lower_days(lower), day, days), key=lambda t: (-h.elo[t], t))

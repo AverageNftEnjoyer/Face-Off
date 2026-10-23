@@ -14,8 +14,9 @@ when dated < D.
   elo  backtest.Replay(rated, backtest.load_lower()).until(D).elo, rounded (the
        site's Elo: lower-tier results move stale teams, ADR-001 amendment 2);
        None when unrated
-  rk   the site's rank (viewer/build_viewer.py): teams whose last rated series
-       is within 90 days before D, by Elo descending, 1..n; None otherwise
+  rk   the site's rank (events.ranked_teams, as viewer/build_viewer.py): teams
+       with an Elo and a series of any tier (rated or data/matches_lower.json)
+       within 90 days before D, by Elo descending, 1..n; None otherwise
   rs   rated series; cs context series (None when the API is degraded)
   lp   last played, either plane; None when never
 THE WALL: the context plane only adds rows and counts; Elo and rank are the
@@ -27,7 +28,7 @@ rated plane's (the replay the site uses), never the context store's.
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
@@ -35,7 +36,6 @@ import backtest as bt  # noqa: E402
 import events as E  # noqa: E402
 
 INDEX_VERSION = 1
-RANK_WINDOW_DAYS = 90   # viewer/build_viewer.py: active = last rated series >= as_of - 90 days
 ASSETS = os.path.join(paths.ROOT, "viewer", "assets.json")
 BUNDLE = os.path.join(paths.ROOT, "viewer", "data-bundle.json")
 
@@ -81,8 +81,7 @@ def build(api, rated, as_of):
     day = D.isoformat()
     rated = [m for m in rated if m["date"] < day]
     h = bt.Replay(sorted(rated, key=lambda m: m["date"]), bt.load_lower()).until(D)
-    active = [t for t, g in h.games.items() if g and g[-1]["date"] >= D - timedelta(days=RANK_WINDOW_DAYS)]
-    rank = {t: i + 1 for i, t in enumerate(sorted(active, key=lambda t: -h.elo[t]))}
+    rank = {t: i + 1 for i, t in enumerate(E.ranked_teams(h, bt.read_lower(), D))}
 
     teams = set()
     for m in rated:

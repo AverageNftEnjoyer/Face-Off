@@ -291,17 +291,16 @@ def main():
     import backtest as bt
     from datetime import timedelta
 
-    # teams: everyone in the event + the strongest active teams the viewer offers
+    # teams: everyone in the event + every team in the site's ranking
     ms = bt.load_matches()
     as_of = max(bt._d(m["date"]) for m in ms) + timedelta(days=1)
     # the same history the site rates teams with (lower-tier series included
     # at bt.LOWER_TIER_ELO_WEIGHT), so the same top teams get their assets
     h = bt.Replay(ms, bt.load_lower()).until(as_of)
-    active = [t for t, g in h.games.items() if g and g[-1]["date"] >= as_of - timedelta(days=45) and len(g) >= 15]
-    top = sorted(active, key=lambda t: -h.elo[t])[:16]
     import events as E
     evs = E.discover()
-    teams = sorted(set(E.event_teams(evs)) | set(top) | set(E.elo_top_teams(h, as_of)))
+    # every ranked team (events.ranked_teams, the site's ranking) gets a page
+    teams = sorted(set(E.event_teams(evs)) | set(E.ranked_teams(h, bt.read_lower(), as_of)))
 
     texts = {}
     for b in batched(teams, 8):

@@ -20,8 +20,9 @@ out of scope (no template.html changes).
   `matches.json`: the state is recomputed from the data on every build, nothing is
   stored by hand.
   `elo` = the series Elo the site uses (`backtest.Replay(matches, []).until(D)`), `rank` =
-  the site's rank (teams with a rated series in the last 90 days, by Elo, 1..n), null
-  when not ranked.
+  the site's rank (teams with an Elo and a series of any tier, rated or lower-tier,
+  in the last 90 days, by Elo, 1..n; `events.ranked_teams`), null when not ranked.
+  (Amended 2026-10-23: a rated series only, before.)
 - The export day D is the site's day: the newest date in `data/matches.json` + 1
   (the rule `viewer/build_viewer.py` uses for `as_of`), so Elo and rank equal the
   site's; `--asof` overrides. (Amended 2026-10-22: at `date.today()` a same-day S/A
