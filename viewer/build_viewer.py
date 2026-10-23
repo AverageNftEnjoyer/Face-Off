@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import time
 from collections import defaultdict
@@ -968,6 +969,63 @@ def event_colors(assets):
     return out
 
 
+PAIR_DIR = "pairs"   # the matchup grids, one file per team 1, next to the page
+
+
+def pair_shards(data, out_dir):
+    """Move the matchup grids out of the page: DATA.pairs (every rated pair today) and
+    DATA.epairs (each tournament's own grid) are written to
+    pairs/<version>/<team slug>.json and pairs/<version>/e/<event slug>/<team slug>.json,
+    each {team 2: call} for one team 1, and the page fetches the one file a view needs.
+
+    The page keeps inline only the calls a list reads at first paint: a match with no
+    stored call falls back to its pair's call (template mxPB -> matchupPred), so those
+    entries stay in DATA.pairs / DATA.epairs, under the same keys. DATA.pshard tells the
+    page which files exist. The version is a hash of the grids, so a cached file never
+    pairs with a different page. Changes how the calls are served, never a value.
+    -> {"version", "files", "bytes", "largest"}."""
+    pairs, epairs, teams = data["pairs"], data["epairs"], data["teams"]
+    slug = {t: v["slug"] for t, v in teams.items()}
+    if len(set(slug.values())) != len(slug):
+        raise SystemExit("two teams share a slug: their matchup files would collide")
+    keep_p, keep_e = {}, defaultdict(dict)
+    for e in data["events"]:
+        for m in e["matches"]:
+            a, b = m.get("t1"), m.get("t2")
+            if m.get("pred") or not a or not b or a not in teams or b not in teams:
+                continue
+            k = f"{a}|{b}"
+            if k in epairs.get(e["slug"], {}):
+                keep_e[e["slug"]][k] = epairs[e["slug"]][k]
+            elif k in pairs:
+                keep_p[k] = pairs[k]
+    grids = {"": pairs} | {ev: g for ev, g in epairs.items()}
+    ver = hashlib.sha1(json.dumps(grids, sort_keys=True, separators=(",", ":"),
+                                  ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+    root = os.path.join(out_dir, PAIR_DIR)
+    os.makedirs(root, exist_ok=True)
+    for old in os.listdir(root):
+        if old != ver:
+            shutil.rmtree(os.path.join(root, old), ignore_errors=True)
+    index = {"v": ver, "p": [], "e": {}}
+    files = total = largest = 0
+    for ev, grid in grids.items():
+        by = defaultdict(dict)
+        for k, c in grid.items():
+            a, b = k.split("|", 1)
+            by[a][b] = c
+        d = os.path.join(root, ver, *(("e", ev) if ev else ()))
+        os.makedirs(d, exist_ok=True)
+        for a in sorted(by):
+            raw = json.dumps(by[a], separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            with open(os.path.join(d, f"{slug[a]}.json"), "wb") as f:
+                f.write(raw)
+            files, total, largest = files + 1, total + len(raw), max(largest, len(raw))
+        (index["e"].setdefault(ev, []) if ev else index["p"]).extend(sorted(by))
+    data["pairs"], data["epairs"], data["pshard"] = keep_p, dict(keep_e), index
+    return {"version": ver, "files": files, "bytes": total, "largest": largest}
+
+
 def main(out_path):
     # --- bundle contract -----------------------------------------------------
     # The viewer renders EXCLUSIVELY from viewer/data-bundle.json (schema:
@@ -1011,6 +1069,7 @@ def main(out_path):
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
     pruned = imw.prune()
+    shards = pair_shards(data, out_dir)
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     drift_check(tpl, bundle)
     blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
@@ -1047,7 +1106,9 @@ def main(out_path):
           f"({n_p} pre-match calls), {len(pairs)} + {sum(len(v) for v in epairs.values())} matchups, "
           f"{len(bundle['fixtures'])} fixtures, {len(bundle['results'])} results, "
           f"{len(html.encode('utf-8')) // 1024} KB (data {len(blob.encode('utf-8')) // 1024} KB); "
-          f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed)")
+          f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed); "
+          f"matchup grids in {PAIR_DIR}/{shards['version']}/: {shards['files']} files, "
+          f"{shards['bytes'] // 1024} KB, largest {shards['largest'] // 1024} KB")
     # form guardrails: never silent (docs/fix-form-windows.md)
     lines = guardrail_lines(events, bundle["data_through"])
     gha = bool(os.environ.get("GITHUB_ACTIONS"))

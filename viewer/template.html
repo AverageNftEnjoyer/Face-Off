@@ -4235,7 +4235,7 @@ const T = DATA.teams;
 const eloRank = t => T[t]?.rank ?? 1e9;
 const NAMES = Object.keys(T).filter(n => !T[n].inactive).sort((a, b) => eloRank(a) - eloRank(b) || (T[b].elo ?? 0) - (T[a].elo ?? 0));
 // teams with series in the data; only these have matchup predictions
-const CMP_NAMES = NAMES.filter(n => T[n].series > 0 && T[n].cmp !== false); // cmp: in DATA.pairs
+const CMP_NAMES = NAMES.filter(n => T[n].series > 0 && T[n].cmp !== false); // cmp: in the DATA.pairs grid (DATA.pshard.p)
 const REGION = { europe: "Europe", americas: "Americas", asia: "Asia" };
 // a team's region bucket from its Liquipedia region ("eu", "CIS", "South America", "Oceania", ...)
 const TEAM_REGION = { eu: "europe", europe: "europe", cis: "europe", africa: "europe", "middle east": "europe",
@@ -4490,13 +4490,47 @@ function vdFor(pred, bo) {
     masked: { a: names((c.mk || [])[0]), b: names((c.mk || [])[1]) },
     cold: { a: (c.cd || "").includes("a"), b: (c.cd || "").includes("b") }, warn: Array.isArray(c.w) ? c.w : [] };
 }
+/* The matchup grids (viewer/build_viewer.py pair_shards): DATA.pairs, every rated pair today, and
+   DATA.epairs, each tournament's own grid, are not in the page. DATA.pshard lists the files:
+   pairs/<v>/<team slug>.json and pairs/<v>/e/<event slug>/<team slug>.json, each {team 2: call} for
+   one team 1, fetched the first time a view asks and kept for the visit. The page keeps inline only
+   the calls a list needs at first paint (a match with no stored call). pairCode is the one reader:
+   -> the coded call, null (no such pair, or its file failed), or undefined (its file is on its way). */
+const PAIRS = { got: {}, wait: {} };
+function pairFile(url) {
+  if (url in PAIRS.got) return PAIRS.got[url];
+  if (!PAIRS.wait[url]) PAIRS.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    PAIRS.got[url] = j && typeof j === "object" ? j : null; delete PAIRS.wait[url];
+    if (/^#?(home|compare)?$|^#e-/.test(location.hash)) rerender();   // the pages that show a pair's call
+  });
+  return undefined;
+}
+function pairCode(ev, a, b) {
+  const inl = ev ? (DATA.epairs[ev] || {}) : DATA.pairs, k = `${a}|${b}`;
+  if (inl[k]) return inl[k];
+  const ix = DATA.pshard, have = ix && (ev ? (ix.e[ev] || []) : ix.p);
+  if (!have || !have.includes(a) || !T[a]) return null;
+  const f = pairFile(`${PAIR_DIR}/${ix.v}/${ev ? `e/${ev}/` : ""}${T[a].slug}.json`);
+  return f === undefined ? undefined : (f && f[b]) || null;
+}
+const PAIR_DIR = "pairs";
+// a promise that settles once team a's file for that grid is in (or failed): for code that cannot re-render
+function pairReady(ev, a) {
+  if (pairCode(ev, a, "") !== undefined) return Promise.resolve();
+  const ix = DATA.pshard;
+  return PAIRS.wait[`${PAIR_DIR}/${ix.v}/${ev ? `e/${ev}/` : ""}${T[a].slug}.json`] || Promise.resolve();
+}
+// the tournament's own grid first (stand-ins, its map pool), else today's: undefined while a file loads
 function matchupPred(e, a, b) {
-  if (e && DATA.epairs[e.slug] && DATA.epairs[e.slug][`${a}|${b}`]) {
-    const p = decode(DATA.epairs[e.slug][`${a}|${b}`]);
+  const ec = e ? pairCode(e.slug, a, b) : null;
+  if (ec === undefined) return undefined;
+  if (ec) {
+    const p = decode(ec);
     if (e.status === "finished" && DATA.emr && DATA.emr[e.slug]) p.mr = DATA.emr[e.slug];   // records as of the event's first day
     return p;
   }
-  return decode(DATA.pairs[`${a}|${b}`]);
+  const c = pairCode(null, a, b);
+  return c === undefined ? undefined : decode(c);
 }
 
 /* ---------------- event helpers ---------------- */
@@ -4943,7 +4977,7 @@ function court(pred, a, b, o, bo) {
         <div class="mk" data-w="${(F.p * 100).toFixed(2)}"></div>
       </div>
       ${ctl}
-    </div>` : `<div class="cbar"><p class="empty">No model call: one of these teams has no results in the data.</p>${ctl}</div>`;
+    </div>` : `<div class="cbar"><p class="empty">${pred === undefined ? "Loading the model's call…" : "No model call: one of these teams has no results in the data."}</p>${ctl}</div>`;
   // each half's backdrop is a gradient in that team's own colour; the masks follow the slanted split
   const art = (cls) => `<div class="cbg ${cls}" aria-hidden="true"></div>`;
   return `<section class="court">${art("a")}${art("b")}${side(a, "a", 0)}<div class="ccentre">${o.centre || `<span class="vsword cond">vs</span>`}</div>${side(b, "b", 1)}${bar}</section>`;
@@ -5587,8 +5621,9 @@ function viewHome() {
     if (sa) simLoad(sa.s, `sim/teams/${sa.s}.json`);
     const file = sa && SIM.got[sa.s];
     const failed = SIM.got.idx === null || (simIdx() && !sa) || (sa && SIM.got[sa.s] === null);
-    pred = file ? decode(file.p[desk.b]) : failed ? decode(DATA.pairs[`${desk.a}|${desk.b}`]) : null;
-    o = { rf: rfTool(null, desk.a, desk.b), sim: file ? "all" : failed ? "sa" : "wait" };
+    const sa2 = failed ? pairCode(null, desk.a, desk.b) : null;   // the S/A grid's file may still be on its way
+    pred = file ? decode(file.p[desk.b]) : failed ? decode(sa2) : null;
+    o = { rf: rfTool(null, desk.a, desk.b), sim: file ? "all" : failed && sa2 !== undefined ? "sa" : "wait" };
   }
   o.notes = isFeat ? matchNotes(m, EV_BY[m.ev], pred, desk.bo) : "";
   const key = `${desk.a}|${desk.b}`;
@@ -7019,7 +7054,7 @@ function viewTeams() {
 // The matchup simulator's odds (viewer/sim_build.py): every tier, B-tier included, and never a pick.
 // sim/index.json lists its teams (sim Elo, last five series of any tier); sim/teams/<slug>.json holds one
 // team's pairs as team 1. A local file:// preview has neither: the home court then falls back to the
-// S/A-only grid (DATA.pairs) and says so.
+// S/A-only grid (DATA.pairs, via pairCode) and says so.
 const SIM = { got: {}, wait: {}, by: null };
 function simLoad(key, url) {
   if (key in SIM.got || SIM.wait[key]) return;
@@ -9299,7 +9334,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
   }
   function matchupCard(a, b) {
     let pred = null;
-    try { pred = matchupPred(null, a, b); } catch { /* no pair */ }
+    try { pred = matchupPred(null, a, b) || null; } catch { /* no pair */ }
     const out = { team_a: a, team_b: b };
     if (pred) {
       const p3 = pFor(pred, 3).p;
@@ -9512,7 +9547,9 @@ window.addEventListener("hashchange", () => closeSearch(true));
     const cfg = { ...aiLoad(), key: sec.key };
     const found = teamsIn(text);
     if (found.length) lastTeams = found;
-    const system = SYSTEM(cfg.style) + "\n\nCONTEXT (this site's data, JSON):\n" + buildContext(text, found.length ? found : lastTeams);
+    const ctxTeams = found.length ? found : lastTeams;
+    if (ctxTeams.length >= 2) await pairReady(null, ctxTeams[0]);   // the matchup card reads team 1's grid file
+    const system = SYSTEM(cfg.style) + "\n\nCONTEXT (this site's data, JSON):\n" + buildContext(text, ctxTeams);
     const msgs = [...hist.slice(-8), { role: "user", content: text }];
     const bubble = addMsg("a", "", true);
     ctrl = new AbortController();
