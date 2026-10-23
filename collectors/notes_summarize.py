@@ -56,6 +56,9 @@ WHEN
 
 USAGE (repo root):
   python collectors/notes_summarize.py [--dry-run] [--missing-only] [--max-calls N] [--out PATH]
+                                       [--days N] [--force] [--why-only]
+  (the "Matchup reads" workflow runs it by hand: every scheduled match up to --days ahead, optionally
+  rewritten from scratch with --force, under the same monthly budget cap)
 Stdlib only.
 """
 import argparse
@@ -472,8 +475,8 @@ def check_recap(out, inp):
     return errs
 
 
-def scheduled(bundle, as_of):
-    lo, hi = (as_of - timedelta(days=1)).isoformat(), (as_of + timedelta(days=SCOPE_DAYS)).isoformat()
+def scheduled(bundle, as_of, days=SCOPE_DAYS):
+    lo, hi = (as_of - timedelta(days=1)).isoformat(), (as_of + timedelta(days=days)).isoformat()
     for e in bundle["data"]["events"]:
         for m in e["matches"]:
             if (not m.get("finished") and m.get("pred") and m.get("t1") and m.get("t2")
@@ -494,6 +497,11 @@ def main(argv=None, now=None, llm=None, env=None):
     ap.add_argument("--bundle", default=BUNDLE)
     ap.add_argument("--missing-only", action="store_true",
                     help="write only matches with no read / recap yet (the daily refresh: a matchup set since the notes run)")
+    ap.add_argument("--days", type=int, default=SCOPE_DAYS,
+                    help="reads for matches up to this many days ahead (default %d; the manual Matchup reads workflow asks for more)" % SCOPE_DAYS)
+    ap.add_argument("--force", action="store_true",
+                    help="rewrite every read in scope, even a fresh one of this prompt version (the manual workflow)")
+    ap.add_argument("--why-only", action="store_true", help="pre-match reads only, no post-match recaps")
     a = ap.parse_args(argv)
     env = os.environ if env is None else env
     now = now or datetime.now(timezone.utc)
@@ -530,11 +538,11 @@ def main(argv=None, now=None, llm=None, env=None):
              "llm_calls": 0, "written": 0, "rejected": [], "failed": [], "deferred_budget": 0,
              "input_tokens": 0, "output_tokens": 0}
     jobs = []
-    for m, ev in sorted(scheduled(bundle, as_of), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
+    for m, ev in sorted(scheduled(bundle, as_of, a.days), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
         stats["scheduled"] += 1
         n = NT.get_notes(m["t1"], m["t2"], "latest", bundle, match_day=m["day"], event=ev["name"], limit=12)
         jobs.append(("why", m, match_input(m, ev, n, bundle), SYSTEM, check))
-    for m, ev in sorted(recent_finished(bundle, as_of), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
+    for m, ev in ([] if a.why_only else sorted(recent_finished(bundle, as_of), key=lambda x: (x[0].get("day") or "", x[0]["id"]))):
         stats["recaps_due"] += 1
         # the context as it stood before the match (its own day as the cutoff)
         n = NT.get_notes(m["t1"], m["t2"], m["day"], bundle, match_day=m["day"], event=ev["name"], limit=12)
@@ -548,7 +556,7 @@ def main(argv=None, now=None, llm=None, env=None):
             stats["skipped_fresh"] += 1      # an older prompt's read counts as missing: the daily run rewrites it
             continue
         same_prompt = old and old.get("prompt_v") == PROMPT_VERSION
-        if old and same_prompt and (old.get("input_hash") == h or (kind == "why" and
+        if old and same_prompt and not a.force and (old.get("input_hash") == h or (kind == "why" and
                     now - NF.parse_ts(old["generated_at"]) < timedelta(hours=REWRITE_HOURS))):
             stats["skipped_fresh"] += 1
             continue

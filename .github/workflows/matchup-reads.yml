@@ -1,0 +1,108 @@
+# Matchup reads, by hand: press "Run workflow" and every scheduled matchup in the data gets its
+# pre-match read written at once (the daily refresh writes at most 8 and the notes workflow
+# covers only the next 3 days), for days with many matches or after the prompt changed.
+#
+# It pulls the data from Neon, builds the bundle, runs collectors/notes_summarize.py for the
+# chosen window under the same monthly spend cap as every other run (variable
+# FACEOFF_SUMMARY_BUDGET_USD, default $10; the "budget" input below raises it for this run only),
+# publishes the data/notes_* files back to Neon and starts a site rebuild. One read costs about
+# half a cent, so a window of 60 matches is well under a dollar.
+name: Matchup reads
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Write reads for matches up to this many days ahead (today included)"
+        type: string
+        default: "7"
+      max_calls:
+        description: "Most reads to write in this run"
+        type: string
+        default: "60"
+      force:
+        description: "Rewrite reads that already exist too (otherwise only missing or out-of-date ones)"
+        type: boolean
+        default: false
+      budget:
+        description: "Monthly spend cap in USD for this run (empty = the repository variable, default 10)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# the notes queue: it publishes only the data/notes_* files, compare and set
+concurrency:
+  group: notes-facts
+  cancel-in-progress: false
+
+jobs:
+  reads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Build the derived data bundle
+        run: python viewer/build_bundle.py viewer/data-bundle.json
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Write the reads
+        id: reads
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
+          FACEOFF_SUMMARY_BUDGET_USD: ${{ inputs.budget || vars.FACEOFF_SUMMARY_BUDGET_USD }}
+          DAYS: ${{ inputs.days }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          set -o pipefail
+          python collectors/notes_summarize.py --why-only --days "$DAYS" --max-calls "$MAX_CALLS" $FORCE 2>&1 | tee /tmp/reads.txt
+          { echo "### Matchup reads"; echo; echo '```'; tail -n 3 /tmp/reads.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the reads to Neon
+        id: push
+        if: ${{ !cancelled() && steps.reads.outcome != 'skipped' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          rc=0
+          python db/datasync.py push --only notes_ || rc=$?
+          if [ "$rc" = "3" ]; then echo "::warning::a notes file was skipped (a refresh changed it meanwhile): run again"; elif [ "$rc" != "0" ]; then exit "$rc"; fi
+
+      - name: Rebuild the site
+        if: ${{ !cancelled() && steps.push.outputs.changed == 'true' }}
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with these reads"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
