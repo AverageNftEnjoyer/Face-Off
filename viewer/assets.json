@@ -39,7 +39,6 @@
   "stake-ranked-episode-4": "data/raw/media/events/stake-ranked-episode-4.png",
   "1win-private-club-2": "data/raw/media/events/1win-private-club-2.png",
   "stake-ranked-episode-5": "data/raw/media/events/stake-ranked-episode-5.png",
-  "esports-nations-cup-2026": "data/raw/media/events/esports-nations-cup-2026.png",
   "yalla-compass-uae-2026": "data/raw/media/events/yalla-compass-uae-2026.png",
   "stake-ranked-episode-6": "data/raw/media/events/stake-ranked-episode-6.png",
   "extremesland-2026": "data/raw/media/events/extremesland-2026.png"
@@ -3444,102 +3443,6 @@
    "logo_path": "data/raw/media/teams/tyloo.png",
    "logo_dark_path": "data/raw/media/teams/tyloo.png"
   },
-  "Team Argentina": {
-   "page": "Team Argentina",
-   "logo": "Flag of Argentina.svg",
-   "logo_dark": "Flag of Argentina.svg",
-   "location": "Argentina",
-   "region": "South America",
-   "roster": [],
-   "icon": "Flag of Argentina.svg",
-   "icon_dark": "Flag of Argentina.svg",
-   "logo_path": "data/raw/media/teams/team-argentina.svg",
-   "logo_dark_path": "data/raw/media/teams/team-argentina.svg"
-  },
-  "Team Australia": {
-   "page": "Team Australia",
-   "logo": "Flag of Australia.svg",
-   "logo_dark": "Flag of Australia.svg",
-   "location": "Australia",
-   "region": "Oceania",
-   "roster": [],
-   "icon": "Flag of Australia.svg",
-   "icon_dark": "Flag of Australia.svg",
-   "logo_path": "data/raw/media/teams/team-australia.svg",
-   "logo_dark_path": "data/raw/media/teams/team-australia.svg"
-  },
-  "Team Brazil": {
-   "page": "Team Brazil",
-   "logo": "Flag of Brazil.svg",
-   "logo_dark": "Flag of Brazil.svg",
-   "location": "Brazil",
-   "region": "South America",
-   "roster": [],
-   "icon": "Flag of Brazil.svg",
-   "icon_dark": "Flag of Brazil.svg",
-   "logo_path": "data/raw/media/teams/team-brazil.svg",
-   "logo_dark_path": "data/raw/media/teams/team-brazil.svg"
-  },
-  "Team Bulgaria": {
-   "page": "Team Bulgaria",
-   "logo": "Flag of Bulgaria.svg",
-   "logo_dark": "Flag of Bulgaria.svg",
-   "location": "Bulgaria",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Bulgaria.svg",
-   "icon_dark": "Flag of Bulgaria.svg",
-   "logo_path": "data/raw/media/teams/team-bulgaria.svg",
-   "logo_dark_path": "data/raw/media/teams/team-bulgaria.svg"
-  },
-  "Team Canada": {
-   "page": "Team Canada",
-   "logo": "Flag of Canada.svg",
-   "logo_dark": "Flag of Canada.svg",
-   "location": "Canada",
-   "region": "North America",
-   "roster": [],
-   "icon": "Flag of Canada.svg",
-   "icon_dark": "Flag of Canada.svg",
-   "logo_path": "data/raw/media/teams/team-canada.svg",
-   "logo_dark_path": "data/raw/media/teams/team-canada.svg"
-  },
-  "Team Chile": {
-   "page": "Team Chile",
-   "logo": "Flag of Chile.svg",
-   "logo_dark": "Flag of Chile.svg",
-   "location": "Chile",
-   "region": "South America",
-   "roster": [],
-   "icon": "Flag of Chile.svg",
-   "icon_dark": "Flag of Chile.svg",
-   "logo_path": "data/raw/media/teams/team-chile.svg",
-   "logo_dark_path": "data/raw/media/teams/team-chile.svg"
-  },
-  "Team China": {
-   "page": "Team China",
-   "logo": "Flag of the People's Republic of China.svg",
-   "logo_dark": "Flag of the People's Republic of China.svg",
-   "location": "China",
-   "region": "Asia",
-   "roster": [],
-   "icon": "Flag of the People's Republic of China.svg",
-   "icon_dark": "Flag of the People's Republic of China.svg",
-   "logo_path": "data/raw/media/teams/team-china.svg",
-   "logo_dark_path": "data/raw/media/teams/team-china.svg"
-  },
-  "Team Denmark": {
-   "page": "Team Denmark",
-   "logo": "Flag of Denmark.svg",
-   "logo_dark": "Flag of Denmark.svg",
-   "location": "Denmark",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Denmark.svg",
-   "icon_dark": "Flag of Denmark.svg",
-   "logo_path": "data/raw/media/teams/team-denmark.svg",
-   "logo_dark_path": "data/raw/media/teams/team-denmark.svg"
-  },
   "Team Falcons": {
    "page": "Team Falcons",
    "logo": "Team Falcons 2022 full lightmode.png",
@@ -3600,54 +3503,6 @@
    "icon_dark": "Team Falcons 2022 allmode.png",
    "logo_path": "data/raw/media/teams/team-falcons.png",
    "logo_dark_path": "data/raw/media/teams/team-falcons.png"
-  },
-  "Team France": {
-   "page": "Team France",
-   "logo": "Flag of France.svg",
-   "logo_dark": "Flag of France.svg",
-   "location": "France",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of France.svg",
-   "icon_dark": "Flag of France.svg",
-   "logo_path": "data/raw/media/teams/team-france.svg",
-   "logo_dark_path": "data/raw/media/teams/team-france.svg"
-  },
-  "Team Germany": {
-   "page": "Team Germany",
-   "logo": "Flag of Germany.svg",
-   "logo_dark": "Flag of Germany.svg",
-   "location": "Germany",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Germany.svg",
-   "icon_dark": "Flag of Germany.svg",
-   "logo_path": "data/raw/media/teams/team-germany.svg",
-   "logo_dark_path": "data/raw/media/teams/team-germany.svg"
-  },
-  "Team Indonesia": {
-   "page": "Team Indonesia",
-   "logo": "Flag of Indonesia.svg",
-   "logo_dark": "Flag of Indonesia.svg",
-   "location": "Indonesia",
-   "region": "Southeast Asia",
-   "roster": [],
-   "icon": "Flag of Indonesia.svg",
-   "icon_dark": "Flag of Indonesia.svg",
-   "logo_path": "data/raw/media/teams/team-indonesia.svg",
-   "logo_dark_path": "data/raw/media/teams/team-indonesia.svg"
-  },
-  "Team Kazakhstan": {
-   "page": "Team Kazakhstan",
-   "logo": "Flag of Kazakhstan.svg",
-   "logo_dark": "Flag of Kazakhstan.svg",
-   "location": "Kazakhstan",
-   "region": "cis",
-   "roster": [],
-   "icon": "Flag of Kazakhstan.svg",
-   "icon_dark": "Flag of Kazakhstan.svg",
-   "logo_path": "data/raw/media/teams/team-kazakhstan.svg",
-   "logo_dark_path": "data/raw/media/teams/team-kazakhstan.svg"
   },
   "Team Liquid": {
    "page": "Team Liquid",
@@ -3710,54 +3565,6 @@
    "logo_path": "data/raw/media/teams/team-liquid-light.png",
    "logo_dark_path": "data/raw/media/teams/team-liquid-dark.png"
   },
-  "Team Lithuania": {
-   "page": "Team Lithuania",
-   "logo": "Flag of Lithuania.svg",
-   "logo_dark": "Flag of Lithuania.svg",
-   "location": "Lithuania",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Lithuania.svg",
-   "icon_dark": "Flag of Lithuania.svg",
-   "logo_path": "data/raw/media/teams/team-lithuania.svg",
-   "logo_dark_path": "data/raw/media/teams/team-lithuania.svg"
-  },
-  "Team Mexico": {
-   "page": "Team Mexico",
-   "logo": "Flag of Mexico.svg",
-   "logo_dark": "Flag of Mexico.svg",
-   "location": "Mexico",
-   "region": "North America",
-   "roster": [],
-   "icon": "Flag of Mexico.svg",
-   "icon_dark": "Flag of Mexico.svg",
-   "logo_path": "data/raw/media/teams/team-mexico.svg",
-   "logo_dark_path": "data/raw/media/teams/team-mexico.svg"
-  },
-  "Team Mongolia": {
-   "page": "Team Mongolia",
-   "logo": "Flag of Mongolia.svg",
-   "logo_dark": "Flag of Mongolia.svg",
-   "location": "Mongolia",
-   "region": "Asia",
-   "roster": [],
-   "icon": "Flag of Mongolia.svg",
-   "icon_dark": "Flag of Mongolia.svg",
-   "logo_path": "data/raw/media/teams/team-mongolia.svg",
-   "logo_dark_path": "data/raw/media/teams/team-mongolia.svg"
-  },
-  "Team Morocco": {
-   "page": "Team Morocco",
-   "logo": "Flag of Morocco.svg",
-   "logo_dark": "Flag of Morocco.svg",
-   "location": "Morocco",
-   "region": "Africa",
-   "roster": [],
-   "icon": "Flag of Morocco.svg",
-   "icon_dark": "Flag of Morocco.svg",
-   "logo_path": "data/raw/media/teams/team-morocco.svg",
-   "logo_dark_path": "data/raw/media/teams/team-morocco.svg"
-  },
   "Team Nemesis": {
    "page": "Team Nemesis",
    "logo": "Team Nemesis full lightmode.png",
@@ -3819,42 +3626,6 @@
    "logo_path": "data/raw/media/teams/team-nemesis-light.png",
    "logo_dark_path": "data/raw/media/teams/team-nemesis-dark.png"
   },
-  "Team Poland": {
-   "page": "Team Poland",
-   "logo": "Flag of Poland.svg",
-   "logo_dark": "Flag of Poland.svg",
-   "location": "Poland",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Poland.svg",
-   "icon_dark": "Flag of Poland.svg",
-   "logo_path": "data/raw/media/teams/team-poland.svg",
-   "logo_dark_path": "data/raw/media/teams/team-poland.svg"
-  },
-  "Team Romania": {
-   "page": "Team Romania",
-   "logo": "Flag of Romania.svg",
-   "logo_dark": "Flag of Romania.svg",
-   "location": "Romania",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Romania.svg",
-   "icon_dark": "Flag of Romania.svg",
-   "logo_path": "data/raw/media/teams/team-romania.svg",
-   "logo_dark_path": "data/raw/media/teams/team-romania.svg"
-  },
-  "Team South Africa": {
-   "page": "Team South Africa",
-   "logo": "Flag of South Africa.svg",
-   "logo_dark": "Flag of South Africa.svg",
-   "location": "South Africa",
-   "region": "Africa",
-   "roster": [],
-   "icon": "Flag of South Africa.svg",
-   "icon_dark": "Flag of South Africa.svg",
-   "logo_path": "data/raw/media/teams/team-south-africa.svg",
-   "logo_dark_path": "data/raw/media/teams/team-south-africa.svg"
-  },
   "Team Spirit": {
    "page": "Team Spirit",
    "logo": "Team Spirit 2022 full lightmode.png",
@@ -3915,66 +3686,6 @@
    "icon_dark": "Team Spirit 2022 darkmode.png",
    "logo_path": "data/raw/media/teams/team-spirit-light.png",
    "logo_dark_path": "data/raw/media/teams/team-spirit-dark.png"
-  },
-  "Team Turkey": {
-   "page": "Team Turkey",
-   "logo": "Flag of Turkey.svg",
-   "logo_dark": "Flag of Turkey.svg",
-   "location": "Turkey",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of Turkey.svg",
-   "icon_dark": "Flag of Turkey.svg",
-   "logo_path": "data/raw/media/teams/team-turkey.svg",
-   "logo_dark_path": "data/raw/media/teams/team-turkey.svg"
-  },
-  "Team USA": {
-   "page": "Team USA",
-   "logo": "Flag of the United States.svg",
-   "logo_dark": "Flag of the United States.svg",
-   "location": "United States",
-   "region": "North America",
-   "roster": [],
-   "icon": "Flag of the United States.svg",
-   "icon_dark": "Flag of the United States.svg",
-   "logo_path": "data/raw/media/teams/team-usa.svg",
-   "logo_dark_path": "data/raw/media/teams/team-usa.svg"
-  },
-  "Team United Kingdom": {
-   "page": "Team United Kingdom",
-   "logo": "Flag of the United Kingdom.svg",
-   "logo_dark": "Flag of the United Kingdom.svg",
-   "location": "United Kingdom",
-   "region": "Europe",
-   "roster": [],
-   "icon": "Flag of the United Kingdom.svg",
-   "icon_dark": "Flag of the United Kingdom.svg",
-   "logo_path": "data/raw/media/teams/team-united-kingdom.svg",
-   "logo_dark_path": "data/raw/media/teams/team-united-kingdom.svg"
-  },
-  "Team Uzbekistan": {
-   "page": "Team Uzbekistan",
-   "logo": "Flag of Uzbekistan.svg",
-   "logo_dark": "Flag of Uzbekistan.svg",
-   "location": "Uzbekistan",
-   "region": "cis",
-   "roster": [],
-   "icon": "Flag of Uzbekistan.svg",
-   "icon_dark": "Flag of Uzbekistan.svg",
-   "logo_path": "data/raw/media/teams/team-uzbekistan.svg",
-   "logo_dark_path": "data/raw/media/teams/team-uzbekistan.svg"
-  },
-  "Team Vietnam": {
-   "page": "Team Vietnam",
-   "logo": "Flag of Vietnam.svg",
-   "logo_dark": "Flag of Vietnam.svg",
-   "location": "Vietnam",
-   "region": "Southeast Asia",
-   "roster": [],
-   "icon": "Flag of Vietnam.svg",
-   "icon_dark": "Flag of Vietnam.svg",
-   "logo_path": "data/raw/media/teams/team-vietnam.svg",
-   "logo_dark_path": "data/raw/media/teams/team-vietnam.svg"
   },
   "Team Vitality": {
    "page": "Team Vitality",
@@ -4653,11 +4364,6 @@
    "path": "data/raw/media/teams/cybershoke-esports-light.png",
    "dark_path": "data/raw/media/teams/cybershoke-esports-dark.png"
   },
-  "CarritoSpain": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/carritospain.webp",
-   "dark_path": "data/raw/media/teams/carritospain.webp"
-  },
   "Chaos Gaming (Chinese team)": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/chaos-gaming-chinese-team.png",
@@ -5073,11 +4779,6 @@
    "path": "data/raw/media/teams/nordic-partners-gaming-light.png",
    "dark_path": "data/raw/media/teams/nordic-partners-gaming-dark.png"
   },
-  "North Macedonia": {
-   "file": "Flag of North Macedonia 4 by 3.png",
-   "path": "data/raw/media/teams/north-macedonia.png",
-   "dark_path": "data/raw/media/teams/north-macedonia.png"
-  },
   "Not A Squad Esports": {
    "file": "Nas Esports allmode.png",
    "path": "data/raw/media/teams/not-a-squad-esports.png",
@@ -5263,45 +4964,10 @@
    "path": "data/raw/media/teams/team-aether.png",
    "dark_path": "data/raw/media/teams/team-aether.png"
   },
-  "Team Czech Republic": {
-   "file": "Flag of Czechia 4 by 3.png",
-   "path": "data/raw/media/teams/team-czech-republic.png",
-   "dark_path": "data/raw/media/teams/team-czech-republic.png"
-  },
-  "Team Hungary": {
-   "file": "Flag of Hungary 4 by 3.png",
-   "path": "data/raw/media/teams/team-hungary.png",
-   "dark_path": "data/raw/media/teams/team-hungary.png"
-  },
-  "Team Israel": {
-   "file": "Flag of Israel 4 by 3.png",
-   "path": "data/raw/media/teams/team-israel.png",
-   "dark_path": "data/raw/media/teams/team-israel.png"
-  },
-  "Team Kosovo": {
-   "file": "Flag of Kosovo 4 by 3.png",
-   "path": "data/raw/media/teams/team-kosovo.png",
-   "dark_path": "data/raw/media/teams/team-kosovo.png"
-  },
-  "Team Latvia": {
-   "file": "Flag of Latvia 4 by 3.png",
-   "path": "data/raw/media/teams/team-latvia.png",
-   "dark_path": "data/raw/media/teams/team-latvia.png"
-  },
-  "Team Serbia": {
-   "file": "Flag of Serbia 4 by 3.png",
-   "path": "data/raw/media/teams/team-serbia.png",
-   "dark_path": "data/raw/media/teams/team-serbia.png"
-  },
   "Team Spirit Academy": {
    "file": "Team Spirit Academy 2021 darkmode.png",
    "path": "data/raw/media/teams/team-spirit-academy-light.png",
    "dark_path": "data/raw/media/teams/team-spirit-academy-dark.png"
-  },
-  "Team Ukraine": {
-   "file": "Flag of Ukraine 4 by 3.png",
-   "path": "data/raw/media/teams/team-ukraine.png",
-   "dark_path": "data/raw/media/teams/team-ukraine.png"
   },
   "Team Unitronic": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -5571,7 +5237,6 @@
   "at": "data/raw/media/flags/at.png",
   "au": "data/raw/media/flags/au.png",
   "ba": "data/raw/media/flags/ba.png",
-  "be": "data/raw/media/flags/be.png",
   "bg": "data/raw/media/flags/bg.png",
   "br": "data/raw/media/flags/br.png",
   "by": "data/raw/media/flags/by.png",
@@ -5619,7 +5284,6 @@
   "us": "data/raw/media/flags/us.png",
   "uy": "data/raw/media/flags/uy.png",
   "uz": "data/raw/media/flags/uz.png",
-  "vn": "data/raw/media/flags/vn.png",
   "xk": "data/raw/media/flags/xk.png",
   "xx": null,
   "za": "data/raw/media/flags/za.png"
