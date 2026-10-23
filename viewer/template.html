@@ -5453,7 +5453,12 @@ function evHead(o) {
   const src = o.ev && IMG.events[o.ev.slug];
   if (!src) return `<span class="ho-fmt">${esc(o.evName)}</span>`;
   const stage = o.evName.split(" • ").slice(1).join(" • ");
-  return `<span class="ho-evh"><img class="ho-evlogo" src="${src}" alt="${esc(o.ev.name)}" title="${esc(o.ev.name)}" decoding="sync">${stage ? `<span class="ho-evst">${esc(stage)}</span>` : ""}</span>`;
+  // optical size: every logo gets about the same area, not the same box, so a wide wordmark (EWC) or a dense
+  // one (FPG) is not oversized and a tall emblem (Asian Champions League) is not shrunk to nothing.
+  // k scales the height from the box (var(--evh)); a 2.16:1 logo (PGL) sits at 0.78 of it.
+  const r = (IMG.evar || {})[o.ev.slug], k = r ? Math.min(1.35, .78 * Math.pow(2.16 / r, .6)) : 1;
+  const fit = r ? ` style="height:calc(var(--evh) * ${k.toFixed(3)});width:auto;max-width:min(100%, calc(var(--evh) * 2.3))"` : "";
+  return `<span class="ho-evh"><img class="ho-evlogo" src="${src}" alt="${esc(o.ev.name)}" title="${esc(o.ev.name)}" decoding="sync"${fit}>${stage ? `<span class="ho-evst">${esc(stage)}</span>` : ""}</span>`;
 }
 
 function hoStand(top) {

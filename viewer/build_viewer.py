@@ -950,6 +950,19 @@ def media_files(sub):
             if os.path.splitext(fn)[1].lower() in ImageWriter.EXTS}
 
 
+def image_ratio(path):
+    """width / height of a PNG, from its IHDR header (stdlib only, so it runs on Vercel); None otherwise."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(24)
+    except OSError:
+        return None
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    return round(w / h, 3) if w and h else None
+
+
 def event_colors(assets):
     """{event slug: "#rrggbb"}: the first saturated colour of each event logo (PNG only);
     an all-white or grey logo has none and the page falls back to its accent."""
@@ -1059,6 +1072,8 @@ def main(out_path):
         "maps": {mp: imw.url(v["path"]) for mp, v in assets["maps"].items()},
         "flags": {c: imw.url(p) for c, p in assets["flags"].items() if p},
         "events": {s: imw.url(p) for s, p in assets["event_logos"].items() if p},
+        # each event logo's width / height: the page sizes logos by area, not by one box (template evHead)
+        "evar": {s: r for s, p in assets["event_logos"].items() if p and (r := image_ratio(os.path.join(ROOT, p)))},
         # tournament art: data/raw/media/art/events/<event slug>.<ext> supplied by hand for one event,
         # else key art generated from the event logo's colours (event_art), else map art from the pool
         "evart": media_dir("events"),
