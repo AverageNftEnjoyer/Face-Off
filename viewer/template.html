@@ -5339,7 +5339,7 @@ function hoTabs(bo, fixed = false) {
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
-  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2><p>Each team's win rate on the map and how many maps that is based on, ${when}. Tap a map for the full veto.</p></div></header>`;
+  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2></div></header>`;
   if (!V) return `<section class="ho-p ho-veto">${head}<p class="empty">This map pool has fewer than five maps, so there is no best-of-five veto to simulate.</p></section>`;
   const cards = V.veto.map((s, i) => {
     const who = s.side === "A" ? a : s.side === "B" ? b : null;
