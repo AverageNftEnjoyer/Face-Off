@@ -3454,14 +3454,6 @@
    "region": "Oceania",
    "roster": [
     {
-     "id": "chelleos",
-     "name": "Michael Hawkins",
-     "flag": "nz",
-     "igl": true,
-     "role": "",
-     "joined": "2022-10-23"
-    },
-    {
      "id": "rekonz",
      "name": "Daniel Mort",
      "flag": "au",
@@ -3476,14 +3468,6 @@
      "igl": false,
      "role": "",
      "joined": "2026-01-??"
-    },
-    {
-     "id": "damyo",
-     "name": "Damon Portelli",
-     "flag": "au",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-12"
     },
     {
      "id": "foggers",
@@ -5728,6 +5712,7 @@
   "at": "data/raw/media/flags/at.png",
   "au": "data/raw/media/flags/au.png",
   "ba": "data/raw/media/flags/ba.png",
+  "be": "data/raw/media/flags/be.png",
   "bg": "data/raw/media/flags/bg.png",
   "br": "data/raw/media/flags/br.png",
   "by": "data/raw/media/flags/by.png",
@@ -5776,6 +5761,7 @@
   "us": "data/raw/media/flags/us.png",
   "uy": "data/raw/media/flags/uy.png",
   "uz": "data/raw/media/flags/uz.png",
+  "vn": "data/raw/media/flags/vn.png",
   "xk": "data/raw/media/flags/xk.png",
   "xx": null,
   "za": "data/raw/media/flags/za.png"
