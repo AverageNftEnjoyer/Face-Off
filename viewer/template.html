@@ -4479,6 +4479,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const mapDay = pred => (pred && pred.dy) || daysBefore(DATA.as_of, -1);
 // map_record.record(): {counted, all: {map: [won, n]}, events: {map: [[event, won, n, ref]]}, maps: [counted, all], coverage}
 const MAPLOG_CACHE = {};
+const EV_NAME = Object.fromEntries((DATA.events || []).map(e => [e.name, e]));   // the maplog names events by name
 function mapLog(t, day, win = MAP_WIN) {
   const key = `${t}|${day}|${win}`;
   if (MAPLOG_CACHE[key]) return MAPLOG_CACHE[key];
@@ -4491,11 +4492,14 @@ function mapLog(t, day, win = MAP_WIN) {
       if (d < lo || d >= hi) continue;
       const mp = L.mp[m];
       for (const k of ref ? ["all"] : ["all", "counted"]) { const r = out[k][mp] || (out[k][mp] = [0, 0]); r[0] += won; r[1] += 1; }
-      const kk = `${mp}\u0000${L.ev[e]}\u0000${ref}`, r = ev[kk] || (ev[kk] = [0, 0]); r[0] += won; r[1] += 1;
+      const kk = `${mp}\u0000${L.ev[e]}\u0000${ref}`, r = ev[kk] || (ev[kk] = [0, 0, d]); r[0] += won; r[1] += 1; if (d > r[2]) r[2] = d;
       out.maps[1] += 1; if (!ref) out.maps[0] += 1;
     }
-    for (const [kk, [w, n]] of Object.entries(ev)) { const [mp, e, ref] = kk.split("\u0000"); (out.events[mp] = out.events[mp] || []).push([e, w, n, +ref]); }
-    for (const l of Object.values(out.events)) l.sort((x, y) => x[3] - y[3] || y[2] - x[2] || x[0].localeCompare(y[0]));
+    for (const [kk, [w, n, last]] of Object.entries(ev)) { const [mp, e, ref] = kk.split("\u0000"); (out.events[mp] = out.events[mp] || []).push([e, w, n, +ref, last]); }
+    // most recent activity first: an event still running (the team has played there, it is not finished)
+    // above finished ones, then the last day the team played there, newest first
+    const going = e => { const x = EV_NAME[e]; return x && x.status !== "finished" ? 1 : 0; };
+    for (const l of Object.values(out.events)) l.sort((x, y) => going(y[0]) - going(x[0]) || y[4] - x[4] || x[3] - y[3] || y[2] - x[2] || x[0].localeCompare(y[0]));
     if (out.maps[1]) out.coverage = out.maps[0] / out.maps[1];
   }
   return (MAPLOG_CACHE[key] = out);
@@ -4512,7 +4516,7 @@ function mapRefText(rec, mp) {
   if (!a || a[1] <= c[1]) return "";
   return `${MAP_REF}: ${plural(a[1], "map")} · ${a[0]}-${a[1] - a[0]} · ${MAP_REF_NOTE}`;
 }
-// which tournaments a map's games came from, counted first
+// which tournaments a map's games came from, the one played most recently first
 const covPct = c => c == null ? "no maps" : `${Math.round(c * 100)}%`;
 // the veto header's coverage line and the low-coverage flag (either team below MAP_LOW_COV)
 // teams whose maps are mostly outside the counted events: one line each, for Notes or under a map table

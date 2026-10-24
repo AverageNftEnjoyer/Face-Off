@@ -454,6 +454,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-24**: The map spotlight's per-team Tournaments list (`mapLog` events) lists the most recent first: an event still running above finished ones, then the last day the team played there, newest first (it was sorted by maps played, so a finished event could sit above the one the team is playing now).
 - **2026-10-24**: Coming up / Upcoming Picks arrows step to the exact start of the next card (or page of cards); scrolling by the row's width stopped between two cards on phones.
 - **2026-10-24**: Analytics tab: the Map pool sub-tab ("Map by map", `anMaps`) is gone, it repeated the map numbers shown elsewhere; Analytics keeps Matchup and Recent form.
 - **2026-10-23**: The Coming up / Upcoming Picks arrows hold the page where it is while the card row scrolls (iOS Safari could jump to the top of a match page).
