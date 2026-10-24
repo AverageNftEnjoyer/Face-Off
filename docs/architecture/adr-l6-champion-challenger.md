@@ -122,6 +122,14 @@ flip, never a code change or a deploy.
     completes one full shadow → decision cycle at zero model risk. The
     rejection bans nothing: the null's config is the champion's, so it
     tests no hypothesis.
+    **Amendment (2026-10-24, the owner):** the null must equal the champion
+    in force. When the champion's config changes in code (champion version 0
+    is `predictor.CONFIG`, so a direct edit moves it; this is not a
+    promotion), the active null no longer equals it and every paired match
+    would read as a defect. `ledger_cc.refresh_null` then retires that null
+    (no decision, nothing banned) and admits a fresh null
+    (`null-<hash8>`) on the champion in force; its paired count starts at 0.
+    Thresholds and every other rule are unchanged.
 11. **Flags and rollback.**
     - `ledger_cc.CONFIG["champion_challenger_enabled"]` off: no shadow
       entries, no evaluations, no decisions. The champion and every

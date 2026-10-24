@@ -371,8 +371,9 @@ jobs:
       # fails only when a live page has stayed stale for 30 minutes: one refusal is
       # healed by the 15-minute live refresh (validate.yml also starts it at once),
       # so a red run means Liquipedia kept refusing (the data is still published above)
-      - name: Fail loudly if a live page could not be refreshed
+      - name: Live pages are current
         id: stale
+        continue-on-error: true
         run: |
           set -o pipefail
           python pipeline/daily_refresh.py --check-status --max-stale-minutes 30 2>&1 | tee /tmp/steplog-stale.txt
@@ -386,6 +387,7 @@ jobs:
       - name: Check the roster data is current
         id: rosters
         if: ${{ !cancelled() && steps.refresh.outcome == 'success' }}
+        continue-on-error: true
         run: |
           set -o pipefail
           python checks/roster_freshness.py 2>&1 | tee /tmp/roster.txt /tmp/steplog-rosters.txt
@@ -421,6 +423,7 @@ jobs:
       - name: Check the context data is current
         id: context
         if: ${{ !cancelled() && steps.refresh.outcome == 'success' }}
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -502,29 +505,40 @@ jobs:
               --body-file /tmp/issue.md --label data-pipeline
           fi
 
-      - name: Fail loudly if played matches are missing from the data
-        if: ${{ !cancelled() && steps.complete.outcome == 'failure' }}
+      # The run is never red for a problem that did not stop the publish: a soft step that
+      # failed (the ledger, the calibration refit, champion / challenger, a live page still
+      # stale) is a warning on the run and one "Daily refresh needs attention" issue, which
+      # each later run with the same problem comments on. Red is left for a run that could
+      # not publish (the refresh crashed or the data gates held the data back).
+      - name: Open an issue when a step needs attention
+        if: ${{ !cancelled() && (steps.ledger.outcome == 'failure' || steps.refit.outcome == 'failure' || steps.cc_shadow.outcome == 'failure' || steps.cc_control.outcome == 'failure' || steps.stale.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LEDGER: ${{ steps.ledger.outcome }}
+          REFIT: ${{ steps.refit.outcome }}
+          CC: ${{ (steps.cc_shadow.outcome == 'failure' || steps.cc_control.outcome == 'failure') && 'failure' || 'success' }}
+          STALE: ${{ steps.stale.outcome }}
         run: |
-          echo "::error::finished matches are missing from the rated data (see the step 'Played matches are all in the data' and the issue it opened); the data was still published"
-          exit 1
-
-      - name: Fail loudly if the prediction ledger step failed
-        if: ${{ !cancelled() && steps.ledger.outcome == 'failure' }}
-        run: |
-          echo "::error::the prediction ledger step failed (its log is in the step above); the data was still published"
-          exit 1
-
-      - name: Fail loudly if the calibration refit failed
-        if: ${{ !cancelled() && steps.refit.outcome == 'failure' }}
-        run: |
-          echo "::error::the calibration refit failed (its log is in the step above); the map in force stays and the data was still published"
-          exit 1
-
-      - name: Fail loudly if the champion / challenger steps failed
-        if: ${{ !cancelled() && (steps.cc_shadow.outcome == 'failure' || steps.cc_control.outcome == 'failure') }}
-        run: |
-          echo "::error::a champion / challenger step failed (its log is in the steps above); the champion in force stays and the data was still published"
-          exit 1
+          {
+            echo "Steps that need a look (the data was still published). Run: $RUN_URL"
+            echo
+            [ "$LEDGER" = "failure" ] && { echo "- **Prediction ledger**: the record / score / verify step failed"; tail -n 15 /tmp/steplog-ledger.txt 2>/dev/null | sed 's/^/    /'; }
+            [ "$REFIT" = "failure" ] && { echo "- **Calibration refit**: failed; the map in force stays"; tail -n 15 /tmp/steplog-refit.txt 2>/dev/null | sed 's/^/    /'; }
+            [ "$CC" = "failure" ] && { echo "- **Champion / challenger**: failed; the champion in force stays"; tail -n 15 /tmp/steplog-cc_control.txt /tmp/steplog-cc_shadow.txt 2>/dev/null | sed 's/^/    /'; }
+            [ "$STALE" = "failure" ] && { echo "- **Live pages**: Liquipedia refused a live tournament page for 30+ minutes; the site shows older results"; tail -n 5 /tmp/steplog-stale.txt 2>/dev/null | sed 's/^/    /'; }
+            true
+          } > /tmp/issue.md
+          cat /tmp/issue.md
+          echo "::warning::a soft step needs attention (see the issue); the data was published and the run stays green"
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          existing=$(gh issue list --label data-pipeline --state open --search "Daily refresh needs attention in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Daily refresh needs attention ($(date -u +%Y-%m-%d))" --body-file /tmp/issue.md --label data-pipeline
+          fi
 
       # Why the run is red, on the run page (no admin log access needed): failed steps
       # with their last output lines, and any step the refresh skipped.

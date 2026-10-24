@@ -133,6 +133,34 @@ def active(reg):
     return next((v for v in (reg or {}).get("variants", []) if v["status"] == "active"), None)
 
 
+def refresh_null(reg, champ, now, log=print):
+    """-> (registry, the active variant or None). The null control must equal the champion
+    in force; it carries the champion's config at its admission. When the champion's
+    config has since changed in code (predictor.CONFIG edited, champion version 0 moves
+    with it; not a promotion), the old null differs from the champion by construction and
+    every paired match would read as a pipeline defect. That null is retired (no
+    decision, nothing banned: it tested no hypothesis) and a fresh null is admitted on
+    the champion in force; its paired count starts at 0, like any new variant."""
+    v = active(reg)
+    if v is None or v["delta"] or v.get("role") != "challenger" or v["config_hash"] == champ["config_hash"]:
+        return reg, v
+    reg = copy.deepcopy(reg)
+    v = active(reg)
+    at = iso(now)
+    v.update(status="retired", role=None, decided_at=at)
+    _hist(v, at, f"retired: the champion's config changed in code ({v['config_hash'][:12]} -> "
+                 f"{champ['config_hash'][:12]}); a fresh null control replaces it")
+    base, vid, i = f"{NULL_ID}-{champ['config_hash'][:8]}", None, 1
+    while vid is None or CH.variant(reg, vid):
+        vid, i = (base if i == 1 else f"{base}-{i}"), i + 1
+    nv = _record(vid, "null control (empty delta) on the champion in force, after a config change in code", {},
+                 copy.deepcopy(champ["config"]), "active", "challenger", at)
+    reg["variants"].append(nv)
+    log(f"::notice::champion/challenger: the champion's config changed in code; null control {v['variant_id']} "
+        f"retired, {vid} admitted ({nv['config_hash'][:12]}), paired count from 0")
+    return reg, nv
+
+
 def admit(reg, pointer, vid, description, delta, now):
     """-> (registry, pointer, the new record). Raises ValueError when the
     admission is refused (an illegal delta, a banned config, a used id)."""
@@ -388,7 +416,7 @@ def control(entries, reg, pointer, decisions, now, log=print):
         return reg, pointer, decisions, [], None
     made, ev = [], None
     champ = CH.resolve(pointer, reg)
-    v = active(reg)
+    reg, v = refresh_null(reg, champ, now, log)
     at = iso(now)
     if v is not None:
         ev = evaluate(entries, v, champ, now)
@@ -528,8 +556,17 @@ def run_shadow(bundle_path, ledger=LC.LEDGER):
         why = LRF.checkpoint_problem(ledger)
         if why:
             return [why], "champion/challenger: nothing done"
-    commission(LS.read(ledger), datetime.now(timezone.utc))
-    reg, _, _ = read_state()
+    now = datetime.now(timezone.utc)
+    commission(LS.read(ledger), now)
+    reg, pointer, _ = read_state()
+    if reg is not None:   # shadow only with a null that equals the champion in force
+        try:
+            reg2, _ = refresh_null(reg, CH.resolve(pointer, reg), now)
+            if reg2 is not reg:
+                LS.write_json(reg2, CH.REGISTRY_PATH)
+                reg = reg2
+        except KeyError:
+            pass       # an unusable pointer: run_control reports it
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
     recs, rep = shadow(bundle, LS.read(ledger), reg)

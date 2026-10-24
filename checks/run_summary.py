@@ -29,9 +29,9 @@ TAIL = 30
 def summary(steps, title, logdir="/tmp", status_path=None):
     """-> markdown for the run page."""
     failed = [k for k, v in (steps or {}).items() if (v or {}).get("outcome") == "failure"]
-    lines = [f"### {title}: {'failed' if failed else 'passed'}", ""]
+    lines = [f"### {title}: {'needs attention' if failed else 'passed'}", ""]
     for k in failed:
-        lines.append(f"**Failed step:** `{k}`")
+        lines.append(f"**Step that needs attention:** `{k}`")
         p = os.path.join(logdir, f"steplog-{k}.txt")
         if os.path.exists(p):
             with open(p, encoding="utf-8", errors="replace") as f:
