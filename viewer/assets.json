@@ -149,7 +149,7 @@
      "name": "Andrey Yasinskiy",
      "flag": "ru",
      "igl": false,
-     "role": "Loan",
+     "role": "",
      "joined": "2026-08-01"
     },
     {
@@ -5613,6 +5613,11 @@
    "path": "data/raw/media/teams/lavked-light.png",
    "dark_path": "data/raw/media/teams/lavked-dark.png"
   },
+  "maestro (Korean team)": {
+   "file": "Maestro KR allmode.png",
+   "path": "data/raw/media/teams/maestro-korean-team.png",
+   "dark_path": "data/raw/media/teams/maestro-korean-team.png"
+  },
   "mellren": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/mellren-light.png",
@@ -5713,6 +5718,7 @@
   "id": "data/raw/media/flags/id.png",
   "il": "data/raw/media/flags/il.png",
   "iq": "data/raw/media/flags/iq.png",
+  "kr": "data/raw/media/flags/kr.png",
   "kz": "data/raw/media/flags/kz.png",
   "lb": "data/raw/media/flags/lb.png",
   "lt": "data/raw/media/flags/lt.png",
