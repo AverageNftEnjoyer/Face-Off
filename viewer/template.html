@@ -8897,7 +8897,15 @@ document.addEventListener("click", e => {
       // on a match page, where the row sits lower than on Home. Hold the page where it was until the row settles.
       const y = scrollY, until = performance.now() + 900;
       const hold = () => { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); if (performance.now() < until) requestAnimationFrame(hold); };
-      sc.scrollBy({ left: +pg.dataset.cupg * sc.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      // step to the exact start of the next page of cards (a card is the row's width plus a gap, so scrolling by
+      // the row's width stopped between two cards; iOS Safari then left it there, half a card each side)
+      const cards = [...sc.children], r0 = sc.getBoundingClientRect(), pl = parseFloat(getComputedStyle(sc).paddingLeft) || 0;
+      const pos = cards.map(c => sc.scrollLeft + c.getBoundingClientRect().left - r0.left - pl);
+      const cw = cards.length ? cards[0].getBoundingClientRect().width : sc.clientWidth, gap = cards.length > 1 ? pos[1] - pos[0] - cw : 0;
+      const per = Math.max(1, Math.floor((sc.clientWidth + gap + 1) / (cw + gap)));
+      const at = Math.max(0, pos.findIndex(x => x >= sc.scrollLeft - 2));
+      const to = Math.max(0, Math.min(cards.length - 1, at + +pg.dataset.cupg * per));
+      sc.scrollTo({ left: Math.min(pos[to] || 0, sc.scrollWidth - sc.clientWidth), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       requestAnimationFrame(hold);
     }
     return;
