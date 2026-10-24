@@ -84,6 +84,13 @@ jobs:
         id: local
         run: python db/datasync.py local
 
+      # (after the change check: its report file must not count as a data change)
+      # the daily refresh's completeness check, as warnings only here (this runs every
+      # 15 minutes; the daily run opens the issue): a played match missing from the data
+      - name: Played matches are all in the data
+        if: ${{ steps.refresh.outcome == 'success' }}
+        run: python checks/results_complete.py || echo "::warning::finished matches are missing from the rated data; the daily refresh will open an issue if they stay missing"
+
       - name: Data quality gates
         id: gates
         if: ${{ steps.local.outputs.dirty == 'true' }}

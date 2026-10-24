@@ -113,6 +113,18 @@ jobs:
           set -o pipefail
           python checks/data_gates.py --old-store 2>&1 | tee /tmp/gates.json /tmp/steplog-gates.txt
 
+      # Every finished match on a running or recent S/A tournament page must be in the
+      # rated data (checks/results_complete.py): the two page parsers disagreeing would
+      # silently drop a played match from Elo, map records and the veto, for any event.
+      # Never blocks the publish; a gap fails the run and opens an issue (steps below).
+      - name: Played matches are all in the data
+        id: complete
+        if: ${{ steps.refresh.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python checks/results_complete.py 2>&1 | tee /tmp/steplog-complete.txt
+
       # The viewer renders exclusively from the bundle (gitignored; Vercel
       # rebuilds it via buildCommand). Building it here validates the bundle
       # before the site-build check below, which consumes it.
@@ -466,6 +478,35 @@ jobs:
             gh issue create --title "B-tier coverage gaps ($(date -u +%Y-%m-%d))" \
               --body-file /tmp/issue.md --label data-pipeline
           fi
+
+      - name: Open an issue when played matches are missing from the data
+        if: ${{ !cancelled() && steps.complete.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          {
+            echo "Finished matches on a tournament page are missing from data/matches.json, so they count for nothing (Elo, map records, the veto, recent results). Run: $RUN_URL"
+            echo
+            echo '```'
+            python -c "import json; r=json.load(open('data/results_coverage.json')); [print(x['event'], x['day'], ' vs '.join(x['teams']), x['score'], x['page']) for x in r['missing'][:60]]"
+            echo '```'
+          } > /tmp/issue.md
+          existing=$(gh issue list --label data-pipeline --state open --search "Played matches missing in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Played matches missing from the data ($(date -u +%Y-%m-%d))" \
+              --body-file /tmp/issue.md --label data-pipeline
+          fi
+
+      - name: Fail loudly if played matches are missing from the data
+        if: ${{ !cancelled() && steps.complete.outcome == 'failure' }}
+        run: |
+          echo "::error::finished matches are missing from the rated data (see the step 'Played matches are all in the data' and the issue it opened); the data was still published"
+          exit 1
 
       - name: Fail loudly if the prediction ledger step failed
         if: ${{ !cancelled() && steps.ledger.outcome == 'failure' }}
