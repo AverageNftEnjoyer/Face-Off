@@ -454,6 +454,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-24**: Analytics tab: the Map pool sub-tab ("Map by map", `anMaps`) is gone, it repeated the map numbers shown elsewhere; Analytics keeps Matchup and Recent form.
 - **2026-10-23**: The Coming up / Upcoming Picks arrows hold the page where it is while the card row scrolls (iOS Safari could jump to the top of a match page).
 - **2026-10-23**: Stats, Teams & best calls: the three columns line up row for row (same title, toolbar strip, header row, row height and page size; Most consistent and Best calls gain column headers); Every team's headers explain themselves on hover or focus (`TEAM_COLS`). Home's "Coming up" is now "Upcoming Picks".
 - **2026-10-23**: Finished-match page: the top panel shows that series' maps (`hoMapsPlayed`: one tile a map with its art, name, both logos and the score, the winner lit in its colour, OT tagged) instead of the tournament's other matches; Overview puts the Recap where the simulated veto sits (`recapPanel`) and keeps The Read exactly as before the match (`matchNotes(..., pre)`); the Overview box takes its own height there. Pre-match pages and Home are unchanged.

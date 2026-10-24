@@ -3208,7 +3208,7 @@ a.pl-team:hover { background: var(--raise); }
 .tc-bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line2); }
 .tc-tm { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; }
 .tc-tm:hover span { text-decoration: underline; }
-.tc-lay .logo.sm, .an-2 .logo.sm, .an-maps .logo.sm { width: 1.5rem; height: 1.5rem; }
+.tc-lay .logo.sm, .an-2 .logo.sm { width: 1.5rem; height: 1.5rem; }
 .tc-rec .wl { width: 1.5rem; height: 1.5rem; }
 .tc-hi { font-weight: 700; color: var(--text); }
 .tc-ev { color: var(--dim); max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
@@ -3256,7 +3256,6 @@ a.pl-team:hover { background: var(--raise); }
 .an-2 > *, .tc-lay .ho-p { min-width: 0; }
 .an-2 .tc-mth { width: 2.6rem; height: 1.5rem; }
 .an-note { font-size: .82rem; color: var(--dim); border-left: 3px solid var(--line2); padding: .35rem .7rem; }
-.an-maps tr.an-play td:first-child { box-shadow: inset 3px 0 0 var(--acc); }
 .an-v { font-weight: 700; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; margin-right: .45rem; }
 .an-v.an-vb { color: var(--dim); } .an-v.an-vp { color: var(--text); } .an-v.an-vd { color: var(--acc); }
 .an-sc > .tc-bar { display: inline-block; width: 3.2rem; vertical-align: middle; }
@@ -8564,39 +8563,6 @@ function anWhy(pred, a, b, sa, sb, o, bo, pool) {
     <ul>${anReasons(x, y, sx, sy, px, bo, rfY, pool).map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
   return `<div class="grid2 an-2">${card(a, b, sa, sb, pa, rf.b, "an-a")}${card(b, a, sb, sa, pa == null ? null : 1 - pa, rf.a, "an-b")}</div>`;
 }
-function anMaps(a, b, sa, sb, pool, V) {
-  const A = shortName(a), B = shortName(b);
-  const step = m => V && V.veto ? V.veto.find(s => s.map === m) : null;
-  const day = daysBefore(DATA.as_of, -1), la = mapLog(a, day, 180), lb = mapLog(b, day, 180);
-  const rate = (v, cls, on, t, lg, m) => {
-    const ref = mapRefText(lg, m), tip = `${t}, ${m} (180 days): ${mapCountedText(v && v.n ? [v.w, v.n] : null)}${ref ? `\n${ref}` : ""}`;
-    if (!v || !v.n) return `<span class="dim" title="${esc(tip)}">-</span>`;
-    return v.n < MAP_MIN ? `<span class="dim" title="${esc(tip)}">${plural(v.n, "map")}</span>`
-      : `<span title="${esc(tip)}"><small>${v.n}</small> <b class="${on ? cls : ""}">${tcPct(v.w, v.n)}</b></span>`;
-  };
-  const hc = v => v && v.n ? `${v.hw == null ? "-" : v.hw.toFixed(1)} / ${v.hl == null ? "-" : v.hl.toFixed(1)}` : `<span class="dim">-</span>`;
-  const sides = v => v && v.ct && v.ct[1] ? `${tcPct(v.ct[0], v.ct[1])} / ${tcPct(v.t[0], v.t[1])}` : `<span class="dim">-</span>`;
-  const rows = pool.map(m => {
-    const va = (sa.maps || {})[m], vb = (sb.maps || {})[m], s = step(m);
-    const ok = va && vb && va.n >= MAP_MIN && vb.n >= MAP_MIN, d = ok ? va.w / va.n - vb.w / vb.n : 0;
-    const edge = !ok ? `<span class="dim">few maps</span>` : Math.abs(d) < .05 ? `<span class="dim">even</span>` : `<b class="${d > 0 ? "ct" : "t"}">${esc(d > 0 ? A : B)} +${Math.round(Math.abs(d) * 100)}</b>`;
-    let mdl = `<span class="dim">-</span>`;
-    if (s) {
-      const who = s.side === "A" ? A : s.side === "B" ? B : "";
-      const i = V.maps ? V.maps.indexOf(m) : -1, p = i >= 0 && V.map_p ? V.map_p[i] : null;
-      mdl = `<span class="an-v ${s.verb === "bans" ? "an-vb" : s.verb === "picks" ? "an-vp" : "an-vd"}">${s.verb === "decider" ? "Decider" : `${esc(who)} ${s.verb === "bans" ? "ban" : "pick"}`}</span>${p != null ? `<small>${esc(A)} ${pct(p)}</small>` : ""}`;
-    }
-    return `<tr class="${s && s.verb !== "bans" ? "an-play" : ""}"><td><span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b></span></td>
-      <td class="n">${rate(va, "ct", ok && d > 0, a, la, m)}</td><td class="n">${rate(vb, "t", ok && d < 0, b, lb, m)}</td><td>${edge}</td><td class="an-m">${mdl}</td>
-      <td class="n">${hc(va)}</td><td class="n">${hc(vb)}</td><td class="n">${sides(va)}</td><td class="n">${sides(vb)}</td></tr>`;
-  }).join("");
-  return `<section class="ho-p an-maps">${tcHead("Map by map", "180 days", ICON.pools)}
-    <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>Map</th><th class="n ct">${esc(A)} win</th><th class="n t">${esc(B)} win</th><th>Edge</th><th>Model veto</th>
-      <th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(A)} handicap</th><th class="n" title="Average rounds conceded in maps won / rounds won in maps lost">${esc(B)} handicap</th>
-      <th class="n" title="Share of regulation rounds won on CT / on T">${esc(A)} CT / T</th><th class="n" title="Share of regulation rounds won on CT / on T">${esc(B)} CT / T</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-    <p class="tc-foot">Win: maps (small) · win %; under ${MAP_MIN} maps, count only. Hover for all events (ref). Edge: ${MAP_MIN}+ maps each, gap in points. Handicap: average rounds conceded in wins / rounds won in losses. Model veto: the simulated veto for this format; the percentage is ${esc(A)}'s chance on that map.</p></section>`;
-}
 function anScores(pred, a, b, sa, sb) {
   const A = shortName(a), B = shortName(b);
   const ta = TC_SL.reduce((x, [k]) => x + (sa.sl[k] || 0), 0), tb = TC_SL.reduce((x, [k]) => x + (sb.sl[k] || 0), 0);
@@ -8616,7 +8582,7 @@ function anPast(n, s, cls) {
   return `<section class="ho-p an-past ${cls}"><header class="ho-h">${logo(n, "sm")}<div><h2>${esc(shortName(n))} <small>${rows.length ? "last 3 months" : "latest series"}</small></h2>
     <p>Won ${w} of ${list.length}${avg ? `, average opponent Elo ${avg}` : ""}${T[n] && T[n].elo ? ` (own Elo ${T[n].elo})` : ""}</p></div></header>${tcRecent(list, T[n] ? T[n].elo : null)}</section>`;
 }
-const AN_SUBS = [["why", "Matchup"], ["maps", "Map pool"], ["past", "Recent form"]];
+const AN_SUBS = [["why", "Matchup"], ["past", "Recent form"]];
 document.addEventListener("click", e => { const b = e.target.closest("[data-ansub]"); if (b) { desk.anSub = b.dataset.ansub; rerender(); } });
 function anBody(pred, a, b, o, bo, pool) {
   const sa = scT(a), sb = scT(b);
@@ -8627,8 +8593,7 @@ function anBody(pred, a, b, o, bo, pool) {
   // one section per sub-tab, each sized to fit the tab panel (no scrolling, no paging)
   const k = AN_SUBS.some(([x]) => x === desk.anSub) ? desk.anSub : "why";
   const nav = `<nav class="an-tabs" aria-label="Analytics sections">${AN_SUBS.map(([x, l]) => `<button type="button" data-ansub="${x}" class="${k === x ? "on" : ""}"${k === x ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</nav>`;
-  const body = k === "maps" ? anMaps(a, b, sa, sb, pool, V)
-    : k === "past" ? `<div class="grid2 an-2">${anPast(a, sa, "an-a")}${anPast(b, sb, "an-b")}</div>`
+  const body = k === "past" ? `<div class="grid2 an-2">${anPast(a, sa, "an-a")}${anPast(b, sb, "an-b")}</div>`
     : `${note}${anWhy(pred, a, b, sa, sb, o, bo, pool)}<div class="grid2 an-2">${anScores(pred, a, b, sa, sb)}${pred ? hoFactors(pred, a, b) : ""}</div>`;
   return `${nav}<div class="an-sec an-${k}">${body}</div>`;
 }
