@@ -5378,6 +5378,11 @@
    "path": "data/raw/media/teams/sparta-esports.png",
    "dark_path": "data/raw/media/teams/sparta-esports.png"
   },
+  "Saint Sinners": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/saint-sinners-light.png",
+   "dark_path": "data/raw/media/teams/saint-sinners-dark.png"
+  },
   "Skele": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/skele-light.png",
