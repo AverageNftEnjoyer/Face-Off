@@ -963,12 +963,27 @@ def image_ratio(path):
     return round(w / h, 3) if w and h else None
 
 
-def event_colors(assets):
+OVERRIDES = "data/raw/media/overrides"   # hand-pinned images: the image refresh never writes here
+
+
+def pinned_logos(kind, logos):
+    """{slug: repo-relative path}: each downloaded image, unless a hand-pinned replacement
+    data/raw/media/overrides/<kind>/<slug>.<ext> exists. The daily image refresh
+    (viewer/fetch_assets.py) re-downloads every logo from Liquipedia and would overwrite a
+    hand fix in place (IEM Krakow 2026's black-text logo came back each day); a file here
+    always wins, so a pinned logo stays fixed until it is removed."""
+    d = os.path.join(ROOT, OVERRIDES, kind)
+    have = {os.path.splitext(fn)[0].lower(): f"{OVERRIDES}/{kind}/{fn}" for fn in sorted(os.listdir(d))
+            if os.path.splitext(fn)[1].lower() in ImageWriter.EXTS} if os.path.isdir(d) else {}
+    return {s: have.get(s.lower(), p) for s, p in logos.items()}
+
+
+def event_colors(logos):
     """{event slug: "#rrggbb"}: the first saturated colour of each event logo (PNG only);
     an all-white or grey logo has none and the page falls back to its accent."""
     import colorsys
     out, seen = {}, {}
-    for slug, p in assets["event_logos"].items():
+    for slug, p in logos.items():
         if not p or not p.lower().endswith(".png"):
             continue
         if p not in seen:
@@ -1067,19 +1082,20 @@ def main(out_path):
     out_dir = os.path.dirname(os.path.abspath(out_path))
     imw = ImageWriter(out_dir)
     media_dir = lambda sub: {k: imw.url(v) for k, v in media_files(sub).items()}
+    ev_logos = pinned_logos("events", assets["event_logos"])   # a hand-pinned logo wins over the download
     images = {
         "logos": team_logos(assets, imw),
         "maps": {mp: imw.url(v["path"]) for mp, v in assets["maps"].items()},
         "flags": {c: imw.url(p) for c, p in assets["flags"].items() if p},
-        "events": {s: imw.url(p) for s, p in assets["event_logos"].items() if p},
+        "events": {s: imw.url(p) for s, p in ev_logos.items() if p},
         # each event logo's width / height: the page sizes logos by area, not by one box (template evHead)
-        "evar": {s: r for s, p in assets["event_logos"].items() if p and (r := image_ratio(os.path.join(ROOT, p)))},
+        "evar": {s: r for s, p in ev_logos.items() if p and (r := image_ratio(os.path.join(ROOT, p)))},
         # tournament art: data/raw/media/art/events/<event slug>.<ext> supplied by hand for one event,
         # else key art generated from the event logo's colours (event_art), else map art from the pool
         "evart": media_dir("events"),
         "evgen": {s: imw.put(svg.encode("utf-8"), ".svg") for s, svg in EA.all_event_art(assets, ROOT).items()},
         # each event logo's first saturated colour (tints the tournament art), from team_colors' decoder
-        "evcolor": event_colors(assets),
+        "evcolor": event_colors(ev_logos),
         # the site background (data/raw/media/backgrounds/: a dark arena with teal fog)
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
