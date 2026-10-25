@@ -4768,6 +4768,11 @@
    "path": "data/raw/media/teams/aurora-young-blud.png",
    "dark_path": "data/raw/media/teams/aurora-young-blud.png"
   },
+  "BAKS Esports": {
+   "file": "BAKS Esports 2025 darkmode.png",
+   "path": "data/raw/media/teams/baks-esports-light.png",
+   "dark_path": "data/raw/media/teams/baks-esports-dark.png"
+  },
   "BASEMENT BOYS": {
    "file": "BASEMENT BOYS darkmode.png",
    "path": "data/raw/media/teams/basement-boys-light.png",
