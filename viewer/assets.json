@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-10-25",
+ "fetched_for": "2026-10-26",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -5378,6 +5378,11 @@
    "path": "data/raw/media/teams/sparta-esports.png",
    "dark_path": "data/raw/media/teams/sparta-esports.png"
   },
+  "Saint Sinners": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/saint-sinners-light.png",
+   "dark_path": "data/raw/media/teams/saint-sinners-dark.png"
+  },
   "Skele": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/skele-light.png",
@@ -5442,6 +5447,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/team-zevs-light.png",
    "dark_path": "data/raw/media/teams/team-zevs-dark.png"
+  },
+  "The Audacity": {
+   "file": "data/team_logos.json",
+   "path": "data/raw/media/teams/the-audacity.png",
+   "dark_path": "data/raw/media/teams/the-audacity.png"
   },
   "The MongolZ Academy": {
    "file": "The MongolZ 2024 03 allmode.png",
