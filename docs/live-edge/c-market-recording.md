@@ -44,7 +44,8 @@ and the Terms are untouched. Owner-approved 2026-10-26.
    (Polymarket's, else Faceoff's) is within the next 24 h or the last 3 h. A side with neither a
    bid nor an ask (a closed market) is skipped. `observed_at` is the book's own timestamp, so an
    unchanged book seen twice is stored once.
-3. **Closing windows:** mapped markets whose window (6 h before the scheduled start to 1 h after)
+3. **Closing windows:** mapped markets whose window (6 h before the scheduled start to 4 h after: the 4 h keep the price just after map 1, which the
+   pre-registered map-1 test in `docs/research/after-map-1-2026-10-26.md` reads)
    ended within the last 48 h and is not stored on both sides: `/prices-history` at 5-minute
    fidelity for both tokens. At most 40 markets a pass, oldest first; the rest wait for the next.
 
@@ -58,7 +59,7 @@ warning; what was written before a failure is kept. The workflow step also has
   the last hours before a match (Jack). GitHub's schedules are best effort (about 6 live runs a day
   arrive), so a pass rarely lands in the closing window. But CLOB `/prices-history` serves past
   points for any token, settled ones too (870 of 872 non-empty in the look-back), so the closing
-  window is filled after the start: on the first pass that runs at least 1 h after it, and within
+  window is filled after the start: on the first pass that runs at least 4 h after it, and within
   48 h. With 4 daily runs plus the live runs, every mapped market's window gets filled.
 - **Books only when a run happens.** Depth and spread cannot be recovered later. Every pass keeps a
   snapshot of the markets near their start, so the record has as many books as runs happened. Most
@@ -81,11 +82,11 @@ again on later passes until it is 48 h old: at most 2 requests a pass each.
 
 ## Neon growth
 
-- **History:** 84 points (7 h at 5 minutes) x 2 sides = 168 rows a market. About 150 tracked
-  matches a month x about 3.5 mapped markets (series and maps) = **~90k rows a month**.
+- **History:** 120 points (10 h at 5 minutes) x 2 sides = 240 rows a market. About 150 tracked
+  matches a month x about 3.5 mapped markets (series and maps) = **~126k rows a month**.
 - **Books:** about 40 rows a pass (20 markets near their start x 2 sides) x about 10 passes a day =
   **~12k rows a month**.
-- Total about 100k rows (~25 MB with the key index) a month, about 300 MB a year. The 0.25 CU plan's
+- Total about 140k rows (~35 MB with the key index) a month, about 420 MB a year. The 0.25 CU plan's
   compute is the scarcer resource: the reads are indexed and return only the rows needed, and the
   writes are deltas (500-row inserts). A later compaction (e.g. dropping history points other than
   the closing one once a match is scored) is an owner decision.

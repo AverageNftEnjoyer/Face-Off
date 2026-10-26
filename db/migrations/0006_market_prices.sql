@@ -7,15 +7,15 @@
 --             bid / ask, spread, USDC within 2 cents of each best price, tick. Depth and spread
 --             cannot be read back later, so each pass that runs keeps what it saw.
 --   `history` a CLOB /prices-history point (5-minute fidelity, a traded / mid price, not the best
---             ask): the closing window T-6h..T+1h around Polymarket's scheduled start, filled once
+--             ask): the window T-6h..T+4h around Polymarket's scheduled start, filled once
 --             the window has passed (prices-history serves settled markets too).
 --   `side` a / b is market_map's team_a / team_b token. Insert-only from code
 --   (queries.market_prices_insert, ON CONFLICT DO NOTHING): re-inserting a stored point is a no-op.
--- Growth: per mapped market, per point. History: 84 points (7 h at 5 min) x 2 sides = 168 rows a
---   market; about 150 tracked matches a month x ~3.5 mapped markets (series + maps) = ~90k rows a
+-- Growth: per mapped market, per point. History: 120 points (10 h at 5 min) x 2 sides = 240 rows a
+--   market; about 150 tracked matches a month x ~3.5 mapped markets (series + maps) = ~126k rows a
 --   month. Books: one row per side per mapped market starting within 24 h (or started within 3 h)
 --   per recorder pass: ~40 rows a pass x ~10 passes a day = ~12k rows a month. ~100k rows a month,
---   about 250 bytes each with the key index: ~25 MB a month. Rows are the record the pre-registered
+--   about 250 bytes each with the key index: ~35 MB a month. Rows are the record the pre-registered
 --   test is scored on; a compaction (e.g. history beyond the closing point after scoring) is a
 --   later owner decision.
 --

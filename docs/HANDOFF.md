@@ -216,7 +216,7 @@ stop for Jack's sign-off.
   trouble). Each pass maps (daily), snapshots `/books` for mapped markets near their start, and
   fills each market's closing window (T-6 h..T+1 h, 5-minute `/prices-history`, read after the
   start, within 48 h).
-- Migration `0006_market_prices.sql`: `market_prices` (insert-only, ~100k rows / ~25 MB a month) and
+- Migration `0006_market_prices.sql`: `market_prices` (insert-only, ~140k rows / ~35 MB a month) and
   `edge_alerts` (empty until the engine), both joined by `match_key`; the ledger is untouched.
   The next daily refresh's `pgsync` applies it. Until then the recorder prints "not applied yet".
 - After the first daily refresh: check `schema_migrations` has `0006`, then

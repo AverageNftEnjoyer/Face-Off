@@ -360,7 +360,7 @@ One row per tracked match and market kind; a match always has its full set (`ser
 Polymarket prices recorded for mapped markets (Live Edge Sub-prompt C, migration 0006;
 `docs/live-edge/c-market-recording.md`). Two sources: `book`, a CLOB `/books` snapshot taken when a
 recording pass runs (depth and spread cannot be read back later), and `history`, a CLOB
-`/prices-history` point of the closing window (6 h before to 1 h after Polymarket's scheduled
+`/prices-history` point of the closing window (6 h before to 4 h after Polymarket's scheduled
 start, 5-minute fidelity), filled after the start. Joins `market_map` and the ledger through
 `match_key`.
 
@@ -370,8 +370,8 @@ start, 5-minute fidelity), filled after the start. Joins `market_map` and the le
   stored point is never written twice and nothing is updated or deleted.
 - **Checks**: `price` is set exactly for `history` rows; the book columns are null on `history`
   rows; prices between 0 and 1.
-- **Growth**: per mapped market, per point: 168 history rows a market (84 points x 2 sides), plus
-  one book row per side per pass for markets near their start: about 100k rows (~25 MB) a month.
+- **Growth**: per mapped market, per point: 240 history rows a market (120 points x 2 sides), plus
+  one book row per side per pass for markets near their start: about 140k rows (~35 MB) a month.
 - **Written by**: `edge/market_record.py`
 - **Read by**: `edge/market_record.py` (`queries.market_history_due`: by key, which windows are
   stored); later the scoring of the pre-registered test (Sub-prompt F)

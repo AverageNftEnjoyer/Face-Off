@@ -69,7 +69,8 @@ BOOK_AHEAD = 24               # hours: books for markets starting within this...
 BOOK_BACK = 3                 # ...or that started this recently (in play)
 HISTORY_BACK = 48             # hours: closing windows are filled while the start is this recent
 WINDOW_BEFORE = 6             # the closing window: hours before Polymarket's scheduled start...
-WINDOW_AFTER = 1              # ...to hours after it (the look-back's window)
+WINDOW_AFTER = 4              # ...to hours after it: a whole BO3, so the price just after map 1
+                              # (median 47 min in) is kept for the pre-registered map-1 test
 FIDELITY = 5                  # minutes between /prices-history points
 MAX_HISTORY_MARKETS = 40      # closing windows filled per pass (2 requests each)
 TABLES = ("market_map", "market_prices")
