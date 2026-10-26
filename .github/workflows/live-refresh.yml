@@ -1,5 +1,7 @@
 # While a tracked tournament is on, refresh its results every 15 minutes, while a match is due or on, so the
-# standings, brackets, predictions and the next-match module follow the event.
+# standings, brackets, predictions and the next-match module follow the event. The live trigger
+# (scripts/live-trigger, a Cloudflare Worker; docs/live-trigger.md) also starts this workflow every
+# 5 minutes while a match is due or under way (workflow_dispatch); this schedule is its backup.
 # Outside a tournament the job finds nothing live and ends in seconds without
 # touching Liquipedia. The full daily refresh (daily-refresh.yml) stays the
 # source of everything else: new events, rosters, images, lineups.

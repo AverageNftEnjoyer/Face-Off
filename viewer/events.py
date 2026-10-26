@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -669,3 +670,51 @@ def ranked_teams(h, lower, as_of, days=RANK_DAYS):
     day = as_of.isoformat()
     rated = {t: [g[-1]["date"].isoformat()] for t, g in h.games.items() if g}
     return sorted(rank_active(rated, lower_days(lower), day, days), key=lambda t: (-h.elo[t], t))
+
+
+# ---- watch windows: when a tracked match can change on the page ----
+# The live refresh (pipeline/daily_refresh.py --live) asks Liquipedia only inside these windows,
+# and the site publishes them (viewer/write_status.py -> status.json "watch") so the live trigger
+# (scripts/live-trigger) starts that refresh exactly then: one rule for both.
+MATCH_LEAD = timedelta(minutes=30)   # start asking this long before a match is due
+# ...and keep asking until the match is finished, up to this long after its SCHEDULED start.
+# Scheduled times slip (earlier series run long, tech pauses, overtime): on 2026-10-15 Legacy-FURIA
+# was scheduled 20:50 CEST, was still on map 3 past the old 4 h tail, and its result reached the
+# site 4.5 hours late -- with the next match already showing Legacy as the opponent. A match with
+# a map already on the page is certainly under way, so it keeps the longer tail.
+MATCH_TAIL = timedelta(hours=12)
+MATCH_TAIL_STARTED = timedelta(hours=24)
+
+
+def match_start(m):
+    """A match's scheduled start (aware datetime), or None without a parseable time."""
+    when = m.get("when")
+    if not when:
+        return None
+    try:
+        start = datetime.fromisoformat(when)
+    except ValueError:
+        return None
+    return start if start.tzinfo else start.replace(tzinfo=timezone.utc)
+
+
+def watch_windows(ev):
+    """[(from, to, match)]: for each unfinished match of the event, the span (both ends
+    included) in which it can change on the page: MATCH_LEAD before its start until
+    MATCH_TAIL after it (MATCH_TAIL_STARTED once a map is on the page). A match with a date
+    but no start time yet counts for that whole UTC day; one with neither has no window."""
+    out = []
+    for m in ev.get("matches", []):
+        if m.get("finished"):
+            continue
+        start = match_start(m)
+        if start:
+            tail = MATCH_TAIL_STARTED if m.get("maps") else MATCH_TAIL
+            out.append((start - MATCH_LEAD, start + tail, m))
+        elif not m.get("when") and m.get("day"):
+            try:
+                day = datetime.fromisoformat(m["day"]).replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            out.append((day, day + timedelta(days=1, microseconds=-1), m))
+    return out
