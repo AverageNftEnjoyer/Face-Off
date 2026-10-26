@@ -44,8 +44,8 @@ Read in this order before doing anything:
 
 ## 1A. Decisions since this file was written (2026-10-26, cloud session)
 
-- **Sub-prompt A:** not signed off yet; Jack asked for a plain explanation to approve or deny.
-  Ask him for the verdict before starting B.
+- **Sub-prompt A: APPROVED by Jack (2026-10-26).** Its purpose in his words: keep the public
+  site analytics-only; everything market-related stays behind the gate. Start B.
 - **B scope: backend only.** Polymarket client (Gamma + CLOB, stdlib, rate limits read from
   Polymarket's docs, back-off on 429/5xx), the mapping, the coverage report. Nothing on the
   site until the plan's gates pass (no prices, no +EV, public or beta).
