@@ -28,6 +28,8 @@ and list them here.
 **Research** (`research/`)
 - [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
+- [top-tier-sharpening-2026-10-26.md](research/top-tier-sharpening-2026-10-26.md): sharpening Elo for top-20 pairs, pre-registered; failed (closed)
+- [lookback-model-vs-polymarket-2026-10-26.md](research/lookback-model-vs-polymarket-2026-10-26.md): 869 past S/A matches, model vs Polymarket's closing price; the market wins, the model adds nothing
 
 **Architecture** (`architecture/`)
 - [adr-001-two-planes.md](architecture/adr-001-two-planes.md): two data planes and the wall

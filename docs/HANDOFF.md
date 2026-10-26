@@ -74,6 +74,14 @@ Read in this order before doing anything:
 
 ## 2. Where to start
 
+**Read first (2026-10-26 evening):** `docs/research/lookback-model-vs-polymarket-2026-10-26.md`. On 869
+past S/A matches Polymarket's closing price beat the model (log loss 0.6015 vs 0.6243, significant), the
+model's gaps carried no information, and a model+market blend added nothing. Top-tier sharpening also
+failed (`docs/research/top-tier-sharpening-2026-10-26.md`). The plan's F gate is very unlikely to pass
+on today's model: ask Jack how to proceed before building C/D/E. Also found: B's tournament check misses
+ESL Pro League / BLAST Open style names (fix proposed in the look-back doc, not applied).
+
+
 1. **Test the beta end to end with Jack** (key form on `faceoffcs.com/#beta`, a good key connects,
    a bad one is refused, "Forget this key" clears it, `/api/edge_api` 401 without a key). Jack was
    unsure it works; verify on the live site before building on it.
