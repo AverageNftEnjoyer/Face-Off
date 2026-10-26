@@ -42,6 +42,24 @@ Read in this order before doing anything:
   tournament-page redesign on 2026-10-26). Before committing, look at `git status` and
   `git diff` for changes that are not yours; ask or stage only your own hunks.
 
+## 1A. Decisions since this file was written (2026-10-26, cloud session)
+
+- **Sub-prompt A:** not signed off yet; Jack asked for a plain explanation to approve or deny.
+  Ask him for the verdict before starting B.
+- **B scope: backend only.** Polymarket client (Gamma + CLOB, stdlib, rate limits read from
+  Polymarket's docs, back-off on 429/5xx), the mapping, the coverage report. Nothing on the
+  site until the plan's gates pass (no prices, no +EV, public or beta).
+- **Mapping storage: a NEW Neon table** (written as deltas, growth stated in a comment), not
+  a `data_files` JSON file.
+- **Cloudflare live trigger: deleted** (commit on `claude/relaxed-pascal-x77a9i`).
+- **Cloud sessions:** the environment needs these allowed hosts: `gamma-api.polymarket.com`,
+  `clob.polymarket.com`, `ws-subscriptions-clob.polymarket.com`, `docs.polymarket.com`, the
+  Neon host; the `DATABASE_URL` secret; setup script
+  `pip install -r requirements.txt && python db/datasync.py pull --build`. First check in a new
+  cloud session: can it reach Polymarket and connect to Neon (Postgres on port 5432 may not
+  pass the cloud proxy even when allowed). Cloud sessions push only to their assigned
+  `claude/...` branch.
+
 ## 2. Where to start
 
 **The next task is Live Edge Sub-prompt B: market mapping** (section 5.3), after Jack signs
