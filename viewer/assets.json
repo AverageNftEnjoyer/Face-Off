@@ -438,14 +438,6 @@
    "region": "Asia",
    "roster": [
     {
-     "id": "BnTeT",
-     "name": "Hansel Ferdinand",
-     "flag": "id",
-     "igl": false,
-     "role": "",
-     "joined": "2025-07-31"
-    },
-    {
      "id": "PokemoN",
      "name": "Saad Ahmed",
      "flag": "pk",
@@ -483,7 +475,7 @@
      "flag": "pk",
      "igl": false,
      "role": "",
-     "joined": "2026-10-26"
+     "joined": "2026-10-06"
     },
     {
      "id": "bali",
@@ -734,7 +726,7 @@
      "name": "Kenni Holmberg",
      "flag": "dk",
      "igl": false,
-     "role": "",
+     "role": "Coach",
      "joined": "2026-09-09"
     }
    ],
@@ -1188,56 +1180,7 @@
    "logo_dark": "ENCE 2020 full darkmode.png",
    "location": "Finland",
    "region": "eu",
-   "roster": [
-    {
-     "id": "teme",
-     "name": "Teemu Korva",
-     "flag": "fi",
-     "igl": false,
-     "role": "",
-     "joined": "2026-04-01"
-    },
-    {
-     "id": "millert",
-     "name": "Aleksi Lehtopuu",
-     "flag": "fi",
-     "igl": false,
-     "role": "",
-     "joined": "2026-04-01"
-    },
-    {
-     "id": "Schwarz",
-     "name": "Giorgi Gakhokidze",
-     "flag": "ge",
-     "igl": true,
-     "role": "",
-     "joined": "2026-04-01"
-    },
-    {
-     "id": "HENU",
-     "name": "Henri Ylilehto",
-     "flag": "fi",
-     "igl": false,
-     "role": "",
-     "joined": "2026-04-01"
-    },
-    {
-     "id": "joeski",
-     "name": "Joe Holmes",
-     "flag": "fi",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-13"
-    },
-    {
-     "id": "allu",
-     "name": "Aleksi Jalli",
-     "flag": "fi",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2026-06-09"
-    }
-   ],
+   "roster": [],
    "icon": "ENCE 2020 full lightmode.png",
    "icon_dark": "ENCE 2020 full darkmode.png",
    "logo_path": "data/raw/media/teams/ence-light.png",
@@ -2025,14 +1968,6 @@
      "igl": false,
      "role": "",
      "joined": "2022-02-01"
-    },
-    {
-     "id": "lampada",
-     "name": "Mark Ivanov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2024-04-15"
     },
     {
      "id": "kade0",
@@ -4972,6 +4907,11 @@
    "path": "data/raw/media/teams/deep-cross-gaming-light.png",
    "dark_path": "data/raw/media/teams/deep-cross-gaming-dark.png"
   },
+  "Diamond Dogs (Indian team)": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/diamond-dogs-indian-team-light.png",
+   "dark_path": "data/raw/media/teams/diamond-dogs-indian-team-dark.png"
+  },
   "Drama Esports": {
    "file": "Drama Esports allmode.png",
    "path": "data/raw/media/teams/drama-esports.png",
@@ -5785,12 +5725,12 @@
   "fi": "data/raw/media/flags/fi.png",
   "fr": "data/raw/media/flags/fr.png",
   "gb": "data/raw/media/flags/gb.png",
-  "ge": "data/raw/media/flags/ge.png",
   "gt": "data/raw/media/flags/gt.png",
   "hr": "data/raw/media/flags/hr.png",
   "hu": "data/raw/media/flags/hu.png",
   "id": "data/raw/media/flags/id.png",
   "il": "data/raw/media/flags/il.png",
+  "in": "data/raw/media/flags/in.png",
   "iq": "data/raw/media/flags/iq.png",
   "kr": "data/raw/media/flags/kr.png",
   "kz": "data/raw/media/flags/kz.png",
