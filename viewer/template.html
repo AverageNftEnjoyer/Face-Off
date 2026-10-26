@@ -6541,9 +6541,9 @@ const evName = (t, cls = "nm", short = false) => {
   return T[t] ? `<a class="${cls}" href="#t-${T[t].slug}" title="${esc(t)}">${logo(t, "sm")}<span>${nm}</span></a>` : `<span class="${cls}">${logo(t, "sm")}<span>${nm}</span></span>`;
 };
 
-// One schedule row: time and format, the two teams, the score (played) or the model's pre-match chances
+// One schedule row (not evRow, the tournaments list's card): time and format, the two teams, the score (played) or the model's pre-match chances
 // (not yet), and the stage with Live or the model's verdict at the right. The whole row is the link.
-function evRow(m) {
+function evSchedRow(m) {
   const a = m.t1, b = m.t2, live = isLive(m), w = winnerOf(m), pred = decode(m.pred), bo = boOf(m);
   // the visitor's own clock; if that falls on another calendar day than the event's, say which
   const ld = localDay(m.when), other = ld && m.day && ld !== m.day;
@@ -6737,7 +6737,7 @@ function evDays(e) {
     return `<button type="button" data-day="${x}" data-ev="${e.slug}" aria-pressed="${x === d}"><b>${wday(x)} ${fmtDay(x)}</b><span>${k} match${k === 1 ? "" : "es"}</span></button>`;
   }).join("")}</div>`;
   return `<div class="evt">${evSec(TZI.cal, "Schedule", firstTz ? `Times in ${esc(tz(firstTz.when))}` : "",
-    `${tabs}<div class="ev-ml">${list.map(evRow).join("")}</div>${list.some(m => !m.t1 || !m.t2) ? `<p class="ev-note">Open slots are filled by earlier results.</p>` : ""}`)}</div>`;
+    `${tabs}<div class="ev-ml">${list.map(evSchedRow).join("")}</div>${list.some(m => !m.t1 || !m.t2) ? `<p class="ev-note">Open slots are filled by earlier results.</p>` : ""}`)}</div>`;
 }
 // one bracket match: both teams, the score or the model's pre-match chances, the day
 // One bracket match, one card: the two teams (the score once played), then one plain line with the
