@@ -90,6 +90,8 @@ p { margin: 0; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* the page, tab panels and scroll areas can take focus (skip link, keyboard scrolling) but are not controls */
+#view:focus, .ho-body:focus, .bracket:focus, .ev-scroll:focus, .ho-ovr:focus, .tm-scroll:focus { outline: none; }
 .cond { font-stretch: 62.5%; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
 .ital { font-style: italic; }
 .dim { color: var(--dim); }
@@ -428,6 +430,30 @@ a.bm:hover { border-color: var(--acc); background: var(--raise); }
 .bm .when { display: flex; justify-content: space-between; gap: .4rem; font-size: .68rem; color: var(--dim); padding: .22rem .55rem;
   border-top: 1px solid var(--line); background: var(--panel); }
 .bm .when .chip { font-size: .62rem; padding: 0 .4rem; }
+/* the tournament page's bracket: rounds share the width; a match is one card, no boxes inside it */
+.ev-br .bracket { --bgap: 2.2rem; row-gap: 1rem; padding: 0 0 .2rem; }
+.ev-br .bracket.tree .bslot { padding: .3rem 0; }
+.ev-br .bcol h3, .ev-br .bthird h3 { margin-bottom: .45rem; padding-bottom: .35rem; font-stretch: 75%; font-size: .95rem; letter-spacing: .05em; color: var(--text); }
+.ev-br .bcol h3 small, .ev-br .bthird h3 small { font-stretch: 100%; font-size: .66rem; font-weight: 700; letter-spacing: .06em; color: var(--dim); opacity: 1; }
+.ev-br .bcol.hasthird .bthird { position: static; align-self: stretch; margin-top: 1rem; }
+.ev-br .bm { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; padding: .45rem .65rem .5rem; border-color: var(--line); background: linear-gradient(180deg, rgba(22, 48, 60, .45), rgba(12, 28, 37, .15)), var(--bg); }
+.ev-br .bm.open { background: none; border-style: dashed; }
+.ev-br a.bm:hover { border-color: color-mix(in srgb, var(--acc) 55%, var(--line2)); background: linear-gradient(180deg, rgba(22, 48, 60, .65), rgba(12, 28, 37, .3)), var(--bg); }
+.ev-br .bm .bt, .ev-br .bm .bt + .bt { min-height: 1.6rem; padding: 0; gap: .5rem; border: 0; font-size: .88rem; }
+.ev-br .bm .bt.won, .ev-br .bm .bt.lost { box-shadow: none; background: none; }
+.ev-br .bm .bt .logo { width: 1.3rem; height: 1.3rem; flex: none; }
+.ev-br .bm .bt.tbd .nm { font-size: .8rem; }
+.ev-br .bm .bt .sc { min-width: 0; padding: 0; background: none; font-family: inherit; font-stretch: 75%; font-size: 1.15rem; font-weight: 700; }
+.ev-br .bm .bt.won .sc { background: none; color: var(--acc); }
+.ev-br .bm .bt.lost .sc { color: var(--dim); }
+.ev-br .bm .when { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .15rem; padding: 0; border: 0; background: none; font-size: .7rem; color: var(--dim); }
+.bmod { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.bmod > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bmod b { color: var(--text); font-weight: 600; }
+.bmod em { flex: none; margin-left: -.15rem; font-style: normal; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.bmod .vd { flex: none; min-width: 0; font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; }
+.bmod .vd svg, .bmod .vd i { width: .8rem; height: .8rem; }
+.ev-br .bracket.tree .bcol.out .bslot::after, .ev-br .bracket.tree .bcol.in .bslot::before { border-color: color-mix(in srgb, var(--line2) 80%, transparent); }
 
 .prizes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; font-size: var(--s-1); }
 .prizes b { font-weight: 700; text-align: right; }
@@ -2631,12 +2657,200 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 }
 /* tournaments (#e-<slug> reuses the home page's grid and panels; these few are its additions) */
 .ho-rail { display: grid; gap: 1.1rem; align-content: start; }
+@media (min-width: 1101px) { .ho > .ho-rail { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; } .ho > .ho-rail > :last-child { min-height: 0; overflow: hidden; } }
 .ho-rail > * { grid-area: auto; }
 @media (min-width: 1101px) { .ho-ev { grid-template-rows: auto auto auto 1fr; } }
 .ho-rail .pool { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
 .ho-ev .ho-body .panel { border-radius: 8px; background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel); }
 .ho-evc.gen::before { opacity: .55; }
 .ho-evc .ho-unt { font-size: 1.7rem; }
+/* ---- the tournament tabs: each tab IS the tab panel; its sections split by hairlines ---- */
+@media (min-width: 1101px) { .ho-ev > .ho-body { padding: 0; } }
+.evt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.evt.fill { align-content: stretch; }
+.evt > * + *, .evcol > * + * { border-top: 1px solid var(--line); }
+.evc2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); min-width: 0; }
+.evc2 > .evcol + .evcol { border-left: 1px solid var(--line); }
+.evcol { display: grid; align-content: start; min-width: 0; min-height: 0; }
+.evs { display: grid; gap: .7rem; align-content: start; min-width: 0; padding: .8rem .95rem .9rem; }
+.evs .empty { margin: 0; }
+.ev-note { margin: 0; font-size: .76rem; color: var(--dim); }
+.ev-ks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* facts: a label column and its value, rows split by hairlines */
+.ev-dl { margin: 0; display: grid; }
+.ev-dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .8rem; padding: .48rem 0; border-top: 1px solid var(--line); font-size: .88rem; line-height: 1.4; }
+.ev-dl > div:first-child { border-top: 0; padding-top: .1rem; }
+.ev-dl dt { font-size: .78rem; color: var(--dim); padding-top: .1rem; }
+.ev-dl dd { margin: 0; min-width: 0; color: var(--text); }
+.ev-dl dd .dim { font-size: .8rem; margin-left: .35rem; }
+.ev-dl a { color: var(--text); }
+.ev-dl a:hover, a.nm:hover span, a.ev-tn:hover span { text-decoration: underline; text-underline-offset: 2px; }
+.ev-dl .logo.xs { vertical-align: -.15rem; margin-right: .2rem; }
+.ev-tn { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--text); }
+.ev-tn .logo { width: 1.3rem; height: 1.3rem; }
+.ev-fmt { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .84rem; line-height: 1.4; color: var(--dim); }
+.ev-fmt li.d1 { margin-top: .55rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.ev-fmt li.d1:first-child { margin-top: 0; }
+.ev-fmt li:not(.d1) { position: relative; padding-left: .95rem; }
+.ev-fmt li:not(.d1)::before { content: ""; position: absolute; left: 0; top: .55em; width: .32rem; height: .32rem; border-radius: 1px; background: var(--acc); transform: rotate(45deg); }
+.ev-fmt li.d3 { margin-left: .95rem; font-size: .8rem; }
+.ev-fmt li.d3::before { background: var(--line2); }
+/* map art tiles: the overview's pool strip and Map stats' list */
+.ev-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); grid-auto-rows: minmax(4.6rem, 1fr); gap: .5rem; }
+.ev-ov { grid-template-rows: auto auto minmax(0, 1fr); }
+.ev-ov > .ev-poolsec { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+.ev-pt, .ev-mp { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line2); border-radius: 7px; background: var(--raise) center / cover no-repeat; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+.ev-pt::before, .ev-mp::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(5, 11, 13, .15), rgba(5, 11, 13, .82)); }
+.ev-pt { display: grid; align-content: end; gap: .1rem; min-height: 4.6rem; padding: .45rem .6rem; }
+.ev-pt b, .ev-mp b { font-stretch: 62.5%; font-weight: 800; font-size: 1.25rem; line-height: 1; text-transform: uppercase; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.ev-pt small, .ev-mp small { font-size: .7rem; color: rgba(228, 238, 236, .82); }
+.ev-pt:hover, .ev-mp:hover { border-color: var(--dim); }
+.ev-mps { display: grid; gap: .45rem; }
+.ev-mp { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 3.35rem; padding: .4rem .8rem; text-align: left; }
+.ev-mp::before { background: linear-gradient(90deg, rgba(5, 11, 13, .86), rgba(5, 11, 13, .35)); }
+.ev-mp[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
+.ev-maps { grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); }
+.ev-mpt { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; min-height: 0; }
+.ev-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.ev-mtb td { padding-block: .34rem; }
+.ev-mtb td.win { color: var(--win); } .ev-mtb td.loss { color: var(--loss); }
+.ev-mtb .tm-wr { grid-template-columns: minmax(3rem, 6rem) 2.6rem; justify-content: end; }
+/* schedule: the match days as text tabs, then one row a match */
+.ev-days { display: flex; gap: .15rem; margin-top: -.2rem; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ev-days::-webkit-scrollbar { display: none; }
+.ev-days button { flex: none; display: grid; gap: .05rem; justify-items: start; padding: .35rem .9rem .5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: none; color: var(--dim); font: inherit; text-align: left; cursor: pointer; }
+.ev-days button b { font-size: .86rem; font-weight: 600; }
+.ev-days button span { font-size: .7rem; }
+.ev-days button:hover { color: var(--text); }
+.ev-days button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--acc); }
+.ev-days button[aria-pressed="true"] b { color: var(--acc); }
+.ev-ml { display: grid; }
+.ev-r { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) minmax(10rem, 14rem) minmax(0, 1fr) minmax(8rem, 12rem); align-items: center; gap: 1rem;
+  min-height: 3.5rem; padding: .45rem .55rem; border-top: 1px solid var(--line); border-radius: 6px; color: var(--text); text-decoration: none; transition: background .12s; }
+.ev-ml > .ev-r:first-child { border-top: 0; }
+a.ev-r:hover { background: var(--raise); }
+.ev-tm { display: grid; line-height: 1.2; }
+.ev-tm b { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev-tm small { font-size: .7rem; color: var(--dim); white-space: nowrap; }
+.ev-t { display: flex; align-items: center; gap: .6rem; min-width: 0; font-size: .95rem; font-weight: 600; }
+.ev-t.r { flex-direction: row-reverse; text-align: right; }
+.ev-t .logo { width: 1.75rem; height: 1.75rem; flex: none; }
+.ev-t em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-t em small, .ev-t em i { font-weight: 500; color: var(--dim); }
+.ev-t.l { color: var(--dim); font-weight: 500; }
+.ev-sc { justify-self: center; display: grid; grid-template-columns: 1.4rem 1px 1.4rem; align-items: center; justify-items: center; column-gap: .7rem;
+  font-stretch: 75%; font-size: 1.45rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.ev-sc i { width: 1px; height: 1.4rem; background: var(--line2); }
+.ev-sc b.l { color: var(--dim); font-weight: 500; }
+.ev-pr { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-pr b:last-child { text-align: right; }
+.ev-pr .ho-fxbar { grid-column: auto; margin-top: 0; }
+.ev-vs { justify-self: center; font-size: .8rem; color: var(--dim); }
+.ev-st { display: grid; justify-items: end; gap: .25rem; min-width: 0; text-align: right; }
+.ev-st small { max-width: 100%; font-size: .72rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-st .vd { min-width: 0; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+.ev-live { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--loss); }
+.ev-live::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+/* standings: the group / Swiss table in the home page's ranking rows; the prize ladder beside it */
+.nm { display: flex; align-items: center; gap: .55rem; min-width: 0; font-weight: 600; color: var(--text); }
+.nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm .logo { width: 1.35rem; height: 1.35rem; flex: none; }
+/* teams: one row a team with its lineup */
+.ev-tt { display: grid; }
+.ev-tr { display: grid; grid-template-columns: minmax(7.5rem, 10rem) 2.6rem 3rem minmax(0, 1fr) minmax(5.5rem, 8rem); gap: .8rem; align-items: center;
+  padding: .34rem .4rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.ev-tr.hd { border-top: 0; padding-block: 0 .3rem; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ev-tr .n { text-align: right; font-variant-numeric: tabular-nums; }
+.ev-pls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem .6rem; min-width: 0; }
+.ev-pl { display: flex; align-items: center; gap: .35rem; min-width: 0; font-weight: 600; white-space: nowrap; }
+.ev-pl .flag { flex: none; }
+.ev-pl a, .ev-pl > span:not(.flag) { overflow: hidden; text-overflow: ellipsis; }
+.ev-pl a, .ev-pl > span { color: var(--text); }
+.ev-pl a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ev-pl.igl a, .ev-pl.igl > span:not(.flag), .ev-k.igl { color: var(--acc); }
+.ev-pl.si a, .ev-pl.si > span:not(.flag), .ev-k.si { color: var(--amber); }
+.ev-k { padding-left: .35rem; }
+.ev-co { display: flex; align-items: center; gap: .35rem; min-width: 0; font-size: .8rem; color: var(--dim); white-space: nowrap; overflow: hidden; }
+/* build a matchup: the event's teams as small tiles; the overview below is the home page's */
+/* matchup: Home's Change buttons on the court; the format switch and swap at the right of the veto's title */
+.ho-m .ev-chg .ho-chg { display: inline-flex; }
+.ev-mu .ho-veto > .ho-h > div:not(.ho-tr2) { flex: 1 1 auto; }
+.ev-mu .ho-h > .ho-tr2 { display: flex; flex: none; padding-block: 0; white-space: nowrap; }
+.ev-asof { font-size: .74rem; color: var(--dim); white-space: nowrap; }
+/* model record: one row a call */
+.ev-mod { grid-template-columns: minmax(0, 2.4fr) minmax(14rem, 1fr); }
+@media (max-width: 1500px) {
+  .ev-mod { grid-template-columns: minmax(0, 1fr); }
+  .ev-mod > .evcol + .evcol { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ev-mod > .evcol + .evcol > * + * { border-top: 0; border-left: 1px solid var(--line); }
+}
+@media (max-width: 760px) { .ev-mod > .evcol + .evcol { grid-template-columns: minmax(0, 1fr); } .ev-mod > .evcol + .evcol > * + * { border-left: 0; border-top: 1px solid var(--line); } }
+.ev-cl { display: grid; }
+.ev-cr { display: grid; grid-template-columns: 5.2rem minmax(15rem, 1fr) 9.5rem 4.2rem 4.6rem; align-items: center; gap: .8rem;
+  padding: .5rem .35rem; border-top: 1px solid var(--line); font-size: .86rem; color: var(--text); text-decoration: none; }
+.ev-cr.hd { padding-block: 0 .35rem; border-top: 0; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ev-cr .c { text-align: center; } .ev-cr .e { text-align: right; }
+a.ev-cr:hover { background: var(--raise); }
+.ev-cd { font-size: .8rem; font-weight: 600; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ev-cm { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem minmax(0, 1fr); align-items: center; gap: .55rem; min-width: 0; }
+.ev-ct { display: flex; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; }
+.ev-ct.r { flex-direction: row-reverse; }
+.ev-ct .logo { width: 1.35rem; height: 1.35rem; flex: none; }
+.ev-ct em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-ct.l { color: var(--dim); font-weight: 500; }
+.ev-cs { display: flex; justify-content: center; align-items: baseline; gap: .35rem; font-stretch: 75%; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-cs i { font-style: normal; font-size: .85rem; font-weight: 500; color: var(--dim); }
+.ev-cs b.l { color: var(--dim); font-weight: 500; }
+.ev-cp { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.ev-cp .logo { width: 1.1rem; height: 1.1rem; flex: none; }
+.ev-cp b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-cp em { flex: none; color: var(--dim); font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-cx { text-align: center; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+.ev-cx.ok { color: var(--win); }
+.ev-vd { justify-self: end; }
+.ev-vd .vd { min-width: 0; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+.ev-pend { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+.ev-cf button[disabled] { opacity: .4; cursor: default; }
+.ev-cf button { grid-auto-flow: column; align-items: baseline; gap: .45rem; }
+.ev-bds { display: grid; gap: .1rem; }
+.ev-bd { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem minmax(3rem, 5.5rem) 3.2rem; align-items: center; gap: .6rem; padding: .42rem 0; border-top: 1px solid var(--line); font-size: .84rem; }
+.ev-bds > .ev-bd:first-child { border-top: 0; }
+.ev-bd .l { color: var(--text); } .ev-bd .r { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ev-bd .p { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+@media (max-width: 1500px) { .ev-asof { display: none; } }
+@media (max-width: 760px) {
+  .ev-mu .ho-h { flex-wrap: wrap; row-gap: .5rem; } .ev-mu .ho-h > .ho-tr2 { width: auto; padding: 0; } .ev-mu .ho-tr2 .lbl { display: none; }
+  .ho-m .ev-chg .ho-side .ho-chg { display: none; } .ho-m .ev-chg .ho-chgrow .ho-chg { display: flex; }
+  .ev-cr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "d x v" "m m m" "p p p"; row-gap: .4rem; column-gap: .8rem; }
+  .ev-cr.hd { display: none; }
+  .ev-cr > .ev-cd { grid-area: d; } .ev-cr > .ev-cm { grid-area: m; } .ev-cr > .ev-cp { grid-area: p; } .ev-cr > .ev-cx { grid-area: x; } .ev-cr > .ev-vd { grid-area: v; }
+}
+@media (max-width: 1500px) { .ho-ev .ho-tl a { padding: 0 .8rem; } }
+/* phones and tablets: the tab panel grows with its content and carries its own box */
+@media (max-width: 1100px) {
+  .ho-ev > .ho-body > .evt, .ho-ev > .ho-body > .ev-mu { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .evc2, .ev-maps, .ev-mod { grid-template-columns: minmax(0, 1fr); }
+  .evc2 > .evcol + .evcol { border-left: 0; border-top: 1px solid var(--line); }
+  .ev-ks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ev-mps { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ev-ks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evs { padding: .7rem .7rem .8rem; }
+  .ev-r { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "tm tm st" "a mid b"; row-gap: .45rem; column-gap: .6rem; }
+  .ev-r > :nth-child(1) { grid-area: tm; display: flex; gap: .45rem; align-items: baseline; }
+  .ev-r > :nth-child(2) { grid-area: a; } .ev-r > :nth-child(3) { grid-area: mid; } .ev-r > :nth-child(4) { grid-area: b; }
+  .ev-r > :nth-child(5) { grid-area: st; display: flex; align-items: center; gap: .5rem; }
+  .ev-r .ev-pr { grid-template-columns: auto 4rem auto; }
+  .ev-t { font-size: .88rem; } .ev-t .logo { width: 1.5rem; height: 1.5rem; }
+  .ev-tr { grid-template-columns: minmax(0, 1fr) 2.6rem 3rem; row-gap: .3rem; }
+  .ev-tr .ev-pls { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); } .ev-tr .ev-co, .ev-tr.hd > :nth-child(n+4) { display: none; }
+  .ev-mtb th:nth-child(n+6), .ev-mtb td:nth-child(n+6), .ev-mtb .tm-vb { display: none; }
+  .ev-mtb .tm-wr { grid-template-columns: auto; }
+  .ev-mtb th, .ev-mtb td { padding-inline: .3rem; }
+  .ev-dl > div { grid-template-columns: 6rem minmax(0, 1fr); }
+}
 /* the list (#events): hero over the selected event's art, filters, cards on the left, the preview on the right */
 .tzp { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(24rem, 1fr); gap: 1.1rem; align-items: stretch; }
 .tz-art { --ec: var(--acc); position: relative; isolation: isolate; overflow: hidden; background: var(--raise) center / cover no-repeat; }
@@ -5226,10 +5440,15 @@ function verdictFor(m, pred) {
   return `<span class="vdl">${verdict(fav === w, Math.max(p, 1 - p))}<span class="dim">${fav === w ? "" : "model had "}${esc(fav)} at ${fp}%</span></span>`;
 }
 
+// the tournament whose Matchup tab is open (its chooser lists only that event's teams), else null
+const chooseEv = () => { const m = location.hash.match(/^#e-([^.]+)\.matchup$/); return m && EV_BY[m[1]] ? m[1] : null; };
+// the pair the chooser changes: the event's picked pair on its Matchup tab, else the home court's
+const choosePair = () => { const ev = chooseEv(); return ev ? evPair(EV_BY[ev]) : desk; };
 const builderTiles = () => {
-  const q = desk.q.trim().toLowerCase();
-  const list = [...CMP_NAMES, ...simOnly()].filter(n => !q || n.toLowerCase().includes(q));
-  return list.map(n => pickTile(n, `data-dpick="${esc(n)}" ${n === desk.a ? 'data-slot="a"' : n === desk.b ? 'data-slot="b"' : ""} aria-pressed="${n === desk.a || n === desk.b}"`,
+  const q = desk.q.trim().toLowerCase(), ev = chooseEv(), P = choosePair();
+  const all = ev ? evTeamsList(EV_BY[ev]).filter(t => T[t]) : [...CMP_NAMES, ...simOnly()];
+  const list = all.filter(n => !q || n.toLowerCase().includes(q));
+  return list.map(n => pickTile(n, `data-dpick="${esc(n)}" ${n === P.a ? 'data-slot="a"' : n === P.b ? 'data-slot="b"' : ""} aria-pressed="${n === P.a || n === P.b}"`,
     T[n] ? eloShort(n) : `B-tier · sim Elo ${simTeam(n).elo}`)).join("")
     || `<p class="empty">No team matches "${esc(desk.q)}".</p>`;
 };
@@ -6005,11 +6224,6 @@ function evAbout(e, attrs = "") {
     <p>${esc(tzFacts(e))}</p>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl></section>`;
 }
-function evPoolCard(e) {
-  if (!(e.pool || []).length) return "";
-  return `<section class="ho-p"><header class="ho-h">${ICON.pools}<div><h2>Map pool</h2></div><a class="ho-all" href="#e-${e.slug}.maps">Map stats${HI.arrow}</a></header>
-    <div class="pool">${e.pool.map(mp => `<a class="maptile" href="#e-${e.slug}.maps" style="${mapBg(mp)}" title="${esc(`${mp}: every team's record on it at this tournament`)}"><span class="cond">${esc(mp)}</span></a>`).join("")}</div></section>`;
-}
 // the field by our Elo rank, in the home page's standings rows
 function evSeeds(e) {
   const s = eloSeeds(e);
@@ -6233,61 +6447,39 @@ function mapPlays(e, mp) {
   for (const m of e.matches) for (const x of m.maps || []) if (x.map === mp && (x.w === 1 || x.w === 2)) n++;
   return n;
 }
-function mapPanel(e) {
-  const mp = evMap[e.slug];
-  if (!mp) return "";
-  const { rows, maps, days } = mapStandings(e, mp);
-  const body = rows.length ? `<div class="tablewrap"><table class="maptbl">
-      <thead><tr><th>#</th><th>Team</th><th class="n">Maps</th><th class="n">Won-lost</th><th class="n">Win rate</th><th class="n">Rounds</th><th class="n">Round diff</th></tr></thead>
-      <tbody>${rows.map((r, i) => {
-        const n = r.w + r.l, wr = (r.w / n * 100).toFixed(2), rd = r.rf - r.ra;
-        return `<tr><td>${i + 1}</td><td>${tlink(r.team)}</td><td class="n">${n}</td><td class="n">${r.w}-${r.l}</td>
-          <td class="n"><b class="${pcc(wr)}">${wr}%</b></td>
-          <td class="n">${r.rounds ? `${r.rf}-${r.ra}` : "-"}</td><td class="n ${r.rounds ? (rd > 0 ? "win" : rd < 0 ? "loss" : "") : ""}">${r.rounds ? (rd > 0 ? "+" : "") + rd : "-"}</td></tr>`;
-      }).join("")}</tbody></table></div>`
-    : `<p class="empty">Nobody has played ${esc(mp)} at ${esc(e.name)} yet. It fills in as the maps are played.</p>`;
-  return `<section class="panel mapstand" aria-live="polite">
-    <h2>${esc(mp)} at ${esc(e.name)} <span class="dim">${maps ? `best to worst, from ${maps} map${maps === 1 ? "" : "s"} played over ${days} day${days === 1 ? "" : "s"}; updates as each day's results come in` : ""}</span></h2>
-    ${body}
-    <div class="links"><button type="button" class="btn" data-evmap="${esc(mp)}" data-ev="${e.slug}">Close ${esc(mp)}</button></div>
-  </section>`;
-}
+/* The tournament tabs, in the home and team pages' parts: every tab IS the tab panel (no box inside the
+   box), its sections split by hairlines and headed like home's panels; numbers in the team page's tiles,
+   lists in its rows. */
+const evSec = (icon, title, sub, body, cls = "", extra = "") => `<section class="evs${cls ? " " + cls : ""}"><header class="ho-h">${icon}<div><h2>${title}${sub ? ` <small>${sub}</small>` : ""}</h2></div>${extra}</header>${body}</section>`;
+const evTile = (lbl, big, sub, cls = "") => `<div class="tm-k${cls ? " " + cls : ""}"><span>${lbl}</span><b>${big}</b><small>${sub}</small></div>`;
+const evEmpty = (icon, title, text) => `<div class="evt">${evSec(icon, title, "", `<p class="empty">${text}</p>`)}</div>`;
+// a team's name as a link to its page (logo, name), or plain text for a team the site does not rate
+const evName = (t, cls = "nm", short = false) => {
+  const nm = t ? esc(short ? shortName(t) : t) : "To be decided";
+  return T[t] ? `<a class="${cls}" href="#t-${T[t].slug}" title="${esc(t)}">${logo(t, "sm")}<span>${nm}</span></a>` : `<span class="${cls}">${logo(t, "sm")}<span>${nm}</span></span>`;
+};
 
-function matchRow(m) {
-  const a = m.t1, b = m.t2, live = isLive(m), w = winnerOf(m);
-  const pred = decode(m.pred);
-  let mid, tag = "";
-  if (m.finished || live) mid = `<div class="mid cond"><span class="${m.w1 > m.w2 ? "ct" : ""}">${m.w1}</span> : <span class="${m.w2 > m.w1 ? "t" : ""}">${m.w2}</span></div>`;
-  else if (pred) {
-    // the model's pick for the format actually played, its most likely winning score and the chance
-    const bo = [1, 3, 5].includes(m.bo) ? m.bo : 3;
-    const p = pFor(pred, bo).p, pickA = p >= .5, pick = pickA ? a : b;
-    const pp = displayPercent([p, 1 - p])[pickA ? 0 : 1];
-    const set = scoreSet(pred, bo), top = set[predictedIdx(set, p)];
-    const sc = bo === 1 ? "" : scoreFrom(top, pickA).replace("-", "–");
-    mid = `<div class="mid mpick" title="${esc(`Model's pre-match pick: ${pick}${sc ? ` ${sc}` : ""}, ${pp}% to win the series`)}">
-      <span class="mpl">Model pick</span>
-      <span class="pk">${logo(pick, "xs")}<b>${esc(pick)}</b>${sc ? `<span class="psc">${sc}</span>` : ""}</span>
-      <span class="pbar"><s class="${pickA ? "" : "r"}"><i style="width:${pp}%"></i></s><span class="pp">${pp}%</span></span></div>`;
-  }
-  else mid = `<div class="mid pct">vs</div>`;
-  if (live) tag = `<span class="chip live">Live</span>`;
-  else if (m.finished && pred) {
-    const fav = pred.p >= .5 ? a : b;
-    const pair = displayPercent([pred.p, 1 - pred.p]);
-    const favPct = pred.p >= .5 ? pair[0] : pair[1];
-    tag = `<span title="Model favored ${esc(fav)} at ${favPct}%">${verdict(fav === w, Math.max(pred.p, 1 - pred.p))}</span>`;
-  }
-  const team = (t, side) => {
-    const src = !t ? slotSource(m, side ? 1 : 0) : null;   // an open slot names the match that fills it
-    return `<div class="tm ${side}${w && t !== w ? " lost" : ""}">${logo(t)}${src ? `<span class="src" title="${esc(src.title)}">${src.html}</span>` : `<span>${esc(t || "To be decided")}</span>`}</div>`;
-  };
+// One schedule row: time and format, the two teams, the score (played) or the model's pre-match chances
+// (not yet), and the stage with Live or the model's verdict at the right. The whole row is the link.
+function evRow(m) {
+  const a = m.t1, b = m.t2, live = isLive(m), w = winnerOf(m), pred = decode(m.pred), bo = boOf(m);
   // the visitor's own clock; if that falls on another calendar day than the event's, say which
-  const ld = localDay(m.when), otherDay = ld && m.day && ld !== m.day;
-  const inner = `<div class="time"><b>${clock(m.when) || (m.day ? fmtDay(m.day) : "TBA")}</b><span>${m.when ? tz(m.when) : ""}${otherDay ? ` ${esc(wday(ld))}` : ""}</span></div>
-    ${team(a, "")}${mid}${team(b, "r")}
-    <div class="tag">${tag}<span>${esc(m.stage)}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></div>`;
-  return a && b ? `<a class="mrow" href="#m-${m.id}">${inner}</a>` : `<div class="mrow">${inner}</div>`;
+  const ld = localDay(m.when), other = ld && m.day && ld !== m.day;
+  const time = `<span class="ev-tm"><b>${m.when ? clock(m.when) : "TBA"}</b><small>${other ? `${esc(wday(ld))} · ` : ""}Bo${bo}</small></span>`;
+  const side = (t, i) => {
+    const src = !t ? slotSource(m, i) : null;   // an open slot names the match that fills it
+    return `<span class="ev-t${i ? " r" : ""}${w && t !== w ? " l" : ""}"${src ? ` title="${esc(src.title)}"` : ""}>${logo(t, "sm")}<em>${t ? esc(shortName(t)) : src ? src.html : "To be decided"}</em></span>`;
+  };
+  let mid;
+  if (m.finished || live) mid = `<span class="ev-sc"><b${w && w !== a ? ' class="l"' : ""}>${m.w1}</b><i aria-hidden="true"></i><b${w && w !== b ? ' class="l"' : ""}>${m.w2}</b></span>`;
+  else if (pred && a && b) {
+    const p = pFor(pred, bo).p, [sa, sb] = displayPercent([p, 1 - p], 0), [c1, c2] = pairColors(a, b);
+    mid = `<span class="ev-pr" title="${esc(`Model's pre-match chances: ${a} ${sa}%, ${b} ${sb}%`)}"><b style="color:color-mix(in srgb, ${c1} 80%, #fff)">${sa}%</b><span class="ho-fxbar" style="--c1:${c1};--c2:${c2};--p:${(p * 100).toFixed(1)}%" aria-hidden="true"><i></i><i></i></span><b style="color:color-mix(in srgb, ${c2} 80%, #fff)">${sb}%</b></span>`;
+  } else mid = `<span class="ev-vs">vs</span>`;
+  const c = m.finished ? callOf(m) : null;
+  const st = live ? `<span class="ev-live">Live</span>` : c ? `<span title="${esc(`Model favoured ${c.fav} at ${c.favPct}%`)}">${verdict(c.hit, c.fp)}</span>` : "";
+  const inner = `${time}${side(a, 0)}${mid}${side(b, 1)}<span class="ev-st">${st}<small title="${esc(m.stage)}">${esc(m.stage)}</small></span>`;
+  return a && b ? `<a class="ev-r" href="#m-${m.id}">${inner}</a>` : `<div class="ev-r">${inner}</div>`;
 }
 
 // The sections a tournament page has, each only when the event's data can fill it:
@@ -6297,11 +6489,11 @@ function tzSections(e) {
   return [
     ["", "Overview", ICON.overview],
     e.matches.length ? ["matches", "Matches", TZI.cal] : null,
+    evCalls(e).length ? ["model", "Model record", HI.spark] : null,
     playoffCols(e).length ? ["bracket", "Bracket", TZI.bracket] : null,
-    groupTables(e).length || e.prizes.length ? ["standings", "Standings", TZI.cup] : null,
     teams.length ? ["teams", "Teams", ICON.lineups] : null,
     (e.pool || []).length ? ["maps", "Map stats", ICON.pools] : null,
-    teams.filter(t => T[t]).length >= 2 ? ["matchup", "Build a matchup", ICON.h2h] : null,
+    teams.filter(t => T[t]).length >= 2 ? ["matchup", "Matchup", ICON.h2h] : null,
   ].filter(Boolean);
 }
 // the event's matches as the site's match records (with .ev), in schedule order
@@ -6326,7 +6518,7 @@ function evStandPanel(e) {
       return T[r.team] ? `<a class="ho-tr${cls}" href="#t-${T[r.team].slug}">${inner}</a>` : `<div class="ho-tr${cls}">${inner}</div>`;
     };
     return `<section class="ho-st ho-p" aria-labelledby="hoStT">
-      <header class="ho-h">${HI.bars}<div><h2 id="hoStT">${esc(e.swiss && /group stage/i.test(name) ? "Swiss stage" : name)} <small>Series won-lost</small></h2></div>${rows.length > 5 ? `<a class="ho-all" href="#e-${e.slug}.standings">All ${rows.length}${HI.arrow}</a>` : ""}</header>
+      <header class="ho-h">${HI.bars}<div><h2 id="hoStT">${esc(e.swiss && /group stage/i.test(name) ? "Swiss stage" : name)} <small>Series won-lost</small></h2></div></header>
       <div class="ho-tbl"><div class="ho-tr hd" aria-hidden="true"><span>#</span><span>Team</span><span>W-L</span><span>Maps</span></div>${rows.slice(0, 5).map(row).join("")}</div>
     </section>`;
   }
@@ -6351,7 +6543,8 @@ function evMatchRow(m) {
 }
 // The right rail on every section: what is next at this event, then its latest results
 function evRail(e, ms) {
-  const next = [...ms.filter(isLive), ...ms.filter(m => pendingNow(m) || (!m.finished && !isLive(m) && !m.day && e.status !== "finished"))].slice(0, 5);
+  // three next matches, so the latest results under them keep room for rows of their own
+  const next = [...ms.filter(isLive), ...ms.filter(m => pendingNow(m) || (!m.finished && !isLive(m) && !m.day && e.status !== "finished"))].slice(0, 3);
   const done = ms.filter(m => m.finished && m.t1 && m.t2 && m.w1 !== m.w2).reverse().slice(0, 5);
   return `<div class="ho-res ho-rail">
     <section class="ho-res ho-p" aria-labelledby="evNxT"><header class="ho-h">${HI.clock}<div><h2 id="evNxT">Next matches</h2></div><a class="ho-all" href="#e-${e.slug}.matches">Schedule${HI.arrow}</a></header>
@@ -6367,10 +6560,16 @@ function viewEvent(slug, sub) {
   if (!secs.some(([k]) => k === sub)) sub = "";
   const ms = evMs(e);
   const up = ms.filter(m => isTeamSlot(m.t1) && isTeamSlot(m.t2) && !m.finished && m.day && m.day >= daysBefore(DATA.as_of, 1));
-  // the court: the same component and inputs as the match page
+  // the court: the same component and inputs as the match page; on Build a matchup, the pair picked there
   const f = evFeatured(ms);
+  const pk = sub === "matchup" ? evPair(e) : null;
   let court;
-  if (f) {
+  if (pk) {
+    const pred = matchupPred(e, pk.a, pk.b);
+    PAIR = [pk.a, pk.b];
+    court = hoCourt(pred, pk.a, pk.b, { ev: e, evName: `${shortEv(e.name)} • Hypothetical series`, centre: "", nav: {}, sim: pred === undefined ? "wait" : null }, desk.bo)
+      .replace('class="ho-court', 'class="ho-court ev-chg');
+  } else if (f) {
     const pred = decode(f.pred), bo = boOf(f);
     PAIR = [f.t1, f.t2];
     const o = { ev: e, evName: `${shortEv(e.name)} • ${f.stage}`, centre: f.finished || isLive(f) ? centreFor(f) : "", live: isLive(f), rf: f.rf, rs: f.rs, nav: {},
@@ -6382,14 +6581,10 @@ function viewEvent(slug, sub) {
   else if (sub === "matchup") body = evMatchup(e);
   else if (sub === "matches") body = evDays(e);
   else if (sub === "bracket") body = evBrackets(e);
-  else if (sub === "standings") body = `${evGroupsPanel(e)}${standings(e)}${evFormat(e)}`;
+  else if (sub === "model") body = evModel(e);
   else if (sub === "maps") body = evPoolPanel(e);
-  else {
-    const rec = evRecord(e);
-    body = `${f ? evAbout(e) : ""}${rec ? `<section class="ho-p"><header class="ho-h">${HI.spark}<div><h2>How the model called it</h2></div></header>${recordLine(e, rec)}</section>` : ""}${evPaths(e)}${evPoolCard(e)}${evFormat(e)}`;
-  }
-  const tabs = `<div class="ho-tabs"><nav class="ho-tl" aria-label="Tournament sections">${secs.map(([k, l, i]) => `<a href="#e-${slug}${k ? "." + k : ""}"${k === sub ? ` aria-current="page"` : ""}>${i}${l}</a>`).join("")}</nav>
-    <div class="ho-tr2">${statusChip(e)}</div></div>`;
+  else body = evOverview(e);
+  const tabs = `<div class="ho-tabs"><nav class="ho-tl" aria-label="Tournament sections">${secs.map(([k, l, i]) => `<a href="#e-${slug}${k ? "." + k : ""}"${k === sub ? ` aria-current="page"` : ""}>${i}${l}</a>`).join("")}</nav></div>`;
   return `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><span>${esc(e.name)}</span></nav>
   <div class="ho ho-m ho-ev">
     ${hoComingOrPlayed(up, ms.filter(m => isTeamSlot(m.t1) && isTeamSlot(m.t2) && m.finished && m.w1 !== m.w2 && m.day).sort(byTime).reverse(), e, `#e-${slug}.matches`)}
@@ -6397,20 +6592,56 @@ function viewEvent(slug, sub) {
     ${court}${evStandPanel(e)}${tabs}
     <div class="ho-body" id="hoBody">${body}</div>
     ${evRail(e, ms)}
-  </div>`;
+  </div>${pk ? builder() : ""}`;
 }
 // what the winners of the live and next series play next (single-elimination brackets only)
 function evPaths(e) {
   const ms = [...e.matches.filter(isLive), ...e.matches.filter(m => pendingNow(m) && m.t1 && m.t2)].sort(byTime).slice(0, FOLLOW.hubNext);
   const steps = ms.map(m => ({ m, s: nextStep(m) })).filter(x => x.s);
   if (!steps.length) return "";
-  return `<section class="ho-p"><header class="ho-h">${TZI.bracket}<div><h2>What the winners play next</h2></div></header><div class="hubpath">${steps.map(({ m, s }) => `<a href="#m-${s.m.id}"><span class="dim">${esc(matchName(m))}</span><span>→ ${esc(s.m.stage)}${s.m.day ? `, ${esc(wday(localDay(s.m.when) || s.m.day))} ${esc(fmtDay(localDay(s.m.when) || s.m.day))}` : ""} vs ${s.opp}</span></a>`).join("")}</div></section>`;
+  return evSec(TZI.bracket, "What the winners play next", "", `<dl class="ev-dl">${steps.map(({ m, s }) => `<div><dt>${esc(matchName(m))}</dt><dd><a href="#m-${s.m.id}">${esc(s.m.stage)}${s.m.day ? `, ${esc(wday(localDay(s.m.when) || s.m.day))} ${esc(fmtDay(localDay(s.m.when) || s.m.day))}` : ""}</a> vs ${s.opp}</dd></div>`).join("")}</dl>`);
+}
+// Overview: the event in numbers, the facts, how the model has called it, the format and the map pool
+function evOverview(e) {
+  const n = evTeamCount(e), rg = regionCount(e), rec = evRecord(e), fin = finalOf(e);
+  const all = e.matches.filter(m => m.t1 && m.t2), played = all.filter(m => m.finished).length;
+  const total = dayDiff(e.start, e.end) + 1, today = Math.min(Math.max(dayDiff(e.start, DATA.as_of) + 1, 1), total);
+  const P = e.placements || {}, alive = evTeamsList(e).filter(t => isTeamSlot(t) && (!P[t] || P[t].label === "Still playing")).length;
+  const first = (e.prizes || []).find(x => x.from === 1 && x.usd);
+  const tiles = `<div class="tm-ks ev-ks">${[
+    evTile("Prize pool", prizeTxt(e) || "-", first ? `${usd(first.usd)} to the winner` : "not announced", "acc"),
+    evTile("Teams", n || "-", !n ? "to be announced" : e.status === "live" ? `${alive} still in` : `from ${rg} region${rg === 1 ? "" : "s"}`),
+    e.status === "live" ? evTile("Day", `${today}<i>/</i>${total}`, tzDates(e)) : e.status === "upcoming" ? evTile("Starts", fmtDay(e.start), startsIn(e)) : evTile("Days", total, tzDates(e)),
+    evTile("Series played", all.length ? `${played}<i>/</i>${all.length}` : "-", !all.length ? "no schedule yet" : e.status === "finished" ? "every series on record" : "of the schedule so far"),
+    rec ? evTile("Model calls", `${rec.hits}-${rec.n - rec.hits}`, `${(rec.hits / rec.n * 100).toFixed(1)}% called right`, rec.hits * 2 >= rec.n ? "win" : "loss") : evTile("Model calls", "-", "no finished series yet"),
+  ].join("")}</div>`;
+  const u = rec && rec.upset;
+  const facts = [
+    fin ? ["Champion", `${evName(fin.w, "ev-tn")} <span class="dim">${fin.sw}–${fin.sl} over ${esc(fin.l)} in the final</span>`] : e.champion ? ["Champion", evName(e.champion, "ev-tn")] : null,
+    ["Dates", esc(tzDates(e))],
+    [e.venue || tzPlace(e) ? "Location" : "", esc([e.venue, tzPlace(e)].filter(Boolean).join(", "))],
+    [fmtShort(e) ? "Format" : "", esc(fmtShort(e))],
+    [e.organizer ? "Organizer" : "", esc(e.organizer || "")],
+    u ? ["Biggest miss", `<a href="#m-${u.m.id}">${esc(u.c.w)} beat ${esc(u.c.fav)}</a> <span class="dim">the model had ${esc(u.c.fav)} at ${u.c.favPct}%</span>`] : null,
+  ].filter(x => x && x[0]);
+  const about = evSec(TZI.info, "About", "", `<dl class="ev-dl">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
+  const fmt = (e.format || []).length ? evSec(TZI.bracket, "Format", "", `<ul class="ev-fmt">${e.format.map(([dd, t]) => `<li class="d${dd}">${esc(t)}</li>`).join("")}</ul>`) : "";
+  const pool = (e.pool || []).length ? evSec(ICON.pools, "Map pool", "", `<div class="ev-pool">${e.pool.map(mp => {
+    const k = mapPlays(e, mp);
+    return `<a class="ev-pt" href="#e-${e.slug}.maps" data-evmap="${esc(mp)}" data-ev="${e.slug}" style="${mapBg(mp)}" title="${esc(`${mp}: every team's record on it at this tournament`)}"><b>${esc(mp)}</b><small>${k ? `played ${k}×` : "not played yet"}</small></a>`;
+  }).join("")}</div>`, "ev-poolsec", `<a class="ho-all" href="#e-${e.slug}.maps">Map stats${HI.arrow}</a>`) : "";
+  const left = about + evPaths(e);
+  return `<div class="evt fill ev-ov">
+    <section class="evs">${tiles}</section>
+    ${fmt ? `<div class="evc2"><div class="evcol">${left}</div><div class="evcol">${fmt}</div></div>` : left}
+    ${pool}
+  </div>`;
 }
 
 /* ---------------- tournament sections: matches by day, brackets, standings, map stats ---------------- */
 function evDays(e) {
   const days = [...new Set(e.matches.map(m => m.day).filter(Boolean))].sort();
-  if (!days.length) return `<section class="panel"><p class="empty">No schedule published yet. ${e.participants.length ? `See <a class="btn" href="#e-${e.slug}.teams">Teams & lineups</a> or <a class="btn" href="#e-${e.slug}.matchup">build a matchup</a>.` : ""}</p></section>`;
+  if (!days.length) return evEmpty(TZI.cal, "Schedule", "No schedule published yet.");
   let d = dayPick[e.slug];
   if (!d || !days.includes(d)) {
     const live = e.matches.find(isLive);
@@ -6419,64 +6650,67 @@ function evDays(e) {
   dayPick[e.slug] = d;
   const list = e.matches.filter(m => m.day === d).sort((x, y) => (x.when || "").localeCompare(y.when || ""));
   const firstTz = e.matches.find(m => m.when);
-  return `<section class="panel">
-      <h2>Matches <span class="dim">${firstTz ? `times in your time zone (${esc(tz(firstTz.when))}); ` : ""}the middle column is the model's pre-match pick</span></h2>
-      <div class="days" role="group" aria-label="Match day">${days.map(x => `<button type="button" data-day="${x}" data-ev="${e.slug}" aria-pressed="${x === d}"><b>${wday(x)} ${fmtDay(x)}</b><span>${e.matches.filter(m => m.day === x).length} matches</span></button>`).join("")}</div>
-      <div class="mlist">${list.map(matchRow).join("")}</div>
-      ${list.some(m => !m.t1 || !m.t2) ? `<p class="small dim">Opponents for open slots are set by earlier results.</p>` : ""}
-    </section>`;
+  const tabs = `<div class="ev-days" role="group" aria-label="Match day">${days.map(x => {
+    const k = e.matches.filter(m => m.day === x).length;
+    return `<button type="button" data-day="${x}" data-ev="${e.slug}" aria-pressed="${x === d}"><b>${wday(x)} ${fmtDay(x)}</b><span>${k} match${k === 1 ? "" : "es"}</span></button>`;
+  }).join("")}</div>`;
+  return `<div class="evt">${evSec(TZI.cal, "Schedule", firstTz ? `Times in ${esc(tz(firstTz.when))}` : "",
+    `${tabs}<div class="ev-ml">${list.map(evRow).join("")}</div>${list.some(m => !m.t1 || !m.t2) ? `<p class="ev-note">Open slots are filled by earlier results.</p>` : ""}`)}</div>`;
 }
 // one bracket match: both teams, the score or the model's pre-match chances, the day
+// One bracket match, one card: the two teams (the score once played), then one plain line with the
+// model's pre-match pick and its chance, and how that went (or when it is played)
 function bracketMatch(m) {
-  const w = winnerOf(m), live = isLive(m), played = m.finished || live;
-  const pred = !played && m.t1 && m.t2 ? decode(m.pred) : null;
-  const bo = boOf(m);
-  const pp = pred ? (p => ({ p, s: displayPercent([p, 1 - p]) }))(pFor(pred, bo).p) : null;
-  const row = (t, s, i) => {
-    const cls = !t ? "tbd" : w ? (t === w ? "won" : "lost") : "";
-    const right = played ? `<b class="sc">${s}</b>`
-      : pp ? `<span class="bp${(pp.p >= .5) === (i === 0) ? " pk" : ""}">${pp.s[i]}%</span>` : "";
+  const w = winnerOf(m), live = isLive(m), played = m.finished || live, bo = boOf(m);
+  const p = m.t1 && m.t2 && m.pred ? pFor(decode(m.pred), bo).p : null;
+  const pick = p == null ? null : p >= .5 ? m.t1 : m.t2, pct = p == null ? null : displayPercent([p, 1 - p])[p >= .5 ? 0 : 1];
+  const row = (t, sc, i) => {
     // an open slot names the match that fills it (its favourite first), never a new number
     const src = !t ? slotSource(m, i) : null;
-    const nm = src ? `<span class="nm" title="${esc(src.title)}">${src.html}</span>` : `<span class="nm">${esc(t || "To be decided")}</span>`;
-    return `<div class="bt ${cls}">${logo(t, "sm")}${nm}${right}</div>`;
+    const nm = src ? `<span class="nm" title="${esc(src.title)}">${src.html}</span>` : `<span class="nm"${t ? ` title="${esc(t)}"` : ""}>${esc(t ? shortName(t) : "To be decided")}</span>`;
+    return `<div class="bt ${!t ? "tbd" : w ? (t === w ? "won" : "lost") : ""}">${t ? logo(t, "sm") : ""}${nm}${played ? `<b class="sc">${sc}</b>` : ""}</div>`;
   };
   const day = localDay(m.when) || m.day;
-  const when = `${day ? `${wday(day)} ${fmtDay(day)}` : "TBA"}${m.when ? `, ${clock(m.when)}` : ""}`;
-  const inner = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}<div class="when"><span>${when}</span>${live ? `<span class="chip live">Live</span>` : ""}</div>`;
+  const when = day ? `${wday(day)} ${fmtDay(day)}${m.when ? `, ${clock(m.when)}` : ""}` : "";
   const call = m.finished ? callOf(m) : null;
-  const tip = pp ? `Model's pre-match chances: ${m.t1} ${pp.s[0]}%, ${m.t2} ${pp.s[1]}%`
-    : call ? `Model's pre-match pick: ${call.fav} at ${call.favPct}% (${call.label.toLowerCase()})` : "";
-  return m.t1 && m.t2 ? `<a class="bm" href="#m-${m.id}" title="${esc(tip)}">${inner}</a>` : `<div class="bm">${inner}</div>`;
+  const model = pick ? `<span class="bmod">${call ? verdict(call.hit, call.fp) : ""}<span>Model <b>${esc(shortName(pick))}</b></span><em>${Math.round(p >= .5 ? p * 100 : 100 - p * 100)}%</em></span>` : "";
+  const side = live ? `<span class="ev-live">Live</span>` : !m.finished && when ? `<span>${esc(when)}</span>` : "";
+  const foot = model || side ? `<div class="when">${model}${side}</div>` : "";
+  const tip = pick ? `Model's pre-match pick: ${pick} at ${pct}%${call ? ` (${call.label.toLowerCase()})` : ""}` : "";
+  const cls = `bm${!m.t1 && !m.t2 ? " open" : ""}`;
+  const inner = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}${foot}`;
+  return m.t1 && m.t2 ? `<a class="${cls}" href="#m-${m.id}" title="${esc(tip)}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
 }
 function evBrackets(e) {
   const blocks = bracketBlocks(playoffCols(e));
-  if (!blocks.length) return `<section class="panel"><p class="empty">No bracket published yet.</p></section>`;
-  return blocks.map(([fam, cs]) => `<section class="panel"><h2>${esc(fam)}${cs.some(c => c.list.some(m => !m.finished && !isLive(m) && m.t1 && m.t2 && m.pred)) ? ` <span class="dim">percentages are the model's pre-match chances</span>` : ""}</h2>${bracketHtml(cs, bracketMatch)}</section>`).join("");
+  if (!blocks.length) return evEmpty(TZI.bracket, "Bracket", "No bracket published yet.");
+  const br = blocks.map(([fam, cs]) => evSec(TZI.bracket, esc(fam),
+    cs.some(c => c.list.some(m => !m.finished && !isLive(m) && m.t1 && m.t2 && m.pred)) ? "Percentages are the model's pre-match chances" : "",
+    bracketHtml(cs, bracketMatch))).join("");
+  return `<div class="evt ev-br">${br}</div>`;
 }
-function evGroupsPanel(e) {
-  const groups = groupTables(e);
-  if (!groups.length) return "";
-  return `<section class="panel"><h2>${e.swiss ? "Swiss tables" : "Group tables"} <span class="dim">${e.swiss ? "3 wins to advance, 3 losses out" : "series won and lost"}</span></h2>
-    ${groups.map(([name, rows]) => {
-      // each team's next scheduled series in this group, with the model's pre-match chance for that team
-      const nx = Object.fromEntries(rows.map(r => [r.team, nextInGroup(e, name, r.team)]));
-      const showNx = rows.some(r => nx[r.team]);
-      return `<div class="grouptbl">${groups.length > 1 ? `<h3>${esc(name)}</h3>` : ""}<div class="tablewrap"><table${showNx ? ` class="hasnx"` : ""}>
-      <thead><tr><th>#</th><th>Team</th><th class="n">Series</th><th class="n">Maps</th>${showNx ? `<th class="gnx" title="Next series and the model's pre-match chance for this team">Next</th>` : ""}<th class="n" title="Our Elo rank (teams with a series in the last 90 days)">Rank</th></tr></thead>
-      <tbody>${rows.map((r, i) => `<tr class="${e.swiss && r.w >= 3 ? "up" : e.swiss && r.l >= 3 ? "out" : ""}"><td>${i + 1}</td><td>${tlink(r.team)}</td><td class="n">${r.w}-${r.l}</td><td class="n">${r.mw}-${r.ml}</td>${showNx ? `<td class="gnx">${nx[r.team] || ""}</td>` : ""}<td class="n dim">${T[r.team]?.rank ? "#" + T[r.team].rank : "-"}</td></tr>`).join("")}</tbody>
-    </table></div></div>`;
-    }).join("")}</section>`;
-}
-const evFormat = e => e.format.length ? `<section class="panel"><h2>Format</h2><ul class="fmt">${e.format.map(([dd, t]) => `<li class="d${dd}">${esc(t)}</li>`).join("")}</ul></section>` : "";
+// Map stats: the pool down the left, every team's record on the chosen map at this tournament on the right
 function evPoolPanel(e) {
-  if (!e.pool.length) return `<section class="panel"><p class="empty">No map pool published yet.</p></section>`;
-  return `<section class="panel"><h2>Map pool <span class="dim">choose a map for every team's record on it at this tournament</span></h2>
-    <div class="pool">${e.pool.map(mp => {
-      const n = mapPlays(e, mp);
-      return `<button type="button" class="maptile" data-evmap="${esc(mp)}" data-ev="${e.slug}" aria-pressed="${evMap[e.slug] === mp}" style="${mapBg(mp)}" title="${esc(`${mp}: every team's record on it at this tournament`)}">
-      <span class="cond">${esc(mp)}<small>${esc(DATA.map_info[mp]?.location || "")}${n ? `, played ${n}×` : ""}</small></span></button>`;
-    }).join("")}</div></section>${mapPanel(e)}`;
+  if (!(e.pool || []).length) return evEmpty(ICON.pools, "Map pool", "No map pool published yet.");
+  let mp = evMap[e.slug];
+  if (!mp || !e.pool.includes(mp)) mp = evMap[e.slug] = [...e.pool].sort((x, y) => mapPlays(e, y) - mapPlays(e, x))[0];
+  const tiles = e.pool.map(m => {
+    const k = mapPlays(e, m);
+    return `<button type="button" class="ev-mp" data-evmap="${esc(m)}" data-ev="${e.slug}" aria-pressed="${m === mp}" style="${mapBg(m)}"><b>${esc(m)}</b><small>${k ? `played ${k}×` : "not played yet"}</small></button>`;
+  }).join("");
+  const { rows, maps, days } = mapStandings(e, mp);
+  const tbl = rows.length ? `<div class="ev-scroll"><table class="tm-mt ev-mtb"><thead><tr><th>#</th><th>Team</th><th class="n">Maps</th><th class="n">Won-lost</th><th class="n">Win rate</th><th class="n">Rounds</th><th class="n">Round diff</th></tr></thead>
+      <tbody>${rows.map((r, i) => {
+        const n = r.w + r.l, wr = r.w / n * 100, rd = r.rf - r.ra;
+        return `<tr><td class="dim">${i + 1}</td><td>${evName(r.team, "nm", true)}</td><td class="n">${n}</td><td class="n">${r.w}-${r.l}</td>
+          <td class="n"><span class="tm-wr"><span class="tm-vb"><i class="${wr >= 60 ? "hi" : wr >= 40 ? "mid" : "lo"}" style="width:${wr.toFixed(1)}%"></i></span><b>${wr.toFixed(0)}%</b></span></td>
+          <td class="n">${r.rounds ? `${r.rf}-${r.ra}` : "-"}</td><td class="n ${r.rounds ? (rd > 0 ? "win" : rd < 0 ? "loss" : "") : ""}">${r.rounds ? (rd > 0 ? "+" : "") + rd : "-"}</td></tr>`;
+      }).join("")}</tbody></table></div>`
+    : `<p class="empty">Nobody has played ${esc(mp)} at ${esc(e.name)} yet. It fills in as the maps are played.</p>`;
+  return `<div class="evt fill"><div class="evc2 ev-maps">
+    <div class="evcol">${evSec(ICON.pools, "Map pool", "", `<div class="ev-mps">${tiles}</div>`)}</div>
+    <div class="evcol">${evSec(TMI.map, esc(mp), maps ? `${maps} map${maps === 1 ? "" : "s"} over ${days} day${days === 1 ? "" : "s"}` : "", tbl, "ev-mpt")}</div>
+  </div></div>`;
 }
 // Bracket columns split into one block per stage ("Play-In", "Group Stage Group A", "Playoffs"),
 // so a play-in, its groups and the playoffs are not squeezed into a single row of columns
@@ -6523,28 +6757,7 @@ function bracketHtml(cs, bm) {
   const tp = third.map(c => `<div class="bthird" style="grid-column:${n}">${head(c)}${bySlot(c.list).map(bm).join("")}</div>`).join("");
   const tuck = tp && tree && rounds[0].list.length >= 4;
   const cols = rounds.map(col).map((h, i) => tuck && i === n - 1 ? h.replace('class="bcol', 'class="bcol hasthird').replace(/<\/div>$/, tp + "</div>") : h);
-  return `<div class="bracket${tree ? " tree" : ""}" style="grid-template-columns:repeat(${n},minmax(10.5rem,17rem))">${cols.join("")}${tuck ? "" : tp}</div>`;
-}
-
-// Final standings: each prize slot with its money and the teams that finished there
-function standings(e) {
-  if (!e.prizes.length) return "";
-  const P = e.placements || {};
-  const teams = Object.keys(P);
-  const sort = ts => ts.sort((a, b) => (T[b]?.elo || 0) - (T[a]?.elo || 0));
-  const chips = ts => ts.length ? sort(ts).map(t => tlink(t)).join("") : `<span class="open">${e.status === "finished" ? "" : "Open"}</span>`;
-  const row = (pl, cls, money, ts) => `<div><span class="pl ${cls}">${pl}</span><span class="usd">${money}</span><span class="tms">${chips(ts)}</span></div>`;
-  const alive = teams.filter(t => P[t].label === "Still playing");
-  const other = {};
-  for (const t of teams) if (P[t].from == null && P[t].label !== "Still playing") (other[P[t].label] = other[P[t].label] || []).push(t);
-  const title = e.status === "finished" ? "Final standings" : e.status === "live" ? "Standings so far" : "Prize pool";
-  const note = e.status === "upcoming" ? "" : e.status === "live" ? "places fill as teams are knocked out" : "places from the results; prize money per team";
-  return `<section class="panel"><h2>${title} <span class="dim">${note}</span></h2><div class="stand">
-    ${alive.length ? row("Still in", "", "", alive) : ""}
-    ${e.prizes.map(p => row(p.from === p.to ? ordinal(p.from) : `${ordinal(p.from)}–${ordinal(p.to)}`, p.from === 1 ? "p1" : "",
-      p.usd ? usd(p.usd) : "", teams.filter(t => P[t].from === p.from && P[t].to === p.to))).join("")}
-    ${Object.entries(other).map(([l, ts]) => row(esc(l), "", "", ts)).join("")}
-  </div></section>`;
+  return `<div class="bracket${tree ? " tree" : ""}" style="grid-template-columns:repeat(${n},minmax(11rem,1fr))">${cols.join("")}${tuck ? "" : tp}</div>`;
 }
 
 /* ---------------- following a tournament: hub, open slots, next opponents ----------------
@@ -6671,11 +6884,6 @@ function evRecord(e) {
   const upset = calls.filter(x => !x.c.hit).sort((a, b) => b.c.fp - a.c.fp)[0] || null;
   return { n: calls.length, hits, upset };
 }
-function recordLine(e, r) {
-  if (!r) return "";
-  const u = r.upset;
-  return `<p class="hubrec"><span><b>${r.hits} of ${r.n}</b> series called right at this event (${(r.hits / r.n * 100).toFixed(2)}%)</span>${u ? `<span>Biggest miss: <a href="#m-${u.m.id}">${esc(u.c.w)} beat ${esc(u.c.fav)}</a>, who the model had at ${u.c.favPct}%</span>` : ""}</p>`;
-}
 
 // Home page: the tournaments running now and the ones about to start, each with its next series.
 // Respects the tier filter chosen on the Tournaments page.
@@ -6686,45 +6894,109 @@ function evTeamsList(e) {
   return [...new Set([...fromParts, ...fromMatches])].sort((a, b) => (T[b]?.elo || 0) - (T[a]?.elo || 0));
 }
 
+// Teams: one row a team, its rank and Elo, the lineup it brings (stand-ins in amber) and its coach
 function evTeams(e) {
-  const list = evTeamsList(e);
-  if (!list.length) return `<section class="panel"><p class="empty">Teams for this tournament have not been announced yet.</p></section>`;
-  const s = evPick[e.slug] || {};
-  const cards = list.map(t => {
-    const L = lineupOf(t, e);
-    const sel = t === s.a ? "sel-a" : t === s.b ? "sel-b" : "";
-    return `<div class="pcard ${sel}">
-      <div class="ph">${logo(t, "lg")}${T[t] ? `<a class="cond" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="cond">${esc(t)}</span>`}<span class="small dim">${esc(eloLine(t))}</span></div>
-      ${L.players.length ? `<ul>${L.players.map(p => `<li>${flag(p.flag)}<b>${plink(p.id)}</b><span class="rn">${esc(p.name)}</span>${p.igl ? `<span class="chip plain">IGL</span>` : ""}${p.standin ? `<span class="chip miss">Stand-in</span>` : ""}</li>`).join("")}${L.coach.map(c => `<li class="dim">${flag(c.flag)}Coach ${esc(c.id)}</li>`).join("")}</ul>` : `<p class="empty">Lineup not announced yet.</p>`}
-      ${T[t] ? `<button type="button" class="btn" data-addpick="${esc(t)}" data-ev="${e.slug}" aria-pressed="${!!sel}">${sel ? "In matchup" : "Add to matchup"}</button>` : ""}
-    </div>`;
-  }).join("");
-  const tray = `<div class="tray"><span>Matchup:</span>
-    <span class="slot">${s.a ? `${logo(s.a, "sm")}<span class="ct">${esc(s.a)}</span>` : `<span class="dim">pick a team</span>`}</span><span class="dim">vs</span>
-    <span class="slot">${s.b ? `${logo(s.b, "sm")}<span class="t">${esc(s.b)}</span>` : `<span class="dim">pick a second team</span>`}</span>
-    ${s.a && s.b ? `<a class="btn" href="#e-${e.slug}.matchup">Show prediction</a>` : ""}</div>`;
-  return `<section class="panel"><h2>${list.length} teams <span class="dim">${e.status === "finished" ? "lineups as played at this event" : "announced lineups; stand-in marks a player who is not on the team's listed roster"}</span></h2>
-    <div class="pgrid">${cards}</div></section>${tray}`;
+  const list = evTeamsList(e).filter(isTeamSlot);
+  if (!list.length) return evEmpty(ICON.lineups, "Teams", "Teams for this tournament have not been announced yet.");
+  const row = t => {
+    const L = lineupOf(t, e), tt = T[t];
+    const pl = L.players.length ? L.players.map(p => `<span class="ev-pl${p.standin ? " si" : p.igl ? " igl" : ""}" title="${esc(`${p.name}${p.igl ? ", in-game leader" : ""}${p.standin ? ", stand-in" : ""}`)}">${flag(p.flag)}${plink(p.id)}</span>`).join("")
+      : `<span class="dim">Lineup not announced yet</span>`;
+    return `<div class="ev-tr">${evName(t, "nm", true)}<span class="n">${tt?.rank ? "#" + tt.rank : "-"}</span><span class="n">${tt ? tt.elo : "-"}</span><span class="ev-pls">${pl}</span><span class="ev-co">${L.coach.map(c => `${flag(c.flag)}<span>${esc(c.id)}</span>`).join("") || `<span class="dim">-</span>`}</span></div>`;
+  };
+  return `<div class="evt">${evSec(ICON.lineups, `${list.length} teams`, `${e.status === "finished" ? "Lineups as played" : "Announced lineups"} · <span class="ev-k igl">IGL</span> <span class="ev-k si">Stand-in</span>`,
+    `<div class="ev-tt"><div class="ev-tr hd" aria-hidden="true"><span>Team</span><span class="n" title="Our Elo rank">Rank</span><span class="n">Elo</span><span>Lineup</span><span>Coach</span></div>${list.map(row).join("")}</div>`)}</div>`;
 }
 
-function evMatchup(e) {
+// The pair picked on Build a matchup (both teams rated, never the same team): the two best by Elo to start
+function evPair(e) {
   const list = evTeamsList(e).filter(t => T[t]);
-  if (list.length < 2) return `<section class="panel"><p class="empty">Matchups open once at least two teams are announced.</p></section>`;
+  if (list.length < 2) return null;
   const s = evPick[e.slug] = evPick[e.slug] || {};
   if (!s.a || !list.includes(s.a)) s.a = list[0];
   if (!s.b || !list.includes(s.b) || s.b === s.a) s.b = list.find(t => t !== s.a);
   s.next = s.next || "a";
-  const pred = matchupPred(e, s.a, s.b);
-  PAIR = [s.a, s.b];
-  const asof = e.status === "finished" ? `ratings as of ${fmtDate(e.start)}, the first day of the event` : `ratings as of ${fmtDate(DATA.as_of)}`;
-  return `
-  <section class="panel">
-    <h2>Pick two teams from ${esc(e.name)} <span class="dim">next click sets ${s.next === "a" ? `<span class="ct">Team 1</span>` : `<span class="t">Team 2</span>`}</span></h2>
-    <div class="picker">${list.map(n => pickTile(n, `data-epick="${esc(n)}" data-ev="${e.slug}" ${n === s.a ? 'data-slot="a"' : n === s.b ? 'data-slot="b"' : ""} aria-pressed="${n === s.a || n === s.b}"`)).join("")}</div>
-    <div class="slots"><span><span class="ct">${esc(s.a)}</span> bans first in the simulated veto</span><button type="button" class="btn" data-eswap="${e.slug}">Swap teams</button></div>
-  </section>
-  ${matchDesk(pred, s.a, s.b, { ev: e, rf: rfTool(e, s.a, s.b), notes: pairNotes(s.a, s.b, e, pred, 3), label: e.status === "finished" ? "Model's call before the event" : "Model's call today",
-    ctx: `<div class="ctx"><span class="ev"><span style="display:grid"><b>Hypothetical series</b><span>${asof}</span></span></span></div>` })}`;
+  return s;
+}
+// Matchup: the court above shows the pair (Change opens the chooser with this event's teams), and the
+// tab is Home's overview for it; ratings as of today, or the event's first day once it is over
+function evMatchup(e) {
+  const s = evPair(e);
+  if (!s) return evEmpty(ICON.h2h, "Matchup", "Matchups open once at least two teams are announced.");
+  const pred = matchupPred(e, s.a, s.b), bo = desk.bo;
+  const ctl = `<div class="ho-tr2"><span class="lbl">Format</span><div class="seg" role="group" aria-label="Series format">${[1, 3, 5].map(n => `<button type="button" data-bo="${n}" aria-pressed="${n === bo}">Bo${n}</button>`).join("")}</div><button type="button" class="ho-swap" data-eswap="${e.slug}" aria-label="Swap the two teams" title="Swap teams">${ICON.swap}</button></div>`;
+  if (!pred) return `<div class="evt">${evSec(ICON.h2h, "Matchup", "", `<p class="empty">${pred === undefined ? "Loading the matchup…" : "No model call: one of these teams has no results in the data."}</p>`, "ev-mu", ctl)}</div>`;
+  const veto = hoVeto(pred, s.a, s.b, bo).replace("</header>", `<span class="ev-asof">${e.status === "finished" ? `Ratings as of ${fmtDate(e.start)}` : `Ratings as of ${fmtDate(DATA.as_of)}`}</span>${ctl}</header>`);
+  return `<div class="ho-one ho-ov2 ev-mu">${veto}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, s.a, s.b, bo)}</div><div class="ho-ovr">${pairNotes(s.a, s.b, e, pred, bo)}</div></div></div>`;
+}
+
+/* Model record: every series the model called at this tournament, finished and still to play, with the
+   record, how sure it was and how that held up. Every number comes from each match's own pre-match call
+   (m.pred, the format played); nothing is recomputed. */
+const evCallF = {};   // slug -> "done" | "hit" | "miss" | "next"
+function evCalls(e) {
+  return evMs(e).filter(m => m.t1 && m.t2 && m.pred && isTeamSlot(m.t1) && isTeamSlot(m.t2)).map(m => {
+    const pred = decode(m.pred), bo = boOf(m), p = pFor(pred, bo).p, pickA = p >= .5, pick = pickA ? m.t1 : m.t2;
+    const fp = Math.max(p, 1 - p), pct = displayPercent([p, 1 - p])[pickA ? 0 : 1];
+    const set = scoreSet(pred, bo), psc = bo === 1 ? "" : scoreFrom(set[predictedIdx(set, p)], pickA);
+    const done = m.finished && m.w1 !== m.w2, w = winnerOf(m);
+    const asc = done ? (pickA ? `${m.w1}-${m.w2}` : `${m.w2}-${m.w1}`) : "";   // the result, the pick's maps first
+    return { m, bo, pick, fp, pct, psc, done, hit: done && w === pick, exact: done && !!psc && psc === asc, hide: mxHidden(m) };
+  });
+}
+function evModel(e) {
+  const C = evCalls(e), done = C.filter(c => c.done && !c.hide), hits = done.filter(c => c.hit), next = C.filter(c => !c.m.finished);
+  const n = done.length, pc = (k, t) => t ? `${(k / t * 100).toFixed(1)}%` : "-";
+  const exp = done.reduce((t, c) => t + c.fp, 0);   // the hits the model's own chances expected
+  const exact = done.filter(c => c.psc), ex = exact.filter(c => c.exact).length;
+  const up = done.filter(c => !c.hit).sort((a, b) => b.fp - a.fp)[0];
+  const tiles = `<div class="tm-ks ev-ks">${[
+    evTile("Record", n ? `${hits.length}-${n - hits.length}` : "-", n ? `${n} finished series called` : "no finished series yet", n ? (hits.length * 2 >= n ? "win" : "loss") : ""),
+    evTile("Called right", pc(hits.length, n), n ? "the favourite won" : "-", "acc"),
+    evTile("Expected hits", n ? exp.toFixed(1) : "-", n ? `from its own odds · got ${hits.length} (${hits.length - exp >= 0 ? "+" : ""}${(hits.length - exp).toFixed(1)})` : "-"),
+    evTile("Exact score", exact.length ? `${ex}<i>/</i>${exact.length}` : "-", exact.length ? `${pc(ex, exact.length)} of Bo3 / Bo5 scorelines` : "no Bo3 / Bo5 played"),
+    evTile("Biggest miss", up ? `${Math.round(up.fp * 100)}%` : "-", up ? `${esc(shortName(up.pick))} lost to ${esc(shortName(up.pick === up.m.t1 ? up.m.t2 : up.m.t1))}` : "no misses yet", up ? "loss" : ""),
+  ].join("")}</div>`;
+  // the list: one row a call, filtered by Hit / Miss / still to play
+  const pick = { done: C.filter(c => c.m.finished), hit: hits, miss: done.filter(c => !c.hit), next };
+  let f = evCallF[e.slug] || "done";
+  if (!pick[f].length) f = pick.done.length ? "done" : "next";
+  const tabs = `<div class="ev-days ev-cf" role="group" aria-label="Show calls">${[["done", "Played"], ["hit", "Hits"], ["miss", "Misses"], ["next", "To play"]].map(([k, l]) =>
+    `<button type="button" data-evcall="${k}" data-ev="${e.slug}" aria-pressed="${k === f}"${pick[k].length ? "" : " disabled"}><b>${l}</b><span>${pick[k].length}</span></button>`).join("")}</div>`;
+  // one row a call, like a team page's match history: date, the two teams facing each other around the
+  // score, the model's pick and chance, its predicted scoreline, and how it went
+  const row = c => {
+    const m = c.m, w = winnerOf(m), d = localDay(m.when) || m.day, opp = c.pick === m.t1 ? m.t2 : m.t1;
+    const played = (m.finished || isLive(m)) && !c.hide;
+    const team = (t, r) => `<span class="ev-ct${r ? " r" : ""}${w && w !== t ? " l" : ""}">${logo(t, "sm")}<em>${esc(shortName(t))}</em></span>`;
+    const sc = played ? `<b${w && w !== m.t1 ? ' class="l"' : ""}>${m.w1}</b><i>:</i><b${w && w !== m.t2 ? ' class="l"' : ""}>${m.w2}</b>` : `<i>${c.hide ? "–" : "vs"}</i>`;
+    const res = c.hide ? `<span class="ev-pend">Hidden</span>` : c.done ? verdict(c.hit, c.fp) : isLive(m) ? `<span class="ev-live">Live</span>` : `<span class="ev-pend">${esc(m.when ? clock(m.when) : "To play")}</span>`;
+    return `<a class="ev-cr" href="#m-${m.id}" title="${esc(`${m.stage}. Model's pre-match pick: ${c.pick} at ${c.pct}% over ${opp}${c.psc ? `, ${c.psc} most likely` : ""}`)}">
+      <span class="ev-cd">${esc(d ? `${wday(d)} ${fmtDay(d)}` : "TBA")}</span>
+      <span class="ev-cm">${team(m.t1, true)}<span class="ev-cs">${sc}</span>${team(m.t2, false)}</span>
+      <span class="ev-cp">${logo(c.pick, "xs")}<b>${esc(shortName(c.pick))}</b><em>${c.pct}%</em></span>
+      <span class="ev-cx${c.exact && !c.hide ? " ok" : ""}"${c.exact && !c.hide ? ` title="Exact scoreline"` : ""}>${c.psc || "–"}</span>
+      <span class="ev-vd">${res}</span></a>`;
+  };
+  const list = `<div class="ev-cl"><div class="ev-cr hd" aria-hidden="true"><span>Date</span><span class="c">Match</span><span>Model pick</span><span class="c">Predicted</span><span class="e">Result</span></div>${(f === "next" ? pick[f] : pick[f].slice().reverse()).map(row).join("")}</div>`;
+  // how sure it was, and how that held up: three bands of the favourite's chance
+  const band = (lo, hi, l) => {
+    const b = done.filter(c => c.fp >= lo && c.fp < hi), k = b.filter(c => c.hit).length, ex2 = b.reduce((t, c) => t + c.fp, 0);
+    return `<div class="ev-bd"><span class="l">${l}</span><span class="r">${b.length ? `${k}-${b.length - k}` : "-"}</span>
+      <span class="tm-vb" title="${esc(b.length ? `${k} of ${b.length} right; the model's own odds expected ${ex2.toFixed(1)}` : "No calls in this band")}"><i class="${!b.length ? "" : k / b.length >= .6 ? "hi" : k / b.length >= .4 ? "mid" : "lo"}" style="width:${b.length ? (k / b.length * 100).toFixed(1) : 0}%"></i></span>
+      <span class="p">${pc(k, b.length)}</span></div>`;
+  };
+  const days = [...new Set(done.map(c => c.m.day).filter(Boolean))].sort().reverse();
+  const byDay = days.map(d => {
+    const b = done.filter(c => c.m.day === d), k = b.filter(c => c.hit).length;
+    return `<div class="ev-bd"><span class="l">${esc(`${wday(d)} ${fmtDay(d)}`)}</span><span class="r">${k}-${b.length - k}</span><span class="tm-vb"><i class="${k / b.length >= .6 ? "hi" : k / b.length >= .4 ? "mid" : "lo"}" style="width:${(k / b.length * 100).toFixed(1)}%"></i></span><span class="p">${pc(k, b.length)}</span></div>`;
+  }).join("");
+  const side = evSec(HI.bars, "By confidence", "The favourite's pre-match chance", `<div class="ev-bds">${band(.5, .6, "50–60%")}${band(.6, .7, "60–70%")}${band(.7, 1.01, "70% and up")}</div>`)
+    + (byDay ? evSec(TZI.cal, "By day", "", `<div class="ev-bds">${byDay}</div>`) : "");
+  return `<div class="evt">
+    <section class="evs">${tiles}</section>
+    <div class="evc2 ev-mod"><div class="evcol">${evSec(HI.spark, "Every call", "", `${tabs}${list}`)}</div><div class="evcol">${side}</div></div>
+  </div>`;
 }
 
 /* ---------------- match page ---------------- */
@@ -8869,13 +9141,14 @@ document.addEventListener("click", e => {
     document.querySelectorAll("[data-tzst]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tzst === tzF.st)));
     tzRefreshList(); return;
   }
+  const ecf = e.target.closest("[data-evcall]");
+  if (ecf && !ecf.disabled) { evCallF[ecf.dataset.ev] = ecf.dataset.evcall; rerender(); return; }
   const day = e.target.closest("[data-day]");
   if (day) { dayPick[day.dataset.ev] = day.dataset.day; rerender(); return; }
   const em = e.target.closest("[data-evmap]");
-  if (em) {   // open / close a map's standings on a tournament page
-    evMap[em.dataset.ev] = evMap[em.dataset.ev] === em.dataset.evmap ? null : em.dataset.evmap;
-    rerender();
-    if (evMap[em.dataset.ev]) { const p = $(".mapstand"); if (p) p.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  if (em) {   // the map whose standings Map stats shows (a pool tile on the Overview also opens that tab)
+    evMap[em.dataset.ev] = em.dataset.evmap;
+    if (em.tagName !== "A") rerender();
     return;
   }
   const mc = e.target.closest("button.mapcard");
@@ -8938,11 +9211,12 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-dclose]") || e.target.id === "tDlg") { closeChooser(); return; } // the dialog itself is only hit on its backdrop
   const dp = e.target.closest(".pick[data-dpick]");
   if (dp) {
-    const t = dp.dataset.dpick, side = dlgSide;
-    if (t === desk[side]) { closeChooser(); return; }
-    if (side === "a") { if (t !== desk.b) desk.a = t; else if (t !== desk.a) [desk.a, desk.b] = [desk.b, desk.a]; }
-    else { if (t !== desk.a) desk.b = t; else if (t !== desk.b) [desk.a, desk.b] = [desk.b, desk.a]; }
-    desk.feat = null; closeChooser(); rerender();
+    const t = dp.dataset.dpick, side = dlgSide, P = choosePair();
+    if (t === P[side]) { closeChooser(); return; }
+    if (side === "a") { if (t !== P.b) P.a = t; else if (t !== P.a) [P.a, P.b] = [P.b, P.a]; }
+    else { if (t !== P.a) P.b = t; else if (t !== P.b) [P.a, P.b] = [P.b, P.a]; }
+    if (P === desk) desk.feat = null;
+    closeChooser(); rerender();
     const back = $(`[data-chg="${side}"]`); if (back) back.focus({ preventScroll: true });
     return;
   }
@@ -8983,7 +9257,7 @@ document.addEventListener("click", e => {
   }
   const rg = e.target.closest("[data-range]");
   if (rg) { rec.range = rg.dataset.range; rerender(); return; }
-  const ep = e.target.closest(".pick[data-epick]");
+  const ep = e.target.closest("[data-epick]");
   if (ep) {
     const s = evPick[ep.dataset.ev] = evPick[ep.dataset.ev] || {}, t = ep.dataset.epick;
     if ((s.next || "a") === "a") { if (t !== s.b) s.a = t; else [s.a, s.b] = [s.b, s.a]; s.next = "b"; }
@@ -9000,7 +9274,7 @@ document.addEventListener("click", e => {
     rerender(); return;
   }
   const es = e.target.closest("[data-eswap]");
-  if (es) { const s = evPick[es.dataset.eswap]; [s.a, s.b] = [s.b, s.a]; rerender(); return; }
+  if (es) { const s = evPick[es.dataset.eswap]; if (s) [s.a, s.b] = [s.b, s.a]; rerender(); return; }
   const cmp = e.target.closest("[data-cmp]");
   if (cmp) { desk.a = cmp.dataset.cmp; desk.b = CMP_NAMES.find(n => n !== desk.a); desk.feat = null; }
 });
