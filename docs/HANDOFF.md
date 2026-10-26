@@ -12,6 +12,8 @@ Read in this order before doing anything:
    records what changed and why, newest first).
 3. This file.
 4. `docs/live-edge/plan.md` (the active plan: model vs Polymarket, sub-prompts A to K).
+5. `docs/README.md` when you need another doc: every doc by topic folder (research findings from
+   closed branches are in `docs/research/`).
 
 ---
 
@@ -112,7 +114,7 @@ refresh applies `0005` (`market_map`).
   spending "limit" only emails). 500 GB transfer included; use is about 15 to 30 GB/month.
 - Visitors never touch Neon (static site; `api/notes_api.py` and `api/edge_api.py` read no
   database). Only jobs use it.
-- Egress investigation (2026-10-26) and the fix it led to: `docs/data-in-neon.md`. Still open,
+- Egress investigation (2026-10-26) and the fix it led to: `docs/database/data-in-neon.md`. Still open,
   cheap on Launch: the daily refresh reads the whole ledger about 12 times per run and the context
   store about 3 times.
 

@@ -1,6 +1,6 @@
 """
 map_record.py -- the site's map records with their provenance
-(docs/fix-map-data-provenance.md). Display only.
+(docs/fixes/fix-map-data-provenance.md). Display only.
 
 COUNTED maps come from data/matches.json (tracked S/A-tier main events): exactly
 the maps behind the model's 90-day map records (backtest.History.team_feats

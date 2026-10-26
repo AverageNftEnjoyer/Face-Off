@@ -16,7 +16,7 @@ Entries moved out of ARCHITECTURE.md's change log on 2026-10-22, newest first. T
 - **2026-10-17**: `viewer/stats_build.py` adds the optional `data.stats` section to the bundle (still v2): team records,
   streaks, Bo3 scorelines, per-map rounds/sides/handicap, weekly Elo history + peak rank, lineup eras, player team
   histories, global map meta, Elo rank movement, counted from matches.json, the event pages,
-  lineups.json and the Elo trace (~250 KB). Schema: `docs/bundle-schema.md`.
+  lineups.json and the Elo trace (~250 KB). Schema: `docs/site/bundle-schema.md`.
 - **2026-10-17**: Actions reliability: optional refresh steps (live pages, bulk collect, rosters, assets,
   lineups, Valve results, lower tier) are fail-soft and recorded in `refresh_status.json` `errors`;
   lpfetch backoff gets jitter; the freshness check treats a Liquipedia refusal as unverified, waits for
@@ -74,10 +74,10 @@ Entries moved out of ARCHITECTURE.md's change log on 2026-10-22, newest first. T
   function `api/notes_api.py` (CDN-cached per URL, pinned to the snapshot's
   `inputs_version`); the page ships no notes and fills its panels from it;
   notes panels also on the home matchup and the event matchup tool. Decision
-  record and asof semantics: `docs/notes-contracts.md` section 4.
+  record and asof semantics: `docs/site/notes-contracts.md` section 4.
 - **2026-10-15**: Matchup notes (display only, never a model input): rule
-  engine + tool `model/notes.py` (contracts `docs/notes-contracts.md`, manifest
-  `docs/notes-tool-manifest.json`), fact schema `model/notes_facts.py`, tenure
+  engine + tool `model/notes.py` (contracts `docs/site/notes-contracts.md`, manifest
+  `docs/site/notes-tool-manifest.json`), fact schema `model/notes_facts.py`, tenure
   ported to `model/tenure.py`, bundle section `notes` (`viewer/notes_data.py`,
   page `NOTES`), web-fact fetcher `collectors/notes_fetch.py` + `notes-facts.yml`
   (`data/notes_facts.json`, manifests), `evaluation/notes_eval.py`, leakage test 8.

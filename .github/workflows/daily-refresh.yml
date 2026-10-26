@@ -134,7 +134,7 @@ jobs:
           set -o pipefail
           python viewer/build_bundle.py viewer/data-bundle.json 2>&1 | tee /tmp/steplog-bundle.txt
 
-      # The "never again" guardrail (docs/fix-elo-decay.md): our Elo vs Valve's
+      # The "never again" guardrail (docs/fixes/fix-elo-decay.md): our Elo vs Valve's
       # standings. Warnings on the run page and in its summary; never blocks the data.
       - name: VRS divergence check
         id: vrs

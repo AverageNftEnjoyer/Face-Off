@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-form_ablation.py -- what should form be? Head-to-head, held out (docs/fix-form-windows.md):
+form_ablation.py -- what should form be? Head-to-head, held out (docs/fixes/fix-form-windows.md):
 
   (c) status quo   the shipped engine (raw form_30d + form_last5)
   (a) directional  opponent-adjusted, recency-weighted, shrunk form REPLACES both raw

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 notes_facts.py -- the web-fact schema of the matchup notes (fact schema v1,
-docs/notes-contracts.md section 1): validation, ids and point-in-time
+docs/site/notes-contracts.md section 1): validation, ids and point-in-time
 selection. Stdlib only, no I/O: the fetcher (collectors/notes_fetch.py)
 validates on write, the rule engine (notes.py) validates again on read, and a
 fact that fails is dropped, never repaired.

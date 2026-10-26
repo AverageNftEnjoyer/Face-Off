@@ -22,7 +22,7 @@ images (`data/raw/media/`) and `data/SOURCES.md`; nothing else under `data/` is 
   queries.
 - **What stays out.** The images (git), the Valve page cache `data/raw/valve/` (local,
   re-fetched from GitHub), candidates and local research reports. Research reports worth
-  keeping go to `archive/` in the table (`docs/data-archive.md`).
+  keeping go to `archive/` in the table (`docs/database/data-archive.md`).
 
 ## Who reads and writes what
 

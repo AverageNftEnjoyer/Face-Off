@@ -94,10 +94,10 @@ flowchart LR
     FACTS --> SNAP
 ```
 
-1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Per-series lineups and a second results source come from Valve's public repository. Team rankings are the site's own series Elo. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results, and is published to Neon (Postgres), the record for every data file (`docs/data-in-neon.md`).
+1. **Collect.** `collectors/` fetches tournament pages from Liquipedia's MediaWiki API, with a 2.5 s gap between requests, on-disk caching and retries. Per-series lineups and a second results source come from Valve's public repository. Team rankings are the site's own series Elo. Everything lands in `data/` as JSON, with `data/matches.json` as the single source of results, and is published to Neon (Postgres), the record for every data file (`docs/database/data-in-neon.md`).
 2. **Gate.** `checks/data_gates.py` checks every rebuild before it can be published: schema, duplicates, counts, team names, Elo bounds, and agreement with an independent second results source. A failing gate blocks the publish and opens a GitHub issue with the report.
 3. **Model.** `model/backtest.py` replays history day by day into a point-in-time Elo and feature timeline. `model/predictor.py` blends the factors into a log-odds estimate with an uncertainty band, and `model/veto.py` computes the exact probability distribution over map vetoes.
-4. **Bundle.** `viewer/build_bundle.py` computes everything the site shows into one versioned bundle, `viewer/data-bundle.json`, whose schema is documented in `docs/bundle-schema.md`. The same inputs always produce byte-identical output.
+4. **Bundle.** `viewer/build_bundle.py` computes everything the site shows into one versioned bundle, `viewer/data-bundle.json`, whose schema is documented in `docs/site/bundle-schema.md`. The same inputs always produce byte-identical output.
 5. **Render.** `viewer/build_viewer.py` turns the bundle into a single static page served by Vercel. There is no database and no per-request work, except the notes endpoint below.
 6. **Notes on demand.** The Notes tab asks `api/notes_api.py`, a serverless function, for a matchup's fact sheet. The function runs the same engine as the command line, and responses are cached at the CDN, keyed to the data snapshot.
 
@@ -197,7 +197,7 @@ The same functions serve three consumers:
 
 - **the site**, through `api/notes_api.py`, cached per data snapshot
 - **humans**, through the command line, `python model/notes.py`
-- **LLM agents**, through a versioned tool manifest, [`docs/notes-tool-manifest.json`](docs/notes-tool-manifest.json), that a model with no other knowledge of the codebase can call correctly
+- **LLM agents**, through a versioned tool manifest, [`docs/site/notes-tool-manifest.json`](docs/site/notes-tool-manifest.json), that a model with no other knowledge of the codebase can call correctly
 
 The "why the model picks X" summary is written by an AI from the model's own numbers, for
 scheduled matches only. A **grounding check** rejects any summary that contains a number
@@ -205,7 +205,7 @@ not present in its input, so the text can rephrase but not invent. Other matchup
 rule-based summary from the same numbers.
 
 Contracts (fact schema, note schema, HTTP API, asof semantics):
-[`docs/notes-contracts.md`](docs/notes-contracts.md).
+[`docs/site/notes-contracts.md`](docs/site/notes-contracts.md).
 
 ---
 

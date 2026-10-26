@@ -5,7 +5,7 @@ A Vercel Python serverless function (the `handler` class below) and, with
 --serve, the same handler on localhost for development. Stdlib only.
 
 Contract and the decision to serve notes on request (not pre-rendered):
-docs/notes-contracts.md section 4. In short:
+docs/site/notes-contracts.md section 4. In short:
 
   GET /api/notes_api?v=<inputs_version>&a=<team>&b=<team>&asof=<YYYY-MM-DD|latest>
                      [&day=<YYYY-MM-DD>][&event=<name>][&limit=1..24]

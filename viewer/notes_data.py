@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-notes_data.py -- the bundle's `notes` section (docs/bundle-schema.md, "notes"):
+notes_data.py -- the bundle's `notes` section (docs/site/bundle-schema.md, "notes"):
 the inputs the notes engine (model/notes.py) reads, the web facts, the
 freshness signal, and the notes pre-rendered for every team page and every
 event match. Called by build_bundle.py; reads data files, so it is the I/O
@@ -16,7 +16,7 @@ Inputs (all point-in-time filtered by the engine, never here):
 Nothing is pre-rendered: the page asks api/notes_api.py for the notes it
 shows, and that endpoint runs notes.get_notes on this snapshot (written to
 viewer/notes-inputs.json, versioned by inputs_version; decision record:
-docs/notes-contracts.md section 4).
+docs/site/notes-contracts.md section 4).
 """
 import hashlib
 import json

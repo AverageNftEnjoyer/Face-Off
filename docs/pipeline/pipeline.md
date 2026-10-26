@@ -3,7 +3,7 @@
 Fan-analytics CS2 prediction hub. One principle governs everything below:
 **`data/matches.json` is the only thing ingested; every other number is a pure
 function of it, recomputed at build time.** Every data file lives in Neon (`data_files`);
-`data/` is the working copy a run pulls first and pushes back (`docs/data-in-neon.md`).
+`data/` is the working copy a run pulls first and pushes back (`docs/database/data-in-neon.md`).
 
 ## Data flow
 
@@ -45,7 +45,7 @@ checks/data_gates.py ── quality gates on the rebuilt data ──► BLOCKS t
         |
         v (gates pass)
 viewer/build_bundle.py ──► viewer/data-bundle.json   (versioned; see
-(recomputes EVERYTHING from                        docs/bundle-schema.md;
+(recomputes EVERYTHING from                        docs/site/bundle-schema.md;
  matches.json: Elo, form, map pools,               GITIGNORED: rebuilt by CI
  H2H, predictions, veto sims,                      and by Vercel's buildCommand
  track record)                                     on every deploy)
@@ -91,7 +91,7 @@ kept for the teams that played them:
   S/A publish). **Currently 0 (off)**: the 2026-10-13 re-run of the
   pre-registered test failed the ship rule's half-window condition (L2).
 - **Display**: team pages list them in "Recent results" with a tier label
-  (`data.teams[].lower`, docs/bundle-schema.md).
+  (`data.teams[].lower`, docs/site/bundle-schema.md).
 - **Gate**: `lower_tier` in `checks/data_gates.py` reports schema problems;
   it never blocks. `backtest.read_lower` skips malformed records.
 - **Leakage**: `leakage_check.py` test 7 (scramble / truncate lower-tier

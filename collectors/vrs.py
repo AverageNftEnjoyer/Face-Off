@@ -21,7 +21,7 @@ table for a match is leakage (evaluation/leakage_check.py tests it).
 
 WHAT IT IS FOR. A reference signal: the divergence check
 (checks/vrs_divergence.py) and the VRS-anchor candidate in model/backtest.py
-(off unless its ablation passes; docs/fix-elo-decay.md). It is never shown as
+(off unless its ablation passes; docs/fixes/fix-elo-decay.md). It is never shown as
 the site's ranking (the site ranks by its own Elo).
 
 TEAM NAMES. Mapped to ours exactly like valve_results.py: the normalised name

@@ -140,7 +140,7 @@ LOWER_PATH = os.path.join(DATA, "matches_lower.json")
 # Window of the veto evidence (exclusion test in veto.py): the same 90 days as
 # the per-map records the veto already uses.
 VETO_EV_DAYS = 90
-# Elo decay / inertia candidates (docs/fix-elo-decay.md, evaluation/elo_decay_ablation.py).
+# Elo decay / inertia candidates (docs/fixes/fix-elo-decay.md, evaluation/elo_decay_ablation.py).
 # Every mechanism is OFF: none cleared the ship gate in the 2026-10-20 ablation.
 #   inactivity  after inact_grace_days without a rated (S/A) series, a team's Elo
 #               shrinks toward ELO_INIT with half-life inact_half_life_days:
@@ -157,7 +157,7 @@ ELO_DECAY = {"inactivity": False, "inact_grace_days": 30, "inact_half_life_days"
              "return_k": False, "return_k_gap_days": 30, "return_k_boost": 1.0, "return_k_series": 4,
              "vrs_anchor": False, "vrs_anchor_weight": 0.3, "vrs_anchor_cap": 80.0}
 ACTIVE_DAYS = 90                  # active pool for the VRS anchor: rated series only (the site's ranking also counts lower-tier series, events.rank_active)
-# Form evidence (docs/fix-form-windows.md). Always computed into a row's meta (the
+# Form evidence (docs/fixes/fix-form-windows.md). Always computed into a row's meta (the
 # guardrails and the match card read it); fed to the engine as form_adj_* /
 # form_neff_* / days_since_* / prev_gap_* inputs only when `inputs` is True
 # (predictor.CONFIG form_mode "adjusted" or form_uncertainty need them).
@@ -293,7 +293,7 @@ def _postgres_source(source, json_records):
     """FACEOFF_DATA_SOURCE=postgres only: the Postgres copy of one data file
     (queries.load_records) when it equals the JSON records read from the
     checkout, else the JSON records with a WARNING on stderr. The JSON files
-    stay authoritative until cutover (docs/postgres-migration.md)."""
+    stay authoritative until cutover (docs/database/postgres-migration.md)."""
     try:
         import queries   # db/: imported only here, so the default path loads nothing new
     except ImportError as e:

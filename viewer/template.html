@@ -4468,10 +4468,10 @@ const DATA = /*__DATA__*/null;
 const IMG = /*__IMAGES__*/null;
 // the site background image, if the build shipped one (CSS reads --site-bg)
 if (IMG && IMG.site && IMG.site.bg) document.documentElement.style.setProperty("--site-bg", `url("${IMG.site.bg}")`);
-const FIXTURES = /*__FIXTURES__*/null;   // upcoming matches, expanded prediction form (docs/bundle-schema.md)
-const RESULTS = /*__RESULTS__*/null;     // recent results with model verdicts (docs/bundle-schema.md)
+const FIXTURES = /*__FIXTURES__*/null;   // upcoming matches, expanded prediction form (docs/site/bundle-schema.md)
+const RESULTS = /*__RESULTS__*/null;     // recent results with model verdicts (docs/site/bundle-schema.md)
 const META = /*__META__*/null;           // {bundle_version, generated_at, data_through, data_hash}
-const NOTES = /*__NOTES__*/null;         // matchup notes, display only (docs/notes-contracts.md); null when the bundle has none
+const NOTES = /*__NOTES__*/null;         // matchup notes, display only (docs/site/notes-contracts.md); null when the bundle has none
 // the bundle schema this page reads; build_viewer.py's drift check fails the build when it is not
 // the version the build writes (SUPPORTED_BUNDLE_VERSION)
 const PAGE_BUNDLE_VERSION = 3;
@@ -4708,7 +4708,7 @@ function mapRec(pred, t, mp) {
   const v = src[mp];
   return v && v[1] ? v : null;
 }
-// ---- map data provenance (map_record.py, docs/fix-map-data-provenance.md) ----
+// ---- map data provenance (map_record.py, docs/fixes/fix-map-data-provenance.md) ----
 // Every map number says what it counts: maps from tracked S/A main events (the model's
 // map records). Liquipedia's lower-tier maps (qualifiers, online cups) are shown beside
 // it as a reference record, labelled, never counted. Records are point in time: maps
@@ -7304,7 +7304,7 @@ function storyPanel(w, a, b, sheet, at) {
 }
 /* Notes are generated on request: a panel renders as a slot (skeleton), the observer below
    asks api/notes_api.py once per canonical URL, and the answer is kept for this visit.
-   Contract and caching: docs/notes-contracts.md section 4. */
+   Contract and caching: docs/site/notes-contracts.md section 4. */
 const NX_DONE = new Map();     // url -> {status, body} once answered
 const NX_WHY = new Map();      // url -> {pred, mid, bo}: what the "why" card above the facts needs
 const NX_WAIT = new Map();     // url -> in-flight promise

@@ -6,7 +6,7 @@ Postgres `series` / `maps` rows. Pure: no I/O, no driver.
     to_rows(records, source)  -> (series_rows, map_rows)
     from_rows(series_rows, map_rows) -> records
 
-Contract (docs/postgres-migration.md, "Row mapping"): from_rows(*to_rows(x))
+Contract (docs/database/postgres-migration.md, "Row mapping"): from_rows(*to_rows(x))
 == x for both data files, and json.dumps(..., indent=1, ensure_ascii=False)
 of the result is byte-identical to the file.
 

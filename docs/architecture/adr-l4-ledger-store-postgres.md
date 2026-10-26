@@ -68,7 +68,7 @@ Postgres (`db/`).
 ## Consequences
 
 - **The ledger is the exception to "the JSON files stay authoritative"**
-  (`docs/postgres-migration.md`). For the ledger the database is the record,
+  (`docs/database/postgres-migration.md`). For the ledger the database is the record,
   and git holds its checkpoint.
 - **A clone without the secret cannot read the ledger.** Tests use JSONL
   fixtures through the same store interface. The live tests (N1–N4) run

@@ -30,7 +30,7 @@ USAGE (repo root):
                        untracked second-source series dated after the newest
                        primary series, in the matches.json record shape with
                        every unknown field null. A review list only: nothing
-                       reads it and nothing merges it (see docs/pipeline.md).
+                       reads it and nothing merges it (see docs/pipeline/pipeline.md).
 Exit 0 always unless the inputs cannot be read (exit 2); the blocking check
 is the cross_source gate in checks/data_gates.py.
 Stdlib only, no network.

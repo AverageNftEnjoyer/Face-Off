@@ -282,7 +282,7 @@ Thresholds live in `roster_flags.py` (`RECENT_SERIES`, `CORE_N`, `MAX_DAYS`,
 Additive within v2 (a page that ignores it renders as before). Built by
 `viewer/notes_data.py` with the rule engine `model/notes.py`; the exact note,
 fact and tool shapes are the frozen contracts in
-[`docs/notes-contracts.md`](notes-contracts.md). **Display only**: nothing in
+[`docs/site/notes-contracts.md`](notes-contracts.md). **Display only**: nothing in
 `notes` is read by `predictor.py`, `backtest.py` or any fit, and removing the
 section changes no other byte of the bundle.
 

@@ -324,7 +324,7 @@ CONFIG = {
     # band IF s were calibrated. It is NOT yet coverage-validated.
     "rel_high_width_pp": 29.3,
     "rel_med_width_pp": 33.6,
-    # --- form representation (docs/fix-form-windows.md) ---
+    # --- form representation (docs/fixes/fix-form-windows.md) ---
     # "raw": form_30d + form_last5 as above (shipped). "adjusted": both are replaced by
     # one opponent-adjusted, recency-weighted, shrunk term (inputs form_adj_*, form_neff_*
     # from backtest.History.form_evidence):

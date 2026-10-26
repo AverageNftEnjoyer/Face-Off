@@ -3,10 +3,10 @@
 Every table and view of the Faceoff Postgres database (Neon, Postgres 18,
 no extensions). The DDL is `db/schema.sql` (migration 0001) plus
 `db/migrations/NNNN_*.sql`; this file must list exactly the tables, views and
-columns defined there. Contracts: `docs/postgres-migration.md`.
+columns defined there. Contracts: `docs/database/postgres-migration.md`.
 
 The database is the record for every data file: `data_files` (migration 0004) holds each
-file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/data-in-neon.md`).
+file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/database/data-in-neon.md`).
 `series` / `maps` are the same results as rows, written after each refresh
 (`db/pgsync.py`) or by the backfill (`db/backfill.py`). The prediction ledger
 (`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the
@@ -284,8 +284,8 @@ The context store's header, one row per key: `schema`, `api`, `refreshed`,
 
 ### data_files
 
-Every data file (`docs/data-in-neon.md`), one row per path under `data/`; research
-reports kept for later under `archive/` (`docs/data-archive.md`).
+Every data file (`docs/database/data-in-neon.md`), one row per path under `data/`; research
+reports kept for later under `archive/` (`docs/database/data-archive.md`).
 
 - **PK**: `path`
 - **Indexes**: `data_files_updated` (`updated_at`)

@@ -5,7 +5,7 @@ pgsync.py -- dual-write after a refresh: copy the JSON data into Postgres
 
     python db/pgsync.py [--status-file PATH] [--bundle PATH]
 
-Exit code is always 0. Contract: docs/postgres-migration.md, "Dual-write".
+Exit code is always 0. Contract: docs/database/postgres-migration.md, "Dual-write".
 
 - DATABASE_URL unset (environment or .env): one line, nothing written, no
   status key: the pipeline behaves exactly as without a database.

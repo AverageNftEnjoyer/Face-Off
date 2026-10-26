@@ -2,14 +2,14 @@
 """
 vrs_divergence.py -- the "never again" guardrail: flag, loudly, where our Elo
 and Valve's Regional Standings (VRS) disagree badly enough that a published
-call may rest on a stale rating (docs/fix-elo-decay.md).
+call may rest on a stale rating (docs/fixes/fix-elo-decay.md).
 
 Point in time: the VRS table used is the newest snapshot PUBLISHED on or before
 the bundle's as_of day (vrs_ref.snapshot_for(as_of + 1 day)), never a later one.
 Ranks are compared inside our active pool (the teams the site ranks): VRS is
 re-ranked among exactly those teams first.
 
-THE THREE FLAGS (thresholds and the evidence behind them: docs/fix-elo-decay.md)
+THE THREE FLAGS (thresholds and the evidence behind them: docs/fixes/fix-elo-decay.md)
   rank     an active team whose Elo rank and VRS pool rank differ by
            >= RANK_GAP places, when either rank is inside the top RANK_TOP.
   stale    a team whose Elo has not moved for >= STALE_DAYS while its VRS

@@ -3,7 +3,7 @@
 notes.py -- the matchup notes engine: deterministic, evidence-carrying notes
 on a team or a matchup ("short rest", "five together 214 days", "playing
 hot"), and the tool interface (get_notes / get_notes_batch / team_notes) an
-LLM or the site calls. Contracts: docs/notes-contracts.md. Stdlib only.
+LLM or the site calls. Contracts: docs/site/notes-contracts.md. Stdlib only.
 
 CONTEXT, NOT SIGNAL
   No note moves a probability: nothing here is read by predictor.py,
@@ -73,7 +73,7 @@ CONFIG = {
     "stale_after_days": 7,       # freshness: oldest fact older than this -> stale
 }
 
-# fixed importance order (docs/notes-contracts.md); rank = position + 1
+# fixed importance order (docs/site/notes-contracts.md); rank = position + 1
 RULES = ("STAND_IN", "SHORT_REST", "COLD_REST", "TENURE_NEW", "NEW_ADDITION", "REVENGE",
          "HOT_PLAYER", "COLD_PLAYER", "STREAK", "HEAVY_SCHEDULE", "TENURE_STABLE", "ROSTER_RUMOR")
 RANK = {r: i + 1 for i, r in enumerate(RULES)}
@@ -579,7 +579,7 @@ def _matchup(inp, team_a, team_b, asof, match_day=None, event=None, limit=None):
 
 
 def get_notes(team_a, team_b, asof_date, bundle, match_day=None, event=None, limit=None):
-    """Notes for one matchup (contract: docs/notes-contracts.md section 3);
+    """Notes for one matchup (contract: docs/site/notes-contracts.md section 3);
     limit = most notes kept (default CONFIG["max_matchup_notes"], 1-24)."""
     try:
         return _matchup(inputs_of(bundle), team_a, team_b, asof_date, match_day, event, limit)

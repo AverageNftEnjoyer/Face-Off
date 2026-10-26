@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """notes_fetch.py -- web facts for the matchup notes (fact schema v1,
-docs/notes-contracts.md section 1) -> data/notes_facts.json.
+docs/site/notes-contracts.md section 1) -> data/notes_facts.json.
 
 Facts are display context only: nothing written here is read by the
 predictor, the backtest or any weight fit.

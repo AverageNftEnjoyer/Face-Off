@@ -3,7 +3,7 @@
 
 Pure function of data/matches.json + cached pages + assets, via
 viewer/build_viewer.py's build_data(). The frontend renders exclusively from
-this bundle; the schema is the contract in docs/bundle-schema.md.
+this bundle; the schema is the contract in docs/site/bundle-schema.md.
 
 Envelope:
   bundle_version   int, bumped on any schema change

@@ -1,0 +1,66 @@
+# Docs index
+
+Start with [HANDOFF.md](HANDOFF.md) (where things stand now), then `ARCHITECTURE.md` at the repo
+root (the map of the code). Every doc is in one folder by topic; add new ones to the right folder
+and list them here.
+
+| Folder | What is in it |
+|---|---|
+| [`HANDOFF.md`](HANDOFF.md) | Current state, decisions, next steps: read first in a new session |
+| [`live-edge/`](live-edge/) | Model vs Polymarket (beta): the plan, one doc per finished sub-prompt, the Terms research |
+| [`research/`](research/) | Experiments and their findings, including closed branches; one doc per study, dated |
+| [`architecture/`](architecture/) | Decision records (ADRs) and design contracts: data planes, context plane, prediction ledger |
+| [`database/`](database/) | Neon: where the data lives, the Postgres contracts, archived reports |
+| [`pipeline/`](pipeline/) | The data pipeline: collectors, refresh order, lower-tier results |
+| [`site/`](site/) | The site's data contracts: the bundle schema, matchup notes |
+| [`fixes/`](fixes/) | Model and data fixes, one doc each, with their evidence |
+| [`history/`](history/) | Older change log entries (newest are in `ARCHITECTURE.md`) |
+
+## Every doc
+
+**Live Edge** (`live-edge/`)
+- [plan.md](live-edge/plan.md): the master plan, sub-prompts A to K
+- [a-beta-gating.md](live-edge/a-beta-gating.md): A, beta keys and the `#beta` page (done, live)
+- [b-market-mapping.md](live-edge/b-market-mapping.md): B, Polymarket markets mapped to Faceoff matches (done, merged)
+- [b-coverage-2026-10-26.md](live-edge/b-coverage-2026-10-26.md): B's first coverage report
+- [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta, open questions for counsel
+
+**Research** (`research/`)
+- [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
+- [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
+
+**Architecture** (`architecture/`)
+- [adr-001-two-planes.md](architecture/adr-001-two-planes.md): two data planes and the wall
+- [adr-002-environment.md](architecture/adr-002-environment.md): LAN / online / unknown, no inference
+- [adr-003-api-versioning.md](architecture/adr-003-api-versioning.md): context API versioning
+- [adr-l1-ledger-append-only.md](architecture/adr-l1-ledger-append-only.md): the ledger is append-only
+- [adr-l2-state-hash.md](architecture/adr-l2-state-hash.md): state hash and purity audit
+- [adr-l3-ledger-backfill.md](architecture/adr-l3-ledger-backfill.md): historical backfill, labelled by origin
+- [adr-l4-ledger-store-postgres.md](architecture/adr-l4-ledger-store-postgres.md): the ledger lives in Postgres
+- [adr-l5-recalibration.md](architecture/adr-l5-recalibration.md): rolling recalibration (Stage 2)
+- [adr-l6-champion-challenger.md](architecture/adr-l6-champion-challenger.md): champion / challenger (Stage 3)
+- [prediction-ledger.md](architecture/prediction-ledger.md): the ledger contract (Stage 1)
+- [context-plane-design.md](architecture/context-plane-design.md): context plane design
+- [context-site-contract.md](architecture/context-site-contract.md): context data for the site
+- [verification.md](architecture/verification.md): context plane verification (V1 to V4)
+
+**Database** (`database/`)
+- [data-in-neon.md](database/data-in-neon.md): every data file lives in Neon; pull / push
+- [postgres-migration.md](database/postgres-migration.md): Postgres contracts
+- [data-archive.md](database/data-archive.md): archived research reports in Neon
+
+**Pipeline** (`pipeline/`)
+- [pipeline.md](pipeline/pipeline.md): the data pipeline
+
+**Site** (`site/`)
+- [bundle-schema.md](site/bundle-schema.md): `data-bundle.json` schema (v2)
+- [notes-contracts.md](site/notes-contracts.md): matchup notes contracts; [notes-tool-manifest.json](site/notes-tool-manifest.json)
+
+**Fixes** (`fixes/`)
+- [fix-elo-decay.md](fixes/fix-elo-decay.md): Elo decay / ranking inertia
+- [fix-form-windows.md](fixes/fix-form-windows.md): form windows that miss a slump
+- [fix-map-data-provenance.md](fixes/fix-map-data-provenance.md): map data provenance
+- [fix-roster-freshness.md](fixes/fix-roster-freshness.md): roster staleness and continuity
+
+**History** (`history/`)
+- [changelog-archive.md](history/changelog-archive.md): change log, 2026-10-14 to 2026-10-19

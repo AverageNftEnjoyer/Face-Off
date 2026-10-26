@@ -59,7 +59,7 @@ N_RECENT_CALLS = 20
 # teams the model makes no call for: too little known about them for a fair pick. Their matches
 # stay on the tournament pages but carry no prediction, so they are left out of the record on Stats.
 NO_CALL_TEAMS = {"PRIVATE"}
-# Form guardrails (docs/fix-form-windows.md; evidence in data/form_ablation_report.json,
+# Form guardrails (docs/fixes/fix-form-windows.md; evidence in data/form_ablation_report.json,
 # out-of-fold calls 2024-11 .. 2026-10). They print in the build output (GitHub warnings
 # in Actions) and show on the match card; they never change a number.
 #   thin      either team has fewer than FORM_MIN_SERIES_30 rated series in the 30 days
@@ -882,7 +882,7 @@ BUNDLE_NAME = "data-bundle.json"
 def load_bundle(path):
     """Load and validate the data bundle. Fails LOUD on any problem.
 
-    The viewer renders exclusively from the bundle (schema: docs/bundle-schema.md).
+    The viewer renders exclusively from the bundle (schema: docs/site/bundle-schema.md).
     A missing, corrupt, or foreign-version bundle must never silently fall back to
     inline computation or partial numbers — the build fails and the previously
     deployed page (built from the last good bundle) keeps serving.
@@ -1057,7 +1057,7 @@ def pair_shards(data, out_dir):
 def main(out_path):
     # --- bundle contract -----------------------------------------------------
     # The viewer renders EXCLUSIVELY from viewer/data-bundle.json (schema:
-    # docs/bundle-schema.md). build_data() is kept for the bundle emitter
+    # docs/site/bundle-schema.md). build_data() is kept for the bundle emitter
     # (viewer/build_bundle.py); this writer never computes inline. If the bundle
     # is missing, corrupt, or a version we don't understand, load_bundle() FAILS
     # LOUD — a broken build must never silently publish stale or partial numbers.
@@ -1140,7 +1140,7 @@ def main(out_path):
           f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed); "
           f"matchup grids in {PAIR_DIR}/{shards['version']}/: {shards['files']} files, "
           f"{shards['bytes'] // 1024} KB, largest {shards['largest'] // 1024} KB")
-    # form guardrails: never silent (docs/fix-form-windows.md)
+    # form guardrails: never silent (docs/fixes/fix-form-windows.md)
     lines = guardrail_lines(events, bundle["data_through"])
     gha = bool(os.environ.get("GITHUB_ACTIONS"))
     print(f"form guardrails: {len(lines)} scheduled call(s) flagged")

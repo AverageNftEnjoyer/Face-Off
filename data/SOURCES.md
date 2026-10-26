@@ -97,7 +97,7 @@ nothing is invented, imputed or estimated.
   log-loss CI below 0, and every variant was worse on one half of the
   window.
 - Daily refresh and use (2026-10-13, `scripts/lower_refresh.py`, last step
-  of the daily run; docs/pipeline.md "Lower-tier results"): new B-tier events
+  of the daily run; docs/pipeline/pipeline.md "Lower-tier results"): new B-tier events
   from `Category:B-Tier Tournaments` (newest 500 additions, one request),
   closed qualifiers from the cached listings, running pages re-read; budget
   40 requests per run, failures only warn. The first run sent 16 requests

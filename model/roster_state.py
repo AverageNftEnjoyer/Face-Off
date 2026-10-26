@@ -7,7 +7,7 @@ last changed, the moves in and out, and how many series and maps this exact
 five has played together. Shown on the match card and in the notes context
 next to the prediction, with its as-of date. It is NOT a model input: a
 roster-tenure weight failed walk-forward validation in this project, so no
-roster-derived term enters the win probability (docs/fix-roster-freshness.md
+roster-derived term enters the win probability (docs/fixes/fix-roster-freshness.md
 has the ablation that would have to pass before that could change).
 
 Sources (read only):

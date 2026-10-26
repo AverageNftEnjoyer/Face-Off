@@ -21,7 +21,7 @@ Sources (read only; nothing is written here):
                              results (Valve publishes it in monthly snapshots).
                              Used for a change only for a team with no squad
                              history (it once showed a lineup five weeks out
-                             of date: docs/fix-roster-freshness.md).
+                             of date: docs/fixes/fix-roster-freshness.md).
   data/roster_overrides.json manual moves with a `from` date
                              (lineup_features.load_overrides / team_history).
 

@@ -139,7 +139,7 @@ no fact run at all.
 
 ---
 
-## 3. Tool interface v1 (`model/notes.py`; manifest `docs/notes-tool-manifest.json`)
+## 3. Tool interface v1 (`model/notes.py`; manifest `docs/site/notes-tool-manifest.json`)
 
 ```
 get_notes(team_a, team_b, asof_date, bundle, match_day=None, event=None) -> dict

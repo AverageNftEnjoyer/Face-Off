@@ -5,7 +5,7 @@ be current, and a stale lineup must be impossible to miss.
 
 On 2026-10-20 the site showed The MongolZ with the lineup Valve's monthly
 files had through 9 Sep, five weeks after two of those players were benched
-(docs/fix-roster-freshness.md). Nothing said the data was old. This check is
+(docs/fixes/fix-roster-freshness.md). Nothing said the data was old. This check is
 the guard.
 
 SCOPE: every team with an unfinished match in the next SCOPE_DAYS days.

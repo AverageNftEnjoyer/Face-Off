@@ -11,7 +11,7 @@ pushes back what changed; nothing under data/ is committed to git except the ima
 What is managed (MANAGED): every file under data/ except the images, the local Valve page
 cache (data/raw/valve/, re-fetched from GitHub), SOURCES.md, and the local-only outputs
 .gitignore lists (candidates, research reports). The research reports kept for later live
-under archive/ in the table (docs/data-archive.md).
+under archive/ in the table (docs/database/data-archive.md).
 
 Storage: the body gzip-compressed (deterministic: mtime 0), sha256 and size of the raw
 bytes. Paths are posix and relative to data/.

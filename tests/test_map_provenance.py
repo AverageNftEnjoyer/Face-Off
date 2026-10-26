@@ -1,4 +1,4 @@
-"""Map data provenance (viewer/map_record.py, docs/fix-map-data-provenance.md):
+"""Map data provenance (viewer/map_record.py, docs/fixes/fix-map-data-provenance.md):
 reference maps (Liquipedia lower tier) never reach the model, counted maps are
 exactly the model's map records, coverage and the low-coverage flag, and the
 regression cases on the real data."""
