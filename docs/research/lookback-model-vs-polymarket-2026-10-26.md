@@ -90,6 +90,40 @@ from it.
 **By month** (model minus market): −0.002 to +0.048 in every month from February, except August
 (−0.023, n=83). January was +0.134 (n=33). The model was never clearly ahead in any month.
 
+## Follow-up: the market's underdog when the model rates it higher (Jack's question)
+
+Jack's observation: when the model gives the market's underdog a better chance than the market does
+(for example magic vs Team Liquid, 1win Private Club #2, 2026-10-20: the model gave magic 63%, the
+market 43.5%, and magic won; MOUZ vs Team Liquid, PGL Masters Bucharest, 2026-10-24: the model gave
+Liquid 20%, the market 14.5%, and Liquid won), the underdog wins more often than its price says.
+The gap table above pools both sides; split by side, the same 869 matches show:
+
+| Model rates the market underdog higher by at least | n | Underdog's closing price | Underdog won | Won minus price [95% CI] |
+|---|---|---|---|---|
+| 0 points | 458 | 0.315 | 0.323 | +0.008 [−0.033, +0.049] |
+| 3 points | 347 | 0.309 | 0.326 | +0.017 [−0.031, +0.064] |
+| 5 points | 280 | 0.303 | 0.329 | +0.026 [−0.025, +0.079] |
+| 8 points | 189 | 0.303 | 0.328 | +0.025 [−0.038, +0.089] |
+| 10 points | 154 | 0.300 | 0.325 | +0.025 [−0.046, +0.097] |
+| 15 points | 88 | 0.292 | 0.330 | +0.037 [−0.056, +0.135] |
+
+When the model rates the market favourite higher instead, the result is flat (+0.012, −0.007 and
++0.018 at 0, 5 and 10 points). Pick rates: the model's pick won 65.4%, the market favourite 66.9%;
+in the 125 matches where they picked different teams, the model's pick won 44.8%.
+
+**Reading.** The direction Jack describes shows up: the model's higher view of underdogs lands
+2 to 4 points above the price, growing with the gap, and only on the underdog side. It is not yet
+proven. Every interval includes zero, and the rule was found by looking at this data, so it must be
+tested on matches it has not seen. Confirming a 3-point gap at this spread needs roughly 900
+qualifying matches; at about 30 a month (5 points or more) that is years of S/A series alone.
+Ways to get there sooner: record every mapped market from now on (Sub-prompt C), add map markets
+and lower tiers, and test the in-play version (after map 1) with the prices already available.
+
+**Pre-registered now, before any new data (2026-10-26):** on matches after 2026-10-26, for the
+market's underdog where the model's published probability is at least 5 points above the closing
+price, the mean of (won minus closing price) is above zero, with a one-sided 95% interval excluding
+zero. Checked at 100, 200 and 300 qualifying matches. Reported as a gap finding, never as advice.
+
 ## Caveats
 
 - **Prices are not best ask.** `/prices-history` gives a traded or mid price, not the best ask, and
