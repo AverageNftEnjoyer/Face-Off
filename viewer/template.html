@@ -1632,6 +1632,16 @@ header.top { background: rgba(7, 17, 23, .94); }
 .us .plogos .logo + .logo { margin-left: -.35rem; }
 .us .pev { width: 1.6rem; height: 1.6rem; object-fit: contain; }
 .us .pbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* the beta page (#beta): a key form, then what /api/edge_api returns for that key */
+.beta .bt-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+.beta .bt-f { display: grid; gap: .35rem; flex: 1 1 16rem; max-width: 26rem; min-width: 0; }
+.beta .bt-f > span { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.beta .bt-f input { width: 100%; height: 2.5rem; box-sizing: border-box; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 0 .7rem; font: inherit; font-size: var(--s-1); }
+.beta .bt-f input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; border-color: var(--acc); }
+.beta .btn { height: 2.5rem; }
+.beta .bt-msg { color: var(--text); }
+.beta .bt-msg.err { color: var(--loss); }
 .us .btn:disabled { opacity: .45; cursor: default; }
 
 /* footer strip under every page */
@@ -4174,7 +4184,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   <form method="dialog">
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 22, 2026 · Last updated October 23, 2026</p>
+      <p class="tos-eff">Effective October 26, 2026 · Last updated October 26, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4184,10 +4194,10 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>When you first visit, the Service asks you to confirm that you agree to these Terms. Clicking "Agree", or continuing to use the Service after these Terms have been made available to you, is your acceptance. You acknowledge that you have had the opportunity to read these Terms in full, including <b>Section 21, under which you give up the right to go to court, to a trial by jury and to take part in a class action</b>, and that you accept them knowingly and voluntarily.</p>
 
       <h3>2. Definitions</h3>
-      <p>"Content" means any data, statistic, rating, ranking, Elo figure, probability, win chance, pick, scoreline, simulation, map or veto projection, note, summary, chart, text, image or other material on or through the Service. "Prediction" means any forward-looking statement or estimate about a match, map, series, tournament, team or player. "Third-Party Content" means Content that originates with, or is derived from, a source other than us. "AI Output" means any text or answer generated in whole or in part by an automated language model.</p>
+      <p>"Content" means any data, statistic, rating, ranking, Elo figure, probability, win chance, pick, scoreline, simulation, map or veto projection, note, summary, chart, text, image or other material on or through the Service. "Prediction" means any forward-looking statement or estimate about a match, map, series, tournament, team or player. "Third-Party Content" means Content that originates with, or is derived from, a source other than us. "AI Output" means any text or answer generated in whole or in part by an automated language model. "Market Data" means prices, quotes, order book figures, volumes and similar information about a third-party prediction market or exchange (for example Polymarket), shown as we received it from that third party. "Model Comparison" means any Content that shows a Faceoff model estimate beside Market Data, or a figure derived from both, such as a difference, a gap measured against the model's uncertainty, or an alert that such a gap exists. "Beta Features" means features we make available only to people we invite, and a "Beta Key" is the access key we give an invited person.</p>
 
       <h3>3. Who may use the Service</h3>
-      <p>There is no minimum age to view the Service, and it is free. If you are under the age of legal majority where you live, a parent or legal guardian should review these Terms with you, and by letting you use the Service they agree to them on your behalf. No one may use any Content to gamble if they are under the minimum legal gambling age where they are located (21 in many places, including Pennsylvania), or anywhere gambling is not lawful for them. You may not use the Service where doing so is prohibited by law, or if you have been barred from it.</p>
+      <p>There is no minimum age to view the Service, and it is free. If you are under the age of legal majority where you live, a parent or legal guardian should review these Terms with you, and by letting you use the Service they agree to them on your behalf. No one may use any Content to gamble if they are under the minimum legal gambling age where they are located (21 in many places, including Pennsylvania), or anywhere gambling is not lawful for them. Beta Features have their own age requirement (Section 5A). You may not use the Service where doing so is prohibited by law, or if you have been barred from it.</p>
 
       <h3>4. What the Service is, and what it is not</h3>
       <p><b>Information and entertainment only.</b> The Service publishes the output of an automated statistical model built from historical Counter-Strike 2 results and related public data. Every Prediction is an estimate of likelihood, not a statement of fact, a promise, an endorsement or a recommendation to take any action.</p>
@@ -4197,13 +4207,21 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; your use of the information</h3>
-      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches, and nothing more. It does not offer or facilitate wagering of any kind, and it is not affiliated with any gambling operator.</p>
-      <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, trade or take part in any contest, whether or not that decision was based on the Content. Where wagering is involved, you are responsible for knowing and complying with the laws that apply to you.</p>
+      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches and, for invited beta testers only, Model Comparisons (Section 5A). It does not accept, place, route, broker, match or settle any wager, trade or order. It does not hold, receive or move anyone's money, and it does not send you to any place to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
+      <p>A Model Comparison, including any difference, gap or alert, is information for review. It is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between a model estimate and a market price can come from an error in our model or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models performed in the past describes the past only.</p>
+      <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, to trade on any prediction market or exchange, or to take part in any contest, whether or not that decision was based on the Content.</p>
+      <p>Wagering and prediction markets are restricted or prohibited in many places, may be limited by age, and their legal status is disputed and changing, including between U.S. federal and state authorities. A market whose prices the Service shows may not be available to you where you are: at the time of writing, Polymarket's own documentation lists the United States, the United Kingdom and many other countries among the places where its international platform does not accept new positions. You are responsible for knowing and complying with the laws and age limits that apply to you and with the market's own terms, and you must not use the Service, or any Content, where doing so would break them.</p>
       <p>If gambling is causing harm to you or someone you know, free and confidential help is available at 1-800-GAMBLER (U.S.) and ncpgambling.org.</p>
+
+      <h3>5A. Beta Features</h3>
+      <p>Beta Features are offered only to people we invite and give a Beta Key. They are unfinished, may be wrong or unavailable, and may change or stop at any time without notice. A Beta Key is personal to the person we gave it to: do not share, publish or sell it, and do not let anyone else use it. We may revoke any Beta Key at any time, for any reason, and access ends when it is revoked.</p>
+      <p>You may use Beta Features only if you are at least 18 years old and at least the minimum legal age for wagering, and for trading on prediction markets, where you are located, whichever is higher, and only where Model Comparisons are lawful for you to receive.</p>
+      <p>Everything in these Terms that applies to Content applies to Beta Features, including Sections 4, 5, 6, 17, 18, 19 and 20.</p>
 
       <h3>6. Data, sources and accuracy</h3>
       <p>Content is compiled automatically, much of it from third parties, and may be incomplete, delayed, outdated, mis-attributed, mis-parsed or simply wrong. Examples include match results, schedules, start times, formats, rosters, stand-ins, map pools, rankings and team names.</p>
       <p>We do not verify Third-Party Content and make no promise that any Content is accurate, complete, current or fit for any purpose. We have no duty to correct, update or keep any Content available. Match times and statuses may be inaccurate, so check official sources before relying on them. Rankings, ratings and Elo figures are our own model's calculations. They are not official rankings of any tournament organizer, league, publisher or rights holder.</p>
+      <p>Market Data comes from third parties as they publish it and may be delayed, incomplete, thin (few or small offers), matched to the wrong match or market, or wrong. It is shown as it was when we last received it. We do not guarantee that any price was available, or available in any amount, at any time, and Market Data may not reflect the fees, limits or rules that apply to you.</p>
 
       <h3>7. AI-generated content</h3>
       <p>Some text on the Service, such as match notes and summaries, and the optional "Ask Faceoff" chat, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
@@ -4236,6 +4254,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Portions of the data are derived from Liquipedia (liquipedia.net). Liquipedia's text content is licensed under the Creative Commons Attribution-ShareAlike 3.0 license (CC BY-SA 3.0). To the extent any Content is a derivative of Liquipedia content, it is available under that license, and nothing in these Terms restricts the rights that license gives you. Some data comes from other public sources, including published Valve Regional Standings and public match and player pages.</p>
       <p>Each source remains the property of its owner and subject to its own terms. We are not affiliated with, endorsed by, sponsored by or approved by any data source.</p>
       <p>Counter-Strike, Counter-Strike 2, CS2, Valve and Steam, and their logos, are trademarks or registered trademarks of Valve Corporation. Team names, logos and organization marks, tournament and league names, and player names belong to their respective owners. They are used only to identify the teams, events and people the Content describes.</p>
+      <p>Market Data comes from Polymarket's public data services. Polymarket, and the names of any other prediction market or exchange, are trademarks of their owners and are used only to identify where Market Data comes from. That use does not mean that any of them is affiliated with, endorses or sponsors the Service, or that we endorse them.</p>
       <p><b>Faceoff Analytics is an independent, unofficial fan project.</b> It is not affiliated with, endorsed by, sponsored by or approved by Valve Corporation, any team, player, tournament organizer, league or data provider. No such party is responsible for the Service or its Content.</p>
 
       <h3>12. Feedback</h3>
@@ -4307,7 +4326,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Subject to Section 21, the state and federal courts located in Pennsylvania have exclusive jurisdiction, and you consent to their personal jurisdiction and venue.</p>
 
       <h3>23. Users outside the United States</h3>
-      <p>The Service is operated from the United States. We make no claim that it is appropriate or lawful elsewhere. If you access it from another jurisdiction, you do so on your own initiative and are responsible for complying with local law, including any law on gambling or online content.</p>
+      <p>The Service is operated from the United States. We make no claim that it is appropriate or lawful elsewhere. If you access it from another jurisdiction, you do so on your own initiative and are responsible for complying with local law, including any law on gambling or online content. Model Comparisons and other Beta Features are offered only where the law allows them, and we may limit or block them by location.</p>
 
       <h3>24. Rights the law does not let us limit</h3>
       <p>Some jurisdictions do not allow certain exclusions or limitations of warranties or liability, or certain waivers. Where that is the case, those exclusions, limitations and waivers apply only to the fullest extent permitted, and nothing in these Terms excludes or limits any right or liability that cannot lawfully be excluded or limited.</p>
@@ -4339,7 +4358,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   <form method="dialog">
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 23, 2026 · Last updated October 23, 2026</p>
+      <p class="tos-eff">Effective October 26, 2026 · Last updated October 26, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4348,13 +4367,15 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>There are no user accounts. We do not ask for your name, email address, phone number or payment details.</li>
         <li>We do not sell your personal information, share it for cross-context behavioral advertising, show ads, or use advertising cookies or tracking pixels.</li>
         <li>We use privacy-focused, cookie-free analytics to count page views. These analytics are not used to identify you.</li>
-        <li>Your preferences and any keys or webhooks you enter are stored in your own browser, not on our servers.</li>
+        <li>Your preferences and any keys or webhooks you enter are stored in your own browser, not on our servers. The one exception is a Beta Key, which invited beta testers send with their beta requests; we keep only a one-way hash of each Beta Key we issue (Section 2).</li>
       </ul>
 
       <h3>2. Information we collect</h3>
       <p><b>Technical information sent by your browser.</b> Like every website, the Service receives the information your browser sends with each request. That includes your IP address, browser and device type, operating system, the page requested, the referring page, and the date and time. Our hosting provider processes it to deliver the Service, keep it secure and prevent abuse, and may keep it in short-term server logs. We do not use it to identify you.</p>
       <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
       <p><b>Fonts.</b> The site's typefaces are loaded from Google Fonts. When your browser downloads them, Google receives your IP address and browser information, under Google's own privacy policy.</p>
+      <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
+      <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
       <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
       <p><b>What we do not collect.</b> We do not knowingly collect any of the following:</p>
       <ul>
@@ -4366,12 +4387,13 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       </ul>
 
       <h3>3. Information stored on your device</h3>
-      <p>Some features save information in your own browser so they work the next time you visit. This information stays on your device and is not sent to us. It may include:</p>
+      <p>Some features save information in your own browser so they work the next time you visit. Except for a Beta Key (below), this information stays on your device and is not sent to us. It may include:</p>
       <ul>
         <li>your favourite teams, filters and matchup settings;</li>
         <li>whether you have accepted the Terms of Service (in browser storage and in one first-party cookie named <code>faceoff_tos</code>, kept for up to one year);</li>
         <li>settings for match alerts and the optional chat feature;</li>
-        <li>any API key or Discord webhook address you choose to enter. Where the Service says so, these are encrypted in your browser with a passphrase only you know.</li>
+        <li>any API key or Discord webhook address you choose to enter. Where the Service says so, these are encrypted in your browser with a passphrase only you know;</li>
+        <li>a Beta Key, if you enter one on the beta page, so that this device stays connected (browser storage named <code>faceoff.beta</code>). It is sent only with requests to our beta service. "Forget this key" on the beta page removes it.</li>
       </ul>
       <p>You can delete this information at any time by clearing your browser's site data, or by using "Clear saved data" in Settings. We cannot see or recover it.</p>
 
@@ -4386,6 +4408,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>operate, deliver, maintain and secure the Service;</li>
         <li>understand in aggregate which pages and features are used, so we can improve them;</li>
         <li>diagnose problems and prevent abuse;</li>
+        <li>check and revoke beta access;</li>
         <li>respond to messages;</li>
         <li>comply with law and enforce our Terms.</li>
       </ul>
@@ -4405,7 +4428,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Because we do not track you across other websites or sell or share your information, there is no tracking for Do Not Track or Global Privacy Control signals to turn off. We treat a Global Privacy Control signal as a valid request to opt out of any sale or sharing, which we do not do in any case.</p>
 
       <h3>8. Retention</h3>
-      <p>We keep email correspondence as long as needed to respond and keep reasonable records. Server logs and analytics are kept by our providers for limited periods under their own retention practices. Information stored in your browser remains until you or your browser delete it.</p>
+      <p>We keep email correspondence as long as needed to respond and keep reasonable records. Server logs and analytics are kept by our providers for limited periods under their own retention practices. Information stored in your browser remains until you or your browser delete it. We keep the hash and label of a Beta Key until the beta ends or the key is revoked.</p>
 
       <h3>9. Security</h3>
       <p>We use reasonable technical and organizational measures appropriate to the small amount of information involved, including encrypted (HTTPS) connections. No system is perfectly secure, and we cannot guarantee absolute security. If a security breach involving personal information occurs, we will provide any notice required by applicable law, including Pennsylvania's Breach of Personal Information Notification Act.</p>
@@ -4423,6 +4446,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <ul>
         <li>We process technical and analytics information on the basis of our legitimate interests in operating, securing and improving the Service.</li>
         <li>We process correspondence to respond to you.</li>
+        <li>We process the hash and label of a Beta Key on the basis of our legitimate interest in limiting Beta Features to the people we invited.</li>
         <li>Browser storage you choose to use is necessary for the features you request.</li>
         <li>You have the rights described above. You also have the right to object to processing based on legitimate interests and to lodge a complaint with your local data protection authority.</li>
       </ul>
@@ -5978,6 +6002,64 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-clearfavs]")) { FAVS.clear(); saveFavs(); rerender(); }
 });
 
+/* ---------------- beta (#beta): unlisted, invited testers only ----------------
+   Nothing beta is in this page's data. A beta key (api/_beta.py) is checked by the server on every
+   request to /api/edge_api, which returns nothing without a valid one; this page only keeps the key in
+   this browser ("faceoff.beta", Privacy Policy Section 3) and shows what the server returns for it. */
+const BETA = { key: null, state: "idle", data: null, why: "" };
+try { BETA.key = localStorage.getItem("faceoff.beta"); } catch (_) { /* not kept */ }
+async function betaCheck(key, remember) {
+  BETA.state = "checking";
+  try {
+    const r = await fetch("/api/edge_api", { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" });
+    if (r.status === 200) {
+      Object.assign(BETA, { key, state: "ok", data: await r.json(), why: "" });
+      if (remember) try { localStorage.setItem("faceoff.beta", key); } catch (_) { /* this visit only */ }
+    } else if (r.status === 401) {
+      Object.assign(BETA, { key: null, state: "denied", data: null, why: "" });
+      try { localStorage.removeItem("faceoff.beta"); } catch (_) { /* nothing kept */ }
+    } else Object.assign(BETA, { state: "error", why: `the server answered ${r.status}` });
+  } catch (_) {
+    Object.assign(BETA, { state: "error", why: "the beta service could not be reached (it runs on the live site only)" });
+  }
+  if (location.hash === "#beta") rerender();
+}
+function viewBeta() {
+  if (BETA.key && BETA.state === "idle") { BETA.state = "checking"; setTimeout(() => betaCheck(BETA.key, false), 0); }
+  const terms = `Beta features are unfinished and only for people we invited. Anything shown here is information for review, not advice
+    or a recommendation to trade or wager (Terms of Service, Sections 5 and 5A).`;
+  let body;
+  if (BETA.state === "checking") body = `<p class="bt-msg">Checking your beta key…</p>`;
+  else if (BETA.state === "ok") {
+    const edges = (BETA.data && BETA.data.edges) || [];
+    body = `<p class="bt-msg">Connected as a beta tester.</p>
+      ${edges.length ? `<ul class="bt-list">${edges.map(x => `<li>${esc(x.match || x.id || "comparison")}</li>`).join("")}</ul>`
+        : `<p>No market data yet. Model vs Polymarket comparisons appear here once the live engine is running.</p>`}
+      <div class="pbtns"><button type="button" class="btn" data-betaforget="1">Forget this key</button></div>`;
+  } else {
+    const msg = BETA.state === "denied" ? `<p class="bt-msg err" role="alert">That key was not accepted.</p>`
+      : BETA.state === "error" ? `<p class="bt-msg err" role="alert">Could not check the key: ${esc(BETA.why)}.</p>` : "";
+    body = `<form id="betaForm" class="bt-form" autocomplete="off">
+        <label class="bt-f"><span>Beta key</span><input type="password" name="key" spellcheck="false" autocomplete="off" required></label>
+        <button type="submit" class="btn acc">Unlock</button></form>${msg}
+      <p>Beta access is by invitation. Without a key there is nothing here.</p>`;
+  }
+  return `<div class="rk us beta">${pageHead("Beta")}
+    <section class="ho-p"><div class="ho-h">${HI.spark}<div><h2>Beta access</h2><p>${terms}</p></div></div>${body}</section></div>`;
+}
+document.addEventListener("submit", e => {
+  if (!e.target || e.target.id !== "betaForm") return;
+  e.preventDefault();
+  const k = String(new FormData(e.target).get("key") || "").trim();
+  if (k) { BETA.state = "checking"; rerender(); betaCheck(k, true); }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("[data-betaforget]")) return;
+  try { localStorage.removeItem("faceoff.beta"); } catch (_) { /* nothing kept */ }
+  Object.assign(BETA, { key: null, state: "idle", data: null, why: "" });
+  rerender();
+});
+
 /* ---------------- fresh data ----------------
    An open tab never keeps showing old numbers: every 3 minutes, and whenever the tab comes
    back into view, the page compares its own data_hash with the deployed status.json.
@@ -6040,7 +6122,7 @@ document.addEventListener("click", e => {
   });
   for (const x of [d, pv]) if (x) x.addEventListener("click", e => { if (e.target === x) x.close(); });
   // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
-  const TOS_VERSION = "2026-10-22", bar = $("#tosBar");
+  const TOS_VERSION = "2026-10-26", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;
@@ -8893,6 +8975,7 @@ function route() {
   else if (h === "matches" || h.startsWith("matches.")) { html = viewMatches(h.split(".")[1] || ""); tab = "matches"; }
   else if (h === "rankings" || h.startsWith("rankings.")) { html = viewRankings(); tab = "rankings"; }
   else if (h === "user") { html = viewUser(); tab = ""; }
+  else if (h === "beta") { html = viewBeta(); tab = ""; }
   else if (h.startsWith("p-")) { html = viewPlayer(h.slice(2)); tab = "rankings"; }
   else if (h.startsWith("m-")) { html = viewMatch(h.slice(2)); tab = "events"; }
   else if (h.startsWith("t-")) { html = viewTeam(h.slice(2)); tab = "rankings"; }
@@ -9087,6 +9170,7 @@ function vaPage(h) {
   else if (head === "record") path = "/stats";
   else if (head === "matches") path = "/matches";
   else if (head === "user") path = "/user";
+  else if (head === "beta") path = "/beta";
   else if (head.startsWith("p-")) path = "/player/" + vaSeg(head.slice(2));
   else if (head.startsWith("m-")) path = "/match/" + vaSeg(head.slice(2));
   else if (head.startsWith("t-")) path = "/team/" + vaSeg(head.slice(2));

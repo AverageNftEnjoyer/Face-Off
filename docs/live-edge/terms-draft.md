@@ -1,12 +1,62 @@
-# DRAFT: Terms of Service changes for model-vs-market comparisons
+# Terms of Service and Privacy Policy for model-vs-market comparisons
 
-**Status: draft for the owner and legal counsel. Not applied, not published, not legal
-advice.** Written by an AI assistant from the current Terms (`#tosDlg` in
-`viewer/template.html`, effective October 22, 2026) and the Live Edge plan. It describes the
-feature as planned. Nothing here may go live before counsel has reviewed it, the owner has
-approved it, and the Terms gate of the plan is passed. Applying it means: replace the text in
-`#tosDlg`, set the Effective and Last updated dates, and bump `TOS_VERSION` so every visitor
-accepts again (CLAUDE.md, "Keep the Privacy Policy and Terms current").
+**Status: APPLIED 2026-10-26 by the owner's decision, pending review by the owner's lawyers.
+Not legal advice.** Written by an AI assistant. The owner decided (2026-10-26) to apply the
+changes to the live site before counsel's review, with the beta limited to invited testers, and
+to have his lawyers review the result later. The live text is `#tosDlg` and `#privDlg` in
+`viewer/template.html` (both effective October 26, 2026; `TOS_VERSION` "2026-10-26", so every
+visitor accepts the new Terms again). The starting draft is kept below; the live text is the
+authority. "Research and open questions" lists what counsel should check.
+
+## What was applied (2026-10-26)
+
+- **Terms:** Section 2 adds "Market Data", "Model Comparison", "Beta Features" and "Beta Key";
+  Section 3 points to the beta age rule; Section 5 rewritten (analytics, and Model Comparisons for
+  invited testers only; never accepting, placing, routing, brokering or settling any wager, trade or
+  order, never holding money or sending anyone to a place to trade; a comparison is information for
+  review, not advice; markets restricted and disputed by location, Polymarket's international
+  platform closed to new positions from the US, UK and many other countries per its own
+  documentation); new Section 5A Beta Features (invitation only, unfinished, personal keys,
+  revocable, age 18 and the local wagering / prediction-market age, whichever is higher, and only
+  where lawful); Section 6 adds Market Data accuracy; Section 11 adds Polymarket as the source and
+  trademark, no affiliation; Section 23 lets us limit or block beta features by location.
+- **Privacy:** Section 1 notes the one exception to "keys stay in your browser" (a Beta Key is sent
+  with beta requests; only a one-way hash of each issued key is kept); Section 2 adds "Beta access"
+  (the hash and an owner-chosen label, checked per request, the key not recorded by our code) and
+  "Market Data" (fetched by our systems from Polymarket's public data, nothing about visitors);
+  Section 3 adds the `faceoff.beta` browser storage and its removal; Section 5 adds checking and
+  revoking beta access; Section 8 keeps a key's hash and label until the beta ends or it is
+  revoked; Section 12 gives the legal basis (legitimate interest in limiting the beta to invitees).
+
+## Research and open questions (2026-10-26, for counsel)
+
+- **Polymarket in the US.** Polymarket US runs as a CFTC-regulated exchange (amended order November
+  2025) and controls state availability by contract category; sports contracts are contested:
+  cease-and-desist letters from several states (Missouri, Tennessee, Connecticut and others), mixed
+  court rulings (the Third Circuit for the platforms in New Jersey, April 2026; a Nevada ruling for
+  the state, on appeal to the Ninth Circuit), the CFTC suing Arizona, Connecticut and Illinois
+  (April 2026), and a Senate bill to ban sports event contracts. The markets Faceoff maps are on
+  Polymarket's international platform (`gamma-api.polymarket.com`), which its own documentation lists
+  as close-only (no new positions) for the US, UK, France, Germany, Australia, Poland and others.
+  Question: does showing those prices, or a model-vs-market gap, to an invited tester in such a place
+  raise any issue (gambling advertising, touting, facilitation)?
+- **Polymarket's own Terms of Use** could not be read (the page renders by script), and no published
+  rule on displaying or redistributing its public market data was found; the Polymarket US
+  participant agreement treats its exchange data as proprietary. Question: may Faceoff show
+  Polymarket prices to invited testers, and with what attribution? Section 11 attributes the source
+  and disclaims affiliation.
+- **Tipster / touting laws:** no specific US state statute on publishing picks was found in this
+  research; the state patchwork after Murphy v. NCAA is the open risk. The beta is free and
+  invitation-only, and the Terms say it is not advice.
+- **Browser storage:** EU and UK rules require consent before storing information on a device unless
+  it is strictly necessary for a service the user explicitly requested; an access key the user enters
+  for the beta they asked for is the standard example of that exemption. Counsel to confirm for EU
+  and UK testers.
+- **Age:** Section 5A sets 18 and the local wagering / prediction-market age, whichever is higher, by
+  statement only (no verification). Question: is a statement enough for an invitation-only beta?
+- Sources read: Stateline (2026-03-06), NCSL, CBS Sports and lines.com state guides, Finance Magnates,
+  Polymarket's documentation (geographic restrictions, rate limits), Axios (2025-07-21), the Polymarket
+  US rulebook and participant agreement, ePrivacy guidance (Article 29 Working Party Opinion 04/2012).
 
 ## Why the Terms must change
 
@@ -19,7 +69,7 @@ counsel; the current wording cannot stay as it is either way, or the feature wou
 the Terms. Restricting the view to beta testers limits who sees it; it does not change what
 it is.
 
-## Proposed text
+## Starting draft (superseded by the live text)
 
 ### Section 2, Definitions (additions)
 

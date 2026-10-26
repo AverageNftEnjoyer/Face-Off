@@ -66,6 +66,15 @@ Read in this order before doing anything:
   pass the cloud proxy even when allowed). Cloud sessions push only to their assigned
   `claude/...` branch.
 
+- **Terms gate: owner decision (2026-10-26).** Jack decided the Terms and Privacy Policy changes go
+  live now and his lawyers review them later; invited beta testers (Jack first) may see model vs
+  market. Applied on `main`: Terms (Sections 2, 3, 5, new 5A, 6, 11, 23) and Privacy (Sections 1, 2,
+  3, 5, 8, 12), `TOS_VERSION` "2026-10-26"; research and open questions for counsel in
+  `docs/live-edge/terms-draft.md`. The beta page is `faceoffcs.com/#beta` (unlisted; the server
+  checks the key; nothing beta is in the page's data). Jack's key was rotated after it was pasted in
+  chat; keys never go in chat. Sub-prompt B (market mapping) is built on
+  `claude/live-edge-b-market-mapping`, awaiting sign-off.
+
 ## 2. Where to start
 
 **The next task is Live Edge Sub-prompt B: market mapping** (section 5.3), after Jack signs

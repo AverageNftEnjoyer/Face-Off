@@ -27,6 +27,14 @@ enforcement real before anything exists to show, and drafts the Terms change
   only from the site's origin (`FACEOFF_SITE_ORIGIN`). `api/_beta.py` starts with an
   underscore so Vercel never serves it as an endpoint.
 
+## The beta page (`#beta`, added 2026-10-26)
+
+`faceoffcs.com/#beta` is linked from nowhere. It shows a key form; the key is sent to
+`/api/edge_api`, and only a 200 shows anything ("Connected as a beta tester" and what the
+endpoint returns). A valid key is kept in the browser (`faceoff.beta`, Privacy Policy Section 3)
+so the device stays connected; a rejected key is cleared; "Forget this key" removes it. No beta
+data is ever in the page's own data: someone who finds `#beta` without a key sees only the form.
+
 ## Owner operations
 
 Mint a key for a tester (prints the key once and the allowlist entry):
@@ -60,5 +68,4 @@ Headers checked: `Cache-Control: private, no-store`, `Vercel-CDN-Cache-Control: 
 
 - Caller rate limiting: the live endpoint's own limiter belongs to the engine (Sub-prompt D);
   this endpoint returns no data, so it has nothing to protect yet.
-- Any client code or browser storage for the key (Sub-prompt G, with its Privacy Policy update).
-- Applying the Terms: `terms-draft.md` waits for the owner and counsel.
+- The Terms and Privacy Policy were applied on 2026-10-26 by the owner's decision, pending his lawyers' review (`terms-draft.md`).
