@@ -8,11 +8,16 @@ starting within HORIZON_DAYS) gets either its Polymarket markets (the series win
 map's winner) or a stated reason why not. Rows go to the Neon table market_map (migration
 0005) as deltas; the prediction ledger is never touched.
 
-THE RULE (never a guess): a Polymarket event is this match only when all four hold:
+THE RULE (never a guess; version 2): a Polymarket event is this match only when all hold:
   1. both teams resolve to this match's two teams (as a pair; order recorded per market),
   2. the same best-of,
   3. starts within TIME_TOLERANCE of each other (Faceoff's start when it has one, else its day),
-  4. the tournament agrees (every significant word of Faceoff's event name is in Polymarket's).
+  4. the tournament: with both start times known and within TIME_TOLERANCE, the pair and best-of
+     are enough (a pair cannot play two series within 6 h; Polymarket names events its own way:
+     "ESL Pro League Stage 1" is ESL Pro League Season 23), and only a qualifier against a main
+     event is refused. With a start missing (Faceoff has only the day), the tournament must agree
+     (every significant word of Faceoff's event name is in Polymarket's; a qualifier is not its
+     main event).
 One event: mapped. Several: ambiguous (not mapped). None: a reason code (REASONS).
 A team name resolves only to a single Faceoff team: normalised (norm), through Faceoff's own
 alias and page-redirect tables, or OVERRIDES; a name that could mean two teams resolves to none.
@@ -42,7 +47,7 @@ import collect_liquipedia as C  # noqa: E402
 import ledger_contract as LC  # noqa: E402
 import polymarket as PM  # noqa: E402
 
-RULE_VERSION = 1              # bump when the matching rule changes (stored on every row)
+RULE_VERSION = 2              # bump when the matching rule changes (stored on every row)
 HORIZON_DAYS = 14             # map matches starting within this many days
 PAST_HOURS = 6                # ...or that started this recently and are not finished
 TIME_TOLERANCE = timedelta(hours=6)
@@ -57,7 +62,7 @@ REASONS = {
     "no_market": "no Polymarket event for this pair",
     "time_mismatch": "an event for this pair starts more than 6 h apart",
     "format_mismatch": "an event for this pair has another best-of",
-    "tournament_mismatch": "an event for this pair is in another tournament",
+    "tournament_mismatch": "an event for this pair is in another tournament (or a qualifier vs a main event)",
     "ambiguous": "more than one Polymarket event passes every check",
     "no_series_market": "the event has no series-winner market",
     "no_map_market": "the event has no market for this map (yet)",
@@ -94,11 +99,16 @@ def _words(name):
 _QUALIFIER = {"qualifier", "qualifiers", "qualification"}
 
 
+def same_stage(pm_tour, faceoff_event):
+    """Both or neither are a qualifier (a qualifier is not its main event)."""
+    return bool(_QUALIFIER & _words(faceoff_event)) == bool(_QUALIFIER & _words(pm_tour))
+
+
 def tournament_agrees(pm_tour, faceoff_event):
     """Every significant word of Faceoff's event name appears in Polymarket's tournament text,
-    and both or neither are a qualifier (a qualifier is not its main event)."""
+    and same_stage."""
     want, got = _words(faceoff_event) - _GENERIC, _words(pm_tour)
-    return bool(want) and want <= got and bool(_QUALIFIER & want) == bool(_QUALIFIER & got)
+    return bool(want) and want <= got and same_stage(pm_tour, faceoff_event)
 
 
 class Teams:
@@ -207,7 +217,9 @@ def _check(e, m, pm_bo, pm_tour, pm_start):
     if start and pm_start:
         if abs(start - pm_start) > TIME_TOLERANCE:
             return "time_mismatch"
-    elif pm_start and m.get("day") and abs((pm_start.date() - datetime.fromisoformat(m["day"]).date()).days) > 1:
+        # both times known and agreeing: the pair and best-of are enough; names differ by source
+        return None if same_stage(pm_tour, e["name"]) else "tournament_mismatch"
+    if pm_start and m.get("day") and abs((pm_start.date() - datetime.fromisoformat(m["day"]).date()).days) > 1:
         return "time_mismatch"
     if not tournament_agrees(pm_tour, e["name"]):
         return "tournament_mismatch"

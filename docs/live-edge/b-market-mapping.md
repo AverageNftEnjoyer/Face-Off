@@ -27,9 +27,9 @@ the liquidity floor is TBD (recorded, not judged).
 - **Markets stay open in play.** A map market closes when its map is decided; the series market
   trades until the series ends.
 
-## The rule (rule version 1)
+## The rule (rule version 2)
 
-A Polymarket event is a Faceoff match only when **all four** hold; nothing maps by team name
+A Polymarket event is a Faceoff match only when **all** hold; nothing maps by team name
 alone:
 
 1. **Team pair.** Both Polymarket team names resolve to this match's two teams. A name resolves
@@ -41,9 +41,26 @@ alone:
 2. **Best-of** agrees (from the title's `(BO3)`).
 3. **Start** within 6 hours (Faceoff's scheduled start; with only a day, the same day or the
    next or previous one).
-4. **Tournament**: every significant word of Faceoff's event name appears in Polymarket's
-   tournament text, and both or neither are a qualifier ("PGL Masters Bucharest 2026" agrees with
-   "PGL Masters Bucharest Group Stage"; a closed qualifier never matches its main event).
+4. **Tournament**, by what is known of the start:
+   - **Both start times known and within 6 h:** the team pair and best-of are enough (a pair
+     cannot play two series within 6 h). Only a qualifier against a main event is refused (one
+     title says qualifier and the other does not): a closed qualifier never matches its main
+     event, even in the unlikely case of the same pair at the same time.
+   - **A start missing** (Faceoff has only the day, or Polymarket gives no start): every
+     significant word of Faceoff's event name appears in Polymarket's tournament text, and both
+     or neither are a qualifier ("PGL Masters Bucharest 2026" agrees with "PGL Masters Bucharest
+     Group Stage").
+
+**Why version 2 (2026-10-26).** Version 1 always required the tournament words. Polymarket names
+events its own way ("ESL Pro League Stage 1" for ESL Pro League Season 23, "BLAST Open Rotterdam"
+for BLAST Open Spring 2026, "StarLadder StarSeries Playoffs" for StarLadder StarSeries Fall 2026,
+"FISSURE PLAYGROUND Group A" for FISSURE Playground #3, "1win Private Club Playoffs" for 1win
+Private Club #2), so the strict check refused 248 of 872 correct matches in the 2026 look-back
+(`docs/research/lookback-model-vs-polymarket-2026-10-26.md`, "Finding for B"). With known times
+the look-back matched 872 of 879, and all 869 checked settlements named the ledger's winner.
+Owner-approved. `rule_version` is stored on every row, so the first write after the change
+updates every row once (`content_hash` changes); identity columns stay the same where the
+mapping is unchanged.
 
 One event passes: **mapped**. Several pass: **ambiguous** (not mapped). None: a reason code
 (`no_market`, `time_mismatch`, `format_mismatch`, `tournament_mismatch`). For a mapped event,
