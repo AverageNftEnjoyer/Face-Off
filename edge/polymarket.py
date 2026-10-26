@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""
+polymarket.py -- read-only Polymarket client for the Live Edge plan (docs/live-edge/plan.md).
+
+Public market data only: no key, no account, no orders (the plan forbids order placement).
+Two APIs (docs.polymarket.com, read 2026-10-26):
+  Gamma  https://gamma-api.polymarket.com   events and markets (metadata, outcomes, token ids)
+  CLOB   https://clob.polymarket.com        order books (best bid / ask, depth)
+CS2 is Gamma sport "cs2": series 10310, tag 100780, resolution source hltv.org. One event is
+one series ("Counter-Strike: A vs B (BO3) - <tournament> <stage>"); its markets include the
+series winner (sportsMarketType "moneyline") and each map's winner ("child_moneyline",
+"Map n Winner").
+
+RATE LIMITS (Cloudflare, per IP, sliding windows; over the limit requests are delayed, not
+refused; docs "Rate Limits"): Gamma /events 500 req / 10 s, /markets 300 / 10 s; CLOB /books
+500 / 10 s, at most 500 tokens per request. On a 429 or a 5xx this client backs off
+exponentially with jitter (1 s, 2 s, 4 s) and gives up after MAX_TRIES (raises
+PolymarketError); it never retries in a tight loop.
+
+REQUEST BUDGET (stated per the plan, section 8): one mapping pass (edge/market_map.py) makes
+cs2_events pages (100 events each: 1 to 3 today) plus books batches (500 tokens each: 1
+today), so about 2 to 4 requests; at most MAX_PAGES + ceil(tokens / 500). Polling cadence is
+the engine's (Sub-prompts D, E); this module has no loop of its own. `REQUESTS` counts calls.
+
+  cs2_events(since)         -> [event]: CS2 events whose markets end after `since`, by start
+  books(token_ids)          -> {token_id: book}
+  quote(book)               -> {best_bid, best_ask, spread, ask_depth_usd, bid_depth_usd, ...}
+  taker_fee(price, schedule) -> fee per share at `price` (fee = rate x p x (1 - p))
+Stdlib only.
+"""
+import json
+import random
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+GAMMA = "https://gamma-api.polymarket.com"
+CLOB = "https://clob.polymarket.com"
+CS2_SERIES = "10310"          # Gamma /sports, sport "cs2"
+UA = "Faceoff-CS2-insights/0.2 (Live Edge research; read-only market data; https://github.com/AverageNftEnjoyer/Face-Off)"
+TIMEOUT = 20
+MAX_TRIES = 3                 # attempts per request before PolymarketError
+MAX_PAGES = 5                 # cs2_events pages (100 events each)
+BOOKS_BATCH = 500             # CLOB /books: at most 500 tokens per request
+DEPTH_CENTS = 0.02            # quote(): depth counted within this much of the best price
+REQUESTS = [0]                # calls made by this process (the budget check reads it)
+
+
+class PolymarketError(Exception):
+    """A request failed after its retries, or Polymarket answered something unusable."""
+
+
+def _request(url, body=None):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"User-Agent": UA, "Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    last = None
+    for attempt in range(MAX_TRIES):
+        if attempt:
+            time.sleep(2 ** (attempt - 1) + random.uniform(0, 0.5))
+        REQUESTS[0] += 1
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers),
+                                        timeout=TIMEOUT) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500:
+                raise PolymarketError(f"{url.split('?')[0]}: HTTP {e.code}") from None
+            last = f"HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            last = f"{type(e).__name__}: {e}"
+    raise PolymarketError(f"{url.split('?')[0]}: {last} after {MAX_TRIES} tries")
+
+
+def cs2_events(since):
+    """CS2 events (with their markets) whose end date is after `since` (ISO 8601 UTC), in
+    start order. Gamma's `closed=false` alone still returns events whose markets have all
+    closed, so callers check each market's own `closed` / `acceptingOrders`."""
+    out = []
+    for page in range(MAX_PAGES):
+        q = {"series_id": CS2_SERIES, "closed": "false", "end_date_min": since, "order": "startTime",
+             "ascending": "true", "limit": 100, "offset": 100 * page}
+        got = _request(f"{GAMMA}/events?{urllib.parse.urlencode(q)}")
+        if not isinstance(got, list):
+            raise PolymarketError("Gamma /events: expected a list")
+        out += got
+        if len(got) < 100:
+            return out
+    raise PolymarketError(f"Gamma /events: more than {MAX_PAGES} pages; raise MAX_PAGES deliberately")
+
+
+def books(token_ids):
+    """{token_id: order book} for the given CLOB token ids (batched, 500 a request)."""
+    ids = list(dict.fromkeys(t for t in token_ids if t))
+    out = {}
+    for i in range(0, len(ids), BOOKS_BATCH):
+        got = _request(f"{CLOB}/books", [{"token_id": t} for t in ids[i:i + BOOKS_BATCH]])
+        if not isinstance(got, list):
+            raise PolymarketError("CLOB /books: expected a list")
+        for b in got:
+            out[b.get("asset_id")] = b
+    return out
+
+
+def _side(levels, best, toward):
+    """(best price, USDC within DEPTH_CENTS of it) for one side of a book."""
+    px = [(float(l["price"]), float(l["size"])) for l in levels or []]
+    if not px:
+        return None, 0.0
+    top = best(p for p, _ in px)
+    near = [(p, s) for p, s in px if abs(p - top) <= DEPTH_CENTS + 1e-9 and (p - top) * toward >= -1e-9]
+    return top, round(sum(p * s for p, s in near), 2)
+
+
+def quote(book):
+    """Best bid / ask, spread, and the dollars offered near each (USDC within DEPTH_CENTS of
+    the best price) for one outcome token's book. No judgement of whether that is liquid:
+    the liquidity floor is the owner's to set (docs/live-edge/b-market-mapping.md)."""
+    ask, ask_usd = _side(book.get("asks"), min, 1)
+    bid, bid_usd = _side(book.get("bids"), max, -1)
+    return {"best_bid": bid, "best_ask": ask,
+            "spread": round(ask - bid, 4) if ask is not None and bid is not None else None,
+            "ask_depth_usd": ask_usd, "bid_depth_usd": bid_usd,
+            "tick": float(book["tick_size"]) if book.get("tick_size") else None,
+            "at_ms": int(book["timestamp"]) if str(book.get("timestamp", "")).isdigit() else None}
+
+
+def taker_fee(price, schedule):
+    """Taker fee per share at `price` (docs "Fees": fee = C x rate x p x (1 - p), exponent 1);
+    0 when the market has no fee schedule."""
+    if not schedule or price is None:
+        return 0.0
+    rate, exp = float(schedule.get("rate") or 0), float(schedule.get("exponent") or 1)
+    return rate * (price * (1 - price)) ** exp

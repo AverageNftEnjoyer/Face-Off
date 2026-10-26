@@ -47,6 +47,7 @@ Face-Off/
 ├── db/                 Postgres (Neon): schema, migrations, connection, the only SQL, the data store + sync
 ├── context/            context plane (B-tier and below): store, ingestion, API, data quality; never a model input
 ├── ledger/             prediction ledger: append-only record of every published call, scoring, metrics, state audit
+├── edge/               Live Edge (docs/live-edge/): Polymarket client, market mapping; never read by the model, nothing on the site
 ├── tests/              unittest suite (python -m unittest discover -s tests)
 ├── data/               working copy of the data in Neon (gitignored) + the images (data/raw/media/, in git); no code
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
@@ -306,7 +307,7 @@ equal, else a `WARNING` and the JSON. Unset (the default) is the JSON path.
 | `db/pgsync.py` | Dual-write after a refresh, always exits 0: migrate, `upsert_series` for both match files, the live picks of `viewer/data-bundle.json` (event matches with a `pred`; `series_id` from the cached event pages via `series_index()`, the id `collect_liquipedia` gives the series; unmatched picks skipped and counted) as `live-<SHIPPED_FIT_END>-<config hash>`, then results for picks whose series exists. Writes `refresh_status.json["postgres"]` only when it changes; a live run with unchanged data files does not connect. `--status-file`, `--bundle`. |
 
 Non-code db files: `db/schema.sql` (migration 0001: tables, indexes, views),
-`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`; `0004_data_files.sql`: `data_files`, every data file), `db/DATA_DICTIONARY.md`.
+`db/migrations/` (`0002_prediction_ledger.sql`: the ledger's tables, triggers and writer role, ADR-L4; `0003_context_store.sql`: the context store's `context_records` and `context_meta`; `0004_data_files.sql`: `data_files`, every data file; `0005_market_map.sql`: `market_map`, Polymarket markets mapped to Faceoff matches, Live Edge B), `db/DATA_DICTIONARY.md`.
 
 ### `context/`: context plane
 
@@ -352,6 +353,17 @@ ADR-L5 (the calibration layer, Stage 2) in `docs/architecture/`.
 | `ledger/ledger_refit.py` | S2-C2: the daily calibration refit (ADR-L5, rules pre-registered): scored entries known by now, one per match (the latest published before the start; a reconstruction's state day not after the match day), the trailing 180 days capped at 1,000, identity under 300; Platt on the raw log-odds, slope only (intercept 0: symmetric in team order; isotonic from 2,000); a 5-fold walk-forward gate; a published + live sensitivity fit; mints a version in `data/calibration.json` only when the map moves by 0.002 or more; red on failure, the map in force untouched. |
 | `ledger/ledger_cc.py` | Stage 3, champion / challenger (ADR-L6, rules pre-registered): `commission` (the first daily run with no registry and no shadow entry admits the null challenger itself), `admit` (a registry act; the first one also writes the production record and champion version 0; banned configs refused), `shadow` (S3-C2: the active variant's call on each champion entry this build recorded, same state snapshot, as a schema-4 shadow entry), `paired` / `evaluate` (live entries only, one per model per match recorded before the start; promote at n >= 60, >= 14 days, mean dLL <= -0.005 with the 95% CI below 0 and dBrier <= 0, else reject; the incumbent's auto-demote at n >= 50, dLL >= +0.005, CI above 0, its stand-down at 120 without one; the null variant's defect check, its rejection banning nothing), `control` (S3-C4: acts only on a decision, appends `data/cc_decisions.json`, flips `data/cc_champion.json`), `section` (S3-C3: the `champion_challenger` block of `data/ledger_metrics.json`); `CONFIG["champion_challenger_enabled"]`. |
 | `ledger/ledger_audit.py` | S1-C5 (champion entries; shadows are not audited): the audit (`summary()` → `data/ledger_audit.json`, `step_rows()` → the table `ledger_audit_steps`): every pairing with more than one entry, in match order (day, start), the state delta between consecutive entries (Elo, form, roster, maps, VRS, head-to-head, context) beside both probabilities; flags (same probability with a changed state, or a changed probability with the same input) with standing (ADR-L2) or written dispositions (`data/ledger_dispositions.json`). |
+
+### `edge/`: Live Edge (model vs Polymarket)
+
+The Live Edge plan (`docs/live-edge/plan.md`): compare the model with Polymarket prices, pre-match
+first, in-play later, judged by the ledger, nothing user-facing before its gates. Backend only so
+far; the model never reads anything here.
+
+| File | Role |
+|---|---|
+| `edge/polymarket.py` | Read-only Polymarket client (no key, no orders): `cs2_events(since)` (Gamma `/events`, CS2 series 10310, with markets), `books(token_ids)` (CLOB `/books`, 500 tokens a request), `quote(book)` (best bid / ask, spread, USDC near the best price), `taker_fee(price, schedule)` (fee = rate x p x (1 - p)). Rate limits from Polymarket's docs; back-off with jitter on 429 / 5xx, 3 tries; request budget in its docstring (about 2 to 4 requests a mapping pass). |
+| `edge/market_map.py` | Live Edge B: maps each upcoming tracked match to its Polymarket markets (series winner, each map's winner) or a reason code. A Polymarket event is the match only when both teams resolve to the pair (normalised names, Faceoff's aliases and redirects, owner-approved `OVERRIDES`; a name that could mean two teams resolves to none), the best-of agrees, the starts are within 6 h, and the tournament agrees. Writes the full set per match (series + map1..map<best-of>) to `market_map` as deltas (`queries.market_map_upsert`); records order-book liquidity without judging it (`LIQUIDITY_FLOOR` TBD); `--dry-run`, `--report PATH`. |
 
 ### `tests/`
 
@@ -463,6 +475,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-26**: Live Edge Sub-prompt B (market mapping, backend only): new code folder `edge/` (`paths.CODE_DIRS`) with `edge/polymarket.py` (read-only Polymarket client) and `edge/market_map.py` (each upcoming tracked match mapped to its Polymarket series and map-winner markets, or a reason code; four checks: team pair, best-of, start within 6 h, tournament); migration `0005_market_map.sql` (table `market_map`, written as deltas by `queries.market_map_upsert`; applied by the next `pgsync` after merge). Liquidity is recorded, not judged (floor TBD). Coverage on 2026-10-26: 6 of 6 upcoming tracked matches mapped. Design: docs/live-edge/b-market-mapping.md. Nothing on the site.
 - **2026-10-26**: Beta page and the Terms for it. `faceoffcs.com/#beta` (unlisted, `viewBeta` in the page): a key form; the key is checked by `/api/edge_api` on every request, a valid key is kept in the browser (`faceoff.beta`), a rejected one cleared, "Forget this key" removes it; nothing beta is in the page's data, so without a key the page shows only the form. Terms (Sections 2, 3, 5, new 5A Beta Features, 6, 11, 23) and Privacy Policy (Sections 1, 2, 3, 5, 8, 12) updated for Model Comparisons, Market Data and beta keys, by the owner's decision ahead of his lawyers' review (docs/live-edge/terms-draft.md); `TOS_VERSION` 2026-10-26, so every visitor accepts again.
 - **2026-10-26**: Match times: `events.TZ_OFFSETS` now holds every zone the cached Liquipedia pages use, with the offsets Liquipedia's own `{{Abbr/...}}` templates give (EET, AEDT, ULAT, WEST, WET, CT, ART, IST and 17 more were missing and read as UTC). 67 match times corrected: PGL Masters Bucharest 2026 (21, two hours late from 2026-10-25, Europe's winter time), PGL Cluj-Napoca 2026 (41), BLAST Open Fall 2026 (5). Nothing else in the bundle changes (predictions use the day). An unknown zone is still read as UTC but `discover` now warns. Ledger: 2 live PGL Masters calls were published between the real and the mis-read start (the ledger is append-only and stays as it is).
 - **2026-10-26**: Live trigger removed before it was ever deployed: `scripts/live-trigger/` (Cloudflare Worker) and `docs/live-trigger.md` deleted; the Live Edge engine (plan Sub-prompt D) takes over its role. `status.json` keeps `watch` (`events.watch_windows`); `live-refresh.yml` runs on its own 15-minute schedule as before.

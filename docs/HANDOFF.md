@@ -71,13 +71,12 @@ Read in this order before doing anything:
 
 ## 2. Where to start
 
-1. **Ask Jack whether he has merged Sub-prompt B** (`claude/live-edge-b-market-mapping`, on
-   GitHub, unmerged at handoff). If he wants you to merge it: it branched before the `faceoffcs.com`
-   and beta-page commits, so `ARCHITECTURE.md` (change log) and `docs/HANDOFF.md` may conflict;
-   keep both sides. After the merge, the next daily refresh's `pgsync` applies migration `0005` and
-   creates `market_map` in production.
+1. **Test the beta end to end with Jack** (key form on `faceoffcs.com/#beta`, a good key connects,
+   a bad one is refused, "Forget this key" clears it, `/api/edge_api` 401 without a key). Jack was
+   unsure it works; verify on the live site before building on it.
 2. **Then Sub-prompt C (ledger extension)** on a new branch `claude/live-edge-c-ledger-extension`
-   from `main` (with B merged). Notes in 5.4.
+   from `main`. Notes in 5.4. B is merged (2026-10-26); the next daily refresh's `pgsync` applies
+   migration `0005` and creates `market_map` in production (check `schema_migrations` after it).
 3. **Ask Jack for the engine host** (Fly.io, Railway or a Hetzner VPS, about $5 a month) before
    Sub-prompt D.
 4. Offered and not done (do only if Jack says yes): check whether **Polymarket US** (the
@@ -96,11 +95,9 @@ If Jack asks for something else (site UX, data, model), do that first; the plan 
 - earlier: removal of the undeployed Cloudflare trigger; Live Edge A (beta gate); the Neon egress
   fix; match watch windows in `status.json`; the tournament-page redesign.
 
-**`claude/live-edge-b-market-mapping` (pushed to GitHub, unmerged, `e8b8fad`):** Sub-prompt B
-(section 5.3). Branched from `f1b5ea4`.
-
-Nothing else is uncommitted. The production database has migrations up to `0004`; `0005`
-(`market_map`) arrives with B.
+**Sub-prompt B is merged into `main`** (merge of `claude/live-edge-b-market-mapping`, `e8b8fad`,
+2026-10-26; section 5.3). The production database has migrations up to `0004` until the next daily
+refresh applies `0005` (`market_map`).
 
 ## 4. Infrastructure and money
 
@@ -179,7 +176,7 @@ stop for Jack's sign-off.
 - **Terms / Privacy:** applied (1A). Terms: Sections 2, 3, 5 (rewritten), new 5A Beta Features, 6,
   11, 23; Privacy: Sections 1, 2, 3, 5, 8, 12; `TOS_VERSION` "2026-10-26".
 
-### 5.3 Sub-prompt B: BUILT (branch pushed, awaiting merge)
+### 5.3 Sub-prompt B: DONE (merged into `main` 2026-10-26)
 
 - `edge/polymarket.py`: read-only client (`cs2_events`, `books`, `quote`, `taker_fee`); back-off
   with jitter on 429 / 5xx, 3 tries; about 2 requests per mapping pass.
@@ -224,7 +221,7 @@ stop for Jack's sign-off.
 
 ## 6. Open items and loose ends
 
-1. **B merge** (section 2) and the **engine host** decision.
+1. **Beta end-to-end test** (section 2) and the **engine host** decision.
 2. **Liquidity floor** (spread and depth for "liquid"): Jack's, with the engine work.
 3. **Counsel's questions** (`docs/live-edge/terms-draft.md`): Polymarket's data-use terms (not
    confirmed), showing prices from a venue closed to the visitor's country, US state disputes over

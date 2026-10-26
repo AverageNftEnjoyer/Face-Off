@@ -36,7 +36,8 @@ PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
-          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files")
+          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files",
+          "market_map")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
 LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
@@ -718,3 +719,38 @@ def data_delete(conn, rows):
     except Exception as e:
         raise pgconn.as_db_error(e) from None
     return len(rows)
+
+
+# ---- market_map (migration 0005; Live Edge Sub-prompt B, edge/market_map.py) ----
+MARKET_MAP_COLS = ("match_key", "market_kind", "match_id", "event_slug", "team_a", "team_b", "best_of",
+                   "match_start", "status", "reason", "pm_event_id", "pm_event_slug", "pm_market_id",
+                   "pm_condition_id", "pm_question", "pm_start", "token_a", "token_b", "outcome_a",
+                   "outcome_b", "fee_schedule", "resolution_source", "rules", "rule_version", "content_hash")
+_MARKET_MAP_JSON = ("fee_schedule", "rules")
+
+
+def market_map_upsert(rows, conn=None):
+    """Write market_map rows as deltas: insert a new (match_key, market_kind), update an
+    existing one only when its content_hash differs; an unchanged row is not written.
+    -> (inserted, updated). One transaction (the caller's `conn`, or its own).
+
+    SQL: INSERT INTO market_map (<cols>) VALUES (...) ON CONFLICT (match_key, market_kind)
+    DO UPDATE SET <cols>, updated_at = now() WHERE market_map.content_hash <>
+    EXCLUDED.content_hash RETURNING (xmax = 0)."""
+    cols = ", ".join(MARKET_MAP_COLS)
+    vals = ", ".join("%s::jsonb" if c in _MARKET_MAP_JSON else "%s" for c in MARKET_MAP_COLS)
+    sets = ", ".join(f"{c} = EXCLUDED.{c}" for c in MARKET_MAP_COLS if c not in ("match_key", "market_kind"))
+    sql = (f"INSERT INTO market_map ({cols}) VALUES ({vals}) ON CONFLICT (match_key, market_kind) "
+           f"DO UPDATE SET {sets}, updated_at = now() WHERE market_map.content_hash <> EXCLUDED.content_hash "
+           f"RETURNING (xmax = 0)")
+    inserted = updated = 0
+    with _session(conn) as c, c.cursor() as cur:
+        for r in rows:
+            cur.execute(sql, tuple(None if r.get(k) is None else json.dumps(r[k], sort_keys=True)
+                                   if k in _MARKET_MAP_JSON else r.get(k) for k in MARKET_MAP_COLS))
+            got = cur.fetchone()
+            if got is not None:
+                inserted += got[0]
+                updated += not got[0]
+    return inserted, updated
+
