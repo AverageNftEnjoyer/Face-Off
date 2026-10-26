@@ -240,6 +240,25 @@ def _orient(market, teams, t1, t2):
     return who.index(t1), who.index(t2), outs, toks
 
 
+def _near_tracked(p, scope, pair):
+    """Whether the report counts a Polymarket event as one of a tracked tournament's, the way rule
+    version 2 matches: its tournament text agrees with a tracked event's name (the check used when
+    a start is missing), or it starts within TIME_TOLERANCE of an in-scope match and names that
+    match's two teams (`pair`) or, for an event with a name no rule resolves, one of them
+    (Polymarket's own event names need not agree). Report only: the mapping itself is _check."""
+    if any(tournament_agrees(p["tour"], e["name"]) for _, e, _ in scope):
+        return True
+    if p["start"] is None:
+        return False
+    named = {r for r in p["res"] if r}
+    for _, e, m in scope:
+        start = _faceoff_start(m)
+        teams = {m["t1"], m["t2"]}
+        if start and abs(start - p["start"]) <= TIME_TOLERANCE and (named == teams if pair else named & teams):
+            return True
+    return False
+
+
 def plan(bundle, events, now, teams):
     """-> (rows for market_map, report facts). Pure: no request, no database."""
     pm = []
@@ -318,11 +337,9 @@ def plan(bundle, events, now, teams):
                   "token_a", "token_b", "outcome_a", "outcome_b", "fee_schedule", "resolution_source", "rules", "reason"):
             r.setdefault(k, None)
         r["content_hash"] = _hash(r)
-    tracked = {e["name"] for _, e, _ in in_scope(bundle, now)}
-    unresolved = sorted({n for p in pm for n, r in zip(p["names"], p["res"]) if r is None
-                         and any(tournament_agrees(p["tour"], t) for t in tracked)})
-    unmatched_pm = [p["ev"].get("title") for p in pm if p["ev"].get("id") not in used
-                    and any(tournament_agrees(p["tour"], t) for t in tracked)]
+    scope = in_scope(bundle, now)
+    unresolved = sorted({n for p in pm for n, r in zip(p["names"], p["res"]) if r is None and _near_tracked(p, scope, False)})
+    unmatched_pm = [p["ev"].get("title") for p in pm if p["ev"].get("id") not in used and _near_tracked(p, scope, True)]
     return rows, {"matches": facts, "unresolved_names": unresolved, "pm_events": len(pm),
                   "pm_unmatched_in_tracked": unmatched_pm}
 

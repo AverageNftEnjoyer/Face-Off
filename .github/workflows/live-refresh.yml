@@ -149,6 +149,20 @@ jobs:
             !data/raw/media/
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # Live Edge C (docs/live-edge/c-market-recording.md): an order-book snapshot of mapped markets
+      # inside their closing window, and closing-price windows not stored yet. --live: only when a
+      # tracked match starts within 6 h or started within 3 h (from the working copy alone), so a
+      # quiet run still never wakes Neon; no bundle here, so the daily refresh's mapping is used.
+      # Never blocks or fails the run: trouble is a printed warning and exit 0.
+      - name: Record Polymarket prices for mapped markets
+        id: market_record
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python edge/market_record.py --live || echo "::warning::the market price recorder failed; nothing else is affected"
+
       - name: Open an issue when the gates fail
         if: failure() && steps.gates.outcome == 'failure'
         env:

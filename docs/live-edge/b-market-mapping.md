@@ -111,7 +111,8 @@ the ledger. Map markets carry shorter rules (no walkover or mid-match forfeit cl
     python edge/market_map.py --dry-run                 map and print the report; write nothing
     python edge/market_map.py [--report PATH]           ... and write the delta to market_map
 
-Not scheduled: the engine (Sub-prompt D) will run it. Needs `DATABASE_URL` to write.
+Scheduled since Sub-prompt C: `edge/market_record.py` runs the mapping in every daily refresh
+(`c-market-recording.md`). Needs `DATABASE_URL` to write.
 
 ## Acceptance (2026-10-26)
 

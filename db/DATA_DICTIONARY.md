@@ -314,15 +314,16 @@ One row per tracked match and market kind; a match always has its full set (`ser
 `map1`..`map<best-of>`), each mapped or with a reason code.
 
 - **PK**: (`match_key`, `market_kind`)
-- **Indexes**: `market_map_pm_market` (`pm_market_id`), `market_map_event` (`event_slug`)
+- **Indexes**: `market_map_pm_market` (`pm_market_id`), `market_map_event` (`event_slug`),
+  `market_map_mapped_start` (`COALESCE(pm_start, match_start)` where `status = 'mapped'`; migration 0006)
 - **Upsert rule**: delta: `queries.market_map_upsert` inserts a new key and updates an
   existing one only when `content_hash` differs; an unchanged row is not written.
   `first_seen` keeps the first write; `updated_at` the last change.
 - **Checks**: `status = 'mapped'` exactly when `pm_market_id`, `token_a` and `token_b` are set,
   and exactly when `reason` is null.
 - **Growth**: at most 1 + best-of rows per tracked match (under 1,000 rows a month).
-- **Written by**: `edge/market_map.py`
-- **Read by**: nothing yet (Live Edge Sub-prompts C, E and F will)
+- **Written by**: `edge/market_map.py` (through `edge/market_record.py`, the refreshes' recording pass)
+- **Read by**: `edge/market_record.py` (`queries.market_book_targets`, `market_history_due`)
 
 | column | type | meaning |
 |---|---|---|
@@ -353,6 +354,72 @@ One row per tracked match and market kind; a match always has its full set (`ser
 | `content_hash` | text NOT NULL | sha256 of the row's content (the delta test). |
 | `first_seen` | timestamptz NOT NULL | First write. |
 | `updated_at` | timestamptz NOT NULL | Last change. |
+
+### market_prices
+
+Polymarket prices recorded for mapped markets (Live Edge Sub-prompt C, migration 0006;
+`docs/live-edge/c-market-recording.md`). Two sources: `book`, a CLOB `/books` snapshot taken when a
+recording pass runs (depth and spread cannot be read back later), and `history`, a CLOB
+`/prices-history` point of the closing window (6 h before to 1 h after Polymarket's scheduled
+start, 5-minute fidelity), filled after the start. Joins `market_map` and the ledger through
+`match_key`.
+
+- **PK**: (`match_key`, `market_kind`, `side`, `source`, `observed_at`)
+- **Indexes**: the PK only
+- **Upsert rule**: insert-only: `queries.market_prices_insert` (`ON CONFLICT DO NOTHING`), so a
+  stored point is never written twice and nothing is updated or deleted.
+- **Checks**: `price` is set exactly for `history` rows; the book columns are null on `history`
+  rows; prices between 0 and 1.
+- **Growth**: per mapped market, per point: 168 history rows a market (84 points x 2 sides), plus
+  one book row per side per pass for markets near their start: about 100k rows (~25 MB) a month.
+- **Written by**: `edge/market_record.py`
+- **Read by**: `edge/market_record.py` (`queries.market_history_due`: by key, which windows are
+  stored); later the scoring of the pre-registered test (Sub-prompt F)
+
+| column | type | meaning |
+|---|---|---|
+| `match_key` | text NOT NULL | `ledger_contract.match_key` (as in `market_map`). |
+| `market_kind` | text NOT NULL | `series` or `map1`..`map9` (as in `market_map`). |
+| `side` | text NOT NULL | `a` or `b`: `market_map.token_a` (team_a's outcome) or `token_b`. |
+| `source` | text NOT NULL | `book` (an order-book snapshot) or `history` (a price-history point). |
+| `observed_at` | timestamptz NOT NULL | `book`: the book's own timestamp; `history`: the point's time. |
+| `token_id` | text NOT NULL | The CLOB token id the row is about. |
+| `pm_market_id` | text NOT NULL | Polymarket market id. |
+| `price` | double precision | `history` only: the point's price (a traded / mid price, not the best ask; no fees). |
+| `best_bid` | double precision | `book` only: best bid. |
+| `best_ask` | double precision | `book` only: best ask (before fees). |
+| `spread` | double precision | `book` only: best ask minus best bid. |
+| `ask_depth_usd` | double precision | `book` only: USDC offered within 2 cents of the best ask (`polymarket.DEPTH_CENTS`). |
+| `bid_depth_usd` | double precision | `book` only: USDC bid within 2 cents of the best bid. |
+| `tick` | double precision | `book` only: the market's tick size. |
+| `fetched_at` | timestamptz NOT NULL | When the recorder fetched it. |
+
+### edge_alerts
+
+The Live Edge alert log (plan section 3: every alert and its outcome is logged; migration 0006).
+Created with Sub-prompt C; **unused until the engine** (Sub-prompts D / E / K) raises alerts.
+
+- **PK**: `alert_id` (identity)
+- **Indexes**: `edge_alerts_match` (`match_key`); unique (`match_key`, `market_kind`, `side`, `rule`, `alert_at`)
+- **Upsert rule**: insert an alert; later only `outcome` and `outcome_at` are filled.
+- **Checks**: probabilities between 0 and 1; `outcome` and `outcome_at` set together.
+- **Growth**: per alert raised (none yet).
+- **Written by**: nothing yet (the engine)
+- **Read by**: nothing yet
+
+| column | type | meaning |
+|---|---|---|
+| `alert_id` | bigint NOT NULL | Identity. |
+| `alert_at` | timestamptz NOT NULL | When the alert was raised. |
+| `match_key` | text NOT NULL | `ledger_contract.match_key`. |
+| `market_kind` | text NOT NULL | `series` or `map1`..`map9`. |
+| `side` | text NOT NULL | `a` or `b` (as in `market_map`). |
+| `model_prob` | double precision NOT NULL | The model's probability for that side. |
+| `market_price` | double precision NOT NULL | The market price compared with it. |
+| `gap` | double precision NOT NULL | `model_prob` minus `market_price`. |
+| `rule` | text NOT NULL | The rule and version that raised it. |
+| `outcome` | text | `won`, `lost` or `void`, filled after the match. |
+| `outcome_at` | timestamptz | When the outcome was filled. |
 
 ### schema_migrations
 

@@ -13,7 +13,8 @@ series winner (sportsMarketType "moneyline") and each map's winner ("child_money
 
 RATE LIMITS (Cloudflare, per IP, sliding windows; over the limit requests are delayed, not
 refused; docs "Rate Limits"): Gamma /events 500 req / 10 s, /markets 300 / 10 s; CLOB /books
-500 / 10 s, at most 500 tokens per request. On a 429 or a 5xx this client backs off
+500 / 10 s, at most 500 tokens per request; CLOB /prices-history 1,000 / 10 s (docs "Rate
+Limits", read 2026-10-26). On a 429 or a 5xx this client backs off
 exponentially with jitter (1 s, 2 s, 4 s) and gives up after MAX_TRIES (raises
 PolymarketError); it never retries in a tight loop.
 
@@ -21,9 +22,12 @@ REQUEST BUDGET (stated per the plan, section 8): one mapping pass (edge/market_m
 cs2_events pages (100 events each: 1 to 3 today) plus books batches (500 tokens each: 1
 today), so about 2 to 4 requests; at most MAX_PAGES + ceil(tokens / 500). Polling cadence is
 the engine's (Sub-prompts D, E); this module has no loop of its own. `REQUESTS` counts calls.
+The recorder's pass (edge/market_record.py) adds 2 /prices-history requests per market whose
+closing window it fills; its docstring states the whole pass.
 
   cs2_events(since)         -> [event]: CS2 events whose markets end after `since`, by start
   books(token_ids)          -> {token_id: book}
+  price_history(token, a, b) -> [(unix seconds, price)]: CLOB /prices-history, 5-minute points
   quote(book)               -> {best_bid, best_ask, spread, ask_depth_usd, bid_depth_usd, ...}
   taker_fee(price, schedule) -> fee per share at `price` (fee = rate x p x (1 - p))
 Stdlib only.
@@ -101,6 +105,24 @@ def books(token_ids):
             raise PolymarketError("CLOB /books: expected a list")
         for b in got:
             out[b.get("asset_id")] = b
+    return out
+
+
+def price_history(token_id, start_ts, end_ts, fidelity=5):
+    """[(unix seconds, price)] for one outcome token between start_ts and end_ts (unix seconds),
+    one point per `fidelity` minutes: CLOB /prices-history. Works for settled markets too, so a
+    closing window can be read after the match started. A traded / mid price, not the best ask.
+    Empty when the token had no trading in the window."""
+    q = {"market": token_id, "startTs": int(start_ts), "endTs": int(end_ts), "fidelity": int(fidelity)}
+    got = _request(f"{CLOB}/prices-history?{urllib.parse.urlencode(q)}")
+    if not isinstance(got, dict) or not isinstance(got.get("history"), list):
+        raise PolymarketError("CLOB /prices-history: expected {history: [...]}")
+    out = []
+    for pt in got["history"]:
+        try:
+            out.append((int(pt["t"]), float(pt["p"])))
+        except (KeyError, TypeError, ValueError):
+            continue
     return out
 
 

@@ -37,7 +37,7 @@ PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
           "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files",
-          "market_map")
+          "market_map", "market_prices", "edge_alerts")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
 LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
@@ -754,3 +754,84 @@ def market_map_upsert(rows, conn=None):
                 updated += not got[0]
     return inserted, updated
 
+
+# ---- market_prices, edge_alerts (migration 0006; Live Edge Sub-prompt C, edge/market_record.py) ----
+MARKET_PRICE_COLS = ("match_key", "market_kind", "side", "source", "observed_at", "token_id", "pm_market_id",
+                     "price", "best_bid", "best_ask", "spread", "ask_depth_usd", "bid_depth_usd", "tick",
+                     "fetched_at")
+MARKET_PRICE_BATCH = 500          # rows per INSERT statement
+_MAPPED_COLS = "m.match_key, m.market_kind, m.pm_market_id, m.token_a, m.token_b, COALESCE(m.pm_start, m.match_start)"
+_MAPPED_KEYS = ("match_key", "market_kind", "pm_market_id", "token_a", "token_b", "start")
+
+
+def missing_tables(names, conn=None):
+    """The names in `names` that are not tables (or views) in the current schema, in order.
+
+    SQL: SELECT n FROM unnest(%s) n WHERE to_regclass(n) IS NULL."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT n FROM unnest(%s::text[]) WITH ORDINALITY AS u(n, i) WHERE to_regclass(n) IS NULL "
+                    "ORDER BY i", (list(names),))
+        return [r[0] for r in cur.fetchall()]
+
+
+def market_prices_insert(rows, conn=None):
+    """Insert market_prices rows (dicts keyed by MARKET_PRICE_COLS; a missing column is null,
+    a missing fetched_at is now), MARKET_PRICE_BATCH rows a statement. A row whose key
+    (match_key, market_kind, side, source, observed_at) is stored already is skipped, so
+    re-inserting a point is a no-op. Insert-only: nothing is updated or deleted. -> rows inserted.
+
+    SQL: INSERT INTO market_prices (<cols>) VALUES (...), ... ON CONFLICT DO NOTHING."""
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    cols = ", ".join(MARKET_PRICE_COLS)
+    one = "(" + ", ".join(["%s"] * len(MARKET_PRICE_COLS)) + ")"
+    rows = list(rows)
+    inserted = 0
+    with _session(conn) as c, c.cursor() as cur:
+        for i in range(0, len(rows), MARKET_PRICE_BATCH):
+            chunk = rows[i:i + MARKET_PRICE_BATCH]
+            cur.execute(f"INSERT INTO market_prices ({cols}) VALUES {', '.join([one] * len(chunk))} "
+                        f"ON CONFLICT DO NOTHING",
+                        tuple((r.get(k) or now) if k == "fetched_at" else r.get(k)
+                              for r in chunk for k in MARKET_PRICE_COLS))
+            inserted += max(cur.rowcount, 0)
+    return inserted
+
+
+def market_book_targets(hours_ahead=24, hours_back=3, conn=None):
+    """Mapped markets whose scheduled start (Polymarket's, else Faceoff's) is within the next
+    `hours_ahead` hours or the last `hours_back`: [{match_key, market_kind, pm_market_id, token_a,
+    token_b, start}] by start. Reads only those rows (index market_map_mapped_start).
+
+    SQL: SELECT <cols> FROM market_map m WHERE status = 'mapped' AND COALESCE(pm_start,
+    match_start) BETWEEN now() - back AND now() + ahead ORDER BY start, match_key, market_kind."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT {_MAPPED_COLS} FROM market_map m WHERE m.status = 'mapped' "
+                    f"AND COALESCE(m.pm_start, m.match_start) BETWEEN now() - make_interval(hours => %s) "
+                    f"AND now() + make_interval(hours => %s) ORDER BY 6, 1, 2", (hours_back, hours_ahead))
+        return [dict(zip(_MAPPED_KEYS, r)) for r in cur.fetchall()]
+
+
+def market_history_due(hours_back=48, before_hours=6, after_hours=1, limit=40, conn=None):
+    """Mapped markets whose closing window (`before_hours` before the scheduled start to
+    `after_hours` after it) ended within the last `hours_back` hours and still lacks a stored
+    history point on either side: [{match_key, market_kind, pm_market_id, token_a, token_b,
+    start}], oldest first, at most `limit`. Reads only those market_map rows (index
+    market_map_mapped_start) and probes market_prices by its key; never a table scan.
+
+    SQL: SELECT <cols> FROM market_map m WHERE status = 'mapped' AND start BETWEEN now() - back
+    AND now() - after AND (NOT EXISTS (a history point for side a in the window) OR NOT EXISTS
+    (... side b)) ORDER BY start LIMIT n."""
+    start = "COALESCE(m.pm_start, m.match_start)"
+    probe = ("NOT EXISTS (SELECT 1 FROM market_prices p WHERE p.match_key = m.match_key "
+             "AND p.market_kind = m.market_kind AND p.side = '{side}' AND p.source = 'history' "
+             f"AND p.observed_at BETWEEN {start} - make_interval(hours => %(before)s) "
+             f"AND {start} + make_interval(hours => %(after)s))")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT {_MAPPED_COLS} FROM market_map m WHERE m.status = 'mapped' "
+                    f"AND {start} BETWEEN now() - make_interval(hours => %(back)s) "
+                    f"AND now() - make_interval(hours => %(after)s) "
+                    f"AND ({probe.format(side='a')} OR {probe.format(side='b')}) "
+                    f"ORDER BY 6, 1, 2 LIMIT %(limit)s",
+                    {"back": hours_back, "before": before_hours, "after": after_hours, "limit": limit})
+        return [dict(zip(_MAPPED_KEYS, r)) for r in cur.fetchall()]

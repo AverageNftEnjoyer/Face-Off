@@ -23,6 +23,7 @@ and list them here.
 - [a-beta-gating.md](live-edge/a-beta-gating.md): A, beta keys and the `#beta` page (done, live)
 - [b-market-mapping.md](live-edge/b-market-mapping.md): B, Polymarket markets mapped to Faceoff matches (done, merged)
 - [b-coverage-2026-10-26.md](live-edge/b-coverage-2026-10-26.md): B's first coverage report
+- [c-market-recording.md](live-edge/c-market-recording.md): C, every mapped market's books and closing window recorded in Neon (built, awaiting push)
 - [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta, open questions for counsel
 
 **Research** (`research/`)

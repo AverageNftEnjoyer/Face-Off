@@ -209,6 +209,22 @@ stop for Jack's sign-off.
   match postponed 8 to 14 days (Polymarket resolves on the result, the ledger voids it). Scoring
   (F) must treat a 50-50 resolution as no outcome.
 
+### 5.3A Sub-prompt C: market recording, BUILT on `main` (2026-10-26, not pushed; Jack pushes)
+
+- Built as "record every mapped market from now on" (Jack-approved), not as ledger columns:
+  `edge/market_record.py` runs in both refreshes after the publish (soft step, exit 0 on any
+  trouble). Each pass maps (daily), snapshots `/books` for mapped markets near their start, and
+  fills each market's closing window (T-6 h..T+1 h, 5-minute `/prices-history`, read after the
+  start, within 48 h).
+- Migration `0006_market_prices.sql`: `market_prices` (insert-only, ~100k rows / ~25 MB a month) and
+  `edge_alerts` (empty until the engine), both joined by `match_key`; the ledger is untouched.
+  The next daily refresh's `pgsync` applies it. Until then the recorder prints "not applied yet".
+- After the first daily refresh: check `schema_migrations` has `0006`, then
+  `SELECT source, count(*) FROM market_prices GROUP BY 1` (books on the first pass; history once
+  a mapped match is over 1 h past its start).
+- Full write-up and how the pre-registered underdog test reads it:
+  `docs/live-edge/c-market-recording.md`.
+
 ### 5.4 Notes for later sub-prompts
 
 - **C (ledger extension):** `prediction_ledger` (ADR-L4) is append-only with a hash chain (ADR-L1,
