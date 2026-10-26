@@ -53,7 +53,7 @@ Read in this order before doing anything:
 - **Terms gate: owner decision.** Jack applied the Terms and Privacy Policy changes for Model
   Comparisons and beta keys before his lawyers' review; invited beta testers (Jack first) may see
   model vs market. Research and open questions for counsel: `docs/live-edge/terms-draft.md`.
-- **Beta page: `faceoffcs.com/#beta`** (unlisted). The server checks the key on every request;
+- **Beta page: `faceoffcs.com/#beta`** (linked from Profile's Beta panel). The server checks the key on every request;
   nothing beta is in the page's data.
 - **B scope: backend only;** the mapping in a **new Neon table** (`market_map`); markets mapped:
   the series winner and each map's winner; code in a new `edge/` folder.
@@ -241,7 +241,7 @@ stop for Jack's sign-off.
 
 ## 7. What changed on the site (so you recognise it)
 
-- **Beta page** `#beta` (unlisted) and the **Terms / Privacy** changes (5.2). Every visitor sees the
+- **Beta page** `#beta` (Profile links to it) and the **Terms / Privacy** changes (5.2). Every visitor sees the
   Terms bar again (`TOS_VERSION` "2026-10-26").
 - **Match times** corrected for 67 matches (PGL Masters Bucharest, PGL Cluj-Napoca, BLAST Open Fall);
   an unknown time zone now prints a warning in the build.
