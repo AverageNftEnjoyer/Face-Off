@@ -277,6 +277,8 @@ the white-text IEM logo).
 | File | Role |
 |---|---|
 | `api/notes_api.py` | `GET /api/notes_api`: matchup / team notes on request from the snapshot `viewer/notes-inputs.json` via `model/notes.py`; structured errors, version pinning (409), CDN cache headers, in-instance LRU; `--serve` runs it locally. Decision record: `docs/notes-contracts.md` section 4. |
+| `api/_beta.py` | The beta gate every +EV endpoint checks (Live Edge plan, docs/live-edge/): `check(headers)` reads `Authorization: Bearer <key>` and compares its SHA-256 in constant time with the owner-managed allowlist in the environment variable `FACEOFF_BETA_KEYS` (`label:hash` entries; no key is stored; no database read per request; fails closed). `python api/_beta.py new LABEL` mints a key, `list` shows the labels. The underscore keeps Vercel from serving it. |
+| `api/edge_api.py` | `GET /api/edge_api`: the beta-only market comparison endpoint. 401 and no data without a valid beta key (`_beta.check`); a beta key gets an empty comparison until Live Edge Sub-prompts B to F produce data. `private, no-store`, `Vary: Authorization`, browser calls from the site's origin only. |
 
 ### `db/`: Postgres (Neon)
 
@@ -460,6 +462,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+- **2026-10-26**: Live Edge plan (docs/live-edge/plan.md: model vs Polymarket, gated by the ledger), Sub-prompt A: beta gating. New `api/_beta.py` (beta keys, hashed allowlist in `FACEOFF_BETA_KEYS`, fails closed) and `api/edge_api.py` (`/api/edge_api`, 401 without a beta key, no +EV data yet; `vercel.json` function entry). Terms draft for owner and counsel: docs/live-edge/terms-draft.md (not applied). Nothing user-facing.
 - **2026-10-25**: Pinned tournament logos: a file in `data/raw/media/overrides/events/<slug>.<ext>` replaces the downloaded logo in every build (`viewer/build_viewer.py pinned_logos`), so the daily image refresh can no longer undo a hand fix; IEM Kraków 2026 is pinned to the white-text IEM logo (the refresh had brought the black-text one back).
 - **2026-10-25**: Asian Champions League 2026 pinned to a wide logo (emblem + wordmark, cut from the owner's supplied artwork, transparent background) in place of Liquipedia's tall emblem whose text was unreadable.
 - **2026-10-24**: The daily refresh is never red for a problem that did not stop the publish: the ledger, calibration refit, champion / challenger, live-page staleness, roster and context checks and the new played-matches check report through issues (one "Daily refresh needs attention" issue for the soft steps) and warnings; red is left for a run that could not publish (the refresh crashed, the data gates held the data back). The live refresh's stale-page step is a warning. Champion / challenger: when the champion's config changes in code, the stale null control is retired and a fresh null is admitted on the champion in force (`ledger_cc.refresh_null`), instead of reporting a pipeline defect on every run (the 2026-10-23 stand-in penalty change had made the null differ by 0.043).
