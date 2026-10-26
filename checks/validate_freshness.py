@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
-SITE = "https://cs2faceoffanalytics.vercel.app/"
+SITE = "https://faceoffcs.com/"
 RECENT_REFRESH_MIN = 25      # a data commit younger than this means the refresh is working; skip the Liquipedia request
 DEPLOY_GRACE_MIN = 20      # a data commit younger than this may still be building on the host
 STALE_FAIL_MIN = 30        # a live page refused this long fails the run; before that the live refresh is started (heal)

@@ -2,7 +2,7 @@
 
 **Calibrated win probabilities, map-veto simulation and evidence-backed match context for professional Counter-Strike 2.**
 
-**Live site:** [cs2faceoffanalytics.vercel.app](https://cs2faceoffanalytics.vercel.app/) · rebuilt automatically from fresh data several times a day
+**Live site:** [faceoffcs.com](https://faceoffcs.com/) · rebuilt automatically from fresh data several times a day
 
 [![Daily data refresh](https://github.com/AverageNftEnjoyer/Face-Off/actions/workflows/daily-refresh.yml/badge.svg)](https://github.com/AverageNftEnjoyer/Face-Off/actions/workflows/daily-refresh.yml)
 [![Live refresh](https://github.com/AverageNftEnjoyer/Face-Off/actions/workflows/live-refresh.yml/badge.svg)](https://github.com/AverageNftEnjoyer/Face-Off/actions/workflows/live-refresh.yml)

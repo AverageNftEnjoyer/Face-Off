@@ -24,7 +24,7 @@ import paths  # noqa: E402,F401
 
 import _beta  # noqa: E402
 
-ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://cs2faceoffanalytics.vercel.app")
+ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://faceoffcs.com")
 DENIED = {"ok": False, "error": {"code": "BETA_ONLY", "message": "This endpoint is for beta testers only."}}
 
 

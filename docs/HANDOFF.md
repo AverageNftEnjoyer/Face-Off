@@ -159,7 +159,7 @@ Findings, with numbers (read-only investigation, all aggregates):
 
 ### Vercel
 
-- Site: `https://cs2faceoffanalytics.vercel.app/`. Build: `scripts/vercel-build.sh` (pull
+- Site: `https://faceoffcs.com/` (the old `cs2faceoffanalytics.vercel.app` redirects there). Build: `scripts/vercel-build.sh` (pull
   from Neon `--build`, bundle, page, smoke, context export, sim, `status.json`). Production
   deploys on push to `main`, plus deploy hooks from the refresh workflows. Previews are off.
 
