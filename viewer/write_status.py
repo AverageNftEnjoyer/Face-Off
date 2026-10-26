@@ -3,9 +3,9 @@
 windows in which a tracked match can change.
 
 The page's result alerts poll this file (a few KB) instead of re-downloading the
-whole site. The live trigger (scripts/live-trigger) reads "watch" to start the live
-refresh only while a match is due, under way or overdue (events.watch_windows, the
-rule the live refresh itself applies). It is derived from the data bundle built just
+whole site. "watch" lists when a match is due, under way or overdue
+(events.watch_windows, the rule the live refresh itself applies), so a live process
+can poll only then. It is derived from the data bundle built just
 before it, so it can never disagree with the page it ships beside.
 
   {"generated_at": ..., "data_through": ..., "data_hash": ...,

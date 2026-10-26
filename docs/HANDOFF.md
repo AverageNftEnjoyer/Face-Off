@@ -237,8 +237,8 @@ How to start:
 
 ## 6. Other open decisions and loose ends
 
-1. **The Cloudflare live trigger** (`scripts/live-trigger/`, `docs/live-trigger.md`) is built
-   and tested (fake GitHub) but NOT deployed. Jack's later direction (the Live Edge engine)
+1. **The Cloudflare live trigger**: DELETED 2026-10-26 at Jack's decision (it was never
+   deployed). The rest of this item is history. It was built and tested (fake GitHub) but NOT deployed. Jack's later direction (the Live Edge engine)
    supersedes it, and it would add GitHub Actions minutes (a run per 5 min of tournament play).
    Recommendation given: do not deploy; keep `watch` windows for the engine. Ask Jack whether to
    delete the Worker files.

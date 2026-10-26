@@ -328,7 +328,7 @@ STALE_FAIL_MINUTES = 30    # live runs turn red only after pages have been stale
 
 
 # The match-time rule (MATCH_LEAD, MATCH_TAIL, MATCH_TAIL_STARTED) lives in viewer/events.py
-# (watch_windows), shared with the live trigger the site publishes it for.
+# (watch_windows), shared with status.json "watch", which the site publishes for a live process.
 OVERDUE_ALERT = timedelta(hours=12)  # unfinished this long after its start: the data is behind, not the match slow
 OVERDUE_GIVE_UP = timedelta(days=2)  # ...and older than this it is a cancelled / unreported match, not a refresh problem
 

@@ -674,8 +674,8 @@ def ranked_teams(h, lower, as_of, days=RANK_DAYS):
 
 # ---- watch windows: when a tracked match can change on the page ----
 # The live refresh (pipeline/daily_refresh.py --live) asks Liquipedia only inside these windows,
-# and the site publishes them (viewer/write_status.py -> status.json "watch") so the live trigger
-# (scripts/live-trigger) starts that refresh exactly then: one rule for both.
+# and the site publishes them (viewer/write_status.py -> status.json "watch") so a live process
+# (the Live Edge engine, docs/live-edge/plan.md) polls exactly then: one rule for both.
 MATCH_LEAD = timedelta(minutes=30)   # start asking this long before a match is due
 # ...and keep asking until the match is finished, up to this long after its SCHEDULED start.
 # Scheduled times slip (earlier series run long, tech pauses, overtime): on 2026-10-15 Legacy-FURIA

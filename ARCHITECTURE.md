@@ -51,7 +51,6 @@ Face-Off/
 ├── data/               working copy of the data in Neon (gitignored) + the images (data/raw/media/, in git); no code
 ├── .github/workflows/  daily refresh, live refresh, freshness validation
 ├── scripts/vercel-build.sh  the Vercel site build; vercel.json's buildCommand runs this file
-├── scripts/live-trigger/    Cloudflare Worker: starts the live refresh while a tracked match is on (docs/live-trigger.md)
 └── vercel.json         site build: pull from Neon -> bundle -> page -> status feed, served from public/
 ```
 
@@ -154,8 +153,7 @@ and the layout above.
  api/notes_api.py  (Vercel function) ◄─ viewer/notes-inputs.json (snapshot, written by build_bundle)
           ▲   GET /api/notes_api?v=..&a=..&b=..   notes computed on request, CDN-cached per URL
           └── the page's notes panels
- viewer/write_status.py ─► public/status.json                (result alerts feed; match watch windows
-                                                               the live trigger reads)
+ viewer/write_status.py ─► public/status.json                (result alerts feed; match watch windows)
 ```
 
 ---
@@ -259,7 +257,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | `viewer/fetch_assets.py` | Logos, map art, flags and team-page roster data from Liquipedia into `viewer/assets.json`; `icons`: the team-template icon of every other team the page can name (`site_teams`: S/A teams, event teams, lower-tier opponents on team pages), so every team shows a logo. |
 | `viewer/team_colors.py` | Team colours from logo pixels (stdlib PNG decoder). |
 | `viewer/veto_cache.py` | Content-addressed cache of veto distributions (`data/veto_dist_cache.json`), fingerprinted on model code. |
-| `viewer/write_status.py` | Writes `public/status.json`, the small feed the page polls for new results, with `watch`: the open match windows (`events.watch_windows`) the live trigger (`scripts/live-trigger`) reads. |
+| `viewer/write_status.py` | Writes `public/status.json`, the small feed the page polls for new results, with `watch`: the open match windows (`events.watch_windows`), for a live process to poll only then. |
 
 Non-code viewer files: `viewer/template.html` (the whole front end: HTML, CSS,
 JS) and `viewer/assets.json` (asset index, committed). Every image lives under
@@ -425,7 +423,7 @@ fill-in candidates, `data/.datasync.json` (the working copy's sync state), local
 | Workflow | Cadence | Does |
 |---|---|---|
 | `daily-refresh.yml` | 06:17, 12:17, 18:17 UTC + 8 pm New York (a `gate` job lets only the one of its two crons that is 8 pm in New York run) | data working copy from the Actions cache → `db/datasync.py pull --reset` → `pipeline/daily_refresh.py` (`DATABASE_URL`: the context store; evaluation reports rebuilt by the evening run and manual runs, on the others only when more than a day behind, `FACEOFF_EVAL_REPORTS=daily`; the evening run and manual runs also do the B-tier sweep and the coverage audit, `FACEOFF_LOWER_SWEEP=1`) → `checks/data_gates.py --old-store` → bundle → `checks/vrs_divergence.py` (warnings) → tests → page build check + `context/context_export.py` + `viewer/sim_build.py --check` → `collectors/notes_summarize.py --missing-only` (AI reads for matches with none yet; never blocks) → `pipeline/ledger_refresh.py` + `checks/ledger_verify.py` (prediction ledger in Postgres, `DATABASE_URL` required; never blocks, a "Daily refresh needs attention" issue on failure, never a red run) → `ledger/ledger_cc.py shadow` (champion / challenger shadow entries, ADR-L6) → `ledger/ledger_refit.py` (calibration refit, `data/calibration.json`; never blocks, a "Daily refresh needs attention" issue on failure, never a red run) → `ledger/ledger_cc.py control` + `checks/ledger_verify.py` (promotion controller; never blocks, a "Daily refresh needs attention" issue on failure, never a red run) → `db/pgsync.py` (series / maps tables, never blocks) → `db/datasync.py push` (publish to Neon) → new images committed (the one git push) → Vercel deploy hook → cache saved → roster-review issue → `--check-status` → `checks/roster_freshness.py` (issue when stale) → `checks/context_freshness.py` (issue when stale) → "B-tier coverage gaps" issue when `data/lower_coverage.json` lists gaps; `checks/results_complete.py` after the gates (never blocks the publish; a played match missing from the data fails the run and opens a "Played matches missing from the data" issue) |
-| `live-refresh.yml` | every 15 min (best effort), and every 5 min while a tracked match is due or under way by the live trigger (Cloudflare Worker `scripts/live-trigger`, `workflow_dispatch`; docs/live-trigger.md) | data working copy from the Actions cache (pulled from Neon only when there is none) → `daily_refresh.py --live` while a tracked event runs → `db/datasync.py local` (no database) → `checks/results_complete.py` (warnings only) → only when it changed a file: gates → `db/pgsync.py` (no picks: no bundle) → `datasync push` → deploy hook → cache saved |
+| `live-refresh.yml` | every 15 min (best effort) | data working copy from the Actions cache (pulled from Neon only when there is none) → `daily_refresh.py --live` while a tracked event runs → `db/datasync.py local` (no database) → `checks/results_complete.py` (warnings only) → only when it changed a file: gates → `db/pgsync.py` (no picks: no bundle) → `datasync push` → deploy hook → cache saved |
 | `roster-edit.yml` | manual (Run workflow: team, page, stand-in, replaced, missing IGL, remove) | `db/datasync.py pull --build` → `pipeline/roster_edit.py` → `datasync push --only roster_events.json` → deploy hook |
 | `notes-facts.yml` | daily 06:47 UTC | bundle (for the 3-day scope) → `collectors/notes_fetch.py` (`OPENAI_API_KEY` secret) → `build_bundle.py --notes-only` → `collectors/notes_summarize.py` (AI pre-match reads + recaps) → tests → `datasync push --only notes_` → deploy hook; issue on failure (starts from the cached copy + `datasync pull --reset`) |
 | `matchup-reads.yml` | by hand | "Run workflow": writes the pre-match read for every scheduled matchup up to N days ahead at once (inputs: days, max reads, rewrite existing, a spend cap for the run): pull from Neon → bundle → `collectors/notes_summarize.py --why-only --days N [--force]` (same monthly cap as every other run) → `datasync push --only notes_` → deploy hook; shares the notes queue |
@@ -465,6 +463,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-10-26**: Live trigger removed before it was ever deployed: `scripts/live-trigger/` (Cloudflare Worker) and `docs/live-trigger.md` deleted; the Live Edge engine (plan Sub-prompt D) takes over its role. `status.json` keeps `watch` (`events.watch_windows`); `live-refresh.yml` runs on its own 15-minute schedule as before.
 - **2026-10-26**: Live Edge plan (docs/live-edge/plan.md: model vs Polymarket, gated by the ledger), Sub-prompt A: beta gating. New `api/_beta.py` (beta keys, hashed allowlist in `FACEOFF_BETA_KEYS`, fails closed) and `api/edge_api.py` (`/api/edge_api`, 401 without a beta key, no +EV data yet; `vercel.json` function entry). Terms draft for owner and counsel: docs/live-edge/terms-draft.md (not applied). Nothing user-facing.
 - **2026-10-26**: Tournament pages: a new "Model record" tab takes the Standings tab's place. It shows the record, share called right, hits its own odds expected, exact scorelines and the biggest miss. Every call is listed (Played / Hits / Misses / To play, each row opens its match, with the pick, its chance and its predicted score), beside the record by confidence band and by day, all from each match's own pre-match call. The full Swiss / group table and prize ladder are gone: the top five in the court-side panel stay (its "All 16" link is gone). The Bracket tab (only when the event has playoffs) shows the bracket alone: rounds share the panel's width, each match is one card (two team lines with the score, then one plain line: Hit / Miss, the model's pick and its chance, or the start time), an all-open match a dashed card; the third-place match sits under the final. The page, tab panels, bracket and scroll areas no longer draw the green focus ring when a click lands on them. Matchup: the team picker strip is gone; the court has Home's Change buttons, and the chooser dialog lists only that tournament's teams (`chooseEv` / `choosePair`); the format switch and swap sit at the right of the simulated veto's title.
 
