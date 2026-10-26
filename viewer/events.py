@@ -47,11 +47,28 @@ def in_window(sd, today):
     from datetime import date, timedelta
     t = date.fromisoformat(today)
     return sd[:4] == today[:4] or (today <= sd <= (t + timedelta(days=AHEAD_DAYS)).isoformat())
-TZ_OFFSETS = {"CEST": "+02:00", "CET": "+01:00", "UTC": "+00:00", "EEST": "+03:00",
-              "BST": "+01:00", "EDT": "-04:00", "EST": "-05:00", "CDT": "-05:00",
-              "PDT": "-07:00", "BRT": "-03:00", "SGT": "+08:00", "CST": "+08:00",
-              "MSK": "+03:00", "AST": "+03:00", "GST": "+04:00", "KST": "+09:00",
-              "AEST": "+10:00", "ALMT": "+05:00"}
+# Match times on Liquipedia carry a zone as {{Abbr/XXX}}. Every abbreviation the cached pages use,
+# with the offset Liquipedia's own template gives it (expanded through the API, 2026-10-26: "CST"
+# is China Standard Time, "CT" US Central Standard, "IST" Indian Standard Time, "THA" Indochina).
+# A zone missing here was read as UTC: EET (Europe's winter time) put every PGL Masters Bucharest
+# match from 2026-10-25 two hours late. An abbreviation not in this table is still read as UTC but
+# is reported (unknown_zones, printed by discover), so a new one is noticed.
+TZ_OFFSETS = {"UTC": "+00:00", "WET": "+00:00",
+              "CET": "+01:00", "WEST": "+01:00", "BST": "+01:00", "WAT": "+01:00",
+              "CEST": "+02:00", "EET": "+02:00", "SAST": "+02:00",
+              "EEST": "+03:00", "MSK": "+03:00", "AST": "+03:00", "TRT": "+03:00",
+              "GST": "+04:00", "GET": "+04:00",
+              "ALMT": "+05:00", "UZT": "+05:00", "PKT": "+05:00", "IST": "+05:30",
+              "KGT": "+06:00",
+              "THA": "+07:00", "ICT": "+07:00", "WIB": "+07:00",
+              "SGT": "+08:00", "CST": "+08:00", "ULAT": "+08:00", "HKT": "+08:00", "PHT": "+08:00",
+              "TST": "+08:00", "MYT": "+08:00",
+              "KST": "+09:00", "JST": "+09:00",
+              "AEST": "+10:00", "AEDT": "+11:00",
+              "BRT": "-03:00", "ART": "-03:00",
+              "EDT": "-04:00", "EST": "-05:00", "CDT": "-05:00", "CT": "-06:00",
+              "PDT": "-07:00", "MST": "-07:00", "PST": "-08:00"}
+unknown_zones = set()   # abbreviations parse_when met that TZ_OFFSETS lacks (read as UTC)
 
 
 def batched(xs, n):
@@ -145,7 +162,10 @@ def parse_when(s):
     tz = re.search(r"Abbr/([A-Z]+)", s or "")
     if not d or not tm:
         return d, None
-    off = TZ_OFFSETS.get(tz.group(1) if tz else "UTC", "+00:00")
+    zone = tz.group(1) if tz else "UTC"
+    if zone not in TZ_OFFSETS:
+        unknown_zones.add(zone)
+    off = TZ_OFFSETS.get(zone, "+00:00")
     return d, f"{d}T{int(tm.group(1)):02d}:{tm.group(2)}:00{off}"
 
 
@@ -474,6 +494,9 @@ def discover(alias=None):
         for t, v in e["participants"].items():
             parts.setdefault(pick[t.lower()], v)
         e["participants"] = parts
+    if unknown_zones:
+        print(f"WARNING match times in unknown time zones read as UTC: {', '.join(sorted(unknown_zones))} "
+              f"(add them to events.TZ_OFFSETS)", file=sys.stderr)
     return events
 
 
