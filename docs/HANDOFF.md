@@ -51,6 +51,12 @@ Read in this order before doing anything:
   site until the plan's gates pass (no prices, no +EV, public or beta).
 - **Mapping storage: a NEW Neon table** (written as deltas, growth stated in a comment), not
   a `data_files` JSON file.
+- **Beta access and alerts (decided):** no accounts or login. Beta access stays the server-side
+  key from A (one shared key, or one per tester; no code change either way), minted only when
+  Sub-prompt G has something to show. Alerts (Sub-prompt K) go to ONE private Telegram channel
+  that Jack invites beta users into: the engine posts with one bot token (an env secret), and
+  nothing per user is stored. Per-user alerts later, if wanted: a Telegram bot (`/start <key>`)
+  on per-tester keys. The Privacy Policy names the channel when K ships.
 - **Cloudflare live trigger: deleted** (commit on `claude/relaxed-pascal-x77a9i`).
 - **Cloud sessions:** the environment needs these allowed hosts: `gamma-api.polymarket.com`,
   `clob.polymarket.com`, `ws-subscriptions-clob.polymarket.com`, `docs.polymarket.com`, the
