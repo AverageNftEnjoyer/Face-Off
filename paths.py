@@ -29,6 +29,7 @@ CODE_DIRS = (
     "db",           # Postgres (Neon) schema, migrations, connection and queries
     "context",      # context plane (B-tier and below): store, ingestion, API, data quality
     "ledger",       # prediction ledger: append-only record of published calls, scoring, metrics, audit
+    "edge",         # Live Edge (docs/live-edge/): Polymarket client, market mapping; never read by the model
 )
 
 for _d in reversed(CODE_DIRS):

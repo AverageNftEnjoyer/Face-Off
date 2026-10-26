@@ -306,6 +306,54 @@ reports kept for later under `archive/` (`docs/data-archive.md`).
 | `updated_at` | timestamptz NOT NULL | Last write (default `now()`). |
 | `updated_by` | text NOT NULL | The writer: `<workflow> #<run id>`, `local`, with ` import` / ` archive` for those. |
 
+### market_map
+
+Polymarket CS2 markets mapped to Faceoff matches (Live Edge plan, Sub-prompt B;
+`docs/live-edge/b-market-mapping.md`). Identity only: no prices (they change every second).
+One row per tracked match and market kind; a match always has its full set (`series` and
+`map1`..`map<best-of>`), each mapped or with a reason code.
+
+- **PK**: (`match_key`, `market_kind`)
+- **Indexes**: `market_map_pm_market` (`pm_market_id`), `market_map_event` (`event_slug`)
+- **Upsert rule**: delta: `queries.market_map_upsert` inserts a new key and updates an
+  existing one only when `content_hash` differs; an unchanged row is not written.
+  `first_seen` keeps the first write; `updated_at` the last change.
+- **Checks**: `status = 'mapped'` exactly when `pm_market_id`, `token_a` and `token_b` are set,
+  and exactly when `reason` is null.
+- **Growth**: at most 1 + best-of rows per tracked match (under 1,000 rows a month).
+- **Written by**: `edge/market_map.py`
+- **Read by**: nothing yet (Live Edge Sub-prompts C, E and F will)
+
+| column | type | meaning |
+|---|---|---|
+| `match_key` | text NOT NULL | `ledger_contract.match_key`: the ledger's own identity of the match. |
+| `market_kind` | text NOT NULL | `series` (series winner, Polymarket `moneyline`) or `map1`..`map9` (that map's winner, `child_moneyline`). |
+| `match_id` | text NOT NULL | The page's match id when mapped (positional; for display, not identity). |
+| `event_slug` | text NOT NULL | Faceoff event slug. |
+| `team_a` | text NOT NULL | Faceoff team 1 (the page's `t1`). |
+| `team_b` | text NOT NULL | Faceoff team 2. |
+| `best_of` | smallint | Series format. |
+| `match_start` | timestamptz | Faceoff's scheduled start (null when only the day is known). |
+| `status` | text NOT NULL | `mapped`, `unmatched` or `ambiguous`. |
+| `reason` | text | Why not mapped (`edge/market_map.py REASONS`), null when mapped. |
+| `pm_event_id` | text | Polymarket event id. |
+| `pm_event_slug` | text | Polymarket event slug (its URL). |
+| `pm_market_id` | text | Polymarket market id. |
+| `pm_condition_id` | text | The market's condition id (on-chain resolution). |
+| `pm_question` | text | The market's question as listed. |
+| `pm_start` | timestamptz | Polymarket's scheduled start. |
+| `token_a` | text | CLOB token id of the outcome for `team_a` (its price is team 1's chance). |
+| `token_b` | text | CLOB token id of the outcome for `team_b`. |
+| `outcome_a` | text | Polymarket's name for `team_a`'s outcome as listed. |
+| `outcome_b` | text | Polymarket's name for `team_b`'s outcome. |
+| `fee_schedule` | jsonb | The market's taker fee schedule (`rate`, `exponent`: fee = C x rate x (p(1-p))^exponent). |
+| `resolution_source` | text | Where the market resolves from (hltv.org for CS2). |
+| `rules` | jsonb | Resolution flags read from the rules text: `cancel_or_tie`, `walkover_before_start`, `forfeit_mid_match`, `postpone_days`. |
+| `rule_version` | smallint NOT NULL | `edge/market_map.py RULE_VERSION` of the rule that wrote the row. |
+| `content_hash` | text NOT NULL | sha256 of the row's content (the delta test). |
+| `first_seen` | timestamptz NOT NULL | First write. |
+| `updated_at` | timestamptz NOT NULL | Last change. |
+
 ### schema_migrations
 
 Applied migrations.

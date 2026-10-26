@@ -58,6 +58,13 @@ Read in this order before doing anything:
   nothing per user is stored. Per-user alerts later, if wanted: a Telegram bot (`/start <key>`)
   on per-tester keys. The Privacy Policy names the channel when K ships.
 - **Cloudflare live trigger: deleted** (commit on `claude/relaxed-pascal-x77a9i`).
+- **Time-zone fix on `main` (local commit `f1b5ea4`, not pushed; 2026-10-26):** `events.TZ_OFFSETS`
+  lacked EET, AEDT, WET/WEST, ULAT and 20 more zones, read as UTC; 67 match times corrected (PGL
+  Masters Bucharest was two hours late from 2026-10-25). Nothing else in the bundle changed.
+- **Sub-prompt B: BUILT** on `claude/live-edge-b-market-mapping` (branched from `f1b5ea4`), awaiting
+  Jack's sign-off: `edge/polymarket.py`, `edge/market_map.py`, migration `0005_market_map.sql`.
+  6 of 6 upcoming tracked matches mapped; liquidity floor TBD (owner, engine work); details and
+  acceptance in `docs/live-edge/b-market-mapping.md`. Next: Sub-prompt C.
 - **Cloud sessions:** the environment needs these allowed hosts: `gamma-api.polymarket.com`,
   `clob.polymarket.com`, `ws-subscriptions-clob.polymarket.com`, `docs.polymarket.com`, the
   Neon host; the `DATABASE_URL` secret; setup script
