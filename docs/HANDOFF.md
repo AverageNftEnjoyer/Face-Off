@@ -53,8 +53,9 @@ Read in this order before doing anything:
 - **Beta key: set.** `FACEOFF_BETA_KEYS` is a Production secret in Vercel (one entry, label
   `jack`). Jack's first key was pasted in chat, so it was rotated; keys never go in chat or logs.
 - **Terms gate: owner decision.** Jack applied the Terms and Privacy Policy changes for Model
-  Comparisons and beta keys before his lawyers' review; invited beta testers (Jack first) may see
-  model vs market. Research and open questions for counsel: `docs/live-edge/terms-draft.md`.
+  Comparisons and beta keys; invited beta testers (Jack first) may see model vs market. **Lawyer
+  review dropped (2026-10-26):** no outside users and no payments yet, so Jack will not pursue it
+  now; do not raise it as an open item. The research notes stay in `docs/live-edge/terms-draft.md`.
 - **Beta page: `faceoffcs.com/#beta`** (linked from Profile's Beta panel). The server checks the key on every request;
   nothing beta is in the page's data.
 - **B scope: backend only;** the mapping in a **new Neon table** (`market_map`); markets mapped:
@@ -123,7 +124,8 @@ refresh applies `0005` (`market_map`).
 - Repo `AverageNftEnjoyer/Face-Off`, **private**. `gh` is logged in on this machine. In Git Bash,
   call `gh api repos/...` without a leading slash.
 - **Actions minutes:** private repos bill each job at least a minute; about 2,000 minutes/month at a
-  normal pace, near the free allowance. Jack has not confirmed his plan or spending limit.
+  normal pace, near the free allowance. **Jack set no spending limit (2026-10-26)**, so workflows
+  never stop for minutes; overage is billed. Keep runs lean (no new schedules without need).
 - GitHub's schedule is best effort: `live-refresh.yml` (every 15 min) ran about 6 times a day.
 
 ### Vercel
@@ -147,7 +149,8 @@ refresh applies `0005` (`market_map`).
   **Polymarket US**, a separate CFTC-regulated venue whose sports contracts several states are
   fighting in court. Details and sources: `docs/live-edge/terms-draft.md`.
 - **Data-use rights: NOT confirmed.** Polymarket's Terms of Use page could not be read (it renders
-  by script) and no published rule on displaying its data was found. Open question for counsel.
+  by script) and no published rule on displaying its data was found. Unresolved; the beta is
+  Jack-only for now.
 
 ## 5. The Live Edge plan (the active program)
 
@@ -223,22 +226,19 @@ stop for Jack's sign-off.
 
 ## 6. Open items and loose ends
 
-1. **Beta end-to-end test** (section 2) and the **engine host** decision.
+1. **Engine host** decision (the beta key flow was confirmed working by Jack on 2026-10-26). A
+   top-tier sharpening study (`docs/research/top-tier-sharpening-2026-10-26.md`) was started the
+   same day; read its result before touching the model.
 2. **Liquidity floor** (spread and depth for "liquid"): Jack's, with the engine work.
-3. **Counsel's questions** (`docs/live-edge/terms-draft.md`): Polymarket's data-use terms (not
-   confirmed), showing prices from a venue closed to the visitor's country, US state disputes over
-   sports contracts, the browser-storage exemption for EU/UK testers, age by statement only.
-4. **Two live ledger calls** for PGL Masters Bucharest were recorded after their match had really
+3. **Two live ledger calls** for PGL Masters Bucharest were recorded after their match had really
    started (the time-zone bug made the start look two hours later). The ledger is append-only, so
    they stay; the calibration refit counts them as pre-match (2 of about 580 entries). A formal
    disposition through the audit is Jack's call.
-5. **Actions minutes:** Jack should check github.com > Settings > Billing (plan, spending limit). If
-   minutes run out with a $0 limit, every workflow stops.
-6. **Remaining egress waste** (ledger and context store read many times per daily run): only if
+4. **Remaining egress waste** (ledger and context store read many times per daily run): only if
    Jack wants to go back to Neon's Free plan.
-7. **Court layout at 1100 to 1320 px wide** (sidebar beside the court): cramped centre column.
+5. **Court layout at 1100 to 1320 px wide** (sidebar beside the court): cramped centre column.
    Offered a rework; not done.
-8. **Stats page (`#record`)**: the "one box, fills to the footer" layout was never screenshot-checked
+6. **Stats page (`#record`)**: the "one box, fills to the footer" layout was never screenshot-checked
    after its last change. Check desktop (1600x1000, 2000x1200) and phone.
 
 ## 7. What changed on the site (so you recognise it)

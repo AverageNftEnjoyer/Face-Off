@@ -1,6 +1,7 @@
 # Terms of Service and Privacy Policy for model-vs-market comparisons
 
-**Status: APPLIED 2026-10-26 by the owner's decision, pending review by the owner's lawyers.
+**Status: APPLIED 2026-10-26 by the owner's decision. Lawyer review dropped by the owner the same
+day (no outside users or payments yet); the questions below are kept as research notes.
 Not legal advice.** Written by an AI assistant. The owner decided (2026-10-26) to apply the
 changes to the live site before counsel's review, with the beta limited to invited testers, and
 to have his lawyers review the result later. The live text is `#tosDlg` and `#privDlg` in
