@@ -31,6 +31,8 @@ and list them here.
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
 - [top-tier-sharpening-2026-10-26.md](research/top-tier-sharpening-2026-10-26.md): sharpening Elo for top-20 pairs, pre-registered; failed (closed)
 - [lookback-model-vs-polymarket-2026-10-26.md](research/lookback-model-vs-polymarket-2026-10-26.md): 869 past S/A matches, model vs Polymarket's closing price; the market wins, the model adds nothing
+- [after-map-1-2026-10-26.md](research/after-map-1-2026-10-26.md): 718 BO3s priced 5 min after map 1 against the model's conditional view; no underdog gap, but the map-1 winner is under-priced (~5 points); forward test pre-registered
+- [map-markets-and-lower-tiers-2026-10-26.md](research/map-markets-and-lower-tiers-2026-10-26.md): map 1 markets add ~79 S/A comparisons a month and the market wins there too; no lower-tier calls exist to compare (ADR-001)
 
 **Architecture** (`architecture/`)
 - [adr-001-two-planes.md](architecture/adr-001-two-planes.md): two data planes and the wall
