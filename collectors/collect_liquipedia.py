@@ -284,7 +284,13 @@ def cached_aliases():
     """Code -> team page name from EVERY cached expandtemplates response.
     Independent of how codes were batched, so offline rebuilds do not depend on
     reproducing the exact request text. data/team_aliases.json is an OUTPUT
-    only (never read back), so a bad run cannot poison later runs."""
+    only (never read back), so a bad run cannot poison later runs. A site build
+    takes it from the page cache's index (lpfetch.index_table) instead."""
+    got = lpfetch.index_table("aliases")
+    return got if got is not None else _scan_aliases()
+
+
+def _scan_aliases():
     alias = {}
     lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
@@ -304,7 +310,13 @@ def cached_team_icons():
     """Team page name -> {"lightmode": file, "darkmode": file}: the icon each
     team's {{Team|code}} template shows beside match rows, from every cached
     expandtemplates response. Covers teams with no Liquipedia team page
-    (their template carries an icon, or Liquipedia's default one)."""
+    (their template carries an icon, or Liquipedia's default one). A site build
+    takes it from the page cache's index (lpfetch.index_table) instead."""
+    got = lpfetch.index_table("icons")
+    return got if got is not None else _scan_team_icons()
+
+
+def _scan_team_icons():
     out = {}
     lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
@@ -327,7 +339,13 @@ def cached_page_redirects():
     page name -> the page Liquipedia serves ("Inner Circle Esports" ->
     "IC Esports"). Both the exact and the lower-case source are keys, matching
     how codes and page names are looked up. Namespaced (Template:, File:) and
-    sub-page redirects (maps, tournaments) are left out."""
+    sub-page redirects (maps, tournaments) are left out. A site build takes it
+    from the page cache's index (lpfetch.index_table) instead."""
+    got = lpfetch.index_table("redirects")
+    return got if got is not None else _scan_page_redirects()
+
+
+def _scan_page_redirects():
     out = {}
     lpfetch.scan_ready()
     if os.path.isdir(lpfetch.CACHE):
@@ -340,6 +358,12 @@ def cached_page_redirects():
                     out.setdefault(src, dst)
                     out.setdefault(src.lower(), dst)
     return out
+
+
+def scan_tables():
+    """The whole-cache scans' results, for the page cache's index (lpfetch.write_index): a
+    site build then reads these instead of every cached page. Always a scan of this copy."""
+    return {"aliases": _scan_aliases(), "icons": _scan_team_icons(), "redirects": _scan_page_redirects()}
 
 
 def resolve_codes(codes):

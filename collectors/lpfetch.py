@@ -25,7 +25,8 @@ UA = ("Faceoff-CS2-insights/0.2 (non-commercial fan analytics; "
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
 CACHE = os.path.join(paths.RAW, "pages")
-# title -> the cache file holding its newest text, written with the cache (write_index, before
+# title -> the cache file holding its newest text, plus the small tables the whole-cache scans
+# make (collect_liquipedia.scan_tables), written with the cache (write_index, before
 # db/datasync.py pushes it): a site build reads it instead of every cached page (FACEOFF_DATA_STORE=neon)
 INDEX_FILE = os.path.join(paths.RAW, "pages_index.json")
 MIN_GAP = 2.5
@@ -192,28 +193,36 @@ def cached_pages():
 
 
 def _full_index():
-    """(idx, src, scan): cached_pages() over every cache file, title -> the file it came from,
-    and the files the whole-cache scans read (template expansions, redirects:
-    collect_liquipedia.cached_aliases / cached_team_icons / cached_page_redirects)."""
-    idx, src, scan = {}, {}, []
+    """(idx, src): cached_pages() over every cache file, and title -> the file it came from."""
+    idx, src = {}, {}
     _MISSING.clear()
     if os.path.isdir(CACHE):
         for fn in sorted(os.listdir(CACHE)):
             with open(os.path.join(CACHE, fn), encoding="utf-8") as f:
                 rec = json.load(f)
             _index_add(idx, rec, src, fn)
-            resp = rec.get("response", {})
-            if "expandtemplates" in resp or resp.get("query", {}).get("redirects"):
-                scan.append(fn)
-    return idx, src, scan
+    return idx, src
 
 
 _SCAN_READY = [False]
 
 
+def index_table(key):
+    """A site build (on-demand reads): one of the tables INDEX_FILE carries ("aliases",
+    "icons", "redirects": collect_liquipedia.scan_tables), freshly read, so the build opens no
+    cached page to make it. None outside a build, or when the index has no tables (written
+    before they were added): the caller then scans the cache."""
+    import datastore
+    if not datastore.lazy() or not os.path.exists(INDEX_FILE):
+        return None
+    with open(INDEX_FILE, encoding="utf-8") as f:
+        return json.load(f).get("tables", {}).get(key)
+
+
 def scan_ready():
-    """Before a scan of the whole cache (os.listdir(CACHE)) in a site build: fetch the files
-    such scans read, listed in INDEX_FILE. A no-op outside on-demand reads."""
+    """Before a scan of the whole cache (os.listdir(CACHE)) in a site build whose index has no
+    tables (index_table): fetch the files such scans read, listed in an older INDEX_FILE's
+    "scan", else the whole cache. A no-op outside on-demand reads."""
     import datastore
     if _SCAN_READY[0] or not datastore.lazy():
         return
@@ -231,11 +240,15 @@ def scan_ready():
 
 def write_index():
     """Write INDEX_FILE from the whole cache: {"titles": {title: [fetched, file]}, "missing":
-    {title: fetched}, "scan": [files the whole-cache scans read]}; rewritten only when it
-    changes. Returns True when it was written."""
-    idx, src, scan = _full_index()
+    {title: fetched}, "tables": the whole-cache scans' results (collect_liquipedia.scan_tables)};
+    rewritten only when it changes. Returns True when it was written.
+
+    Size: titles and missing grow per cached page (~880 pages: ~30 KB gzip); the tables per
+    team code and redirect (~1,000 codes: ~110 KB raw), not with the page text."""
+    import collect_liquipedia as C
+    idx, src = _full_index()
     doc = {"titles": {t: [idx[t][0], src[t]] for t in sorted(idx)}, "missing": dict(sorted(_MISSING.items())),
-           "scan": scan}
+           "tables": C.scan_tables()}
     body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     try:
         with open(INDEX_FILE, "rb") as f:

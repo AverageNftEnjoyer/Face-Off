@@ -648,11 +648,12 @@ def data_index(prefix="", conn=None):
 def data_get(paths_, conn=None):
     """{path: (sha256, gzip body bytes)} for the paths that exist.
 
-    SQL: SELECT path, sha256, body FROM data_files WHERE path = ANY(%s)."""
+    SQL: SELECT path, sha256, body FROM data_files WHERE path = ANY(%s). Results come in
+    binary format: in text format Postgres sends bytea as hex, twice the body's size on the wire."""
     paths_ = list(paths_)
     if not paths_:
         return {}
-    with _session(conn) as c, c.cursor() as cur:
+    with _session(conn) as c, c.cursor(binary=True) as cur:
         cur.execute("SELECT path, sha256, body FROM data_files WHERE path = ANY(%s)", (paths_,))
         return {p: (h, bytes(b)) for p, h, b in cur.fetchall()}
 

@@ -37,9 +37,14 @@ images (`data/raw/media/`) and `data/SOURCES.md`; nothing else under `data/` is 
 
 A site build reads Liquipedia's cached pages on demand (`FACEOFF_DATA_STORE=neon`): the
 title index `data/raw/pages_index.json` (written by `lpfetch.write_index` before every
-push) says which cache file holds each page and which files the whole-cache scans need, so
-a build fetches about 100 of the 667 pages. Measured: the bundle built that way is
-byte-identical to one built from the full working copy.
+push) says which cache file holds each page, and carries the small tables the whole-cache
+scans make (team-code aliases, team icons, page redirects: `collect_liquipedia.scan_tables`),
+so a build opens only the pages it reads text from: 42 of 878 (2.1 MB) on 2026-10-26, where
+the older index, which listed the files the scans needed, had grown to 757 (16.9 MB). The
+tables grow with team codes, not with the page count. File bodies are read in binary
+(`queries.data_get`): text format sends bytea as hex, twice the size. Measured: the bundle
+built that way is byte-identical to one built from the full working copy, and to one built
+with the older index (a build falls back to scanning when the index has no tables).
 
 The refreshes no longer push to git (only new images are committed), so they start the
 site build themselves with the Vercel deploy hook after publishing.
