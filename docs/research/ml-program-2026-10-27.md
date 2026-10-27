@@ -49,6 +49,8 @@ each piece is accepted*. Each workstream is built by its own agent on the branch
 |---|---|---|
 | W7 | **In-play model** | P(series win \| map score) learned from real map-by-map series: pre-match strength, the map just played (rounds margin, overtime, side), the maps still to come. Walk-forward against the independent-maps rule and against the market's post-map-1 price (W2). A pre-registered evaluation, then a plain-Python model file |
 
+| W8 | **Player ratings from results** | Our own player data, no new source: a point-in-time rating per player learned from who played each series (Valve five-man lineups: 2,145 of 2,456 rated series; Liquipedia squad histories and stand-in flags for the rest) and how it went (map winners, W1's round margins), as a regularised plus-minus. Team strength = the five who actually play. Player facts (role, join date) from Liquipedia player pages. It measures a player's share of winning, not individual play: it is informative mainly across roster changes and stand-ins. Pre-registered walk-forward test against team Elo before it touches any prediction |
+
 ### Wave 3 (later sessions)
 
 - **Pre-match learned model** (boosted trees, market price included) against the factor blend and
