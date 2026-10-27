@@ -74,7 +74,12 @@ Read in this order before doing anything:
 
 ## 2. Where to start
 
-**Read first (2026-10-26, late):** `docs/research/after-map-1-2026-10-26.md`, above all its last
+**Read first of all: `docs/research/ml-rebuild-plan-2026-10-26.md`.** Jack decided (2026-10-26) to
+rebuild the model with machine learning: a learned model replaces the factor blend, player-level
+features and the market price become inputs, ML libraries allowed for training only. Work starts
+2026-10-27 with the data inventory and the in-play model.
+
+**Then (2026-10-26, late):** `docs/research/after-map-1-2026-10-26.md`, above all its last
 section, "Entering during map 2". Jack's main interest now: **the team that won map 1 is under-priced
 in-play** (+4.9 points 5 min after map 1), and buying it on a 5-15 point dip during map 2 (or at 60-70%)
 looked better per dollar (+7 to +9% before spread) on past prices. Deep dips (50% or lower) lose. Not

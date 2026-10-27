@@ -27,6 +27,7 @@ and list them here.
 - [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta, open questions for counsel
 
 **Research** (`research/`)
+- [ml-rebuild-plan-2026-10-26.md](research/ml-rebuild-plan-2026-10-26.md): **the plan in force**: rebuild the model with machine learning, player data and the market price as inputs (decided by Jack)
 - [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
 - [top-tier-sharpening-2026-10-26.md](research/top-tier-sharpening-2026-10-26.md): sharpening Elo for top-20 pairs, pre-registered; failed (closed)
