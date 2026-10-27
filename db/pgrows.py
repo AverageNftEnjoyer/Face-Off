@@ -5,7 +5,6 @@ Postgres `series` / `maps` rows. Pure: no I/O, no driver.
 
     to_rows(records, source)  -> (series_rows, map_rows)
     from_rows(series_rows, map_rows) -> records
-    map_round_rows(series, parser_version) -> map_rounds rows (collectors/map_rounds.build())
 
 Contract (docs/database/postgres-migration.md, "Row mapping"): from_rows(*to_rows(x))
 == x for both data files, and json.dumps(..., indent=1, ensure_ascii=False)
@@ -39,14 +38,6 @@ RECORD_KEYS = {"main": MAIN_KEYS, "lower": LOWER_KEYS}
 SERIES_COLS = ("series_id", "source", "ord", "date", "event", "event_page", "tier", "kind", "best_of",
                "team_a", "team_b", "winner", "ext_match_id", "extra")
 MAP_COLS = ("series_id", "map_number", "map_name", "winner", "score_a", "score_b")
-# map_rounds table columns as written and read (migration 0008; `missing` is generated and
-# updated_at is the database's own). MAP_ROUND_LINEAGE is not compared by the delta upsert:
-# a row is rewritten only when its rounds (or parser version, or source page) change.
-MAP_ROUND_COLS = ("series_id", "map_number", "status", "rounds_a", "rounds_b",
-                  "a_t_rounds", "a_ct_rounds", "b_t_rounds", "b_ct_rounds", "a_first_side",
-                  "ot_count", "ot_rounds_a", "ot_rounds_b", "ot_rounds",
-                  "source_page", "source_fetched", "parser_version")
-MAP_ROUND_LINEAGE = ("source_fetched",)
 
 # record key -> series column, for the plain columns
 KEY_COL = {"match_id": "series_id", "date": "date", "event": "event", "event_page": "event_page",
@@ -166,28 +157,4 @@ def from_rows(series_rows, map_rows):
         values.update(extra)
         keys = order if order is not None else list(RECORD_KEYS[source])
         out.append({k: values[k] for k in keys})
-    return out
-
-
-def map_round_rows(series, parser_version):
-    """map_rounds rows (tuples in MAP_ROUND_COLS order, ot_rounds as JSON text) from
-    collectors/map_rounds.build()'s {match_id: series}. map_number = map index + 1, the
-    `maps` table's numbering. Raises ValueError on a value the columns cannot hold."""
-    out = []
-    for sid, s in series.items():
-        for m in s["maps"]:
-            ots = m.get("ots") or []
-            if m["status"] != "ok" and ots:
-                raise ValueError(f"{sid} map {m['i'] + 1}: overtime rounds on a {m['status']} map")
-            row = (sid, m["i"] + 1, m["status"], m["ra"], m["rb"],
-                   m["a_t"], m["a_ct"], m["b_t"], m["b_ct"], m["a_first"],
-                   m["ot"], sum(o[0] for o in ots), sum(o[1] for o in ots),
-                   json.dumps(ots, separators=(",", ":")),
-                   s.get("page"), s.get("fetched"), parser_version)
-            for c, v in zip(MAP_ROUND_COLS, row):
-                if c in ("map_number", "rounds_a", "rounds_b", "a_t_rounds", "a_ct_rounds", "b_t_rounds",
-                         "b_ct_rounds", "ot_count", "ot_rounds_a", "ot_rounds_b", "parser_version") \
-                        and v is not None and not (_is_smallint(v) and v >= 0):
-                    raise ValueError(f"{sid} map {m['i'] + 1}: {c} = {v!r} is not a smallint >= 0")
-            out.append(row)
     return out

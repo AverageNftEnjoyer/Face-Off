@@ -11,6 +11,11 @@ the market 75.4%. This study asks whether a model learned from real map-by-map s
 series better than the independent-maps rule, out of sample. Code: `evaluation/inplay_train.py`
 (training code; reads data, writes nothing to `data/` or Neon).
 
+> **Code removed 2026-10-27** (the study failed; Jack's call). This write-up is the record. The code
+> it names (`evaluation/inplay_train.py`, `evaluation/ml_eval.py`, `evaluation/ml_features.py`, `collectors/map_rounds.py`) is in git at commit `09b52d6` on branch
+> `claude/ml-rebuild-plan-continue-npjj4l`. The pre-registration hash is plain SHA-256 of the section's
+> text (LF line endings) and can be recomputed with any tool.
+
 ## Pre-registration
 
 Written before any held-out row was scored. Before writing it, only row counts were looked at

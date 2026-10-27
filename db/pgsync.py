@@ -13,10 +13,6 @@ Exit code is always 0. Contract: docs/database/postgres-migration.md, "Dual-writ
     migrate        db/migrate.py (a re-run applies nothing)
     series.main    queries.upsert_series(data/matches.json, whole file)
     series.lower   queries.upsert_series(data/matches_lower.json)
-    map_rounds     queries.upsert_map_rounds: rounds by half, side and overtime of every
-                   map of matches.json, parsed in memory from the cached pages
-                   (collectors/map_rounds.py; model data only, nothing under data/);
-                   soft: a failure is rolled back and warned, the other steps go on
     picks          the live picks the page published: every event match with
                    a "pred" in viewer/data-bundle.json (the daily workflow
                    builds it; the live workflow does not, so picks are skipped
@@ -295,30 +291,6 @@ def write_status(path, pg):
 
 # ---------------------------------------------------------------- run
 
-def sync_map_rounds(conn, records, log=print):
-    """Step map_rounds: the round scores of every map of data/matches.json (`records`), parsed
-    in memory from the cached pages by collectors/map_rounds.py, written to the map_rounds table
-    (migration 0008) as deltas. Soft: a parse or database failure is rolled back and logged as a
-    warning, and the other steps go on. Returns the counts, or None on failure."""
-    try:
-        import map_rounds
-        import pgrows
-        import queries
-        series = map_rounds.build(records)
-        rows = pgrows.map_round_rows(series, map_rounds.PARSER_VERSION)
-        n = queries.upsert_map_rounds(conn, rows)
-        conn.commit()
-        log(f"postgres: map_rounds: {_fmt(n)}; {map_rounds.summary(series)}")
-        return n
-    except Exception as e:
-        try:
-            conn.rollback()
-        except Exception:
-            pass
-        log(f"::warning::postgres map_rounds skipped: {pgconn.redact(f'{type(e).__name__}: {e}')}")
-        return None
-
-
 class StepFailed(Exception):
     def __init__(self, step, exc):
         super().__init__(f"{step}: {pgconn.redact(f'{type(exc).__name__}: {exc}')}")
@@ -336,19 +308,15 @@ def sync(conn, bundle_path, log=print):
     try:
         applied = migrate.migrate(conn)
         log(f"postgres: migrate: {'applied ' + ', '.join(applied) if applied else 'up to date'}")
-        records, main_records = {}, []
+        records = {}
         for source, fn in FILES:
             step = f"series.{source}"
             with open(os.path.join(paths.DATA, fn), encoding="utf-8") as f:
                 recs = json.load(f)
-            if source == "main":
-                main_records = recs
             n = queries.upsert_series(conn, source, recs)
             conn.commit()
             records.update((r["match_id"], r) for r in recs)
             log(f"postgres: {step}: series {_fmt(n['series'])}; maps {_fmt(n['maps'])}")
-        step = "map_rounds"
-        sync_map_rounds(conn, main_records, log)
         step = "picks"
         if os.path.exists(bundle_path):
             with open(bundle_path, encoding="utf-8") as f:

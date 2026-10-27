@@ -1,6 +1,8 @@
 # The machine-learning program: workstreams and order (2026-10-27)
 
-**Status: in progress.** This is the plan of work for
+**Status: done 2026-10-27.** Every model study failed its pre-registered test (results below);
+their code was removed and the write-ups kept. What shipped: the recorder fix (W3), the market
+history backfill (W2) and rule B (W4). This is the plan of work for
 [ml-rebuild-plan-2026-10-26.md](ml-rebuild-plan-2026-10-26.md) (the decisions, which stand
 unchanged). That doc says *what* and *why*. This one says *who builds what, in what order, and how
 each piece is accepted*. Each workstream is built by its own agent on the branch
@@ -74,3 +76,21 @@ each piece is accepted*. Each workstream is built by its own agent on the branch
   never read.
 - **Never from this sandbox:** `db/datasync.py push`, writes to production Neon, pushes to `main`.
   Data reaches Neon through the workflows.
+
+## Outcome (2026-10-27)
+
+| Id | Result | Kept? |
+|---|---|---|
+| W1 round scores | Parsed for 5,484 of 5,486 maps; added nothing to any model | Code removed |
+| W2 market history | 884 of 891 2026 series; reproduces the look-back exactly | **Kept**: `edge/market_history.py`, `market-history.yml` |
+| W3 recorder | Had never run; fixed, failures visible, 1-minute in-play prices | **Kept** |
+| W4 rule B | Pre-registered in `after-map-1-2026-10-26.md` | **Kept** |
+| W5 ML toolkit | Built and verified (reader matches LightGBM to 1e-16) | Code removed (nothing uses it) |
+| W6 player-stat sources | `player-stat-sources-2026-10-27.md` | **Kept** (doc) |
+| W7 in-play model | FAIL: no state beats independent maps | Code removed; doc kept |
+| W8 player ratings | FAIL (closest: −0.0027, not significant) | Code removed; doc kept |
+| O1 / O2 model overhaul | FAIL: no learned model beats the shipped engine or Elo; the market beats all | Code removed; doc kept |
+
+**What it means.** On results-only data, Elo is as good as anything learned from it, and the market
+knows more. The next gain needs new information (per-player stats), not a new algorithm. All removed
+code is at commit `09b52d6` on `claude/ml-rebuild-plan-continue-npjj4l` if it is ever needed again.

@@ -37,7 +37,7 @@ PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
           "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files",
-          "market_map", "market_prices", "edge_alerts", "map_rounds")
+          "market_map", "market_prices", "edge_alerts")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
 LEDGER_GUARDS = ("prediction_ledger_extend", "prediction_ledger_no_rewrite", "prediction_ledger_no_truncate")
@@ -264,82 +264,6 @@ def upsert_series(conn, source, records, date_from=None, date_to=None):
                             "unchanged": n - len(flags)}
         cur.execute("DROP TABLE IF EXISTS pg_temp._fo_series, pg_temp._fo_maps")
     return counts
-
-
-R_COLS = pgrows.MAP_ROUND_COLS
-
-
-def upsert_map_rounds(conn, rows):
-    """Reconcile `map_rounds` (migration 0008) with a snapshot of every map of the `main`
-    source: `rows` are pgrows.map_round_rows tuples for the WHOLE of data/matches.json, written
-    after upsert_series(conn, "main", ...) (each row's map must exist: FK to maps).
-
-    SQL (one transaction; the caller commits when it passed conn):
-      COPY the rows into the temp table _fo_rounds;
-      DELETE FROM map_rounds of `main` series whose (series_id, map_number) is not in the
-        snapshot (rows of deleted maps already went by ON DELETE CASCADE);
-      INSERT INTO map_rounds SELECT ... ON CONFLICT (series_id, map_number) DO UPDATE SET ...,
-        updated_at = now() WHERE (content cols) IS DISTINCT FROM (excluded content cols),
-        the content cols being every column but the key and pgrows.MAP_ROUND_LINEAGE
-        (source_fetched moves only with a content change).
-    Unchanged rows are not rewritten. Returns {"inserted", "updated", "deleted", "unchanged"}.
-    Raises DBUnavailable / DBError (the table is missing until migration 0008 is applied)."""
-    upd = [c for c in R_COLS if c not in ("series_id", "map_number")]
-    cmp_ = [c for c in upd if c not in pgrows.MAP_ROUND_LINEAGE]
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute("DROP TABLE IF EXISTS pg_temp._fo_rounds")
-        cur.execute("CREATE TEMP TABLE _fo_rounds (LIKE map_rounds INCLUDING DEFAULTS) ON COMMIT DROP")
-        with cur.copy(f"COPY _fo_rounds ({_cols(R_COLS)}) FROM STDIN") as cp:
-            for r in rows:
-                cp.write_row(r)
-        cur.execute("ANALYZE _fo_rounds")
-        cur.execute("DELETE FROM map_rounds r USING series s WHERE s.series_id = r.series_id"
-                    " AND s.source = 'main'"
-                    " AND NOT EXISTS (SELECT 1 FROM _fo_rounds t"
-                    " WHERE t.series_id = r.series_id AND t.map_number = r.map_number)")
-        deleted = cur.rowcount
-        sets = ", ".join(f"{x} = excluded.{x}" for x in upd) + ", updated_at = now()"
-        cur.execute(f"INSERT INTO map_rounds ({_cols(R_COLS)}) SELECT {_cols(R_COLS)} FROM _fo_rounds"
-                    f" ON CONFLICT (series_id, map_number) DO UPDATE SET {sets}"
-                    f" WHERE ({_cols(cmp_, 'map_rounds.')}) IS DISTINCT FROM ({_cols(cmp_, 'excluded.')})"
-                    " RETURNING (xmax = 0)")
-        flags = [r[0] for r in cur.fetchall()]
-        ins = sum(1 for f in flags if f)
-        cur.execute("DROP TABLE IF EXISTS pg_temp._fo_rounds")
-    return {"inserted": ins, "updated": len(flags) - ins, "deleted": deleted, "unchanged": len(rows) - len(flags)}
-
-
-def map_rounds_rows(before=None, conn=None):
-    """Training read: every map_rounds row of the `main` source with its series' date and
-    teams, in file order (series ord, then map_number). Point in time: with `before`
-    ('YYYY-MM-DD') only series dated strictly before that day.
-
-    SQL: SELECT s.date, s.team_a, s.team_b, s.event_page, m.map_name, m.winner, <MAP_ROUND_COLS>,
-         r.missing FROM map_rounds r JOIN series s ON s.series_id = r.series_id
-         JOIN maps m ON (m.series_id, m.map_number) = (r.series_id, r.map_number)
-         WHERE s.source = 'main' [AND s.date < %s::date] ORDER BY s.ord, r.map_number.
-    Rows: dicts (date and source_fetched as ISO strings, ot_rounds a list of [a, b]); about
-    one per rated map (5,486 on 2026-10-27). Raises DBUnavailable / DBError."""
-    head = ("date", "team_a", "team_b", "event_page", "map_name", "winner")
-    cols = head + R_COLS + ("missing",)
-    sel = ("s.date, s.team_a, s.team_b, s.event_page, m.map_name, m.winner, "
-           + _cols(R_COLS, "r.") + ", r.missing")
-    where, params = "s.source = 'main'", ()
-    if before is not None:
-        where += " AND s.date < %s::date"
-        params = (str(before),)
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute(f"SELECT {sel} FROM map_rounds r JOIN series s ON s.series_id = r.series_id"
-                    " JOIN maps m ON m.series_id = r.series_id AND m.map_number = r.map_number"
-                    f" WHERE {where} ORDER BY s.ord, r.map_number", params)
-        out = []
-        for r in cur.fetchall():
-            d = dict(zip(cols, r))
-            d["date"], d["source_fetched"] = _iso(d["date"]), _iso(d["source_fetched"])
-            if isinstance(d["ot_rounds"], str):
-                d["ot_rounds"] = json.loads(d["ot_rounds"])
-            out.append(d)
-        return out
 
 
 def table_counts(conn=None):

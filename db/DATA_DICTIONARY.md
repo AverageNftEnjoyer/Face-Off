@@ -446,55 +446,6 @@ Created with Sub-prompt C; **unused until the engine** (Sub-prompts D / E / K) r
 | `outcome` | text | `won`, `lost` or `void`, filled after the match. |
 | `outcome_at` | timestamptz | When the outcome was filled. |
 
-### map_rounds
-
-Round scores of every map of a `main` series (migration 0008; ML program workstream W1,
-`docs/research/ml-program-2026-10-27.md`): rounds by half and side, team_a's first-half side and
-overtime, parsed from the cached Liquipedia page the series came from (`collectors/map_rounds.py`,
-which reuses `collect_liquipedia`'s parser and joins by its `match_id`) and oriented to the
-series' team_a / team_b. A model input only: the site never reads it, and it is not a data file.
-Every map of `maps` (source `main`) has a row; a map whose page gives no rounds has status
-`missing`, so coverage is a query.
-
-- **PK**: `(series_id, map_number)`; FK `(series_id, map_number)` -> `maps` ON DELETE CASCADE
-- **Indexes**: the PK only
-- **Upsert rule**: `queries.upsert_map_rounds`: snapshot reconcile of the whole `main` source,
-  after `upsert_series`. `ON CONFLICT (series_id, map_number) DO UPDATE ... WHERE (content cols)
-  IS DISTINCT FROM (excluded content cols)`, the content columns being all but the key and
-  `source_fetched` (`pgrows.MAP_ROUND_LINEAGE`), so unchanged rows are not rewritten and
-  `updated_at` moves only on change; rows of `main` series not in the snapshot are deleted.
-- **Checks**: status one of `ok`, `score_only`, `partial`, `forfeit`, `missing`; rounds set
-  exactly for `ok` / `score_only`; `ok` has all four regulation halves; overtime only on `ok`
-  rows, `ot_rounds` an array of `ot_count` pairs; rounds non-negative.
-- **Point in time**: a row is the outcome of its series on `series.date`; a feature for a match
-  on day D reads only rows of series dated before D (`map_rounds_rows(before=D)`).
-- **Growth**: per rated map played: about 2,000 rows a year; 5,486 rows (~1 MB with the PK) on
-  2026-10-27.
-- **Written by**: `db/pgsync.py` (step `map_rounds`, soft: a failure is rolled back and warned)
-- **Read by**: `queries.map_rounds_rows` (training reads); `queries.table_counts`
-
-| column | type | meaning |
-|---|---|---|
-| `series_id` | text NOT NULL | Series (`series.series_id`, the record's `match_id`). |
-| `map_number` | smallint NOT NULL | 1-based position in the series (as in `maps`). |
-| `status` | text NOT NULL | `ok` (halves by side given), `score_only` (only totals: `score1` / `score2`), `partial` (some side values blank or unparsable), `forfeit` (a W / FF map), `missing` (no rounds on the page, or the series matched no page series). |
-| `rounds_a` | smallint | team_a's rounds on the map, overtime included; NULL unless `ok` / `score_only`. |
-| `rounds_b` | smallint | team_b's rounds, as `rounds_a`. |
-| `a_t_rounds` | smallint | team_a's regulation rounds on the T side. |
-| `a_ct_rounds` | smallint | team_a's regulation rounds on the CT side. |
-| `b_t_rounds` | smallint | team_b's regulation rounds on the T side. |
-| `b_ct_rounds` | smallint | team_b's regulation rounds on the CT side. |
-| `a_first_side` | text | team_a's first-half side, `t` or `ct`; NULL when the page does not say. |
-| `ot_count` | smallint NOT NULL | Overtimes played (0 without overtime). |
-| `ot_rounds_a` | smallint NOT NULL | team_a's rounds in all overtimes. |
-| `ot_rounds_b` | smallint NOT NULL | team_b's rounds in all overtimes. |
-| `ot_rounds` | jsonb NOT NULL | `[[a, b], ...]`: rounds per overtime in order (`[]` without). |
-| `missing` | boolean | Generated: `rounds_a IS NULL OR rounds_b IS NULL`. |
-| `source_page` | text | The tournament page the rounds were parsed from (NULL when no page series matched). |
-| `source_fetched` | timestamptz | When the page cache fetched that page (the cache keeps no revision id); moves only with a content change. |
-| `parser_version` | smallint NOT NULL | `map_rounds.PARSER_VERSION`; a bump rewrites every row. |
-| `updated_at` | timestamptz NOT NULL | Last insert or content change (default `now()`). |
-
 ### schema_migrations
 
 Applied migrations.

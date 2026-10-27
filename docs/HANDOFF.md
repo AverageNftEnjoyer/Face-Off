@@ -1,4 +1,4 @@
-# Handoff for the next Claude session (updated 2026-10-26, evening)
+# Handoff for the next Claude session (updated 2026-10-27)
 
 You are picking up Faceoff Analytics (a CS2 match prediction and analytics site,
 `https://faceoffcs.com/`). This file is the bridge between sessions. Read it top to bottom once,
@@ -73,6 +73,28 @@ Read in this order before doing anything:
   check: can it reach Polymarket and connect to Neon (port 5432 may not pass the cloud proxy).
 
 ## 2. Where to start
+
+**Update 2026-10-27 (the ML rebuild ran; read
+[`docs/research/ml-program-2026-10-27.md`](research/ml-program-2026-10-27.md), "Outcome").** Every
+model study failed its pre-registered test: the in-play model, player ratings from results, and a full
+overhaul (elastic net, LightGBM, a stack, a market blend on 146 point-in-time features). None beats the
+shipped engine or Elo-only, the shipped engine itself trails Elo-only (0.6182 vs 0.6159), and the
+Polymarket close beats every model. The code was removed (in git at `09b52d6` on
+`claude/ml-rebuild-plan-continue-npjj4l`); the write-ups are kept. What merged to `main`:
+- **The recorder fix** (Live Edge C had never run): live mapping, visible failures, a
+  `market_record_runs` row per pass, 1-minute in-play prices, in-play books. Migration 0007.
+  **After the merge, run "Daily data refresh" by hand once**, then check
+  `SELECT * FROM market_record_runs ORDER BY run_at DESC LIMIT 5`.
+- **The market history backfill** (`edge/market_history.py`, manual workflow `market-history.yml`):
+  every 2026 S/A series' Polymarket prices into `market_map` / `market_prices`. Not run yet; about
+  1.33M rows (~440 MB) as written. Jack has not chosen a compaction (changed points only, one side:
+  ~65 MB); ask before running it.
+- **Rule B** (map-2 dip entry) pre-registered beside rule A in `after-map-1-2026-10-26.md`.
+- Per-player stats: `player-stat-sources-2026-10-27.md`. Jack declined drafting vendor emails for now.
+  No HLTV scraping.
+- Offered, not decided: a beta-only "Model Lab" on `#beta` (results, backdated odds, forward-test
+  progress, recorder health; served behind the key, nothing in the public page); an Elo-only
+  challenger (ADR-L6).
 
 **Read first of all: `docs/research/ml-rebuild-plan-2026-10-26.md`.** Jack decided (2026-10-26) to
 rebuild the model with machine learning: a learned model replaces the factor blend, player-level

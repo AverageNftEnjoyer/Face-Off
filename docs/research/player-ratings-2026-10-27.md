@@ -16,6 +16,11 @@ tenure −0.0002 [−0.0009, +0.0005]); a top-tier slope ([top-tier-sharpening](
 Those were rules about the team. This is a rating of the people: team strength = the sum of
 the five who actually play.
 
+> **Code removed 2026-10-27** (the study failed; Jack's call). This write-up is the record. The code
+> it names (`model/player_rating.py`, `evaluation/player_rating_eval.py`, `evaluation/ml_eval.py`, `evaluation/ml_features.py`) is in git at commit `09b52d6` on branch
+> `claude/ml-rebuild-plan-continue-npjj4l`. The pre-registration hash is plain SHA-256 of the section's
+> text (LF line endings) and can be recomputed with any tool.
+
 ## Pre-registration
 
 Written 2026-10-27 before any code of this study existed and before any held-out number of any

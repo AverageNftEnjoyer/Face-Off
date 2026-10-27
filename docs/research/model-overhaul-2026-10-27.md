@@ -16,6 +16,11 @@ to Elo by about +0.040 (overconfident); single extra features against Elo all fa
 (Elo or the engine) and only learns a correction to it, under strong regularisation, with every
 hyperparameter tuned inside each fold's training rows (nested walk-forward).
 
+> **Code removed 2026-10-27** (the study failed; Jack's call). This write-up is the record. The code
+> it names (`evaluation/overhaul_train.py`, `evaluation/ml_features_plus.py`, `evaluation/ml_eval.py`, `evaluation/ml_features.py`, `model/gbt.py`, `evaluation/gbt_convert.py`) is in git at commit `09b52d6` on branch
+> `claude/ml-rebuild-plan-continue-npjj4l`. The pre-registration hash is plain SHA-256 of the section's
+> text (LF line endings) and can be recomputed with any tool.
+
 ## Pre-registration
 
 Written 2026-10-27 (from 14:18Z) before any candidate was trained and before any held-out number
