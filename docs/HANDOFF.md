@@ -74,12 +74,16 @@ Read in this order before doing anything:
 
 ## 2. Where to start
 
-**Read first (2026-10-26 evening):** `docs/research/lookback-model-vs-polymarket-2026-10-26.md`. On 869
-past S/A matches Polymarket's closing price beat the model (log loss 0.6015 vs 0.6243, significant), the
-model's gaps carried no information, and a model+market blend added nothing. Top-tier sharpening also
-failed (`docs/research/top-tier-sharpening-2026-10-26.md`). The plan's F gate is very unlikely to pass
-on today's model: ask Jack how to proceed before building C/D/E. Also found: B's tournament check misses
-ESL Pro League / BLAST Open style names (fix proposed in the look-back doc, not applied).
+**Read first (2026-10-26, late):** `docs/research/after-map-1-2026-10-26.md`, above all its last
+section, "Entering during map 2". Jack's main interest now: **the team that won map 1 is under-priced
+in-play** (+4.9 points 5 min after map 1), and buying it on a 5-15 point dip during map 2 (or at 60-70%)
+looked better per dollar (+7 to +9% before spread) on past prices. Deep dips (50% or lower) lose. Not
+proven: rules were chosen on the same data and the newer half is weaker. Jack's 0-1 reverse-sweep idea
+(buy the underdog after the favourite wins map 1) was checked and fails: 11.1% came back against a
+14.5% price over 433 series. Proposed to Jack, **awaiting his yes**: (1) pre-register dip rule B next to
+rule A; (2) make the recorder (C) keep 1-minute prices and in-play book snapshots from start to T+4h, so
+the real spread at the dip is measured. Pre-match, the market still beats the model
+(`lookback-model-vs-polymarket-2026-10-26.md`). B's tournament fix (rule v2) and C are on `main`.
 
 
 1. **Test the beta end to end with Jack** (key form on `faceoffcs.com/#beta`, a good key connects,
