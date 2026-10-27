@@ -28,7 +28,7 @@ and list them here.
 
 **Research** (`research/`)
 - [ml-rebuild-plan-2026-10-26.md](research/ml-rebuild-plan-2026-10-26.md): **the plan in force**: rebuild the model with machine learning, player data and the market price as inputs (decided by Jack)
-- [ml-program-2026-10-27.md](research/ml-program-2026-10-27.md): the ML program's workstreams, order and acceptance (W1-W7), with Jack's 2026-10-27 answers
+- [ml-program-2026-10-27.md](research/ml-program-2026-10-27.md): the ML program's workstreams, order and acceptance (W1-W8), with Jack's 2026-10-27 answers
 - [player-stat-sources-2026-10-27.md](research/player-stat-sources-2026-10-27.md): per-player CS2 stat sources compared (GRID, PandaScore, Abios, bo3.gg, demos and others), with terms, prices and citations and a ranked recommendation for Jack (W6; research only, nothing integrated)
 - [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
@@ -36,6 +36,7 @@ and list them here.
 - [lookback-model-vs-polymarket-2026-10-26.md](research/lookback-model-vs-polymarket-2026-10-26.md): 869 past S/A matches, model vs Polymarket's closing price; the market wins, the model adds nothing
 - [after-map-1-2026-10-26.md](research/after-map-1-2026-10-26.md): 718 BO3s priced 5 min after map 1 against the model's conditional view; no underdog gap, but the map-1 winner is under-priced (~5 points); forward test (rule A) pre-registered 2026-10-26 and map-2 dip entry (rule B) pre-registered 2026-10-27, fixed by SHA-256; follow-ups: the 0-1 reverse sweep fails, a map-2 dip entry looks better per dollar (unproven)
 - [inplay-model-2026-10-27.md](research/inplay-model-2026-10-27.md): in-play model (W7), P(series | map score) learned from real series against the independent-maps rule, pre-registered; failed (no state improves; map-1 winners +2.7 points over independent maps); market comparison pending W2
+- [player-ratings-2026-10-27.md](research/player-ratings-2026-10-27.md): player ratings from results (W8), a plus-minus over the five who played, tested against team Elo, pre-registered; failed (players alone match Elo, blended into Elo −0.0027 log loss, not significant; roster changes too rare to judge)
 - [map-markets-and-lower-tiers-2026-10-26.md](research/map-markets-and-lower-tiers-2026-10-26.md): map 1 markets add ~79 S/A comparisons a month and the market wins there too; no lower-tier calls exist to compare (ADR-001)
 
 **Architecture** (`architecture/`)
