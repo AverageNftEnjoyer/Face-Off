@@ -300,19 +300,23 @@ jobs:
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Live Edge C (docs/live-edge/c-market-recording.md): map Polymarket markets to tracked matches
-      # (market_map), snapshot the order books of mapped markets near their start, and fill the
-      # closing-price window of markets that started since (CLOB /prices-history, read after the
-      # start). After the publish, and after pgsync applied migration 0006 (without it the script
-      # prints and stops). Never blocks or fails the run: Polymarket or Neon trouble is a printed
-      # warning and exit 0; a crash or a timeout is a warning too.
+      # (market_map), snapshot the order books of mapped markets from 24 h before their start to 4 h
+      # after it (in play: 3 snapshots a minute apart), and fill the price window of markets that
+      # started since (CLOB /prices-history, read after the start: 5-minute points before the
+      # start, 1-minute in play). After the publish; applies its own migrations (a re-run applies
+      # nothing). Never blocks or fails the run (continue-on-error), but never silent either: a
+      # failure is a ::warning:: and exit 1, so the run summary lists this step as needing
+      # attention, and every pass that reached Neon leaves a row in market_record_runs.
       - name: Record Polymarket prices for mapped markets
         id: market_record
         if: ${{ !cancelled() }}
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 6
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python edge/market_record.py || echo "::warning::the market price recorder failed; nothing else is affected"
+        run: |
+          set -o pipefail
+          python edge/market_record.py 2>&1 | tee /tmp/steplog-market_record.txt
 
       # Loud on failure: a red run must produce a visible issue, never silence.
       # failure() is REQUIRED here: a step with no status-check function gets an
