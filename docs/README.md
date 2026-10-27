@@ -29,6 +29,7 @@ and list them here.
 **Research** (`research/`)
 - [ml-rebuild-plan-2026-10-26.md](research/ml-rebuild-plan-2026-10-26.md): **the plan in force**: rebuild the model with machine learning, player data and the market price as inputs (decided by Jack)
 - [ml-program-2026-10-27.md](research/ml-program-2026-10-27.md): the ML program's workstreams, order and acceptance (W1-W7), with Jack's 2026-10-27 answers
+- [player-stat-sources-2026-10-27.md](research/player-stat-sources-2026-10-27.md): per-player CS2 stat sources compared (GRID, PandaScore, Abios, bo3.gg, demos and others), with terms, prices and citations and a ranked recommendation for Jack (W6; research only, nothing integrated)
 - [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
 - [top-tier-sharpening-2026-10-26.md](research/top-tier-sharpening-2026-10-26.md): sharpening Elo for top-20 pairs, pre-registered; failed (closed)
