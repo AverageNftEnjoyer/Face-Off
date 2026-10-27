@@ -4674,11 +4674,6 @@
   }
  },
  "icons": {
-  "2007": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/2007-light.png",
-   "dark_path": "data/raw/media/teams/2007-dark.png"
-  },
   "2Game Esports": {
    "file": "2GAME Esports 2024 allmode.png",
    "path": "data/raw/media/teams/2game-esports.png",
@@ -5224,6 +5219,11 @@
    "path": "data/raw/media/teams/morningstar.png",
    "dark_path": "data/raw/media/teams/morningstar.png"
   },
+  "NIO Esports": {
+   "file": "NIO Esports darkmode.png",
+   "path": "data/raw/media/teams/nio-esports-light.png",
+   "dark_path": "data/raw/media/teams/nio-esports-dark.png"
+  },
   "NIP Impact": {
    "file": "Ninjas in Pyjamas 2021 darkmode.png",
    "path": "data/raw/media/teams/nip-impact-light.png",
@@ -5379,6 +5379,11 @@
    "path": "data/raw/media/teams/skele-light.png",
    "dark_path": "data/raw/media/teams/skele-dark.png"
   },
+  "Spirit Esports": {
+   "file": "Spirit Esports 2025 allmode.png",
+   "path": "data/raw/media/teams/spirit-esports.png",
+   "dark_path": "data/raw/media/teams/spirit-esports.png"
+  },
   "SportsBetExpert": {
    "file": "SportsBetExpert allmode.png",
    "path": "data/raw/media/teams/sportsbetexpert.png",
@@ -5398,11 +5403,6 @@
    "file": "Steel helmet allmode.png",
    "path": "data/raw/media/teams/steel-helmet.png",
    "dark_path": "data/raw/media/teams/steel-helmet.png"
-  },
-  "TDK": {
-   "file": "TDK allmode.png",
-   "path": "data/raw/media/teams/tdk.png",
-   "dark_path": "data/raw/media/teams/tdk.png"
   },
   "TEAM NEXT LEVEL": {
    "file": "TEAM NEXT LEVEL oct 24 allmode.png",
@@ -5484,6 +5484,11 @@
    "path": "data/raw/media/teams/vertex-esports-club-light.png",
    "dark_path": "data/raw/media/teams/vertex-esports-club-dark.png"
   },
+  "Vael": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/vael-light.png",
+   "dark_path": "data/raw/media/teams/vael-dark.png"
+  },
   "Vagrants": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/vagrants.webp",
@@ -5493,6 +5498,11 @@
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/washington-british-team.png",
    "dark_path": "data/raw/media/teams/washington-british-team.png"
+  },
+  "WAZABI": {
+   "file": "WAZABI allmode.png",
+   "path": "data/raw/media/teams/wazabi.png",
+   "dark_path": "data/raw/media/teams/wazabi.png"
   },
   "WINNERS (American team)": {
    "file": "Counter-Strike 2 default darkmode.png",
@@ -5633,6 +5643,11 @@
    "file": "Regain 2025 darkmode.png",
    "path": "data/raw/media/teams/regain-light.png",
    "dark_path": "data/raw/media/teams/regain-dark.png"
+  },
+  "z to forward": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/z-to-forward-light.png",
+   "dark_path": "data/raw/media/teams/z-to-forward-dark.png"
   }
  },
  "maps": {
