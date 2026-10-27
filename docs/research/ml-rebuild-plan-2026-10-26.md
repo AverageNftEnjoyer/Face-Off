@@ -1,6 +1,7 @@
 # The machine-learning rebuild: plan (2026-10-26)
 
-**Status: decided by Jack on 2026-10-26; work starts 2026-10-27.** This is the starting brief for
+**Status: decided by Jack on 2026-10-26; run on 2026-10-27, every model study failed: see
+[ml-program-2026-10-27.md](ml-program-2026-10-27.md), "Outcome".** This is the starting brief for
 the next sessions. It records why the model is being rebuilt, what it is today, what Jack has
 decided will change, what data exists, and how the new model will be trained, shipped and judged.
 

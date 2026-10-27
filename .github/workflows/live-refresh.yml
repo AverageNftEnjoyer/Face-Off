@@ -149,19 +149,25 @@ jobs:
             !data/raw/media/
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # Live Edge C (docs/live-edge/c-market-recording.md): an order-book snapshot of mapped markets
-      # inside their closing window, and closing-price windows not stored yet. --live: only when a
-      # tracked match starts within 6 h or started within 3 h (from the working copy alone), so a
-      # quiet run still never wakes Neon; no bundle here, so the daily refresh's mapping is used.
-      # Never blocks or fails the run: trouble is a printed warning and exit 0.
+      # Live Edge C (docs/live-edge/c-market-recording.md): order-book snapshots of mapped markets
+      # from 6 h before their start to 4 h after it (in play: 3 snapshots a minute apart), and price
+      # windows not stored yet. --live: only when a tracked match starts within 6 h or started within
+      # 4 h (from the working copy alone), so a quiet run still never wakes Neon; it maps from the
+      # working copy's events (no bundle here) and only adds rows or fills unmapped ones, so a
+      # match decided since the daily run, or a map-3 market listed late, is still recorded.
+      # Never blocks or fails the run (continue-on-error), but a failure is a ::warning:: and
+      # exit 1, which the run summary lists; every pass that reached Neon logs a row in
+      # market_record_runs.
       - name: Record Polymarket prices for mapped markets
         id: market_record
         if: ${{ !cancelled() }}
         continue-on-error: true
-        timeout-minutes: 4
+        timeout-minutes: 5
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python edge/market_record.py --live || echo "::warning::the market price recorder failed; nothing else is affected"
+        run: |
+          set -o pipefail
+          python edge/market_record.py --live 2>&1 | tee /tmp/steplog-market_record.txt
 
       - name: Open an issue when the gates fail
         if: failure() && steps.gates.outcome == 'failure'

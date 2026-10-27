@@ -360,8 +360,8 @@ One row per tracked match and market kind; a match always has its full set (`ser
 Polymarket prices recorded for mapped markets (Live Edge Sub-prompt C, migration 0006;
 `docs/live-edge/c-market-recording.md`). Two sources: `book`, a CLOB `/books` snapshot taken when a
 recording pass runs (depth and spread cannot be read back later), and `history`, a CLOB
-`/prices-history` point of the closing window (6 h before to 4 h after Polymarket's scheduled
-start, 5-minute fidelity), filled after the start. Joins `market_map` and the ledger through
+`/prices-history` point of the price window (T-6h..T at 5 minutes, T..T+4h at 1 minute, T =
+Polymarket's scheduled start; `fidelity` says which; migration 0007), filled after the start. Joins `market_map` and the ledger through
 `match_key`.
 
 - **PK**: (`match_key`, `market_kind`, `side`, `source`, `observed_at`)
@@ -369,9 +369,10 @@ start, 5-minute fidelity), filled after the start. Joins `market_map` and the le
 - **Upsert rule**: insert-only: `queries.market_prices_insert` (`ON CONFLICT DO NOTHING`), so a
   stored point is never written twice and nothing is updated or deleted.
 - **Checks**: `price` is set exactly for `history` rows; the book columns are null on `history`
-  rows; prices between 0 and 1.
-- **Growth**: per mapped market, per point: 240 history rows a market (120 points x 2 sides), plus
-  one book row per side per pass for markets near their start: about 140k rows (~35 MB) a month.
+  rows; prices between 0 and 1; `fidelity` is set exactly on `history` rows (0007).
+- **Growth**: per mapped market, per point: 624 history rows a market (72 + 240 points x 2 sides), plus
+  one book row per side per snapshot from 24 h before to 4 h after the start (2 more snapshots a
+  minute apart while in play): about 350k rows (~115 MB) a month.
 - **Written by**: `edge/market_record.py`
 - **Read by**: `edge/market_record.py` (`queries.market_history_due`: by key, which windows are
   stored); later the scoring of the pre-registered test (Sub-prompt F)
@@ -392,7 +393,31 @@ start, 5-minute fidelity), filled after the start. Joins `market_map` and the le
 | `ask_depth_usd` | double precision | `book` only: USDC offered within 2 cents of the best ask (`polymarket.DEPTH_CENTS`). |
 | `bid_depth_usd` | double precision | `book` only: USDC bid within 2 cents of the best bid. |
 | `tick` | double precision | `book` only: the market's tick size. |
+| `fidelity` | smallint | `history` only: minutes between points (5 before the start, 1 in play; 0007). |
 | `fetched_at` | timestamptz NOT NULL | When the recorder fetched it. |
+
+### market_record_runs
+
+One row per recorder pass that reached Neon (migration 0007, ML program W3), so a pass that recorded
+nothing is visible.
+
+- **PK**: `run_id` (identity)
+- **Indexes**: `market_record_runs_at` (`run_at`)
+- **Upsert rule**: insert-only (`queries.market_record_run_insert`).
+- **Checks**: `mode` in `daily` / `live` / `manual`; `ok` exactly when `error` is null.
+- **Growth**: per pass: about 300 rows a month.
+- **Written by**: `edge/market_record.py`
+- **Read by**: people (`SELECT * FROM market_record_runs ORDER BY run_at DESC LIMIT 5`)
+
+| column | type | meaning |
+|---|---|---|
+| `run_id` | bigint NOT NULL | Identity. |
+| `run_at` | timestamptz NOT NULL | When the pass wrote the row (default now()). |
+| `mode` | text NOT NULL | `daily`, `live` or `manual`. |
+| `workflow_run` | text | `GITHUB_RUN_ID` of the run, when there is one. |
+| `ok` | boolean NOT NULL | The pass finished without a failure. |
+| `summary` | jsonb | The pass's counts (mapping, books, windows, requests). |
+| `error` | text | The failure, redacted; null when ok. |
 
 ### edge_alerts
 

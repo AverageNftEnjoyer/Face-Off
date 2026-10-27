@@ -729,20 +729,30 @@ MARKET_MAP_COLS = ("match_key", "market_kind", "match_id", "event_slug", "team_a
 _MARKET_MAP_JSON = ("fee_schedule", "rules")
 
 
-def market_map_upsert(rows, conn=None):
+def market_map_upsert(rows, conn=None, keep_mapped=False):
     """Write market_map rows as deltas: insert a new (match_key, market_kind), update an
     existing one only when its content_hash differs; an unchanged row is not written.
+    A mapped row whose scheduled start has passed is never turned into an unmapped one (once a
+    match started its Polymarket event closes and drops out of the listing; the row stays the
+    record of which market it was). keep_mapped=True (the live refresh, which maps from the
+    working copy without the bundle) never changes a mapped row at all: it only adds rows and
+    fills unmapped ones; the daily refresh's mapping stays the one that corrects mapped rows.
     -> (inserted, updated). One transaction (the caller's `conn`, or its own).
 
     SQL: INSERT INTO market_map (<cols>) VALUES (...) ON CONFLICT (match_key, market_kind)
     DO UPDATE SET <cols>, updated_at = now() WHERE market_map.content_hash <>
-    EXCLUDED.content_hash RETURNING (xmax = 0)."""
+    EXCLUDED.content_hash AND NOT (market_map.status = 'mapped' AND (EXCLUDED.status <> 'mapped'
+    AND COALESCE(market_map.pm_start, market_map.match_start) <= now() [OR keep_mapped]))
+    RETURNING (xmax = 0)."""
     cols = ", ".join(MARKET_MAP_COLS)
     vals = ", ".join("%s::jsonb" if c in _MARKET_MAP_JSON else "%s" for c in MARKET_MAP_COLS)
     sets = ", ".join(f"{c} = EXCLUDED.{c}" for c in MARKET_MAP_COLS if c not in ("match_key", "market_kind"))
     sql = (f"INSERT INTO market_map ({cols}) VALUES ({vals}) ON CONFLICT (match_key, market_kind) "
            f"DO UPDATE SET {sets}, updated_at = now() WHERE market_map.content_hash <> EXCLUDED.content_hash "
-           f"RETURNING (xmax = 0)")
+           f"AND NOT (market_map.status = 'mapped' AND "
+           + ("TRUE" if keep_mapped else
+              "EXCLUDED.status <> 'mapped' AND COALESCE(market_map.pm_start, market_map.match_start) <= now()")
+           + ") RETURNING (xmax = 0)")
     inserted = updated = 0
     with _session(conn) as c, c.cursor() as cur:
         for r in rows:
@@ -758,7 +768,7 @@ def market_map_upsert(rows, conn=None):
 # ---- market_prices, edge_alerts (migration 0006; Live Edge Sub-prompt C, edge/market_record.py) ----
 MARKET_PRICE_COLS = ("match_key", "market_kind", "side", "source", "observed_at", "token_id", "pm_market_id",
                      "price", "best_bid", "best_ask", "spread", "ask_depth_usd", "bid_depth_usd", "tick",
-                     "fetched_at")
+                     "fetched_at", "fidelity")      # fidelity: migration 0007
 MARKET_PRICE_BATCH = 500          # rows per INSERT statement
 _MAPPED_COLS = "m.match_key, m.market_kind, m.pm_market_id, m.token_a, m.token_b, COALESCE(m.pm_start, m.match_start)"
 _MAPPED_KEYS = ("match_key", "market_kind", "pm_market_id", "token_a", "token_b", "start")
@@ -772,6 +782,29 @@ def missing_tables(names, conn=None):
         cur.execute("SELECT n FROM unnest(%s::text[]) WITH ORDINALITY AS u(n, i) WHERE to_regclass(n) IS NULL "
                     "ORDER BY i", (list(names),))
         return [r[0] for r in cur.fetchall()]
+
+
+def missing_columns(table, names, conn=None):
+    """The names in `names` that are not columns of `table` (current schema), in order.
+
+    SQL: SELECT n FROM unnest(%s) n WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = %s AND column_name = n)."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT n FROM unnest(%s::text[]) WITH ORDINALITY AS u(n, i) WHERE NOT EXISTS (SELECT 1 FROM "
+                    "information_schema.columns k WHERE k.table_schema = current_schema() AND k.table_name = %s "
+                    "AND k.column_name = u.n) ORDER BY i", (list(names), table))
+        return [r[0] for r in cur.fetchall()]
+
+
+def market_record_run_insert(mode, ok, summary, error=None, workflow_run=None, conn=None):
+    """One market_record_runs row (migration 0007): a recorder pass that reached the database,
+    what it did (`summary`, a JSON object) or the error that stopped it. Insert-only.
+
+    SQL: INSERT INTO market_record_runs (mode, workflow_run, ok, summary, error) VALUES (...)."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("INSERT INTO market_record_runs (mode, workflow_run, ok, summary, error) "
+                    "VALUES (%s, %s, %s, %s::jsonb, %s)",
+                    (mode, workflow_run, bool(ok), json.dumps(summary, sort_keys=True, default=str), error))
 
 
 def market_prices_insert(rows, conn=None):

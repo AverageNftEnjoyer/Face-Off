@@ -1,0 +1,93 @@
+# Market history backfill, by hand: press "Run workflow" to fill Neon's market_map and
+# market_prices (source 'history') with the Polymarket price history of every past S/A series
+# (edge/market_history.py; ML program W2). Internal training data: nothing reaches the site, and no
+# data file changes, so there is no datasync push and no site rebuild.
+#
+# It pulls the data working copy from Neon (matches.json and the cached event pages the match keys
+# come from), then maps each finished series to its Polymarket event with edge/market_map.py's own
+# rule and fetches /prices-history for both sides of every mapped market not stored yet: pre-match
+# T-6h..T at 5 minutes, in-play T..T+4h at 1 minute (as edge/market_record.py records them).
+# Incremental: a re-run fetches only markets with no stored point (or every market in range with
+# "refetch"; stored points are skipped by the key).
+# The first full run (2026, ~880 series, ~2,500 markets) is about 10,000 sequential Polymarket
+# requests (about an hour) and ~1.3M market_prices rows; later runs only the new series.
+name: Market history
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "First match day (YYYY-MM-DD; empty = the ledger's backfill floor, 2026-01-01)"
+        type: string
+        default: ""
+      until:
+        description: "Last match day (YYYY-MM-DD; empty = every series whose in-play window has passed)"
+        type: string
+        default: ""
+      refetch:
+        description: "Ask prices again for every mapped market in range (stored points are kept)"
+        type: boolean
+        default: false
+      max_markets:
+        description: "Fill at most this many markets in this run (empty = all due)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# writes only market_map / market_prices (deltas and insert-only rows), never a data file
+concurrency:
+  group: market-history
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the Postgres driver
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore the data working copy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            !data/raw/media/
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      - name: Apply the migrations (0007 adds market_prices.fidelity)
+        run: python db/migrate.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Pull the data from Neon
+        run: python db/datasync.py pull --reset
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Backfill the market history
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SINCE: ${{ inputs.since }}
+          UNTIL: ${{ inputs.until }}
+          REFETCH: ${{ inputs.refetch && '--refetch' || '' }}
+          MAX_MARKETS: ${{ inputs.max_markets }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
+          if [ -n "$UNTIL" ]; then args+=(--until "$UNTIL"); fi
+          if [ -n "$MAX_MARKETS" ]; then args+=(--max-markets "$MAX_MARKETS"); fi
+          python edge/market_history.py "${args[@]}" $REFETCH --report /tmp/market-history.json 2>&1 | tee /tmp/market-history.txt
+          { echo "### Market history"; echo; echo '```'; grep -v '^::' /tmp/market-history.txt | tail -n 4; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

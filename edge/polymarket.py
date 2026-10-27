@@ -22,12 +22,15 @@ REQUEST BUDGET (stated per the plan, section 8): one mapping pass (edge/market_m
 cs2_events pages (100 events each: 1 to 3 today) plus books batches (500 tokens each: 1
 today), so about 2 to 4 requests; at most MAX_PAGES + ceil(tokens / 500). Polling cadence is
 the engine's (Sub-prompts D, E); this module has no loop of its own. `REQUESTS` counts calls.
-The recorder's pass (edge/market_record.py) adds 2 /prices-history requests per market whose
-closing window it fills; its docstring states the whole pass.
+The recorder's pass (edge/market_record.py) adds 4 /prices-history requests per market whose
+price window it fills (2 sides; 5-minute points before the start, 1-minute in play) and up to 3
+/books snapshots while a market is in play; its docstring states the whole pass and the day.
 
   cs2_events(since)         -> [event]: CS2 events whose markets end after `since`, by start
   books(token_ids)          -> {token_id: book}
-  price_history(token, a, b) -> [(unix seconds, price)]: CLOB /prices-history, 5-minute points
+  price_history(token, a, b, fidelity) -> [(unix seconds, price)]: CLOB /prices-history, one
+                            point per `fidelity` minutes (1 and 5 checked 2026-10-27: 240 points in
+                            4 h at 1, 72 in 6 h at 5; the two grids do not share timestamps)
   quote(book)               -> {best_bid, best_ask, spread, ask_depth_usd, bid_depth_usd, ...}
   taker_fee(price, schedule) -> fee per share at `price` (fee = rate x p x (1 - p))
 Stdlib only.
