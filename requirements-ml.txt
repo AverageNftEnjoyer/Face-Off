@@ -1,0 +1,10 @@
+# Training only: evaluation/ (ml_eval.py, ml_features.py, gbt_convert.py) and later training
+# workflows. Vercel never installs this file (vercel.json installs requirements.txt only), and
+# nothing the site build or the daily refresh imports may import these libraries: trained models
+# are read in plain Python by model/gbt.py.
+#   python -m pip install -r requirements-ml.txt
+lightgbm==4.7.0
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.18.1

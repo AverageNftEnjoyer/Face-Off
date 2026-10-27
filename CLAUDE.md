@@ -85,7 +85,12 @@ square of the team count.
   namespace). New scripts and tests start with the two-line `paths` bootstrap
   (see ARCHITECTURE.md, "Imports").
 - Data paths come from `paths.DATA` / `paths.RAW`, never from a module's own location.
-- Stdlib only (Vercel installs nothing).
+- Plain Python (stdlib) for the site and the daily predictions: Vercel installs
+  only `requirements.txt`. Machine-learning libraries (`requirements-ml.txt`)
+  are allowed only in training code in `evaluation/` (`ml_eval.py`,
+  `ml_features.py`, `gbt_convert.py` and later training modules). Nothing the
+  site build or the daily refresh imports may import them; a trained model is
+  a file read by `model/gbt.py` in plain Python.
 - Don't add tests to the suite. Check a change once with a throwaway script
   in your own scratch space, then delete it. Never pin exact values from live
   data (counts, records, dates) in `tests/`: they go stale with the next
