@@ -36,8 +36,8 @@ each piece is accepted*. Each workstream is built by its own agent on the branch
 
 | Id | Workstream | Delivers | Accepted when |
 |---|---|---|---|
-| W1 | **Round scores** | A collector that parses every rated (S/A) map's rounds by half, side and overtime from the cached pages, into a sharded data file joined to `matches.json` by series and map order; wired into the daily rebuild | Coverage reported (share of rated maps with rounds); every parsed map's winner agrees with `matches.json`; rounds consistent (a regulation winner has 13, overtime rules hold) |
-| W2 | **Market history store** | A backfill of every past S/A series' Polymarket prices (series and map markets; pre-match window at 5 min, in-play at 1 min to T+5 h), stored as monthly shards, plus a manual workflow that runs it and publishes to Neon | The look-back's numbers reproduce from the stored data (closing-price log loss 0.6015 on its 869 series, within rounding) |
+| W1 | **Round scores** | A collector that parses every rated (S/A) map's rounds by half, side and overtime from the cached pages, into a Neon table `map_rounds` (migration 0008) keyed like the `maps` table, written by `db/pgsync.py`; no data file, `matches.json` unchanged | Coverage reported (share of rated maps with rounds); every parsed map's winner agrees with `matches.json`; rounds consistent (a regulation winner has 13, overtime rules hold) |
+| W2 | **Market history store** | A backfill of every past S/A series' Polymarket prices (series and map markets; pre-match window at 5 min, in-play at 1 min), written into the existing Neon tables `market_map` and `market_prices` (one store with the live recorder), run by a manual workflow | The look-back's numbers reproduce from the stored data (closing-price log loss 0.6015 on its 869 series, within rounding) |
 | W3 | **Recorder: diagnose, fix, upgrade** | Why `market_map` / `market_prices` are empty, fixed; then 1-minute history and in-play book snapshots from the start to T+4 h | Root cause named with evidence (workflow logs, the code); fix checked by a dry run against live Polymarket; Neon growth re-estimated |
 | W4 | **Rule B pre-registration** | Map-2 dip rule B written into `after-map-1-2026-10-26.md` as pre-registered today, before any post-2026-10-26 data is read; read by the same checks as rule A | Text fixed and hashed (as `top-tier-sharpening` did); no new data looked at |
 | W5 | **ML foundation** | `requirements-ml.txt`; the `CLAUDE.md` stdlib line changed as the plan says; a plain-Python reader for boosted-tree models (`model/`) whose output matches LightGBM's own to 1e-9; a shared walk-forward evaluation harness (folds, log loss and "won minus price" against the market, paired bootstrap, pre-registration hashing) | Reader parity proven on a trained model; harness reproduces Elo-only's walk-forward log loss (0.6153 on 1,310 rows, `top-tier-sharpening`) |
@@ -58,6 +58,9 @@ each piece is accepted*. Each workstream is built by its own agent on the branch
 - A training workflow in GitHub Actions once a model is worth retraining nightly.
 
 ## Rules every workstream follows
+
+- **Data lives in Neon tables, not new JSON files.** Nothing new is added to `matches.json` or
+  `data/`. The site does not change: series scores stay 2-1; rounds are a model input only.
 
 - `CLAUDE.md` and `ARCHITECTURE.md` bind: module map and change log updated in the same change,
   scale rules (shard what grows), no tests added unless a check needs one, the site's page size
