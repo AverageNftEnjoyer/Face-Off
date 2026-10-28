@@ -4,7 +4,14 @@ The 20-item audit of 2026-10-27: one research report per item, each with its ver
 in the code and on the live site, a fix plan and a **Future risk** section. Items are fixed in list
 order; each report says what was done.
 
-## Before the user system ships (read this first)
+**Status: COMPLETE (2026-10-28).** All 20 items are fixed and live; each report ends with its
+"Resolution". The guardrails that keep them fixed run in the Vercel build, CI and the pre-push hook
+(`checks/header_trust.py`, `checks/public_files.py`, `checks/page_smoke.py`, `checks/secret_scan.py`).
+**One part stays open on purpose:** "Before the user system ships" below. It applies when user
+accounts / log-in are built, and is the checklist for that work. The owner dashboard steps (the
+optional database logins below, docs/security/12-13-owner-steps.md) are settings, not open findings.
+
+## Before the user system ships (OPEN: applies when accounts are built)
 
 **Flagged by Jack, 2026-10-27:** accounts, log-in, payments and paid content are planned. Nothing
 below applies today, because the site has no users. All of it must be designed in **before the
