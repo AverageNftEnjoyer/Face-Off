@@ -1,9 +1,7 @@
 # Refresh Faceoff's data from Liquipedia every day and publish it to Neon (data_files:
-# db/datasync.py), then deploy https://cs2faceoffanalytics.vercel.app: the site this run built is
-# uploaded to Vercel prebuilt (scripts/deploy-site.sh, secret VERCEL_TOKEN), or, when it cannot be,
-# the Vercel deploy hook (secret VERCEL_DEPLOY_HOOK) rebuilds it from Neon (buildCommand in
-# vercel.json): docs/research/build-once-2026-10-27.md. Git holds no data: only new images are
-# committed.
+# db/datasync.py), then start a rebuild of https://cs2faceoffanalytics.vercel.app with the
+# Vercel deploy hook (secret VERCEL_DEPLOY_HOOK); the build reads the data from Neon
+# (buildCommand in vercel.json). Git holds no data: only new images are committed.
 name: Daily data refresh
 
 on:
@@ -150,11 +148,6 @@ jobs:
           set -o pipefail
           python viewer/build_bundle.py viewer/data-bundle.json 2>&1 | tee /tmp/steplog-bundle.txt
 
-      # Build once (docs/research/build-once-2026-10-27.md): the data files the bundle just read,
-      # so the deploy below uploads this run's build only when none of them changed since
-      - name: Fingerprint the site's inputs
-        run: bash scripts/deploy-site.sh inputs
-
       # The "never again" guardrail (docs/fixes/fix-elo-decay.md): our Elo vs Valve's
       # standings. Warnings on the run page and in its summary; never blocks the data.
       - name: VRS divergence check
@@ -173,15 +166,13 @@ jobs:
           set -o pipefail
           python -m unittest discover -s tests 2>&1 | tee /tmp/tests.txt /tmp/steplog-tests.txt
 
-      # the site, built here once: the deploy below uploads this public/ (the full simulator, not
-      # the 3-team --check, since its files are served)
       - name: Check the site builds
         id: site
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # context/context_export.py reads the context store
         run: |
           set -o pipefail
-          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public && python viewer/sim_build.py public; } 2>&1 | tee /tmp/steplog-site.txt
+          { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public && python viewer/sim_build.py public --check; } 2>&1 | tee /tmp/steplog-site.txt
 
       # AI match reads (collectors/notes_summarize.py) for matches that have none yet: a matchup
       # set since the notes workflow ran (a final whose teams were decided this afternoon) gets
@@ -301,31 +292,16 @@ jobs:
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Build once (docs/research/build-once-2026-10-27.md): the site built above is finished here
-      # (notes written since the bundle, the page, status.json) and uploaded to Vercel prebuilt, so
-      # Vercel does not build it again. When it cannot be (no VERCEL_TOKEN, the branch moved, data
-      # changed after the bundle, Neon holds newer data, an error) the deploy hook rebuilds the site
-      # on Vercel as before. New images: the push above already starts Vercel's git build.
-      - name: Finish the site for upload
-        id: site_final
+      - name: Rebuild the site
         if: ${{ steps.push.outputs.changed == 'true' && steps.images.outputs.pushed != 'true' }}
-        continue-on-error: true
-        timeout-minutes: 10
         env:
-          HAVE_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}   # datasync status only (read)
-        run: bash scripts/deploy-site.sh build
-
-      - name: Deploy the site
-        if: ${{ steps.push.outputs.changed == 'true' && steps.images.outputs.pushed != 'true' }}
-        timeout-minutes: 20
-        env:
-          SITE_BUILT: ${{ steps.site_final.outputs.built }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: bash scripts/deploy-site.sh deploy
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with this data"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
 
       # the working copy as published, for the next run's pull (only when it matches Neon)
       - name: Save the data working copy

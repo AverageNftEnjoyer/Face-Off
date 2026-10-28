@@ -1,7 +1,0 @@
-{
-  "name": "faceoff-vercel-cli",
-  "private": true,
-  "dependencies": {
-    "vercel": "63.1.2"
-  }
-}

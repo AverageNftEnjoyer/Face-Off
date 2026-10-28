@@ -81,10 +81,6 @@ jobs:
       - name: Build the derived data bundle
         run: python viewer/build_bundle.py viewer/data-bundle.json
 
-      # Build once (docs/research/build-once-2026-10-27.md): the data files the bundle just read
-      - name: Fingerprint the site's inputs
-        run: bash scripts/deploy-site.sh inputs
-
       - name: Fetch notes facts
         id: fetch
         env:
@@ -126,31 +122,16 @@ jobs:
           python db/datasync.py push --only notes_ || rc=$?
           if [ "$rc" = "3" ]; then echo "::warning::a notes file was skipped (a refresh changed it meanwhile)"; elif [ "$rc" != "0" ]; then exit "$rc"; fi
 
-      # Build once (docs/research/build-once-2026-10-27.md): the site is built from this run's
-      # bundle (its notes refreshed, the page, ctx/, sim/, status.json) and uploaded to Vercel
-      # prebuilt, so Vercel does not build it again. When it cannot be (no VERCEL_TOKEN, the branch
-      # moved, Neon holds newer data than this run's pull, an error) the deploy hook rebuilds the
-      # site on Vercel as before.
-      - name: Finish the site for upload
-        id: site_final
+      - name: Rebuild the site
         if: ${{ !cancelled() && steps.push.outputs.changed == 'true' }}
-        continue-on-error: true
-        timeout-minutes: 10
         env:
-          HAVE_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}   # datasync status + the context export (read)
-        run: bash scripts/deploy-site.sh build --lazy
-
-      - name: Deploy the site
-        if: ${{ !cancelled() && steps.push.outputs.changed == 'true' }}
-        timeout-minutes: 20
-        env:
-          SITE_BUILT: ${{ steps.site_final.outputs.built }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: bash scripts/deploy-site.sh deploy
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is missing: the site is not rebuilt with these notes"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel rebuild started."
 
       # Loud on failure: failure() is REQUIRED (a step with no status-check
       # function gets an implicit success() and is skipped after a failure).

@@ -142,8 +142,6 @@ jobs:
             exit "$rc"
           fi
 
-      # the deploy hook, not a prebuilt upload (docs/research/build-once-2026-10-27.md): this run
-      # builds no bundle, and building the site here would add about 3 minutes to every publish
       - name: Rebuild the site
         if: ${{ steps.push.outputs.changed == 'true' }}
         env:

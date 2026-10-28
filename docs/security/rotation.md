@@ -42,11 +42,10 @@ Anyone with the URL can start a deploy (not change the site, but use build minut
 2. GitHub secret `VERCEL_DEPLOY_HOOK`: paste the new URL.
 3. Run the live refresh by hand; a new deployment appears in Vercel.
 
-## Vercel token (`VERCEL_TOKEN`, if the build-once deploy is set up)
+## Vercel token (`VERCEL_TOKEN`)
 
-See docs/research/build-once-2026-10-27.md for where it is used. Vercel, Account Settings, Tokens:
-create a new token with the narrowest scope and an expiry, update the GitHub secret, run a refresh
-that deploys, then delete the old token.
+Not used by any workflow since 2026-10-28 (the build-once deploy was taken back). The GitHub
+secret can stay; to retire it fully, delete it in Vercel (Account Settings, Tokens) and in GitHub.
 
 ## Beta keys (`FACEOFF_BETA_KEYS`)
 

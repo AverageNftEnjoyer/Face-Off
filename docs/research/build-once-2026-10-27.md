@@ -1,5 +1,7 @@
 # Build the site once (2026-10-27)
 
+**Status: taken back on 2026-10-28 (Jack).** Building on GitHub cost Actions minutes (the private repo has 2,000 a month), while Vercel's own build is now ~2 min (docs/research/build-time-2026-10-27.md). The code was removed; this doc stays as the record of the design.
+
 Item 1 of "Found, not changed" in [build-time-2026-10-27.md](build-time-2026-10-27.md), approved
 by Jack. Before this change, a refresh built the bundle (and the daily run the page and lazy files)
 on GitHub Actions, published the data to Neon, and then called the Vercel deploy hook. Vercel then

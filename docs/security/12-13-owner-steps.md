@@ -48,9 +48,8 @@ shows up within the record's TTL (Porkbun's default is 600 s, so about 10 minute
   only when the request's host is `www.faceoffcs.com`, so requests to `faceoffcs.com` never match
   and it cannot loop. `/api/*` on the apex is untouched (the page calls the API by relative path).
   The destination host is fixed, so it cannot be turned into an open redirect (item 19).
-  Vercel never redirects `/.well-known/`, so the `www` certificate still renews. Both deploy paths
-  carry it: the Vercel build reads `vercel.json`, and the prebuilt deploy's `vercel build` writes
-  it into the routes.
+  Vercel never redirects `/.well-known/`, so the `www` certificate still renews. The Vercel build
+  reads it from `vercel.json`.
 
   One visible effect: browser storage belongs to an origin, so a visitor who used `www` sees the
   Agree bar once more on the apex and has to re-follow events and re-enter alert settings or a

@@ -77,8 +77,6 @@ jobs:
       - name: Publish to Neon
         run: python db/datasync.py push --only roster_events.json
 
-      # the deploy hook, not a prebuilt upload (docs/research/build-once-2026-10-27.md): this run
-      # builds no bundle (a rare manual run; Vercel builds the site from Neon)
       - name: Rebuild the site
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
