@@ -84,7 +84,7 @@ Runbook: [rotation.md](rotation.md), how to rotate every secret. Owner checklist
 | 14 | [SSRF](14-ssrf.md) | Not exposed | Fixed: `collectors/netsafe.py` (https to fixed hosts, no cross-host redirects) for the image downloader and both token senders, Liquipedia image addresses checked, guardrail in `header_trust` (no extra CI step). Separate no-secrets step for the logo download skipped (would add an Actions step) |
 | 15 | [Path traversal](15-path-traversal.md) | Not exposed | Fixed: image copier confined to `data/raw/media/`, logo entries and flag codes checked, `datastore.local` refuses paths leaving `data/` |
 | 16 | [Reset poisoning](16-reset-poisoning.md) | Not applicable until accounts | Nothing to change: no resets; header rule (item 1) and one canonical host (item 13) in place; day-one rules in the section above |
-| 17 | [Source maps](17-source-maps.md) | Not exposed | |
-| 18 | [Clickjacking](18-clickjacking.md) | Exposed now (low today) | Headers added with item 7 (`frame-ancestors 'none'`, `X-Frame-Options: DENY`); to confirm live |
-| 19 | [Open redirect](19-open-redirect.md) | Partly exposed | |
-| 20 | [User enumeration](20-user-enumeration.md) | Not exposed | |
+| 17 | [Source maps](17-source-maps.md) | Not exposed | Fixed: nothing exposed; `public_files.py` also blocks source-map references, `debugger`, more key shapes and unreviewed `?query` switches |
+| 18 | [Clickjacking](18-clickjacking.md) | Exposed now (low today) | Fixed: anti-framing headers live on every response (framing refused in Chrome), guardrail `header_trust.py` rule 7, HSTS `includeSubDomains` (preload deferred) |
+| 19 | [Open redirect](19-open-redirect.md) | Partly exposed | Fixed: VOD links allowlisted at scrape and in the page (`extHref`), `data-href` escaped, router hardened, guardrail in `page_smoke.py` |
+| 20 | [User enumeration](20-user-enumeration.md) | Not exposed | Fixed: Unicode `limit` crash closed, generic no-store 503 for unexpected errors in both APIs, every beta-key rejection does the same work |

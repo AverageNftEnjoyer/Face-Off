@@ -18,7 +18,13 @@ be served:
      (GATED_KEYS) and no Polymarket token id in any file, and no module that
      builds the site (BUILDER_DIRS) imports an edge/ module. Gated data is served
      only by an api/ endpoint behind _beta.check, never in the page or a lazy
-     file, because every published file is public by URL.
+     file, because every published file is public by URL;
+  5. nothing points a reader at hidden source or switches on hidden code
+     (docs/security/17-source-maps.md): no sourceMappingURL / sourceURL
+     comment, no `debugger` statement, no browser-side key shape the commit
+     scan does not cover (PAGE_KEYS: JWT, Google, Stripe secret, Slack), and
+     every URL query switch the page reads is in QUERY_SWITCHES (each one may
+     accept only localhost values or harmless display options).
 
 A new kind of published file (a new lazy folder) is added to ALLOWED in the
 same change that writes it.
@@ -39,6 +45,21 @@ GATED_KEYS = re.compile(r'"(?:best_ask|best_bid|market_price|market_prices|marke
                         r'token_a|token_b|clob_token_ids|pm_event|ask_depth|bid_depth)"\s*:')
 TOKEN_ID = re.compile(r'"\d{60,80}"')          # a Polymarket CLOB token id (~77 digits)
 BUILDER_DIRS = ("viewer", "context", "model")    # the code the site build runs (scripts/vercel-build.sh)
+
+# source maps, debug hooks and browser-side key shapes (docs/security/17-source-maps.md); the
+# commit-side shapes are secret_scan.PATTERNS, which this check also runs
+SOURCE_REF = re.compile(r"[#@]\s*source(?:Mapping)?URL\s*=")
+DEBUGGER = re.compile(r"(?<![\w.$])debugger\s*;")
+PAGE_KEYS = [
+    ("JWT", re.compile(r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("Google API key", re.compile(r"(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}")),
+    ("Stripe secret key", re.compile(r"(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{16,}")),
+    ("Slack token", re.compile(r"(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}")),
+]
+# URL query switches the page may read (URLSearchParams(...).get("name")); a new one is
+# reviewed here first: it accepts only localhost values or display options, never a gate
+QUERY_SWITCHES = {"notesapi"}   # dev override, regex-pinned to http://127.0.0.1 / localhost
+QUERY_GET = re.compile(r"URLSearchParams\([^)]*\)\s*\.\s*(?:get|has|getAll)\(\s*['\"`]([^'\"`]+)")
 
 IMG = r"\.(?:png|jpe?g|webp|svg|gif|ico|avif|woff2)"   # woff2: the self-hosted fonts (build_viewer.font_faces)
 ALLOWED = [re.compile(p + r"\Z") for p in (
@@ -69,7 +90,34 @@ def problems(root):
                 out.append(f"{rel}: not an expected site file")
     out += secret_scan.scan_files(sorted(files), root, secret_scan.env_values())
     out += gated_data(root, files)
+    out += page_leaks(root, files)
     return out, len(files)
+
+
+def page_leaks(root, files):
+    """Source-map references, debug hooks, browser key shapes, unreviewed query switches."""
+    out = []
+    for rel in files:
+        if not rel.endswith((".json", ".html")):
+            continue
+        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        line = lambda m: text.count("\n", 0, m.start()) + 1  # noqa: E731
+        m = SOURCE_REF.search(text)
+        if m:
+            out.append(f"{rel}:{line(m)}: source map / sourceURL reference")
+        if rel.endswith(".html"):
+            m = DEBUGGER.search(text)
+            if m:
+                out.append(f"{rel}:{line(m)}: debugger statement")
+            for m in QUERY_GET.finditer(text):
+                if m.group(1) not in QUERY_SWITCHES:
+                    out.append(f"{rel}:{line(m)}: query switch '{m.group(1)}' not in QUERY_SWITCHES")
+        for kind, rx in PAGE_KEYS:
+            m = rx.search(text)
+            if m:
+                out.append(f"{rel}:{line(m)}: looks like a {kind}")
+    return out
 
 
 def gated_data(root, files):
@@ -117,7 +165,7 @@ def main(argv=None):
         for b in bad[:50]:
             print("  " + b)
         return 1
-    print(f"public_files: OK ({n} files, all expected, no credentials, no gated data)")
+    print(f"public_files: OK ({n} files, all expected, no credentials, no gated data, no source maps)")
     return 0
 
 

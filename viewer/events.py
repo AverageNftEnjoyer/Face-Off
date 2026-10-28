@@ -183,6 +183,33 @@ def _rounds(nm, team):
     return sides["ct"] + sides["t"] + ot, sides
 
 
+# A map's VOD link comes from Liquipedia wikitext, which anyone can edit, so it is kept only when it is
+# an https URL on a known video site (security item 19: no javascript: link, no phishing site labelled
+# "VOD"). The hosts are the ones the cached {{Map}} templates use (2026-10-28: youtu.be, youtube.com,
+# blast.tv, bilibili.com, kick.com) plus their www./m. forms and Twitch. viewer/template.html `EXT_HOSTS.vod`
+# and checks/page_smoke.py hold the same list; anything else is stored as None (no link).
+VOD_HOSTS = frozenset({
+    "youtu.be", "www.youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com",
+    "twitch.tv", "www.twitch.tv", "m.twitch.tv", "kick.com", "www.kick.com",
+    "blast.tv", "www.blast.tv", "bilibili.com", "www.bilibili.com", "m.bilibili.com"})
+
+
+def safe_vod(url):
+    """A VOD URL kept only if it is https on VOD_HOSTS (no userinfo, no port); else None."""
+    from urllib.parse import urlsplit
+    u = (url or "").strip()
+    if not u or len(u) > 500 or any(c.isspace() or ord(c) < 32 for c in u):
+        return None
+    try:
+        p = urlsplit(u)
+        port = p.port
+    except ValueError:
+        return None
+    if p.scheme != "https" or p.username is not None or p.password is not None or port is not None:
+        return None
+    return u if (p.hostname or "") in VOD_HOSTS and p.netloc.lower() == p.hostname else None
+
+
 def parse_map(body):
     for _, mb in C.find_templates(body, "Map"):
         _, nm = C.split_params(mb)
@@ -208,7 +235,7 @@ def parse_map(body):
                 "side1": side1, "side2": side2,
                 "ot": (s1 + s2) - sum(side1.values()) - sum(side2.values()),
                 "first1": nm.get("t1firstside", "").strip().lower() or None,
-                "vod": nm.get("vod", "").strip() or None}
+                "vod": safe_vod(nm.get("vod", ""))}
     return None
 
 

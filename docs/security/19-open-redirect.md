@@ -159,3 +159,88 @@ Results:
 - MDN, `rel=noopener`: https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/noopener
 - OWASP, Reverse Tabnabbing: https://owasp.org/www-community/attacks/Reverse_Tabnabbing
 - Vercel `cleanUrls` docs: https://vercel.com/docs/project-configuration#cleanurls
+
+## Resolution (2026-10-28)
+
+**Status: fixed.** A scraped or AI-written URL can no longer become a link to another kind of site, and the router no longer breaks on bad hashes.
+
+### What was done
+
+1. **VODs are checked when they are scraped** (`viewer/events.py`). New `VOD_HOSTS` and `safe_vod()`. `parse_map` keeps a `|vod=` value only if all of these hold:
+   - it parses with `urlsplit` and the scheme is `https`;
+   - it has no userinfo, no port, no whitespace or control characters, and is at most 500 characters;
+   - the host is exactly one of: `youtu.be`, `youtube.com`, `twitch.tv`, `kick.com`, `blast.tv`, `bilibili.com`, each with its `www.` form, plus `m.youtube.com`, `m.twitch.tv` and `m.bilibili.com`.
+
+   Anything else is stored as `None`, so no link is shown. The hosts are the ones the cached Liquipedia `{{Map}}` templates actually use, plus Twitch.
+   - Current bundle: all **1,535** VODs survive (all `https://youtu.be`). The rebuilt bundle is identical to the old one apart from `generated_at`.
+   - Whole raw cache (`data/raw/pages`, 973 pages): **28,753** of 28,759 `{{Map}}` VODs are kept. The 6 dropped are broken entries:
+     - 3 `hhttps://www.youtube.com/...` typos;
+     - 2 `http://youtube.com/...`;
+     - 1 that is just `mibr`.
+   - These come out `None`: `javascript:alert(1)`, `JaVaScRiPt:`, ` javascript:` (leading space), `https://evil.example/`, `//evil.example`, `http://youtu.be/x`, `https://youtu.be.evil.example/x`, `https://user@youtu.be/x`, `https://youtu.be:444/x`, a value with a newline, and `data:text/html,...`.
+2. **One page helper for external links** (`viewer/template.html`). `extHref(url, kind)` sits next to `esc`, with its allowlist `EXT_HOSTS`. It returns the URL only if `new URL()` parses it and all of these hold, and returns `""` otherwise:
+   - the protocol is `https:`;
+   - it has no userinfo and no port;
+   - the host is allowed for its kind:
+     - `vod`: the exact host list above;
+     - `hltv`: hltv.org or a subdomain;
+     - `src`: `notes_facts.SOURCE_HOSTS` or a subdomain;
+     - `liquipedia`: liquipedia.net, kept for future links.
+
+   Links routed through it:
+   - Map VOD: no anchor when it is rejected.
+   - Notes `source_url`: falls back to the plain source label.
+   - Player-form `source_url` (HLTV only): falls back to plain text.
+   - Player HLTV links (`pext`).
+3. **Search box.** `data-href` is now escaped (`esc(x.href)`). `goSearch` opens a new tab only for an `extHref(..., "hltv")` URL and otherwise follows only `#...` hashes.
+4. **Router robustness.**
+   - `route()` wraps `decodeURIComponent` in try/catch and falls back to the raw hash.
+   - `BY_SLUG`, `EV_BY`, `MATCH`, `CTX.bySlug` and `CTX.byName` are null-prototype maps.
+   - Player lookups (`viewPlayer`, `phref`) use an `own()` own-property helper.
+   - Result: prototype keys find nothing and fall through to the normal not-found view.
+5. **Guardrail** (`checks/page_smoke.py`, which already runs in the Vercel build, CI and pre-push; no new workflow or step). New `data_links()`. It fails the build if any of these is true:
+   - any `vod` in the inlined data constants (`DATA`, `IMG`, `FIXTURES`, `RESULTS`, `META`, `NOTES`) or the lazy `notes/`, `ctx/`, `pairs/`, `sim/` JSON files is not https on `events.VOD_HOSTS`;
+   - any `source_url` there is not https on `notes_facts.SOURCE_HOSTS`;
+   - any string there contains `javascript:` or `vbscript:` (checked case-insensitively, with whitespace removed);
+   - the template's `EXT_HOSTS.vod` / `.src` lists drift from the Python lists.
+
+   It adds about 2 s to the check.
+
+### Verification (actual results)
+
+- `python viewer/build_bundle.py ... && python viewer/build_viewer.py out/index.html && python checks/page_smoke.py out/index.html`: OK.
+  - Page size: 4,271,652 bytes (929,289 gzip); unchanged in substance.
+- `python -m unittest discover -s tests`: 180 tests, OK (6 skipped).
+- **Playwright** (Chrome, local `http.server`), each hash in a fresh page:
+  - The hashes tested: every hash from the table above, plus `#p-%`, `#%E0%A4%A`, `#e-constructor`, `#e-__proto__.matchup`, `#e-toString.matchup`, `#e-hasOwnProperty`, `#t-constructor`, `#t-__proto__`, `#p-constructor`, `#p-__proto__`, `#m-constructor` and `#m-__proto__`.
+  - All of them: no page error, no dialog, no injected node, no "function Object" / "[object Object]", and no fetch of `ctx/teams/constructor.json` or `__proto__.json`.
+  - `#e-…` shows "Tournament not found", `#t-…` "Team not found", `#m-…` "That match isn't in this snapshot", and `#p-…` "We have no player called …".
+  - `#%E0%A4%A` shows Home. This is the router's normal answer for any unknown top-level hash, the same as `#javascript:alert(1)`.
+- **Planted VODs.** In a scratch copy of the built page, one match's two VODs were set to `javascript:localStorage.setItem('pwned','1')` and `https://evil.example/fake-login`.
+  - The Results tab rendered **no** VOD anchor and the page threw no error. `localStorage.pwned` stayed unset.
+  - `page_smoke` on that copy failed, naming both values.
+  - A planted `notes/` file with an `evil.example` `source_url` and a `JavaScript :` string also failed.
+  - A template whose `EXT_HOSTS.vod` was edited failed with the drift error.
+- The unmodified match page still shows its VOD links with the same hrefs (for example `https://youtu.be/1Zuz3qKR-xM?t=31`), styled and underlined as before.
+- Search still works: typing a team + Enter goes to `#t-team-vitality`, and a player + Enter opens `https://www.hltv.org/player/11893/zywoo`.
+- **Step 6 (Vercel paths), checked live** with 3 read-only requests. Every redirect stays on faceoffcs.com with a single-slash relative path, so there is no protocol-relative redirect:
+
+  | Request | Response |
+  |---|---|
+  | `https://faceoffcs.com//evil.example.html` | `308 Location: /evil.example.html` |
+  | `/%2F%2Fevil.example.html` | `308 Location: /%2F%2Fevil.example` |
+  | `//evil.example` | `308 Location: /evil.example` |
+
+### Deliberately not done
+
+- **No http-to-https upgrade of VODs.** The 2 `http://youtube.com` entries in old cached pages are dropped, not rewritten, to keep the rule simple: https only.
+- **No CSP change.** The page CSP is item 07/18's work and already exists. Steps 1-2 here are the real defence against `javascript:` hrefs.
+- **No new test in `tests/`** (CLAUDE.md). The guardrail lives inside the existing `page_smoke` check.
+- **No Privacy Policy or Terms change.** Nothing collected or sent changed.
+
+### For Jack
+
+Nothing to do. When a new VOD host shows up on Liquipedia (its links would silently disappear), add it in three places; `page_smoke` fails the build if the first two disagree:
+- `events.VOD_HOSTS`;
+- the template's `EXT_HOSTS.vod`;
+- this report.

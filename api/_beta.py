@@ -37,6 +37,7 @@ ENV = "FACEOFF_BETA_KEYS"
 LABEL = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
 HASH = re.compile(r"^[0-9a-f]{64}$")
 KEY = re.compile(r"^[A-Za-z0-9_-]{43}$")   # secrets.token_urlsafe(32)
+_DUMMY = "x" * 43                         # hashed in place of a malformed key (same work)
 
 
 def _digest(key):
@@ -67,17 +68,18 @@ def _bearer(headers):
 
 def check(headers, env=None):
     """The label of the beta key in the request's Authorization header, or None. Every
-    entry is compared (no early exit), so the time taken does not reveal a near match."""
+    rejection does the same work: a missing or malformed key is replaced by a same-length
+    dummy, hashed and compared like a real one, and every entry is compared (no early exit),
+    so the time taken tells neither "malformed" from "unknown" nor a near match."""
     key = _bearer(headers)
     entries, _ = allowlist(env)
-    if not KEY.match(key) or not entries:
-        return None
-    h = _digest(key)
+    shaped = bool(KEY.match(key))
+    h = _digest(key if shaped else _DUMMY)
     found = None
     for stored, label in entries.items():
         if hmac.compare_digest(h, stored):
             found = label
-    return found
+    return found if shaped else None
 
 
 def _tos_version():

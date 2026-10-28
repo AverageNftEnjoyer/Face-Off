@@ -266,3 +266,54 @@ Why each part is there:
 - The Hacker News on DoubleClickjacking: https://thehackernews.com/2025/01/new-doubleclickjacking-exploit-bypasses.html
 - Hansen and Grossman, original clickjacking disclosure (2008): https://www.grc.com/sn/sn-168.htm (Security Now coverage), https://en.wikipedia.org/wiki/Clickjacking
 - HSTS preload requirements: https://hstspreload.org/
+
+## Resolution (2026-10-28)
+
+### What was done
+
+- **Step 1 (headers): already covered by item 7.** `vercel.json` has had the `"/(.*)"` rule since item 7: CSP `frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `COOP: same-origin`. Nothing to redo.
+- **HSTS `includeSubDomains`: added** to the same rule (`Strict-Transport-Security: max-age=63072000; includeSubDomains`, Vercel's own two-year max-age kept). It is live after the next push.
+- **`preload`: deliberately not added.** See "HSTS decision" below.
+- **Step 2 (guardrail): rule 7 in `checks/header_trust.py`**, not `page_smoke.py` as first planned: header_trust already reads repo config, runs first in the Vercel build (`scripts/vercel-build.sh`), in `ci.yml` and in the pre-push hook, so no new step. `frame_violations()` fails the build when:
+  - no unconditional rule (`source` exactly `"/(.*)"`, no `has` / `missing`) carries `X-Frame-Options: DENY`, a `Content-Security-Policy` with a `frame-ancestors 'none'` directive, and `X-Content-Type-Options: nosniff`;
+  - any other rule sets one of those three keys to a weaker value (in Vercel a later matching rule wins, so e.g. `/embed/(.*)` with `SAMEORIGIN` would quietly undo the catch-all);
+  - `vercel.json` is missing or unreadable.
+  It checks by directive, not by the whole CSP string, so the other directives can change freely. A future partner `/embed/*` path (Future risk) must be a deliberate edit to this rule.
+- **Step 3 (full CSP)**: not part of this item. The page already carries an enforced CSP `<meta>` with hashed inline scripts, checked by `checks/page_smoke.py` (an earlier item).
+
+### Verified (2026-10-28, safe GET requests, 11 in all)
+
+Every response tested carries all six headers from item 7 with the values in `vercel.json`, and Vercel's `Strict-Transport-Security: max-age=63072000` (no `includeSubDomains` yet: that comes with the push):
+
+| Path | Status | Cache-Control (from its own rule) |
+|---|---|---|
+| `/` | 200 | `public, max-age=0, must-revalidate` |
+| `/img/d5f1ee1ce85a2f66.woff2` | 200 | `public, max-age=31536000, immutable` |
+| `/pairs/ad6551b00dc2/9z-team.json` | 200 | `public, max-age=31536000, immutable` |
+| `/status.json` | 200 | `no-store` |
+| `/api/notes_api` (no query) | 400 | `public, max-age=60` |
+| `/api/edge_api` (no key) | 401 | `private, no-store` |
+| `/this-path-does-not-exist-18` | 404 | `public, max-age=0, must-revalidate` |
+
+So `vercel.json` headers do reach the Python functions and the 404 page, and on the `nosniff` clash (functions set it too) the single value is `nosniff`. No bot challenge (`X-Vercel-Mitigated`) this time.
+
+**Real browser:** a throwaway page on `http://127.0.0.1` with `<iframe src="https://faceoffcs.com/">`, loaded in Playwright (Chrome). The frame was blocked: it showed Chrome's error page (`chrome-error://chromewebdata/`) and the console said *"Framing 'https://faceoffcs.com/' violates the following Content Security Policy directive: "frame-ancestors 'none'". The request has been blocked."* The page and screenshot were deleted afterwards.
+
+**Guardrail:** run against scratch copies of `vercel.json`. Unchanged: OK. Each of these failed with a `docs/security/18` message:
+- XFO removed; CSP removed; nosniff removed;
+- XFO set to `SAMEORIGIN`; CSP set to `frame-ancestors 'self'`;
+- the catch-all given a `has` condition, or narrowed to `"/"`;
+- a later `/embed/(.*)` rule setting `SAMEORIGIN`;
+- the `headers` block removed, or `vercel.json` missing.
+
+On the real repo, `python checks/header_trust.py` says OK. `python -m unittest discover -s tests`: 180 tests, OK (6 skipped).
+
+### HSTS decision
+
+- **`includeSubDomains`: safe, added.** DNS (Cloudflare 1.1.1.1, 2026-10-28) shows only the apex and `www`, both on Vercel, both serving HTTPS. Mail is MX to Porkbun forwarding (`fwd1/fwd2.porkbun.com`), which does not use HTTP on a `faceoffcs.com` name. `mail`, `status`, `api`, `app`, `blog`, `dev`, `staging`, `cdn`, `admin`, `docs` and a random name do not resolve (no wildcard). `http://faceoffcs.com/` and `http://www.faceoffcs.com/` both 308 to https. Any future subdomain on Vercel gets a certificate automatically. The one rule it adds: **never point a subdomain at an http-only host** (e.g. a third-party status page or Porkbun URL forwarding without TLS); browsers that saw the header would refuse it for two years.
+- **`preload`: not recommended now.** It is close to irreversible (removal from browser lists takes months), it binds every future subdomain to HTTPS in every browser, and the gain is small: only a visitor's very first visit, typed as `http://`, is exposed, and that already 308s to HTTPS. Revisit when accounts or payments ship (docs/security/README.md "Before the user system ships"). If chosen then: add `; preload` to the header, push, check the header live on the apex, then submit at hstspreload.org.
+
+### Note for Jack
+
+- `https://www.faceoffcs.com/` answered `200` (not the item 13 redirect) while `https://www.faceoffcs.com/status.json` answered `308` to the apex. The redirect is live; `/` on `www` looks like an old edge-cached response. It should clear on the next deploy. If `www/` still answers 200 afterwards, purge the Vercel cache for the project.
+- No other action. Push as usual: `includeSubDomains` goes live with the deploy, and the guardrail runs from then on.

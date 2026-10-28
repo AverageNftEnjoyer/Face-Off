@@ -4378,6 +4378,25 @@ const staleBadge = (long) => `<span class="stale" title="Bundle v${META.bundle_v
 /* ---------------- basics ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Every link to another site built from data goes through extHref (docs/security/19-open-redirect.md): the URL
+// comes back only if it is https on a host allowed for its kind, else "" and the caller renders no link.
+// vod = viewer/events.py VOD_HOSTS (exact hosts); src = model/notes_facts.py SOURCE_HOSTS (and subdomains).
+const EXT_HOSTS = {
+  vod: ["youtu.be", "www.youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "twitch.tv", "www.twitch.tv", "m.twitch.tv",
+        "kick.com", "www.kick.com", "blast.tv", "www.blast.tv", "bilibili.com", "www.bilibili.com", "m.bilibili.com"],
+  hltv: ["hltv.org", "www.hltv.org"],
+  liquipedia: ["liquipedia.net"],
+  src: ["hltv.org", "liquipedia.net", "dust2.us", "dexerto.com"],
+};
+function extHref(u, kind) {
+  let x; try { x = new URL(String(u ?? "")); } catch (e) { return ""; }
+  const hosts = EXT_HOSTS[kind] || [], h = x.hostname;
+  if (x.protocol !== "https:" || x.username || x.password || x.port) return "";
+  const ok = kind === "vod" ? hosts.includes(h) : hosts.some(a => h === a || h.endsWith("." + a));
+  return ok ? x.href : "";
+}
+// an own property of a data map, never one inherited from Object.prototype (#e-constructor, #t-__proto__)
+const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
 const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
 // small line icons (24px grid, stroked in currentColor)
 const svgI = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -4447,10 +4466,10 @@ function regionRank(t) {
 const eloShort = t => T[t]?.rank ? `#${T[t].rank} Elo` : T[t]?.series ? "Unranked: no series in 90 days" : "No series yet";
 const eloLine = t => !T[t] ? "No results in the data" : T[t].series ? `${T[t].rank ? `#${T[t].rank} in our Elo ranking` : "Unranked (no series in 90 days)"}, Elo ${T[t].elo}` : "No series in the data";
 const pickTile = (n, attrs, sub = eloShort(n)) => `<button type="button" class="pick" ${attrs}>${logo(n, "lg")}<span class="pn">${esc(n)}</span><span class="pv">${esc(sub)}</span></button>`;
-const BY_SLUG = Object.fromEntries(Object.keys(T).map(n => [T[n].slug, n]));   // inactive teams keep their page
+const BY_SLUG = Object.assign(Object.create(null), Object.fromEntries(Object.keys(T).map(n => [T[n].slug, n])));   // inactive teams keep their page; null prototype: #t-constructor finds nothing
 const EV = DATA.events;
-const EV_BY = Object.fromEntries(EV.map(e => [e.slug, e]));
-const MATCH = {};
+const EV_BY = Object.assign(Object.create(null), Object.fromEntries(EV.map(e => [e.slug, e])));   // null prototype: #e-constructor finds nothing
+const MATCH = Object.create(null);
 for (const e of EV) for (const m of e.matches) MATCH[m.id] = { ...m, ev: e.slug };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -4918,7 +4937,7 @@ function playedMaps(m) {
       </span>
       ${has ? `<span class="halves">
         <span class="ht" style="grid-template-columns:.6rem repeat(${cols}, 1.7rem)"><span></span><span class="h">CT</span><span class="h">T</span>${x.ot ? `<span class="h">OT</span>` : ""}${row(1, "a")}${row(2, "b")}</span>
-        <span class="ft"${x.first1 ? ` title="${esc(m.t1)} started on ${x.first1 === "ct" ? "CT" : "T"}"` : ""}>${x.first1 ? `<i class="sd"></i>started ${x.first1 === "ct" ? "CT" : "T"}` : ""}${x.vod ? `${x.first1 ? " · " : ""}<a href="${esc(x.vod)}" target="_blank" rel="noopener">VOD</a>` : ""}</span>
+        <span class="ft"${x.first1 ? ` title="${esc(m.t1)} started on ${x.first1 === "ct" ? "CT" : "T"}"` : ""}>${x.first1 ? `<i class="sd"></i>started ${x.first1 === "ct" ? "CT" : "T"}` : ""}${(vod => vod ? `${x.first1 ? " · " : ""}<a href="${esc(vod)}" target="_blank" rel="noopener">VOD</a>` : "")(extHref(x.vod, "vod"))}</span>
       </span>` : ""}
     </button>`;
   }).join("")}</div>`;
@@ -7012,8 +7031,9 @@ function noteItem(n, ctx) {
   const k = nxKey(ctx, n), open = NX_OPEN.has(k), rumor = n.kind === "rumor";
   const id = "nx" + Array.from(k).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
   const age = +n.age_days || 0;
-  const src = n.source_url
-    ? `<a href="${esc(n.source_url)}" target="_blank" rel="noopener">${esc(n.source || "Source")} ↗</a>`
+  const srcUrl = extHref(n.source_url, "src");
+  const src = srcUrl
+    ? `<a href="${esc(srcUrl)}" target="_blank" rel="noopener">${esc(n.source || "Source")} ↗</a>`
     : `<span class="nx-src">${esc(NX_SRC[n.source] || (n.source ? `From ${n.source}` : ""))}</span>`;
   return `<li class="nx-n${rumor ? " rumor" : ""}">
     <button type="button" class="nx-q" data-nx="${esc(k)}" aria-expanded="${open}" aria-controls="${id}">
@@ -7312,7 +7332,8 @@ function nxRows(sh, restSub = "before this match") {
       `${r.together_since ? `as this five since ${esc(fmtDate(r.together_since))}` : ""}${r.newest && r.newest.length && r.newest_since ? ` · newest: ${esc(r.newest.join(", "))} (${esc(fmtDate(r.newest_since))})` : ""}`));
   } else if (r) rows.push(nxRow("Five", "Unknown", esc(r.why || "")));
   rows.push(nxRow("Player form", sh.players && sh.players.length
-    ? `<span class="fx-pf">${sh.players.map(p => `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.player)} ${p.rating_last30.toFixed(2)} <span class="fx-s">(${p.delta >= 0 ? "+" : ""}${p.delta.toFixed(2)})</span></a>`).join("")}</span>`
+    ? `<span class="fx-pf">${sh.players.map(p => { const u = extHref(p.source_url, "hltv"), t = `${esc(p.player)} ${p.rating_last30.toFixed(2)} <span class="fx-s">(${p.delta >= 0 ? "+" : ""}${p.delta.toFixed(2)})</span>`;
+      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span>${t}</span>`; }).join("")}</span>`
     : "No HLTV form facts yet", sh.players && sh.players.length ? "rating, last 30 days (vs baseline) · HLTV" : ""));
   return `<dl class="fx-dl">${rows.join("")}</dl>`;
 }
@@ -7441,7 +7462,7 @@ function ctxLoad(key, url) {
 function ctxIdx() {
   const ix = CTX.got.idx;
   if (!ix || !ix.teams) return null;
-  if (!CTX.bySlug) { CTX.bySlug = {}; CTX.byName = {}; for (const t of ix.teams) { CTX.bySlug[t.s] = t; CTX.byName[t.n] = t; } }
+  if (!CTX.bySlug) { CTX.bySlug = Object.create(null); CTX.byName = Object.create(null); for (const t of ix.teams) { CTX.bySlug[t.s] = t; CTX.byName[t.n] = t; } }
   return { bySlug: CTX.bySlug, byName: CTX.byName };
 }
 const ctxEntry = n => (ctxIdx() || { byName: {} }).byName[n] || null;
@@ -8625,11 +8646,11 @@ function pkey(id) { return String(id || "").toLowerCase(); }
 // a player's name links to their HLTV profile (DATA.players[k].hltv = "<id>/<slug>", from
 // data/hltv_players.json); a player without a known profile gets an HLTV search for the handle
 function phref(id) {
-  const h = (DATA.players[pkey(id)] || {}).hltv;
-  return h ? `https://www.hltv.org/player/${h}` : `https://www.hltv.org/search?query=${encodeURIComponent((DATA.players[pkey(id)] || {}).id || id)}`;
+  const p = own(DATA.players, pkey(id)) || {}, h = p.hltv;
+  return h ? `https://www.hltv.org/player/${h}` : `https://www.hltv.org/search?query=${encodeURIComponent(p.id || id)}`;
 }
 // the attributes of a link to that profile (a new tab; HLTV is another site)
-const pext = id => `href="${esc(phref(id))}" target="_blank" rel="noopener"`;
+const pext = id => { const u = extHref(phref(id), "hltv"); return u ? `href="${esc(u)}" target="_blank" rel="noopener"` : ""; };
 function plink(id, cls = "") {
   const k = pkey(id);
   if (!k) return `<span class="${cls}">${esc(id)}</span>`;
@@ -8689,7 +8710,7 @@ function plCurrentTeam(key) {
   return null;
 }
 function viewPlayer(raw) {
-  const key = pkey(raw), S = DATA.stats || {}, d = DATA.players[key], st = (S.players || {})[key];
+  const key = pkey(raw), S = DATA.stats || {}, d = own(DATA.players, key), st = own(S.players, key);
   const cur = key ? plCurrentTeam(key) : null;
   if (!key || (!d && !st && !cur)) return `<div class="rk"><nav class="crumb"><a href="#rankings">Rankings</a><span>/</span><span>Player</span></nav>
     <section class="ho-p"><p class="empty">We have no player called “${esc(raw)}” in the data. Try the search box, or open a team's page to see its lineup.</p><p><a class="btn" href="#rankings">Rankings</a></p></section></div>`;
@@ -8860,7 +8881,9 @@ const pageHead = (title, right = "", id = "") => `<header class="pg-hd"><h1${id 
 
 /* ---------------- router + interactions ---------------- */
 function route() {
-  const h = decodeURIComponent((location.hash || "#home").slice(1));
+  // a malformed %-sequence (#%E0%A4%A) falls back to the raw hash and shows the not-found view, never a blank page
+  const raw = (location.hash || "#home").slice(1);
+  let h; try { h = decodeURIComponent(raw); } catch (e) { h = raw; }
   let html, tab = "home";
   PAIR = null;
   if (h === "" || h === "home" || h === "compare") { html = viewHome(); }
@@ -9424,7 +9447,7 @@ function renderSearch() {
   ].filter(([, xs]) => xs.length);
   let k = 0;
   list.innerHTML = groups.length ? groups.map(([h, xs], gi) => `<div class="qgrp" role="group" aria-labelledby="qg${gi}"><div class="qgh" id="qg${gi}" role="presentation">${h}</div>${xs.map(x =>
-      `<div class="qopt" role="option" id="qo${k++}" data-href="${x.href}" aria-selected="false" aria-label="${esc(x.label)}">${x.body}</div>`).join("")}</div>`).join("")
+      `<div class="qopt" role="option" id="qo${k++}" data-href="${esc(x.href)}" aria-selected="false" aria-label="${esc(x.label)}">${x.body}</div>`).join("")}</div>`).join("")
     : `<p class="qempty" role="presentation">Nothing matches "${esc(inp.value.trim())}". Try a team, a player's nickname or an event.</p>`;
   list.hidden = false;
   inp.setAttribute("aria-expanded", "true");
@@ -9458,7 +9481,8 @@ function closeSearch(clear) {
 function goSearch(opt) {
   const href = opt.dataset.href;
   closeSearch(true); $("#q").blur();
-  if (/^https?:/.test(href)) { window.open(href, "_blank", "noopener"); return; }   // a player: HLTV
+  if (/^https?:/i.test(href)) { const u = extHref(href, "hltv"); if (u) window.open(u, "_blank", "noopener"); return; }   // a player: HLTV only
+  if (!href || href[0] !== "#") return;
   if (location.hash === href) route(); else location.hash = href.slice(1);
 }
 $("#q").addEventListener("input", renderSearch);

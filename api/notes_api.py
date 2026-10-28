@@ -36,6 +36,7 @@ import os
 import re
 import sys
 import threading
+import traceback
 import urllib.request
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -138,7 +139,7 @@ def _answer(query):
         day, event = _param(q, "day"), _param(q, "event")
         lim = _param(q, "limit")
         if lim is not None:
-            if not lim.isdigit():
+            if not (lim.isascii() and lim.isdigit()):   # str.isdigit alone admits '²', which int() rejects
                 raise NT.NotesError("BAD_REQUEST", "limit must be an integer from 1 to 24.", field="limit")
             lim = int(lim)
         if day is not None and not _DAY.match(day):
@@ -163,6 +164,15 @@ def _answer(query):
     except NT.NotesError as e:
         code = STATUS.get(e.code, 400)
         return code, NT._fail(e), (CACHE_NONE if code >= 409 else CACHE_SHORT)
+    except Exception:   # a bug, not a bad request: log it, answer the contract, cache nothing
+        return _internal_error()
+
+
+def _internal_error():
+    """The generic answer to an unexpected exception: the traceback goes to stderr (Vercel's
+    logs), the body names no exception, message or path, and nothing caches it."""
+    traceback.print_exc(file=sys.stderr)
+    return 503, NT._fail(NT.NotesError("UNAVAILABLE", "The notes service had an error; try again shortly.")), CACHE_NONE
 
 
 class handler(BaseHTTPRequestHandler):
@@ -182,7 +192,10 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(raw)
 
     def do_GET(self):
-        status, body, cache = answer(urlparse(self.path).query)
+        try:
+            status, body, cache = answer(urlparse(self.path).query)
+        except Exception:   # answer() catches its own; this covers the request parsing around it
+            status, body, cache = _internal_error()
         self._send(status, body, cache)
 
     do_HEAD = do_GET

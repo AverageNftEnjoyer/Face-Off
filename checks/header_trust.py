@@ -29,7 +29,11 @@ code that would open either door appears:
      collectors/netsafe.py (https to a fixed host list, no file/ftp/data/http,
      no redirect to another host), except the modules in FETCH_ALLOWED, whose
      hosts are written in the code; a new raw urlopen / http.client /
-     socket.create_connection / build_opener elsewhere fails.
+     socket.create_connection / build_opener elsewhere fails;
+  7. no framing (docs/security/18-clickjacking.md): vercel.json has an
+     unconditional "/(.*)" header rule with X-Frame-Options DENY, a
+     Content-Security-Policy holding frame-ancestors 'none', and
+     X-Content-Type-Options nosniff, and no other rule sets those keys weaker.
 
 A new allowed header (e.g. x-vercel-forwarded-for for a per-IP limit, set by
 Vercel and not by the client) goes in ALLOWED_HEADERS with its reason.
@@ -151,9 +155,48 @@ def fetch_violations(root):
     return out
 
 
+def _frame_ok(key, value):
+    """Is this (header, value) the anti-framing / nosniff setting rule 7 needs? None: not one of its keys."""
+    k, v = key.lower(), " ".join(str(value).lower().split())
+    if k == "x-frame-options":
+        return v == "deny"
+    if k == "content-security-policy":
+        return any(d.strip() == "frame-ancestors 'none'" for d in v.split(";"))
+    if k == "x-content-type-options":
+        return v == "nosniff"
+    return None
+
+
+def frame_violations(root):
+    """vercel.json must refuse framing on every response (rule 7, docs/security/18)."""
+    try:
+        cfg = json.load(open(os.path.join(root, "vercel.json"), encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [f"vercel.json: cannot read ({e.__class__.__name__}); the anti-framing headers are unchecked"]
+    need = {"x-frame-options": "X-Frame-Options: DENY",
+            "content-security-policy": "Content-Security-Policy with frame-ancestors 'none'",
+            "x-content-type-options": "X-Content-Type-Options: nosniff"}
+    have, out = set(), []
+    for rule in cfg.get("headers") or []:
+        catch_all = rule.get("source") == "/(.*)" and not rule.get("has") and not rule.get("missing")
+        for h in rule.get("headers") or []:
+            ok = _frame_ok(h.get("key", ""), h.get("value", ""))
+            if ok is None:
+                continue
+            if not ok:   # a later or narrower rule would override the safe value
+                out.append(f"vercel.json: {rule.get('source')!r} sets {h.get('key')}: {h.get('value')!r} "
+                           f"(must stay {need[h['key'].lower()]}; docs/security/18)")
+            elif catch_all:
+                have.add(h["key"].lower())
+    for k in need:
+        if k not in have:
+            out.append(f"vercel.json: no unconditional \"/(.*)\" header rule with {need[k]} (docs/security/18)")
+    return out
+
+
 def violations(root=None):
     root = root or paths.ROOT
-    out = framework_files(root) + fetch_violations(root)
+    out = framework_files(root) + fetch_violations(root) + frame_violations(root)
     api = os.path.join(root, "api")
     for f in sorted(os.listdir(api)) if os.path.isdir(api) else []:
         if f.endswith(".py"):

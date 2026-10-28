@@ -155,3 +155,31 @@ Planned features that open this up, and what they must do from day one:
 - Twitter 5.4M-account enumeration bug (HackerOne #1439026): https://hackerone.com/reports/1439026 ; https://news.trendmicro.com/2022/11/30/twitter-data-leak-vulnerability-2022/ ; https://www.techspot.com/news/95558-twitter-shut-down-major-security-flaw-but-not.html
 - Vercel, FUNCTION_INVOCATION_FAILED: https://vercel.com/docs/errors/FUNCTION_INVOCATION_FAILED
 - Python `str.isdigit` vs `int()` (Unicode digits): https://docs.python.org/3/library/stdtypes.html#str.isdigit
+
+## Resolution (2026-10-28)
+
+**Done**
+- `api/notes_api.py`
+  - `limit` now accepts ASCII digits only: `lim.isascii() and lim.isdigit()`. `limit=%C2%B2` gets `400 BAD_REQUEST` with `field: "limit"`, the same answer as every other bad `limit`, with the same short cache.
+  - `_answer` has a catch-all `except Exception` after the `NotesError` branch. It calls `_internal_error()`, which writes the traceback to stderr (Vercel's logs) and returns `503 UNAVAILABLE` "The notes service had an error; try again shortly." in the usual contract with `no-store` on both the browser and the CDN header. The body carries no exception type, message or path.
+  - `handler.do_GET` wraps `answer()` in the same catch-all, so an error in the request parsing around it also gets the generic answer.
+  - The unknown-parameter check from item 8 (`PARAMS`) is unchanged.
+- `api/edge_api.py`: `handler.do_GET` catches any exception from `answer()`, logs the traceback to stderr and sends `503 {"ok":false,"error":{"code":"UNAVAILABLE",...}}` with the usual `private, no-store`, nosniff, CORS and Vary headers. A caller without a key still gets the 401 first, because `_beta.check` runs before any data work, so the 503 never tells an outsider anything.
+- `api/_beta.py`: `check` no longer returns early.
+  - A missing or malformed key is replaced by a 43-character dummy. That dummy is hashed and compared against every entry, exactly like a well-formed key.
+  - The result is forced to `None` unless the real key was well formed, so the outcome is unchanged: only a listed, well-formed key is admitted.
+  - An empty allowlist still loops over nothing. Nothing can be learned from that remotely, as the report explains.
+
+**Verified** (throwaway script, fake keys only, 19-entry fake allowlist, then deleted)
+- `notes_api.answer("a=Vitality&b=MOUZ&limit=%C2%B2")` returned `400 {"code":"BAD_REQUEST","message":"limit must be an integer from 1 to 24.","field":"limit"}`. `limit=5` still returned 200.
+- I patched `NT.get_notes` to raise `RuntimeError("C:\secret\path")`. The result was `503`, the generic `UNAVAILABLE` body, `('no-store','no-store')`, nothing of the path in the body, and the traceback on stderr. A forced error in either handler's `do_GET` gave the generic 503 JSON: `private, no-store` from edge_api and `no-store` / `no-store` from notes_api.
+- `edge_api` with no header, `Bearer abc`, `Basic <key>`, an unknown well-formed key and a revoked key returned the same status, headers and body in all five cases (`401`, `WWW-Authenticate: Bearer realm="faceoff-beta"`, the same 93-byte body). A valid key still returned 200.
+- Timing: I ran 20,000 `_beta.check()` calls per case, interleaved in random order. The medians were 22.4 µs for none, short and Basic, and 22.5 µs for unknown, revoked and valid. Before the fix the gap was about 4 µs; it is now within noise.
+- `checks/header_trust.py`: OK. `tests.test_notes_api`: OK. Full suite: 180 tests OK (6 skipped).
+
+**Deliberately not done**
+- Fix-plan step 4: trimming `found`/`supported`/`fields` from `BAD_SCHEMA` / `MISSING_FIELDS`. These fire only on a broken deploy and reveal nothing that matters. It was optional and outside the files for this item.
+- Step 5: a `checks/api_errors.py` guardrail. This would be a new check, and CLAUDE.md asks for none unless Jack wants one. It would also need a new step to run it, unless it is folded into an existing check.
+- Rate limiting: covered by the rate-limiting / DoS item, not this one.
+
+**For Jack**: after the push, check live with the commands in the hand-off. If Vercel's bot challenge answers 403 to curl, as it did during the audit, run them from a browser session or allow them through the challenge.

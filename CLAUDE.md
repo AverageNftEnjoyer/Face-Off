@@ -107,6 +107,15 @@ square of the team count.
   unless Jack asks (docs/security/09-prompt-injection.md). AI-written facts are
   checked before use: approved source sites only (`notes_facts.SOURCE_HOSTS`),
   plain short names, nothing raw published.
+- Everything in the page, the bundle and every published file is public. A link to
+  another site built from data goes through the template's `extHref(url, kind)`
+  allowlist, and a new scraped URL field is validated where it is ingested
+  (`events.safe_vod`; `checks/page_smoke.py`). A new `?query` switch goes in
+  `public_files.QUERY_SWITCHES` and may only take localhost values or display options.
+- Server-side fetches go through `collectors/netsafe.py` (https, fixed hosts, no
+  redirect to another host); file paths taken from data stay inside their folder
+  (`data/raw/media/` for images, `data/` for the data sync). Every response keeps
+  the anti-framing headers of `vercel.json` (`checks/header_trust.py`).
 - Don't add tests to the suite. Check a change once with a throwaway script
   in your own scratch space, then delete it. Never pin exact values from live
   data (counts, records, dates) in `tests/`: they go stale with the next

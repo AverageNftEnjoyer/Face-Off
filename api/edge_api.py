@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -26,6 +27,7 @@ import _beta  # noqa: E402
 
 ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://faceoffcs.com")
 DENIED = {"ok": False, "error": {"code": "BETA_ONLY", "message": "This endpoint is for beta testers only."}}
+FAILED = {"ok": False, "error": {"code": "UNAVAILABLE", "message": "The service had an error; try again shortly."}}
 
 
 def answer(headers):
@@ -58,7 +60,12 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(raw)
 
     def do_GET(self):
-        self._send(*answer(self.headers))
+        try:
+            status, body = answer(self.headers)
+        except Exception:   # a bug: traceback to stderr (Vercel's logs), a generic body to the client
+            traceback.print_exc(file=sys.stderr)
+            status, body = 503, FAILED
+        self._send(status, body)
 
     do_HEAD = do_GET
 

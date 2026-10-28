@@ -214,3 +214,68 @@ Nothing needs fixing today. These are the guardrails that keep it that way, in o
 - Claude Code source map leak analysis (March 2026): https://noqta.tn/en/blog/claude-code-source-map-leak-analysis-2026
 - DevOps Daily, Claude Code source leaked via npm source maps: https://devops-daily.pages.dev/posts/claude-code-source-leak-what-devops-engineers-should-learn
 - Vercel docs, Build Logs and Source Protection: https://vercel.com/docs/projects/overview
+
+## Resolution (2026-10-28)
+
+**Status: fixed (guardrail in place; nothing was exposed).**
+
+What was already covered (item 2, `checks/public_files.py` + `checks/secret_scan.py`), which
+runs at the end of the Vercel build, in `ci.yml` and in the pre-push hook:
+- Fix plan step 1, files: only allowlisted site files may be published (`index.html`,
+  `status.json`, images/fonts under `img/`, JSON under `pairs/`, `notes/`, `ctx/`, `sim/`), so a
+  `.map`, `.py`, `.env`, `.md`, `.sql`, `.pem` or `.key` file already fails the build, as does any
+  dot-file or dot-folder.
+- Fix plan step 1, keys: `secret_scan.PATTERNS` (Postgres URL with password, Neon `npg_`,
+  `sk-`/`sk-ant-`/`sk-proj-`, GitHub tokens, `AKIA`, private keys, Discord webhooks, Vercel
+  deploy hooks) and the literal value of every secret env var present at build time
+  (`DATABASE_URL` and its password alone, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+  `FACEOFF_BETA_KEYS`, ...), printing only the variable name.
+
+What was added for this item (`checks/public_files.py`, new `page_leaks`, rule 5 in the
+docstring), on every published `.html` and `.json` file:
+- a `//# sourceMappingURL=` / `//# sourceURL=` (or `/*# ... */`, `//@`) reference fails;
+- a `debugger;` statement in the page fails;
+- browser-side key shapes the commit scan lacks (`PAGE_KEYS`): JWT (`eyJ..eyJ..`), Google API
+  key (`AIza` + 35), Stripe secret/restricted key (`sk_live_`/`rk_live_`/`_test_`), Slack token
+  (`xox?-`);
+- every URL query switch the page reads (`URLSearchParams(...).get/has/getAll("name")`) must be
+  in `QUERY_SWITCHES` (today only `notesapi`, the localhost-pinned dev override), so a new
+  `?flag=` switch is reviewed before it ships (Fix plan step 4).
+
+Verification (actual results):
+- Rebuilt: `build_bundle.py`, `build_viewer.py out/index.html` (4,269,664 bytes, gzip -9
+  899,365), `page_smoke.py`: OK. `python checks/public_files.py out`: OK, 1,739 files, 3.3 s.
+- Planted, in a scratch copy only: a `sourceMappingURL`, a `sourceURL` inside a lazy JSON, an
+  `app.js.map` file, `debugger;`, a `?admin` switch, a fake JWT, Google, Stripe, Slack and
+  `sk-ant-` key. The check failed with 10 problems, one per plant, each with file and line;
+  `?notesapi`, `el.debugger` and `my_debugger` were correctly not flagged. Scratch deleted.
+- `python -m unittest discover -s tests`: 180 tests OK (6 skipped).
+- Live page (`https://faceoffcs.com/`, 200, 4,259,768 bytes; 9 requests in total) and the new
+  `out/index.html`, same scan: 0 `sourceMappingURL` / `sourceURL` / `.map` references, 0 key
+  shapes (all `secret_scan` and `PAGE_KEYS` patterns), 0 `postgres://`, `neon.tech`,
+  `DATABASE_URL`, `FACEOFF_*`, `VERCEL_*`, `process.env`, 0 `TODO`/`FIXME`/`XXX`/`HACK`,
+  `console.log`, `debugger`, `debug`; no gated Live Edge field. `api.openai.com` /
+  `api.anthropic.com` no longer appear (the BYOK chat was removed in b4bc9b0). Only external-looking
+  script: `/_vercel/insights/script.js` (first party). Only email: the public contact. `/api/`
+  paths named: `/api/edge_api` (gated by `_beta.check` on the server), `/api/notes_api`
+  (public notes), and `discord.com/api/webhooks/...` as an input placeholder.
+  `/index.html.map`, `/index.js.map`, `/status.json.map`: 404. `/_src`: 307 to
+  `vercel.com/deployments/.../source` (Vercel login).
+
+What a visitor can read today: the whole hand-written page script and CSS, comments included
+(file and doc names such as `api/notes_api.py`, 5 `docs/...` paths), the public model data, the
+`/api/edge_api` and `/api/notes_api` URLs and the `?notesapi=` localhost override. None of it is
+a secret or a gate.
+
+Deliberately not done:
+- Comments are not stripped (Fix plan step 3: risky regex surgery on hand-written JS, hides
+  nothing). No template edit was needed.
+- No new script `checks/public_leak.py`: the existing `public_files.py` already runs in all three
+  places, so the new checks went into it (no new workflow step, no extra Actions minutes).
+- `PAGE_KEYS` stay in `public_files.py` rather than `secret_scan.PATTERNS`, since only the
+  published-output check was in scope; moving them into `secret_scan` later would also cover commits.
+
+For Jack: confirm in the Vercel dashboard (Project, Settings, Security) that "Build Logs and
+Source Protection" is on (`/_src` redirects to a Vercel login, which suggests it is). The rule
+"everything in the page is public; server keys only in `api/` env or Actions secrets; gates only
+in `api/`" is proposed for CLAUDE.md / ARCHITECTURE.md (Fix plan step 2).

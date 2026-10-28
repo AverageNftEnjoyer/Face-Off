@@ -26,7 +26,10 @@ Checks:
     its script hashes equal every inline script, every <script src> is the
     site's own, no <link> or <iframe> points elsewhere, and every host the
     policy allows is in ALLOWED_ORIGINS (a new third party is approved there,
-    with a Privacy Policy update).
+    with a Privacy Policy update);
+  * links built from data are safe (docs/security/19-open-redirect.md): every
+    `vod` / `source_url` in the inlined data and the lazy notes/ctx/pairs/sim
+    files is https on an allowed host, and no string there is a javascript: URL.
 
 USAGE (repo root):  python checks/page_smoke.py public/index.html
 Stdlib only.
@@ -80,6 +83,7 @@ def check(path):
         errs.append("no inline script")
         return errs
     errs += third_party(html, scripts)
+    errs += data_links(html, os.path.dirname(os.path.abspath(path)))
     node = shutil.which("node")
     if not node:
         msg = "node not found: the page script was not syntax-checked"
@@ -127,6 +131,85 @@ def third_party(html, scripts):
             errs.append(f"a <link> points at another site: {href}")
     if re.search(r"<iframe\b", html, re.I):
         errs.append("the page contains an <iframe>")
+    return errs
+
+
+# Links built from scraped or AI-written data (docs/security/19-open-redirect.md): a `vod` must be https on
+# events.VOD_HOSTS, a `source_url` https on a notes source site (notes_facts.SOURCE_HOSTS or a subdomain),
+# and no string in the page's data or its lazy JSON files may hold a javascript:/vbscript: URL.
+_DATA_CONSTS = ("DATA", "IMG", "FIXTURES", "RESULTS", "META", "NOTES")
+_LAZY_DIRS = ("notes", "ctx", "pairs", "sim")
+
+
+def _link_hosts():
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import paths  # noqa: F401  (puts every code folder on sys.path)
+    import events
+    import notes_facts
+    return events.VOD_HOSTS, tuple(sorted({h for hs in notes_facts.SOURCE_HOSTS.values() for h in hs}))
+
+
+def _bad_link(key, val, vod_hosts, src_hosts):
+    from urllib.parse import urlsplit
+    if val is None:
+        return False
+    if not isinstance(val, str):
+        return True
+    try:
+        p = urlsplit(val)
+        host, port = (p.hostname or ""), p.port
+    except ValueError:
+        return True
+    if p.scheme != "https" or port is not None or p.username is not None or p.netloc.lower() != host:
+        return True
+    if key == "vod":
+        return host not in vod_hosts
+    return not any(host == h or host.endswith("." + h) for h in src_hosts)
+
+
+def data_links(html, out_dir):
+    """-> problems with links in the page's data and its lazy notes/ctx/pairs/sim files."""
+    vod_hosts, src_hosts = _link_hosts()
+    errs, seen = [], set()
+    # the page's own allowlist (template EXT_HOSTS) must match the build's, or the two would drift
+    for kind, want in (("vod", set(vod_hosts)), ("src", set(src_hosts))):
+        m = re.search(rf"^const EXT_HOSTS = \{{.*?\n\s*{kind}: \[([^\]]*)\]", html, re.M | re.S)
+        if m and set(re.findall(r'"([^"]+)"', m.group(1))) != want:
+            errs.append(f"the page's EXT_HOSTS.{kind} differs from the build's list ({'events.VOD_HOSTS' if kind == 'vod' else 'notes_facts.SOURCE_HOSTS'})")
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("vod", "source_url") and _bad_link(k, v, vod_hosts, src_hosts):
+                    seen.add(f"{where}: {k} {str(v)[:80]!r} is not https on an allowed host")
+                walk(v, where)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, where)
+        elif isinstance(o, str):
+            flat = "".join(c for c in o if c > " ").lower()
+            if "javascript:" in flat or "vbscript:" in flat:
+                seen.add(f"{where}: a javascript:/vbscript: URL {o[:80]!r}")
+
+    for name, blob in re.findall(rf"^const ({'|'.join(_DATA_CONSTS)}) = (.*);$", html, re.M):
+        try:
+            walk(json.loads(blob), name)
+        except ValueError:
+            if re.search(r"(java|vb)script\s*:", blob, re.I):
+                seen.add(f"{name}: contains javascript:")
+    for d in _LAZY_DIRS:
+        for root, _, files in os.walk(os.path.join(out_dir, d)):
+            for fn in files:
+                if fn.endswith(".json"):
+                    p = os.path.join(root, fn)
+                    try:
+                        with open(p, encoding="utf-8") as f:
+                            walk(json.load(f), os.path.relpath(p, out_dir).replace(os.sep, "/"))
+                    except (OSError, ValueError) as e:
+                        seen.add(f"{os.path.relpath(p, out_dir)}: unreadable ({e})")
+    errs += sorted(seen)[:20]
+    if len(seen) > 20:
+        errs.append(f"... and {len(seen) - 20} more bad links")
     return errs
 
 
