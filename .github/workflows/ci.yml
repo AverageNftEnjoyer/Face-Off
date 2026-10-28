@@ -9,7 +9,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["data/raw/media/**", "viewer/assets.json"]   # the refresh bots' image commits have their own gates
+    # the refresh bots' image commits have their own gates; a push of only docs runs nothing
+    # (Actions minutes, docs/security/08-sms-pumping.md); the next code push checks ARCHITECTURE.md
+    paths-ignore: ["data/raw/media/**", "viewer/assets.json", "docs/**", "**/*.md"]
   pull_request:
   workflow_dispatch: {}
 
@@ -22,19 +24,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       # the data lives in Neon (db/datastore.py): the refreshes' cached working copy, then
       # exactly what Neon holds (secrets are not given to pull requests from forks)
       - name: Install the Postgres driver
-        run: python -m pip install -r requirements.txt
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
 
       - name: Restore the data working copy
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             data/
@@ -45,14 +47,14 @@ jobs:
       - name: Pull the data from Neon
         run: python db/datasync.py pull --reset
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}
 
       - name: Tests
         run: python -m unittest discover -s tests
 
       - name: Build the bundle, the page and the team context files
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # context/context_export.py reads the context store (as the daily refresh does)
+          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}   # context/context_export.py reads the context store (as the daily refresh does)
         run: |
           python viewer/build_bundle.py viewer/data-bundle.json
           python viewer/build_viewer.py public/index.html
@@ -61,6 +63,15 @@ jobs:
 
       - name: Page smoke check (the page script parses, the data is inlined)
         run: python checks/page_smoke.py public/index.html
+
+      - name: Header trust check (no request header decides access; no Next.js / middleware)
+        run: python checks/header_trust.py
+
+      - name: Public files check (only site files are published, no credentials in them)
+        run: python checks/public_files.py public
+
+      - name: Secret scan (no credential in any tracked file)
+        run: python checks/secret_scan.py
 
   # The Postgres stores against a real database: the prediction ledger (ADR-L4: the chain
   # across stores, the append-only guards, idempotency, the checkpoint), the context store
@@ -83,19 +94,19 @@ jobs:
       DATABASE_URL: postgresql://faceoff_ci@localhost:5432/faceoff
       FACEOFF_PG_TESTS: "1"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Install the Postgres driver
-        run: python -m pip install -r requirements.txt
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
 
       # some of these tests read the data working copy (data/matches.json ...): the same
       # restore + pull as the check job, from Neon (the job's own DATABASE_URL is the throwaway service)
       - name: Restore the data working copy
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             data/
@@ -106,7 +117,7 @@ jobs:
       - name: Pull the data from Neon
         run: python db/datasync.py pull --reset
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}
 
       - name: Ledger and database tests on Postgres
         run: python -m unittest -v tests.test_prediction_ledger tests.test_db_pipeline tests.test_db_schema tests.test_context_plane.TestContextStorePostgres

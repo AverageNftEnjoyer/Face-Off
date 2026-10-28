@@ -9,6 +9,7 @@ and list them here.
 | [`HANDOFF.md`](HANDOFF.md) | Current state, decisions, next steps: read first in a new session |
 | [`live-edge/`](live-edge/) | Model vs Polymarket (beta): the plan, one doc per finished sub-prompt, the Terms research |
 | [`research/`](research/) | Experiments and their findings, including closed branches; one doc per study, dated |
+| [`security/`](security/) | The 20-item security audit (2026-10-27): [README](security/README.md) has the status of each item and **the rules the user system must follow from day one**; one report per item |
 | [`architecture/`](architecture/) | Decision records (ADRs) and design contracts: data planes, context plane, prediction ledger |
 | [`database/`](database/) | Neon: where the data lives, the Postgres contracts, archived reports |
 | [`pipeline/`](pipeline/) | The data pipeline: collectors, refresh order, lower-tier results |
@@ -38,6 +39,8 @@ and list them here.
 - [inplay-model-2026-10-27.md](research/inplay-model-2026-10-27.md): in-play model (W7), P(series | map score) learned from real series against the independent-maps rule, pre-registered; failed (no state improves; map-1 winners +2.7 points over independent maps); market comparison pending W2
 - [player-ratings-2026-10-27.md](research/player-ratings-2026-10-27.md): player ratings from results (W8), a plus-minus over the five who played, tested against team Elo, pre-registered; failed (players alone match Elo, blended into Elo −0.0027 log loss, not significant; roster changes too rare to judge)
 - [model-overhaul-2026-10-27.md](research/model-overhaul-2026-10-27.md): the model overhaul (O2): learned pre-match models (elastic net, LightGBM, stack, market blend) on 146 point-in-time features, nested walk-forward against the shipped engine, Elo and the market close, backdated over every held-out match; pre-registered; failed (no candidate beats the engine or Elo; the market beats all; a model-market blend puts about zero weight on the model)
+- [build-time-2026-10-27.md](research/build-time-2026-10-27.md): why the Vercel build took ~8 min (two fixed 200-step bisections in the predictor, ~70% wasted) and the fix (stop when a step changes nothing; bundle 82 s -> 38 s, simulator 82 s -> 34 s locally, every output byte-identical), with the savings left (prebuilt deploys from Actions first)
+- [build-once-2026-10-27.md](research/build-once-2026-10-27.md): build the site once: the daily refresh and the notes workflows upload the site they built to Vercel as a prebuilt deployment (Vercel CLI, Build Output API v3) instead of calling the deploy hook; the secrets to create, the fallback to the hook, how to verify after the push and how to roll back
 - [map-markets-and-lower-tiers-2026-10-26.md](research/map-markets-and-lower-tiers-2026-10-26.md): map 1 markets add ~79 S/A comparisons a month and the market wins there too; no lower-tier calls exist to compare (ADR-001)
 
 **Architecture** (`architecture/`)

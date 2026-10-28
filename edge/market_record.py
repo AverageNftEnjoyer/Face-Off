@@ -13,8 +13,9 @@ ONE PASS (no loop of its own; the daily and live refresh workflows run it):
      quiet live run never wakes Neon. With --live (the 15-minute live refresh) the gate is the
      closing window and the match itself only: a match starting within WINDOW_BEFORE hours or
      started within BOOK_BACK. --force skips the gate.
-  1. Schema: migrate.migrate (a re-run applies nothing), so the recorder never waits for
-     another step to apply its tables; then the tables and columns it writes are checked.
+  1. Schema: migrate.ensure (production is only checked: the refresh's first step applies
+     migrations as the owner, docs/security/06-open-database.md); then the tables and columns
+     it writes are checked.
   2. Mapping: edge/market_map.py's plan, written to market_map as deltas. The daily refresh maps
      from the bundle; the live refresh maps from the working copy's events (viewer/events
      .discover, the same events the bundle is built from) and only adds rows or fills unmapped
@@ -326,10 +327,10 @@ def summary(s, dry_run):
 
 
 def _schema(conn):
-    """Step 1: apply pending migrations, then -> what the recorder needs and is still missing."""
+    """Step 1: the schema is current (migrate.ensure), then -> what the recorder needs and is still missing."""
     import migrate
     try:
-        applied = migrate.migrate(conn)
+        applied = migrate.ensure(conn)
         if applied:
             _say(f"applied migration(s) {', '.join(applied)}")
     except pgconn.DBError as e:

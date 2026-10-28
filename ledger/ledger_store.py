@@ -63,7 +63,7 @@ def _conn():
         return c
     try:
         c = pgconn.connect()
-        migrate.migrate(c)
+        migrate.ensure(c)             # checks production, migrates a test schema (db/migrate.py)
     except pgconn.DBUnavailable as e:
         raise LedgerUnavailable(f"prediction ledger database unavailable: {e}") from None
     _CONN[key] = c

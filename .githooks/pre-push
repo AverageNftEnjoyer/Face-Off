@@ -5,10 +5,13 @@
 # Enabled per clone with: git config core.hooksPath .githooks
 set -e
 cd "$(git rev-parse --show-toplevel)"
+python checks/secret_scan.py --hook          # reads git's ref list on stdin: every line the push adds
+python checks/header_trust.py > /dev/null
 [ -f viewer/data-bundle.json ] || python viewer/build_bundle.py viewer/data-bundle.json
 tmp="$(mktemp -d)"
 python viewer/build_viewer.py "$tmp/index.html" > /dev/null
 python checks/page_smoke.py "$tmp/index.html"
 python context/context_export.py "$tmp" > /dev/null
 python viewer/sim_build.py "$tmp" --check > /dev/null
+python checks/public_files.py "$tmp" > /dev/null
 rm -rf "$tmp"

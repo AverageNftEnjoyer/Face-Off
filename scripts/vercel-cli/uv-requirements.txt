@@ -1,0 +1,6 @@
+# uv for `vercel build` (scripts/deploy-site.sh): @vercel/python installs the api/ functions'
+# requirements with uv and pins 0.10.11 itself (UV_VERSION in the CLI's @vercel/python 24.0.1).
+# Exact version, every wheel by hash (Linux x86_64 runner; Windows for a local dry run).
+uv==0.10.11 \
+    --hash=sha256:a0b807dcb997f44f9bbe3e8b99429a07d7c4b6e7bee39573d92c3a84170f18cf \
+    --hash=sha256:2a2663b6e02890aa3f57e14166d5dad67249208cdc0d4d3623915b437a7b0524

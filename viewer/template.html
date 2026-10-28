@@ -1,12 +1,11 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<!--__CSP__-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faceoff Analytics</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FF7D6'/%3E%3Cstop offset='.55' stop-color='%232FD4A2'/%3E%3Cstop offset='1' stop-color='%231A9DBF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10.5 3H31l-2.6 6.5H8z' fill='url(%23g)'/%3E%3Cpath d='M6.6 11.5h7.1L7.4 29H.3z' fill='url(%23g)'/%3E%3Cpath d='M14.6 13.5h11.6l-2.4 5.6H12.4z' fill='url(%23g)' opacity='.8'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&display=swap">
+<!--__FONTS__-->
 <style>
 /* Layout: a CS2-HUD style event hub. Dark slate panels like the in-game menus;
    the two sides of every matchup are coloured by CS2's own factions
@@ -1497,42 +1496,11 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .tdlg-h h2 { font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: 1.5rem; }
 .pick:not(.tm)[aria-pressed="true"] { background: var(--raise); }
 
-/* ---------- Ask Faceoff chat, settings and alerts ---------- */
+/* ---------- alert settings ---------- */
 .hbtn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; margin-left: .5rem; padding: 0;
   background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
-.hbtn:hover, .hbtn:focus-visible { color: var(--text); border-color: var(--line2); background: var(--raise); }
+.hbtn:hover, .hbtn:focus-visible { color: #fff; outline: none; }   /* colour only, never a box (CLAUDE.md) */
 .hbtn .ico { width: 1.25rem; height: 1.25rem; }
-.chat-fab { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
-  display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1rem; border-radius: 999px; cursor: pointer;
-  background: var(--acc); color: #04130E; border: 0; font: inherit; font-weight: 800; font-size: var(--s-1);
-  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08) inset; }
-.chat-fab:hover { filter: brightness(1.08); }
-.chat-fab .ico { width: 1.15rem; height: 1.15rem; stroke: currentColor; }
-.chat-fab[aria-expanded="true"], .chat-fab[hidden] { display: none; }
-.chat { position: fixed; z-index: 70; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
-  width: min(27rem, calc(100vw - 32px)); height: min(40rem, 78vh); display: flex; flex-direction: column; min-height: 0;
-  background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; overflow: hidden;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
-.chat[hidden] { display: none; }
-.chat-h { display: flex; align-items: center; gap: .25rem; padding: .6rem .6rem .6rem .9rem; border-bottom: 1px solid var(--line); background: var(--bg); }
-.chat-h b { font-size: var(--s0); white-space: nowrap; }
-.chat-h .chat-sub { margin-right: auto; margin-left: .5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chat-h .hbtn { margin-left: 0; }
-.chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: .8rem .9rem; display: flex; flex-direction: column; gap: .6rem; overscroll-behavior: contain; }
-.cmsg { max-width: 92%; padding: .55rem .75rem; border-radius: 12px; font-size: var(--s-1); line-height: 1.45; overflow-wrap: anywhere; }
-.cmsg.u { align-self: flex-end; background: var(--acc-deep); color: var(--text); border-bottom-right-radius: 4px; }
-.cmsg.a { align-self: flex-start; background: var(--raise); border-bottom-left-radius: 4px; }
-.cmsg.err { align-self: stretch; max-width: none; background: color-mix(in srgb, var(--loss) 18%, var(--bg)); border: 1px solid color-mix(in srgb, var(--loss) 50%, var(--line)); }
-.cmsg ul { margin: .3rem 0; padding-left: 1.1rem; }
-.cmsg .cursor::after { content: ""; display: inline-block; width: .5rem; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--acc); animation: pulse 1s steps(2) infinite; }
-.chat-sugg { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chat-sugg button { background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: 999px; padding: .35rem .7rem; font: inherit; font-size: .78rem; cursor: pointer; text-align: left; }
-.chat-sugg button:hover { border-color: var(--acc); }
-.chat-f { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem .7rem; border-top: 1px solid var(--line); background: var(--bg); }
-.chat-f textarea { flex: 1; min-width: 0; resize: none; max-height: 7rem; background: var(--panel); color: var(--text); border: 1px solid var(--line2);
-  border-radius: 10px; padding: .55rem .65rem; font: inherit; font-size: var(--s-1); line-height: 1.35; }
-.chat-f textarea:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.chat-note { margin: 0; padding: 0 .9rem .6rem; background: var(--bg); font-size: .68rem; color: var(--dim); }
 .sdlg { width: min(30rem, calc(100vw - 24px)); max-height: min(44rem, calc(100vh - 24px)); padding: 0; border: 1px solid var(--line2); border-radius: 14px;
   background: var(--panel); color: var(--text); overflow: hidden; }
 .sdlg.narrow { width: min(22rem, calc(100vw - 24px)); }
@@ -1542,11 +1510,6 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .sdlg-h { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem .75rem 1.25rem; }
 .sdlg-h h2 { margin: 0; font-size: var(--s1); }
 .sdlg-h .hbtn { margin: 0; }
-.sdlg-tabs { display: flex; gap: .25rem; padding: 0 1.25rem; border-bottom: 1px solid var(--line); }
-.sdlg-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; font-weight: 700; padding: .55rem .75rem; margin-bottom: -1px; cursor: pointer; }
-.sdlg-tabs button:hover { color: var(--text); }
-.sdlg-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--acc); }
-.sdlg-tabs button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; border-radius: 6px 6px 0 0; }
 .sdlg-b { padding: 1.1rem 1.25rem .6rem; overflow-y: auto; min-height: 0; display: grid; gap: 1rem; align-content: start; }
 .sdlg .pan { display: grid; gap: 1rem; }
 .sdlg .pan[hidden] { display: none; }
@@ -1571,11 +1534,6 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .sdlg .sw .st { margin-left: auto; }
 .sdlg fieldset.how { margin: 0; padding: .6rem .85rem .8rem; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: .1rem; }
 .sdlg fieldset.how legend { padding: 0 .35rem; }
-.sdlg .adv { border-top: 1px solid var(--line); padding-top: .8rem; display: grid; gap: .9rem; }
-.sdlg .adv > summary { cursor: pointer; color: var(--dim); font-size: var(--s-1); font-weight: 700; list-style: none; }
-.sdlg .adv > summary::before { content: "\25B8"; display: inline-block; margin-right: .45rem; transition: transform .15s; }
-.sdlg .adv[open] > summary::before { transform: rotate(90deg); }
-.sdlg .adv[open] > summary { margin-bottom: .1rem; }
 .sdlg .st { font-size: .74rem; color: var(--dim); line-height: 1.3; }
 .sdlg .st.ok { color: var(--win); }
 .sdlg .st.bad { color: var(--loss); }
@@ -1589,10 +1547,8 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .sdlg .lnk { background: none; border: 0; padding: 0; color: var(--dim); font: inherit; font-size: .78rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .sdlg .lnk:hover, .sdlg .lnk.armed { color: var(--loss); }
 @media (max-width: 640px) {
-  .chat { right: 0; left: 0; bottom: 0; width: auto; height: 82vh; border-radius: 14px 14px 0 0; }
   .sdlg .g2 { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { .cmsg .cursor::after { animation: none; } }
 /* ---------- v9: header actions, footer strip, and the home dashboard ----------
    The home page follows the owner's dashboard mockup: a navy-teal base, compact
    bordered panels, condensed upper-case panel titles with a teal icon, and every
@@ -1655,7 +1611,6 @@ header.top { background: rgba(7, 17, 23, .94); }
 .sf-live { display: inline-flex; align-items: center; gap: .45rem; color: var(--win); }
 .sf-live i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--win); box-shadow: 0 0 8px var(--win); }
 .sf-tag { margin-left: auto; letter-spacing: .18em; }
-body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem); }
 .sf-tos { background: none; border: 0; padding: .2rem 0; font: inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--text);
   cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); }
 .sf-tos:hover { color: var(--acc); text-decoration-color: var(--acc); }
@@ -1674,9 +1629,6 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 .tos-eff { color: var(--dim); font-size: .72rem; letter-spacing: .04em; }
 .tos-caps { font-size: .74rem; letter-spacing: .01em; }
 /* the policy popups close from the X alone: a bare icon, white on hover, no box */
-.sdlg.tos .sdlg-h .hbtn, .sdlg.tos .sdlg-h .hbtn:hover, .sdlg.tos .sdlg-h .hbtn:focus-visible { border-color: transparent; background: none; box-shadow: none; outline: none; }
-.sdlg.tos .sdlg-h .hbtn { color: var(--dim); }
-.sdlg.tos .sdlg-h .hbtn:hover, .sdlg.tos .sdlg-h .hbtn:focus-visible { color: #fff; }
 /* the acceptance bar (clickwrap): a strip along the bottom of the screen, shown on every visit until "Agree" */
 .tos-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; border-top: 1px solid var(--line2); background: var(--panel);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); padding: .7rem var(--gut) calc(.7rem + env(safe-area-inset-bottom, 0px)); }
@@ -1686,7 +1638,6 @@ body:has(.chat-fab:not([hidden])) .sf-in { padding-right: max(var(--gut), 11rem)
 .tos-bar .lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .tos-bar .btn { flex: none; color: var(--text); padding: .45rem 1.1rem; }
 body:has(.tos-bar:not([hidden])) { padding-bottom: 5rem; }
-body:has(.tos-bar:not([hidden])) .chat-fab { bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)); }
 
 /* the home page's own palette: a navy-teal base (other pages keep theirs) */
 body {
@@ -4065,80 +4016,14 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   </div>
 </div>
 
-<button type="button" class="chat-fab" id="chatFab" hidden aria-label="Ask Faceoff, the assistant" aria-expanded="false" aria-controls="chat">
-  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
-  <span>Ask Faceoff</span>
-</button>
-
-<section class="chat" id="chat" role="dialog" aria-label="Ask Faceoff" hidden>
-  <header class="chat-h">
-    <b>Ask Faceoff</b>
-    <span class="chat-sub small dim" id="chatSub">answers from this site's data</span>
-    <button type="button" class="hbtn" id="chatClear" aria-label="Clear the conversation" title="Clear the conversation"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
-    <button type="button" class="hbtn" id="chatSet" aria-label="Open settings" title="Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-    <button type="button" class="hbtn" id="chatClose" aria-label="Close the chat" title="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </header>
-  <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="Conversation"></div>
-  <form class="chat-f" id="chatForm" autocomplete="off">
-    <textarea id="chatIn" rows="1" maxlength="1200" placeholder="Ask about a team, a matchup or a map…" aria-label="Your question" enterkeyhint="send"></textarea>
-    <button type="submit" class="btn" id="chatSend">Send</button>
-  </form>
-  <p class="chat-note">Answers use only this site's data and your own API key. Win chances are model estimates, not betting advice.</p>
-</section>
-
 <dialog class="sdlg" id="setDlg" aria-labelledby="setT">
   <form method="dialog" id="setForm" novalidate>
     <header class="sdlg-h">
-      <h2 id="setT">Settings</h2>
+      <h2 id="setT">Alert settings</h2>
       <button type="button" class="hbtn" id="setX" aria-label="Close settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="sdlg-tabs" role="tablist" aria-label="Settings sections">
-      <button type="button" role="tab" id="tabAi" aria-selected="true" aria-controls="panAi">Assistant</button>
-      <button type="button" role="tab" id="tabAl" aria-selected="false" aria-controls="panAl" tabindex="-1">Alerts</button>
-    </div>
     <div class="sdlg-b">
-      <section id="panAi" role="tabpanel" aria-labelledby="tabAi" class="pan">
-        <div class="g2">
-          <label class="f"><span>Provider</span>
-            <select id="aiProv" name="provider">
-              <option value="anthropic">Anthropic (Claude)</option>
-              <option value="openai">OpenAI or compatible</option>
-            </select>
-          </label>
-          <label class="f"><span>Model</span>
-            <input type="text" id="aiModel" name="model" list="aiModels" autocomplete="off" spellcheck="false">
-            <datalist id="aiModels"></datalist>
-          </label>
-        </div>
-        <div class="f">
-          <label for="aiKey"><span>API key</span></label>
-          <div class="inrow">
-            <input type="password" id="aiKey" name="key" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-            <button type="button" class="btn sm" id="aiKeyShow" aria-pressed="false">Show</button>
-          </div>
-          <small class="st" id="keySt"></small>
-        </div>
-        <label class="sw"><input type="checkbox" id="aiLock"><span>Lock with a passphrase</span></label>
-        <label class="f" id="passRow" hidden><span>Passphrase</span>
-          <input type="password" id="aiPass" autocomplete="new-password" spellcheck="false">
-        </label>
-        <div class="g2">
-          <label class="f"><span>Answer length</span>
-            <select id="aiStyle" name="style"><option value="concise">Concise</option><option value="detailed">Detailed</option></select>
-          </label>
-          <label class="f"><span>Delivery</span>
-            <select id="aiStream" name="stream"><option value="1">Stream live</option><option value="0">When complete</option></select>
-          </label>
-        </div>
-        <details class="adv">
-          <summary>Advanced</summary>
-          <label class="f"><span>Base URL</span>
-            <input type="url" id="aiBase" name="base" autocomplete="off" spellcheck="false" placeholder="Provider default">
-          </label>
-          <label class="sw"><input type="checkbox" id="aiRemember" name="remember"><span>Remember on this device</span></label>
-        </details>
-      </section>
-      <section id="panAl" role="tabpanel" aria-labelledby="tabAl" class="pan" hidden>
+      <section id="panAl" class="pan">
         <div class="f">
           <label for="alAdd"><span>Follow teams</span></label>
           <input type="text" id="alAdd" list="alTeams" autocomplete="off" placeholder="Type a team, press Enter">
@@ -4157,6 +4042,10 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
           <label class="sw"><input type="checkbox" id="alDiscordOn"><span>Discord webhook</span></label>
           <label class="f" id="hookRow" hidden><span>Webhook URL</span>
             <input type="password" id="alDiscord" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…">
+          </label>
+          <label class="sw" id="lockRow" hidden><input type="checkbox" id="alLock"><span>Lock the webhook with a passphrase</span><small class="st" id="hookSt"></small></label>
+          <label class="f" id="passRow" hidden><span>Passphrase</span>
+            <input type="password" id="alPass" autocomplete="new-password" spellcheck="false">
           </label>
         </fieldset>
         <div class="inrow end"><button type="button" class="btn sm" id="alTest">Send test alert</button><small class="st" id="alTestNote"></small></div>
@@ -4187,12 +4076,12 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   <form method="dialog">
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 26, 2026 · Last updated October 26, 2026</p>
+      <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
       <h3>1. Agreement to these Terms</h3>
-      <p>These Terms of Service ("Terms") are a legally binding agreement between you and the owner and operator of Faceoff Analytics ("Faceoff", "we", "us", "our"). They cover your access to and use of faceoffcs.com, its subdomains and mirrors, every page, file, data feed, simulator, chat feature, notification, alert and other feature we provide, and all content shown through them (together, the "Service").</p>
+      <p>These Terms of Service ("Terms") are a legally binding agreement between you and the owner and operator of Faceoff Analytics ("Faceoff", "we", "us", "our"). They cover your access to and use of faceoffcs.com, its subdomains and mirrors, every page, file, data feed, simulator, notification, alert and other feature we provide, and all content shown through them (together, the "Service").</p>
       <p>By opening, browsing or otherwise using any part of the Service, you confirm that you have read, understood and agree to be bound by these Terms and by every policy or notice they refer to. <b>If you do not agree, you may not use the Service and must leave it now.</b> If you use the Service for an organization, you confirm that you have authority to bind it, and "you" includes that organization.</p>
       <p>When you first visit, the Service asks you to confirm that you agree to these Terms. Clicking "Agree", or continuing to use the Service after these Terms have been made available to you, is your acceptance. You acknowledge that you have had the opportunity to read these Terms in full, including <b>Section 21, under which you give up the right to go to court, to a trial by jury and to take part in a class action</b>, and that you accept them knowingly and voluntarily.</p>
 
@@ -4227,11 +4116,10 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Market Data comes from third parties as they publish it and may be delayed, incomplete, thin (few or small offers), matched to the wrong match or market, or wrong. It is shown as it was when we last received it. We do not guarantee that any price was available, or available in any amount, at any time, and Market Data may not reflect the fees, limits or rules that apply to you.</p>
 
       <h3>7. AI-generated content</h3>
-      <p>Some text on the Service, such as match notes and summaries, and the optional "Ask Faceoff" chat, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
-      <p>If you use the chat, your questions and the provider credentials you choose to enter are sent from your browser directly to the third-party AI provider you select. We do not receive or store them, and that provider's own terms and privacy policy govern that exchange. You are responsible for your provider account, your API key, all usage and charges on it, and for not entering personal, confidential or sensitive information.</p>
+      <p>Some text on the Service, such as match notes and summaries, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
 
       <h3>8. Features that run in your browser</h3>
-      <p>Favourites, preferences, alert settings, any passphrase, and any API key or webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
+      <p>Favourites, preferences, alert settings, any passphrase, and any webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
       <p>We cannot see or recover this data. If you lose it (for example, if you clear site data, forget your passphrase or change device), it is gone. Alerts and notifications are best-effort conveniences. They may be late, duplicated, missing or wrong, and you must not depend on them. You are solely responsible for any webhook or destination you configure, including a Discord server, and for anything delivered there.</p>
 
       <h3>9. Acceptable use</h3>
@@ -4277,7 +4165,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 
       <h3>14. Privacy</h3>
       <p>Our <button type="button" class="lnk" data-privacy>Privacy Policy</button> explains what information we collect and how we use it, and is part of these Terms. In short: the Service has no user accounts and does not ask for your name, email or payment details. To understand how the site is used, we use privacy-focused, aggregate page-view analytics provided by our hosting provider. Our hosting and infrastructure providers may also process technical information that browsers send, such as IP address, device and browser type, and pages requested, in order to deliver and secure the Service.</p>
-      <p>Preferences and secrets you enter stay in your browser (Section 8). Your chat questions go directly from your browser to the AI provider you choose (Section 7). Each of those third parties handles information under its own policies.</p>
+      <p>Preferences and secrets you enter stay in your browser (Section 8). Each third-party provider handles information under its own policies.</p>
 
       <h3>15. Third-party links and services</h3>
       <p>The Service may link to or rely on websites, streams, services and data we do not control. We are not responsible for their content, accuracy, availability, policies or practices, and a link is not an endorsement. You use them at your own risk and under their terms.</p>
@@ -4301,7 +4189,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>your use or misuse of the Service or any Content;</li>
         <li>your breach of these Terms or of any law;</li>
         <li>any wager or decision you make;</li>
-        <li>any webhook, key or destination you configure;</li>
+        <li>any webhook or destination you configure;</li>
         <li>your violation of any third party's rights.</li>
       </ul>
       <p>This obligation applies <b>even if the claim, loss or damage is caused in part by the negligence of the Faceoff Parties</b>, but not to the extent it is caused by their fraud, intentional misconduct or reckless conduct. We may assume the exclusive defense of any such matter, and you will cooperate with us.</p>
@@ -4361,7 +4249,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   <form method="dialog">
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 26, 2026 · Last updated October 26, 2026</p>
+      <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4370,13 +4258,13 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>There are no user accounts. We do not ask for your name, email address, phone number or payment details.</li>
         <li>We do not sell your personal information, share it for cross-context behavioral advertising, show ads, or use advertising cookies or tracking pixels.</li>
         <li>We use privacy-focused, cookie-free analytics to count page views. These analytics are not used to identify you.</li>
-        <li>Your preferences and any keys or webhooks you enter are stored in your own browser, not on our servers. The one exception is a Beta Key, which invited beta testers send with their beta requests; we keep only a one-way hash of each Beta Key we issue (Section 2).</li>
+        <li>Your preferences and any Discord webhook address you enter are stored in your own browser, not on our servers. The one exception is a Beta Key, which invited beta testers send with their beta requests; we keep only a one-way hash of each Beta Key we issue (Section 2).</li>
       </ul>
 
       <h3>2. Information we collect</h3>
       <p><b>Technical information sent by your browser.</b> Like every website, the Service receives the information your browser sends with each request. That includes your IP address, browser and device type, operating system, the page requested, the referring page, and the date and time. Our hosting provider processes it to deliver the Service, keep it secure and prevent abuse, and may keep it in short-term server logs. We do not use it to identify you.</p>
       <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
-      <p><b>Fonts.</b> The site's typefaces are loaded from Google Fonts. When your browser downloads them, Google receives your IP address and browser information, under Google's own privacy policy.</p>
+      <p><b>Fonts.</b> The site's typefaces are served from our own site. Your browser does not contact any other company to load them.</p>
       <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
       <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
       <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
@@ -4394,14 +4282,14 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <ul>
         <li>your favourite teams, filters and matchup settings;</li>
         <li>whether you have accepted the Terms of Service (in browser storage and in one first-party cookie named <code>faceoff_tos</code>, kept for up to one year);</li>
-        <li>settings for match alerts and the optional chat feature;</li>
-        <li>any API key or Discord webhook address you choose to enter. Where the Service says so, these are encrypted in your browser with a passphrase only you know;</li>
+        <li>settings for match alerts;</li>
+        <li>a Discord webhook address, if you choose to enter one. It is encrypted in your browser before it is stored, with a key kept on your device or, if you choose, a passphrase only you know;</li>
         <li>a Beta Key, if you enter one on the beta page, so that this device stays connected (browser storage named <code>faceoff.beta</code>). It is sent only with requests to our beta service. "Forget this key" on the beta page removes it.</li>
       </ul>
-      <p>You can delete this information at any time by clearing your browser's site data, or by using "Clear saved data" in Settings. We cannot see or recover it.</p>
+      <p>You can delete this information at any time by clearing your browser's site data, or by using "Clear saved data" in Alert settings. We cannot see or recover it.</p>
+      <p>The Service used to offer an optional AI chat that ran in your browser with an AI provider API key you entered. That feature has been removed. On your next visit, the Service deletes the chat's saved settings from your browser, together with any API key saved with it; if that key was locked with your passphrase together with a Discord webhook, it is deleted the next time you unlock it.</p>
 
       <h3>4. Features that connect you to third parties</h3>
-      <p><b>The AI chat.</b> If you use the optional "Ask Faceoff" chat, your questions, together with relevant data from the site, are sent from your browser directly to the AI provider you select, using your own API key. We do not receive or store these messages. That provider's terms and privacy policy apply.</p>
       <p><b>Alerts.</b> If you turn on alerts, browser notifications are delivered by your browser and operating system. Discord alerts are sent from your browser to the webhook address you provide. Discord's policies apply to anything delivered there.</p>
       <p><b>Links.</b> The Service links to other websites, such as match and player pages. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
 
@@ -4420,7 +4308,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>6. How we share information</h3>
       <p>We share information only as follows:</p>
       <ul>
-        <li><b>Service providers:</b> companies that host and deliver the Service and provide its analytics (currently Vercel), and Google for font delivery. Each processes information to provide its service.</li>
+        <li><b>Service providers:</b> companies that host and deliver the Service and provide its analytics (currently Vercel). Each processes information to provide its service.</li>
         <li><b>Legal requirements:</b> when we believe in good faith that disclosure is required by law, subpoena or court order, or is needed to protect the rights, property or safety of us, our users or others.</li>
         <li><b>Business transfers:</b> as part of a merger, acquisition, financing or sale of all or part of the Service, subject to this Policy.</li>
       </ul>
@@ -5962,7 +5850,7 @@ function viewHome() {
 }
 
 /* ---------------- header: alerts (bell) and this browser's follows (avatar) ----------------
-   No accounts: the bell shows the alert set-up from Settings and the next matches for the
+   No accounts: the bell shows the alert set-up from Alert settings and the next matches for the
    followed teams and tournaments; the avatar lists the followed tournaments, kept in this
    browser only. */
 function followedSoon() {
@@ -5986,7 +5874,7 @@ function viewUser() {
   const rows = evs.map(e => `<li><span class="prow">${evImg(e, "pev")}<a class="pm" href="#e-${e.slug}"><b>${esc(e.name)}</b><span>${esc(span(e.start, e.end))}</span></a>${favBtn(e)}</span></li>`).join("");
   return `<div class="rk us">${pageHead("Profile")}
     <section class="ho-p"><div class="ho-h">${ICON.user}<div><h2>This browser</h2><p>No account needed. What you follow is saved on this device only.</p></div></div>
-      <div class="pbtns"><button type="button" class="btn acc" data-alset="al">Alert settings</button><button type="button" class="btn" data-alset="ai">Settings</button></div></section>
+      <div class="pbtns"><button type="button" class="btn acc" data-alset="al">Alert settings</button></div></section>
     <section class="ho-p"><div class="ho-h">${MC_I.pad}<div><h2>Simulate</h2><p>Call the coming week's matches yourself and see how you do against the model.</p></div></div>
       ${(() => { const ids = Object.keys(PICKS), open = ids.filter(id => MATCH[id] && !MATCH[id].finished).length;
         return `<p>${ids.length ? `${plural(ids.length, "pick")} made${open ? `, ${open} still to play` : ""}. Picks are kept in this browser.` : "No picks yet."}</p>`; })()}
@@ -9617,42 +9505,32 @@ document.addEventListener("keydown", e => {
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#qwrap")) { closeList(); if (!$("#q").value.trim()) closeSearch(false); } });
 window.addEventListener("hashchange", () => closeSearch(true));
 
-/* ---------------- Ask Faceoff: settings, chat and alerts ----------------
-   Everything runs in the visitor's browser. The chat sends one request straight to the LLM
-   provider the visitor chose, with their own key; this site has no server and sees neither.
-   Secrets (the API key and the Discord webhook) are never stored as plain text: they are
-   sealed with AES-GCM through the browser's Web Crypto. By default the encryption key is a
+/* ---------------- alert settings and the webhook vault ----------------
+   Everything runs in the visitor's browser; this site has no server and sees none of it.
+   The one secret, the Discord webhook, is never stored as plain text: it is sealed with
+   AES-GCM through the browser's Web Crypto. By default the encryption key is a
    non-extractable key kept in IndexedDB on this device; with a passphrase it is derived from
    the passphrase (PBKDF2, 310,000 rounds) and nothing on the device can open it without it.
-   The model is given a compact context built from this page's own data. */
+   The browser AI chat that used the visitor's own API key was removed on 2026-10-27; on load
+   this deletes what it left in the browser: its settings key and any API key in the vault. */
 (() => {
-  const AI_KEY = "faceoff.ai.v1", AL_KEY = "faceoff.alerts.v1", VAULT_KEY = "faceoff.vault.v1";
-  const AI_DEF = { provider: "anthropic", model: "claude-sonnet-5-5", base: "", style: "concise", stream: true, remember: true };
+  const AL_KEY = "faceoff.alerts.v1", VAULT_KEY = "faceoff.vault.v1";
+  const OLD_AI_KEY = "faceoff.ai.v1";   // the removed chat's settings; an early version kept the API key here in plain text
   const AL_DEF = { teams: [], lead: 15, results: true, browser: false, discord: false, seen: {}, sent: {}, primed: false };
-  const MODELS = {
-    anthropic: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-4-5-20251001"],
-    openai: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"],
-  };
   const DISCORD_RE = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\//;
   const el = id => document.getElementById(id);
 
   /* ---------- plain settings (no secrets) ---------- */
   const readStore = (area, key) => { try { return JSON.parse(window[area].getItem(key) || "null"); } catch { return null; } };
-  const aiLoad = () => ({ ...AI_DEF, ...(readStore("localStorage", AI_KEY) || {}), ...(readStore("sessionStorage", AI_KEY) || {}) });
-  function aiSave(c) {
-    const { key: _drop, ...plain } = c;
-    const keep = plain.remember ? "localStorage" : "sessionStorage", drop = plain.remember ? "sessionStorage" : "localStorage";
-    try { window[keep].setItem(AI_KEY, JSON.stringify(plain)); window[drop].removeItem(AI_KEY); } catch { /* storage blocked */ }
-  }
   const alLoad = () => ({ ...AL_DEF, ...(readStore("localStorage", AL_KEY) || {}) });
   const alSave = a => { const { discord, ...rest } = a; try { localStorage.setItem(AL_KEY, JSON.stringify({ ...rest, discord: !!discord })); } catch { /* ignore */ } };
 
-  /* ---------- the vault: AES-GCM sealed secrets ---------- */
+  /* ---------- the vault: AES-GCM sealed webhook ---------- */
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = u8 => btoa(String.fromCharCode(...u8));
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const cryptoOk = () => !!(window.isSecureContext && window.crypto && crypto.subtle && window.indexedDB);
-  let secrets = { key: "", webhook: "" };   // opened secrets, in memory only
+  let secrets = { webhook: "" };            // opened secrets, in memory only
   let sessionPass = "";                     // the passphrase while the page is open, never stored
   let vaultMode = "none";                   // none | device | pass
   let locked = false;                       // a passphrase vault that has not been opened yet
@@ -9680,15 +9558,20 @@ window.addEventListener("hashchange", () => closeSearch(true));
   }
   const vaultBlob = () => readStore("localStorage", VAULT_KEY) || readStore("sessionStorage", VAULT_KEY);
   function vaultWipe() { try { localStorage.removeItem(VAULT_KEY); sessionStorage.removeItem(VAULT_KEY); } catch { /* ignore */ } }
-  async function seal(obj, pass, remember) {
+  // no secret left: drop the sealed blob and the device key that opened it
+  function vaultForget() {
+    vaultWipe();
+    if (cryptoOk()) { try { indexedDB.deleteDatabase("faceoff-vault"); } catch { /* ignore */ } }
+    secrets = { webhook: "" }; sessionPass = ""; vaultMode = "none"; locked = false;
+  }
+  async function seal(obj, pass) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const blob = { v: 1, mode: pass ? "pass" : "device", iv: b64(iv) };
     let key;
     if (pass) { const salt = crypto.getRandomValues(new Uint8Array(16)); blob.salt = b64(salt); key = await passKey(pass, salt); }
     else key = await deviceKey(true);
     blob.ct = b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(obj)))));
-    const keep = remember ? "localStorage" : "sessionStorage", drop = remember ? "sessionStorage" : "localStorage";
-    try { window[keep].setItem(VAULT_KEY, JSON.stringify(blob)); window[drop].removeItem(VAULT_KEY); } catch { /* ignore */ }
+    try { localStorage.setItem(VAULT_KEY, JSON.stringify(blob)); sessionStorage.removeItem(VAULT_KEY); } catch { /* ignore */ }
   }
   async function openBlob(blob, pass) {
     const key = blob.mode === "pass" ? await passKey(pass, unb64(blob.salt)) : await deviceKey(false);
@@ -9696,33 +9579,41 @@ window.addEventListener("hashchange", () => closeSearch(true));
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(blob.iv) }, key, unb64(blob.ct));
     return JSON.parse(dec.decode(plain));
   }
+  // keeps only the webhook from an opened vault; one sealed by the removed chat may also hold
+  // an API key, so it is sealed again without it
+  async function takeOpened(o, pass) {
+    secrets = { webhook: o && typeof o.webhook === "string" ? o.webhook : "" };
+    if (o && "key" in o && secrets.webhook) { try { await seal(secrets, pass); } catch { /* left as it was */ } }
+  }
   async function vaultInit() {
-    // one-time move of a key saved as plain text by an earlier version
-    const old = [readStore("localStorage", AI_KEY), readStore("sessionStorage", AI_KEY)].find(o => o && o.key);
+    // the removed chat's settings, plain-text API key included: delete them
+    try { localStorage.removeItem(OLD_AI_KEY); sessionStorage.removeItem(OLD_AI_KEY); } catch { /* ignore */ }
     const oldAl = readStore("localStorage", AL_KEY);
-    const legacy = { key: (old && old.key) || "", webhook: oldAl && typeof oldAl.discord === "string" ? oldAl.discord : "" };
-    const blob = vaultBlob();
+    // one-time move of a webhook saved as plain text by an earlier version
+    const legacyHook = oldAl && typeof oldAl.discord === "string" ? oldAl.discord : "";
+    let blob = vaultBlob();
+    // the vault holds a webhook only while Discord alerts are on; otherwise all it can hold is an old API key
+    if (blob && !(oldAl && oldAl.discord)) { vaultForget(); blob = null; }
     vaultMode = blob ? blob.mode : "none";
     if (blob && cryptoOk()) {
       if (blob.mode === "pass") locked = true;
-      else { try { secrets = { ...secrets, ...(await openBlob(blob)) }; } catch { vaultWipe(); vaultMode = "none"; } }
+      else { try { await takeOpened(await openBlob(blob), ""); } catch { vaultWipe(); vaultMode = "none"; } }
     }
-    if ((legacy.key || legacy.webhook) && cryptoOk() && !locked) {
-      secrets = { key: secrets.key || legacy.key, webhook: secrets.webhook || legacy.webhook };
-      try {
-        await seal(secrets, "", aiLoad().remember);
-        vaultMode = "device";
-        aiSave(aiLoad()); if (oldAl) alSave({ ...AL_DEF, ...oldAl });
-      } catch { /* leave it as it was */ }
+    if (legacyHook && cryptoOk() && !locked) {
+      secrets = { webhook: secrets.webhook || legacyHook };
+      try { await seal(secrets, ""); vaultMode = "device"; alSave({ ...AL_DEF, ...oldAl }); } catch { /* leave it as it was */ }
     }
-    refreshChatState();
   }
   async function unlockWith(pass) {
     const blob = vaultBlob();
     if (!blob) return false;
-    try { secrets = { ...secrets, ...(await openBlob(blob, pass)) }; sessionPass = pass; locked = false; return true; } catch { return false; }
+    let o;
+    try { o = await openBlob(blob, pass); } catch { return false; }
+    sessionPass = pass; locked = false;
+    await takeOpened(o, pass);
+    return true;
   }
-  // asks for the passphrase when the vault is locked; resolves true once the secrets are open
+  // asks for the passphrase when the vault is locked; resolves true once the webhook is open
   function promptUnlock() {
     return new Promise(resolve => {
       const d = el("unlockDlg"), input = el("unlockPass"), msg = el("unlockMsg");
@@ -9734,7 +9625,7 @@ window.addEventListener("hashchange", () => closeSearch(true));
       el("unlockForm").onsubmit = async e => {
         e.preventDefault();
         msg.textContent = "Checking…";
-        if (await unlockWith(input.value)) { refreshChatState(); finish(true); }
+        if (await unlockWith(input.value)) finish(true);
         else { msg.textContent = "That passphrase did not open it."; msg.className = "st msg bad"; input.select(); }
       };
       el("unlockCancel").onclick = () => finish(false);
@@ -9742,15 +9633,10 @@ window.addEventListener("hashchange", () => closeSearch(true));
       input.focus();
     });
   }
-  async function needSecrets() {
-    if (locked && !(await promptUnlock())) return null;
-    return secrets;
-  }
-  const hasKey = () => !!(secrets.key || locked);
 
-  /* ---------- context from the page's own data ---------- */
+  /* ---------- team names for the follow box ---------- */
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  let NAMES = null, PLAYERS = null;
+  let NAMES = null;
   function nameIndex() {
     if (NAMES) return NAMES;
     NAMES = [];
@@ -9759,371 +9645,44 @@ window.addEventListener("hashchange", () => closeSearch(true));
       for (const k of new Set([full, short])) if (k.length >= 2) NAMES.push([k, t]);
     }
     NAMES.sort((a, b) => b[0].length - a[0].length);
-    PLAYERS = {};
-    for (const [t, x] of Object.entries(T)) {
-      for (const p of x.roster || []) {
-        const nm = norm((DATA.players[p.id.toLowerCase()] || {}).name || p.id);
-        const id = norm(p.id);
-        for (const k of [id, nm]) if (k.length >= 3 && !(k in PLAYERS)) PLAYERS[k] = t;
-      }
-    }
     return NAMES;
   }
-  function teamsIn(text) {
-    let q = " " + norm(text) + " ";
-    const out = [];
-    for (const [k, t] of nameIndex()) {
-      const needle = " " + k + " ";
-      if (q.includes(needle)) {
-        if (!out.includes(t)) out.push(t);
-        q = q.split(needle).join("  ");
-      }
-      if (out.length >= 4) return out;
-    }
-    for (const w of q.split(" ")) {
-      const t = w.length >= 3 && PLAYERS[w];
-      if (t && !out.includes(t) && out.length < 4) out.push(t);
-    }
-    return out;
-  }
   const PC = x => (x * 100).toFixed(1) + "%";
-  function fixtureLine(f) {
-    const p = f.prediction;
-    const rc = rfText(rfSides(f.roster_flags, f.team_a, f.team_b));
-    return `${f.day || "TBA"} ${f.event}, ${f.stage}: ${f.team_a} vs ${f.team_b} (Bo${f.best_of}); ${f.team_a} win chance ${PC(p.win_prob_a)}, most likely score ${p.modal_scoreline}${rc ? `; roster caution (not counted in the win chance): ${rc}` : ""}`;
-  }
-  function teamCard(t) {
-    const x = T[t];
-    if (!x) return { team: t, note: "no data" };
-    const maps = Object.entries(x.maps || {}).filter(([, v]) => v && v[1]).sort((a, b) => b[1][1] - a[1][1])
-      .map(([m, v]) => `${m} ${Math.round(v[0] * 100)}% over ${v[1]} played`);
-    return {
-      team: t,
-      elo_rank: x.rank || null,
-      elo: x.elo,
-      series_in_data: x.series,
-      series_won_last_30_days: x.form30 == null ? null : `${Math.round(x.form30 * 100)}% of ${x.n30}`,
-      players: (x.roster || []).map(p => ((DATA.players[p.id.toLowerCase()] || {}).name || p.id) + (p.coach ? " (coach)" : "")),
-      last_results: (x.results || []).slice(0, 6).map(r => `${r.date} ${r.won ? "won" : "lost"} ${r.score} vs ${r.opp} (${r.event})`),
-      maps_last_90_days: maps.slice(0, 8),
-      upcoming: FIXTURES.filter(f => f.team_a === t || f.team_b === t).slice(0, 3).map(fixtureLine),
-      roster_caution_not_counted_in_win_chances: (DATA.rflags.now[t] || []).map(f => f.r),
-    };
-  }
-  function matchupCard(a, b) {
-    let pred = null;
-    try { pred = matchupPred(null, a, b) || null; } catch { /* no pair */ }
-    const out = { team_a: a, team_b: b };
-    if (pred) {
-      const p3 = pFor(pred, 3).p;
-      out.win_chance_best_of_3 = { [a]: PC(p3), [b]: PC(1 - p3) };
-      out.win_chance_best_of_1 = { [a]: PC(pFor(pred, 1).p) };
-      out.win_chance_best_of_5 = { [a]: PC(pFor(pred, 5).p) };
-      out.likely_scores_bo3 = scoreSet(pred, 3).map(x => `${winOf(x) ? a : b} ${scoreFrom(x, winOf(x))}: ${PC(x.p)}`);
-      out.simulated_veto = (pred.veto || []).map(s => s.verb === "decider" ? `decider ${s.map}`
-        : `${s.side === "A" ? a : b} ${s.verb === "bans" ? "bans" : "picks"} ${s.map}`);
-      out.reliability = pred.rel;
-    } else out.note = "no model call for this pair (a team has no lineup or results in the data)";
-    const h = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 6);
-    out.head_to_head_recent = h.map(x => `${x.date}: ${x.winner} won${x.score ? " " + x.score : ""} (${x.event})`);
-    return out;
-  }
-  function buildContext(text, teams) {
-    const ctx = {
-      data_through: META.data_through,
-      note: "win chances are the model's pre-match estimates; elo is a series-level rating",
-      teams: teams.map(teamCard),
-    };
-    if (teams.length >= 2) ctx.matchup = matchupCard(teams[0], teams[1]);
-    if (teams.length === 3 || teams.length === 4) ctx.other_pairs = [matchupCard(teams[0], teams[2])];
-    if (!teams.length || /\b(top|best|rank|ranking|favou?rite|strongest)\b/i.test(text)) {
-      ctx.top_teams_by_elo = Object.entries(T).filter(([, x]) => x.series && x.elo != null).sort((a, b) => b[1].elo - a[1].elo)
-        .slice(0, 12).map(([t, x]) => `${t} (elo ${x.elo}${x.rank ? ", elo rank " + x.rank : ""})`);
-    }
-    if (!teams.length || /\b(next|today|tomorrow|upcoming|schedule|play|when|semifinal|final)\b/i.test(text)) {
-      ctx.upcoming_fixtures = FIXTURES.slice(0, 8).map(fixtureLine);
-    }
-    if (/\b(accura|track|right|correct|how good|reliab)/i.test(text) && DATA.report && DATA.report.models) {
-      const m = DATA.report.models.new_engine;
-      if (m) ctx.model_track_record = { accuracy: m.accuracy, brier: m.brier, held_out_series: DATA.report.data && DATA.report.data.test };
-    }
-    return JSON.stringify(ctx);
-  }
-  const SYSTEM = style => [
-    "You are Ask Faceoff, the assistant inside Faceoff Analytics, a fan-analytics site for professional Counter-Strike 2.",
-    "Answer only from the CONTEXT block below. If it does not hold the answer, say so plainly and point to the page that would (Home, Matches, Tournaments, Rankings, Simulate or Stats). Never invent results, rosters, ranks, maps or probabilities.",
-    "Probabilities are the model's pre-match win chances: estimates with uncertainty, never certainties. Say 'win chance'. Do not give betting advice, wager picks, odds or stake suggestions; if asked for them, decline in one sentence and offer the analysis instead.",
-    style === "detailed"
-      ? "Be thorough but organised: short paragraphs or bullet points, naming the maps, scores and dates you rely on."
-      : "Be brief: two to five sentences or a short list. Lead with the answer.",
-    "Write plain text. You may use **bold** for the key figure and '- ' bullets.",
-  ].join("\n");
-
-  /* ---------- provider calls ---------- */
-  async function httpError(res) {
-    let msg = "";
-    try { const j = await res.json(); msg = (j.error && (j.error.message || j.error)) || j.message || ""; } catch { /* no body */ }
-    const hint = res.status === 401 || res.status === 403 ? "The provider rejected the key; check it in Settings."
-      : res.status === 429 ? "Rate limit or quota reached; try again shortly."
-      : res.status === 404 ? "Model or URL not found; check the model name and base URL." : "";
-    return new Error(`${res.status}${msg ? ": " + msg : ""}${hint ? " " + hint : ""}`.trim());
-  }
-  async function readSSE(res, onData) {
-    const reader = res.body.getReader(), dc = new TextDecoder();
-    let buf = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dc.decode(value, { stream: true });
-      let i;
-      while ((i = buf.search(/\r?\n\r?\n/)) >= 0) {
-        const block = buf.slice(0, i);
-        buf = buf.slice(i).replace(/^\r?\n\r?\n/, "");
-        for (const line of block.split(/\r?\n/)) if (line.startsWith("data:")) onData(line.slice(5).trim());
-      }
-    }
-  }
-  async function aiAsk(cfg, system, messages, onDelta, signal) {
-    const stream = !!cfg.stream;
-    if (cfg.provider === "anthropic") {
-      const base = (cfg.base || "https://api.anthropic.com").replace(/\/+$/, "");
-      const res = await fetch(base + "/v1/messages", {
-        method: "POST", signal,
-        headers: { "content-type": "application/json", "x-api-key": cfg.key, "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true" },
-        body: JSON.stringify({ model: cfg.model, max_tokens: cfg.style === "detailed" ? 1600 : 700, system, messages, stream }),
-      });
-      if (!res.ok) throw await httpError(res);
-      if (!stream) {
-        const j = await res.json();
-        onDelta((j.content || []).map(b => b.text || "").join(""));
-        return;
-      }
-      await readSSE(res, d => {
-        let ev;
-        try { ev = JSON.parse(d); } catch { return; }
-        if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) onDelta(ev.delta.text);
-        else if (ev.type === "error") throw new Error((ev.error && ev.error.message) || "The provider reported an error.");
-      });
-      return;
-    }
-    const base = (cfg.base || "https://api.openai.com/v1").replace(/\/+$/, "");
-    const res = await fetch(base + "/chat/completions", {
-      method: "POST", signal,
-      headers: { "content-type": "application/json", authorization: "Bearer " + cfg.key },
-      body: JSON.stringify({ model: cfg.model, stream, max_tokens: cfg.style === "detailed" ? 1600 : 700,
-        messages: [{ role: "system", content: system }, ...messages] }),
-    });
-    if (!res.ok) throw await httpError(res);
-    if (!stream) {
-      const j = await res.json();
-      onDelta((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "");
-      return;
-    }
-    await readSSE(res, d => {
-      if (d === "[DONE]") return;
-      let ev;
-      try { ev = JSON.parse(d); } catch { return; }
-      const t = ev.choices && ev.choices[0] && ev.choices[0].delta && ev.choices[0].delta.content;
-      if (t) onDelta(t);
-    });
-  }
-
-  /* ---------- the chat panel ---------- */
-  const panel = el("chat"), fab = el("chatFab"), log = el("chatLog"), input = el("chatIn"), sendBtn = el("chatSend");
-  let hist = [], busy = false, ctrl = null, lastTeams = [];
-
-  // plain text -> safe HTML: escape first, then **bold**, "- " bullets, line breaks
-  function mdLite(text) {
-    const lines = esc(text).split(/\r?\n/);
-    let html = "", inList = false;
-    for (const raw of lines) {
-      const line = raw.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-      const m = /^\s*[-*]\s+(.*)$/.exec(line);
-      if (m) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${m[1]}</li>`; }
-      else { if (inList) { html += "</ul>"; inList = false; } html += line ? `<div>${line}</div>` : "<div>&nbsp;</div>"; }
-    }
-    return html + (inList ? "</ul>" : "");
-  }
-  function addMsg(kind, text, live) {
-    const d = document.createElement("div");
-    d.className = "cmsg " + kind;
-    if (kind === "u") d.textContent = text;
-    else d.innerHTML = mdLite(text);
-    if (live) d.classList.add("cursor");
-    log.appendChild(d);
-    log.scrollTop = log.scrollHeight;
-    return d;
-  }
-  function paint(d, text, live) {
-    d.innerHTML = mdLite(text);
-    d.classList.toggle("cursor", !!live);
-    log.scrollTop = log.scrollHeight;
-  }
-  function setBusy(b) { busy = b; sendBtn.textContent = b ? "Stop" : "Send"; }
-  function suggestions() {
-    const f = FIXTURES[0];
-    const top = Object.entries(T).filter(([, x]) => x.series && x.elo != null).sort((a, b) => b[1].elo - a[1].elo).map(x => x[0]);
-    const a = f ? f.team_a : top[0], b = f ? f.team_b : top[1];
-    return [
-      a && b ? `How do ${a} and ${b} match up?` : "Who are the top teams right now?",
-      a ? `Which maps does ${a} play best?` : "What are the strongest maps right now?",
-      "Who are the top 5 teams by rating?",
-      "What matches are coming up?",
-    ];
-  }
-  function welcome() {
-    log.textContent = "";
-    const d = addMsg("a", hasKey()
-      ? "Ask me about any team, player, map or matchup. I answer from this site's data, as of " + fmtDate(META.data_through) + "."
-      : "I answer questions about teams, matchups and maps from this site's data. Add your own API key in Settings to start.");
-    if (!hasKey()) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn"; b.textContent = "Open settings"; b.style.marginTop = ".5rem";
-      b.addEventListener("click", openSettings);
-      d.appendChild(document.createElement("br")); d.appendChild(b);
-    }
-    const s = document.createElement("div");
-    s.className = "chat-sugg";
-    for (const q of suggestions()) {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = q;
-      b.addEventListener("click", () => { input.value = q; submit(); });
-      s.appendChild(b);
-    }
-    log.appendChild(s);
-  }
-  function refreshChatState() {
-    el("chatSub").textContent = locked ? "locked: unlock with your passphrase" : hasKey() ? "answers from this site's data" : "add an API key in Settings";
-  }
-  function openChat() {
-    if (!panel.hidden) return;
-    panel.hidden = false;
-    fab.setAttribute("aria-expanded", "true");
-    if (!lastTeams.length && desk && desk.a && desk.b) lastTeams = [desk.a, desk.b];
-    if (!log.children.length) welcome();
-    refreshChatState();
-    input.focus();
-  }
-  function closeChat() {
-    panel.hidden = true;
-    fab.setAttribute("aria-expanded", "false");
-    fab.focus();
-  }
-  async function submit() {
-    if (busy) { if (ctrl) ctrl.abort(); return; }
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = ""; autosize();
-    log.querySelectorAll(".chat-sugg").forEach(n => n.remove());
-    addMsg("u", text);
-    const sec = hasKey() ? await needSecrets() : null;
-    if (!sec || !sec.key) {
-      addMsg("err", locked ? "Unlock with your passphrase to chat." : "No API key yet. Add yours in Settings (the gear), then ask again.");
-      return;
-    }
-    const cfg = { ...aiLoad(), key: sec.key };
-    const found = teamsIn(text);
-    if (found.length) lastTeams = found;
-    const ctxTeams = found.length ? found : lastTeams;
-    if (ctxTeams.length >= 2) await pairReady(null, ctxTeams[0]);   // the matchup card reads team 1's grid file
-    const system = SYSTEM(cfg.style) + "\n\nCONTEXT (this site's data, JSON):\n" + buildContext(text, ctxTeams);
-    const msgs = [...hist.slice(-8), { role: "user", content: text }];
-    const bubble = addMsg("a", "", true);
-    ctrl = new AbortController();
-    setBusy(true);
-    let full = "";
-    try {
-      await aiAsk(cfg, system, msgs, d => { full += d; paint(bubble, full, true); }, ctrl.signal);
-      paint(bubble, full || "The model returned no text.", false);
-      hist.push({ role: "user", content: text }, { role: "assistant", content: full });
-    } catch (e) {
-      if (e && e.name === "AbortError") paint(bubble, full ? full + "\n\n(stopped)" : "(stopped)", false);
-      else {
-        bubble.remove();
-        const net = e instanceof TypeError;
-        addMsg("err", net
-          ? "Could not reach the provider. Check your connection, the base URL, and that the provider allows requests from a browser."
-          : String((e && e.message) || e));
-      }
-    } finally {
-      ctrl = null;
-      setBusy(false);
-    }
-  }
-  function autosize() {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 112) + "px";
-  }
-  fab.addEventListener("click", openChat);
-  el("chatClose").addEventListener("click", closeChat);
-  el("chatSet").addEventListener("click", openSettings);
-  el("chatClear").addEventListener("click", () => { if (ctrl) ctrl.abort(); hist = []; welcome(); });
-  el("chatForm").addEventListener("submit", e => { e.preventDefault(); submit(); });
-  input.addEventListener("input", autosize);
-  input.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
-  });
-  panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeChat(); } });
 
   /* ---------- settings dialog ---------- */
   const dlg = el("setDlg");
   let draftTeams = [], wipeArmed = false;
   const say = (text, kind) => { const n = el("setStatus"); n.textContent = text; n.className = "st msg" + (kind ? " " + kind : ""); };
-  function showTab(which) {
-    for (const [tab, pan] of [["tabAi", "panAi"], ["tabAl", "panAl"]]) {
-      const on = (tab === "tabAi") === (which === "ai");
-      el(tab).setAttribute("aria-selected", String(on));
-      el(tab).tabIndex = on ? 0 : -1;
-      el(pan).hidden = !on;
-    }
-  }
-  el("tabAi").addEventListener("click", () => showTab("ai"));
-  el("tabAl").addEventListener("click", () => showTab("al"));
-  el("tabAi").parentElement.addEventListener("keydown", e => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const ai = el("tabAi").getAttribute("aria-selected") === "true"; showTab(ai ? "al" : "ai"); el(ai ? "tabAl" : "tabAi").focus(); }
-  });
-  function fillModels(provider) {
-    el("aiModels").innerHTML = MODELS[provider].map(m => `<option value="${esc(m)}"></option>`).join("");
-    el("aiBase").placeholder = provider === "anthropic" ? "https://api.anthropic.com" : "https://api.openai.com/v1";
-  }
   function paintChips() {
     el("alChips").innerHTML = draftTeams.map(t => `<button type="button" class="chip" data-rm="${esc(t)}" title="Stop following ${esc(t)}">${esc(t)} &times;</button>`).join("");
   }
-  function paintKeyState() {
-    const n = el("keySt");
-    if (!cryptoOk()) { n.textContent = "Encryption is unavailable here, so the key is kept for this tab only."; n.className = "st bad"; }
+  function paintHookState() {
+    const n = el("hookSt");
+    if (!cryptoOk()) { n.textContent = "Encryption is unavailable here, so the webhook is kept for this visit only."; n.className = "st bad"; }
     else if (locked) { n.textContent = "Locked with your passphrase."; n.className = "st"; }
-    else if (secrets.key) { n.textContent = vaultMode === "pass" ? "Saved, encrypted with your passphrase." : "Saved, encrypted on this device."; n.className = "st ok"; }
+    else if (secrets.webhook) { n.textContent = vaultMode === "pass" ? "Saved, encrypted with your passphrase." : "Saved, encrypted on this device."; n.className = "st ok"; }
     else { n.textContent = ""; n.className = "st"; }
   }
-  function syncPassRow() { el("passRow").hidden = !el("aiLock").checked; }
-  function syncHookRow() { el("hookRow").hidden = !el("alDiscordOn").checked; }
+  function syncHookRow() {
+    const on = el("alDiscordOn").checked;
+    el("hookRow").hidden = !on; el("lockRow").hidden = !on;
+    el("passRow").hidden = !(on && el("alLock").checked);
+  }
   async function openSettings() {
     if (locked && !(await promptUnlock())) return;
-    const c = aiLoad(), a = alLoad();
-    showTab("ai");
-    el("aiProv").value = c.provider;
-    fillModels(c.provider);
-    el("aiModel").value = c.model;
-    el("aiKey").value = secrets.key; el("aiKey").type = "password"; el("aiKeyShow").textContent = "Show"; el("aiKeyShow").setAttribute("aria-pressed", "false");
-    el("aiLock").checked = vaultMode === "pass"; el("aiPass").value = ""; syncPassRow();
-    el("aiBase").value = c.base;
-    el("aiStyle").value = c.style;
-    el("aiStream").value = c.stream ? "1" : "0";
-    ddSyncAll(el("setDlg"));   // the drop-down buttons show the values just set
-    el("aiRemember").checked = !!c.remember;
+    const a = alLoad();
     draftTeams = [...a.teams];
     el("alLead").value = a.lead;
     el("alResults").checked = !!a.results;
     el("alBrowser").checked = !!a.browser && "Notification" in window && Notification.permission === "granted";
     el("alBrowserNote").textContent = !("Notification" in window) ? "not supported" : Notification.permission === "denied" ? "blocked in the browser" : "";
     el("alDiscordOn").checked = !!(a.discord && secrets.webhook);
-    el("alDiscord").value = secrets.webhook; syncHookRow();
+    el("alDiscord").value = secrets.webhook;
+    el("alLock").checked = vaultMode === "pass"; el("alPass").value = ""; syncHookRow();
     el("alTeams").innerHTML = Object.keys(T).sort().map(t => `<option value="${esc(t)}"></option>`).join("");
     el("alTestNote").textContent = ""; say("");
     wipeArmed = false; el("setWipe").textContent = "Clear saved data"; el("setWipe").classList.remove("armed");
-    paintKeyState(); paintChips();
+    paintHookState(); paintChips();
     if (!dlg.open) dlg.showModal();
   }
   function addTeamFromField() {
@@ -10140,27 +9699,13 @@ window.addEventListener("hashchange", () => closeSearch(true));
     const b = e.target.closest("[data-rm]");
     if (b) { draftTeams = draftTeams.filter(t => t !== b.dataset.rm); paintChips(); }
   });
-  el("aiLock").addEventListener("change", () => { syncPassRow(); if (el("aiLock").checked) el("aiPass").focus(); });
+  el("alLock").addEventListener("change", () => { syncHookRow(); if (el("alLock").checked) el("alPass").focus(); });
   el("alDiscordOn").addEventListener("change", () => { syncHookRow(); if (el("alDiscordOn").checked) el("alDiscord").focus(); });
-  el("aiProv").addEventListener("change", () => {
-    const p = el("aiProv").value;
-    fillModels(p);
-    const cur = el("aiModel").value.trim();
-    if (!cur || Object.values(MODELS).some(l => l.includes(cur))) el("aiModel").value = MODELS[p][0];
-  });
-  el("aiKeyShow").addEventListener("click", () => {
-    const shown = el("aiKey").type === "text";
-    el("aiKey").type = shown ? "password" : "text";
-    el("aiKeyShow").textContent = shown ? "Show" : "Hide";
-    el("aiKeyShow").setAttribute("aria-pressed", String(!shown));
-  });
   el("setWipe").addEventListener("click", () => {
     if (!wipeArmed) { wipeArmed = true; el("setWipe").textContent = "Click again to clear everything"; el("setWipe").classList.add("armed"); return; }
-    vaultWipe();
-    for (const k of [AI_KEY, AL_KEY]) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* ignore */ } }
-    if (cryptoOk()) { try { indexedDB.deleteDatabase("faceoff-vault"); } catch { /* ignore */ } }
-    secrets = { key: "", webhook: "" }; sessionPass = ""; vaultMode = "none"; locked = false;
-    startAlerts(); hist = []; if (!panel.hidden) welcome(); refreshChatState();
+    for (const k of [AL_KEY, OLD_AI_KEY]) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* ignore */ } }
+    vaultForget();
+    startAlerts();
     wipeArmed = false; el("setWipe").textContent = "Clear saved data"; el("setWipe").classList.remove("armed");
     openSettings();
     say("Everything saved on this device was removed.", "ok");
@@ -10172,21 +9717,16 @@ window.addEventListener("hashchange", () => closeSearch(true));
   el("unlockDlg").addEventListener("click", e => { if (e.target === el("unlockDlg")) el("unlockCancel").click(); });
   el("setForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const prov = el("aiProv").value, base = el("aiBase").value.trim();
-    if (base && !/^https?:\/\//i.test(base)) { say("The base URL must start with https:// (or http:// for a local model).", "bad"); return; }
-    const key = el("aiKey").value.trim();
     const useHook = el("alDiscordOn").checked, hook = el("alDiscord").value.trim();
     if (useHook && !DISCORD_RE.test(hook)) { say("That is not a Discord webhook URL.", "bad"); return; }
-    const wantLock = el("aiLock").checked;
-    const pass = wantLock ? (el("aiPass").value || sessionPass) : "";
-    if (wantLock && !pass) { say("Enter a passphrase, or untick the lock.", "bad"); showTab("ai"); el("aiPass").focus(); return; }
-    const remember = el("aiRemember").checked;
-    aiSave({ provider: prov, model: el("aiModel").value.trim() || MODELS[prov][0], base, style: el("aiStyle").value, stream: el("aiStream").value === "1", remember });
-    secrets = { key, webhook: useHook ? hook : "" };
-    if (!key && !secrets.webhook) { vaultWipe(); vaultMode = "none"; sessionPass = ""; }
+    const wantLock = useHook && el("alLock").checked;
+    const pass = wantLock ? (el("alPass").value || sessionPass) : "";
+    if (wantLock && !pass) { say("Enter a passphrase, or untick the lock.", "bad"); el("alPass").focus(); return; }
+    secrets = { webhook: useHook ? hook : "" };
+    if (!secrets.webhook) { vaultWipe(); vaultMode = "none"; sessionPass = ""; }
     else if (cryptoOk()) {
-      try { await seal(secrets, pass, remember); vaultMode = pass ? "pass" : "device"; sessionPass = pass; locked = false; }
-      catch { say("Could not encrypt on this device, so nothing secret was saved.", "bad"); return; }
+      try { await seal(secrets, pass); vaultMode = pass ? "pass" : "device"; sessionPass = pass; locked = false; }
+      catch { say("Could not encrypt on this device, so the webhook was not saved.", "bad"); return; }
     } else vaultMode = "none";
     let wantBrowser = el("alBrowser").checked;
     if (wantBrowser && "Notification" in window && Notification.permission === "default") {
@@ -10195,14 +9735,12 @@ window.addEventListener("hashchange", () => closeSearch(true));
     if (wantBrowser && !("Notification" in window && Notification.permission === "granted")) wantBrowser = false;
     alSave({ ...alLoad(), teams: draftTeams, lead: Math.max(0, Math.min(180, +el("alLead").value || 0)),
       results: el("alResults").checked, browser: wantBrowser, discord: !!secrets.webhook });
-    paintKeyState(); say("Saved.", "ok");
-    refreshChatState();
-    if (!panel.hidden && !hist.length) welcome();
+    paintHookState(); say("Saved.", "ok");
     startAlerts();
     setTimeout(closeSettings, 400);
   });
-  // the header bell reads the alert set-up and opens these settings on a tab
-  window.FO_ALERTS = { load: alLoad, toggle: n => { const a = alLoad(), ts = new Set(a.teams || []); if (ts.has(n)) ts.delete(n); else ts.add(n); alSave({ ...a, teams: [...ts] }); }, open: async tab => { await openSettings(); if (dlg.open) { showTab(tab === "al" ? "al" : "ai"); el(tab === "al" ? "tabAl" : "tabAi").focus(); } } };
+  // the header bell and the profile page read the alert set-up and open these settings
+  window.FO_ALERTS = { load: alLoad, toggle: n => { const a = alLoad(), ts = new Set(a.teams || []); if (ts.has(n)) ts.delete(n); else ts.add(n); alSave({ ...a, teams: [...ts] }); }, open: async () => { await openSettings(); if (dlg.open) el("alAdd").focus(); } };
 
   /* ---------- alerts ---------- */
   async function deliver(a, hook, title, body) {

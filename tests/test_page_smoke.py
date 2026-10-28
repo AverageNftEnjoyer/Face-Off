@@ -1,5 +1,7 @@
 """checks/page_smoke.py on SYNTHETIC pages: a good page passes; a missing file,
 null data, an unfilled placeholder and a script that does not parse all fail."""
+import base64
+import hashlib
 import os
 import shutil
 import sys
@@ -15,8 +17,11 @@ PAD = "x" * (PS.MIN_BYTES + 10)
 
 
 def page(script, data="{}"):
-    return (f"<html><body><!-- {PAD} --><script>const DATA = {data};\nconst FIXTURES = [];\nconst RESULTS = [];\n"
-            f"const META = {{}};\nconst PAGE_BUNDLE_VERSION = 2;\n{script}</script></body></html>")
+    js = (f"const DATA = {data};\nconst FIXTURES = [];\nconst RESULTS = [];\n"
+          f"const META = {{}};\nconst PAGE_BUNDLE_VERSION = 2;\n{script}")
+    sha = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode("ascii")   # the build's CSP (csp_meta)
+    csp = f"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self' 'sha256-{sha}'\">"
+    return f"<html>{csp}<body><!-- {PAD} --><script>{js}</script></body></html>"
 
 
 class PageSmokeTest(unittest.TestCase):

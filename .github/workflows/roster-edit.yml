@@ -43,14 +43,14 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Install the Postgres driver
-        run: python -m pip install -r requirements.txt
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
 
       - name: Pull the data from Neon
         run: python db/datasync.py pull --build
@@ -72,6 +72,8 @@ jobs:
       - name: Publish to Neon
         run: python db/datasync.py push --only roster_events.json
 
+      # the deploy hook, not a prebuilt upload (docs/research/build-once-2026-10-27.md): this run
+      # builds no bundle (a rare manual run; Vercel builds the site from Neon)
       - name: Rebuild the site
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}

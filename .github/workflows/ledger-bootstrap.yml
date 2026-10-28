@@ -30,17 +30,17 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SOURCE_REV: ${{ inputs.source_rev }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0          # the source commit, and the published entries' cited commits
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Install the Postgres driver
-        run: python -m pip install -r requirements.txt
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
 
       - name: Require the database secret
         run: |
@@ -49,8 +49,10 @@ jobs:
             exit 1
           fi
 
-      - name: Apply the migrations
+      - name: Apply the migrations (owner login, this step only; docs/security/06-open-database.md)
         run: python db/migrate.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ADMIN || secrets.DATABASE_URL }}
 
       - name: Pull the data from Neon
         run: python db/datasync.py pull --reset

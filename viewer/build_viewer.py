@@ -24,6 +24,7 @@ USAGE:
     python viewer/build_viewer.py OUT.html
 """
 
+import base64
 import hashlib
 import json
 import os
@@ -130,6 +131,55 @@ class ImageWriter:
                 os.remove(p)
                 n += 1
         return n
+
+
+FONTS_CSS = os.path.join("data", "raw", "media", "fonts", "saira.css")
+FONT_PRELOAD = ("saira-latin-normal.woff2", "saira-latin-italic.woff2")   # what first paint uses
+
+
+def font_faces(imw):
+    """The page's fonts, self-hosted (docs/security/07-polyfill-io.md): each Saira file in
+    FONTS_CSS goes to img/<hash>.woff2 like an image, and the @font-face rules point at those
+    names. Returns the preload links and the <style> block for the template's <!--__FONTS__-->."""
+    folder = os.path.dirname(os.path.join(ROOT, FONTS_CSS))
+    urls = {}
+
+    def put(m):
+        with open(os.path.join(folder, m.group(1)), "rb") as fh:
+            urls[m.group(1)] = imw.put(fh.read(), ".woff2")
+        return f"url({urls[m.group(1)]})"
+
+    with open(os.path.join(ROOT, FONTS_CSS), encoding="utf-8") as fh:
+        css = re.sub(r"url\(([a-z0-9-]+\.woff2)\)", put, re.sub(r"/\*.*?\*/\s*", "", fh.read(), flags=re.S))
+    pre = "".join(f'<link rel="preload" href="{urls[n]}" as="font" type="font/woff2" crossorigin>\n'
+                  for n in FONT_PRELOAD)
+    return pre + "<style>\n" + css + "</style>"
+
+
+# The page's Content-Security-Policy (docs/security/07-polyfill-io.md): a script runs only if it
+# is served by the site or is one of the page's own inline scripts, matched by its SHA-256 (the
+# inline app script holds DATA, so its hash is computed per build). Hosts the browser may call:
+# the site itself and the visitor's own Discord webhook (match alerts).
+CSP_CONNECT = ("'self'", "https://discord.com", "https://discordapp.com", "https://ptb.discord.com",
+               "https://canary.discord.com")
+CSP_LOCAL = ("http://127.0.0.1:*", "http://localhost:*")   # the ?notesapi= dev override, local builds only
+INLINE_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
+
+
+def csp_meta(html, local=False):
+    """The <meta> policy for this page: the hashes of its inline scripts, exactly as written."""
+    hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii")
+                      for body in INLINE_SCRIPT.findall(html))
+    connect = " ".join(CSP_CONNECT + (CSP_LOCAL if local else ()))
+    policy = ("default-src 'none'; "
+              f"script-src 'self' {hashes}; "
+              "style-src 'self' 'unsafe-inline'; "
+              "font-src 'self'; "
+              "img-src 'self' data:; "
+              f"connect-src {connect}; "
+              "manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"
+              + ("" if local else "; upgrade-insecure-requests"))     # a local http build is not upgraded
+    return f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
 
 
 def round_floats(o: Any, n: int) -> Any:
@@ -1099,6 +1149,7 @@ def main(out_path):
         # the site background (data/raw/media/backgrounds/: a dark arena with teal fog)
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
+    fonts = font_faces(imw)
     pruned = imw.prune()
     shards = pair_shards(data, out_dir)
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
@@ -1116,7 +1167,10 @@ def main(out_path):
                .replace("/*__FIXTURES__*/null", fix)
                .replace("/*__RESULTS__*/null", res)
                .replace("/*__META__*/null", met)
-               .replace("/*__NOTES__*/null", nts))
+               .replace("/*__NOTES__*/null", nts)
+               .replace("<!--__FONTS__-->", fonts))
+    # last: the policy hashes the inline scripts exactly as they are written (DATA included)
+    html = html.replace("<!--__CSP__-->", csp_meta(html, local=os.path.basename(out_dir) != "public"))
     os.makedirs(out_dir, exist_ok=True)
     # a static copy of the notes snapshot, versioned by name: api/notes_api.py falls back
     # to it when the function bundle lacks viewer/notes-inputs.json

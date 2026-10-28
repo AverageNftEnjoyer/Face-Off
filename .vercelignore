@@ -1,0 +1,43 @@
+# What a manual `vercel deploy` from this folder must never upload (docs/security/02-git-folder.md).
+# A Git deployment never has these files (they are all gitignored); this file makes an upload from a
+# local copy match it, so secrets, the local data copy and local builds stay on this machine. It
+# names only gitignored paths: no tracked file is excluded (checked with
+# `git ls-files -c -i --exclude-from=.vercelignore`, which must print nothing).
+
+# secrets and local tooling
+.env
+.env.*
+.claude/
+.vscode/
+.idea/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+test-results/
+playwright-report/
+
+# local builds (Vercel builds public/ itself)
+out/
+public/
+viewer/img/
+viewer/faceoff_viewer.html
+viewer/data-bundle.json
+viewer/notes-inputs.json
+viewer/ledger-inputs.json
+
+# the local data copy (the build pulls it from Neon); data/raw/media/ and data/SOURCES.md stay
+data/*.json
+data/*.jsonl
+data/*.db
+data/*.candidate.json
+data/roster_diff.md
+data/backtest_report.md
+data/raw/pages/
+data/raw/*.json
+data/raw/*.txt

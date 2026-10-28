@@ -108,11 +108,14 @@ import notes_facts as nf  # noqa: E402
 # are ignored, so the estimate errs high. Web-search result tokens are billed
 # as input tokens and are already inside usage.input_tokens; the per-call
 # search fee is separate.)
-PRICE_INPUT_PER_M = 0.05            # per 1M input tokens
-PRICE_OUTPUT_PER_M = 0.40           # per 1M output tokens (reasoning included)
+# Per model (input, output) per 1M tokens, reasoning included in output. A model not listed is
+# refused (exit 1), so a budget is never computed at another model's price
+# (docs/security/08-sms-pumping.md). notes_summarize.py uses the same table.
+PRICES = {"gpt-5-nano": (0.05, 0.40), "gpt-5-mini": (0.25, 2.00), "gpt-5": (1.25, 10.00)}
 PRICE_WEB_SEARCH_PER_CALL = 0.01    # per web_search tool call ($10 / 1k calls)
 
 DEFAULT_MODEL = "gpt-5-nano"
+PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M = PRICES[DEFAULT_MODEL]
 API_URL = "https://api.openai.com/v1/responses"
 UA = ("Faceoff-CS2-insights/0.3 (non-commercial fan analytics; "
       "https://github.com/AverageNftEnjoyer/Face-Off; python-urllib; low volume)")
@@ -414,13 +417,13 @@ def form_facts_from(players, unit, ctx):
         nick = roster.get(str(it.get("player") or "").lower())
         reasons = []
         if nick is None:
-            reasons.append(f"player {it.get('player')!r} is not on the {unit['team']} roster")
+            reasons.append(f"player {_short(it.get('player'))!r} is not on the {unit['team']} roster")
         elif nick in seen:
-            reasons.append(f"player {nick!r} listed twice")
+            reasons.append(f"player {_short(nick)!r} listed twice")
         if not it.get("source_url"):
             reasons.append("missing source_url")
         if reasons:
-            rej.append({"kind": "form", "player": it.get("player"), "reasons": reasons, "raw": it})
+            rej.append({"kind": "form", "player": _short(it.get("player")), "reasons": reasons})
             continue
         seen.add(nick)
         f = nf.make_fact(team=unit["team"], player=nick, observed_at=ctx["observed_at"],
@@ -430,10 +433,17 @@ def form_facts_from(players, unit, ctx):
                          rating_version=it.get("rating_version"))
         errs = nf.validate_fact(f, ctx["teams"])
         if errs:
-            rej.append({"kind": "form", "player": nick, "reasons": errs, "raw": it})
+            rej.append({"kind": "form", "player": _short(nick), "reasons": errs})
         else:
             facts.append(f)
     return facts, rej
+
+
+def _short(v, n=40):
+    """A model-written value as it may appear in the published manifest: text, at most n characters.
+    The model's raw answer is never published (its text came from the open web and the manifest
+    can reach a GitHub issue: docs/security/09-prompt-injection.md)."""
+    return None if v is None else str(v)[:n]
 
 
 def news_facts_from(items, unit, ctx):
@@ -450,7 +460,7 @@ def news_facts_from(items, unit, ctx):
         reasons = []
         team = ctx["names"](it.get("team"))
         if team is None:
-            reasons.append(f"unknown team {it.get('team')!r}")
+            reasons.append(f"unknown team {_short(it.get('team'))!r}")
         if not it.get("source_url"):
             reasons.append("missing source_url")
         try:
@@ -460,9 +470,9 @@ def news_facts_from(items, unit, ctx):
             if it.get("until") and date.fromisoformat(str(it["until"])) < d:
                 reasons.append("until before date")
         except ValueError:
-            reasons.append(f"date {it.get('date')!r} / until {it.get('until')!r} not a real YYYY-MM-DD")
+            reasons.append(f"date {_short(it.get('date'), 20)!r} / until {_short(it.get('until'), 20)!r} not a real YYYY-MM-DD")
         if reasons:
-            rej.append({"kind": "news", "player": it.get("player"), "reasons": reasons, "raw": it})
+            rej.append({"kind": "news", "player": _short(it.get("player")), "reasons": reasons})
             continue
         other = it.get("other_team")
         f = nf.make_fact(type=it.get("type"), team=team, player=it.get("player"),
@@ -471,22 +481,87 @@ def news_facts_from(items, unit, ctx):
                          replaced=it.get("replaced"), until=it.get("until"), event=it.get("event"),
                          move=it.get("move"), other_team=(ctx["names"](other) or other) if other else None)
         errs = nf.validate_fact(f, ctx["teams"])
+        roster = {p.lower() for p in unit.get("players") or []}
+        # who leaves (a rumored move out) or is replaced (a stand-in) must be on the team's roster
+        named = (it.get("player") if it.get("type") == "roster_rumor" and it.get("move") == "out"
+                 else it.get("replaced") if it.get("type") == "stand_in" else None)
+        if named and roster and str(named).lower() not in roster:
+            errs.append(f"{_short(named)!r} is not on {team}'s roster")
         if errs:
-            rej.append({"kind": "news", "player": it.get("player"), "reasons": errs, "raw": it})
+            rej.append({"kind": "news", "player": _short(it.get("player")), "reasons": errs})
         else:
             facts.append(f)
     return facts, rej
 
 
 # ---- budget ----------------------------------------------------------------
-def estimate_cost(input_tokens, output_tokens, web_search_calls):
-    return round(input_tokens / 1e6 * PRICE_INPUT_PER_M + output_tokens / 1e6 * PRICE_OUTPUT_PER_M
+def estimate_cost(input_tokens, output_tokens, web_search_calls, model=DEFAULT_MODEL):
+    pin, pout = PRICES[model]
+    return round(input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
                  + web_search_calls * PRICE_WEB_SEARCH_PER_CALL, 4)
 
 
-def worst_call_usd():
+def worst_call_usd(model=DEFAULT_MODEL):
     """Upper bound of one call: the guard reserves this before calling."""
-    return estimate_cost(WORST_INPUT_TOKENS, MAX_OUTPUT_TOKENS, MAX_TOOL_CALLS)
+    return estimate_cost(WORST_INPUT_TOKENS, MAX_OUTPUT_TOKENS, MAX_TOOL_CALLS, model)
+
+
+class SpendLedger:
+    """Each live call's cost as one insert-only `llm_spend` row (migration 0011), written as the call
+    returns, so overlapping runs cannot lose each other's spend the way the published JSONL logs could
+    (docs/security/08-sms-pumping.md, 11-race-condition.md). On only when the run's env has
+    DATABASE_URL (a workflow) and the run is live; otherwise (a local run, the tests) the JSONL log is
+    the only record. A database error stops further calls: the budget is unknown, so nothing is spent."""
+
+    def __init__(self, scope, mode, run_at, model, env):
+        self.scope, self.mode, self.run_at, self.model = scope, mode, run_at, model
+        self.workflow_run = env.get("GITHUB_RUN_ID")
+        self.on = bool(env.get("DATABASE_URL")) and mode == "live"
+        self.conn, self.error = None, None
+        self._lock = threading.Lock()
+
+    def _q(self):
+        import queries
+        if self.conn is None:
+            import pgconn
+            self.conn = pgconn.connect()
+        return queries
+
+    def month_spent(self, month):
+        """USD this month in the database, or None when off or the database cannot answer."""
+        if not self.on:
+            return None
+        try:
+            with self._lock:
+                q = self._q()
+                v = q.llm_spend_month(self.scope, self.mode, month, conn=self.conn)
+                self.conn.commit()
+                return v
+        except Exception as e:      # DBError / DBUnavailable / driver missing
+            self.error = f"spend ledger: {type(e).__name__}: {e}"
+            return None
+
+    def record(self, usage, usd):
+        """False when the row could not be written (the caller stops spending)."""
+        if not self.on:
+            return True
+        try:
+            with self._lock:
+                q = self._q()
+                q.llm_spend_insert(self.scope, self.mode, self.run_at, self.model, usage, usd,
+                                   self.workflow_run, conn=self.conn)
+                self.conn.commit()
+            return True
+        except Exception as e:
+            self.error = f"spend ledger: {type(e).__name__}: {e}"
+            return False
+
+    def close(self):
+        if self.conn is not None:
+            try:
+                self.conn.close()
+            except Exception:
+                pass
 
 
 def month_spent(log_path, month, mode):
@@ -510,16 +585,16 @@ def month_spent(log_path, month, mode):
 class Budget:
     """Thread-safe monthly guard: reserve() before a call, settle() after."""
 
-    def __init__(self, limit, spent_before):
-        self.limit, self.before = limit, spent_before
+    def __init__(self, limit, spent_before, model=DEFAULT_MODEL):
+        self.limit, self.before, self.model = limit, spent_before, model
         self.run_spent, self.inflight = 0.0, 0.0
         self.stopped = False
         self._lock = threading.Lock()
 
     def reserve(self):
-        w = worst_call_usd()
+        w = worst_call_usd(self.model)
         with self._lock:
-            if self.before + self.run_spent + self.inflight + w > self.limit + 1e-9:
+            if self.stopped or self.before + self.run_spent + self.inflight + w > self.limit + 1e-9:
                 self.stopped = True
                 return None
             self.inflight += w
@@ -530,10 +605,15 @@ class Budget:
             self.inflight -= reserved
             self.run_spent += actual
 
+    def halt(self):
+        """No more calls this run (the spend ledger could not record one, or cannot be read)."""
+        with self._lock:
+            self.stopped = True
+
     def report(self):
         spent = round(self.before + self.run_spent, 4)
         return {"limit_usd": self.limit, "spent_month_usd": spent, "spent_before_run_usd": self.before,
-                "remaining_usd": round(max(0.0, self.limit - spent), 4), "worst_call_usd": worst_call_usd(),
+                "remaining_usd": round(max(0.0, self.limit - spent), 4), "worst_call_usd": worst_call_usd(self.model),
                 "stopped": self.stopped}
 
 
@@ -565,8 +645,12 @@ def run_unit(unit, ctx):
         res["error"] = f"{type(e).__name__}: {e}"
     finally:
         u = res["usage"] or {}
-        ctx["budget"].settle(reserved, estimate_cost(u.get("input_tokens", 0), u.get("output_tokens", 0),
-                                                     u.get("web_search_calls", 0)))
+        usd = estimate_cost(u.get("input_tokens", 0), u.get("output_tokens", 0), u.get("web_search_calls", 0),
+                            ctx["model"])
+        ctx["budget"].settle(reserved, usd)
+        if not ctx["spend"].record({"input_tokens": u.get("input_tokens", 0), "output_tokens": u.get("output_tokens", 0),
+                                    "tool_calls": u.get("web_search_calls", 0)}, usd):
+            ctx["budget"].halt()
     return res
 
 
@@ -616,6 +700,10 @@ def main(argv=None, now=None, llm=None, env=None):
     as_of = date.fromisoformat(a.as_of) if a.as_of else now.date()
     strict = a.strict or bool(env.get("CI") or env.get("GITHUB_ACTIONS"))
     model = env.get("FACEOFF_NOTES_MODEL") or DEFAULT_MODEL
+    if model not in PRICES:
+        print(f"notes_fetch: FACEOFF_NOTES_MODEL={model!r} has no price in PRICES ({', '.join(PRICES)}): "
+              "refusing to run, so the budget is never computed at another model's price", file=sys.stderr)
+        return 1
     log_path = a.log or os.path.join(os.path.dirname(os.path.abspath(a.manifest)), LOG_NAME)
     mode = "dry-run" if a.dry_run else "live"
     key = env.get("OPENAI_API_KEY")
@@ -649,17 +737,26 @@ def main(argv=None, now=None, llm=None, env=None):
             return 1
     sc = scope(bundle, as_of, a.scope_days, only)
 
-    budget = Budget(budget_limit, month_spent(log_path, observed_at[:7], mode))
+    spend = SpendLedger("notes_fetch", mode, observed_at, model, env)
+    db_spent = spend.month_spent(observed_at[:7])
+    # the higher of the two records: the database cannot lose a line, the log covers runs before it
+    budget = Budget(budget_limit, max(month_spent(log_path, observed_at[:7], mode), db_spent or 0.0), model)
+    if spend.on and db_spent is None:
+        budget.halt()           # the month's spend is unknown: spend nothing
     manifest = {"run_at": observed_at, "mode": mode, "model": model, "as_of": as_of.isoformat(),
                 "scope_days": a.scope_days, "ttl_hours": a.ttl_hours,
                 "scope_teams": [t for t, _, _ in sc], "error": None, "warnings": [],
                 "pricing_estimate": {"note": "ESTIMATES: verify against https://openai.com/api/pricing",
-                                     "input_per_m_usd": PRICE_INPUT_PER_M, "output_per_m_usd": PRICE_OUTPUT_PER_M,
+                                     "input_per_m_usd": PRICES[model][0], "output_per_m_usd": PRICES[model][1],
                                      "web_search_per_call_usd": PRICE_WEB_SEARCH_PER_CALL}}
 
     def finish(code):
         manifest["exit_code"] = code
         manifest.setdefault("budget", budget.report())
+        spend.close()
+        if spend.error:         # calls stopped: the month's spend could not be read or recorded
+            manifest["warnings"].append(redact(spend.error, key))
+            print(f"notes_fetch: WARNING {redact(spend.error, key)}; no further calls this run", file=sys.stderr)
         try:
             _write(a.manifest, redact(dumps(manifest), key))
             summary = {k: manifest.get(k) for k in (
@@ -734,7 +831,7 @@ def main(argv=None, now=None, llm=None, env=None):
     deferred = [{"team": u["team"], "reason": f"--max-calls {cap}"} for u in units[cap:]]
 
     ctx = {"model": model, "as_of": as_of, "observed_at": observed_at, "teams": teams, "names": names,
-           "llm": llm, "budget": budget}
+           "llm": llm, "budget": budget, "spend": spend}
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.concurrency)) as ex:
         results = list(ex.map(lambda u: run_unit(u, ctx), todo))   # map keeps the plan order
 

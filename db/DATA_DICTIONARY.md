@@ -419,6 +419,34 @@ nothing is visible.
 | `summary` | jsonb | The pass's counts (mapping, books, windows, requests). |
 | `error` | text | The failure, redacted; null when ok. |
 
+### llm_spend
+
+What each AI call cost, one row per call (migration 0011, docs/security/08-sms-pumping.md): the
+monthly budgets of the fact fetcher and the summaries read it, so overlapping runs cannot lose each
+other's spend (the published JSONL logs could).
+
+- **PK**: `spend_id` (bigserial)
+- **Indexes**: `llm_spend_month` (`scope`, `mode`, `run_at`)
+- **Upsert rule**: insert-only (`queries.llm_spend_insert`), one row as each call returns.
+- **Checks**: `scope` in `notes_fetch` / `notes_summarize`; tokens, tool calls and `usd` not negative.
+- **Growth**: per OpenAI call: about 50 a day (~18k rows, ~2 MB a year).
+- **Written by**: `collectors/notes_fetch.py`, `collectors/notes_summarize.py` (`notes_fetch.SpendLedger`; only when the run's env has `DATABASE_URL` and it is live)
+- **Read by**: the same, one `SUM` over the current month per run (`queries.llm_spend_month`); the budget uses the higher of it and the JSONL log.
+
+| column | type | meaning |
+|---|---|---|
+| `spend_id` | bigint NOT NULL | Serial id. |
+| `scope` | text NOT NULL | Which budget: `notes_fetch` or `notes_summarize`. |
+| `mode` | text NOT NULL | `live` (a dry run never writes). |
+| `run_at` | timestamptz NOT NULL | The run's start; its calendar month (UTC) is the budget's. |
+| `model` | text NOT NULL | The OpenAI model priced (`notes_fetch.PRICES`). |
+| `input_tokens` | integer NOT NULL | Input tokens of the call. |
+| `output_tokens` | integer NOT NULL | Output tokens, reasoning included. |
+| `tool_calls` | integer NOT NULL | Web searches of the call (the fact fetcher). |
+| `usd` | numeric(12,6) NOT NULL | Estimated cost at list price. |
+| `workflow_run` | text | `GITHUB_RUN_ID` of the run, when there is one. |
+| `recorded_at` | timestamptz NOT NULL | When the row was written (default now()). |
+
 ### edge_alerts
 
 The Live Edge alert log (plan section 3: every alert and its outcome is logged; migration 0006).
@@ -505,3 +533,11 @@ windows adds nothing to the sum.
 | `event_start` | date | First series date of that event page. |
 | `starters` | text[] | The (up to) five players, most maps first. |
 | `form_delta` | double precision | Sum over the starters of recent mean minus base mean plus_minus (NULL when no starter has both). |
+
+## Roles
+
+- `faceoff_ledger_writer` (migration 0002, no login): SELECT and INSERT on `prediction_ledger`; the connecting role switches to it for every ledger append.
+- `faceoff_build_reader` (migration 0008): SELECT on every table of the schema, now and later (default privileges), nothing else; no CREATE, so it cannot apply migrations. Created without login; `python db/roles.py reader-url --out .env.reader` gives it a random password and writes its URL for Vercel's `DATABASE_URL` (the site build only reads). docs/security/03-supabase-storage.md.
+- `faceoff_writer` (migration 0010): SELECT, INSERT, UPDATE, DELETE on every table but `prediction_ledger` and `schema_migrations` (SELECT only), now and later; USAGE on sequences; member of `faceoff_ledger_writer` for ledger appends; no CREATE, DROP, ALTER or TRUNCATE. The refresh workflows' `DATABASE_URL`.
+- `authenticated` / `anonymous` (Neon's Data API roles): no grants (migration 0009); the Data API is off.
+- The owner (`neondb_owner`): migrations only: GitHub `DATABASE_URL_ADMIN` on the migrate steps, and the local `.env`.

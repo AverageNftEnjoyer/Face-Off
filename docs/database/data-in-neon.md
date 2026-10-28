@@ -72,8 +72,14 @@ Order matters, so no refresh writes JSON to git after the import:
    - GitHub, Settings → Secrets and variables → Actions: `DATABASE_URL` (already set) and
      `VERCEL_DEPLOY_HOOK` (Vercel → Project → Settings → Git → Deploy Hooks → create one for
      `main`, copy its URL).
-   - Vercel, Project → Settings → Environment Variables: `DATABASE_URL` (the same pooled
-     Neon URL), for Production and Preview.
+   - Vercel, Project → Settings → Environment Variables: `DATABASE_URL`, Production only,
+     marked Sensitive. Since 2026-10-27 this is **not** the owner URL: it is the read-only
+     `faceoff_build_reader` login (migration 0008, `python db/roles.py url reader --out
+     .env.reader`), because the build only reads (docs/security/03-supabase-storage.md).
+   - GitHub secrets, since 2026-10-27 (docs/security/06-open-database.md): `DATABASE_URL_READ`
+     (the reader: ci, validate), `DATABASE_URL` (the writer `faceoff_writer`, `python db/roles.py
+     url writer --out .env.writer`: the refresh workflows) and `DATABASE_URL_ADMIN` (the owner:
+     migrate steps only). The owner URL is nowhere else but the local `.env`.
 2. **Pause the refreshes.** In the Actions tab, disable `Daily data refresh`,
    `Live tournament refresh` and `Notes facts` (or wait until none is running and push
    right after step 3).

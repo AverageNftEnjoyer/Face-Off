@@ -11,7 +11,14 @@ Runs serialise on a transaction-scoped advisory lock.
 
 USAGE (repo root):  python db/migrate.py [--status]
 Schema: FACEOFF_PG_SCHEMA (default public). Library: migrate(conn) -> the
-versions applied by this call.
+versions applied by this call; ensure(conn) for code that only needs the
+schema current (the context store, the ledger, the market recorder).
+
+Who applies migrations to production (docs/security/06-open-database.md): only
+this script run as the owner, and the refresh workflows' first step
+(DATABASE_URL_ADMIN). ensure() migrates a test's scratch schema but only checks
+the public schema, so no other script, local run or CI job can change the
+production schema with a migration file nobody has applied on purpose.
 """
 import argparse
 import hashlib
@@ -84,6 +91,10 @@ def migrate(conn=None):
                     conn.rollback()
                     _check_unchanged(version, path, done[version])
                     continue
+                cur.execute("SELECT has_schema_privilege(current_schema(), 'CREATE')")
+                if not cur.fetchone()[0]:      # a read-only role (the site build's, migration 0008)
+                    raise pgconn.DBError(f"migration {version} ({name}) is pending and this role is "
+                                         "read-only: the daily refresh's pgsync applies migrations")
                 cur.execute(text)
                 cur.execute("INSERT INTO schema_migrations (version, name, checksum) VALUES (%s, %s, %s)",
                             (version, name, checksum(path)))
@@ -99,6 +110,30 @@ def migrate(conn=None):
         if own:
             conn.close()
     return applied
+
+
+def ensure(conn):
+    """The schema is current: a non-public (test) schema is migrated; the public schema is only
+    checked, and a pending or changed migration raises DBError naming `python db/migrate.py`."""
+    if pgconn.schema_name() != pgconn.DEFAULT_SCHEMA:
+        return migrate(conn)
+    try:
+        with conn.cursor() as cur:
+            done = _recorded(cur)
+        conn.rollback()
+    except Exception as e:
+        conn.rollback()
+        raise pgconn.as_db_error(e) from None
+    pending = []
+    for version, name, path in migrations():
+        if version in done:
+            _check_unchanged(version, path, done[version])
+        else:
+            pending.append(f"{version} ({name})")
+    if pending:
+        raise pgconn.DBError(f"migration(s) {', '.join(pending)} not applied to the database: the owner "
+                             "applies them with `python db/migrate.py` (or the refresh's migrate step)")
+    return []
 
 
 def status(conn=None):

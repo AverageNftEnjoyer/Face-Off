@@ -18,7 +18,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import notes_fetch  # noqa: E402
 
 NOW = datetime(2026, 10, 14, 12, 0, 0, tzinfo=timezone.utc)
-URL = "https://fixtures.invalid/t"
+URL = "https://www.hltv.org/t"     # an allowed source site (notes_facts.SOURCE_HOSTS)
 
 
 def bundle(teams, day="2026-10-16"):

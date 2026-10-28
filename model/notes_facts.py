@@ -34,6 +34,13 @@ BASELINES = ("last12m", "career")
 
 _TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# Facts come from a model that read the open web, so their text is untrusted
+# (docs/security/09-prompt-injection.md): a source must be one of these sites (form facts:
+# HLTV only), and every name is short and plain, so a planted page cannot put a sentence,
+# markup or a link to its own site into a note. A new site goes here, with Jack's approval.
+SOURCE_HOSTS = {"news": ("hltv.org", "liquipedia.net", "dust2.us", "dexerto.com"), "form": ("hltv.org",)}
+_NAME = re.compile(r"^[\w .\-'!&?]{1,30}$")      # player handles, team names
+_LABEL = re.compile(r"^[\w .\-'!&?:()#/]{1,80}$")  # an event name, the source's name
 
 
 def parse_ts(s):
@@ -103,6 +110,16 @@ def validate_fact(f, teams=None):
         errs.append("observed_at not a valid YYYY-MM-DDTHH:MM:SSZ")
     if not str(f["source_url"]).startswith("https://"):
         errs.append("source_url not https")
+    elif not _host_allowed(str(f["source_url"]), SOURCE_HOSTS[kind]):
+        errs.append("source_url host not allowed")
+    if len(str(f["source_url"])) > 300:
+        errs.append("source_url too long")
+    for k in ("player", "replaced", "other_team"):
+        if f.get(k) is not None and not _NAME.match(str(f[k])):
+            errs.append(f"{k} is not a plain name (1-30 letters, digits, spaces, .-'!&?)")
+    for k in ("event", "source"):
+        if f.get(k) is not None and not _LABEL.match(str(f[k])):
+            errs.append(f"{k} is not a plain label (1-80 characters, no markup)")
     if f["method"] not in METHODS:
         errs.append(f"method not in {METHODS}")
     if teams is not None and f["team"] not in teams:
@@ -137,6 +154,16 @@ def validate_fact(f, teams=None):
     if not errs and f["id"] != fact_id(f):
         errs.append("id does not match the fact")
     return errs
+
+
+def _host_allowed(url, hosts):
+    """The URL's host is one of `hosts` or a subdomain of one (www.hltv.org)."""
+    from urllib.parse import urlsplit
+    try:
+        h = (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return any(h == x or h.endswith("." + x) for x in hosts)
 
 
 def make_fact(**fields):

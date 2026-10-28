@@ -80,6 +80,18 @@ def check(headers, env=None):
     return found
 
 
+def _tos_version():
+    """The Terms version the site shows (TOS_VERSION in the template), or '?' when not found
+    (on Vercel the template is not deployed with the functions; minting runs locally)."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "viewer", "template.html"), encoding="utf-8") as fh:
+            m = re.search(r'TOS_VERSION = "([^"]+)"', fh.read())
+        return m.group(1) if m else "?"
+    except OSError:
+        return "?"
+
+
 def new_key(label):
     """(key, allowlist entry) for a new beta tester."""
     if not LABEL.match(label):
@@ -94,6 +106,10 @@ def main(argv=None):
         key, entry = new_key(argv[1])
         print(f"beta key for {argv[1]} (give it to them once; it is not stored anywhere):\n  {key}")
         print(f"add this entry to {ENV} on the host, then redeploy:\n  {entry}")
+        print("before sending the key, get the tester's written confirmation that they are 18 or over "
+              f"and accept the Terms version {_tos_version()} (viewer/template.html TOS_VERSION), and "
+              "keep it with the label: the site's Agree bar is stored in their browser only, so it is "
+              "not a record (docs/security/04-price-from-browser.md)")
         return 0
     if argv == ["list"]:
         entries, bad = allowlist()

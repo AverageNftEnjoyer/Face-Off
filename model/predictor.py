@@ -490,9 +490,16 @@ def flat_map_prob(p_series, n_maps):
     for _ in range(200):
         mid = (lo + hi) / 2.0
         if sum(series_scorelines([mid] * n_maps)[:need]) < p_series:
+            if mid == lo:
+                break
             lo = mid
         else:
+            if mid == hi:
+                break
             hi = mid
+    # A step that leaves (lo, hi) unchanged leaves it unchanged forever (each step is a
+    # function of (lo, hi) alone), so the break returns exactly what all 200 steps would;
+    # doubles reach that point in about 60 steps (build time, docs/research/build-time-2026-10-27.md).
     return (lo + hi) / 2.0
 
 
@@ -1078,9 +1085,14 @@ def _scoreline_maps(veto, p_target, scale):
     for _ in range(200):
         mid = (lo + hi) / 2.0
         if win(base, mid) < p_target:
+            if mid == lo:
+                break
             lo = mid
         else:
+            if mid == hi:
+                break
             hi = mid
+    # the break is exact: a step that changes nothing changes nothing again (flat_map_prob)
     c = (lo + hi) / 2.0
     return [sigmoid(L + c) for L in base], c
 
@@ -1221,10 +1233,9 @@ def predict_match(m):
     q = flat_map_prob(p_a, 3)
     p_bo1 = q
     p_bo5 = sum(series_scorelines([q] * 5)[:3])
-    to1 = lambda x: flat_map_prob(x, 3)
-    to5 = lambda x: sum(series_scorelines([flat_map_prob(x, 3)] * 5)[:3])
-    ci_bo1 = [round(to1(ci_lo), 3), round(to1(ci_hi), 3)]
-    ci_bo5 = [round(to5(ci_lo), 3), round(to5(ci_hi), 3)]
+    q_lo, q_hi = flat_map_prob(ci_lo, 3), flat_map_prob(ci_hi, 3)   # each band edge's flat q, once
+    ci_bo1 = [round(q_lo, 3), round(q_hi, 3)]
+    ci_bo5 = [round(sum(series_scorelines([q_lo] * 5)[:3]), 3), round(sum(series_scorelines([q_hi] * 5)[:3]), 3)]
     p1_shown = display_percent([p_bo1, 1.0 - p_bo1])[0]
     p5_shown = display_percent([p_bo5, 1.0 - p_bo5])[0]
 

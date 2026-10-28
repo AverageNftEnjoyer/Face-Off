@@ -20,11 +20,19 @@ Checks:
     in CI / on Vercel a missing node is itself a failure;
   * every event participant counts as a team on the page: the page's own
     isTeamSlot runs on the built data (a name-only placeholder rule once
-    hid the real team PRIVATE and its matches).
+    hid the real team PRIVATE and its matches);
+  * the page loads nothing from another site, and its Content-Security-Policy
+    matches it (docs/security/07-polyfill-io.md): the CSP <meta> is present,
+    its script hashes equal every inline script, every <script src> is the
+    site's own, no <link> or <iframe> points elsewhere, and every host the
+    policy allows is in ALLOWED_ORIGINS (a new third party is approved there,
+    with a Privacy Policy update).
 
 USAGE (repo root):  python checks/page_smoke.py public/index.html
 Stdlib only.
 """
+import base64
+import hashlib
 import json
 import os
 import re
@@ -36,6 +44,12 @@ import tempfile
 MIN_BYTES = 1_000_000          # the real page is ~4 MB; anything tiny is a failed build
 MAX_BYTES = 6_000_000          # payload ceiling: over it, something unbounded was inlined (it was 14.4 MB once)
 REQUIRED = ("DATA", "FIXTURES", "RESULTS", "META")
+# every other site the page may talk to; add one only with a Privacy Policy update (CLAUDE.md)
+ALLOWED_ORIGINS = (
+    "https://discord.com", "https://discordapp.com", "https://ptb.discord.com",
+    "https://canary.discord.com",                                    # the visitor's own alert webhook
+    "http://127.0.0.1:*", "http://localhost:*",                      # local builds only (?notesapi=)
+)
 
 
 def check(path):
@@ -65,6 +79,7 @@ def check(path):
     if not scripts:
         errs.append("no inline script")
         return errs
+    errs += third_party(html, scripts)
     node = shutil.which("node")
     if not node:
         msg = "node not found: the page script was not syntax-checked"
@@ -84,6 +99,34 @@ def check(path):
                 errs.append(f"page script {i} does not parse:\n{detail[:1500]}")
         if not errs:
             errs += team_slots(html, node, tmp)
+    return errs
+
+
+def third_party(html, scripts):
+    """The CSP matches the page, and nothing loads from another site (docs/security/07)."""
+    errs = []
+    m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html[:4000])
+    if not m:
+        return ["no Content-Security-Policy <meta> in the page head (build_viewer.csp_meta)"]
+    policy = m.group(1)
+    want = {"sha256-" + base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode("ascii")
+            for js in scripts}
+    have = set(re.findall(r"'(sha256-[A-Za-z0-9+/=]+)'", policy))
+    if want != have:
+        errs.append(f"the CSP's script hashes do not match the page's {len(scripts)} inline scripts "
+                    "(an inline script was added or edited after the policy was written)")
+    for host in re.findall(r"(https?://[^\s;']+)", policy):
+        if host not in ALLOWED_ORIGINS:
+            errs.append(f"the CSP allows {host}, which is not in ALLOWED_ORIGINS")
+    head = html[:html.find("<script>") if "<script>" in html else 6000]
+    for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', html):
+        if re.match(r"(https?:)?//", src):
+            errs.append(f"a script is loaded from another site: {src}")
+    for href in re.findall(r'<link[^>]*\shref="([^"]+)"', head):
+        if re.match(r"(https?:)?//", href):
+            errs.append(f"a <link> points at another site: {href}")
+    if re.search(r"<iframe\b", html, re.I):
+        errs.append("the page contains an <iframe>")
     return errs
 
 

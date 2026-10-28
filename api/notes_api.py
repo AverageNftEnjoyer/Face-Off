@@ -99,6 +99,9 @@ def snapshot(version):
     return _state["bundle"], _state["version"]
 
 
+PARAMS = {"v", "team", "a", "b", "asof", "day", "event", "limit"}   # the page's nxUrl sends only these
+
+
 def _param(q, k, required=False):
     v = (q.get(k) or [None])[0]
     if v is not None:
@@ -120,6 +123,9 @@ def answer(query):
 def _answer(query):
     try:
         q = parse_qs(query or "", keep_blank_values=True)
+        extra = sorted(set(q) - PARAMS)
+        if extra:       # junk query strings would each miss the CDN cache and run the function
+            raise NT.NotesError("BAD_REQUEST", f"Unknown parameter {extra[0][:20]!r}.", field="query")
         v = _param(q, "v")
         if v is not None and not _VER.match(v):
             raise NT.NotesError("BAD_REQUEST", "v must be the 12-hex inputs_version.", field="v")

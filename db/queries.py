@@ -807,6 +807,33 @@ def market_record_run_insert(mode, ok, summary, error=None, workflow_run=None, c
                     (mode, workflow_run, bool(ok), json.dumps(summary, sort_keys=True, default=str), error))
 
 
+def llm_spend_insert(scope, mode, run_at, model, usage, usd, workflow_run=None, conn=None):
+    """One llm_spend row (migration 0011): one AI call's cost, inserted as the call returns.
+    Insert-only. `usage`: input_tokens / output_tokens / tool_calls (missing = 0).
+
+    SQL: INSERT INTO llm_spend (scope, mode, run_at, model, input_tokens, output_tokens, tool_calls,
+    usd, workflow_run) VALUES (...)."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("INSERT INTO llm_spend (scope, mode, run_at, model, input_tokens, output_tokens, tool_calls, "
+                    "usd, workflow_run) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (scope, mode, run_at, model, int(usage.get("input_tokens") or 0),
+                     int(usage.get("output_tokens") or 0), int(usage.get("tool_calls") or 0), usd, workflow_run))
+
+
+def llm_spend_month(scope, mode, month, conn=None):
+    """USD spent by `scope` runs of `mode` in calendar month `month` ('YYYY-MM', UTC), as a float.
+
+    SQL: SELECT COALESCE(SUM(usd), 0) FROM llm_spend WHERE scope = %s AND mode = %s
+    AND run_at >= <month start> AND run_at < <next month start>."""
+    y, m = int(month[:4]), int(month[5:7])
+    start, end = f"{y:04d}-{m:02d}-01T00:00:00Z", (f"{y + 1:04d}-01-01T00:00:00Z" if m == 12
+                                                   else f"{y:04d}-{m + 1:02d}-01T00:00:00Z")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT COALESCE(SUM(usd), 0) FROM llm_spend WHERE scope = %s AND mode = %s "
+                    "AND run_at >= %s AND run_at < %s", (scope, mode, start, end))
+        return float(cur.fetchone()[0])
+
+
 def market_prices_insert(rows, conn=None):
     """Insert market_prices rows (dicts keyed by MARKET_PRICE_COLS; a missing column is null,
     a missing fetched_at is now), MARKET_PRICE_BATCH rows a statement. A row whose key

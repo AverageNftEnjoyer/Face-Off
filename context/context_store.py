@@ -79,7 +79,7 @@ def _load_db():
         raise OSError(f"context store database unavailable: {e}") from None
     try:
         import migrate
-        migrate.migrate(conn)
+        migrate.ensure(conn)          # checks production, migrates a test schema (db/migrate.py)
         rows, meta = queries.context_rows(conn), queries.context_meta(conn)
         conn.commit()
     except pgconn.DBError as e:
