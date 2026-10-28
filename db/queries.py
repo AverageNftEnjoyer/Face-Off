@@ -557,8 +557,8 @@ def ledger_guards(conn=None):
     """What keeps the ledger append-only, as found in the database.
 
     SQL: pg_trigger for LEDGER_GUARDS (enabled), has_table_privilege of the
-    writer role for each privilege. Returns {"triggers": {name: enabled},
-    "writer": {privilege: bool}}."""
+    writer role for each privilege, the one-transition index (migration 0012). Returns
+    {"triggers": {name: enabled}, "writer": {privilege: bool}, "one_transition": bool}."""
     with _session(conn) as c, c.cursor() as cur:
         cur.execute("SELECT tgname, tgenabled <> 'D' FROM pg_trigger "
                     "WHERE tgrelid = 'prediction_ledger'::regclass AND NOT tgisinternal")
@@ -567,7 +567,13 @@ def ledger_guards(conn=None):
         for p in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
             cur.execute("SELECT has_table_privilege(%s, 'prediction_ledger', %s)", (LEDGER_WRITER, p))
             priv[p] = cur.fetchone()[0]
-        return {"triggers": {t: trig.get(t, False) for t in LEDGER_GUARDS}, "writer": priv}
+        # the one-transition unique index (migration 0012): present, valid and unique
+        cur.execute("SELECT i.indisvalid AND i.indisunique FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid "
+                    "WHERE c.relname = 'prediction_ledger_one_transition' "
+                    "AND i.indrelid = 'prediction_ledger'::regclass")
+        r = cur.fetchone()
+        return {"triggers": {t: trig.get(t, False) for t in LEDGER_GUARDS}, "writer": priv,
+                "one_transition": bool(r and r[0])}
 
 
 def ledger_write_audit_steps(rows, conn=None):

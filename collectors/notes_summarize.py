@@ -602,6 +602,10 @@ def main(argv=None, now=None, llm=None, env=None):
             continue
         if stats["llm_calls"] >= a.max_calls:
             break
+        if spend.on and not halted:       # other runs' spend, read now (docs/security/11)
+            others = spend.others(run_at[:7])
+            halted = others is None
+            spent = max(spent, others or 0.0)
         if halted or spent + run_cost + worst > limit + 1e-9:
             stats["deferred_budget"] += 1
             continue

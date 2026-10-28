@@ -149,7 +149,7 @@ row per ledger line (entry, status or score), append-only and hash-chained.
 `data/ledger_checkpoint.json` is its committed head.
 
 - **PK**: `seq`; UNIQUE `entry_hash`
-- **Indexes**: UNIQUE `(match_key, state_hash, model_key, coalesce(supersedes, ''))` WHERE `kind = 'entry'` (the idempotency key); UNIQUE `(prediction_id)` WHERE `kind = 'entry'`; `(prediction_id)`, `(match_day)`, `(origin)`, `(team_a)`, `(team_b)`
+- **Indexes**: UNIQUE `(match_key, state_hash, model_key, coalesce(supersedes, ''))` WHERE `kind = 'entry'` (the idempotency key); UNIQUE `(prediction_id)` WHERE `kind = 'entry'`; `(prediction_id)`, `(match_day)`, `(origin)`, `(team_a)`, `(team_b)`; `prediction_ledger_one_transition` (unique `prediction_id` where `kind` in score / status, migration 0012: a prediction leaves open once)
 - **Upsert rule**: insert only. Triggers: `prediction_ledger_extend` (each insert extends the chain: seq = head + 1, prev_hash = head's entry_hash, entry_hash = sha256(line), the line's own seq / prev agree), `prediction_ledger_no_rewrite` and `prediction_ledger_no_truncate` (UPDATE, DELETE, TRUNCATE refused for every role). Role `faceoff_ledger_writer` (no login): SELECT and INSERT only; the connecting role switches to it for every append (`queries.ledger_begin_append`).
 - **Written by**: `ledger/ledger_store.py` (`queries.ledger_insert`): `pipeline/ledger_refresh.py`, `ledger/ledger_backfill.py`, `ledger/ledger_import.py`
 - **Read by**: `ledger/ledger_store.py` (`queries.ledger_rows`, `ledger_head`, `ledger_hash_at`), `checks/ledger_verify.py` (`queries.ledger_guards`)

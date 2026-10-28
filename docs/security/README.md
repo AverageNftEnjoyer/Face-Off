@@ -15,6 +15,11 @@ design.
 | Area | Day-one rule | Report |
 |---|---|---|
 | ★ Sign-up and log-in | Identify users by provider + provider id, never by email alone; unusable until the email is verified; never auto-merge an OAuth log-in into an existing account; end every session on a password, email or log-in-method change | 12 |
+| ★ Verification resets the account | When an email is first verified (link, code or a verified OAuth log-in): delete any password set before it, revoke every session, drop every log-in method and pending email change added before it; unverified rows can do nothing (no session, payment, beta or chat quota) and are deleted after 24 h | 12 |
+| Account linking and the auth provider | No implicit linking (`disableImplicitLinking`); link only from a signed-in, verified, freshly re-authenticated session; accept an OAuth email only when the provider marks it verified, no "trusted providers" override. Neon Auth: first confirm password sign-up can be off, implicit linking can be off, and the deployed Better Auth has the CVE-2026-53516 / CVE-2026-67327 fixes; decide the EdDSA JWT check (one pinned exception to stdlib-only, or a server-side session lookup) | 12 |
+| Email change | Confirm link to the new address, notice with a cancel link to the old one; single use, 1 h at most, cancelled by any reset or recovery | 12 |
+| Entitlements | Beta, plan and chat quota attach to a verified user id by an owner or payer action: single-use invites redeemed from a verified session; Stripe Checkout only for a verified user, the webhook writes the plan against the user id, never the email Stripe reports | 12, 04 |
+| OTP and sign-up limits | 10-minute codes, 5 tries per code, per-IP and per-email send limits, same answer whether the account exists | 12, 20 |
 | ★ Passwords and bots | Prefer passwordless (email code + Google); if passwords exist: Argon2id, breached-password check, MFA, rate limits per account and per IP, bot protection | 05 |
 | ★ Same answer for everyone | Log-in, sign-up, reset and invite flows answer the same (text, status, timing) whether the account exists or not | 20 |
 | ★ Reset and magic links | One canonical domain (www redirects to it), links built from config never from the request, tokens 32+ random bytes, stored hashed, single use, 15-60 min, `Referrer-Policy: no-referrer`, `no-store` | 16 |
@@ -27,7 +32,8 @@ design.
 | Clickjacking | `frame-ancestors 'none'` and `X-Frame-Options: DENY` before any log-in or payment button exists | 18 |
 | Redirects | `?next=` only to a same-site path; exact OAuth `redirect_uri`; fixed Stripe success and cancel URLs | 19 |
 | Server-side chatbot | Owner's key on the server only; server picks the model and clamps tokens and tools; the $5/month cap and per-user / per-IP limits checked before every call | 08, 09, 04 |
-| Email | DMARC `p=reject`, SPF `-all` on faceoffcs.com before the first email is sent | 13 |
+| Email | DMARC `p=reject`, SPF `-all` on faceoffcs.com before the first email is sent; the sender's DKIM on its own subdomain (`mail.`), its records deleted the day the provider is dropped | 13 |
+| Cookies and subdomains | Session cookies host-only (`__Host-`, no `Domain=`); CORS, OAuth and Stripe URLs name exact origins, never `*.faceoffcs.com`; a retired subdomain's DNS record is deleted before the service it points at | 13 |
 | Privacy Policy and Terms | Updated in the same change as the account system (CLAUDE.md) | all |
 
 ## Push-day checklist (the audit is pushed once, at the end)
@@ -35,7 +41,7 @@ design.
 **The push itself needs no secret changes.** Every new secret falls back to the one that exists
 (`DATABASE_URL_READ || DATABASE_URL`, `DATABASE_URL_ADMIN || DATABASE_URL`), so after the push
 every workflow runs as it does today, and the live site is static files that keep serving even if
-a build fails. Done already: migrations 0008 to 0010 are applied (2026-10-28). Before the push: `python db/migrate.py` once more for every migration added since (0011: the AI spend rows).
+a build fails. Done already: migrations 0008 to 0010 are applied (2026-10-28). Before the push: `python db/migrate.py` once more for every migration added since (0011: the AI spend rows, applied; 0012: the ledger's one-transition index).
 
 After the push, three upgrades, each safe on its own, in any order (item 6):
 
@@ -57,7 +63,7 @@ Launch).
 
 ## Reports
 
-Runbook: [rotation.md](rotation.md), how to rotate every secret.
+Runbook: [rotation.md](rotation.md), how to rotate every secret. Owner checklist for items 12 and 13 (domain, DNS, Vercel, accounts): [12-13-owner-steps.md](12-13-owner-steps.md).
 
 
 | # | Item | Verdict (2026-10-27) | Status |
@@ -72,9 +78,9 @@ Runbook: [rotation.md](rotation.md), how to rotate every secret.
 | 08 | [SMS pumping](08-sms-pumping.md) | Partly exposed | Fixed in code: per-call spend rows in Neon (0011), per-model prices with unknown models refused, notes API refuses unknown parameters, CI skips docs-only pushes. Owner caps: OpenAI hard limit; Actions budget is Jack's call (no limit chosen 2026-10-26) |
 | 09 | [Prompt injection](09-prompt-injection.md) | Partly exposed | Fixed: approved source sites and plain names for AI facts, roster check, no raw AI text published, summaries told input is untrusted and checked for invented names, four-backtick issue fences, CLAUDE.md rule; CSP from item 7; the hidden BYOK chat removed |
 | 10 | [Weak JWT secret](10-weak-jwt-secret.md) | Partly exposed | Fixed: no JWTs exist; least-privilege logins and Data API grants (items 3, 6), Actions pinned (item 7), rotation runbook [rotation.md](rotation.md). Beta key expiry skipped (temporary system) |
-| 11 | [Race condition](11-race-condition.md) | Partly exposed | |
-| 12 | [Account pre-hijacking](12-account-pre-hijacking.md) | Not applicable until accounts | |
-| 13 | [Subdomain takeover](13-subdomain-takeover.md) | Not exposed | |
+| 11 | [Race condition](11-race-condition.md) | Partly exposed | Fixed: one-transition unique index (0012) + guard check, ledger writers refused on a stale read and retried once, AI budget re-read per call, roster-edit own queue, `datasync import` guarded. `queue: max` not used (unconfirmed GitHub option) |
+| 12 | [Account pre-hijacking](12-account-pre-hijacking.md) | Not applicable until accounts | Done in the repo: every day-one rule is in the table above. Owner steps: [12-13-owner-steps.md](12-13-owner-steps.md) (claim services first, account inventory, commit email) |
+| 13 | [Subdomain takeover](13-subdomain-takeover.md) | Not exposed | Fixed in code: `www` redirects (308) to `faceoffcs.com` (`vercel.json` `redirects`), live after the push. Owner steps: [12-13-owner-steps.md](12-13-owner-steps.md) (DMARC, SPF `-all`, CAA, DNSSEC, auto-renew, Deployment Protection) |
 | 14 | [SSRF](14-ssrf.md) | Not exposed | |
 | 15 | [Path traversal](15-path-traversal.md) | Not exposed | |
 | 16 | [Reset poisoning](16-reset-poisoning.md) | Not applicable until accounts | |

@@ -296,6 +296,9 @@ def guard_problems(g):
     want = {"SELECT": True, "INSERT": True, "UPDATE": False, "DELETE": False, "TRUNCATE": False}
     bad += [f"database: the writer role {'lacks' if v else 'has'} {p} on prediction_ledger"
             for p, v in want.items() if g["writer"].get(p) != v]
+    if "one_transition" in g and not g["one_transition"]:
+        bad.append("database: the one-transition index prediction_ledger_one_transition is missing or "
+                   "invalid (migration 0012: a prediction may leave open once)")
     return bad
 
 

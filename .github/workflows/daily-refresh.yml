@@ -68,7 +68,8 @@ jobs:
 
       # psycopg: the data lives in Neon (db/datastore.py), so the run needs the driver
       - name: Install the Postgres driver
-        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
 
       # Migrations run as the owner, here only (docs/security/06-open-database.md); every other
       # step uses DATABASE_URL, the writer login (faceoff_writer, migration 0010), which cannot

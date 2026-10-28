@@ -569,8 +569,13 @@ def run_shadow(bundle_path, ledger=LC.LEDGER):
             pass       # an unusable pointer: run_control reports it
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
-    recs, rep = shadow(bundle, LS.read(ledger), reg)
-    LS.append(recs, ledger)
+    recs = []
+
+    def decide(lines):
+        nonlocal recs
+        recs, r = shadow(bundle, lines, reg)
+        return recs, r
+    rep = LRF.append_fresh(ledger, decide)       # appends only on the lines it read (docs/security/11)
     if LS.is_db(ledger) and recs:
         LS.write_checkpoint(ledger)
     for x in rep["recorded"]:

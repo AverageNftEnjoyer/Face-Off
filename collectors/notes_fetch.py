@@ -518,6 +518,7 @@ class SpendLedger:
         self.workflow_run = env.get("GITHUB_RUN_ID")
         self.on = bool(env.get("DATABASE_URL")) and mode == "live"
         self.conn, self.error = None, None
+        self.recorded = 0.0        # this run's own rows, so others() can leave them out
         self._lock = threading.Lock()
 
     def _q(self):
@@ -551,10 +552,18 @@ class SpendLedger:
                 q.llm_spend_insert(self.scope, self.mode, self.run_at, self.model, usage, usd,
                                    self.workflow_run, conn=self.conn)
                 self.conn.commit()
+                self.recorded += usd
             return True
         except Exception as e:
             self.error = f"spend ledger: {type(e).__name__}: {e}"
             return False
+
+    def others(self, month):
+        """USD other runs spent this month, read now (None when off or unreadable): checked before
+        each call, so two overlapping runs cannot both spend the same remaining budget
+        (docs/security/11-race-condition.md)."""
+        v = self.month_spent(month)
+        return None if v is None else max(0.0, v - self.recorded)
 
     def close(self):
         if self.conn is not None:
@@ -585,15 +594,19 @@ def month_spent(log_path, month, mode):
 class Budget:
     """Thread-safe monthly guard: reserve() before a call, settle() after."""
 
-    def __init__(self, limit, spent_before, model=DEFAULT_MODEL):
+    def __init__(self, limit, spent_before, model=DEFAULT_MODEL, refresh=None):
         self.limit, self.before, self.model = limit, spent_before, model
+        self.refresh = refresh     # -> other runs' spend now (SpendLedger.others), or None
         self.run_spent, self.inflight = 0.0, 0.0
         self.stopped = False
         self._lock = threading.Lock()
 
     def reserve(self):
         w = worst_call_usd(self.model)
+        now = self.refresh() if self.refresh else None
         with self._lock:
+            if now is not None:
+                self.before = max(self.before, now)
             if self.stopped or self.before + self.run_spent + self.inflight + w > self.limit + 1e-9:
                 self.stopped = True
                 return None
@@ -740,7 +753,8 @@ def main(argv=None, now=None, llm=None, env=None):
     spend = SpendLedger("notes_fetch", mode, observed_at, model, env)
     db_spent = spend.month_spent(observed_at[:7])
     # the higher of the two records: the database cannot lose a line, the log covers runs before it
-    budget = Budget(budget_limit, max(month_spent(log_path, observed_at[:7], mode), db_spent or 0.0), model)
+    budget = Budget(budget_limit, max(month_spent(log_path, observed_at[:7], mode), db_spent or 0.0), model,
+                    refresh=(lambda: spend.others(observed_at[:7])) if spend.on else None)
     if spend.on and db_spent is None:
         budget.halt()           # the month's spend is unknown: spend nothing
     manifest = {"run_at": observed_at, "mode": mode, "model": model, "as_of": as_of.isoformat(),

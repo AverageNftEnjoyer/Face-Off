@@ -38,6 +38,11 @@ class LedgerCorrupt(Exception):
     """The ledger fails its chain, its schema or a status rule."""
 
 
+class LedgerConflict(Exception):
+    """Another writer appended after the lines this writer decided from (append's `after`): nothing
+    was written; read the ledger again and decide again (docs/security/11-race-condition.md)."""
+
+
 class LedgerUnavailable(Exception):
     """The ledger's database cannot be reached (unset DATABASE_URL, no driver,
     network, auth). Never answered with a file."""
@@ -136,11 +141,19 @@ def _chain(records, seq, prev):
     return out
 
 
-def append(records, target=LC.LEDGER):
+def _tip(lines):
+    """(line count, last line's hash or '') of lines as read()."""
+    return len(lines), (LC.sha256(LC.canon(lines[-1])) if lines else "")
+
+
+def append(records, target=LC.LEDGER, after=None):
     """Add records (dicts without seq / prev) after the existing lines. -> lines added.
     Database: one transaction as the writer role, under the append lock; each
     entry a status line in the same batch supersedes gets that line's id as its
-    `supersedes` (the idempotency key's last part, not in the hashed line)."""
+    `supersedes` (the idempotency key's last part, not in the hashed line).
+    `after`: the lines (as read()) the records were decided from; when the ledger no
+    longer ends where they did (another writer appended meanwhile), nothing is written
+    and LedgerConflict is raised, checked under the lock (docs/security/11)."""
     if not records:
         return 0
     if is_db(target):
@@ -148,6 +161,8 @@ def append(records, target=LC.LEDGER):
         c = _conn()
         try:
             seq, prev = queries.ledger_begin_append(c)
+            if after is not None and (seq, prev) != _tip(after):
+                raise LedgerConflict(f"the ledger moved from line {len(after)} to {seq} after it was read")
             replaced = {r["by"]: r["prediction_id"] for r in records
                         if r.get("kind") == "status" and r.get("status") == "superseded" and r.get("by")}
             rows = [(s, p, h, t, replaced.get(r.get("prediction_id")) if r.get("kind") == "entry" else None)
@@ -163,6 +178,8 @@ def append(records, target=LC.LEDGER):
         with open(target, "rb") as f:
             old = f.read()
     have = read(target)
+    if after is not None and _tip(have) != _tip(after):
+        raise LedgerConflict(f"the ledger moved from line {len(after)} to {len(have)} after it was read")
     prev = LC.sha256(LC.canon(have[-1])) if have else ""
     add = [t for _, _, _, t in _chain(records, len(have), prev)]
     new = old + ("\n".join(add) + "\n").encode("utf-8")

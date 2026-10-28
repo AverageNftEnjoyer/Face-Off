@@ -31,9 +31,13 @@ on:
 permissions:
   contents: read
 
-# the refreshes' queue: never writes the data while a refresh does
+# Its own queue (docs/security/11-race-condition.md): in the refreshes' queue it waited behind a
+# daily run, and GitHub keeps one pending run per group, so the next live refresh (every 15 min)
+# replaced it and the edit was silently dropped. Running beside a refresh is safe: it writes only
+# roster_events.json, which no refresh writes, and datasync push uploads only files a run changed
+# (compare-and-set), so neither overwrites the other; the next refresh builds with the edit.
 concurrency:
-  group: daily-refresh
+  group: roster-edit
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +54,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install the Postgres driver
-        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.txt'
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
 
       - name: Pull the data from Neon
         run: python db/datasync.py pull --build

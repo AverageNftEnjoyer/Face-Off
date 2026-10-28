@@ -84,6 +84,22 @@ def checkpoint_problem(ledger=LC.LEDGER, checkpoint=LC.CHECKPOINT_PATH):
     return None
 
 
+def append_fresh(ledger, decide):
+    """Read the ledger, decide the records from it (`decide(lines) -> (records, report)`) and append
+    them only if no other writer appended meanwhile; on such a conflict read and decide once more
+    (docs/security/11-race-condition.md). -> the report of the attempt that was written."""
+    for attempt in (1, 2):
+        lines = LS.read(ledger)
+        recs, rep = decide(lines)
+        try:
+            LS.append(recs, ledger, after=lines)
+            return rep
+        except LS.LedgerConflict as e:
+            if attempt == 2:
+                raise
+            print(f"::warning::prediction ledger: {e}; reading again")
+
+
 def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH, checkpoint=LC.CHECKPOINT_PATH):
     """-> (problems, summary line)."""
     import backtest as bt
@@ -98,12 +114,11 @@ def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_P
         bundle = json.load(f)
     inputs = LR.load_inputs(bundle_path)
     index = pgsync.series_index()
-    recs, rrep = LR.record(bundle, inputs, LS.read(ledger), index=index)
+    rrep = append_fresh(ledger, lambda lines: LR.record(bundle, inputs, lines, index=index))
     if rrep["refused"]:
         print(f"::warning::prediction ledger: nothing recorded: {rrep['refused']}")
-    LS.append(recs, ledger)
-    srecs, srep = LSC.score(LS.read(ledger), bundle, bt.load_matches(), index=index)
-    LS.append(srecs, ledger)
+    matches = bt.load_matches()
+    srep = append_fresh(ledger, lambda lines: LSC.score(lines, bundle, matches, index=index))
     wrote = write_reports(ledger, metrics, audit, checkpoint)
     entries = LS.materialize(LS.read(ledger))
     for x in rrep["recorded"]:

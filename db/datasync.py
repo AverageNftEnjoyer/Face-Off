@@ -6,7 +6,7 @@ datasync.py -- keep data/ (the working copy) and Neon's data_files (the record) 
   python db/datasync.py push [--only P ...]  # upload what this run changed (compare and set)
   python db/datasync.py status               # what differs, both ways; changes nothing
   python db/datasync.py local                # what changed here since the last sync (no database)
-  python db/datasync.py import [--from-git REV]   # one-time: the files as git last held them
+  python db/datasync.py import [--from-git REV] [--force-overwrite]   # one-time: the files as git last held them (refused on a non-empty database without the flag)
   python db/datasync.py archive FILE ...     # keep a local research report under archive/, then remove it
 
 pull: every managed file whose sha256 differs from the working copy is downloaded; with
@@ -226,7 +226,18 @@ def _local_files():
             yield r, DS.norm(r, f.read())
 
 
-def do_import(rev=None):
+def do_import(rev=None, force=False):
+    if not force:
+        conn = pgconn.connect()
+        try:
+            n = len(queries.data_index("", conn))
+        finally:
+            conn.close()
+        if n:      # import overwrites every file unconditionally: never by accident (docs/security/11)
+            print(f"datasync import: the database already holds {n} files and import overwrites them all, "
+                  "whatever a refresh wrote since; use `push` for changes, or pass --force-overwrite",
+                  file=sys.stderr)
+            return 2
     if not rev:
         derive()
     rows, shas = [], {}
@@ -291,6 +302,8 @@ def main(argv=None):
     sub.add_parser("local", help="what changed here since the last sync (no database access)")
     p = sub.add_parser("import")
     p.add_argument("--from-git", metavar="REV")
+    p.add_argument("--force-overwrite", action="store_true",
+                   help="import even though the database already holds files (overwrites them all)")
     p = sub.add_parser("archive")
     p.add_argument("files", nargs="+")
     a = ap.parse_args(argv)
@@ -310,7 +323,7 @@ def main(argv=None):
         if a.cmd == "local":
             return local_changes()
         if a.cmd == "import":
-            return do_import(a.from_git)
+            return do_import(a.from_git, a.force_overwrite)
         return archive(a.files)
     except pgconn.DBError as e:
         print(f"::error::datasync {a.cmd}: {e}", file=sys.stderr)

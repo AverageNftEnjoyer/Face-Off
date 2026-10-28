@@ -12,6 +12,19 @@
     }
   },
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.faceoffcs.com"
+        }
+      ],
+      "destination": "https://faceoffcs.com/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
