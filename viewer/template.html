@@ -7001,6 +7001,8 @@ function evPair(e) {
   const list = evTeamsList(e).filter(t => T[t]);
   if (list.length < 2) return null;
   const s = evPick[e.slug] = evPick[e.slug] || {};
+  // first visit: the match the court was showing (live, latest or next), so opening the tab keeps the pair
+  if (!s.a && !s.b) { const f = evFeatured(evMs(e)); if (f && T[f.t1] && T[f.t2]) { s.a = f.t1; s.b = f.t2; } }
   if (!s.a || !list.includes(s.a)) s.a = list[0];
   if (!s.b || !list.includes(s.b) || s.b === s.a) s.b = list.find(t => t !== s.a);
   s.next = s.next || "a";
@@ -9186,7 +9188,8 @@ function vaPage(h) {
 }
 function go() {
   const h = route();
-  if (h !== lastHash) { window.scrollTo(0, 0); lastHash = h; vaPage(h); }
+  // a new page starts at the top; a section tab of the same page (#e-slug.matches, #t-slug.maps) keeps the scroll
+  if (h !== lastHash) { if (String(h).split(".")[0] !== String(lastHash || "").split(".")[0]) window.scrollTo(0, 0); lastHash = h; vaPage(h); }
 }
 // scrollbars show only while something scrolls (capture: scroll events do not bubble)
 (() => {
