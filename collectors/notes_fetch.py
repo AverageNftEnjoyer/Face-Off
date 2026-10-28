@@ -95,11 +95,11 @@ import threading
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
+import netsafe  # noqa: E402
 
 import notes_facts as nf  # noqa: E402
 
@@ -285,10 +285,11 @@ class LiveLLM:
         backoffs = iter(LLM_BACKOFF + [None])
         while True:
             data = json.dumps(body).encode("utf-8")
-            req = urllib.request.Request(API_URL, data=data, method="POST", headers={
-                "Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "User-Agent": UA})
+            headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "User-Agent": UA}
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                # api.openai.com only, no redirect to another host: the key never leaves OpenAI (docs/security/14)
+                with netsafe.open(API_URL, {"api.openai.com"}, headers=headers, data=data, method="POST",
+                                  timeout=self.timeout) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 detail = ""

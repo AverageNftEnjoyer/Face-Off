@@ -56,8 +56,17 @@ def rel(path):
 
 
 def local(relpath):
-    """Posix path relative to data/ -> absolute local path."""
-    return os.path.join(paths.DATA, *relpath.split("/"))
+    """Posix path relative to data/ -> absolute local path. A path from the database is checked
+    first: no empty, '.', '..', drive ('C:') or backslash part, and the result stays inside data/
+    (docs/security/15-path-traversal.md); anything else raises ValueError."""
+    parts = relpath.split("/")
+    if not relpath or any(p in ("", ".", "..") or ":" in p or "\\" in p for p in parts):
+        raise ValueError(f"data path {relpath[:80]!r} is not a plain path inside data/")
+    out = os.path.join(paths.DATA, *parts)
+    root = os.path.abspath(paths.DATA)
+    if os.path.commonpath([os.path.abspath(out), root]) != root:
+        raise ValueError(f"data path {relpath[:80]!r} leaves data/")
+    return out
 
 
 def managed(relpath):

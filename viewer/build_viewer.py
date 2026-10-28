@@ -87,6 +87,9 @@ def _short_hash(raw):
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
+MEDIA_ROOT = os.path.realpath(os.path.join(ROOT, "data", "raw", "media"))
+
+
 class ImageWriter:
     """Copies each image the page uses to OUT_DIR/img/<content hash>.<ext> and
     hands back its relative URL. Same bytes -> same file, so a logo used twice
@@ -103,9 +106,13 @@ class ImageWriter:
     def url(self, rel):
         if not rel:
             return None
-        path = os.path.join(ROOT, rel)
+        path = os.path.realpath(os.path.join(ROOT, rel))
         ext = os.path.splitext(path)[1].lower()
-        ext = ext if ext in self.EXTS else ".png"
+        # only an image file inside data/raw/media/ is published: a path in the data (team_logos.json,
+        # assets.json) cannot copy /proc/self/environ or .env into public/ (docs/security/15)
+        if os.path.commonpath([path, MEDIA_ROOT]) != MEDIA_ROOT or ext not in self.EXTS:
+            print(f"::warning::build_viewer: image {str(rel)[:120]!r} refused: not an image under data/raw/media/")
+            return None
         with open(path, "rb") as f:
             raw = f.read()
         return self.put(raw, ext)

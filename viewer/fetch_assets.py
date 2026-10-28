@@ -28,7 +28,7 @@ import re
 import shutil
 import sys
 import time
-import urllib.request
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -37,6 +37,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import collect_liquipedia as C  # noqa: E402
 import lpfetch  # noqa: E402
+import netsafe  # noqa: E402
 
 OFFLINE = "--offline" in sys.argv
 MEDIA = os.path.join(ROOT, "data", "raw", "media")
@@ -185,6 +186,29 @@ def imageinfo(files, width):
     return out
 
 
+LOGO_FILE = re.compile(r"^data/raw/media/teams/[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|svg|webp)$")
+IMAGE_HOSTS = {"liquipedia.net"}
+IMAGE_PATH = "/commons/images/"
+MAX_IMAGE_BYTES = 20 * 1024 * 1024
+
+
+def image_url(url):
+    """`url` when it is a Liquipedia image (https://liquipedia.net/commons/images/...), else None
+    with a warning: the address comes from the wiki's API, so it is checked before anything is
+    fetched (docs/security/14-ssrf.md). None is treated like a missing image."""
+    if not url:
+        return None
+    try:
+        netsafe.check(url, IMAGE_HOSTS)
+        ok = urllib.parse.urlsplit(url).path.startswith(IMAGE_PATH)
+    except netsafe.NetRefused:
+        ok = False
+    if not ok:
+        print(f"::warning::fetch_assets: image address refused (not a Liquipedia image): {url[:120]!r}")
+        return None
+    return url
+
+
 def _imageinfo_urls(resp):
     """{file title (as requested and as resolved): thumb url, or None for a
     file the response says does not exist} from one imageinfo response."""
@@ -193,7 +217,7 @@ def _imageinfo_urls(resp):
     norm = {n["to"]: n["from"] for n in q.get("normalized", [])}
     for p in q.get("pages", {}).values():
         ii = (p.get("imageinfo") or [{}])[0]
-        url = ii.get("thumburl") or ii.get("url")
+        url = image_url(ii.get("thumburl") or ii.get("url"))
         title = norm.get(p["title"], p["title"])
         for t in (title, p["title"]):
             if url or not out.get(t[len("File:"):]):
@@ -225,8 +249,10 @@ def download(url, name):
     wait = 1.5 - (time.time() - _last_dl[0])
     if wait > 0:
         time.sleep(wait)
-    req = urllib.request.Request(url, headers={"User-Agent": lpfetch.UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    if not image_url(url):
+        raise netsafe.NetRefused(f"not a Liquipedia image: {url[:120]!r}")
+    with netsafe.open(url, IMAGE_HOSTS, headers={"User-Agent": lpfetch.UA}, timeout=60,
+                      max_bytes=MAX_IMAGE_BYTES) as r:
         data = r.read()
     _last_dl[0] = time.time()
     with open(path, "wb") as f:
@@ -250,7 +276,11 @@ def local_logos(path=TEAM_LOGOS):
             logos = json.load(f).get("logos", {})
     except (OSError, ValueError):
         return {}
-    return {t: v["file"] for t, v in logos.items() if os.path.exists(os.path.join(ROOT, v["file"]))}
+    ok = {t: v["file"] for t, v in logos.items() if LOGO_FILE.match(str(v.get("file") or ""))}
+    for t in sorted(set(logos) - set(ok)):
+        print(f"::warning::fetch_assets: data/team_logos.json entry for {t!r} refused: the file must match "
+              f"data/raw/media/teams/<name>.<png|jpg|svg|webp> (docs/security/15)")
+    return {t: f for t, f in ok.items() if os.path.exists(os.path.join(ROOT, f))}
 
 
 def prune_media(assets):
@@ -366,7 +396,8 @@ def main():
         r["logo_dark_path"] = fetch(logo_urls.get(r["icon_dark"]), nd)
     maps = {mp: {"file": f, "path": fetch(map_urls.get(f), "maps/" + file_slug(mp)), **map_info[mp]}
             for mp, f in map_files.items()}
-    flag_paths = {c: fetch(flag_urls.get(f), "flags/" + c.lower()) for c, f in flag_files.items()}
+    flag_paths = {c: fetch(flag_urls.get(f), "flags/" + c.lower()) for c, f in flag_files.items()
+                  if re.fullmatch(r"[A-Za-z]{2,3}(-[A-Za-z]{2,3})?", c)}      # a wiki value as a file name (docs/security/15)
 
     # every other team the page names gets the icon its Liquipedia team
     # template shows (teams with no team page, or no current lineup)

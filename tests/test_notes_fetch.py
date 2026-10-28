@@ -244,13 +244,13 @@ class Secrets(unittest.TestCase):
         body = io.BytesIO(json.dumps({"error": {"message": f"Incorrect API key provided: {key}"}}).encode())
         err = urllib.error.HTTPError(notes_fetch.API_URL, 401, "Unauthorized", {}, body)
         llm = notes_fetch.LiveLLM(key)
-        orig = notes_fetch.urllib.request.urlopen
-        notes_fetch.urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(err)
+        orig = notes_fetch.netsafe._open                # the one network call (collectors/netsafe.py)
+        notes_fetch.netsafe._open = lambda *a, **k: (_ for _ in ()).throw(err)
         try:
             with self.assertRaises(notes_fetch.FetchError) as cm:
                 llm("unit", {})
         finally:
-            notes_fetch.urllib.request.urlopen = orig
+            notes_fetch.netsafe._open = orig
         self.assertNotIn("SECRETSECRET", str(cm.exception))
 
 

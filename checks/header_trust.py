@@ -24,7 +24,12 @@ code that would open either door appears:
      calls _beta.check and answers `no-store` (docs/security/04-price-from-browser.md).
      A gated endpoint never takes an "is_beta" / plan / user parameter: who the
      caller is comes only from the key. A new public endpoint goes in
-     PUBLIC_ENDPOINTS with its reason.
+     PUBLIC_ENDPOINTS with its reason;
+  6. server-side fetches (docs/security/14-ssrf.md): code opens a URL only through
+     collectors/netsafe.py (https to a fixed host list, no file/ftp/data/http,
+     no redirect to another host), except the modules in FETCH_ALLOWED, whose
+     hosts are written in the code; a new raw urlopen / http.client /
+     socket.create_connection / build_opener elsewhere fails.
 
 A new allowed header (e.g. x-vercel-forwarded-for for a per-IP limit, set by
 Vercel and not by the client) goes in ALLOWED_HEADERS with its reason.
@@ -47,6 +52,14 @@ ALLOWED_HEADERS = {
 PUBLIC_ENDPOINTS = {
     "notes_api.py",     # matchup notes: the same public data the page publishes
 }
+FETCH_ALLOWED = {
+    "collectors/netsafe.py",        # the helper itself
+    "collectors/lpfetch.py",        # liquipedia.net API, fixed URL
+    "edge/polymarket.py",           # Polymarket's gamma / clob APIs, fixed URLs
+    "checks/validate_freshness.py", # the site's own URL and Liquipedia, fixed
+    "api/notes_api.py",             # its own deployment's host (VERCEL_URL), 12-hex version only
+}
+RAW_FETCH = re.compile(r"\burlopen\(|\bhttp\.client\b|\bcreate_connection\(|\bbuild_opener\(")
 HEADER_METHODS = {"get"}                  # headers.get("Name"[, default]) only
 SKIP_DIRS = {".git", "node_modules", "data", "public", "out", "__pycache__", ".venv", "venv", ".claude"}
 FRAMEWORK = re.compile(r"^(next\.config\.[cm]?[jt]s|middleware\.(?:[cm]?[jt]sx?))$", re.I)
@@ -119,9 +132,28 @@ def api_violations(path):
     return out
 
 
+def fetch_violations(root):
+    """Code outside FETCH_ALLOWED that opens a URL without collectors/netsafe.py."""
+    out = []
+    for d in paths.CODE_DIRS:
+        top = os.path.join(root, d)
+        for dirpath, dirs, files in os.walk(top):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+            for f in files:
+                if not f.endswith(".py"):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, f), root).replace("\\", "/")
+                if rel in FETCH_ALLOWED or rel == "checks/header_trust.py":   # this file names them
+                    continue
+                for n, line in enumerate(open(os.path.join(dirpath, f), encoding="utf-8"), 1):
+                    if RAW_FETCH.search(line.split("#", 1)[0]):
+                        out.append(f"{rel}:{n}: opens a URL without collectors/netsafe.py (docs/security/14)")
+    return out
+
+
 def violations(root=None):
     root = root or paths.ROOT
-    out = framework_files(root)
+    out = framework_files(root) + fetch_violations(root)
     api = os.path.join(root, "api")
     for f in sorted(os.listdir(api)) if os.path.isdir(api) else []:
         if f.endswith(".py"):
@@ -150,7 +182,7 @@ def gate_violations(path):
 def main():
     bad = violations()
     if bad:
-        print("header_trust: request headers must not decide access (docs/security/01-nextjs-header.md)")
+        print("header_trust: what the server trusts and fetches (docs/security/01, 04, 14)")
         for b in bad:
             print("  " + b)
         print(f"  allowed headers: {sorted(ALLOWED_HEADERS)}; add one there only with its reason")

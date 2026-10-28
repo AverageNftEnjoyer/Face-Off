@@ -81,9 +81,9 @@ Runbook: [rotation.md](rotation.md), how to rotate every secret. Owner checklist
 | 11 | [Race condition](11-race-condition.md) | Partly exposed | Fixed: one-transition unique index (0012) + guard check, ledger writers refused on a stale read and retried once, AI budget re-read per call, roster-edit own queue, `datasync import` guarded. `queue: max` not used (unconfirmed GitHub option) |
 | 12 | [Account pre-hijacking](12-account-pre-hijacking.md) | Not applicable until accounts | Done in the repo: every day-one rule is in the table above. Owner steps: [12-13-owner-steps.md](12-13-owner-steps.md) (claim services first, account inventory, commit email) |
 | 13 | [Subdomain takeover](13-subdomain-takeover.md) | Not exposed | Fixed in code: `www` redirects (308) to `faceoffcs.com` (`vercel.json` `redirects`), live after the push. Owner steps: [12-13-owner-steps.md](12-13-owner-steps.md) (DMARC, SPF `-all`, CAA, DNSSEC, auto-renew, Deployment Protection) |
-| 14 | [SSRF](14-ssrf.md) | Not exposed | |
-| 15 | [Path traversal](15-path-traversal.md) | Not exposed | |
-| 16 | [Reset poisoning](16-reset-poisoning.md) | Not applicable until accounts | |
+| 14 | [SSRF](14-ssrf.md) | Not exposed | Fixed: `collectors/netsafe.py` (https to fixed hosts, no cross-host redirects) for the image downloader and both token senders, Liquipedia image addresses checked, guardrail in `header_trust` (no extra CI step). Separate no-secrets step for the logo download skipped (would add an Actions step) |
+| 15 | [Path traversal](15-path-traversal.md) | Not exposed | Fixed: image copier confined to `data/raw/media/`, logo entries and flag codes checked, `datastore.local` refuses paths leaving `data/` |
+| 16 | [Reset poisoning](16-reset-poisoning.md) | Not applicable until accounts | Nothing to change: no resets; header rule (item 1) and one canonical host (item 13) in place; day-one rules in the section above |
 | 17 | [Source maps](17-source-maps.md) | Not exposed | |
 | 18 | [Clickjacking](18-clickjacking.md) | Exposed now (low today) | Headers added with item 7 (`frame-ancestors 'none'`, `X-Frame-Options: DENY`); to confirm live |
 | 19 | [Open redirect](19-open-redirect.md) | Partly exposed | |

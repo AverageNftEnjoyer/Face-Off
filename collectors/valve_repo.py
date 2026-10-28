@@ -14,14 +14,15 @@ unauthenticated rate limit.
 import json
 import os
 import sys
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+import netsafe  # noqa: E402
 
 REPO = "ValveSoftware/counter-strike_regional_standings"
 TREE_URL = f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"
 RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/"
+HOSTS = {"api.github.com", "raw.githubusercontent.com"}
 UA = "Faceoff-CS2-insights/0.2 (non-commercial fan analytics; https://github.com/AverageNftEnjoyer/Face-Off)"
 
 
@@ -29,7 +30,8 @@ def _get(url, api=False):
     headers = {"User-Agent": UA}
     if api and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
+    # fixed hosts, no redirect to another host: the token never leaves GitHub (docs/security/14)
+    with netsafe.open(url, HOSTS, headers=headers, timeout=60) as r:
         return r.read().decode("utf-8")
 
 
