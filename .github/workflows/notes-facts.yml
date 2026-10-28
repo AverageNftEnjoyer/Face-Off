@@ -87,6 +87,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FACEOFF_NOTES_MODEL: ${{ vars.FACEOFF_NOTES_MODEL }}   # optional repository variable; empty = default model
           FACEOFF_NOTES_BUDGET_USD: ${{ vars.FACEOFF_NOTES_BUDGET_USD }}   # optional; empty = $1.00 a month
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
         run: |
           set -o pipefail
           python collectors/notes_fetch.py --strict 2>&1 | tee /tmp/notes.txt
@@ -102,6 +103,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}   # optional repository variable; empty = gpt-5-mini
           FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}   # optional; empty = $10.00 a month
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
         run: |
           set -o pipefail
           python viewer/build_bundle.py --notes-only viewer/data-bundle.json

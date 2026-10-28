@@ -329,7 +329,7 @@ def sync(conn, bundle_path, log=print):
         else:
             log(f"postgres: picks: no {os.path.relpath(bundle_path, paths.ROOT)} (built by the daily refresh only), skipped")
         step = "results"
-        rows, skipped = result_rows(queries.prediction_history(conn=conn), records)
+        rows, skipped = result_rows(queries.prediction_history(conn=conn, unresolved=True), records)
         n = queries.record_predictions(rows, conn=conn)
         conn.commit()
         log(f"postgres: results attached: {_fmt(n)}" + (f"; skipped {_fmt(skipped)}" if skipped else ""))

@@ -82,6 +82,7 @@ jobs:
           DAYS: ${{ inputs.days }}
           MAX_CALLS: ${{ inputs.max_calls }}
           FORCE: ${{ inputs.force && '--force' || '' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
         run: |
           set -o pipefail
           python collectors/notes_summarize.py --why-only --days "$DAYS" --max-calls "$MAX_CALLS" $FORCE 2>&1 | tee /tmp/reads.txt

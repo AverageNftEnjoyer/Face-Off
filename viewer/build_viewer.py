@@ -90,12 +90,94 @@ def _short_hash(raw):
 MEDIA_ROOT = os.path.realpath(os.path.join(ROOT, "data", "raw", "media"))
 
 
+class UnsafeSvg(ValueError):
+    """An SVG that could run script if opened at its /img/ URL (ImageWriter.svg_problem)."""
+
+
 class ImageWriter:
     """Copies each image the page uses to OUT_DIR/img/<content hash>.<ext> and
     hands back its relative URL. Same bytes -> same file, so a logo used twice
     is written once, and a changed logo gets a new name (safe to cache forever)."""
 
     EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"}
+    # An SVG opened directly at /img/<hash>.svg is a document of our origin, so script in it
+    # would run as the site. Two layers: vercel.json's /img/ CSP (no script, sandbox), and this
+    # check, which refuses anything active before it is published.
+    SVG_BAD_TAGS = {"script", "foreignobject", "iframe", "embed", "object", "handler", "listener"}
+    SVG_ANIMATE = {"animate", "set", "animatemotion", "animatetransform", "animatecolor"}
+    SVG_SAFE_HREF = re.compile(r"#|data:image/(?:png|jpe?g|gif|webp)[;,]")
+    # element namespaces an SVG may use: SVG itself plus the metadata real logos carry (Inkscape,
+    # Sodipodi, RDF / Dublin Core / Creative Commons). Anything else (XHTML <meta http-equiv>,
+    # <form>, an element with no namespace) is refused.
+    SVG_NAMESPACES = {"http://www.w3.org/2000/svg", "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+                      "http://purl.org/dc/elements/1.1/", "http://creativecommons.org/ns#",
+                      "http://web.resource.org/cc/", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd",
+                      "http://www.inkscape.org/namespaces/inkscape"}
+    # CSS that loads something (in a style attribute, a presentation attribute or <style>): url( is
+    # checked against SVG_SAFE_HREF; @import, image-set( and a CSS escape (\) are refused outright
+    SVG_CSS_URL = re.compile(r"url\(['\"]?([^)'\"]*)")
+    SVG_CSS_BAD = re.compile(r"@import|image-set\(|\\")
+    # the byte-level fallback: catches what the parse below might miss (an odd encoding, a
+    # parser quirk, an <?xml-stylesheet?> instruction, which the parser drops); <!ENTITY also
+    # keeps entity-expansion bombs away from the parser
+    SVG_BAD_BYTES = re.compile(rb"<\s*(?:[\w.-]+:)?(?:script|foreignobject|iframe|embed|object|handler)\b"
+                               rb"|<\?xml-stylesheet|javascript\s*:|vbscript\s*:|<!entity|[\s\"'/]on[a-z]+\s*=", re.I)
+
+    @staticmethod
+    def svg_problem(raw):
+        """Why these SVG bytes may not be published (a short reason), or None when they are safe:
+        an XML document with an <svg> root and no script, event handler (on...=), javascript:
+        URL, foreignObject / iframe / embed / object, or link (href, xlink:href) other than a
+        #fragment or an embedded raster data:image; every element in SVG_NAMESPACES, and no CSS
+        that loads anything but a #fragment or raster data:image (url(, @import)."""
+        import xml.etree.ElementTree as ET
+        m = ImageWriter.SVG_BAD_BYTES.search(raw)
+        if m:
+            return f"holds {m.group(0)[:40].decode('latin-1')!r}"
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError as e:
+            return f"not well-formed XML ({e})"
+        local = lambda n: n.rsplit("}", 1)[-1].lower()    # "{namespace}name" -> "name"
+        flat = lambda v: re.sub(r"[\x00-\x20]+", "", v).lower()   # browsers drop these inside a URL
+        if not isinstance(root.tag, str) or local(root.tag) != "svg":
+            return "the root element is not <svg>"
+        def css_problem(val):     # val: flat()
+            if ImageWriter.SVG_CSS_BAD.search(val):
+                return ImageWriter.SVG_CSS_BAD.search(val).group(0)
+            bad = [u for u in ImageWriter.SVG_CSS_URL.findall(val) if not ImageWriter.SVG_SAFE_HREF.match(u)]
+            return f"url({bad[0][:60]})" if bad else None
+
+        for el in root.iter():
+            if not isinstance(el.tag, str):
+                continue        # a comment or processing instruction (fromstring drops both)
+            tag = local(el.tag)
+            ns = el.tag[1:].split("}", 1)[0] if el.tag.startswith("{") else ""
+            if ns not in ImageWriter.SVG_NAMESPACES:
+                return f"<{el.tag[:80]}> is not an SVG element (namespace {ns or 'none'!r})"
+            if tag in ImageWriter.SVG_BAD_TAGS:
+                return f"<{tag}> element"
+            for k, v in el.attrib.items():
+                name, val = local(k), flat(v)
+                if css_problem(val):
+                    return f"{css_problem(val)!r} in {name}= on <{tag}>"
+                if name.startswith("on"):
+                    return f"event handler {name}= on <{tag}>"
+                if name == "href" and not ImageWriter.SVG_SAFE_HREF.match(val):
+                    return f"link {v[:60]!r} on <{tag}> (only #fragment or data:image)"
+                if "javascript:" in val or "vbscript:" in val:
+                    return f"script URL in {name}= on <{tag}>"
+                if tag in ImageWriter.SVG_ANIMATE and name == "attributename" and (
+                        val.rsplit(":", 1)[-1] == "href" or val.startswith("on")):   # "xlink:href" too
+                    return f"<{tag}> rewrites {v!r}"
+            # the text inside an element and the tail after it: a <style>'s CSS is all of its
+            # direct text, including text after a child element (ElementTree keeps that as .tail)
+            for text in (flat(el.text or ""), flat(el.tail or "")):
+                if "javascript:" in text:
+                    return f"script URL in the text of <{tag}>"
+                if css_problem(text):
+                    return f"{css_problem(text)!r} in the text of <{tag}>"
+        return None
 
     def __init__(self, out_dir):
         self.dir = os.path.join(out_dir, IMG_DIR)
@@ -115,10 +197,22 @@ class ImageWriter:
             return None
         with open(path, "rb") as f:
             raw = f.read()
-        return self.put(raw, ext)
+        try:
+            return self.put(raw, ext)
+        except UnsafeSvg as e:
+            # a downloaded or hand-supplied file: skip it (the page shows no image, as for a
+            # missing one) so one bad logo cannot stop a refresh; the warning names it
+            print(f"::warning::build_viewer: image {str(rel)[:120]!r} refused: {e}")
+            return None
 
     def put(self, raw, ext):
-        """Write bytes made at build time (e.g. generated art) under their content hash."""
+        """Write bytes made at build time (e.g. generated art) under their content hash.
+        An unsafe SVG raises UnsafeSvg: generated art fails the build loudly (it is our own
+        code, so a refusal is a bug to fix), and url() turns it into a skipped file."""
+        if ext.lower() == ".svg":
+            why = self.svg_problem(raw)
+            if why:
+                raise UnsafeSvg(f"unsafe SVG: {why}")
         name = _short_hash(raw) + ext
         if name not in self.names:
             dst = os.path.join(self.dir, name)
@@ -171,6 +265,34 @@ CSP_CONNECT = ("'self'", "https://discord.com", "https://discordapp.com", "https
                "https://canary.discord.com")
 CSP_LOCAL = ("http://127.0.0.1:*", "http://localhost:*")   # the ?notesapi= dev override, local builds only
 INLINE_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
+# Escapes for JSON inlined into a <script>: with no raw < > & in the data, a scraped string can
+# never close the script ("</script"), open an HTML comment that hides the real end ("<!--<script")
+# or write a template marker; U+2028/2029 are line ends to older JS parsers. JSON.parse and JS
+# read every \uXXXX back as the same character, so the values are unchanged.
+JS_ESCAPES = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
+JS_UNSAFE = re.compile("[<>&\u2028\u2029]")
+
+
+def js_json(obj, ascii_only=False):
+    """`obj` as compact JSON that is safe to inline into a <script> (JS_ESCAPES)."""
+    return JS_UNSAFE.sub(lambda m: JS_ESCAPES[m.group()],
+                         json.dumps(obj, separators=(",", ":"), ensure_ascii=ascii_only))
+
+
+def fill_template(tpl, fills, csp_marker, csp):
+    """The template with every marker in `fills` replaced in ONE pass over the template (text
+    put in for one marker is never searched for another, so a marker string inside data stays
+    data), then `csp_marker` set to csp(page): the policy hashes the inline scripts of the
+    filled page exactly as written. Each marker must appear exactly once."""
+    keys = list(fills) + [csp_marker]
+    parts = re.split("(" + "|".join(map(re.escape, keys)) + ")", tpl)
+    for k in keys:
+        if parts.count(k) != 1:
+            raise SystemExit(f"template: marker {k} appears {parts.count(k)} times, expected 1")
+    at = parts.index(csp_marker)
+    parts = [fills.get(p, p) if i % 2 else p for i, p in enumerate(parts)]
+    parts[at] = csp("".join(parts))     # the marker is outside any script: the hashes see the final text
+    return "".join(parts)
 
 
 def csp_meta(html, local=False):
@@ -1161,23 +1283,19 @@ def main(out_path):
     shards = pair_shards(data, out_dir)
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     drift_check(tpl, bundle)
-    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    img = json.dumps(images, separators=(",", ":")).replace("</", "<\\/")
-    fix = json.dumps(bundle["fixtures"], separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    res = json.dumps(bundle["results"], separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    met = json.dumps(meta, separators=(",", ":")).replace("</", "<\\/")
+    blob = js_json(data)
     # matchup notes (display only): the compact pre-rendered copy, null when the bundle has none
     notes = ND.page_payload(bundle["notes"]) if bundle.get("notes") else None
-    nts = json.dumps(notes, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    html =(tpl.replace("/*__DATA__*/null", blob)
-               .replace("/*__IMAGES__*/null", img)
-               .replace("/*__FIXTURES__*/null", fix)
-               .replace("/*__RESULTS__*/null", res)
-               .replace("/*__META__*/null", met)
-               .replace("/*__NOTES__*/null", nts)
-               .replace("<!--__FONTS__-->", fonts))
-    # last: the policy hashes the inline scripts exactly as they are written (DATA included)
-    html = html.replace("<!--__CSP__-->", csp_meta(html, local=os.path.basename(out_dir) != "public"))
+    # every value inlined into a <script> goes through js_json; all markers are filled in one pass
+    html = fill_template(tpl, {"/*__DATA__*/null": blob,
+                               "/*__IMAGES__*/null": js_json(images, ascii_only=True),
+                               "/*__FIXTURES__*/null": js_json(bundle["fixtures"]),
+                               "/*__RESULTS__*/null": js_json(bundle["results"]),
+                               "/*__META__*/null": js_json(meta, ascii_only=True),
+                               "/*__NOTES__*/null": js_json(notes),
+                               "<!--__FONTS__-->": fonts},
+                         # last: the policy hashes the inline scripts exactly as they are written (DATA included)
+                         "<!--__CSP__-->", lambda page: csp_meta(page, local=os.path.basename(out_dir) != "public"))
     os.makedirs(out_dir, exist_ok=True)
     # a static copy of the notes snapshot, versioned by name: api/notes_api.py falls back
     # to it when the function bundle lacks viewer/notes-inputs.json

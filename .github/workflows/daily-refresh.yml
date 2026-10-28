@@ -184,6 +184,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
           FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
         run: python collectors/notes_summarize.py --missing-only --max-calls 8
 
       # The prediction ledger (docs/architecture/prediction-ledger.md): its store is the Postgres

@@ -37,7 +37,6 @@ import re
 import sys
 import threading
 import traceback
-import urllib.request
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -72,15 +71,21 @@ def _load_local(path=None):
         return json.load(f)
 
 
+REMOTE_MAX_BYTES = 16 * 1024 * 1024   # the snapshot grows per team and event (~0.37 MB packed on 2026-10-28)
+
+
 def _load_remote(version):
-    """The page build's static copy of the snapshot, from this deployment."""
+    """The page build's static copy of the snapshot, from this deployment: https to the host
+    Vercel's environment names, no redirect off it, body capped (collectors/netsafe.py)."""
+    import netsafe          # only this rare fallback needs it
     for host in (os.environ.get("VERCEL_URL"), os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")):
         if not host:
             continue
         try:
-            with urllib.request.urlopen(f"https://{host}/notes/inputs-{version}.json", timeout=8) as r:
+            with netsafe.open(f"https://{host}/notes/inputs-{version}.json", {host}, timeout=8,
+                              max_bytes=REMOTE_MAX_BYTES) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError):       # NetRefused is a ValueError
             continue
     return None
 
@@ -93,6 +98,7 @@ def snapshot(version):
             sec = _load_remote(version)
         if sec is None:
             raise NT.NotesError("UNAVAILABLE", "The notes snapshot could not be loaded.")
+        sec = NT.unpack_inputs(sec)     # the file packs series and lineups (notes_data.write_inputs)
         _state["bundle"], _state["version"] = {"notes": sec}, sec.get("inputs_version")
     if version and version != _state["version"]:
         raise NT.NotesError("STALE_VERSION", "This page was built from another data snapshot; reload it.",
@@ -168,10 +174,19 @@ def _answer(query):
         return _internal_error()
 
 
+def _log_crash():
+    """The current exception to stderr (Vercel's logs) as its frames and type only: the message
+    can quote a query value (a team name, a key), so it is never logged."""
+    t, _, tb = sys.exc_info()
+    print("Traceback (most recent call last):\n" + "".join(traceback.format_tb(tb))
+          + f"{t.__module__}.{t.__qualname__} (message not logged)", file=sys.stderr)
+
+
 def _internal_error():
     """The generic answer to an unexpected exception: the traceback goes to stderr (Vercel's
-    logs), the body names no exception, message or path, and nothing caches it."""
-    traceback.print_exc(file=sys.stderr)
+    logs) without the exception's message, the body names no exception, message or path, and
+    nothing caches it."""
+    _log_crash()
     return 503, NT._fail(NT.NotesError("UNAVAILABLE", "The notes service had an error; try again shortly.")), CACHE_NONE
 
 

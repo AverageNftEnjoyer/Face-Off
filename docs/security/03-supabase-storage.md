@@ -112,7 +112,7 @@ writers are:
 | `/index.html` | `viewer/build_viewer.py` | the page plus inlined `DATA` (predictions, Elo, stats, walk-forward/backtest track record) | yes (the product) |
 | `/img/<hash>.*` | `build_viewer.ImageWriter` | logos, maps, flags, event art | yes |
 | `/pairs/<v>/...` | `build_viewer.pair_shards` (1003) | matchup grids | yes |
-| `/notes/inputs-<v>.json` | `build_viewer.py:1121-1129` | the notes snapshot (808 KB). Keys: `as_of, config, facts, freshness, inputs{aliases, fixtures, lineups, names, overrides, roster_state, series, squads, teams}, recaps, rules, schema, summaries, tool_version`. Facts carry `source_url` (hltv.org only); summaries carry `model` and `generated_at` | yes, by design. Everything in it is already shown on the page. No cost, token, prompt or budget fields (scan: 0) |
+| `/notes/inputs-<v>.json` | `build_viewer.py:1121-1129` | the notes snapshot (808 KB; 366 KB packed since 2026-10-28, `series` / `lineups` under `inputs.packed`). Keys: `as_of, config, facts, freshness, inputs{aliases, fixtures, lineups, names, overrides, roster_state, series, squads, teams}, recaps, rules, schema, summaries, tool_version`. Facts carry `source_url` (hltv.org only); summaries carry `model` and `generated_at` | yes, by design. Everything in it is already shown on the page. No cost, token, prompt or budget fields (scan: 0) |
 | `/ctx/index.json`, `/ctx/teams/<slug>.json` (703 files) | `context/context_export.py` | team context, S/A plus B-tier series | yes (the site shows every team's S/A+B data) |
 | `/sim/index.json`, `/sim/teams/<slug>.json` | `viewer/sim_build.py` | simulator odds | yes |
 | `/status.json` | `viewer/write_status.py` | `generated_at, data_through, data_hash, results[], watch[]` | yes |

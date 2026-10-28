@@ -30,6 +30,14 @@ DENIED = {"ok": False, "error": {"code": "BETA_ONLY", "message": "This endpoint 
 FAILED = {"ok": False, "error": {"code": "UNAVAILABLE", "message": "The service had an error; try again shortly."}}
 
 
+def _log_crash():
+    """The current exception to stderr (Vercel's logs) as its frames and type only: the message
+    can quote a request value, so it is never logged."""
+    t, _, tb = sys.exc_info()
+    print("Traceback (most recent call last):\n" + "".join(traceback.format_tb(tb))
+          + f"{t.__module__}.{t.__qualname__} (message not logged)", file=sys.stderr)
+
+
 def answer(headers):
     """(status, body) for a GET with these request headers."""
     if _beta.check(headers) is None:
@@ -63,7 +71,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             status, body = answer(self.headers)
         except Exception:   # a bug: traceback to stderr (Vercel's logs), a generic body to the client
-            traceback.print_exc(file=sys.stderr)
+            _log_crash()
             status, body = 503, FAILED
         self._send(status, body)
 

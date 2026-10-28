@@ -18,8 +18,11 @@ class _Resp:
     def __init__(self, obj):
         self._b = json.dumps(obj).encode()
 
-    def read(self):
+    def read(self, n=-1):
         return self._b
+
+    def close(self):
+        pass
 
     def __enter__(self):
         return self
@@ -44,7 +47,7 @@ class UnchangedPageTest(unittest.TestCase):
         lpfetch._CONFIRMED.clear()
 
     def _query(self, body):
-        with mock.patch.object(lpfetch.urllib.request, "urlopen", return_value=_Resp(body)) as u:
+        with mock.patch.object(lpfetch.netsafe, "_open", return_value=_Resp(body)) as u:
             out = lpfetch.query({"action": "query", "titles": "X"}, refresh=True)
         return out, u.call_count
 

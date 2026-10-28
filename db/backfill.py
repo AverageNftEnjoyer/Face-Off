@@ -289,7 +289,7 @@ def verify(conn, files, rows_pred, lo, hi, full, tables, dry_run):
         if conn is None:
             out.append(_entry("predictions", "walkforward", len(rows_pred), None, []))
         else:
-            pg = [r for r in queries.prediction_history(MODEL_VERSION, conn=conn) if _inside(r["date"], vlo, vhi)]
+            pg = queries.prediction_history(MODEL_VERSION, conn=conn, date_from=vlo, date_to=vhi)
             mm = compare_predictions(rows_pred, pg)
             why = dry
             if mm and not dry_run and all(m["kind"] == "field diff" for m in mm):

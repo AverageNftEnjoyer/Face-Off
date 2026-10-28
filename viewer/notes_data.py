@@ -23,7 +23,8 @@ import json
 import os
 import re
 import sys
-from datetime import timedelta
+from collections import defaultdict
+from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
@@ -76,6 +77,45 @@ def live_cutoff(as_of, facts):
     return NF.fmt_ts(c)
 
 
+def tenure_squads(squads, lineups, overrides):
+    """The Liquipedia squad spells model/tenure.py can ever read, in their order.
+    Tenure asks a team's squad only about players in that team's lineup rows
+    (or its hand-entered overrides), and only on a day after some readable row,
+    so a spell of a player never fielded by the team, or one that ended by the
+    first lineup in the data, never decides anything: dropping them leaves every
+    note identical. Grows per team and per player it has fielded (all squad
+    history before the lineup data, back to 2017, is gone: ~220 KB -> ~26 KB)."""
+    seen, first = defaultdict(set), []
+    for key, rec in lineups.items():
+        dt, a, b = key.split("|", 2)
+        for side, team in (("a", a), ("b", b)):
+            if rec.get(side):
+                seen[team].update(_norm(p) for p in rec[side])
+                first.append(_day(dt))
+    for o in overrides or ():
+        seen[o["team"]].update(_norm(p) for p in o["players"])
+        first.append(_day(o["from"]))
+    start = None if None in first else min(first, default=None)   # unparsable: prune no end date
+
+    def ended(r):
+        end = _day(r[2]) if len(r) > 2 and r[2] else None
+        return start is not None and end is not None and end <= start
+
+    out = {}
+    for team, spells in squads.items():
+        keep = [r for r in spells if not r or _norm(r[0]) in seen.get(team, ()) and not ended(r)]
+        if keep:
+            out[team] = keep
+    return out
+
+
+def _day(s):
+    try:
+        return date.fromisoformat(str(s))
+    except ValueError:
+        return None
+
+
 def section(as_of, matches, events, data_teams, players, fixtures, lineups, squads, overrides, facts,
             aliases=None):
     """The engine half of the `notes` section from already-loaded inputs (no
@@ -97,7 +137,8 @@ def section(as_of, matches, events, data_teams, players, fixtures, lineups, squa
         "inputs": {
             "series": series_rows(matches, events),
             "lineups": {k: [v.get("a"), v.get("b")] for k, v in sorted(lineups.items())},
-            "squads": squads, "overrides": overrides, "teams": teams, "names": names,
+            "squads": tenure_squads(squads, lineups, overrides), "overrides": overrides,
+            "teams": teams, "names": names,
             # short names a caller may use ("nip", "9z"): alias -> team, from data/team_aliases.json
             "aliases": {k: t for t, ks in sorted((aliases or {}).items()) if t in teams for k in ks},
             "fixtures": [[f["day"], f["event"], f["team_a"], f["team_b"]] for f in fixtures if f.get("day")],
@@ -166,9 +207,10 @@ def inputs_version(sec):
 
 
 def write_inputs(sec, path):
-    """The snapshot api/notes_api.py serves from (canonical JSON, one line)."""
+    """The snapshot api/notes_api.py serves from (canonical JSON, one line), its
+    series and lineups packed (notes.pack_inputs; the endpoint unpacks them)."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(sec, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+        f.write(json.dumps(NT.pack_inputs(sec), sort_keys=True, ensure_ascii=False, separators=(",", ":")))
 
 
 def page_payload(section):

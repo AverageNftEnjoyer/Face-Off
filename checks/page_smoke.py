@@ -13,6 +13,12 @@ Checks:
   * every build placeholder was filled (no /*__X__*/ left) and the data
     constants the page cannot start without are not null (DATA, FIXTURES,
     RESULTS, META), and the page's bundle version is set;
+  * every <script> body ends where the build meant it to: the page is walked
+    the way a browser's tokenizer splits it, and no body holds "<!--",
+    "<script" or "</script" (one would hide the real end tag or close the
+    script early; build_viewer.js_json escapes "<" in all inlined data);
+  * every IMG value is an image file the build wrote (img/<hash>.<ext>) and
+    every team / event slug is [a-z0-9-]+;
   * the page script parses: `node --check` on the inline script. This is
     the check that catches a typo or a duplicate declaration, which would
     otherwise ship a blank page. Node is present on Vercel and GitHub's
@@ -78,12 +84,14 @@ def check(path):
             errs.append(f"const {name} is null (the build did not inline it)")
     if not re.search(r"const PAGE_BUNDLE_VERSION = \d+;", html):
         errs.append("PAGE_BUNDLE_VERSION is missing")
-    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+    scripts, script_errs = inline_scripts(html)
+    errs += script_errs
     if not scripts:
         errs.append("no inline script")
         return errs
     errs += third_party(html, scripts)
     errs += data_links(html, os.path.dirname(os.path.abspath(path)))
+    errs += asset_names(html)
     node = shutil.which("node")
     if not node:
         msg = "node not found: the page script was not syntax-checked"
@@ -104,6 +112,109 @@ def check(path):
         if not errs:
             errs += team_slots(html, node, tmp)
     return errs
+
+
+# The HTML tokenizer's view of <script>: a body ends at the first
+# "</script" followed by a space, "/" or ">", unless an earlier "<!--" (then "<script") inside it has
+# put the parser in its escaped states, where that end tag is skipped and the rest of the page is
+# swallowed. So a body must hold none of the three; build_viewer.js_json escapes "<" in all data.
+_SCRIPT_TAG = re.compile(r"<!--|<(/?)script(?=[\s/>])", re.I)
+_SCRIPT_END = re.compile(r"</script(?=[\s/>])", re.I)
+_SCRIPT_BAD = ("<!--", "<script", "</script")
+
+
+def inline_scripts(html):
+    """-> (bodies of the page's plain <script> tags, the way a browser splits them; problems).
+    Walks the page tag by tag (HTML comments outside scripts skipped), never a non-greedy regex:
+    a value that closes a script early leaves a stray </script> behind, and one that opens an
+    escape is caught inside the body it sits in."""
+    bodies, errs, pos, n = [], [], 0, 0
+    while True:
+        m = _SCRIPT_TAG.search(html, pos)
+        if not m:
+            break
+        if m.group() == "<!--":
+            end = html.find("-->", m.end())
+            if end < 0:
+                errs.append(f"an HTML comment at offset {m.start()} never closes")
+                break
+            pos = end + 3
+            continue
+        if m.group(1):
+            errs.append(f"a stray </script> at offset {m.start()}, outside any script: an inlined value "
+                        "closed a script early")
+            pos = m.end()
+            continue
+        gt = html.find(">", m.end())
+        close = _SCRIPT_END.search(html, gt + 1) if gt >= 0 else None
+        if not close:
+            errs.append(f"the <script> at offset {m.start()} never closes")
+            break
+        body = html[gt + 1:close.start()]
+        low = body.lower()
+        for bad in _SCRIPT_BAD:
+            at = low.find(bad)
+            if at >= 0:
+                errs.append(f"page script {n} holds {bad!r} at offset {gt + 1 + at}: the browser's script parser "
+                            "would not end it where the build did (build_viewer.js_json)")
+        if html[m.start():gt + 1] == "<script>":            # the inline scripts the CSP hashes
+            bodies.append(body)
+        n += 1
+        pos = html.find(">", close.end())
+        if pos < 0:
+            errs.append(f"the </script> at offset {close.start()} never closes")
+            break
+        pos += 1
+    return bodies, errs
+
+
+# Names the page puts into URLs and selectors: every image is an ImageWriter file (img/<hash>.<ext>)
+# and every team / event slug is plain lower-case words, so neither can carry markup or a path.
+_IMG_URL = re.compile(r"img/[0-9a-f]+\.(png|jpe?g|webp|gif|svg)")
+_IMG_NOT_URL = {"evar": (int, float), "evcolor": str}    # sub-maps of IMG that hold no image URLs
+_IMG_BY_EVENT = ("events", "evar", "evart", "evgen", "evcolor")   # sub-maps keyed by event slug
+_COLOR = re.compile(r"#[0-9a-f]{6}")
+_SLUG = re.compile(r"[a-z0-9-]+")
+
+
+def asset_names(html):
+    """-> problems with the page's IMG map and its team / event slugs (skipped when not inlined)."""
+    errs = []
+
+    def const(name):
+        m = re.search(rf"^const {name} = (.*);$", html, re.M)
+        try:
+            return json.loads(m.group(1)) if m else None
+        except ValueError:
+            return None
+
+    img = const("IMG")
+    if isinstance(img, dict):
+        for sub, vals in img.items():
+            if not isinstance(vals, dict):
+                errs.append(f"IMG.{sub} is not a map")
+                continue
+            for k, v in vals.items():
+                if sub in _IMG_BY_EVENT and not _SLUG.fullmatch(k):
+                    errs.append(f"IMG.{sub} key {k[:60]!r} is not an event slug ([a-z0-9-]+)")
+                if sub == "evcolor":
+                    ok = isinstance(v, str) and _COLOR.fullmatch(v)
+                elif sub in _IMG_NOT_URL:
+                    ok = isinstance(v, _IMG_NOT_URL[sub]) and not isinstance(v, bool)
+                else:
+                    ok = isinstance(v, str) and _IMG_URL.fullmatch(v)
+                if not ok:
+                    errs.append(f"IMG.{sub}[{k[:60]!r}] = {str(v)[:80]!r} is not an image file name (img/<hash>.<ext>)"
+                                if sub not in _IMG_NOT_URL else f"IMG.{sub}[{k[:60]!r}] = {str(v)[:80]!r} is malformed")
+    data = const("DATA")
+    if isinstance(data, dict):
+        teams = data.get("teams") if isinstance(data.get("teams"), dict) else {}
+        slugs = [("team", n, t.get("slug") if isinstance(t, dict) else None) for n, t in teams.items()]
+        slugs += [("event", e.get("name"), e.get("slug")) for e in data.get("events") or [] if isinstance(e, dict)]
+        for kind, name, slug in slugs:
+            if not (isinstance(slug, str) and _SLUG.fullmatch(slug)):
+                errs.append(f"{kind} {str(name)[:60]!r} has slug {str(slug)[:80]!r}, not [a-z0-9-]+")
+    return errs[:20] + ([f"... and {len(errs) - 20} more bad names"] if len(errs) > 20 else [])
 
 
 def third_party(html, scripts):

@@ -50,8 +50,8 @@ FIXTURES = {   # fake credentials the tests use on purpose (tests/test_db_schema
     "postgresql://u:s3cr%40t!pw@h.example.com/db",
 }
 # environment variables that hold real secrets: their literal values must never appear
-SECRET_ENV = ("DATABASE_URL", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "FACEOFF_BETA_KEYS",
-              "VERCEL_DEPLOY_HOOK", "VERCEL_TOKEN", "GITHUB_TOKEN", "GH_TOKEN", "DISCORD_WEBHOOK_URL")
+SECRET_ENV = ("DATABASE_URL", "DATABASE_URL_READ", "DATABASE_URL_ADMIN", "OPENAI_API_KEY",
+              "ANTHROPIC_API_KEY", "FACEOFF_BETA_KEYS", "VERCEL_DEPLOY_HOOK", "VERCEL_TOKEN", "GITHUB_TOKEN", "GH_TOKEN", "DISCORD_WEBHOOK_URL")
 BINARY = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".avif", ".woff", ".woff2", ".ttf", ".pdf", ".db")
 
 

@@ -70,6 +70,8 @@ Exit policy:
   1  OPENAI_API_KEY unset in strict mode (--strict, or CI / GITHUB_ACTIONS
      set): a silently dead fetcher is the failure we must not have. Locally
      without --strict: a clear message, nothing written, exit 0.
+  1  a live run in GitHub Actions without DATABASE_URL: no call is made, so
+     no spend goes unrecorded in Neon (SpendLedger.missing).
   2  the manifest cannot be written.
 
 `--dry-run` uses no network at all: LLM responses come from the recorded
@@ -117,6 +119,7 @@ PRICE_WEB_SEARCH_PER_CALL = 0.01    # per web_search tool call ($10 / 1k calls)
 DEFAULT_MODEL = "gpt-5-nano"
 PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M = PRICES[DEFAULT_MODEL]
 API_URL = "https://api.openai.com/v1/responses"
+API_MAX_BYTES = 4 * 1024 * 1024   # one response; ~6,000 output tokens is tens of KB
 UA = ("Faceoff-CS2-insights/0.3 (non-commercial fan analytics; "
       "https://github.com/AverageNftEnjoyer/Face-Off; python-urllib; low volume)")
 
@@ -289,12 +292,12 @@ class LiveLLM:
             try:
                 # api.openai.com only, no redirect to another host: the key never leaves OpenAI (docs/security/14)
                 with netsafe.open(API_URL, {"api.openai.com"}, headers=headers, data=data, method="POST",
-                                  timeout=self.timeout) as r:
+                                  timeout=self.timeout, max_bytes=API_MAX_BYTES) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 detail = ""
                 try:
-                    detail = json.loads(e.read().decode("utf-8")).get("error", {}).get("message", "")
+                    detail = json.loads(e.read(64 * 1024).decode("utf-8")).get("error", {}).get("message", "")
                 except Exception:
                     pass
                 if e.code == 400:
@@ -512,7 +515,8 @@ class SpendLedger:
     returns, so overlapping runs cannot lose each other's spend the way the published JSONL logs could
     (docs/security/08-sms-pumping.md, 11-race-condition.md). On only when the run's env has
     DATABASE_URL (a workflow) and the run is live; otherwise (a local run, the tests) the JSONL log is
-    the only record. A database error stops further calls: the budget is unknown, so nothing is spent."""
+    the only record. A live run in GitHub Actions without it is refused before any call (`missing`).
+    A database error stops further calls: the budget is unknown, so nothing is spent."""
 
     def __init__(self, scope, mode, run_at, model, env):
         self.scope, self.mode, self.run_at, self.model = scope, mode, run_at, model
@@ -521,6 +525,17 @@ class SpendLedger:
         self.conn, self.error = None, None
         self.recorded = 0.0        # this run's own rows, so others() can leave them out
         self._lock = threading.Lock()
+
+    @staticmethod
+    def missing(env, mode):
+        """The refusal when a live run in GitHub Actions has no DATABASE_URL, else None. A workflow
+        must record its spend in Neon: the JSONL log alone lets overlapping runs both spend the same
+        remaining budget (docs/security/11-race-condition.md), so the run stops before any call
+        rather than fall back to it. Local runs and the tests keep the log."""
+        if mode == "live" and env.get("GITHUB_ACTIONS") == "true" and not env.get("DATABASE_URL"):
+            return ("DATABASE_URL is not set: a live run in GitHub Actions records each AI call's cost "
+                    "in Neon (llm_spend) and never falls back to the JSONL log; no calls made")
+        return None
 
     def _q(self):
         import queries
@@ -590,6 +605,42 @@ def month_spent(log_path, month, mode):
     except OSError:
         pass
     return round(total, 4)
+
+
+# The run logs (this file's notes_manifest_log.jsonl, notes_summarize's notes_summary_log.jsonl)
+# grow by a few lines a day (~2 KB a day together); the budget reads only this month's lines, so
+# a log keeps this month and the LOG_KEEP_MONTHS - 1 before it and never holds more (~200 KB).
+LOG_KEEP_MONTHS = 3
+
+
+def append_log(log_path, line, month, keep=LOG_KEEP_MONTHS):
+    """Append one JSON line to a run log, first dropping the lines of runs before the
+    last `keep` calendar months (by run_at; unreadable lines go too). Lines are appended
+    in run order, so the file is rewritten only when its first line is that old: about
+    once a month; every other run is the plain append it always was."""
+    y, m = int(month[:4]), int(month[5:7])
+    i = y * 12 + m - 1 - (keep - 1)
+    oldest = f"{i // 12:04d}-{i % 12 + 1:02d}"
+
+    def kept(ln):
+        try:
+            r = json.loads(ln)
+            return isinstance(r, dict) and str(r.get("run_at", ""))[:7] >= oldest
+        except ValueError:
+            return False
+
+    first = None
+    if os.path.exists(log_path):
+        with open(log_path, encoding="utf-8") as f:
+            first = next((ln for ln in f if ln.strip()), None)
+    if first is not None and not kept(first):
+        with open(log_path, encoding="utf-8") as f:
+            keep_lines = [ln.rstrip("\n") + "\n" for ln in f if ln.strip() and kept(ln)]
+        _write(log_path, "".join(keep_lines) + line + "\n")
+        return
+    os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+    with open(log_path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(line + "\n")
 
 
 class Budget:
@@ -784,10 +835,8 @@ def main(argv=None, now=None, llm=None, env=None):
             summary["facts_rejected"] = len(manifest.get("facts_rejected") or [])
             summary["fail_reasons"] = sorted({x["reason"] for x in manifest.get("fetches_failed") or []})[:10]
             summary["budget_stopped"] = manifest["budget"]["stopped"]
-            os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
-            with open(log_path, "a", encoding="utf-8", newline="\n") as f:
-                f.write(redact(json.dumps(summary, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
-                               key) + "\n")
+            append_log(log_path, redact(json.dumps(summary, sort_keys=True, separators=(",", ":"),
+                                                   ensure_ascii=False), key), observed_at[:7])
         except OSError as e:
             print(f"notes_fetch: cannot write the manifest {a.manifest}: {e}", file=sys.stderr)
             return 2
@@ -801,6 +850,11 @@ def main(argv=None, now=None, llm=None, env=None):
             return finish(1)
         print(f"notes_fetch: {msg}. Set it, or use --dry-run. Nothing written.", file=sys.stderr)
         return 0
+    refusal = SpendLedger.missing(env, mode)        # fail closed: no unrecorded spend in a workflow
+    if refusal:
+        manifest["error"] = refusal
+        print(f"notes_fetch: ERROR {manifest['error']}", file=sys.stderr)
+        return finish(1)
 
     try:
         store = _read_json(a.out)

@@ -24,6 +24,12 @@ TREE_URL = f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"
 RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/"
 HOSTS = {"api.github.com", "raw.githubusercontent.com"}
 UA = "Faceoff-CS2-insights/0.2 (non-commercial fan analytics; https://github.com/AverageNftEnjoyer/Face-Off)"
+# Response caps (docs/security/14). The tree grows per file in the repository (about 20,500
+# entries, 6.6 MB of JSON on 2026-10-28; GitHub truncates a tree past 100,000 entries / 7 MB of
+# array, which tree() refuses), so 32 MB leaves room; one raw file (a details page, a global
+# standings table) is tens to hundreds of KB.
+TREE_MAX_BYTES = 32 * 1024 * 1024
+FILE_MAX_BYTES = 4 * 1024 * 1024
 
 
 def _get(url, api=False):
@@ -31,7 +37,8 @@ def _get(url, api=False):
     if api and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     # fixed hosts, no redirect to another host: the token never leaves GitHub (docs/security/14)
-    with netsafe.open(url, HOSTS, headers=headers, timeout=60) as r:
+    with netsafe.open(url, HOSTS, headers=headers, timeout=60,
+                      max_bytes=TREE_MAX_BYTES if api else FILE_MAX_BYTES) as r:
         return r.read().decode("utf-8")
 
 

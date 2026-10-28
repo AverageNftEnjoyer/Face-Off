@@ -259,7 +259,8 @@ by the predictor, the backtest or any weight fit, and never by
   one run a day, and a hard monthly budget (`FACEOFF_NOTES_BUDGET_USD`,
   default $1.00) after which calls stop until the next month. Per-run tokens,
   web searches, estimated cost and the budget are in `notes_manifest.json` and
-  `notes_manifest_log.jsonl`.
+  `notes_manifest_log.jsonl` (the last 3 months are kept; a workflow's budget
+  is summed from the `llm_spend` table in Neon).
 - AI summaries (added 2026-10-15): `collectors/notes_summarize.py` asks the
   same API, **without** web search, to rewrite the model's own call for each
   scheduled match (win chance, counted factors and their evidence, warnings,
@@ -267,7 +268,8 @@ by the predictor, the backtest or any weight fit, and never by
   a grounding check rejects any summary containing a number that is not in
   that input. Stored in `notes_summaries.json` with the model name and date,
   labelled on the page as AI-written; budget `FACEOFF_SUMMARY_BUDGET_USD`
-  (default $5.00 a month), spend in `notes_summary_log.jsonl`. The same step
+  (default $5.00 a month), spend in `notes_summary_log.jsonl` (last 3 months;
+  a workflow's from `llm_spend`). The same step
   writes post-match recaps for matches finished in the last 3 days, from the
   match data (map scores, halves, the model's pre-match call and simulated
   veto); any number not in that data, or a banned cliché, rejects the recap.

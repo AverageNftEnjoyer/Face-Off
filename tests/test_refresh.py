@@ -49,7 +49,7 @@ class TestStaleServed(unittest.TestCase):
         params = {"action": "query", "prop": "revisions", "titles": "Alpha Cup|Alpha Cup/Playoffs"}
         self._cache(params, {"old": True})
         err = urllib.error.HTTPError("u", 429, "Too Many Requests", email.message.Message(), io.BytesIO(b""))
-        with mock.patch.object(urllib.request, "urlopen", side_effect=err):
+        with mock.patch.object(lpfetch.netsafe, "_open", side_effect=err):
             got = lpfetch.query(params, refresh=True)
         self.assertEqual(got, {"old": True})              # the old copy is still returned...
         self.assertEqual(lpfetch.STALE_SERVED, ["Alpha Cup|Alpha Cup/Playoffs"])   # ...but on record

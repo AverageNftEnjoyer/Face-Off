@@ -559,6 +559,10 @@ def main(argv=None, now=None, llm=None, env=None):
               "model's price", file=sys.stderr)
         return 1
     mode = "dry-run" if a.dry_run else "live"
+    refusal = NFX.SpendLedger.missing(env, mode)    # fail closed: no unrecorded spend in a workflow
+    if refusal:
+        print(f"notes_summarize: ERROR {refusal}", file=sys.stderr)
+        return 1
     spend = NFX.SpendLedger("notes_summarize", mode, run_at, model, env)
     db_spent = spend.month_spent(run_at[:7])
     # the higher of the two records: the database cannot lose a line, the log covers runs before it
@@ -659,9 +663,9 @@ def main(argv=None, now=None, llm=None, env=None):
         stats["spend_ledger_error"] = NFX.redact(spend.error, key)
         print(f"notes_summarize: WARNING {stats['spend_ledger_error']}; no further calls this run", file=sys.stderr)
     stats["budget"] = {"limit_usd": limit, "spent_month_usd": round(spent + run_cost, 4)}
-    os.makedirs(os.path.dirname(os.path.abspath(a.log)), exist_ok=True)
-    with open(a.log, "a", encoding="utf-8", newline="\n") as f:
-        f.write(NFX.redact(json.dumps(stats, sort_keys=True, ensure_ascii=False, separators=(",", ":")), key) + "\n")
+    # one line per run; lines older than NFX.LOG_KEEP_MONTHS are pruned (the budget reads this month)
+    NFX.append_log(a.log, NFX.redact(json.dumps(stats, sort_keys=True, ensure_ascii=False, separators=(",", ":")),
+                                     key), run_at[:7])
     print(f"notes_summarize [{mode}]: {stats['scheduled']} scheduled, {stats['recaps_due']} recaps due, "
           f"{stats['skipped_fresh']} unchanged, "
           f"{stats['llm_calls']} calls, {stats['written']} written, {len(stats['rejected'])} rejected, "

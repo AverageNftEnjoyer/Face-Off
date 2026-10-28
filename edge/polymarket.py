@@ -36,14 +36,24 @@ price window it fills (2 sides; 5-minute points before the start, 1-minute in pl
 Stdlib only.
 """
 import json
+import os
 import random
+import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+import netsafe  # noqa: E402
 
 GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com"
+HOSTS = {"gamma-api.polymarket.com", "clob.polymarket.com"}   # netsafe: https to these only
+# A /events page (100 events with their markets) or a /books batch (500 books) is well under
+# 1 MB today; it grows per event or token in one request, never past a page, so 16 MB is a cap
+# on a broken or hostile answer, not a limit a real one meets.
+MAX_BYTES = 16 * 1024 * 1024
 CS2_SERIES = "10310"          # Gamma /sports, sport "cs2"
 UA = "Faceoff-CS2-insights/0.2 (Live Edge research; read-only market data; https://github.com/AverageNftEnjoyer/Face-Off)"
 TIMEOUT = 20
@@ -69,13 +79,15 @@ def _request(url, body=None):
             time.sleep(2 ** (attempt - 1) + random.uniform(0, 0.5))
         REQUESTS[0] += 1
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers),
-                                        timeout=TIMEOUT) as r:
+            # fixed hosts, no redirect to another host, body capped (docs/security/14)
+            with netsafe.open(url, HOSTS, headers=headers, data=data, timeout=TIMEOUT, max_bytes=MAX_BYTES) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code != 429 and e.code < 500:
                 raise PolymarketError(f"{url.split('?')[0]}: HTTP {e.code}") from None
             last = f"HTTP {e.code}"
+        except netsafe.NetRefused as e:          # a host off the list or an over-cap body: no retry
+            raise PolymarketError(f"{url.split('?')[0]}: {e}") from None
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             last = f"{type(e).__name__}: {e}"
     raise PolymarketError(f"{url.split('?')[0]}: {last} after {MAX_TRIES} tries")

@@ -227,12 +227,34 @@ def _imageinfo_urls(resp):
 
 _GOT = {}   # url -> file already downloaded this run (a shared image is fetched once)
 LEGACY = re.compile(r"^[0-9a-f]{16}\.\w+$")   # the old <url hash>.<ext> names
+# what the bytes of each raster type start with: the URL's extension names the file (and so the
+# type the site serves it as), so a download is kept only when its bytes are that type
+MAGIC = {".png": (b"\x89PNG\r\n\x1a\n",), ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",),
+         ".gif": (b"GIF87a", b"GIF89a")}
+
+
+def image_problem(data, ext):
+    """Why downloaded bytes may not be saved as a `ext` image, or None when they may. An SVG
+    must be a safe <svg> document (build_viewer.ImageWriter.svg_problem, the same check the
+    build applies before publishing one)."""
+    if ext == ".svg":
+        import build_viewer as bv
+        return bv.ImageWriter.svg_problem(data)
+    if ext == ".webp":
+        ok = data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    elif ext in MAGIC:
+        ok = data.startswith(MAGIC[ext])
+    else:
+        return f"{ext or 'no'} extension is not an image type the site publishes"
+    return None if ok else f"the bytes are not a {ext[1:].upper()} image"
 
 
 def download(url, name):
     """data/raw/media/<name>.<ext> for `url`, e.g. name "teams/bbl-esports-dark".
     Reuses a file already on disk under this name, under another name this run,
-    or under the old <url hash> name, before asking the network."""
+    or under the old <url hash> name, before asking the network. None when the
+    downloaded bytes are not the image type the name says (image_problem): the
+    caller treats that like a missing image."""
     ext = os.path.splitext(url.split("?")[0])[1].lower() or ".png"
     path = os.path.join(MEDIA, *name.split("/")) + ext
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -255,6 +277,10 @@ def download(url, name):
                       max_bytes=MAX_IMAGE_BYTES) as r:
         data = r.read()
     _last_dl[0] = time.time()
+    why = image_problem(data, ext)
+    if why:
+        print(f"::warning::fetch_assets: image {url[:120]!r} not saved: {why}")
+        return None
     with open(path, "wb") as f:
         f.write(data)
     _GOT[url] = path
@@ -378,7 +404,8 @@ def main():
     flag_urls = imageinfo(list(flag_files.values()), 36)
 
     def fetch(url, name):
-        return os.path.relpath(download(url, name), ROOT).replace(os.sep, "/") if url else None
+        path = download(url, name) if url else None    # None: no image, or one refused by image_problem
+        return os.path.relpath(path, ROOT).replace(os.sep, "/") if path else None
 
     def pair(slug, light, dark):
         """Readable names for a light/dark pair: one file when both are the same image."""

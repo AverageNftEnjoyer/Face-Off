@@ -152,6 +152,56 @@ class Inputs:
 _CACHE = {}
 
 
+# ---- the snapshot file: series and lineups with their names interned --------
+# Every rule may read a team's whole history (all-time meetings and record, a
+# streak, a five's run back to the first lineup, any past asof), so the series
+# and lineups cannot be capped by date without changing a note. They grow per
+# series played (~800 a year: ~85 KB a year packed, ~175 KB raw; 240 KB packed
+# on 2026-10-28 for three years); packing stores each team, event, stage and
+# player name once instead of on every row.
+# The bundle keeps the plain form; only viewer/notes_data.write_inputs packs and
+# api/notes_api.py unpacks, so unpack_inputs(pack_inputs(s)) == s exactly.
+def pack_inputs(notes):
+    """The notes section with inputs.series / inputs.lineups as inputs.packed."""
+    strs, ix = [], {}
+
+    def i(s):
+        if s is None:
+            return None
+        if not isinstance(s, str):
+            raise ValueError(f"cannot pack {s!r}")
+        if s not in ix:
+            ix[s] = len(strs)
+            strs.append(s)
+        return ix[s]
+
+    inp = dict(notes["inputs"])
+    series = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), i(r[5]), r[6]] for r in inp.pop("series")]
+    lineups = []
+    for k, (fa, fb) in sorted(inp.pop("lineups").items()):
+        dt, a, b = k.split("|", 2)
+        lineups.append([dt, i(a), i(b)] + [None if f is None else [i(p) for p in f] for f in (fa, fb)])
+    inp["packed"] = {"strs": strs, "series": series, "lineups": lineups}
+    return dict(notes, inputs=inp)
+
+
+def unpack_inputs(notes):
+    """pack_inputs undone (a section that is not packed comes back as it is)."""
+    if "packed" not in notes.get("inputs", {}):
+        return notes
+    inp = dict(notes["inputs"])
+    p = inp.pop("packed")
+    s = p["strs"]
+
+    def v(x):
+        return None if x is None else s[x]
+
+    inp["series"] = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), v(r[5]), r[6]] for r in p["series"]]
+    inp["lineups"] = {f"{dt}|{s[a]}|{s[b]}": [None if f is None else [s[x] for x in f] for f in (fa, fb)]
+                      for dt, a, b, fa, fb in p["lineups"]}
+    return dict(notes, inputs=inp)
+
+
 def inputs_of(bundle):
     """Validated, cached Inputs for a bundle (dict) or its notes section."""
     notes = bundle.get("notes") if isinstance(bundle, dict) and "notes" in bundle else None

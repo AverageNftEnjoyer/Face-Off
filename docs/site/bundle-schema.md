@@ -309,7 +309,10 @@ section changes no other byte of the bundle.
 | `notes.inputs_version` | sha1-12 of the section's canonical JSON: the snapshot id every notes URL carries (`?v=`). |
 
 Nothing is pre-rendered: the same section is written to
-`viewer/notes-inputs.json` (and `public/notes/inputs-<v>.json`), and the page
+`viewer/notes-inputs.json` (and `public/notes/inputs-<v>.json`), packed
+(`model/notes.pack_inputs`: `inputs.packed = {strs, series, lineups}`, names interned;
+`notes.unpack_inputs` restores the plain form; `squads` holds only the spells tenure can
+read), and the page
 asks `GET /api/notes_api` (`api/notes_api.py`) for the notes it shows
 ([notes-contracts.md](notes-contracts.md) section 4).
 

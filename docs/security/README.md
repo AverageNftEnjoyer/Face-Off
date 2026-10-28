@@ -11,6 +11,11 @@ order; each report says what was done.
 accounts / log-in are built, and is the checklist for that work. The owner dashboard steps (the
 optional database logins below, docs/security/12-13-owner-steps.md) are settings, not open findings.
 
+**Pass 2 (2026-10-28):** a second hacker list (CORS, SVG uploads, rate limits, missing secrets,
+roles, input sizes, photo URLs, invite codes, pagination, debug tokens, IP logs, email checks) was
+checked and fixed: [reel-2.md](reel-2.md). Its owner steps: a Vercel Firewall rate-limit rule on
+`/api/` and Deployment Protection.
+
 ## Before the user system ships (OPEN: applies when accounts are built)
 
 **Flagged by Jack, 2026-10-27:** accounts, log-in, payments and paid content are planned. Nothing
@@ -41,6 +46,15 @@ design.
 | Server-side chatbot | Owner's key on the server only; server picks the model and clamps tokens and tools; the $5/month cap and per-user / per-IP limits checked before every call | 08, 09, 04 |
 | Email | DMARC `p=reject`, SPF `-all` on faceoffcs.com before the first email is sent; the sender's DKIM on its own subdomain (`mail.`), its records deleted the day the provider is dropped | 13 |
 | Cookies and subdomains | Session cookies host-only (`__Host-`, no `Domain=`); CORS, OAuth and Stripe URLs name exact origins, never `*.faceoffcs.com`; a retired subdomain's DNS record is deleted before the service it points at | 13 |
+| Roles and permissions | Every write takes the user from the session and checks the role on that object in the same SQL statement (`UPDATE ... WHERE id=$1 AND owner_id=$2 RETURNING`); ranks owner > admin > member > viewer, an actor changes only strictly lower ranks, never their own, the last owner stays; one deny-by-default authorization function guards every mutating route; role changes go to an append-only audit table. Account tables live in their own schema with explicit grants: revoke the refresh and build logins' "every future table" defaults (0008, 0010) first | reel-2 |
+| Rate limits | Vercel Firewall rules on `/api/auth/*` per IP; per-account and per-email counters in Neon on auth writes only; growing delays, never a permanent lock-out; bot challenge on sign-up and resend | reel-2, 05 |
+| Session signing key | Read once at start; missing, under 32 bytes or a known placeholder means the endpoint answers 503, never a default; HMAC-SHA256 with `compare_digest`, algorithm fixed on the server; in `secret_scan.SECRET_ENV` and rotation.md | reel-2, 10 |
+| Invite codes, reset tokens, OTPs | `secrets.token_urlsafe(32)` (never under 128 bits), stored hashed, single use by an atomic `UPDATE ... WHERE used_at IS NULL RETURNING`, expiring; the only short secret is a 6-digit OTP with 10 minutes, 5 tries and send limits | reel-2, 12 |
+| Request bodies and fields | Only POST / PUT read a body: `application/json` only (415), Content-Length required (411) and at most 64 KB (413) before reading; known keys only; a max length on every field (email 254, display name 40, free text 2,000), matched by a Postgres `CHECK` | reel-2 |
+| Avatars and uploads | No free URL field. PNG / JPEG / WebP only, decided by magic bytes, never SVG or HTML; size and pixel caps; re-encoded on the server; content-hash names; served with our own type, `nosniff` and the `/img/` sandbox CSP | reel-2 |
+| Lists and leaderboards | Keyset pagination (never `OFFSET`), page size 25 clamped to 100, opaque signed cursors, a `statement_timeout`, leaderboards precomputed per refresh | reel-2 |
+| Logs | Never log the IP, `X-Forwarded-For`, user agent, `Authorization`, cookies, emails or codes; user ids, or keyed hashes for rate limits; the Privacy Policy names what is kept | reel-2 |
+| Email addresses | Real only once a link or code sent to it is used; trimmed, domain lower-cased, at most 254 characters, one `@`; never the account key (provider + id) | reel-2, 12 |
 | Privacy Policy and Terms | Updated in the same change as the account system (CLAUDE.md) | all |
 
 ## Push-day checklist (the audit is pushed once, at the end)

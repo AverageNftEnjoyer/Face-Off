@@ -8,7 +8,6 @@ Terms followed (https://liquipedia.net/api-terms-of-use):
   * every response is cached under data/raw/pages/ and never re-fetched.
 Stdlib only.
 """
-import gzip
 import hashlib
 import json
 import os
@@ -17,14 +16,20 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 
 API = "https://liquipedia.net/counterstrike/api.php"
+HOSTS = {"liquipedia.net"}   # netsafe: https to this host only, no redirect off it
 UA = ("Faceoff-CS2-insights/0.2 (non-commercial fan analytics; "
       "https://github.com/AverageNftEnjoyer/Face-Off; python-urllib; low volume, cached)")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
+import netsafe  # noqa: E402
 CACHE = os.path.join(paths.RAW, "pages")
+# Response caps (docs/security/14): one response is at most 50 pages' wikitext (the largest cached
+# today is ~0.9 MB of JSON); it grows with the pages in one batch, not with the cache. MAX_BYTES
+# caps the body on the wire, MAX_INFLATED the gzip body once decompressed (a gzip bomb is refused).
+MAX_BYTES = 16 * 1024 * 1024
+MAX_INFLATED = 32 * 1024 * 1024
 # title -> the cache file holding its newest text, plus the small tables the whole-cache scans
 # make (collect_liquipedia.scan_tables), written with the cache (write_index, before
 # db/datasync.py pushes it): a site build reads it instead of every cached page (FACEOFF_DATA_STORE=neon)
@@ -98,18 +103,17 @@ def query(params, offline=False, refresh=False):
     if _THROTTLED[0] and have_cache:
         STALE_SERVED.append(params.get("titles") or qs)
         return cached["response"]      # Liquipedia asked us to back off this run: don't push it
-    req = urllib.request.Request(API + "?" + qs, headers={
-        "User-Agent": UA, "Accept-Encoding": "gzip"})
+    headers = {"User-Agent": UA, "Accept-Encoding": "gzip"}
     raw = None
     for attempt, backoff in enumerate(RETRY_BACKOFF + [None]):
         wait = MIN_GAP - (time.time() - _last[0])
         if wait > 0:
             time.sleep(wait)
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with netsafe.open(API + "?" + qs, HOSTS, headers=headers, timeout=60, max_bytes=MAX_BYTES) as r:
                 raw = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
-                    raw = gzip.decompress(raw)
+                    raw = netsafe.gunzip(raw, MAX_INFLATED)
             break
         except urllib.error.HTTPError as e:
             # 429 Too Many Requests / temporary server errors: wait as long as the

@@ -457,23 +457,39 @@ def delete_predictions(conn, model_version, keep_ids, date_from=None, date_to=No
         return cur.rowcount
 
 
-def prediction_history(model_version=None, conn=None):
-    """Stored picks, optionally of one model_version, as dicts (every
-    predictions column; date 'YYYY-MM-DD'), ordered by date, series_id,
-    model_version.
+def prediction_history(model_version=None, conn=None, date_from=None, date_to=None, unresolved=False):
+    """Stored picks, optionally of one model_version, dated in [date_from,
+    date_to] (inclusive; None = open end) and, with `unresolved`, only those
+    with no actual_winner yet, as dicts (every predictions column; date
+    'YYYY-MM-DD'), ordered by date, series_id, model_version.
 
-    SQL: SELECT * FROM predictions [WHERE model_version = %s] ORDER BY date,
-    series_id, model_version.
+    Growth: one row per (series, model_version), so per match times the model
+    versions kept; unbounded, so callers pass the filter they apply (the
+    backfill its window, the results step `unresolved`).
+
+    SQL: SELECT * FROM predictions [WHERE model_version = %s AND date >= %s::date
+    AND date <= %s::date AND actual_winner IS NULL] ORDER BY date, series_id,
+    model_version.
     Rows: 0..all. Raises DBUnavailable / DBError."""
     cols = PRED_COLS + ("created_at", "updated_at")
     q = f"SELECT {_cols(cols)} FROM predictions"
-    params = ()
+    where, params = [], []
     if model_version is not None:
-        q += " WHERE model_version = %s"
-        params = (model_version,)
+        where.append("model_version = %s")
+        params.append(model_version)
+    if date_from is not None:
+        where.append("date >= %s::date")
+        params.append(date_from)
+    if date_to is not None:
+        where.append("date <= %s::date")
+        params.append(date_to)
+    if unresolved:
+        where.append("actual_winner IS NULL")
+    if where:
+        q += " WHERE " + " AND ".join(where)
     q += " ORDER BY date, series_id, model_version"
     with _session(conn) as c, c.cursor() as cur:
-        cur.execute(q, params)
+        cur.execute(q, tuple(params))
         out = [dict(zip(cols, r)) for r in cur.fetchall()]
     for d in out:
         d["date"] = _iso(d["date"])
@@ -489,6 +505,11 @@ def prediction_history(model_version=None, conn=None):
 
 def ledger_rows(conn=None):
     """Every ledger row in chain order.
+
+    Growth: one row per call, status change or score, append-only (~2.4k rows
+    in 2026-10, ~3k a year, ~1.3 KB a line). Read whole on purpose: every
+    reader materializes the whole ledger, and ledger_store re-checks the full
+    hash chain from line 1 on each read, so a rewritten old row is caught.
 
     SQL: SELECT seq, prev_hash, entry_hash, line FROM prediction_ledger ORDER BY seq.
     Returns [(seq, prev_hash, entry_hash, line)]."""
@@ -598,6 +619,12 @@ def ledger_write_audit_steps(rows, conn=None):
 
 def context_rows(conn=None):
     """Every context record.
+
+    Growth: one row per B-tier and lower series, never deleted (~9k in 2026-10, under 1 KB each with lineage).
+    Read whole on purpose: context_store.upsert marks every record a run no
+    longer sees (absent_since) and its readers take the whole history, so a
+    window would change what they compute. When it outgrows one read, shard
+    by date in context_store, not here.
 
     SQL: SELECT match_id, record::text FROM context_records.
     Returns [(match_id, record JSON text)]."""
