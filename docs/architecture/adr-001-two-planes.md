@@ -122,3 +122,38 @@ because `matches_lower.json`'s results are a rated input. The context store
 (lineups, environment, lineage) still never moves a number.
 `evaluation/leakage_check.py` aims its lower-tier canary at days when a stale
 team plays, the only days the shipped mode reads.
+
+## Amendment 3 (2026-10-29, by the owner): B-tier results rate every team
+
+Amendment 2 let B-tier results move only a stale team's Elo. The owner's rule is that Elo
+always carries B-tier results, at a small weight: A-tier teams play far fewer S/A series
+than S-tier teams, so an S/A-only Elo knows less about them.
+
+Decision: `backtest.LOWER_TIER_MODE = "elo"`. A B-tier or qualifier series moves both
+teams' Elo at a quarter of an S/A step (`LOWER_TIER_ELO_WEIGHT = 0.25`, unchanged), whether
+or not they played S/A lately. Form, map records, head-to-head, veto evidence, the
+prior-series counts and the stats stay S/A only. Picks are still made only for S/A
+matches. The simulator's Elo now follows the same rule (its page label is plain "Elo";
+it still counts B-tier series in form, maps and the veto).
+
+Evidence (2026-10-29, shipped engine, raw probability, every S/A series since 2026-02-01,
+any best-of, no history filter; paired bootstrap 95% CI):
+
+| Rows | n | no B-tier | stale (amendment 2) | every team |
+|---|---|---|---|---|
+| all | 870 | 0.6197 | 0.6162 | 0.6132 |
+| A-tier | 232 | 0.6723 | 0.6613 | 0.6595 |
+| a team with < 5 S/A series | 112 | 0.6079 | 0.6071 | 0.5972 |
+| S-tier | 638 | 0.6006 | 0.5998 | 0.5963 |
+| Stake Ranked | 61 | 0.7286 | 0.7042 | 0.7147 |
+
+Every team minus stale, all rows: -0.0030 (CI -0.0080..+0.0017). On the pre-registered rows
+of the earlier re-tests (BO3, both teams 5+ S/A series, 639) it tied stale (0.6178 vs
+0.6174), missed L2 (second half 0.6357 vs 0.6336) and had the better favourite-view ECE
+(0.0308 vs 0.0477). The owner chose it on the full-row result and the A-tier concern; it
+was not pre-registered. Effect on the 2026-10-29 build: the top 10 is unchanged, the median
+team moves 16 Elo, the most HEROIC +71 (32nd to 19th); S-tier fixtures move under half a
+point, Stake Ranked fixtures up to 5.
+
+The wall: `checks/context_wall.py` pins (0.25, "elo"). `evaluation/leakage_check.py`'s
+canary uses any day a team plays both tiers (in mode "elo" every team's Elo moves).

@@ -295,6 +295,24 @@ stop for Jack's sign-off.
    Offered a rework; not done.
 6. **Stats page (`#record`)**: the "one box, fills to the footer" layout was never screenshot-checked
    after its last change. Check desktop (1600x1000, 2000x1200) and phone.
+7. **A-tier and Stake Ranked calls miss too often** (added 2026-10-29, Jack asked for it). Since
+   2026-02-01, with B-tier in every team's Elo (ADR-001 amendment 3), the model's favourite won
+   67.7% of 638 S-tier series but only 57.8% of 232 A-tier and 52.5% of 61 Stake Ranked series,
+   against Jack's 65% bar for picks. Investigate why (unstable rosters, online events, specific
+   teams, thin S/A data) and decide whether A-tier picks get a lower-confidence flag or a higher
+   bar before they are published. Its own study, not part of the UX pass. The scratch scripts that
+   produced these numbers were throwaway; rebuild the A-tier / Stake cut from `backtest.build_dataset`.
+8. **UX review** (`docs/site/ux-review.md`): bugs, small fixes and #1 done 2026-10-29; going
+   through #2 to #20 with Jack one at a time.
+9. **Version `sim/` and `ctx/` like `pairs/`** (added 2026-10-29, UX review #6B, Jack agreed to
+   defer). Both are lazy files under fixed names (`sim/index.json`, `sim/teams/<slug>.json`,
+   `ctx/index.json`, `ctx/teams/<slug>.json`), so they break the CLAUDE.md lazy-data rule
+   (content-hashed folder, index in `DATA`, immutable cache) and cost a revalidation round trip
+   on each first open. Blocker: `viewer/sim_build.py` and `context/context_export.py` run after
+   the page build, so the page cannot list their versions yet; the fix reorders or splits those
+   steps (and `checks/public_files.ALLOWED`, `vercel.json`). Small gain (~0.1 s per file), so a
+   tidy-up, not urgent. Never put stale-while-revalidate on them unhashed: a stale `sim/` file
+   beside a newer page would mix two builds' odds.
 
 ## 7. What changed on the site (so you recognise it)
 

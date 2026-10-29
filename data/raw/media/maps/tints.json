@@ -1,0 +1,15 @@
+{
+ "_note": "Each map image's average colour: the tile's background until its picture loads (viewer/build_viewer.py IMG.maptint). Computed once with Pillow, 2026-10-29; a map without an entry shows the plain tile colour.",
+ "tints": {
+  "Ancient": "#7c7a67",
+  "Anubis": "#897962",
+  "Cache": "#a9aeb0",
+  "Dust2": "#aba69e",
+  "Inferno": "#9a8d87",
+  "Mirage": "#ad967b",
+  "Nuke": "#889fae",
+  "Overpass": "#47483f",
+  "Train": "#565a61",
+  "Vertigo": "#929296"
+ }
+}

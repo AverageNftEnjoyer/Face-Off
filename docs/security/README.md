@@ -57,6 +57,17 @@ design.
 | Email addresses | Real only once a link or code sent to it is used; trimmed, domain lower-cased, at most 254 characters, one `@`; never the account key (provider + id) | reel-2, 12 |
 | Privacy Policy and Terms | Updated in the same change as the account system (CLAUDE.md) | all |
 
+### UX to build with accounts (from `docs/site/ux-review.md`, 2026-10-29)
+
+Not security rules: interface work that only makes sense once accounts store data on a server.
+Today every follow, pick and setting lives in the visitor's browser and shows instantly.
+
+| Item | When accounts ship | Review |
+|---|---|---|
+| Optimistic updates | Follows, follow-team and pick'em picks saved to the account show at once and sync in the background; a failed save rolls the change back with a short message. Never for the beta key check, the Discord test or a payment: those show the server's real answer | #2 |
+| One-time code autofill | The 6-digit email code is one `<input autocomplete="one-time-code" inputmode="numeric">` (not six boxes), and the email ends with an `@faceoffcs.com #123456` line so phones offer it | #15 |
+| Idempotency keys | A retried or double-tapped save, checkout or redemption sends the same key and is applied once (fits the atomic-write rules above); the header is added to `header_trust.ALLOWED_HEADERS` | #19 |
+
 ## Push-day checklist (the audit is pushed once, at the end)
 
 **The push itself needs no secret changes.** Every new secret falls back to the one that exists

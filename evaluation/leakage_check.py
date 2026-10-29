@@ -186,9 +186,9 @@ def check_lower(matches, lower, test_days, weight):
         # canary days: days where a team plays an S/A series AND a lower-tier
         # series, so a builder that lets day D's lower-tier results in early
         # must be caught by the scramble (picked from the data, evenly spaced)
-        # (mode "stale": only a team whose previous S/A series is more than LOWER_STALE_DAYS
-        # back, or that has none, has its Elo moved by a lower-tier series, so only such a
-        # team's day can catch the leaky builder)
+        # (mode "elo", shipped: every team's Elo moves, so any such day can catch it; in mode
+        # "stale" only a team whose previous S/A series is more than LOWER_STALE_DAYS back,
+        # or that has none, has its Elo moved, so only such a team's day counts)
         sa_teams, sa_dates = {}, {}
         for m in matches:
             sa_teams.setdefault(m["date"], set()).update((m["team_a"], m["team_b"]))

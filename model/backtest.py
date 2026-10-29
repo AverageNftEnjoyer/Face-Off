@@ -126,15 +126,23 @@ POOL_SIZE = 7
 # Stage 2 calibration layer refits the published probability daily). Why: teams that
 # play mostly B-tier events (Eternal Fire: last S/A series 2025-03-29) kept an Elo
 # from a former roster. ADR-001 amendment 2.
+# Mode "elo" (every team) since 2026-10-29, by the owner's decision (ADR-001 amendment 3):
+# A-tier teams have less S/A data, and on every S/A series since 2026-02-01 (870, any
+# best-of, no history filter; shipped engine, raw p) every-team 0.25 scored log loss
+# 0.6132 vs stale 0.6162 vs none 0.6197 (CI vs stale -0.0080..+0.0017); A-tier 232 rows
+# 0.6595 / 0.6613 / 0.6723; rows with a team under 5 S/A series 112 rows 0.5972 / 0.6071
+# / 0.6079; Stake Ranked 61 rows 0.7147 / 0.7042 / 0.7286. On the pre-registered BO3 5+
+# history rows (639) it tied stale (0.6178 vs 0.6174) and missed L2 (second half 0.6357
+# vs 0.6336); its favourite-view ECE was better (0.0308 vs 0.0477).
 LOWER_TIER_ELO_WEIGHT = 0.25
 LOWER_TIER_CANDIDATE_WEIGHT = 0.25   # the value a re-test would switch on; leakage_check tests it
 # "elo": every lower-tier series moves Elo; "linked": only series where at
 # least one team already has an S/A series (lower_tier_check option b).
 # "elo" had the better primary log loss in both runs (2026-10-13: -0.0020
-# vs -0.0017) and the same L2 / L3 outcome. "stale" (shipped): only the side(s)
-# with no S/A series in the LOWER_STALE_DAYS before the series move, the other
-# side's Elo is unchanged.
-LOWER_TIER_MODE = "stale"
+# vs -0.0017) and the same L2 / L3 outcome. "stale" (shipped 2026-10-22 .. 10-29): only
+# the side(s) with no S/A series in the LOWER_STALE_DAYS before the series move, the
+# other side's Elo is unchanged. "elo" shipped 2026-10-29 (above).
+LOWER_TIER_MODE = "elo"
 LOWER_STALE_DAYS = 90
 LOWER_PATH = os.path.join(DATA, "matches_lower.json")
 # Window of the veto evidence (exclusion test in veto.py): the same 90 days as

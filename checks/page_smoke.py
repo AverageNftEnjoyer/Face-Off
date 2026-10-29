@@ -171,7 +171,7 @@ def inline_scripts(html):
 # Names the page puts into URLs and selectors: every image is an ImageWriter file (img/<hash>.<ext>)
 # and every team / event slug is plain lower-case words, so neither can carry markup or a path.
 _IMG_URL = re.compile(r"img/[0-9a-f]+\.(png|jpe?g|webp|gif|svg)")
-_IMG_NOT_URL = {"evar": (int, float), "evcolor": str}    # sub-maps of IMG that hold no image URLs
+_IMG_NOT_URL = {"evar": (int, float), "evcolor": str, "maptint": str}    # sub-maps of IMG that hold no image URLs
 _IMG_BY_EVENT = ("events", "evar", "evart", "evgen", "evcolor")   # sub-maps keyed by event slug
 _COLOR = re.compile(r"#[0-9a-f]{6}")
 _SLUG = re.compile(r"[a-z0-9-]+")
@@ -197,7 +197,7 @@ def asset_names(html):
             for k, v in vals.items():
                 if sub in _IMG_BY_EVENT and not _SLUG.fullmatch(k):
                     errs.append(f"IMG.{sub} key {k[:60]!r} is not an event slug ([a-z0-9-]+)")
-                if sub == "evcolor":
+                if sub in ("evcolor", "maptint"):
                     ok = isinstance(v, str) and _COLOR.fullmatch(v)
                 elif sub in _IMG_NOT_URL:
                     ok = isinstance(v, _IMG_NOT_URL[sub]) and not isinstance(v, bool)

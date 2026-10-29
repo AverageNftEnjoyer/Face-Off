@@ -1161,6 +1161,22 @@ def pinned_logos(kind, logos):
     return {s: have.get(s.lower(), p) for s, p in logos.items()}
 
 
+MAP_TINTS = os.path.join(paths.RAW, "media", "maps", "tints.json")
+
+
+def map_tints(maps):
+    """{map: "#rrggbb"}: each map image's average colour (data/raw/media/maps/tints.json, computed
+    once, since the build cannot decode JPEG), the tile's background until its picture loads. Only
+    maps the page shows and well-formed colours; a map without one keeps the plain tile colour.
+    Grows per map in the pool (about ten)."""
+    if not os.path.exists(MAP_TINTS):
+        return {}
+    with open(MAP_TINTS, encoding="utf-8") as f:
+        tints = json.load(f).get("tints") or {}
+    return {mp: c.lower() for mp, c in tints.items()
+            if mp in maps and isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c)}
+
+
 def event_colors(logos):
     """{event slug: "#rrggbb"}: the first saturated colour of each event logo (PNG only);
     an all-white or grey logo has none and the page falls back to its accent."""
@@ -1279,6 +1295,7 @@ def main(out_path):
         "evgen": {s: imw.put(svg.encode("utf-8"), ".svg") for s, svg in EA.all_event_art(assets, ROOT).items()},
         # each event logo's first saturated colour (tints the tournament art), from team_colors' decoder
         "evcolor": event_colors(ev_logos),
+        "maptint": map_tints(assets["maps"]),
         # the site background (data/raw/media/backgrounds/: a dark arena with teal fog)
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }

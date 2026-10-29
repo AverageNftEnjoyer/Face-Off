@@ -56,7 +56,10 @@ _VER = re.compile(r"^[0-9a-f]{12}$")
 
 STATUS = {"BAD_REQUEST": 400, "BAD_DATE": 400, "SAME_TEAM": 400, "UNKNOWN_TEAM": 404,
           "STALE_VERSION": 409, "MISSING_FIELDS": 503, "BAD_SCHEMA": 503, "UNAVAILABLE": 503}
-CACHE_OK = ("public, max-age=300", "max-age=86400")          # (browser, CDN)
+# (browser, CDN). The CDN serves a day-old answer at once for up to a week while it fetches a
+# fresh one (stale-while-revalidate), so no visitor waits on a cold function; the page asks
+# with its data version (v=), so a new build never reads another build's notes.
+CACHE_OK = ("public, max-age=300", "max-age=86400, stale-while-revalidate=604800")
 CACHE_SHORT = ("public, max-age=60", "max-age=300")
 CACHE_NONE = ("no-store", "no-store")
 

@@ -69,6 +69,7 @@ and list them here.
 **Site** (`site/`)
 - [bundle-schema.md](site/bundle-schema.md): `data-bundle.json` schema (v2)
 - [notes-contracts.md](site/notes-contracts.md): matchup notes contracts; [notes-tool-manifest.json](site/notes-tool-manifest.json)
+- [ux-review.md](site/ux-review.md): 20 UI/UX techniques checked against the template, with fit, where and effort (2026-10-29)
 
 **Fixes** (`fixes/`)
 - [fix-elo-decay.md](fixes/fix-elo-decay.md): Elo decay / ranking inertia

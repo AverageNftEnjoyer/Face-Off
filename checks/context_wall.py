@@ -43,8 +43,8 @@ CONTEXT_DIR = "context"
 STORE_LITERAL = re.compile(r"['\"]context_store\.json['\"]")
 SIM_MODULE = "sim_build"
 ALL_TIER = re.compile(r"\ball_tier\b")
-# ADR-001 amendment 2: the rated history's lower-tier weight and mode (backtest.py)
-LOWER_TIER_ADR = (0.25, "stale")
+# ADR-001 amendments 2 and 3: the rated history's lower-tier weight and mode (backtest.py)
+LOWER_TIER_ADR = (0.25, "elo")
 
 
 def _modules():
@@ -92,7 +92,7 @@ def static_violations(modules=None):
     import backtest as bt
     if (bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE) != LOWER_TIER_ADR:
         bad.append(f"backtest lower tier is weight {bt.LOWER_TIER_ELO_WEIGHT} / mode {bt.LOWER_TIER_MODE!r}, "
-                   f"not ADR-001 amendment 2's {LOWER_TIER_ADR[0]} / {LOWER_TIER_ADR[1]!r}")
+                   f"not ADR-001 amendment 3's {LOWER_TIER_ADR[0]} / {LOWER_TIER_ADR[1]!r}")
     return bad
 
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <!--__CSP__-->
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Faceoff Analytics</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FF7D6'/%3E%3Cstop offset='.55' stop-color='%232FD4A2'/%3E%3Cstop offset='1' stop-color='%231A9DBF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10.5 3H31l-2.6 6.5H8z' fill='url(%23g)'/%3E%3Cpath d='M6.6 11.5h7.1L7.4 29H.3z' fill='url(%23g)'/%3E%3Cpath d='M14.6 13.5h11.6l-2.4 5.6H12.4z' fill='url(%23g)' opacity='.8'/%3E%3C/svg%3E">
 <!--__FONTS__-->
@@ -47,7 +47,8 @@
   --amber: #E5C45A;      /* Stats: 50-60% shares (between --win and --loss) */
   --page: #070F11;       /* the page itself, a shade under the panels */
   --pagew: 150rem;       /* content width; the matchup desk narrows it (body[data-w]) */
-  --gut: max(16px, 3vw);
+  /* the side gutter also clears the notch in landscape (viewport-fit=cover lets the page run under it) */
+  --gut: max(16px, 3vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --toph: 4rem;          /* header bar height */
 }
 
@@ -105,7 +106,10 @@ button { font: inherit; color: inherit; }
    Brand mark and an italic wordmark at the left, sections with small icons (the
    current one underlined in the accent), a search box that finds teams, players
    and matches, and the data date at the right. */
+/* page changes cross-fade (go(), View Transitions): short, and the header is its own layer so it holds still */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 header.top {
+  view-transition-name: topbar;
   position: sticky; top: 0; z-index: 20;
   background: rgba(8, 16, 18, .92);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -180,8 +184,8 @@ header.top {
 .qopt .qm span { font-size: .75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qopt .qr { font-size: .75rem; color: var(--dim); white-space: nowrap; text-align: right; }
 .qopt mark { background: none; color: var(--acc); }
-.qopt[aria-selected="true"], .qopt:hover { background: var(--raise); }
-.qopt[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--acc); }
+/* no row highlight or bar (CLAUDE.md hover rule): the mouse and the keyboard's row both underline the name */
+.qopt:hover .qm b, .qopt[aria-selected="true"] .qm b { text-decoration: underline; text-underline-offset: 2px; }
 .qpl { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--raise); color: var(--dim); }
 .qpl .ico { width: .95rem; height: .95rem; }
 .qvs { display: flex; align-items: center; }
@@ -564,8 +568,6 @@ a.player:hover .nick { text-decoration: underline; text-underline-offset: 2px; }
 .chip.new { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
 /* a low-confidence call: the numbers stay readable but stop looking certain; the Prediction panel's pick carries the caution mark */
 .ho-court.thin .ho-big, .ho-court.thin .cbar { opacity: .5; }
-.ho-sim { display: inline-flex; padding: .22rem .95rem; border-radius: 999px; border: 1px solid rgba(230, 240, 242, .28); color: var(--dim);
-  font-stretch: 75%; font-weight: 700; font-size: .9rem; text-transform: uppercase; letter-spacing: .02em; cursor: help; }
 
 /* factors */
 .frow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -632,8 +634,11 @@ details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: var(--s-1); col
   font-size: .72rem; text-align: center;
 }
 .pick:not(.tm):hover { background: var(--raise); }
-.pick:not(.tm)[data-slot="a"] { border-color: var(--ct); box-shadow: inset 0 -3px 0 var(--ct); background: var(--raise); }
-.pick:not(.tm)[data-slot="b"] { border-color: var(--t); box-shadow: inset 0 -3px 0 var(--t); background: var(--raise); }
+/* a picked team: a thin outline and a faint wash of its side's colour; no bar, glow or badge */
+.pick:not(.tm)[data-slot] { border-color: color-mix(in srgb, var(--slot) 75%, transparent);
+  background: color-mix(in srgb, var(--slot) 10%, var(--bg)); }
+.pick:not(.tm)[data-slot="a"] { --slot: var(--ct); }
+.pick:not(.tm)[data-slot="b"] { --slot: var(--t); }
 .slots { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: var(--s-1); color: var(--dim); }
 
 /* teams */
@@ -1175,6 +1180,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .tdlg-in { display: flex; flex-direction: column; gap: .65rem; padding: 1rem; min-height: 0; width: 100%; }
 .tdlg-h { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .tdlg-h h2 { margin: 0; font-size: var(--s1); }
+.tdlg-h .hbtn { margin: 0 -.5rem 0 0; }
 .tdlg input[type="search"] { min-width: 0; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: .55rem .7rem; font: inherit; }
 .tdlg p { margin: 0; }
 .tdlg .picker { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 2px; overscroll-behavior: contain; }
@@ -1494,14 +1500,16 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .tcard .cond, .pcard .ph .cond { font-style: italic; }
 .tdlg { border-color: var(--line2); border-radius: var(--rp); background: #0F1C1F; }
 .tdlg-h h2 { font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: 1.5rem; }
-.pick:not(.tm)[aria-pressed="true"] { background: var(--raise); }
+.pick:not(.tm)[aria-pressed="true"]:not([data-slot]) { background: var(--raise); }
 
 /* ---------- alert settings ---------- */
 .hbtn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; margin-left: .5rem; padding: 0;
   background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
 .hbtn:hover, .hbtn:focus-visible { color: #fff; outline: none; }   /* colour only, never a box (CLAUDE.md) */
 .hbtn .ico { width: 1.25rem; height: 1.25rem; }
-.sdlg { width: min(30rem, calc(100vw - 24px)); max-height: min(44rem, calc(100vh - 24px)); padding: 0; border: 1px solid var(--line2); border-radius: 14px;
+/* touch: an invisible hit area takes the X to 44px (Apple 44pt, WCAG 2.5.5); the control looks the same */
+@media (pointer: coarse) { .hbtn { position: relative; } .hbtn::before { content: ""; position: absolute; inset: -3px; } }
+.sdlg { width: min(30rem, calc(100vw - 24px)); max-height: min(44rem, calc(100vh - 24px)); max-height: min(44rem, calc(100dvh - 24px)); padding: 0; border: 1px solid var(--line2); border-radius: 14px;
   background: var(--panel); color: var(--text); overflow: hidden; }
 .sdlg.narrow { width: min(22rem, calc(100vw - 24px)); }
 .sdlg[open] { display: flex; flex-direction: column; }
@@ -1541,6 +1549,12 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .sdlg .teamchips { display: flex; flex-wrap: wrap; gap: .35rem; }
 .sdlg .teamchips:empty { display: none; }
 .sdlg .teamchips .chip { cursor: pointer; background: var(--acc-deep); color: var(--text); border-color: var(--acc); font: inherit; font-size: .74rem; font-weight: 700; }
+/* touch: the remove chips were ~20px tall; a little taller plus an invisible hit area (~42px), rows spaced so the areas do not overlap */
+@media (pointer: coarse) {
+  .sdlg .teamchips { gap: .8rem .5rem; padding-top: .4rem; }
+  .sdlg .teamchips .chip { position: relative; padding-block: .35rem; }
+  .sdlg .teamchips .chip::before { content: ""; position: absolute; inset: -.4rem -.25rem; }
+}
 .sdlg-f { display: flex; align-items: center; gap: .5rem; padding: .8rem 1.25rem; border-top: 1px solid var(--line); background: var(--bg); }
 .sdlg-f .sp { flex: 1; }
 .sdlg .btn.pri { background: var(--acc); color: #04130E; border-color: var(--acc); font-weight: 800; }
@@ -1617,6 +1631,20 @@ header.top { background: rgba(7, 17, 23, .94); }
 .sf-tos:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
 /* the Terms of Service popup (footer link) */
 .sdlg.tos { width: min(46rem, calc(100vw - 24px)); max-height: min(52rem, calc(100dvh - 24px)); }
+/* Phones: the team chooser, Terms and Privacy are bottom sheets. They rise from the bottom edge and
+   close by dragging the header or the grab bar down (the X still closes them); see the sheet script. */
+.sheet-grab { display: none; }
+@media (max-width: 640px) {
+  .tdlg, .sdlg.tos { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0;
+    max-height: calc(100dvh - 2.5rem); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .sheet-grab { display: block; width: 2.6rem; height: 4px; border-radius: 2px; background: var(--line2); margin: .55rem auto 0; flex: none; }
+  .tdlg-in > .sheet-grab { margin-top: -.3rem; }
+  .tdlg-h, .sdlg.tos .sdlg-h, .sheet-grab { touch-action: none; cursor: grab; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .tdlg[open], .sdlg.tos[open] { animation: sheetUp .22s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } }
 .tos-b { display: block; line-height: 1.55; font-size: var(--s-1); color: var(--text); }
 .tos-b:focus, .tos-b:focus-visible { outline: none; }
 .tos-b h3 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin: 1.3rem 0 .4rem; color: var(--text); }
@@ -2052,7 +2080,8 @@ a.ho-tr:hover { background: var(--raise); }
 }
 @media (pointer: coarse) {
   .ho-pg button, .ho-arw, .ho-swap { min-width: 44px; min-height: 44px; }
-  .ho-chg { min-height: 32px; }
+  .ho-chg { min-height: 32px; position: relative; }
+  .ho-chg::before { content: ""; position: absolute; inset: -6px -4px; }   /* 32px drawn, 44px to the finger */
 }
 @media (prefers-reduced-motion: reduce) {
   .ho-court .bar .mk, .ho-court .bar .fill, .ho-court .bar .band { transition: none; }
@@ -2449,10 +2478,12 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 .recpg .board .first .lbl { font-size: .82rem; color: var(--text); opacity: .8; }
 
 /* fresh-data bar */
-.freshbar { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: .9rem;
+.freshbar { position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: .9rem;
   padding: .55rem .6rem .55rem 1rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--acc) 55%, var(--line2));
   background: rgba(10, 24, 32, .96); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .8); font-size: .88rem; }
 .freshbar .btn { min-height: 2rem; padding: .25rem .9rem; }
+.undobar { z-index: 62; }   /* over the Terms bar (61): Undo must stay reachable */
+.undobar.up { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }   /* above the fresh-data bar when both show */
 
 /* ---------- matchup notes (context, never signal) ----------
    Drawn in the SaaS skin: its own tokens on .nx, so it drops into the
@@ -2518,13 +2549,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 .nx-next { font-size: .76rem; color: var(--nx-mute); margin: 0; }
 .nx-tlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0 1rem; align-items: start; }
 .nx-tlist .nx-n:first-child { border-top: 1px solid var(--nx-line); }
-.nx-sk { display: grid; gap: .55rem; }
-.nx-sk i { display: block; height: .85rem; border-radius: 4px; background: var(--nx-raise); }
-.nx-sk i:nth-child(3n+1) { width: 82%; } .nx-sk i:nth-child(3n+2) { width: 64%; } .nx-sk i:nth-child(3n) { width: 73%; }
-@media (prefers-reduced-motion: no-preference) {
-  .nx-sk i { background: linear-gradient(90deg, var(--nx-raise) 0%, #232327 50%, var(--nx-raise) 100%) 0 0 / 200% 100%; animation: nxShim 1.4s linear infinite; }
-}
-@keyframes nxShim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .tnx { margin-top: 1rem; }
 .fx-wrap { display: grid; gap: .65rem; }
 .fx-top { align-items: stretch; }
@@ -2579,6 +2603,14 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 .fx-sk i:nth-child(3n+1) { width: 82%; } .fx-sk i:nth-child(3n+2) { width: 64%; } .fx-sk i:nth-child(3n) { width: 73%; }
 @media (prefers-reduced-motion: no-preference) { .fx-sk i { animation: fxPulse 1.4s ease-in-out infinite; } }
 @keyframes fxPulse { 50% { opacity: .45; } }
+.ld-sk { animation: tmSkIn 0s .3s both; }
+.bar.bar-sk { background: var(--raise); box-shadow: none; }
+.bar-skn { display: flex; justify-content: space-between; margin-top: .45rem; }
+.bar-skn i { display: block; width: 3rem; height: .9rem; border-radius: 4px; background: var(--raise); }
+@media (prefers-reduced-motion: no-preference) { .bar.bar-sk, .bar-skn i { animation: fxPulse 1.4s ease-in-out infinite; } }
+/* in the court the percentages sit beside the teams: only the bar spans the centre */
+.ho-court .ld-sk { width: 100%; }
+.ho-court .bar-skn { display: none; }
 .fx-team { margin-bottom: 1rem; }
 /* five matchup tabs: keep Format on the same row (the tab list scrolls rather than wrapping) */
 @media (min-width: 761px) {
@@ -3479,6 +3511,9 @@ a.pl-team:hover { background: var(--raise); }
 .tmg > * { min-width: 0; min-height: 0; }
 .tm-hero { grid-area: hero; } .tm-un { grid-area: un; } .tm-elo { grid-area: elo; } .tm-ros { grid-area: ros; }
 .tm-hist { grid-area: hist; } .tm-maps { grid-area: maps; } .tm-picks { grid-area: picks; }
+.tm-skel { animation: tmSkIn 0s .3s both; }
+.tm-skel .ho-p { min-height: 9rem; display: block; }
+@keyframes tmSkIn { from { visibility: hidden; } }
 .tmg .ho-h > .seg { display: inline-flex; margin-left: auto; flex: none; background: rgba(4, 12, 16, .5); }
 .tmg .ho-h > .seg button { padding: .2rem .7rem; }
 .tmg .empty { font-size: .84rem; }
@@ -4074,6 +4109,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 
 <dialog class="sdlg tos" id="tosDlg" aria-labelledby="tosT">
   <form method="dialog">
+    <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
       <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
@@ -4247,6 +4283,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 
 <dialog class="sdlg tos" id="privDlg" aria-labelledby="privT">
   <form method="dialog">
+    <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
       <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
@@ -4559,7 +4596,8 @@ function logo(team, cls = "") {
   return `<span class="logo logo-ph ${cls}" aria-hidden="true">${esc(team ? ini : "?")}</span>`;
 }
 const flag = cc => cc && IMG.flags[cc] ? `<img class="flag" src="${IMG.flags[cc]}" loading="lazy" alt="${esc(cc.toUpperCase())}" title="${esc(cc.toUpperCase())}">` : `<span class="flag" aria-hidden="true"></span>`;
-const mapBg = m => IMG.maps[m] ? `background-image:url('${IMG.maps[m]}')` : "";
+// the map's picture, over its average colour (IMG.maptint) so the tile is tinted while the picture loads
+const mapBg = m => `${(IMG.maptint || {})[m] ? `background-color:${IMG.maptint[m]};` : ""}${IMG.maps[m] ? `background-image:url('${IMG.maps[m]}')` : ""}`;
 const tlink = (team, cls = "") => T[team]
   ? `<a class="tlink ${cls}" href="#t-${T[team].slug}">${logo(team, "sm")}<span>${esc(team)}</span></a>`
   : `<span class="tlink ${cls}">${logo(team, "sm")}<span>${esc(team || "To be decided")}</span></span>`;
@@ -4900,18 +4938,36 @@ const rsJoined = s => Object.fromEntries((s && s.m || []).filter(([, , k]) => k 
 /* ---------------- shared match widgets ---------------- */
 // The win bar animates only when what it shows changes (page, teams or series format);
 // tab switches, map clicks and other re-renders of the same matchup set it in place.
-let lastBarKey = null;
-function animateBars(root) {
-  const key = `${location.hash || "#home"}|${PAIR ? PAIR.join("|") : ""}|${desk.bo}`;
-  const same = key === lastBarKey;
-  lastBarKey = key;
-  const els = [...root.querySelectorAll(".bar .fill, .bar .band, .bar .mk")];
+// A new pair or format on the same page glides each bar from where it is drawn (mid-animation
+// included: barState reads the computed position before the re-render), not from the 50% default.
+let lastBarKey = null, lastBarHash = null;
+const BAR_SEL = ".bar .fill, .bar .band, .bar .mk";
+function barState(root) {
+  return [...root.querySelectorAll(BAR_SEL)].map(el => { const c = getComputedStyle(el); return [el.className, c.left, c.width]; });
+}
+function animateBars(root, prev) {
+  const hash = location.hash || "#home";
+  const key = `${hash}|${PAIR ? PAIR.join("|") : ""}|${desk.bo}`;
+  const same = key === lastBarKey, samePage = hash === lastBarHash;
+  lastBarKey = key; lastBarHash = hash;
+  const els = [...root.querySelectorAll(BAR_SEL)];
   const set = () => els.forEach(el => {
     if (el.classList.contains("fill")) el.style.width = el.dataset.w + "%";
     else if (el.classList.contains("mk")) el.style.left = el.dataset.w + "%";
     else { el.style.left = el.dataset.l + "%"; el.style.width = el.dataset.bw + "%"; }
   });
-  if (!same) { requestAnimationFrame(() => requestAnimationFrame(set)); return; }
+  if (!same) {
+    if (samePage && prev && els.length && prev.length === els.length && prev.every((p, i) => p[0] === els[i].className)) {
+      els.forEach((el, i) => {
+        el.style.transition = "none";
+        if (!el.classList.contains("fill")) el.style.left = prev[i][1];
+        if (!el.classList.contains("mk")) el.style.width = prev[i][2];
+      });
+      void els[0].offsetWidth;   // commit the old positions, then transition to the new ones
+      els.forEach(el => { el.style.transition = ""; });
+    }
+    requestAnimationFrame(() => requestAnimationFrame(set)); return;
+  }
   els.forEach(el => { el.style.transition = "none"; });
   set();
   if (els.length) void els[0].offsetWidth;   // commit the final widths before transitions come back
@@ -5196,7 +5252,7 @@ function court(pred, a, b, o, bo) {
         <div class="mk" data-w="${(F.p * 100).toFixed(2)}"></div>
       </div>
       ${ctl}
-    </div>` : `<div class="cbar"><p class="empty">${pred === undefined ? "Loading the model's call…" : "No model call: one of these teams has no results in the data."}</p>${ctl}</div>`;
+    </div>` : `<div class="cbar">${pred === undefined ? barSk("Loading the model's call…") : `<p class="empty">No model call: one of these teams has no results in the data.</p>`}${ctl}</div>`;
   // each half's backdrop is a gradient in that team's own colour; the masks follow the slanted split
   const art = (cls) => `<div class="cbg ${cls}" aria-hidden="true"></div>`;
   return `<section class="court">${art("a")}${art("b")}${side(a, "a", 0)}<div class="ccentre">${o.centre || `<span class="vsword cond">vs</span>`}</div>${side(b, "b", 1)}${bar}</section>`;
@@ -5383,14 +5439,15 @@ const builderTiles = () => {
   const all = ev ? evTeamsList(EV_BY[ev]).filter(t => T[t]) : [...CMP_NAMES, ...simOnly()];
   const list = all.filter(n => !q || n.toLowerCase().includes(q));
   return list.map(n => pickTile(n, `data-dpick="${esc(n)}" ${n === P.a ? 'data-slot="a"' : n === P.b ? 'data-slot="b"' : ""} aria-pressed="${n === P.a || n === P.b}"`,
-    T[n] ? eloShort(n) : `B-tier · sim Elo ${simTeam(n).elo}`)).join("")
+    T[n] ? eloShort(n) : `B-tier · Elo ${simTeam(n).elo}`)).join("")
     || `<p class="empty">No team matches "${esc(desk.q)}".</p>`;
 };
 // the team chooser: a modal dialog opened from the "Change Team" buttons on the court
 function builder() {
   return `<dialog class="tdlg" id="tDlg" aria-labelledby="tDlgT">
     <div class="tdlg-in">
-      <div class="tdlg-h"><h2 id="tDlgT">Choose Team 1</h2><button type="button" class="btn" data-dclose="1">Close</button></div>
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="tdlg-h"><h2 id="tDlgT">Choose Team 1</h2><button type="button" class="hbtn" data-dclose="1" aria-label="Close the team chooser"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <input type="search" id="dSearch" placeholder="Filter teams" aria-label="Filter teams" autocomplete="off">
       <p class="small dim">Team 1 bans first in the simulated veto. Picking the other side's team swaps the two.</p>
       <div class="picker" id="dGrid"></div>
@@ -5411,6 +5468,39 @@ function openChooser(side) {
   if (matchMedia("(pointer: fine)").matches) q.focus();
   else { const t = $("#tDlgT"); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); }
 }
+/* Phone bottom sheets (team chooser, Terms, Privacy): drag the header or grab bar down; let go past a
+   quarter of the sheet, or flick, and it closes; otherwise it springs back. Buttons and fields in the
+   header keep their own taps. Only below 640px wide, where the CSS makes them sheets. */
+(() => {
+  const SHEETS = "#tDlg, #tosDlg, #privDlg", phone = matchMedia("(max-width: 640px)");
+  let drag = null;
+  const settle = (d, close) => {
+    d.style.transition = "transform .2s cubic-bezier(.2, .8, .2, 1)";
+    d.style.transform = close ? "translateY(100%)" : "";
+    setTimeout(() => { if (close) d.close(); d.style.transition = ""; d.style.transform = ""; }, 200);
+  };
+  document.addEventListener("pointerdown", e => {
+    if (!phone.matches || e.button > 0) return;
+    const d = e.target.closest(SHEETS), h = e.target.closest(".sheet-grab, .tdlg-h, .sdlg-h");
+    if (!d || !h || !d.open || e.target.closest("button, input, a")) return;
+    drag = { d, h, id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0 };
+    d.style.transition = "none";
+    try { h.setPointerCapture(e.pointerId); } catch (_) { /* old browser: moves still reach the document */ }
+  });
+  document.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = Math.max(0, e.clientY - drag.y0);
+    drag.d.style.transform = `translateY(${drag.dy}px)`;
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { d, dy, t0 } = drag, v = dy / Math.max(1, e.timeStamp - t0);
+    drag = null;
+    settle(d, e.type === "pointerup" && (dy > d.offsetHeight * .25 || (v > .5 && dy > 30)));
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+})();
 function closeChooser() {
   const d = $("#tDlg");
   if (d && d.open) { if (d.close) d.close(); else d.removeAttribute("open"); }
@@ -5618,7 +5708,7 @@ function hoCourt(pred, a, b, o, bo) {
     return `<span class="ho-dots" role="img" aria-label="${esc(`Last ${r.length} series, oldest first: ${r.map(x => `${x.won ? "won" : "lost"}${x.bt ? " (B-tier)" : ""}`).join(", ")}`)}">${r.map(x =>
       `<i class="${x.won ? "W" : "L"}${x.bt ? " bt" : ""}" title="${esc(`${x.won ? "Won" : "Lost"} ${x.score} vs ${x.opp}, ${fmtDay(x.date)}${x.bt ? `, ${x.event} (B-tier, not counted)` : ""}`)}"><b></b>${x.won ? "W" : "L"}</i>`).join("")}</span>`;
   };
-  const rank = t => st(t) ? `<b>${T[t] && T[t].rank ? `#${T[t].rank}` : T[t] ? "Unranked" : "B-tier"}</b><i aria-hidden="true"></i><span title="Elo with B-tier and qualifier series counted (simulation only)">SIM ELO ${st(t).elo}</span>`
+  const rank = t => st(t) ? `<b>${T[t] && T[t].rank ? `#${T[t].rank}` : T[t] ? "Unranked" : "B-tier"}</b><i aria-hidden="true"></i><span title="Elo with B-tier and qualifier series at a quarter weight, as on the rest of the site. The simulation also counts them in form, map records and the veto, so this can differ a little from the team page.">ELO ${st(t).elo}</span>`
     : !T[t] ? `<span>No results in the data</span>`
     : `<b>${T[t].rank ? `#${T[t].rank}` : "Unranked"}</b><i aria-hidden="true"></i><span>${T[t].series ? `ELO ${T[t].elo}` : "No series yet"}</span>`;
   // the Change button sits under the win probability (under the form when there is no call)
@@ -5632,15 +5722,16 @@ function hoCourt(pred, a, b, o, bo) {
       </div>
       ${shown ? `<div class="ho-pct"><span class="ho-big" aria-label="${esc(`${t} ${shown[i]}% to win`)}">${shown[i]}<small>%</small></span><span class="ho-lbl" aria-hidden="true">Win probability</span>${chg}</div>` : ""}
     </div>`;
-  let pick = "", psc = "", bar = o.sim === "wait" ? `<p class="empty">Loading the simulation…</p>` : `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
+  let pick = "", psc = "", bar = o.sim === "wait" ? barSk("Loading the simulation…") : `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
   if (pred) {
-    if (!o.sim) {
-      // the predicted series score in the centre, left team first (a BO1 shows 1-0 for the pick)
-      const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)], lowc = [a, b].some(thinTeam);
-      if (top) psc = `<span class="ho-psc${lowc ? " lowc" : ""}" role="img" aria-label="${esc(`Predicted series score: ${shortName(winOf(top) ? a : b)} ${scoreFrom(top, winOf(top))}`)}"${lowc ? ` title="${esc(THIN_TIP)}"` : ""}><span><b><span class="sa">${top.a}</span><i>–</i><span class="sb">${top.b}</span></b><small>${lowc ? `<span class="rfi">${ICON.caution}</span>` : ""}Predicted series score</small></span></span>`;
+    {
+      // the predicted series score in the centre, left team first (a BO1 shows 1-0 for the pick);
+      // a simulation shows its most likely score too, labelled as simulated, never as a pick
+      const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)], lowc = !o.sim && [a, b].some(thinTeam);
+      // a simulation looks exactly like a real call; the caution mark beside the label says it is not one
+      const note = o.sim ? `Not an official Faceoff prediction. ${SIM_TIP[o.sim]}` : lowc ? THIN_TIP : "";
+      if (top) psc = `<span class="ho-psc${note ? " lowc" : ""}" role="img" aria-label="${esc(`${o.sim ? "Simulated" : "Predicted"} series score: ${shortName(winOf(top) ? a : b)} ${scoreFrom(top, winOf(top))}${o.sim ? ". Not an official Faceoff prediction" : ""}`)}"${note ? ` title="${esc(note)}"` : ""}><span><b><span class="sa">${top.a}</span><i>–</i><span class="sb">${top.b}</span></b><small>${note ? `<span class="rfi">${ICON.caution}</span>` : ""}Predicted series score</small></span></span>`;
     }
-    // a simulation makes no pick: its label says under the bar what the odds are built from instead
-    if (o.sim) pick = `<span class="ho-sim" title="${esc(SIM_TIP[o.sim])}">Simulation · ${o.sim === "all" ? "all tiers" : "S/A only"} · not a prediction</span>`;
     bar = `<div class="cbar"><div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is the estimate." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
         <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
         <div class="band" data-l="${(F.band[0] * 100).toFixed(2)}" data-bw="${((F.band[1] - F.band[0]) * 100).toFixed(2)}"
@@ -5814,7 +5905,7 @@ function hoResults(done, empty = "No finished series in this snapshot.", more = 
 function hoBody(pred, a, b, o, bo) {
   const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
   const caution = (o.sim ? "" : thinNote(a, b)) + rfNote(rfSides(o.rf, a, b), a, b);
-  const none = o.sim === "wait" ? `<p class="empty">Loading the simulation…</p>` : `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
+  const none = o.sim === "wait" ? linesSk("Loading the simulation…") : `<p class="empty">No model call: one of these teams has no results in the data.</p>`;
   if (desk.tab === "lineups") desk.tab = "h2h";   // the lineups now sit in the Head-to-head tab
   // Analytics never scrolls: its sections are split into pages that fit the panel (anPaginate), with arrows
   if (desk.tab === "analytics") return anBody(pred, a, b, o, bo, pool);
@@ -6004,6 +6095,19 @@ document.addEventListener("click", e => {
   setTimeout(check, 20000);
   setInterval(() => { if (!document.hidden) check(); }, 180000);
 })();
+
+/* Undo toast: a change made at once, with a few seconds to take it back (one at a time) */
+function undoToast(msg, undo) {
+  const old = document.getElementById("undoBar");
+  if (old) old.remove();
+  const d = document.createElement("div");
+  d.id = "undoBar"; d.className = "freshbar undobar"; d.setAttribute("role", "status");
+  if (document.getElementById("freshBar")) d.classList.add("up");
+  d.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn acc">Undo</button>`;
+  const t = setTimeout(() => d.remove(), 7000);
+  d.querySelector("button").addEventListener("click", () => { clearTimeout(t); d.remove(); undo(); });
+  document.body.appendChild(d);
+}
 
 /* footer strip: the real build time and the last result date from the bundle */
 (() => {
@@ -6360,6 +6464,7 @@ function evPrevSide(e) {
   </section>`;
 }
 function viewEvents() {
+  ctxLoad("idx", "ctx/index.json");   // links to teams outside the ranking
   TZ_PER = tzFit();
   const fitAll = () => { if (!$("#tzList")) return; tzFitStrips(); tzFitTeams(); tzRefit(); };
   requestAnimationFrame(() => { fitAll(); if (document.fonts) document.fonts.ready.then(fitAll); });
@@ -6549,6 +6654,7 @@ function evRail(e, ms) {
 }
 
 function viewEvent(slug, sub) {
+  ctxLoad("idx", "ctx/index.json");   // links to teams outside the ranking
   const e = EV_BY[slug];
   if (!e) return `<p>Tournament not found. <a class="btn" href="#events">All tournaments</a></p>`;
   const secs = tzSections(e);
@@ -6562,7 +6668,7 @@ function viewEvent(slug, sub) {
   if (pk) {
     const pred = matchupPred(e, pk.a, pk.b);
     PAIR = [pk.a, pk.b];
-    court = hoCourt(pred, pk.a, pk.b, { ev: e, evName: `${shortEv(e.name)} • Hypothetical series`, centre: "", nav: {}, sim: pred === undefined ? "wait" : null }, desk.bo)
+    court = hoCourt(pred, pk.a, pk.b, { ev: e, evName: shortEv(e.name), centre: "", nav: {}, sim: pred === undefined ? "wait" : null }, desk.bo)
       .replace('class="ho-court', 'class="ho-court ev-chg');
   } else if (f) {
     const pred = decode(f.pred), bo = boOf(f);
@@ -6922,7 +7028,7 @@ function evMatchup(e) {
   if (!s) return evEmpty(ICON.h2h, "Matchup", "Matchups open once at least two teams are announced.");
   const pred = matchupPred(e, s.a, s.b), bo = desk.bo;
   const ctl = `<div class="ho-tr2"><span class="lbl">Format</span><div class="seg" role="group" aria-label="Series format">${[1, 3, 5].map(n => `<button type="button" data-bo="${n}" aria-pressed="${n === bo}">Bo${n}</button>`).join("")}</div><button type="button" class="ho-swap" data-eswap="${e.slug}" aria-label="Swap the two teams" title="Swap teams">${ICON.swap}</button></div>`;
-  if (!pred) return `<div class="evt">${evSec(ICON.h2h, "Matchup", "", `<p class="empty">${pred === undefined ? "Loading the matchup…" : "No model call: one of these teams has no results in the data."}</p>`, "ev-mu", ctl)}</div>`;
+  if (!pred) return `<div class="evt">${evSec(ICON.h2h, "Matchup", "", pred === undefined ? linesSk("Loading the matchup…") : `<p class="empty">No model call: one of these teams has no results in the data.</p>`, "ev-mu", ctl)}</div>`;
   const veto = hoVeto(pred, s.a, s.b, bo).replace("</header>", `<span class="ev-asof">${e.status === "finished" ? `Ratings as of ${fmtDate(e.start)}` : `Ratings as of ${fmtDate(DATA.as_of)}`}</span>${ctl}</header>`);
   return `<div class="ho-one ho-ov2 ev-mu">${veto}<div class="ho-ovb"><div class="ho-ovl">${hoDist(pred, s.a, s.b, bo)}</div><div class="ho-ovr">${pairNotes(s.a, s.b, e, pred, bo)}</div></div></div>`;
 }
@@ -7046,6 +7152,11 @@ const noteList = (ns, ctx, cls = "") => `<ul class="nx-list${cls}">${ns.map(n =>
 // the Notes tab and the team facts use the site's own panels (.ho-p / .panel, condensed titles)
 HI.facts = svgI(`<path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5zM14.5 3.5V7H18M9.5 11.5h5M9.5 15h5M9.5 18h3"/>`);
 const fxHead = (title, sub, icon = HI.facts) => `<header class="ho-h">${icon}<div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div></header>`;
+// A matchup whose pair file is still loading: grey shapes where the bar or panel goes (shown after
+// .3s, so a fast load never flashes them); the words stay for screen readers. A failed fetch is
+// "no data", never "loading", so these never spin forever.
+const barSk = label => `<div class="ld-sk" role="status" aria-label="${esc(label)}"><div class="bar bar-sk" aria-hidden="true"></div><div class="bar-skn" aria-hidden="true"><i></i><i></i></div></div>`;
+const linesSk = (label, n = 4) => `<div class="ld-sk" role="status" aria-label="${esc(label)}"><div class="fx-sk" aria-hidden="true">${"<i></i>".repeat(n)}</div></div>`;
 function notesSkeleton(title = "The facts") {
   return `<section class="ho-p fx-box" aria-busy="true" aria-label="${esc(title)}, loading">${fxHead(esc(title), "Loading…")}
     <div class="fx-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>`;
@@ -7427,13 +7538,15 @@ function viewTeams() {
 // sim/index.json lists its teams (sim Elo, last five series of any tier); sim/teams/<slug>.json holds one
 // team's pairs as team 1. A local file:// preview has neither: the home court then falls back to the
 // S/A-only grid (DATA.pairs, via pairCode) and says so.
-const SIM = { got: {}, wait: {}, by: null };
-function simLoad(key, url) {
+const SIM = { got: {}, wait: {}, by: null, loud: {} };
+// quiet: a prefetch (warm) that never redraws the page when it lands, unless a view asks for the same file meanwhile
+function simLoad(key, url, quiet) {
+  if (!quiet) SIM.loud[key] = 1;
   if (key in SIM.got || SIM.wait[key]) return;
   SIM.wait[key] = fetch(url, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     SIM.got[key] = j; delete SIM.wait[key];
     if (key === "idx") SIM.by = null;
-    if (/^#?(home|compare)?$/.test(location.hash)) rerender();
+    if (SIM.loud[key] && /^#?(home|compare)?$/.test(location.hash)) rerender();
   });
 }
 function simIdx() {
@@ -7449,15 +7562,43 @@ function fixtureOf(a, b) {
   return Object.values(MATCH).find(m => !m.finished && m.pred && m.day && m.day >= daysBefore(DATA.as_of, 1)
     && ((m.t1 === a && m.t2 === b) || (m.t1 === b && m.t2 === a))) || null;
 }
-const CTX = { got: {}, wait: {} };
-function ctxLoad(key, url) {
+const CTX = { got: {}, wait: {}, loud: {} };
+function ctxLoad(key, url, quiet) {   // quiet: as simLoad
+  if (!quiet) CTX.loud[key] = 1;
   if (key in CTX.got || CTX.wait[key]) return;
   CTX.wait[key] = fetch(url, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     CTX.got[key] = j; delete CTX.wait[key];
     if (key === "idx") { CTX.bySlug = null; QIDX = null; }
-    if (/^#(t-|e-|events)/.test(location.hash)) rerender();
+    if (CTX.loud[key] && /^#(t-|e-|events)/.test(location.hash)) rerender();
   });
 }
+/* Warm on intent: when the pointer rests on, a finger touches or the keyboard focuses a team link or a
+   team in Home's chooser, fetch the file that page or pair will need, so it opens without the
+   placeholder. One file per intent, each fetched once per visit; nothing before the visitor acts
+   (first paint makes no fetch), nothing with Data Saver on. The files are the same ones, only sooner. */
+(() => {
+  const thrifty = () => !!(navigator.connection && navigator.connection.saveData);
+  const warm = e => {
+    if (thrifty() || !e.target.closest) return;
+    const a = e.target.closest('a[href^="#t-"]');
+    if (a) {
+      const slug = a.getAttribute("href").slice(3).split(".")[0];
+      if (!/^[a-z0-9-]+$/.test(slug)) return;   // a slug is [a-z0-9-] (page_smoke); anything else is not a team page
+      ctxLoad("idx", "ctx/index.json", true);
+      ctxLoad(`t:${slug}`, `ctx/teams/${slug}.json`, true);
+      return;
+    }
+    const pk = e.target.closest("#tDlg .pick[data-dpick]");
+    if (pk && !chooseEv()) {   // Home's simulation for the pair this pick would make: team 1's file, as viewHome reads it
+      const t = pk.dataset.dpick, P = choosePair(), one = dlgSide === "a" ? t : P.a, two = dlgSide === "a" ? P.b : t;
+      if (!one || !two || one === two || fixtureOf(one, two)) return;
+      simLoad("idx", "sim/index.json", true);
+      const st = simTeam(one);
+      if (st) simLoad(st.s, `sim/teams/${st.s}.json`, true);
+    }
+  };
+  for (const ev of ["pointerover", "focusin", "touchstart"]) document.addEventListener(ev, warm, { passive: true, capture: true });
+})();
 // the context index by slug and by name (null until ctx/index.json has loaded)
 function ctxIdx() {
   const ix = CTX.got.idx;
@@ -7745,13 +7886,26 @@ function tmNext(n) {
     <a class="ho-btn" href="#m-${f.id}">View preview${HI.arrow}</a></section>`;
 }
 
-ctxLoad("idx", "ctx/index.json");
+// A team outside the inlined ranking waits for ctx/index.json: the page's panels as grey lines
+// (the Notes skeleton's .fx-sk) instead of a line of text; shown after .3s so a fast load never flashes it
+function tmSkeleton() {
+  const p = (cls, n) => `<section class="ho-p ${cls}"><div class="fx-sk">${"<i></i>".repeat(n)}</div></section>`;
+  return `<div class="tmg tm-skel" aria-busy="true" role="status" aria-label="Loading the team">${p("tm-hero", 3)}${p("tm-un", 3)}${p("tm-elo", 4)}${p("tm-ros", 5)}${p("tm-picks", 6)}${p("tm-hist", 6)}${p("tm-maps", 4)}</div>`;
+}
+// The context index (every team with a page) is lazy: first paint makes no fetch (CLAUDE.md). The views
+// that need it ask (team, tournament pages); otherwise it loads quietly on the visitor's first move, so
+// search lists unrated teams and later redraws link unranked names as before.
+(() => {
+  const evs = ["pointermove", "touchstart", "keydown", "scroll", "focusin"];
+  const once = () => { for (const ev of evs) removeEventListener(ev, once, true); ctxLoad("idx", "ctx/index.json", true); };
+  for (const ev of evs) addEventListener(ev, once, { capture: true, passive: true });
+})();
 const tpFollowed = n => { try { return ((window.FO_ALERTS && window.FO_ALERTS.load()) || {}).teams?.includes(n); } catch (_) { return false; } };
 function viewTeam(slugv) {
   ctxLoad("idx", "ctx/index.json");
   const ix = ctxIdx(), n = BY_SLUG[slugv] || (ix && ix.bySlug[slugv] ? ix.bySlug[slugv].n : null);
   if (!n) {
-    if (!("idx" in CTX.got)) return `${pageHead("Team")}<section class="ho-p"><p class="empty">Loading the team…</p></section>`;
+    if (!("idx" in CTX.got)) return `${pageHead("Team")}${tmSkeleton()}`;
     return `${pageHead("Team")}<section class="ho-p"><p class="empty">Team not found. <a class="tm-lnk" href="#rankings">All teams</a></p></section>`;
   }
   const key = `t:${slugv}`;
@@ -8491,7 +8645,13 @@ document.addEventListener("click", e => {
   const x = e.target.closest("[data-mxx]");
   if (x) { MX.pg = {}; const k = x.dataset.mxx; if (k === "day") MX.day = ""; else MX.f[k] = MX_F0[k]; mxSave(); rerender(); return; }
   if (e.target.closest("[data-mxmore]")) { MX.rlim += 60; rerender(); return; }
-  if (e.target.closest("[data-mxclear]")) { if (confirm("Clear all your pick'em picks in this browser?")) { for (const k in PICKS) delete PICKS[k]; for (const k in PSCORE) delete PSCORE[k]; mxSave(); rerender(); } return; }
+  if (e.target.closest("[data-mxclear]")) {
+    // clear at once and offer Undo, instead of asking first
+    const was = [{ ...PICKS }, { ...PSCORE }], n = Object.keys(PICKS).length;
+    for (const k in PICKS) delete PICKS[k]; for (const k in PSCORE) delete PSCORE[k]; mxSave(); rerender();
+    undoToast(`Cleared ${n} pick${n === 1 ? "" : "s"}.`, () => { Object.assign(PICKS, was[0]); Object.assign(PSCORE, was[1]); mxSave(); rerender(); });
+    return;
+  }
   if (e.target.closest("[data-mxreset]")) { Object.assign(MX.f, MX_F0); MX.day = ""; MX.pg = {}; mxSave(); rerender(); }
 });
 document.addEventListener("change", e => {
@@ -8912,6 +9072,7 @@ function route() {
   const homeLike = tab === "home" || h.startsWith("m-") || h.startsWith("t-");
   if (h.startsWith("m-") || h.startsWith("t-")) document.body.dataset.w = "wide";
   document.body.dataset.page = homeLike ? "home" : "";
+  const bars = barState(v);
   v.innerHTML = html;
   ddEnhance(v);
   const cu = v.querySelector("#hoCards");
@@ -8919,7 +9080,7 @@ function route() {
   applyPair(v);
   h2Page = 0; footFit(); hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { footFit(); hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  animateBars(v);
+  animateBars(v, bars);
   return h;
 }
 // Analytics pages: group the tab's sections into pages that fit the fixed panel; arrows step through them
@@ -9097,10 +9258,63 @@ function vaPage(h) {
   if (sub) path += "/" + vaSeg(sub);
   if (window.va) window.va("pageview", { path });
 }
+// Back / Forward returns to where the visitor was: each history entry keeps its scroll
+// position in history.state (manual restoration: the page renders only after the hash changes).
+// popstate fires before hashchange; a link click makes a new entry whose state is null.
+let backY = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+addEventListener("popstate", e => { backY = e.state && typeof e.state.y === "number" ? e.state.y : null; });
+(() => {
+  let t = 0;
+  addEventListener("scroll", () => {
+    clearTimeout(t);
+    t = setTimeout(() => { try { history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), ""); } catch (e) { /* rate-limited */ } }, 200);
+  }, { passive: true });
+})();
 function go() {
+  const page = s => String(s || "").split(".")[0];
+  let next = (location.hash || "#home").slice(1);
+  try { next = decodeURIComponent(next); } catch (e) { /* route() shows not-found */ }
+  // a new page closes what was open over the old one: an iPhone swipe back would leave a dialog over it
+  const newPage = page(next) !== page(lastHash);
+  if (newPage) {
+    desk.evOpen = rec.fOpen = false;
+    for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  }
+  // a new page cross-fades in (View Transitions, ~.18s; the header stays put); the first paint, a
+  // section tab of the same page, reduced motion and browsers without the API swap at once
+  if (newPage && lastHash !== null && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.startViewTransition(() => show(page));
+  } else show(page);
+}
+function show(page) {
   const h = route();
-  // a new page starts at the top; a section tab of the same page (#e-slug.matches, #t-slug.maps) keeps the scroll
-  if (h !== lastHash) { if (String(h).split(".")[0] !== String(lastHash || "").split(".")[0]) window.scrollTo(0, 0); lastHash = h; vaPage(h); }
+  const y = backY; backY = null;
+  // a new page starts at the top (or where Back left it); a section tab of the same page (#e-slug.matches, #t-slug.maps) keeps the scroll
+  if (h !== lastHash) {
+    if (page(h) !== page(lastHash)) {
+      window.scrollTo(0, y || 0);
+      // a page still fetching its file is too short to reach y: rerender() retries when it arrives
+      wantY = y && window.scrollY < y - 2 ? y : null;
+    }
+    lastHash = h; vaPage(h);
+  }
+  panelWatch();
+}
+let wantY = null;
+for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => { wantY = null; }, { passive: true });
+// Android Back closes an open popover panel (Evidence, Record filters) as it closes a dialog:
+// a CloseWatcher while one is open (Chrome family); Esc is handled by the keydown listeners
+let panelCw = null;
+function panelWatch() {
+  const open = !!(desk.evOpen || rec.fOpen);
+  if (!open && panelCw) { const w = panelCw; panelCw = null; w.destroy(); }
+  else if (open && !panelCw && window.CloseWatcher) {
+    try {
+      panelCw = new CloseWatcher();
+      panelCw.onclose = () => { panelCw = null; desk.evOpen = rec.fOpen = false; rerender(); };
+    } catch (e) { panelCw = null; }
+  }
 }
 // scrollbars show only while something scrolls (capture: scroll events do not bubble)
 (() => {
@@ -9123,7 +9337,9 @@ window.addEventListener("resize", () => { const c = $("#hoCards"); if (c) hoPage
 function rerender() {
   const y = window.scrollY;
   route();
-  window.scrollTo(0, y);
+  window.scrollTo(0, wantY != null ? wantY : y);
+  if (wantY != null && window.scrollY >= wantY - 2) wantY = null;
+  panelWatch();
 }
 document.addEventListener("click", e => {
   const fav = e.target.closest("[data-fav]");
@@ -9329,7 +9545,7 @@ document.addEventListener("input", e => {
   const g = $("#dGrid");
   if (g) g.innerHTML = builderTiles();
 });
-// when the chooser closes (Escape, backdrop, Close), focus goes back to the button that opened it
+// when the chooser closes (Escape, backdrop, its X), focus goes back to the button that opened it
 document.addEventListener("close", e => {
   if (e.target.id !== "tDlg") return;
   const btn = $(`[data-chg="${dlgSide}"]`);
@@ -9521,6 +9737,8 @@ document.addEventListener("keydown", e => {
 const IS_MAC = /Mac|iPhone|iPad|iPod/.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
 $("#qKey").textContent = IS_MAC ? "⌘ K" : "Ctrl K";
 $("#qKey").title = `Press ${IS_MAC ? "⌘ K" : "Ctrl K"} or / to search`;
+// screen readers announce the shortcut from the controls themselves, not only the hint's title
+for (const id of ["#q", "#qOpen"]) { const n = $(id); if (n) n.setAttribute("aria-keyshortcuts", `${IS_MAC ? "Meta+K" : "Control+K"} /`); }
 document.addEventListener("keydown", e => {
   if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== "k") return;
   if (document.querySelector("dialog[open]")) return;
