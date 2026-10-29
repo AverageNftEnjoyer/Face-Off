@@ -5404,6 +5404,11 @@
    "path": "data/raw/media/teams/steel-helmet.png",
    "dark_path": "data/raw/media/teams/steel-helmet.png"
   },
+  "Sökerorg": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/sokerorg-light.png",
+   "dark_path": "data/raw/media/teams/sokerorg-dark.png"
+  },
   "TEAM NEXT LEVEL": {
    "file": "TEAM NEXT LEVEL oct 24 allmode.png",
    "path": "data/raw/media/teams/team-next-level.png",
