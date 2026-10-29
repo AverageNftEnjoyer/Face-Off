@@ -121,7 +121,7 @@ class ImageWriter:
     # parser quirk, an <?xml-stylesheet?> instruction, which the parser drops); <!ENTITY also
     # keeps entity-expansion bombs away from the parser
     SVG_BAD_BYTES = re.compile(rb"<\s*(?:[\w.-]+:)?(?:script|foreignobject|iframe|embed|object|handler)\b"
-                               rb"|<\?xml-stylesheet|javascript\s*:|vbscript\s*:|<!entity|[\s\"'/]on[a-z]+\s*=", re.I)
+                               rb"|<\?xml-stylesheet|javascript\s*:|vbscript\s*:|<!entity|<[^<>]*[\s\"'/]on[a-z]+\s*=", re.I)
 
     @staticmethod
     def svg_problem(raw):
@@ -131,6 +131,8 @@ class ImageWriter:
         #fragment or an embedded raster data:image; every element in SVG_NAMESPACES, and no CSS
         that loads anything but a #fragment or raster data:image (url(, @import)."""
         import xml.etree.ElementTree as ET
+        if raw[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\x00" in raw:
+            return "not UTF-8 (the byte checks read UTF-8 only)"
         m = ImageWriter.SVG_BAD_BYTES.search(raw)
         if m:
             return f"holds {m.group(0)[:40].decode('latin-1')!r}"
@@ -163,6 +165,8 @@ class ImageWriter:
                     return f"{css_problem(val)!r} in {name}= on <{tag}>"
                 if name.startswith("on"):
                     return f"event handler {name}= on <{tag}>"
+                if name == "base":      # xml:base re-roots every relative link
+                    return f"xml:base on <{tag}>"
                 if name == "href" and not ImageWriter.SVG_SAFE_HREF.match(val):
                     return f"link {v[:60]!r} on <{tag}> (only #fragment or data:image)"
                 if "javascript:" in val or "vbscript:" in val:
