@@ -309,7 +309,9 @@ section changes no other byte of the bundle.
 | `notes.inputs_version` | sha1-12 of the section's canonical JSON: the snapshot id every notes URL carries (`?v=`). |
 
 Nothing is pre-rendered: the same section is written to
-`viewer/notes-inputs.json` (and `public/notes/inputs-<v>.json`), packed
+`viewer/notes-inputs.json` (published as `public/notes/<v>/core.json`, whose `shards`
+index names one `<YYYY>q<N>.json` per quarter of series and lineups: `notes.shard_inputs`;
+the endpoint's fallback loads all of them and checks the hash, or answers 503), packed
 (`model/notes.pack_inputs`: `inputs.packed = {strs, series, lineups}`, names interned;
 `notes.unpack_inputs` restores the plain form; `squads` holds only the spells tenure can
 read), and the page

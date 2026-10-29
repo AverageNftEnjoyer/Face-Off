@@ -106,7 +106,7 @@ jobs:
           set -o pipefail
           python pipeline/daily_refresh.py 2>&1 | tee /tmp/steplog-refresh.txt
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the one GitHub API call in collectors/valve_repo.py (lineups and the results cross-check)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the GitHub API calls in collectors/valve_repo.py (tree of live/; lineups and the results cross-check)
           # "daily" on the 06:17 / 12:17 / 18:17 runs: the evaluation reports are rebuilt only when behind;
           # the evening run (it passed the gate) and manual runs rebuild them
           FACEOFF_EVAL_REPORTS: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && 'daily' || 'always' }}

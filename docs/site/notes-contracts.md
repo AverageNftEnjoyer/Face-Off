@@ -244,7 +244,9 @@ Consequences, stated plainly:
   lineups and web facts, so a facts-only fetch also changes it. The snapshot
   is never modified; the page carries its version (`NOTES.v`). The file stores
   `series` and `lineups` packed (`notes.pack_inputs` / `unpack_inputs`, names
-  interned), so it stays small as history grows (~85 KB a year).
+  interned), so it stays small as history grows (~85 KB a year). The published
+  copy is split: `public/notes/<v>/core.json` plus one file per quarter of
+  series and lineups (`notes.shard_inputs` / `join_shards`), each under 500 KB.
 - The engine is a pure function
   `notes = f(snapshot, team_a, team_b, asof, match_day, event)`.
   Same arguments → same bytes, always (tests/test_notes.py).

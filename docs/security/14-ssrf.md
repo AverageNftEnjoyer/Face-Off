@@ -65,10 +65,10 @@ seven call sites, plus `curl` in workflows. No `requests` or `httpx` is installe
 
 | # | Where | URL | Can untrusted input reach the host or scheme? | Secrets on the request / in the process |
 |---|---|---|---|---|
-| 1 | `api/notes_api.py:76-80` (Vercel function) | `https://{VERCEL_URL or VERCEL_PROJECT_PRODUCTION_URL}/notes/inputs-{version}.json` | **No.** The host comes from Vercel-set env vars. `version` must match `^[0-9a-f]{12}$` (`:53`, `:124`) after `.strip()` (`:105`). The fetch runs only as a fallback when the bundled snapshot is missing (`:90-92`). | none sent; the function env holds Vercel vars |
+| 1 | `api/notes_api.py:76-80` (Vercel function) | `https://{VERCEL_URL or VERCEL_PROJECT_PRODUCTION_URL}/notes/{version}/{core|YYYYqN}.json` (since 2026-10-28; shard names from the core's index, checked against `notes.SHARD_NAME`) | **No.** The host comes from Vercel-set env vars. `version` must match `^[0-9a-f]{12}$` (`:53`, `:124`) after `.strip()` (`:105`). The fetch runs only as a fallback when the bundled snapshot is missing (`:90-92`). | none sent; the function env holds Vercel vars |
 | 2 | `api/edge_api.py` | no outbound fetch at all | n/a | `FACEOFF_BETA_KEYS` (hashes) |
 | 3 | `collectors/lpfetch.py:22, :101-109` | fixed `https://liquipedia.net/counterstrike/api.php?` + `urlencode(params)` | **No.** The host is a constant. Page titles from scraped wikitext or workflow inputs only become `titles=` values, URL-encoded (`:71`). | none sent |
-| 4 | `collectors/valve_repo.py:23-33` | fixed `api.github.com` / `raw.githubusercontent.com` URLs | **No.** Constants. | **`GITHUB_TOKEN` sent as `Authorization`** to `api.github.com` (`:29-30`) |
+| 4 | `collectors/valve_repo.py` (`TREES_URL`, `_tree_call`; tree of `live/` since 2026-10-28) | fixed `api.github.com` / `raw.githubusercontent.com` URLs | **No.** Constants. | **`GITHUB_TOKEN` sent as `Authorization`** to `api.github.com` (`:29-30`) |
 | 5 | `collectors/notes_fetch.py:116, :285-288` | fixed `https://api.openai.com/v1/responses` (POST) | **No.** Constant. | **`OPENAI_API_KEY` sent as `Authorization`** |
 | 6 | `edge/polymarket.py:42-43, :58-69` | fixed `gamma-api.polymarket.com` / `clob.polymarket.com` | **No.** Polymarket token ids go only into `urlencode` query values (`:89`, `:116-117`) or a JSON body (`:103`). | none sent |
 | 7 | `checks/validate_freshness.py:36, :57-60` | `https://faceoffcs.com/`, or the `--site` CLI flag | **No.** The workflow runs it with no `--site` (`.github/workflows/validate.yml:65, :130`). | none sent |

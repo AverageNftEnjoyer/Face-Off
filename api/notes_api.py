@@ -19,8 +19,9 @@ and sets HTTP headers.
 SNAPSHOT
   viewer/notes-inputs.json, written by viewer/build_bundle.py at build time and
   shipped with the function (vercel.json `includeFiles`). Fallback when it is
-  not in the function bundle: the static copy public/notes/inputs-<v>.json the
-  page build publishes, fetched once from this deployment. Loaded once per
+  not in the function bundle: the static copy the page build publishes,
+  public/notes/<v>/core.json and the quarter shards its index names, fetched
+  once from this deployment and joined (all or nothing). Loaded once per
   warm instance; a request for another version gets 409 STALE_VERSION.
 
 CACHING
@@ -36,6 +37,7 @@ import os
 import re
 import sys
 import threading
+import time
 import traceback
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -71,21 +73,49 @@ def _load_local(path=None):
         return json.load(f)
 
 
-REMOTE_MAX_BYTES = 16 * 1024 * 1024   # the snapshot grows per team and event (~0.37 MB packed on 2026-10-28)
+# Per file: the build refuses any published notes file over 500 KB (notes_data.write_shards);
+# the core is ~125 KB and each quarter shard at most 39 KB on 2026-10-28 (growth: notes.shard_inputs)
+REMOTE_MAX_BYTES = 1024 * 1024
+REMOTE_WORKERS = 8                    # shards fetched in parallel (4 a year of history)
+
+
+REMOTE_DEADLINE = 8.0       # seconds for the whole fallback load: under the function's maxDuration (10 s)
+
+
+def _fetch_json(host, path, deadline):
+    import netsafe          # only this rare fallback needs it
+    left = deadline - time.monotonic()
+    if left <= 0.5:
+        raise OSError("notes snapshot fallback out of time")
+    with netsafe.open(f"https://{host}/notes/{path}", {host}, timeout=min(8, left),
+                      max_bytes=REMOTE_MAX_BYTES) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 
 def _load_remote(version):
     """The page build's static copy of the snapshot, from this deployment: https to the host
-    Vercel's environment names, no redirect off it, body capped (collectors/netsafe.py)."""
-    import netsafe          # only this rare fallback needs it
+    Vercel's environment names, no redirect off it, each body capped (collectors/netsafe.py).
+    The copy is notes/<version>/core.json plus the quarter shards its index names
+    (notes.shard_inputs); all of them or nothing: a missing, foreign or altered shard makes
+    the whole load fail (partial history would silently change notes), and the joined
+    snapshot must hash to `version`."""
+    from concurrent.futures import ThreadPoolExecutor
+    deadline = time.monotonic() + REMOTE_DEADLINE     # one budget for every host and file
     for host in (os.environ.get("VERCEL_URL"), os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")):
         if not host:
             continue
         try:
-            with netsafe.open(f"https://{host}/notes/inputs-{version}.json", {host}, timeout=8,
-                              max_bytes=REMOTE_MAX_BYTES) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except (OSError, ValueError):       # NetRefused is a ValueError
+            core = _fetch_json(host, f"{version}/core.json", deadline)
+            names = core.get("shards")
+            if (core.get("inputs_version") != version or not isinstance(names, list)
+                    or not all(isinstance(n, str) and NT.SHARD_NAME.match(n) for n in names)):
+                continue
+            with ThreadPoolExecutor(max_workers=REMOTE_WORKERS) as ex:
+                got = list(ex.map(lambda n: _fetch_json(host, f"{version}/{n}.json", deadline), names))
+            sec = NT.join_shards(core, dict(zip(names, got)))
+            if NT.snapshot_version(sec) == version:
+                return sec
+        except (OSError, ValueError, KeyError, TypeError, IndexError):   # NetRefused is a ValueError
             continue
     return None
 

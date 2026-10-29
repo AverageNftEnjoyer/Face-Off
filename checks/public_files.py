@@ -67,7 +67,7 @@ ALLOWED = [re.compile(p + r"\Z") for p in (
     r"status\.json",
     r"img/[A-Za-z0-9._/-]+" + IMG,
     r"pairs/[A-Za-z0-9._/-]+\.json",     # matchup grids (build_viewer pair_shards)
-    r"notes/[A-Za-z0-9._/-]+\.json",     # notes inputs snapshot
+    r"notes/[0-9a-f]{12}/(?:core|[0-9]{4}q[1-4])\.json",   # notes snapshot: core + quarter shards
     r"ctx/[A-Za-z0-9._/-]+\.json",       # context export (context/context_export.py)
     r"sim/[A-Za-z0-9._/-]+\.json",       # simulator shards (viewer/sim_build.py)
 )]

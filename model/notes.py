@@ -161,8 +161,8 @@ _CACHE = {}
 # player name once instead of on every row.
 # The bundle keeps the plain form; only viewer/notes_data.write_inputs packs and
 # api/notes_api.py unpacks, so unpack_inputs(pack_inputs(s)) == s exactly.
-def pack_inputs(notes):
-    """The notes section with inputs.series / inputs.lineups as inputs.packed."""
+def _pack(series, lineups):
+    """{strs, series, lineups}: the rows with every name interned."""
     strs, ix = [], {}
 
     def i(s):
@@ -175,13 +175,31 @@ def pack_inputs(notes):
             strs.append(s)
         return ix[s]
 
-    inp = dict(notes["inputs"])
-    series = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), i(r[5]), r[6]] for r in inp.pop("series")]
-    lineups = []
-    for k, (fa, fb) in sorted(inp.pop("lineups").items()):
+    rows = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), i(r[5]), r[6]] for r in series]
+    lus = []
+    for k, (fa, fb) in sorted(lineups.items()):
         dt, a, b = k.split("|", 2)
-        lineups.append([dt, i(a), i(b)] + [None if f is None else [i(p) for p in f] for f in (fa, fb)])
-    inp["packed"] = {"strs": strs, "series": series, "lineups": lineups}
+        lus.append([dt, i(a), i(b)] + [None if f is None else [i(p) for p in f] for f in (fa, fb)])
+    return {"strs": strs, "series": rows, "lineups": lus}
+
+
+def _unpack(p):
+    """_pack undone -> (series, lineups)."""
+    s = p["strs"]
+
+    def v(x):
+        return None if x is None else s[x]
+
+    series = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), v(r[5]), r[6]] for r in p["series"]]
+    lineups = {f"{dt}|{s[a]}|{s[b]}": [None if f is None else [s[x] for x in f] for f in (fa, fb)]
+               for dt, a, b, fa, fb in p["lineups"]}
+    return series, lineups
+
+
+def pack_inputs(notes):
+    """The notes section with inputs.series / inputs.lineups as inputs.packed."""
+    inp = dict(notes["inputs"])
+    inp["packed"] = _pack(inp.pop("series"), inp.pop("lineups"))
     return dict(notes, inputs=inp)
 
 
@@ -190,16 +208,75 @@ def unpack_inputs(notes):
     if "packed" not in notes.get("inputs", {}):
         return notes
     inp = dict(notes["inputs"])
-    p = inp.pop("packed")
-    s = p["strs"]
-
-    def v(x):
-        return None if x is None else s[x]
-
-    inp["series"] = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), v(r[5]), r[6]] for r in p["series"]]
-    inp["lineups"] = {f"{dt}|{s[a]}|{s[b]}": [None if f is None else [s[x] for x in f] for f in (fa, fb)]
-                      for dt, a, b, fa, fb in p["lineups"]}
+    inp["series"], inp["lineups"] = _unpack(inp.pop("packed"))
     return dict(notes, inputs=inp)
+
+
+def snapshot_version(notes):
+    """sha1-12 of the section's canonical JSON without inputs_version: the snapshot id
+    every notes URL carries (viewer/notes_data.inputs_version)."""
+    body = {k: v for k, v in notes.items() if k != "inputs_version"}
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+
+# ---- the published snapshot: a core file plus one shard per calendar quarter --
+# The static copy under public/notes/<inputs_version>/ (viewer/build_viewer.py) is
+# split so no file outgrows the 500 KB lazy-file rule: core.json holds everything
+# but the series and lineups (config, facts, fixtures, squads, names, aliases,
+# summaries: per team or per tracked match, not per day; ~125 KB on 2026-10-28)
+# and an index `shards` of the quarter files; <YYYY>q<N>.json holds that quarter's
+# series and lineup rows, packed. Growth: ~800 series a year = ~85 KB a year packed,
+# ~20-40 KB a quarter (largest 39 KB, 2026q2, on 2026-10-28), so even 10x the teams
+# and tournaments stays under ~400 KB a file; history only adds files (4 a year), never grows one.
+# The endpoint needs the whole history (any asof, all-time rules, tenure's global
+# data_start), so it loads the core and every shard and refuses a partial set.
+SHARD_NAME = re.compile(r"[0-9]{4}q[1-4]\Z")
+
+
+def _quarter(day):
+    return f"{day[:4]}q{(int(day[5:7]) - 1) // 3 + 1}"
+
+
+def shard_inputs(notes):
+    """A plain (unpacked) notes section -> (core, {name: shard}); join_shards undoes it."""
+    notes = unpack_inputs(notes)
+    inp = dict(notes["inputs"])
+    series, lineups = inp.pop("series"), inp.pop("lineups")
+    by_s, by_l = defaultdict(list), defaultdict(dict)
+    for r in series:
+        by_s[_quarter(r[0])].append(r)
+    for k, f in lineups.items():
+        by_l[_quarter(k)][k] = f
+    names = sorted(set(by_s) | set(by_l))
+    # rows are date-ordered, so the shards in name order give the rows back in their order
+    if [r for n in names for r in by_s.get(n, [])] != series:
+        raise ValueError("notes series rows are not in date order: the quarter shards would reorder them")
+    ver = notes.get("inputs_version")
+    shards = {n: {"v": ver, "shard": n, "packed": _pack(by_s.get(n, []), by_l.get(n, {}))} for n in names}
+    core = dict(notes, inputs=inp, shards=names)
+    return core, shards
+
+
+def join_shards(core, shards):
+    """(core, {name: shard}) -> the plain notes section, exactly as shard_inputs got it.
+    Raises ValueError unless every shard the index names is present and of this version."""
+    names, ver = core.get("shards"), core.get("inputs_version")
+    if not isinstance(names, list) or set(shards) != set(names):
+        raise ValueError("the notes shards do not match the core's index")
+    inp = dict(core["inputs"])
+    series, lineups = [], {}
+    for n in names:
+        sh = shards[n]
+        if sh.get("v") != ver or sh.get("shard") != n:
+            raise ValueError(f"notes shard {n} is not of snapshot {ver}")
+        s, lu = _unpack(sh["packed"])
+        series += s
+        lineups.update(lu)
+    inp["series"], inp["lineups"] = series, dict(sorted(lineups.items()))
+    out = {k: v for k, v in core.items() if k != "shards"}
+    out["inputs"] = inp
+    return out
 
 
 def inputs_of(bundle):

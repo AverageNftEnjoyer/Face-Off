@@ -112,7 +112,7 @@ writers are:
 | `/index.html` | `viewer/build_viewer.py` | the page plus inlined `DATA` (predictions, Elo, stats, walk-forward/backtest track record) | yes (the product) |
 | `/img/<hash>.*` | `build_viewer.ImageWriter` | logos, maps, flags, event art | yes |
 | `/pairs/<v>/...` | `build_viewer.pair_shards` (1003) | matchup grids | yes |
-| `/notes/inputs-<v>.json` | `build_viewer.py:1121-1129` | the notes snapshot (808 KB; 366 KB packed since 2026-10-28, `series` / `lineups` under `inputs.packed`). Keys: `as_of, config, facts, freshness, inputs{aliases, fixtures, lineups, names, overrides, roster_state, series, squads, teams}, recaps, rules, schema, summaries, tool_version`. Facts carry `source_url` (hltv.org only); summaries carry `model` and `generated_at` | yes, by design. Everything in it is already shown on the page. No cost, token, prompt or budget fields (scan: 0) |
+| `/notes/<v>/core.json`, `/notes/<v>/<YYYY>q<N>.json` (split by quarter since 2026-10-28; was `/notes/inputs-<v>.json`) | `build_viewer.py:1121-1129` | the notes snapshot (808 KB; 366 KB packed since 2026-10-28, `series` / `lineups` under `inputs.packed`). Keys: `as_of, config, facts, freshness, inputs{aliases, fixtures, lineups, names, overrides, roster_state, series, squads, teams}, recaps, rules, schema, summaries, tool_version`. Facts carry `source_url` (hltv.org only); summaries carry `model` and `generated_at` | yes, by design. Everything in it is already shown on the page. No cost, token, prompt or budget fields (scan: 0) |
 | `/ctx/index.json`, `/ctx/teams/<slug>.json` (703 files) | `context/context_export.py` | team context, S/A plus B-tier series | yes (the site shows every team's S/A+B data) |
 | `/sim/index.json`, `/sim/teams/<slug>.json` | `viewer/sim_build.py` | simulator odds | yes |
 | `/status.json` | `viewer/write_status.py` | `generated_at, data_through, data_hash, results[], watch[]` | yes |
@@ -138,7 +138,7 @@ either.
 ### Functions
 
 - `api/notes_api.py` reads only its snapshot. Its remote fallback fetches
-  `https://{VERCEL_URL|VERCEL_PROJECT_PRODUCTION_URL}/notes/inputs-<12 hex>.json` (76-80). The host
+  `https://{VERCEL_URL|VERCEL_PROJECT_PRODUCTION_URL}/notes/<12 hex>/{core|<YYYY>q<N>}.json` (shard names checked against `notes.SHARD_NAME`). The host
   comes from Vercel's environment, not the request, and the version is validated as 12 hex (125), so
   there is no SSRF.
 - `api/edge_api.py` has no database access. Its CORS is pinned to `FACEOFF_SITE_ORIGIN` (27, 42),
@@ -208,7 +208,7 @@ either.
    - Add a check (extend `checks/page_smoke.py`, or add `checks/public_files.py`, run as the last
      step of `scripts/vercel-build.sh` and in `ci.yml`) that walks `public/` and fails unless every
      file matches: `index.html`, `status.json`, `img/<hex>.<ext>`, `pairs/<v>/**.json`,
-     `notes/inputs-<12hex>.json`, `ctx/**.json`, `sim/**.json`.
+     `notes/<12hex>/core.json` and its quarter files, `ctx/**.json`, `sim/**.json`.
    - It should also fail on any `.env*`, `.md`, `.py`, `.jsonl`, `.sql` or `ledger*` name, or a
      file over a size cap.
    - *Verify:* touch `public/ledger_metrics.json` in a scratch build and the check must fail; a

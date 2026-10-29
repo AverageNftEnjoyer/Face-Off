@@ -18,10 +18,10 @@ shows, and that endpoint runs notes.get_notes on this snapshot (written to
 viewer/notes-inputs.json, versioned by inputs_version; decision record:
 docs/site/notes-contracts.md section 4).
 """
-import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
@@ -201,16 +201,52 @@ def build(data, fixtures, facts_path=None):
 
 def inputs_version(sec):
     """sha1-12 of the snapshot's canonical JSON (its id in every notes URL)."""
-    body = {k: v for k, v in sec.items() if k != "inputs_version"}
-    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+    return NT.snapshot_version(sec)
+
+
+def _canon(o):
+    return json.dumps(o, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
 def write_inputs(sec, path):
     """The snapshot api/notes_api.py serves from (canonical JSON, one line), its
-    series and lineups packed (notes.pack_inputs; the endpoint unpacks them)."""
+    series and lineups packed (notes.pack_inputs; the endpoint unpacks them).
+    Local and in the function bundle only; it is published split (write_shards)."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(NT.pack_inputs(sec), sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+        f.write(_canon(NT.pack_inputs(sec)))
+
+
+SHARD_MAX_BYTES = 500 * 1024    # CLAUDE.md's lazy-file ceiling; growth: notes.shard_inputs
+
+
+def write_shards(sec, root):
+    """The published copy of the snapshot: root/<inputs_version>/core.json plus one
+    <YYYY>q<N>.json per quarter of series and lineups (notes.shard_inputs); other
+    versions (and the old one-file inputs-<v>.json) are deleted. The endpoint falls
+    back to it when its function bundle lacks viewer/notes-inputs.json. A file over
+    SHARD_MAX_BYTES fails the build. -> {"version", "files", "bytes", "largest"}."""
+    ver = sec["inputs_version"]
+    core, shards = NT.shard_inputs(sec)
+    blobs = {"core": _canon(core)} | {n: _canon(sh) for n, sh in shards.items()}
+    sizes = {n: len(txt.encode("utf-8")) for n, txt in blobs.items()}
+    big = [n for n, b in sizes.items() if b > SHARD_MAX_BYTES]
+    if big:
+        raise SystemExit(f"notes/{ver}/{big[0]}.json is {sizes[big[0]] // 1024} KB, over the "
+                         f"{SHARD_MAX_BYTES // 1024} KB file ceiling: shard it finer (notes.shard_inputs)")
+    os.makedirs(root, exist_ok=True)
+    for old in os.listdir(root):
+        if old != ver:
+            p = os.path.join(root, old)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    d = os.path.join(root, ver)
+    os.makedirs(d, exist_ok=True)
+    for old in os.listdir(d):
+        if old[:-len(".json")] not in blobs:
+            os.remove(os.path.join(d, old))
+    for n, txt in blobs.items():
+        with open(os.path.join(d, f"{n}.json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(txt)
+    return {"version": ver, "files": len(sizes), "bytes": sum(sizes.values()), "largest": max(sizes.values())}
 
 
 def page_payload(section):

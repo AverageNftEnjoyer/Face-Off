@@ -1297,15 +1297,13 @@ def main(out_path):
                          # last: the policy hashes the inline scripts exactly as they are written (DATA included)
                          "<!--__CSP__-->", lambda page: csp_meta(page, local=os.path.basename(out_dir) != "public"))
     os.makedirs(out_dir, exist_ok=True)
-    # a static copy of the notes snapshot, versioned by name: api/notes_api.py falls back
-    # to it when the function bundle lacks viewer/notes-inputs.json
+    # a static copy of the notes snapshot under notes/<inputs_version>/ (a core file and
+    # one file per quarter of history): api/notes_api.py falls back to it when the
+    # function bundle lacks viewer/notes-inputs.json
     if notes:
-        nd = os.path.join(out_dir, "notes")
-        os.makedirs(nd, exist_ok=True)
-        for old in os.listdir(nd):
-            if old.startswith("inputs-") and old != f"inputs-{notes['v']}.json":
-                os.remove(os.path.join(nd, old))
-        ND.write_inputs(bundle["notes"], os.path.join(nd, f"inputs-{notes['v']}.json"))
+        nst = ND.write_shards(bundle["notes"], os.path.join(out_dir, "notes"))
+        print(f"notes snapshot in notes/{nst['version']}/: {nst['files']} files, "
+              f"{nst['bytes'] // 1024} KB, largest {nst['largest'] // 1024} KB")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
     n_m = sum(len(e["matches"]) for e in events)
