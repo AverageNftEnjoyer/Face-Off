@@ -4754,6 +4754,11 @@
    "path": "data/raw/media/teams/arcade-esports-australian-team.png",
    "dark_path": "data/raw/media/teams/arcade-esports-australian-team.png"
   },
+  "Arena Pro Team": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/arena-pro-team-light.png",
+   "dark_path": "data/raw/media/teams/arena-pro-team-dark.png"
+  },
   "Aurora Young Blud": {
    "file": "Aurora Young Blud 2025 allmode.png",
    "path": "data/raw/media/teams/aurora-young-blud.png",
@@ -5169,6 +5174,11 @@
    "path": "data/raw/media/teams/life-s-a-game-light.png",
    "dark_path": "data/raw/media/teams/life-s-a-game-dark.png"
   },
+  "Low Cortisol": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/low-cortisol-light.png",
+   "dark_path": "data/raw/media/teams/low-cortisol-dark.png"
+  },
   "MANA eSports": {
    "file": "MANA eSports darkmode.png",
    "path": "data/raw/media/teams/mana-esports-light.png",
@@ -5329,6 +5339,11 @@
    "path": "data/raw/media/teams/quazar.png",
    "dark_path": "data/raw/media/teams/quazar.png"
   },
+  "QUINTESSÊNCIA": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/quintessencia-light.png",
+   "dark_path": "data/raw/media/teams/quintessencia-dark.png"
+  },
   "QWENTRY": {
    "file": "Hesta darkmode.png",
    "path": "data/raw/media/teams/qwentry-light.png",
@@ -5379,11 +5394,6 @@
    "path": "data/raw/media/teams/skele-light.png",
    "dark_path": "data/raw/media/teams/skele-dark.png"
   },
-  "Spirit Esports": {
-   "file": "Spirit Esports 2025 allmode.png",
-   "path": "data/raw/media/teams/spirit-esports.png",
-   "dark_path": "data/raw/media/teams/spirit-esports.png"
-  },
   "SportsBetExpert": {
    "file": "SportsBetExpert allmode.png",
    "path": "data/raw/media/teams/sportsbetexpert.png",
@@ -5413,6 +5423,11 @@
    "file": "TEAM NEXT LEVEL oct 24 allmode.png",
    "path": "data/raw/media/teams/team-next-level.png",
    "dark_path": "data/raw/media/teams/team-next-level.png"
+  },
+  "Tactical Chaos": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/tactical-chaos-light.png",
+   "dark_path": "data/raw/media/teams/tactical-chaos-dark.png"
   },
   "Take Flyte": {
    "file": "Take Flyte 2025.png",
@@ -5638,6 +5653,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/mellren-light.png",
    "dark_path": "data/raw/media/teams/mellren-dark.png"
+  },
+  "naocopulas": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/naocopulas-light.png",
+   "dark_path": "data/raw/media/teams/naocopulas-dark.png"
   },
   "regain": {
    "file": "Regain 2025 darkmode.png",
