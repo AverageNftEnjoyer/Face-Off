@@ -302,8 +302,9 @@ stop for Jack's sign-off.
    teams, thin S/A data) and decide whether A-tier picks get a lower-confidence flag or a higher
    bar before they are published. Its own study, not part of the UX pass. The scratch scripts that
    produced these numbers were throwaway; rebuild the A-tier / Stake cut from `backtest.build_dataset`.
-8. **UX review** (`docs/site/ux-review.md`): bugs, small fixes and #1 done 2026-10-29; going
-   through #2 to #20 with Jack one at a time.
+8. **UX review** (`docs/site/ux-review.md`): finished 2026-10-30 (see its "Status" line). Left
+   open: the rest of #3 (Tournaments and Go-to groups in the Ctrl+K search), which Jack has not
+   decided on.
 9. **Version `sim/` and `ctx/` like `pairs/`** (added 2026-10-29, UX review #6B, Jack agreed to
    defer). Both are lazy files under fixed names (`sim/index.json`, `sim/teams/<slug>.json`,
    `ctx/index.json`, `ctx/teams/<slug>.json`), so they break the CLAUDE.md lazy-data rule

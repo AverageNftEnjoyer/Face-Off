@@ -829,9 +829,8 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
    One loud element: the court. Each half is that team's map from the simulated
    veto, darkened and washed in the team's own logo colour, split on a slant like
    the Faceoff mark. Everything around it stays quiet. */
-.page > *, .desk > *, .desk-main > * { min-width: 0; }
+.page > *, .desk > * { min-width: 0; }
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
-.desk-main { display: grid; gap: 1.25rem; min-width: 0; }
 .ctx { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
 .ctx .ev { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 .ctx .ev img { width: 2.25rem; height: 2.25rem; object-fit: contain; }
@@ -1128,28 +1127,6 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
   .vrow::before { background: linear-gradient(90deg, rgba(5, 11, 13, .7), var(--scrim) 60%); }
 }
 
-/* series score: team 1's winning scores | vs | team 2's */
-.stiles { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .75rem; align-items: center; container-type: inline-size; }
-/* a narrow panel drops the team name under each score: the logo already says whose it is */
-@container (max-width: 30rem) { .stile .sn { display: none; } }
-.scol { display: grid; gap: .55rem; }
-.svs { font-style: italic; font-weight: 900; font-size: 1.75rem; color: var(--acc); }
-.stile {
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .35rem .8rem; align-items: center;
-  padding: .7rem .85rem .65rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-}
-.stile .logo { grid-row: span 2; }
-.stile .sx { display: grid; min-width: 0; line-height: 1.05; }
-.stile .sx b { font-size: 1.75rem; font-weight: 900; }
-.stile .sn { font-size: .75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: .15rem; }
-.stile .v { font-size: .9rem; color: var(--dim); font-weight: 600; text-align: right; }
-.stile .sb { grid-column: 2 / -1; height: .3rem; border-radius: 999px; background: var(--line); overflow: hidden; }
-.stile .sb i { display: block; height: 100%; border-radius: 999px; }
-.stile.a .sb i { background: var(--ct); }
-.stile.b .sb i { background: var(--t); }
-.stile.top { border-color: var(--acc); background: linear-gradient(180deg, rgba(47, 212, 162, .1), rgba(47, 212, 162, .02)), var(--bg); box-shadow: 0 0 24px -10px rgba(47, 212, 162, .6); }
-.stile.top .v { color: var(--text); font-weight: 800; }
-.stile .pk { position: absolute; top: -.6rem; right: .7rem; font-size: .66rem; font-weight: 800; letter-spacing: .04em; color: #04120D; background: var(--acc); border-radius: 4px; padding: 0 .4rem; line-height: 1.5; }
 
 /* what moves the number */
 .frow { display: grid; grid-template-columns: 2.4rem minmax(8.5rem, 13rem) minmax(0, 1fr) 3.5rem; gap: .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -1317,15 +1294,6 @@ svg.rchart { cursor: crosshair; touch-action: pan-y; }
   .frow { grid-template-columns: 2.4rem minmax(0, 1fr) 3.5rem; gap: .25rem .75rem; }
   .frow .fic { grid-row: span 2; align-self: start; }
   .frow .dv { grid-column: 2 / -1; grid-row: 2; }
-  .stiles { gap: .4rem; }
-  .svs { font-size: 1.15rem; }
-  .stile { grid-template-columns: auto minmax(0, 1fr); padding: .6rem .6rem .55rem; gap: .25rem .55rem; }
-  .stile .logo.md { width: 1.7rem; height: 1.7rem; grid-row: span 1; }
-  .stile .sx b { font-size: 1.35rem; }
-  .stile .sn { display: none; }
-  .stile .v { grid-column: 1 / -1; text-align: left; font-size: .8rem; }
-  .stile .sb { grid-column: 1 / -1; }
-  .stile .pk { right: .4rem; }
 }
 @media (max-width: 520px) {
   .splitfig { grid-template-columns: minmax(0, 1fr); }
@@ -1355,18 +1323,7 @@ svg.rchart { cursor: crosshair; touch-action: pan-y; }
     radial-gradient(farthest-side at 100% 50%, rgba(149, 161, 176, .32), transparent) right / .8rem 100% no-repeat scroll;
 }
 
-/* matchup desk: on wide screens the veto, the series score and the factors sit side by side */
-.ovw { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.ovw > * { min-width: 0; }
-@media (min-width: 761px) {
-  .ovw { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ovw-veto { grid-column: 1 / -1; }
-}
 @media (min-width: 1500px) {
-  .ovw { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-areas: "veto fac" "score fac"; }
-  .ovw-veto { grid-area: veto; }
-  .ovw > :nth-child(2) { grid-area: score; }
-  .ovw > :nth-child(3) { grid-area: fac; align-self: stretch; }
   .desk { grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; }
 }
 .rail .rsc { font-size: 1.15rem; white-space: nowrap; }
@@ -2604,6 +2561,7 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 @media (prefers-reduced-motion: no-preference) { .fx-sk i { animation: fxPulse 1.4s ease-in-out infinite; } }
 @keyframes fxPulse { 50% { opacity: .45; } }
 .ld-sk { animation: tmSkIn 0s .3s both; }
+.ld-sk.sk-now, .tm-skel.sk-now { animation: none; }   /* already shown before this re-render (skKeep) */
 .bar.bar-sk { background: var(--raise); box-shadow: none; }
 .bar-skn { display: flex; justify-content: space-between; margin-top: .45rem; }
 .bar-skn i { display: block; width: 3rem; height: .9rem; border-radius: 4px; background: var(--raise); }
@@ -4945,6 +4903,19 @@ const BAR_SEL = ".bar .fill, .bar .band, .bar .mk";
 function barState(root) {
   return [...root.querySelectorAll(BAR_SEL)].map(el => { const c = getComputedStyle(el); return [el.className, c.left, c.width]; });
 }
+// A re-render while a loading placeholder shows (another file lands, a format switch) rebuilds it:
+// once it has been up for its .3s delay it stays up (no blink), and its pulse carries on in phase
+// instead of restarting (UX review #11, interruptible animation)
+let skSince = null;
+function skKeep(root) {
+  const sk = root.querySelectorAll(".ld-sk, .tm-skel");
+  if (!sk.length) { skSince = null; return; }
+  const now = performance.now();
+  if (skSince === null) { skSince = now; return; }
+  const t = now - skSince;
+  if (t >= 300) for (const el of sk) el.classList.add("sk-now");
+  for (const i of root.querySelectorAll(".fx-sk i, .bar-sk, .bar-skn i")) i.style.animationDelay = `-${Math.round(t % 1400)}ms`;
+}
 function animateBars(root, prev) {
   const hash = location.hash || "#home";
   const key = `${hash}|${PAIR ? PAIR.join("|") : ""}|${desk.bo}`;
@@ -5139,15 +5110,6 @@ function poolCompare(a, b, pool) {
     <div class="fly">${pool.map(m => `<div class="fr">${cell(m, "l")}<span class="mn cond">${esc(m)}</span>${cell(m, "r")}</div>`).join("")}</div></div>`;
 }
 
-function formList(team) {
-  const t = T[team];
-  if (!t) return `<div class="panel"><h2>${esc(team)}</h2><p class="empty">No results in the data.</p></div>`;
-  return `<div class="panel"><h2>${tlink(team)} <span class="dim">last 5</span></h2><div class="res">${t.results.slice(0, 5).map(r => `<div class="r">
-      <span class="wl ${r.won ? "W" : "L"}">${r.won ? "W" : "L"}</span>
-      <span style="min-width:0"><span class="opp">${logo(r.opp, "sm")}<span>${esc(r.opp)}</span></span><span class="ev">${esc(r.event)}</span></span>
-      <span>${esc(r.score)}</span></div>`).join("") || `<p class="empty">No results in the data.</p>`}</div></div>`;
-}
-
 function h2hList(a, b) {
   const list = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 30);
   const aw = list.filter(x => x.winner === a).length, bw = list.length - aw;
@@ -5215,51 +5177,8 @@ const scoreFrom = (x, forA) => forA ? `${x.a}-${x.b}` : `${x.b}-${x.a}`;
 
 /* ---------------- the matchup desk ---------------- */
 const desk = { a: null, b: null, feat: null, bo: 3, tab: "overview", spot: null, key: "", next: "a", q: "" };
-const DTABS = [["overview", "Overview"], ["lineups", "Lineups"], ["h2h", "Head-to-head"], ["pools", "Map pools"], ["notes", "Notes"]];
 const bigPct = v => { const [i, d] = String(v).split("."); return `${i}<small>.${d}%</small>`; };
 
-function court(pred, a, b, o, bo) {
-  // the win chance for the chosen series length (BO3 is the engine's own number)
-  const F = pred ? pFor(pred, bo) : null;
-  const shown = pred ? displayPercent([F.p, 1 - F.p]) : null;
-  // rank line: Elo rank and rating, in the team's colour
-  const rankLine = t => !T[t] ? `<span>No results in the data</span>`
-    : `<b>${T[t].rank ? `#${T[t].rank}` : "Unranked"}</b>${T[t].series ? `<span>ELO ${T[t].elo}</span>` : `<span>No series yet</span>`}`;
-  const side = (t, cls, i) => `<div class="cside ${cls}">
-      <div class="chead">
-        ${T[t] ? `<a class="clogo" href="#t-${T[t].slug}" aria-label="${esc(t)} team page">${logo(t, "xl")}</a>` : `<span class="clogo">${logo(t, "xl")}</span>`}
-        <div class="cid">
-          ${T[t] ? `<a class="cname cond" href="#t-${T[t].slug}">${esc(t)}</a>` : `<span class="cname cond">${esc(t)}</span>`}
-          <span class="crank" title="${esc(eloLine(t))}">${rankLine(t)}</span>
-          
-          ${o.change ? `<button type="button" class="btn cchg" data-chg="${cls}" aria-haspopup="dialog" aria-label="${esc(`Change Team ${i + 1}, now ${t}`)}">Change Team ${i + 1}${ICON.swap}</button>` : ""}
-        </div>
-      </div>
-      ${shown ? `<div class="cpct"><span class="cbig cond" aria-label="${esc(t)} ${shown[i]}% to win">${bigPct(shown[i])}</span><span class="clbl" aria-hidden="true">Win probability</span></div>` : ""}
-    </div>`;
-  const fmt = `<div class="seg" role="group" aria-label="Series format">${[1, 3, 5].map(n =>
-    `<button type="button" data-bo="${n}" aria-pressed="${n === bo}" ${o.fixedBo ? "disabled" : ""}>Bo${n}</button>`).join("")}</div>`;
-  // the controls sit centred under the bar, inside the court
-  const nx = o.next ? `${o.next.t1} vs ${o.next.t2}` : "";
-  const ctl = `<div class="cctl">${o.tabs || ""}<div class="cctl-r"><span class="small dim">Format</span>${fmt}
-    ${o.change ? `<button type="button" class="btn" id="exSwap">${ICON.swap}Swap teams</button>` : ""}
-    ${o.live ? `<span class="chip live">Live</span>` : ""}${o.verdict || ""}</div></div>`;
-  const bar = pred ? `<div class="cbar">
-      <div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is each team's estimated win percentage." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
-        <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
-        <div class="band" data-l="${(F.band[0] * 100).toFixed(2)}" data-bw="${((F.band[1] - F.band[0]) * 100).toFixed(2)}"
-          style="left:50%;width:0;--split:${(F.band[1] > F.band[0] ? (F.p - F.band[0]) / (F.band[1] - F.band[0]) * 100 : 50).toFixed(2)}%"></div>
-        <div class="mk" data-w="${(F.p * 100).toFixed(2)}"></div>
-      </div>
-      ${ctl}
-    </div>` : `<div class="cbar">${pred === undefined ? barSk("Loading the model's call…") : `<p class="empty">No model call: one of these teams has no results in the data.</p>`}${ctl}</div>`;
-  // each half's backdrop is a gradient in that team's own colour; the masks follow the slanted split
-  const art = (cls) => `<div class="cbg ${cls}" aria-hidden="true"></div>`;
-  return `<section class="court">${art("a")}${art("b")}${side(a, "a", 0)}<div class="ccentre">${o.centre || `<span class="vsword cond">vs</span>`}</div>${side(b, "b", 1)}${bar}</section>`;
-}
-
-// what the spotlight on screen shows, so a map click can redraw just the spotlight
-let SPOT_ARGS = null;
 function tape(pred, a, b, bo = 3) {
   SPOT_ARGS = [pred, a, b, bo];
   const win90 = pred.mr ? "90 days before this series" : "last 90 days";
@@ -5340,58 +5259,12 @@ function predictedIdx(set, p) {
   set.forEach((x, i) => { if (winOf(x) === pickA && (best < 0 || x.p > set[best].p)) best = i; });
   return best;
 }
-function scoreTiles(pred, a, b, bo) {
-  const set = scoreSet(pred, bo);
-  const shown = displayPercent(set.map(x => x.p));
-  const top = predictedIdx(set, pred.p);
-  const mx = Math.max(...set.map(x => x.p));
-  const t = set[top], topTeam = winOf(t) ? a : b;
-  const note = bo === 1 ? "One map: the series chance is the map chance."
-    : bo === 5 ? (pred.score5 || pred.map_p5 ? "Map win chances from the simulated best-of-five veto, set so the series total matches the win probability."
-      : "Best-of-five: the same win chance on every map, set so the series total matches the win probability.")
-    : "Map win chances from the simulated veto.";
-  // team A's winning scores on the left, team B's on the right, each column from the clean sweep down
-  const tile = ([x, i]) => {
-    const sd = winOf(x) ? "a" : "b", who = winOf(x) ? a : b;
-    return `<div class="stile ${sd}${i === top ? " top" : ""}" title="${esc(`${who} ${scoreFrom(x, winOf(x))}: ${shown[i]}%`)}">
-        ${logo(who, "md")}<span class="sx"><b class="cond">${scoreFrom(x, winOf(x))}</b><span class="sn">${esc(who)}</span></span>
-        <span class="v">${i === top ? `<span class="pk">Predicted</span>` : ""}${shown[i]}%</span>
-        <span class="sb"><i style="width:${(x.p / mx * 100).toFixed(1)}%"></i></span></div>`;
-  };
-  const idx = set.map((x, i) => [x, i]);
-  return `<div class="panel"><h2>Series score <span class="dim">predicted ${esc(topTeam)} ${scoreFrom(t, winOf(t))}</span></h2>
-    <div class="stiles"><div class="scol">${idx.filter(([x]) => winOf(x)).map(tile).join("")}</div>
-      <span class="svs cond" aria-hidden="true">vs</span>
-      <div class="scol">${idx.filter(([x]) => !winOf(x)).reverse().map(tile).join("")}</div></div><p class="small dim">${note}</p></div>`;
-}
 
 function vetoBody(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   if (!V) return `<p class="empty">This tournament's map pool has fewer than five maps, so there is no best-of-five veto to simulate. Every map gets the same win chance.</p>`;
   const pool = [...new Set(V.veto.map(s => s.map))];
   return `${vetoNotes(pred, a, b, bo, V)}${tape(pred, a, b, bo)}${spotlight(pred, a, b, bo)}`;
-}
-function matchDesk(pred, a, b, o = {}) {
-  const key = `${a}|${b}`;
-  if (desk.key !== key) { desk.key = key; desk.spot = null; desk.tab = "overview"; }
-  if (desk.tab === "veto") desk.tab = "overview";   // the Veto simulation tab is the home page's own
-  const bo = o.fixedBo && [1, 3, 5].includes(o.fixedBo) ? o.fixedBo : desk.bo;
-  const pool = (o.ev && o.ev.pool.length ? o.ev.pool : null) || DATA.pool;
-  let body;
-  const caution = thinNote(a, b) + rfNote(rfSides(o.rf, a, b), a, b);
-  if (desk.tab === "lineups") body = `<div class="grid2">${lineup(a, "a", o.ev, o.rs && o.rs.a)}${lineup(b, "b", o.ev, o.rs && o.rs.b)}</div>`;
-  else if (desk.tab === "h2h") body = `${h2hList(a, b)}<div class="grid2">${formList(a)}${formList(b)}</div>`;
-  else if (desk.tab === "pools") body = poolCompare(a, b, pool);
-  else if (desk.tab === "notes") body = o.notes || "";
-  else body = `${caution}
-    ${o.played ? `<section class="panel"><h2>Maps played <span class="dim">tap a map for CT and T halves</span></h2>${o.played}</section>` : ""}
-    ${pred ? `<div class="ovw"><section class="panel ovw-veto"><h2>${o.played ? "The model's simulated veto" : "Simulated veto"} <span class="dim">${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</span></h2>${vetoBody(pred, a, b, bo)}${chances(pred, a, b, bo)}</section>
-    ${scoreTiles(pred, a, b, bo)}${factors(pred, a, b)}</div>` : ""}`;
-  // the section tabs ride in the court's control row (left), next to Format / Swap (right)
-  const SHORT = { h2h: "H2H", pools: "Maps", notes: "Notes" };   // phone labels, so all four tabs fit in one row
-  const tabs = `<div class="dtabs" role="tablist" aria-label="Matchup sections">${DTABS.map(([k, l]) => `<button type="button" role="tab" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-label="${esc(l)}">${ICON[k]}<span class="tl-full">${l}</span><span class="tl-short" aria-hidden="true">${SHORT[k] || l}</span></button>`).join("")}</div>`;
-  return `${o.ctx || ""}${court(pred, a, b, { ...o, tabs }, bo)}
-    <div class="desk-main" role="tabpanel">${body}</div>`;
 }
 
 /* ---------------- home: the desk plus the rail ---------------- */
@@ -9074,6 +8947,7 @@ function route() {
   document.body.dataset.page = homeLike ? "home" : "";
   const bars = barState(v);
   v.innerHTML = html;
+  skKeep(v);
   ddEnhance(v);
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }

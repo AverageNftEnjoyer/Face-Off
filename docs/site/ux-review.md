@@ -9,23 +9,23 @@ Nothing here is implemented yet: this is the list to go through and decide on.
 
 | # | Tip | Fit | What is worth doing | Effort |
 |---|-----|-----|---------------------|--------|
-| 12 | Predictive back | Partial: **bugs** | Restore scroll on Back; close open dialogs on `hashchange` (iPhone swipe-back leaves them open); let Android Back close the events picker / Record filter | S each |
-| 14 | Safe area insets | Partial: **bug** | The six `env(safe-area-inset-*)` uses do nothing: the viewport meta (line 5) lacks `viewport-fit=cover`. Add it, pad `--gut` and `.freshbar`, `100vh` → `dvh` on `.sdlg` | S |
+| 12 | Predictive back | **Done 2026-10-29** (fixed as bug 1). Was Partial: **bugs** | Restore scroll on Back; close open dialogs on `hashchange` (iPhone swipe-back leaves them open); let Android Back close the events picker / Record filter | S each |
+| 14 | Safe area insets | **Done 2026-10-29** (fixed as bug 2). Was Partial: **bug** | The six `env(safe-area-inset-*)` uses do nothing: the viewport meta (line 5) lacks `viewport-fit=cover`. Add it, pad `--gut` and `.freshbar`, `100vh` → `dvh` on `.sdlg` | S |
 | 10 | Swipe-to-dismiss sheets | **Done 2026-10-29** (chooser, Terms, Privacy as phone sheets; X kept; the chooser's Close button became an X) | Phone bottom sheets for the team chooser `#tDlg` and Terms/Privacy. Also: `#tDlg` has a text "Close" button (line 5394) that breaks the "X alone" rule | M |
 | 1 | Skeleton loaders | **Done 2026-10-29** (team page, court, Overview, event Matchup) | Already on Notes (`.fx-sk`); add to the team page, which swaps to "Loading the team…" (line 7754), with a short delay. Remove the unused `.nx-sk` (2521-2527) | S-M |
-| 13 | Hit slop | Mostly done | Raise three small targets: Settings followed-team chips (~20px, line 1543), dialog X (38px, 1500), `.ho-chg` (32px, 2055) | S |
-| 11 | Interruptible animations | Mostly done | Win bars (`animateBars`, 4904-4919) jump back to 50% on re-render instead of gliding from the old value | S |
+| 13 | Hit slop | **Done 2026-10-29** (dialog X, followed-team chips, `.ho-chg` to ~44px on touch) | Raise three small targets: Settings followed-team chips (~20px, line 1543), dialog X (38px, 1500), `.ho-chg` (32px, 2055) | S |
+| 11 | Interruptible animations | **Done 2026-10-30** (win bars glide; loading placeholders stay up and keep their pulse across re-renders; the `.reveal` map cards on a finished match's Results tab enter once and a tap does not replay them) | Win bars (`animateBars`, 4904-4919) jump back to 50% on re-render instead of gliding from the old value | S |
 | 5 | Undo toasts | Partial | Replace the native `confirm()` on "Clear picks" (8494) with an undo toast; maybe "Reset filters" (8495) | S |
 | 7 | Pre-rendering | **Done 2026-10-29** (warm team pages and Home's chooser on hover / focus / touch) | Warm JSON shards on link hover/focus (`ctxLoad` / `pairFile` / `simLoad` already dedupe), skip on `saveData` | S |
 | 6 | Stale-while-revalidate | **Done 2026-10-29** (notes API); versioning `sim/` + `ctx/` deferred to HANDOFF item 9 | Add an SWR window to the notes API cache header (`api/notes_api.py` 59-60); give `sim/` and `ctx/` content-hashed names like `pairs/` | S |
 | 3 | Command menu | Mostly done | Ctrl+K search exists; add "Go to / Actions" and Tournaments groups and an empty-query list (~40 lines) | S |
 | 9 | View transitions | **Done 2026-10-29** (page changes cross-fade, header still) | Optional cross-fade on `route()` inside `go()` (9100); polish only | S |
 | 8 | BlurHash placeholders | **Done 2026-10-29** as a colour tint: map tiles show the map's average colour while the picture loads (`data/raw/media/maps/tints.json`); banners already had their logo colour | Only a CSS dominant-colour background on map tiles (`mapBg`, 4562) and event banners (reuse `IMG.evcolor`) | S |
-| 17 | Balanced headlines | Already done | `h1-h3` balanced (line 89); optionally `.tz-ttl b` and `text-wrap: pretty` on short paragraphs | S |
+| 17 | Balanced headlines | **Already done** (nothing added) | `h1-h3` balanced (line 89); optionally `.tz-ttl b` and `text-wrap: pretty` on short paragraphs | S |
 | 4 | Shortcut hints | Already done | Add `aria-keyshortcuts` to `#q` / `#qOpen` | S |
-| 16 | Tabular numbers | Already done | Saira has `tnum`; `body` already sets `tabular-nums` (line 83). Nothing needed | - |
-| 18 | Continuous corners | Low | Radii are mostly 2-8px; `corner-shape` is Chrome-only. Optional `@supports` on large panels at most | S |
-| 20 | Amazon safe triangle | Low | No hover-opened menus today; keep in reserve | - |
+| 16 | Tabular numbers | **Already done** (nothing added) | Saira has `tnum`; `body` already sets `tabular-nums` (line 83). Nothing needed | - |
+| 18 | Continuous corners | **Won't do** (2026-10-30: corners too small to see, no Safari support). Was Low | Radii are mostly 2-8px; `corner-shape` is Chrome-only. Optional `@supports` on large panels at most | S |
+| 20 | Amazon safe triangle | **Not needed now** (2026-10-30: every menu opens on click; keep for a future hover menu). Was Low | No hover-opened menus today; keep in reserve | - |
 | 2 | Optimistic updates | **Later (with accounts)**; in `docs/security/README.md` | Every action is already a synchronous localStorage write; revisit when accounts move state to a server | Later |
 | 15 | One-time code autofill | **Later (with accounts)**; in `docs/security/README.md` | For the planned 6-digit email code: one `autocomplete="one-time-code"` input + origin-bound line in the email | Later |
 | 19 | Idempotency keys | **Later (with accounts)**; in `docs/security/README.md` | No state-changing requests today; needed with payments / Ask mode (header goes into `header_trust.ALLOWED_HEADERS`) | Later |
@@ -36,6 +36,8 @@ Nothing here is implemented yet: this is the list to go through and decide on.
 2. **Small wins in one pass:** tap targets (#13), win bars (#11), team-page skeleton (#1), undo on Clear picks (#5), `aria-keyshortcuts` (#4). **Done 2026-10-29.**
 3. **Bigger polish, decide one by one:** phone bottom sheets (#10), hover prefetch (#7), command-menu groups (#3), view transitions (#9), SWR / hashed `sim/` + `ctx/` (#6).
 4. **Park:** #2, #8, #15, #16, #17, #18, #19, #20.
+
+**Status 2026-10-30: review complete.** Done: #1, #3 (hover fix only), #4, #5, #6, #7, #8, #9, #10, #11, #12, #13, #14. Already done before the review: #16, #17. Later with accounts (`docs/security/README.md`): #2, #15, #19. Won't do: #18. Not needed now: #20. Open: the rest of #3 (Tournaments and Go-to groups in search), `sim/` + `ctx/` versioning (HANDOFF item 9).
 
 ---
 
