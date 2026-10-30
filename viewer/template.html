@@ -136,12 +136,12 @@ header.top {
 .tabs a .ico { width: 1.05rem; height: 1.05rem; }
 .tabs a:hover { color: var(--text); }
 .tabs a::after { /* accent underline under the current section, sitting on the bar's bottom rule */
-  content: ""; position: absolute; left: .55rem; right: .55rem; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0;
+  content: ""; position: absolute; left: .55rem; right: .55rem; bottom: -1px; height: 2px;
   background: var(--acc); transform: scaleX(0);
 }
 .tabs a[aria-current="page"] { color: var(--text); }
 .tabs a[aria-current="page"] .ico { color: var(--acc); }
-.tabs a[aria-current="page"]::after { transform: none; box-shadow: 0 0 14px rgba(47, 212, 162, .55); }
+.tabs a[aria-current="page"]::after { transform: none; }   /* a plain underline: no glow */
 .tabs a:focus-visible { outline-offset: -4px; }
 
 /* search: a combobox; results drop down under it */
@@ -188,6 +188,8 @@ header.top {
 .qopt:hover .qm b, .qopt[aria-selected="true"] .qm b { text-decoration: underline; text-underline-offset: 2px; }
 .qpl { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--raise); color: var(--dim); }
 .qpl .ico { width: .95rem; height: .95rem; }
+.qev { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; }   /* a tournament's logo in search */
+.qev img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .qvs { display: flex; align-items: center; }
 .qvs .logo.sm { width: 1.1rem; height: 1.1rem; }
 .qvs .logo.sm + .logo.sm { margin-left: -.3rem; margin-top: .55rem; }
@@ -1861,7 +1863,7 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-tl button:first-child, .ho-tl a:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
 .ho-tl button[aria-selected="true"], .ho-tl a[aria-current="page"] { color: var(--text); font-weight: 600; background: linear-gradient(180deg, rgba(47, 212, 162, .04), rgba(47, 212, 162, .13)); }
 .ho-tl button[aria-selected="true"] .ico, .ho-tl a[aria-current="page"] .ico { color: var(--acc); }
-.ho-tl button[aria-selected="true"]::after, .ho-tl a[aria-current="page"]::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--acc); box-shadow: 0 0 12px rgba(47, 212, 162, .55); }
+.ho-tl button[aria-selected="true"]::after, .ho-tl a[aria-current="page"]::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -1px; height: 2px; background: var(--acc); }   /* a plain underline: no glow, no rounded cap */
 .ho-tl button:focus-visible, .ho-tl a:focus-visible { outline-offset: -3px; }
 .ho-tr2 { display: flex; align-items: center; gap: .6rem; padding-block: .4rem; }
 .ho-tr2 .lbl { font-size: .85rem; color: var(--dim); }
@@ -4848,6 +4850,7 @@ function thinItems(a, b) {
 }
 // the simulator (no pick): what its odds are built from, for the label's tooltip and Notes
 const SIM_TIP = {
+  show: "An example matchup between two of the most-played teams: they have no match scheduled. These are the model's odds from S/A series, shown for interest, and never recorded.",
   all: "A simulation with every tier we have: S/A, B-tier and qualifier series. A B-tier series counts a quarter as much as an S/A series in Elo, and fully in form, map records and the veto. It is not a prediction: the site only makes picks for S/A-tier matches, and simulations are never recorded.",
   sa: "The simulation data did not load, so these are the S/A-only odds. It is not a prediction: the site only makes picks for S/A-tier matches.",
 };
@@ -5450,6 +5453,11 @@ function homeLists() {
 }
 // the home page opens on a live match or one starting by tomorrow; failing that, on this example matchup (Team 1, Team 2)
 const HOME_PAIR = ["Team Falcons", "Team Spirit"];
+// Home's example matchups for when no match is coming up (build_viewer.showcase_pairs: famous teams with
+// a long head-to-head, five at most); each call is inline, so Home opens with no fetch
+const SHOWCASE = (DATA.showcase || []).filter(([a, b]) => T[a] && T[b] && DATA.pairs[`${a}|${b}`]);
+const showIdx = () => SHOWCASE.findIndex(([a, b]) => a === desk.a && b === desk.b);
+function showPair(i) { [desk.a, desk.b] = SHOWCASE[i]; desk.feat = null; }
 // show a scheduled match on the desk, in its real format (the format buttons stay free to change)
 function loadMatch(m) { desk.a = m.t1; desk.b = m.t2; desk.feat = m.id; desk.bo = [1, 3, 5].includes(m.bo) ? m.bo : 3; desk.spot = null; }
 function homeMatchup() {
@@ -5463,6 +5471,8 @@ function homeMatchup() {
       && !(m.when && Date.parse(m.when) < now - 3 * 36e5))
     .sort((x, y) => ((x.day || "") + (x.when || "")).localeCompare((y.day || "") + (y.when || "")))[0];
   if (soon) { loadMatch(soon); return; }
+  // nothing live or due: the first of Home's example matchups (DATA.showcase, calls inline, so no fetch)
+  if (SHOWCASE.length) { showPair(0); return; }
   const ok = n => CMP_NAMES.includes(n);
   let [a, b] = HOME_PAIR;
   if (!ok(a) && !ok(b)) {
@@ -5603,7 +5613,7 @@ function hoCourt(pred, a, b, o, bo) {
       const set = scoreSet(pred, bo), top = set[predictedIdx(set, F.p)], lowc = !o.sim && [a, b].some(thinTeam);
       // a simulation looks exactly like a real call; the caution mark beside the label says it is not one
       const note = o.sim ? `Not an official Faceoff prediction. ${SIM_TIP[o.sim]}` : lowc ? THIN_TIP : "";
-      if (top) psc = `<span class="ho-psc${note ? " lowc" : ""}" role="img" aria-label="${esc(`${o.sim ? "Simulated" : "Predicted"} series score: ${shortName(winOf(top) ? a : b)} ${scoreFrom(top, winOf(top))}${o.sim ? ". Not an official Faceoff prediction" : ""}`)}"${note ? ` title="${esc(note)}"` : ""}><span><b><span class="sa">${top.a}</span><i>–</i><span class="sb">${top.b}</span></b><small>${note ? `<span class="rfi">${ICON.caution}</span>` : ""}Predicted series score</small></span></span>`;
+      if (top) psc = `<span class="ho-psc${note ? " lowc" : ""}" role="img" aria-label="${esc(`${o.sim === "show" ? "Example" : o.sim ? "Simulated" : "Predicted"} series score: ${shortName(winOf(top) ? a : b)} ${scoreFrom(top, winOf(top))}${o.sim ? ". Not an official Faceoff prediction" : ""}`)}"${note ? ` title="${esc(note)}"` : ""}><span><b><span class="sa">${top.a}</span><i>–</i><span class="sb">${top.b}</span></b><small>${note ? `<span class="rfi">${ICON.caution}</span>` : ""}Predicted series score</small></span></span>`;
     }
     bar = `<div class="cbar"><div class="bar" role="img" title="The striped part is the range the model thinks the real chance falls in; a wider stripe means it's less sure. The white line is the estimate." aria-label="${esc(`${a} ${shown[0]}%, ${b} ${shown[1]}%; likely range for ${a} ${pct(F.band[0], 2)} to ${pct(F.band[1], 2)}`)}">
         <div class="fill" data-w="${(F.p * 100).toFixed(2)}"></div>
@@ -5612,7 +5622,7 @@ function hoCourt(pred, a, b, o, bo) {
         <div class="mk" data-w="${(F.p * 100).toFixed(2)}"></div></div></div>`;
   }
   const nav = o.nav || {};
-  const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} match: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
+  const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} ${String(m.id).startsWith("show-") ? "example matchup" : "match"}: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
   const thin = o.sim ? [] : [a, b].filter(thinTeam);
   const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || ""].join("");
   const mid = `<div class="ho-mid">
@@ -5809,6 +5819,10 @@ function viewHome() {
     // a pair with a real upcoming match shows that match's official call, as the featured match does
     const fx = fixtureOf(desk.a, desk.b);
     if (fx) { loadMatch(fx); return viewHome(); }
+    if (showIdx() >= 0) {
+      pred = decode(DATA.pairs[`${desk.a}|${desk.b}`]);
+      o = { rf: rfTool(null, desk.a, desk.b), sim: "show" };
+    } else {
     // any other pair is a simulation: every tier, odds only, no pick (o.sim: "all" | "sa" fallback | "wait")
     simLoad("idx", "sim/index.json");
     const sa = simTeam(desk.a);
@@ -5818,6 +5832,7 @@ function viewHome() {
     const sa2 = failed ? pairCode(null, desk.a, desk.b) : null;   // the S/A grid's file may still be on its way
     pred = file ? decode(file.p[desk.b]) : failed ? decode(sa2) : null;
     o = { rf: rfTool(null, desk.a, desk.b), sim: file ? "all" : failed && sa2 !== undefined ? "sa" : "wait" };
+    }
   }
   o.notes = isFeat ? matchNotes(m, EV_BY[m.ev], pred, desk.bo) : "";
   const key = `${desk.a}|${desk.b}`;
@@ -5825,6 +5840,11 @@ function viewHome() {
   PAIR = [desk.a, desk.b];
   const bo = desk.bo, L = homeLists();
   o.nav = hoNav(L.next);
+  const si = showIdx(), n = SHOWCASE.length;
+  if (!o.nav.list.length && si >= 0 && n > 1) {
+    const at = i => ({ id: `show-${i}`, t1: SHOWCASE[i][0], t2: SHOWCASE[i][1] });
+    o.nav = { list: [], prev: at((si - 1 + n) % n), next: at((si + 1) % n) };
+  }
   return `${pageHead("Home")}<div class="ho">
     ${hoComing(L.next, "Upcoming Picks")}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, desk.a, desk.b, o, bo)}</div>
@@ -9255,6 +9275,11 @@ document.addEventListener("click", e => {
   const fn = e.target.closest("[data-fxnav]");
   // on a match page the arrows step through that tournament's matches
   if (fn && !fn.disabled && location.hash.startsWith("#m-")) { if (fn.dataset.go) location.hash = `m-${fn.dataset.go}`; return; }
+  if (fn && !fn.disabled && /^show-\d+$/.test(fn.dataset.go || "")) {   // Home's example matchups
+    showPair(+fn.dataset.go.slice(5) % SHOWCASE.length); rerender();
+    const b = $(`[data-fxnav="${fn.dataset.fxnav}"]`); if (b && !b.disabled) b.focus({ preventScroll: true });
+    return;
+  }
   if (fn && !fn.disabled) {
     const nav = hoNav(homeLists().next), m = +fn.dataset.fxnav < 0 ? nav.prev : nav.next;
     if (m) { loadMatch(m); rerender(); const b = $(`[data-fxnav="${fn.dataset.fxnav}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
@@ -9494,8 +9519,24 @@ function searchIndex() {
       if (!players.has(id.toLowerCase())) players.set(id.toLowerCase(), person(id, pt.team, { past: e.name }));
   const keyOf = m => (m.day || "") + (m.when || "");
   const matches = Object.values(MATCH).filter(m => m.t1 && m.t2).map(m => ({ m, tk: fold(`${m.t1} ${m.t2}`), k: fold(`${m.t1} ${m.t2} ${EV_BY[m.ev].name}`), key: keyOf(m) }));
-  return QIDX = { teams, players: [...players.values()].map(p => ({ ...p, k: fold(p.id), kn: fold(p.name) })), matches };
+  const events = EV.map(e => ({ e, k: fold(`${e.name} ${shortEv(e.name)}`) }));
+  return QIDX = { teams, players: [...players.values()].map(p => ({ ...p, k: fold(p.id), kn: fold(p.name) })), matches, events };
 }
+// Go to: the site's pages and actions, found by their name or a common word for them. A href starting
+// with "!" runs an action (goSearch) instead of opening a page.
+const QGO = [
+  ["Matches", "#matches", "matches schedule upcoming results today live"],
+  ["Tournaments", "#events", "tournaments events majors leagues"],
+  ["Rankings", "#rankings", "rankings elo ranking teams table"],
+  ["Stats", "#record", "stats record track model accuracy calls"],
+  ["Pick'em", "#simulate", "pickem pick em picks game predict"],
+  ["Alert settings", "!settings", "settings alerts notifications discord follow remind"],
+  ["Privacy Policy", "!privacy", "privacy policy data cookies storage"],
+  ["Terms of Service", "!terms", "terms of service tos legal conditions"],
+].map(([n, href, w]) => ({ n, href, k: fold(`${n} ${w}`) }));
+// live first, then upcoming (soonest first), then finished (latest first)
+const evOrder = e => e.status === "live" ? 0 : e.status === "upcoming" ? 1 : 2;
+const evSort = (x, y) => evOrder(x) - evOrder(y) || (evOrder(x) === 1 ? x.start.localeCompare(y.start) : y.start.localeCompare(x.start));
 // 0: starts with the query, 1: a word starts with it, 2: contains it, -1: no match
 const qRank = (k, q) => k.startsWith(q) ? 0 : (" " + k).includes(" " + q) ? 1 : k.includes(q) ? 2 : -1;
 function hl(txt, q) {
@@ -9505,8 +9546,12 @@ function hl(txt, q) {
 }
 function searchResults(raw) {
   const q = fold(raw).trim().replace(/\s+/g, " ");
-  if (!q) return null;
   const X = searchIndex();
+  // an empty box (Ctrl+K, a click into search): the pages and the tournaments on now or next
+  if (!q) return { q, empty: true, teams: [], players: [], matches: [], go: QGO.filter(g => g.href[0] === "#"),
+    events: X.events.map(x => x.e).filter(e => e.status !== "finished").sort(evSort).slice(0, 4) };
+  const go = QGO.map(g => ({ g, r: qRank(g.k, q) })).filter(x => x.r >= 0).sort((x, y) => x.r - y.r).slice(0, 3).map(x => x.g);
+  const events = X.events.filter(x => qRank(x.k, q) >= 0).map(x => x.e).sort(evSort).slice(0, 4);
   const teams = X.teams.map(t => ({ t, r: (v => v < 0 ? 9 : v)(qRank(t.k, q)) }))
     .filter(x => x.r < 9).sort((x, y) => x.r - y.r || eloRank(x.t.n) - eloRank(y.t.n)).slice(0, 5).map(x => x.t.n);
   const nameRank = p => { const r = qRank(p.kn, q); return r < 0 ? 9 : r + 1; };   // a real-name hit ranks under a nickname hit
@@ -9519,15 +9564,18 @@ function searchResults(raw) {
   const matches = words.length ? X.matches.filter(x => words.every(w => x.k.includes(w)))
     // matches found by team name come before matches found only by event name
     .sort((x, y) => (words.every(w => y.tk.includes(w)) - words.every(w => x.tk.includes(w))) || band(x.m) - band(y.m) || (band(x.m) === 1 ? x.key.localeCompare(y.key) : y.key.localeCompare(x.key))).slice(0, 6).map(x => x.m) : [];
-  return { q, teams, players, matches };
+  return { q, teams, players, matches, events, go };
 }
 let qSel = -1;
 function renderSearch() {
   const inp = $("#q"), list = $("#qList");
   const R = searchResults(inp.value);
-  if (!R) { closeList(); return; }
   const opt = (href, label, body) => ({ href, label, body });
+  const evRow = e => opt(`#e-${e.slug}`, `${e.name}, tournament`, `<span class="qev">${IMG.events[e.slug] ? `<img src="${IMG.events[e.slug]}" alt="">` : ""}</span><span class="qm"><b>${hl(e.name, R.q)}</b><span>${esc(tzDates(e))}</span></span><span class="qr">${e.status === "live" ? `<span class="loss">Live</span>` : e.status === "upcoming" ? "Upcoming" : "Finished"}</span>`);
+  const goRow = g => opt(g.href, g.n, `<span class="qpl">${HI.arrow || ""}</span><span class="qm"><b>${hl(g.n, R.q)}</b></span><span class="qr">${g.href[0] === "!" ? "Open" : "Page"}</span>`);
   const groups = [
+    ["Go to", R.go.map(goRow)],
+    ["Tournaments", R.events.map(evRow)],
     ["Teams", R.teams.map(n => opt(`#t-${teamSlug(n)}`, `${n}, team`, `${logo(n)}<span class="qm"><b>${hl(n, R.q)}</b><span>${esc(T[n] ? eloLine(n) : ctxLine(n))}</span></span><span class="qr">Team</span>`))],
     ["Players", R.players.map(p => opt(phref(p.id), `${p.id}, ${p.team} (opens HLTV)`, `<span class="qpl">${ICON.user}</span><span class="qm"><b>${hl(p.id, R.q)}${p.coach ? ` <span class="dim">(coach)</span>` : ""}</b><span>${p.name ? `${hl(p.name, R.q)}, ` : ""}${esc(p.past ? `with ${p.team} at ${p.past}` : p.team)}</span></span>${logo(p.team, "sm")}`))],
     ["Matches", R.matches.map(m => {
@@ -9538,7 +9586,7 @@ function renderSearch() {
   let k = 0;
   list.innerHTML = groups.length ? groups.map(([h, xs], gi) => `<div class="qgrp" role="group" aria-labelledby="qg${gi}"><div class="qgh" id="qg${gi}" role="presentation">${h}</div>${xs.map(x =>
       `<div class="qopt" role="option" id="qo${k++}" data-href="${esc(x.href)}" aria-selected="false" aria-label="${esc(x.label)}">${x.body}</div>`).join("")}</div>`).join("")
-    : `<p class="qempty" role="presentation">Nothing matches "${esc(inp.value.trim())}". Try a team, a player's nickname or an event.</p>`;
+    : R.empty ? "" : `<p class="qempty" role="presentation">Nothing matches "${esc(inp.value.trim())}". Try a team, a player's nickname or an event.</p>`;
   list.hidden = false;
   inp.setAttribute("aria-expanded", "true");
   qSel = -1; inp.removeAttribute("aria-activedescendant");
@@ -9559,7 +9607,7 @@ function closeList() {
 function openSearch() {
   $("#top").classList.add("qon"); $("#qOpen").setAttribute("aria-expanded", "true");
   $("#q").focus();
-  if ($("#q").value) renderSearch();
+  renderSearch();
 }
 function closeSearch(clear) {
   closeList();
@@ -9571,12 +9619,14 @@ function closeSearch(clear) {
 function goSearch(opt) {
   const href = opt.dataset.href;
   closeSearch(true); $("#q").blur();
+  if (href === "!settings") { if (window.FO_ALERTS) window.FO_ALERTS.open(); return; }
+  if (href === "!privacy" || href === "!terms") { const a = document.querySelector(href === "!privacy" ? "[data-privacy]" : "[data-tos]"); if (a) a.click(); return; }
   if (/^https?:/i.test(href)) { const u = extHref(href, "hltv"); if (u) window.open(u, "_blank", "noopener"); return; }   // a player: HLTV only
   if (!href || href[0] !== "#") return;
   if (location.hash === href) route(); else location.hash = href.slice(1);
 }
 $("#q").addEventListener("input", renderSearch);
-$("#q").addEventListener("focus", () => { if ($("#q").value.trim()) renderSearch(); });
+$("#q").addEventListener("focus", renderSearch);   // an empty box lists the pages and the tournaments on now
 $("#q").addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if ($("#qList").hidden) renderSearch(); moveSel(e.key === "ArrowDown" ? 1 : -1); }
   else if (e.key === "Enter") {

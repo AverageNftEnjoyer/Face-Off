@@ -1199,6 +1199,36 @@ def event_colors(logos):
 PAIR_DIR = "pairs"   # the matchup grids, one file per team 1, next to the page
 
 
+SHOWCASE_N = 5          # Home's example matchups: a fixed count, so the page grows by nothing
+SHOWCASE_POOL = 8       # drawn from the most-played teams among the top SHOWCASE_TOP
+SHOWCASE_TOP = 12
+
+
+def showcase_pairs(data):
+    """Home's example matchups for when no match is coming up: the SHOWCASE_POOL teams with the
+    most S/A series among the top SHOWCASE_TOP of the ranking, paired by how often they have met
+    (then by rank): every pool team once first, then no team in more than two; better-ranked first. A rule, not names, so it
+    follows the ranking. -> [[team 1, team 2], ...], at most SHOWCASE_N, each in DATA.pairs."""
+    from itertools import combinations
+    teams, h2h, grid = data["teams"], data.get("h2h") or {}, data["pairs"]
+    top = [t for t, v in teams.items() if v.get("rank") and v["rank"] <= SHOWCASE_TOP]
+    pool = sorted(top, key=lambda t: (-(teams[t].get("series") or 0), teams[t]["rank"]))[:SHOWCASE_POOL]
+    met = lambda a, b: len(h2h.get(f"{a}|{b}") or h2h.get(f"{b}|{a}") or [])
+    cand = sorted((tuple(sorted(p, key=lambda t: teams[t]["rank"])) for p in combinations(pool, 2)),
+                  key=lambda p: (-met(*p), teams[p[0]]["rank"] + teams[p[1]]["rank"], p))
+    out, used = [], defaultdict(int)
+    for cap in (1, 2):      # first give every pool team a matchup, then fill the rest
+        for a, b in cand:
+            if len(out) == SHOWCASE_N:
+                return out
+            if [a, b] in out or used[a] >= cap or used[b] >= cap or f"{a}|{b}" not in grid:
+                continue
+            out.append([a, b])
+            used[a] += 1
+            used[b] += 1
+    return out
+
+
 def pair_shards(data, out_dir):
     """Move the matchup grids out of the page: DATA.pairs (every rated pair today) and
     DATA.epairs (each tournament's own grid) are written to
@@ -1226,6 +1256,10 @@ def pair_shards(data, out_dir):
                 keep_e[e["slug"]][k] = epairs[e["slug"]][k]
             elif k in pairs:
                 keep_p[k] = pairs[k]
+    # Home's example matchups open with no fetch: their calls stay inline too (SHOWCASE_N, fixed)
+    data["showcase"] = showcase_pairs(data)
+    for a, b in data["showcase"]:
+        keep_p[f"{a}|{b}"] = pairs[f"{a}|{b}"]
     grids = {"": pairs} | {ev: g for ev, g in epairs.items()}
     ver = hashlib.sha1(json.dumps(grids, sort_keys=True, separators=(",", ":"),
                                   ensure_ascii=False).encode("utf-8")).hexdigest()[:12]

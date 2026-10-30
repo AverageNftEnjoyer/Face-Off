@@ -18,7 +18,7 @@ Nothing here is implemented yet: this is the list to go through and decide on.
 | 5 | Undo toasts | Partial | Replace the native `confirm()` on "Clear picks" (8494) with an undo toast; maybe "Reset filters" (8495) | S |
 | 7 | Pre-rendering | **Done 2026-10-29** (warm team pages and Home's chooser on hover / focus / touch) | Warm JSON shards on link hover/focus (`ctxLoad` / `pairFile` / `simLoad` already dedupe), skip on `saveData` | S |
 | 6 | Stale-while-revalidate | **Done 2026-10-29** (notes API); versioning `sim/` + `ctx/` deferred to HANDOFF item 9 | Add an SWR window to the notes API cache header (`api/notes_api.py` 59-60); give `sim/` and `ctx/` content-hashed names like `pairs/` | S |
-| 3 | Command menu | Mostly done | Ctrl+K search exists; add "Go to / Actions" and Tournaments groups and an empty-query list (~40 lines) | S |
+| 3 | Command menu | **Done 2026-10-30** (Tournaments and Go-to groups, empty-box list, no row highlight) | Ctrl+K search exists; add "Go to / Actions" and Tournaments groups and an empty-query list (~40 lines) | S |
 | 9 | View transitions | **Done 2026-10-29** (page changes cross-fade, header still) | Optional cross-fade on `route()` inside `go()` (9100); polish only | S |
 | 8 | BlurHash placeholders | **Done 2026-10-29** as a colour tint: map tiles show the map's average colour while the picture loads (`data/raw/media/maps/tints.json`); banners already had their logo colour | Only a CSS dominant-colour background on map tiles (`mapBg`, 4562) and event banners (reuse `IMG.evcolor`) | S |
 | 17 | Balanced headlines | **Already done** (nothing added) | `h1-h3` balanced (line 89); optionally `.tz-ttl b` and `text-wrap: pretty` on short paragraphs | S |
@@ -37,7 +37,7 @@ Nothing here is implemented yet: this is the list to go through and decide on.
 3. **Bigger polish, decide one by one:** phone bottom sheets (#10), hover prefetch (#7), command-menu groups (#3), view transitions (#9), SWR / hashed `sim/` + `ctx/` (#6).
 4. **Park:** #2, #8, #15, #16, #17, #18, #19, #20.
 
-**Status 2026-10-30: review complete.** Done: #1, #3 (hover fix only), #4, #5, #6, #7, #8, #9, #10, #11, #12, #13, #14. Already done before the review: #16, #17. Later with accounts (`docs/security/README.md`): #2, #15, #19. Won't do: #18. Not needed now: #20. Open: the rest of #3 (Tournaments and Go-to groups in search), `sim/` + `ctx/` versioning (HANDOFF item 9).
+**Status 2026-10-30: review complete.** Done: #1, #3 (hover fix only), #4, #5, #6, #7, #8, #9, #10, #11, #12, #13, #14. Already done before the review: #16, #17. Later with accounts (`docs/security/README.md`): #2, #15, #19. Won't do: #18. Not needed now: #20. #3 finished 2026-10-30. Open: `sim/` + `ctx/` versioning (HANDOFF item 9).
 
 ---
 
