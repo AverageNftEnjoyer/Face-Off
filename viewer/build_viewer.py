@@ -358,6 +358,36 @@ def hltv_profiles(path=None):
 
 
 SITE_BG = "data/raw/media/backgrounds/site-background.webp"   # page background, repo-relative
+# The link-preview card (X, Discord, iMessage, Slack read og:image / twitter:image from the page head):
+# 1200 x 630, published as img/<hash>.png like any image, so a new card gets a new address no cache
+# holds. A preview needs an absolute address, so the site's canonical origin (www redirects to it).
+OG_CARD = "data/raw/media/og/faceoff-card.png"
+SITE_ORIGIN = "https://faceoffcs.com"
+OG_TITLE = "Faceoff Analytics"
+OG_DESC = "CS2 match predictions: win chances, predicted scores and map vetoes for every S- and A-tier match."
+
+
+def og_tags(card_url):
+    """The <head> tags for link previews: description, Open Graph and the X large-image card.
+    card_url: the card's img/<hash>.png (None when the file is missing: no image tags)."""
+    from html import escape
+    e = lambda s: escape(s, quote=True)
+    tags = [f'<meta name="description" content="{e(OG_DESC)}">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:site_name" content="{e(OG_TITLE)}">',
+            f'<meta property="og:title" content="{e(OG_TITLE)}">',
+            f'<meta property="og:description" content="{e(OG_DESC)}">',
+            f'<meta property="og:url" content="{SITE_ORIGIN}/">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            f'<meta name="twitter:title" content="{e(OG_TITLE)}">',
+            f'<meta name="twitter:description" content="{e(OG_DESC)}">']
+    if card_url:
+        img = f"{SITE_ORIGIN}/{card_url}"
+        tags += [f'<meta property="og:image" content="{img}">', '<meta property="og:image:type" content="image/png">',
+                 '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+                 '<meta property="og:image:alt" content="Faceoff Analytics: CS2 match predictions">',
+                 f'<meta name="twitter:image" content="{img}">']
+    return "\n".join(tags)
 
 VMAPS = []                    # map names referenced by the coded BO1 / BO5 vetoes
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -1334,6 +1364,7 @@ def main(out_path):
         "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
     }
     fonts = font_faces(imw)
+    og = og_tags(imw.url(OG_CARD) if os.path.exists(os.path.join(ROOT, OG_CARD)) else None)
     pruned = imw.prune()
     shards = pair_shards(data, out_dir)
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
@@ -1348,7 +1379,8 @@ def main(out_path):
                                "/*__RESULTS__*/null": js_json(bundle["results"]),
                                "/*__META__*/null": js_json(meta, ascii_only=True),
                                "/*__NOTES__*/null": js_json(notes),
-                               "<!--__FONTS__-->": fonts},
+                               "<!--__FONTS__-->": fonts,
+                               "<!--__OG__-->": og},
                          # last: the policy hashes the inline scripts exactly as they are written (DATA included)
                          "<!--__CSP__-->", lambda page: csp_meta(page, local=os.path.basename(out_dir) != "public"))
     os.makedirs(out_dir, exist_ok=True)
