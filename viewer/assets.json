@@ -5334,6 +5334,11 @@
    "path": "data/raw/media/teams/prestige-esport.png",
    "dark_path": "data/raw/media/teams/prestige-esport.png"
   },
+  "Procyon Team": {
+   "file": "Procyon Team 2025 allmode.png",
+   "path": "data/raw/media/teams/procyon-team.png",
+   "dark_path": "data/raw/media/teams/procyon-team.png"
+  },
   "QUAZAR": {
    "file": "QUAZAR.GG allmode.png",
    "path": "data/raw/media/teams/quazar.png",
@@ -5433,6 +5438,11 @@
    "file": "Take Flyte 2025.png",
    "path": "data/raw/media/teams/take-flyte.png",
    "dark_path": "data/raw/media/teams/take-flyte.png"
+  },
+  "Team ACES": {
+   "file": "Team ACES darkmode.png",
+   "path": "data/raw/media/teams/team-aces-light.png",
+   "dark_path": "data/raw/media/teams/team-aces-dark.png"
   },
   "Team Abyssal": {
    "file": "Team Abyssal darkmode.png",
