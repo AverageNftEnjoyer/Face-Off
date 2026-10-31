@@ -4804,6 +4804,11 @@
    "path": "data/raw/media/teams/brute-light.png",
    "dark_path": "data/raw/media/teams/brute-dark.png"
   },
+  "BTH E-Sports": {
+   "file": "BTH E-Sports allmode.png",
+   "path": "data/raw/media/teams/bth-e-sports.png",
+   "dark_path": "data/raw/media/teams/bth-e-sports.png"
+  },
   "Back to Back": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/back-to-back.png",
@@ -5043,6 +5048,11 @@
    "file": "HyperSpirit 2024 allmode.png",
    "path": "data/raw/media/teams/hyperspirit.png",
    "dark_path": "data/raw/media/teams/hyperspirit.png"
+  },
+  "Hacha Esports": {
+   "file": "Hacha eSports allmode.png",
+   "path": "data/raw/media/teams/hacha-esports.png",
+   "dark_path": "data/raw/media/teams/hacha-esports.png"
   },
   "Haunted House": {
    "file": "data/team_logos.json",
