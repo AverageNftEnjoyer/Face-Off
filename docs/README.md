@@ -7,7 +7,7 @@ and list them here.
 | Folder | What is in it |
 |---|---|
 | [`HANDOFF.md`](HANDOFF.md) | Current state, decisions, next steps: read first in a new session |
-| [`live-edge/`](live-edge/) | Model vs Polymarket (beta): the plan, one doc per finished sub-prompt, the Terms research |
+| [`live-edge/`](live-edge/) | Model vs Polymarket: the plan, one doc per finished sub-prompt, the live engine and the public Market tab, the Terms research |
 | [`research/`](research/) | Experiments and their findings, including closed branches; one doc per study, dated |
 | [`security/`](security/) | The 20-item security audit (2026-10-27): [README](security/README.md) has the status of each item and **the rules the user system must follow from day one**; one report per item |
 | [`architecture/`](architecture/) | Decision records (ADRs) and design contracts: data planes, context plane, prediction ledger |
@@ -25,7 +25,9 @@ and list them here.
 - [b-market-mapping.md](live-edge/b-market-mapping.md): B, Polymarket markets mapped to Faceoff matches (done, merged)
 - [b-coverage-2026-10-26.md](live-edge/b-coverage-2026-10-26.md): B's first coverage report
 - [c-market-recording.md](live-edge/c-market-recording.md): C, every mapped market's books and closing window recorded in Neon (built, awaiting push)
-- [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta, open questions for counsel
+- [d-engine.md](live-edge/d-engine.md): D/E, the always-on live engine on AWS Lightsail (design, request budget, Neon cost, deploy steps)
+- [g-market-tab.md](live-edge/g-market-tab.md): G (amended 2026-11-02), the public Market tab on a matchup
+- [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta and the public Market tab, open questions for counsel
 
 **Research** (`research/`)
 - [ml-rebuild-plan-2026-10-26.md](research/ml-rebuild-plan-2026-10-26.md): **the plan in force**: rebuild the model with machine learning, player data and the market price as inputs (decided by Jack)

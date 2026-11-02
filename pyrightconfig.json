@@ -10,6 +10,8 @@
     "api",
     "db",
     "context",
-    "ledger"
+    "ledger",
+    "edge",
+    "engine"
   ]
 }

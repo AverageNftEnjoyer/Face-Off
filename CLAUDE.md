@@ -95,6 +95,12 @@ square of the team count.
   `_beta.check` (later the session), `no-store`, never from a client-sent flag
   or id, and never in the page or a lazy file. Prices, plans and entitlements
   are decided on the server. `checks/public_files.py` enforces the page side.
+- Market prices are public (Jack, 2026-11-02) but never inlined or written as a
+  lazy file (they grow with time): the Market tab fetches them from the live
+  engine (`engine/`, `live.faceoffcs.com`), which serves from memory, keeps the
+  same header rules (`checks/header_trust.py` rule 10) and is the page's only
+  call to another host of ours. The page holds only `DATA.mkt` (which matches
+  are mapped; identity, no prices or tokens).
 - Nothing the page loads comes from another site, and every inline script is
   covered by the Content-Security-Policy hash the build writes (`checks/page_smoke.py`).
   No inline event handlers (`onclick=`), `eval` or `javascript:` URLs. A new third

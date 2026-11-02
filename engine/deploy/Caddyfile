@@ -1,0 +1,24 @@
+# Caddy in front of the live engine on the Lightsail instance (docs/live-edge/d-engine.md).
+# Installed by engine/deploy/deploy.sh to /etc/caddy/Caddyfile. Caddy gets and renews the TLS
+# certificate for live.faceoffcs.com by itself (automatic HTTPS: ports 80 and 443 open, the DNS A
+# record pointing at this instance's static IP) and forwards to the engine on 127.0.0.1:8080.
+# No `log` directive: Caddy writes no access log, so no visitor address is kept (Privacy Policy).
+{
+	admin off
+}
+
+live.faceoffcs.com {
+	encode gzip
+	request_body {
+		max_size 1KB
+	}
+	reverse_proxy 127.0.0.1:8080 {
+		# the address Caddy accepted the connection from; replaces any value a client sent.
+		# The engine reads it only from a loopback peer and only to pick a rate-limit bucket
+		# (engine/live_http.py, checks/header_trust.py ENGINE_HEADERS).
+		header_up X-Faceoff-Client-IP {remote_host}
+	}
+	header {
+		-Server
+	}
+}

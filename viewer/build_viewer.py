@@ -49,6 +49,7 @@ import events as E  # noqa: E402
 import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
 import notes_data as ND  # noqa: E402  (the page's copy of the matchup notes)
 import predictor as pr  # noqa: E402
+import ledger_contract as LC  # noqa: E402  (match_key: the identity market_map is keyed by)
 import lineup_features as LF  # noqa: E402  (data/lineups.json reader)
 import roster_flags as RF  # noqa: E402
 import stats_build as SB  # noqa: E402  (data.stats: records, maps, sides, eras, players)
@@ -268,6 +269,11 @@ def font_faces(imw):
 CSP_CONNECT = ("'self'", "https://discord.com", "https://discordapp.com", "https://ptb.discord.com",
                "https://canary.discord.com")
 CSP_LOCAL = ("http://127.0.0.1:*", "http://localhost:*")   # the ?notesapi= dev override, local builds only
+# The live engine (engine/live_engine.py, docs/live-edge/d-engine.md): the Market tab fetches its prices
+# from this origin, set at build time by FACEOFF_LIVE_ORIGIN (Vercel env). Only this host (named in the
+# Privacy Policy, approved in checks/page_smoke.ALLOWED_ORIGINS) or, in a local build, a localhost port.
+LIVE_ORIGIN = "https://live.faceoffcs.com"
+LIVE_LOCAL = re.compile(r"http://(?:127\.0\.0\.1|localhost):\d{2,5}")
 INLINE_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 # Escapes for JSON inlined into a <script>: with no raw < > & in the data, a scraped string can
 # never close the script ("</script"), open an HTML comment that hides the real end ("<!--<script")
@@ -299,11 +305,12 @@ def fill_template(tpl, fills, csp_marker, csp):
     return "".join(parts)
 
 
-def csp_meta(html, local=False):
-    """The <meta> policy for this page: the hashes of its inline scripts, exactly as written."""
+def csp_meta(html, local=False, live=""):
+    """The <meta> policy for this page: the hashes of its inline scripts, exactly as written;
+    `live` (live_origin) is added to connect-src when set."""
     hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii")
                       for body in INLINE_SCRIPT.findall(html))
-    connect = " ".join(CSP_CONNECT + (CSP_LOCAL if local else ()))
+    connect = " ".join(CSP_CONNECT + (CSP_LOCAL if local else ()) + ((live,) if live and not LIVE_LOCAL.fullmatch(live) else ()))
     policy = ("default-src 'none'; "
               f"script-src 'self' {hashes}; "
               "style-src 'self' 'unsafe-inline'; "
@@ -1317,6 +1324,67 @@ def pair_shards(data, out_dir):
     return {"version": ver, "files": files, "bytes": total, "largest": largest}
 
 
+def live_origin(local):
+    """The engine origin the Market tab calls (FACEOFF_LIVE_ORIGIN), "" when unset (the tab then shows
+    its no-data state). Anything but LIVE_ORIGIN (or a localhost port in a local build) fails the build:
+    the page may only call a host the Privacy Policy names."""
+    v = (os.environ.get("FACEOFF_LIVE_ORIGIN") or "").strip().rstrip("/")
+    if not v or v == LIVE_ORIGIN or (local and LIVE_LOCAL.fullmatch(v)):
+        return v
+    raise SystemExit(f"FACEOFF_LIVE_ORIGIN must be {LIVE_ORIGIN} (or a localhost port in a local build); "
+                     "a new host needs build_viewer.LIVE_ORIGIN, page_smoke.ALLOWED_ORIGINS and the Privacy Policy")
+
+
+PM_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,119}")
+
+
+def market_rows():
+    """market_map's mapped rows for upcoming and in-play matches (queries.market_site_index), read
+    with the build's read-only DATABASE_URL. [] when no database is configured, when
+    FACEOFF_MARKET_INDEX=off, or when Neon cannot be reached: the build never fails on it."""
+    if (os.environ.get("FACEOFF_MARKET_INDEX") or "").lower() == "off":
+        return []
+    import pgconn
+    import queries
+    if not pgconn.configured():
+        return []
+    try:
+        conn = pgconn.connect(timeout=10, retry_wait=3)
+        try:
+            conn.read_only = True
+            return queries.market_site_index(conn=conn)
+        finally:
+            conn.close()
+    except Exception as e:  # noqa: BLE001  (a missing table, a sleeping or unreachable Neon: no index)
+        msg = pgconn.redact(f"{type(e).__name__}: {e}")[:300]
+        print(f"market index: not read ({msg}); the Market tab is hidden in this build")
+        return []
+
+
+def market_index(events, rows, origin):
+    """DATA.mkt: which page matches have a mapped Polymarket market, so the Market tab appears only
+    there and the page never guesses. {"o": engine origin or "", "m": {page match id: {"k": match_key,
+    "ev": Polymarket event slug (the source link), "n": [kinds]}}}. Identity only, never a price or a
+    token (prices change every second and grow with time: the tab fetches them from the engine).
+    Growth: per upcoming or in-play mapped match (market_map maps 14 days ahead; finished matches are
+    dropped), ~100 bytes each: ~150 matches at most today, ~15 KB, bounded by the horizon, never by
+    history."""
+    by_key = {k: m for k, _e, m in LC.bundle_match_keys(events)}
+    out = {}
+    for r in rows:
+        m = by_key.get(r.get("match_key"))
+        kind = r.get("market_kind")
+        if not m or m.get("finished") or not (kind == "series" or re.fullmatch(r"map[1-9]", kind or "")):
+            continue
+        ev = r.get("pm_event_slug") or ""
+        ent = out.setdefault(m["id"], {"k": r["match_key"], "ev": ev if PM_SLUG.fullmatch(ev) else "", "n": []})
+        if kind not in ent["n"]:
+            ent["n"].append(kind)
+    for ent in out.values():
+        ent["n"].sort(key=lambda k: (k != "series", k))
+    return {"o": origin, "m": out}
+
+
 def main(out_path):
     # --- bundle contract -----------------------------------------------------
     # The viewer renders EXCLUSIVELY from viewer/data-bundle.json (schema:
@@ -1367,6 +1435,11 @@ def main(out_path):
     og = og_tags(imw.url(OG_CARD) if os.path.exists(os.path.join(ROOT, OG_CARD)) else None)
     pruned = imw.prune()
     shards = pair_shards(data, out_dir)
+    local = os.path.basename(out_dir) != "public"
+    live = live_origin(local)
+    data["mkt"] = market_index(events, market_rows(), live)
+    print(f"market index: {len(data['mkt']['m'])} matches with a mapped market, "
+          f"{len(json.dumps(data['mkt'], separators=(',', ':')))} bytes; engine origin {live or 'not set'}")
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     drift_check(tpl, bundle)
     blob = js_json(data)
@@ -1382,7 +1455,7 @@ def main(out_path):
                                "<!--__FONTS__-->": fonts,
                                "<!--__OG__-->": og},
                          # last: the policy hashes the inline scripts exactly as they are written (DATA included)
-                         "<!--__CSP__-->", lambda page: csp_meta(page, local=os.path.basename(out_dir) != "public"))
+                         "<!--__CSP__-->", lambda page: csp_meta(page, local=local, live=live))
     os.makedirs(out_dir, exist_ok=True)
     # a static copy of the notes snapshot under notes/<inputs_version>/ (a core file and
     # one file per quarter of history): api/notes_api.py falls back to it when the

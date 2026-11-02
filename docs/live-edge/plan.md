@@ -153,3 +153,26 @@
 - Secrets live in environment variables or the deploy host's secret store. No secret ever lands in the repo, a prompt file, or a log.
 - The live endpoint rate-limits its own callers. One abusive client cannot turn the endpoint into a Neon or provider bill.
 - Sub-prompt D's deliverable now includes all of the above: supervisor config, health endpoint plus alerting, stale-state fallback, and the in-memory fan-out design. Sub-prompt E's poller inherits the API discipline rules in this section.
+
+## 9. Amendment, 2026-11-02 (owner decisions, Jack)
+
+These supersede the 2026-10-26 decision that market prices never reach the site, and, for market
+prices only, the beta-only display rule of sections 3 and 5 (Sub-prompt G):
+
+1. **Market prices are public.** Polymarket prices for mapped matches are shown to every visitor in a
+   "Market" tab on a matchup (Home's court, match pages, so a tournament's matches), beside the model's
+   published chance and the gap in points, in gap language with "do your own research", the look-back
+   result (the market beat the model pre-match: log loss 0.6015 vs 0.6243, so a gap is not a signal),
+   attribution, no affiliation and responsible-gambling help. In play the model's number is labelled
+   pre-match and not comparable, with no gap (section 3 still holds). No trade buttons, no affiliate
+   links, no pre-filled orders, no alerts (section 6 still holds). Spec: `g-market-tab.md`.
+2. **Freshness from an always-on engine** (Sub-prompts D and E together), on **AWS Lightsail** in
+   us-east-2 (Neon's region), about $5 a month, writing to Neon: `d-engine.md`. It polls CLOB `/books`
+   rather than the websocket (reasons and the request budget in `d-engine.md`).
+3. **Polymarket's Terms of Use could not be read** (polymarket.com is not reachable from the build
+   sandbox, and docs.polymarket.com has no legal text). Jack decided to show the data publicly anyway,
+   relying on the public, keyless Gamma / CLOB API. This is an owner decision, **not a confirmed
+   permission**; the site's Terms give attribution and state no affiliation, and claim nothing more.
+4. The beta gate (`api/_beta.py`, `api/edge_api.py`, `#beta`) stays for future gated features. The
+   Sub-prompt F gate (the model must beat the market) still governs any "edge" claim and alerts; the
+   public tab makes no such claim.

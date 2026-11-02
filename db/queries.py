@@ -928,3 +928,44 @@ def market_history_due(hours_back=48, before_hours=6, after_hours=1, limit=40, c
                     f"ORDER BY 6, 1, 2 LIMIT %(limit)s",
                     {"back": hours_back, "before": before_hours, "after": after_hours, "limit": limit})
         return [dict(zip(_MAPPED_KEYS, r)) for r in cur.fetchall()]
+
+
+# ---- the live engine and the site build (Live Edge D/E, engine/live_engine.py; owner decision 2026-11-02) ----
+ENGINE_TARGET_KEYS = ("match_key", "market_kind", "match_id", "event_slug", "team_a", "team_b", "best_of",
+                      "pm_event_slug", "pm_market_id", "token_a", "token_b", "fee_schedule", "start")
+ENGINE_TARGET_LIMIT = 2000        # rows a read returns at most (1 + best-of per match: ~400 matches)
+
+
+def market_engine_targets(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT, conn=None):
+    """The live engine's mapping: mapped markets whose scheduled start (Polymarket's, else
+    Faceoff's) is within the last `hours_back` hours or the next `days_ahead` days, with what the
+    engine polls (both tokens) and serves (teams, event, fee schedule): [{ENGINE_TARGET_KEYS}] by
+    start, at most `limit`. Reads only those rows (index market_map_mapped_start). Grows per
+    upcoming mapped match (market_map maps 14 days ahead), never with history.
+
+    SQL: SELECT <cols> FROM market_map m WHERE status = 'mapped' AND COALESCE(pm_start, match_start)
+    BETWEEN now() - back AND now() + ahead ORDER BY start, match_key, market_kind LIMIT n."""
+    start = "COALESCE(m.pm_start, m.match_start)"
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT m.match_key, m.market_kind, m.match_id, m.event_slug, m.team_a, m.team_b, m.best_of, "
+                    f"m.pm_event_slug, m.pm_market_id, m.token_a, m.token_b, m.fee_schedule, {start} "
+                    f"FROM market_map m WHERE m.status = 'mapped' "
+                    f"AND {start} BETWEEN now() - make_interval(hours => %s) AND now() + make_interval(days => %s) "
+                    f"ORDER BY 13, 1, 2 LIMIT %s", (hours_back, days_ahead, limit))
+        return [dict(zip(ENGINE_TARGET_KEYS, r)) for r in cur.fetchall()]
+
+
+def market_site_index(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT, conn=None):
+    """The site build's market index (viewer/build_viewer.py market_index): which upcoming or
+    in-play matches have a mapped market, and of which kinds. Identity only: no token, no price.
+    -> [{match_key, market_kind, pm_event_slug}] by start, at most `limit` (index
+    market_map_mapped_start). Grows per upcoming mapped match, bounded by market_map's 14-day horizon.
+
+    SQL: SELECT match_key, market_kind, pm_event_slug FROM market_map m WHERE status = 'mapped' AND
+    COALESCE(pm_start, match_start) BETWEEN now() - back AND now() + ahead ORDER BY start LIMIT n."""
+    start = "COALESCE(m.pm_start, m.match_start)"
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT m.match_key, m.market_kind, m.pm_event_slug FROM market_map m WHERE m.status = 'mapped' "
+                    f"AND {start} BETWEEN now() - make_interval(hours => %s) AND now() + make_interval(days => %s) "
+                    f"ORDER BY {start}, 1, 2 LIMIT %s", (hours_back, days_ahead, limit))
+        return [{"match_key": r[0], "market_kind": r[1], "pm_event_slug": r[2]} for r in cur.fetchall()]

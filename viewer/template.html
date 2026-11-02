@@ -3896,6 +3896,37 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
 }
 @container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
+/* Market tab: one plain grid (market | team 1 | team 2), hairlines only; notes under it in small type */
+.mk-tab { container-type: inline-size; display: grid; gap: .75rem; align-content: start; min-width: 0; }
+.mk-g { display: grid; grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.mk-g > div { padding: .6rem .7rem; border-bottom: 1px solid var(--line); min-width: 0; }
+.mk-hd { display: flex; align-items: center; gap: .45rem; color: var(--dim); font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.mk-hd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-hd.a span { color: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-hd.b span { color: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-k { display: grid; align-content: start; gap: .15rem; }
+.mk-k b { font-stretch: 75%; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; }
+.mk-k b small { font-size: .72rem; color: var(--dim); font-weight: 600; }
+.mk-k span { color: var(--dim); font-size: .72rem; }
+.mk-st { font-style: normal; color: var(--amber); font-weight: 600; }
+.mk-c { display: grid; align-content: start; gap: .2rem; }
+.mk-px { font-stretch: 75%; font-weight: 700; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mk-px.none { color: var(--dim); }
+.mk-sub { font-size: .72rem; color: var(--dim); line-height: 1.35; }
+.mk-mod { font-size: .76rem; line-height: 1.35; }
+.mk-mod i { font-style: normal; color: var(--dim); }
+.mk-x { grid-column: span 2; color: var(--dim); font-size: .8rem; }
+.mk-live { font-size: .8rem; color: var(--amber); }
+.mk-notes { display: grid; gap: .3rem; font-size: .72rem; line-height: 1.45; color: var(--dim); }
+.mk-notes a { color: var(--text); }
+.mk-notes a:hover { text-decoration: underline; }
+.mk-notes .nw { white-space: nowrap; }
+@container (max-width: 560px) {   /* phones: the market's name over its two prices */
+  .mk-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mk-g .mk-hd.k { display: none; }
+  .mk-g > .mk-k { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; border-bottom: 0; padding-bottom: 0; }
+  .mk-g > div { padding: .5rem .45rem; }
+  .mk-px { font-size: 1.3rem; }
+}
 /* the matchup court sizes its logos, names and big percentages by its own width (container units), not
    the window's: on a laptop the court is ~800-1000px wide and window-sized type spilled out of each side,
    the percentage under the middle bar and the text under team 2's logo. Phones keep their own layout. */
@@ -4073,7 +4104,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
+      <p class="tos-eff">Effective November 2, 2026 · Last updated November 2, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4086,7 +4117,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>"Content" means any data, statistic, rating, ranking, Elo figure, probability, win chance, pick, scoreline, simulation, map or veto projection, note, summary, chart, text, image or other material on or through the Service. "Prediction" means any forward-looking statement or estimate about a match, map, series, tournament, team or player. "Third-Party Content" means Content that originates with, or is derived from, a source other than us. "AI Output" means any text or answer generated in whole or in part by an automated language model. "Market Data" means prices, quotes, order book figures, volumes and similar information about a third-party prediction market or exchange (for example Polymarket), shown as we received it from that third party. "Model Comparison" means any Content that shows a Faceoff model estimate beside Market Data, or a figure derived from both, such as a difference, a gap measured against the model's uncertainty, or an alert that such a gap exists. "Beta Features" means features we make available only to people we invite, and a "Beta Key" is the access key we give an invited person.</p>
 
       <h3>3. Who may use the Service</h3>
-      <p>There is no minimum age to view the Service, and it is free. If you are under the age of legal majority where you live, a parent or legal guardian should review these Terms with you, and by letting you use the Service they agree to them on your behalf. No one may use any Content to gamble if they are under the minimum legal gambling age where they are located (21 in many places, including Pennsylvania), or anywhere gambling is not lawful for them. Beta Features have their own age requirement (Section 5A). You may not use the Service where doing so is prohibited by law, or if you have been barred from it.</p>
+      <p>There is no minimum age to view the Service, and it is free. If you are under the age of legal majority where you live, a parent or legal guardian should review these Terms with you, and by letting you use the Service they agree to them on your behalf. No one may use any Content to gamble if they are under the minimum legal gambling age where they are located (21 in many places, including Pennsylvania), or anywhere gambling is not lawful for them. Market Data and Model Comparisons are meant for adults (Section 5), and Beta Features have their own age requirement (Section 5A). You may not use the Service where doing so is prohibited by law, or if you have been barred from it.</p>
 
       <h3>4. What the Service is, and what it is not</h3>
       <p><b>Information and entertainment only.</b> The Service publishes the output of an automated statistical model built from historical Counter-Strike 2 results and related public data. Every Prediction is an estimate of likelihood, not a statement of fact, a promise, an endorsement or a recommendation to take any action.</p>
@@ -4095,22 +4126,25 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Simulations are not predictions.</b> The matchup simulator and any "what-if" figures are hypothetical. They may combine data from different tiers and periods. Where the Service labels a figure as a simulation, low confidence, thin data or similar, the figure is especially unreliable.</p>
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
-      <h3>5. Analytics only; your use of the information</h3>
-      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches and, for invited beta testers only, Model Comparisons (Section 5A). It does not accept, place, route, broker, match or settle any wager, trade or order. It does not hold, receive or move anyone's money, and it does not send you to any place to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
-      <p>A Model Comparison, including any difference, gap or alert, is information for review. It is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between a model estimate and a market price can come from an error in our model or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models performed in the past describes the past only.</p>
+      <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
+      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them) and a Model Comparison (our model's published chance beside the market's price, and the difference in percentage points). Once a match has started, the model's figure is a pre-match estimate and is labelled as not comparable with a live price.</p>
+      <p>The Service does not accept, place, route, broker, match or settle any wager, trade or order. It has no trade or order buttons and no affiliate links, and it does not pre-fill or start an order anywhere. It does not hold, receive or move anyone's money. Where the Service links to a market's own page, it does so only to name the source of the Market Data, not to send you there to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
+      <p>Market Data and Model Comparisons are meant for adults. Do not use them if you are under 18, or under the minimum legal age for wagering or for trading on prediction markets where you are located, whichever is higher.</p>
+      <p>A Model Comparison, including any difference, gap or alert, is information for review. It is not a measure of value: on past matches the market's last price before the start was, on average, more accurate than our model, so a gap between them is not a signal. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between a model estimate and a market price can come from an error in our model or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models performed in the past describes the past only. Do your own research.</p>
       <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, to trade on any prediction market or exchange, or to take part in any contest, whether or not that decision was based on the Content.</p>
       <p>Wagering and prediction markets are restricted or prohibited in many places, may be limited by age, and their legal status is disputed and changing, including between U.S. federal and state authorities. A market whose prices the Service shows may not be available to you where you are: at the time of writing, Polymarket's own documentation lists the United States, the United Kingdom and many other countries among the places where its international platform does not accept new positions. You are responsible for knowing and complying with the laws and age limits that apply to you and with the market's own terms, and you must not use the Service, or any Content, where doing so would break them.</p>
       <p>If gambling is causing harm to you or someone you know, free and confidential help is available at 1-800-GAMBLER (U.S.) and ncpgambling.org.</p>
 
       <h3>5A. Beta Features</h3>
+      <p>We may offer some features, now or in the future, only as Beta Features. Market Data and Model Comparisons in the Market tab are not Beta Features: they are shown to every visitor under Section 5.</p>
       <p>Beta Features are offered only to people we invite and give a Beta Key. They are unfinished, may be wrong or unavailable, and may change or stop at any time without notice. A Beta Key is personal to the person we gave it to: do not share, publish or sell it, and do not let anyone else use it. We may revoke any Beta Key at any time, for any reason, and access ends when it is revoked.</p>
-      <p>You may use Beta Features only if you are at least 18 years old and at least the minimum legal age for wagering, and for trading on prediction markets, where you are located, whichever is higher, and only where Model Comparisons are lawful for you to receive.</p>
+      <p>You may use Beta Features only if you are at least 18 years old and at least the minimum legal age for wagering, and for trading on prediction markets, where you are located, whichever is higher, and only where the Beta Feature is lawful for you to receive.</p>
       <p>Everything in these Terms that applies to Content applies to Beta Features, including Sections 4, 5, 6, 17, 18, 19 and 20.</p>
 
       <h3>6. Data, sources and accuracy</h3>
       <p>Content is compiled automatically, much of it from third parties, and may be incomplete, delayed, outdated, mis-attributed, mis-parsed or simply wrong. Examples include match results, schedules, start times, formats, rosters, stand-ins, map pools, rankings and team names.</p>
       <p>We do not verify Third-Party Content and make no promise that any Content is accurate, complete, current or fit for any purpose. We have no duty to correct, update or keep any Content available. Match times and statuses may be inaccurate, so check official sources before relying on them. Rankings, ratings and Elo figures are our own model's calculations. They are not official rankings of any tournament organizer, league, publisher or rights holder.</p>
-      <p>Market Data comes from third parties as they publish it and may be delayed, incomplete, thin (few or small offers), matched to the wrong match or market, or wrong. It is shown as it was when we last received it. We do not guarantee that any price was available, or available in any amount, at any time, and Market Data may not reflect the fees, limits or rules that apply to you.</p>
+      <p>Market Data comes from third parties as they publish it and may be delayed, incomplete, thin (few or small offers), matched to the wrong match or market, or wrong. It is shown as it was when we last received it, with the time of that update; we refresh it every few seconds while a match is in play and less often before, and we mark it stale when it is older than it should be, but our systems can fail or fall behind without notice. We do not guarantee that any price was available, or available in any amount, at any time, and Market Data may not reflect the fees, limits or rules that apply to you. Fee-adjusted prices use the fee schedule the market publishes and may differ from what you would pay.</p>
 
       <h3>7. AI-generated content</h3>
       <p>Some text on the Service, such as match notes and summaries, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
@@ -4142,7 +4176,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Portions of the data are derived from Liquipedia (liquipedia.net). Liquipedia's text content is licensed under the Creative Commons Attribution-ShareAlike 3.0 license (CC BY-SA 3.0). To the extent any Content is a derivative of Liquipedia content, it is available under that license, and nothing in these Terms restricts the rights that license gives you. Some data comes from other public sources, including published Valve Regional Standings and public match and player pages.</p>
       <p>Each source remains the property of its owner and subject to its own terms. We are not affiliated with, endorsed by, sponsored by or approved by any data source.</p>
       <p>Counter-Strike, Counter-Strike 2, CS2, Valve and Steam, and their logos, are trademarks or registered trademarks of Valve Corporation. Team names, logos and organization marks, tournament and league names, and player names belong to their respective owners. They are used only to identify the teams, events and people the Content describes.</p>
-      <p>Market Data comes from Polymarket's public data services. Polymarket, and the names of any other prediction market or exchange, are trademarks of their owners and are used only to identify where Market Data comes from. That use does not mean that any of them is affiliated with, endorses or sponsors the Service, or that we endorse them.</p>
+      <p>Market Data comes from Polymarket's public data services and is labelled "Prices from Polymarket" where it is shown. Polymarket, and the names of any other prediction market or exchange, are trademarks of their owners and are used only to identify where Market Data comes from. Faceoff is not affiliated with Polymarket. That use does not mean that Polymarket or any other market is affiliated with, endorses or sponsors the Service, is responsible for it or for our Model Comparisons, or that we endorse them.</p>
       <p><b>Faceoff Analytics is an independent, unofficial fan project.</b> It is not affiliated with, endorsed by, sponsored by or approved by Valve Corporation, any team, player, tournament organizer, league or data provider. No such party is responsible for the Service or its Content.</p>
 
       <h3>12. Feedback</h3>
@@ -4214,7 +4248,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Subject to Section 21, the state and federal courts located in Pennsylvania have exclusive jurisdiction, and you consent to their personal jurisdiction and venue.</p>
 
       <h3>23. Users outside the United States</h3>
-      <p>The Service is operated from the United States. We make no claim that it is appropriate or lawful elsewhere. If you access it from another jurisdiction, you do so on your own initiative and are responsible for complying with local law, including any law on gambling or online content. Model Comparisons and other Beta Features are offered only where the law allows them, and we may limit or block them by location.</p>
+      <p>The Service is operated from the United States. We make no claim that it is appropriate or lawful elsewhere. If you access it from another jurisdiction, you do so on your own initiative and are responsible for complying with local law, including any law on gambling or online content. Market Data, Model Comparisons and Beta Features are offered only where the law allows them, and we may limit or block any of them by location.</p>
 
       <h3>24. Rights the law does not let us limit</h3>
       <p>Some jurisdictions do not allow certain exclusions or limitations of warranties or liability, or certain waivers. Where that is the case, those exclusions, limitations and waivers apply only to the fullest extent permitted, and nothing in these Terms excludes or limits any right or liability that cannot lawfully be excluded or limited.</p>
@@ -4247,7 +4281,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective October 27, 2026 · Last updated October 27, 2026</p>
+      <p class="tos-eff">Effective November 2, 2026 · Last updated November 2, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4256,6 +4290,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
         <li>There are no user accounts. We do not ask for your name, email address, phone number or payment details.</li>
         <li>We do not sell your personal information, share it for cross-context behavioral advertising, show ads, or use advertising cookies or tracking pixels.</li>
         <li>We use privacy-focused, cookie-free analytics to count page views. These analytics are not used to identify you.</li>
+        <li>When you open a match's Market tab, your browser asks our live price server (live.faceoffcs.com) for that match's prices. It receives your IP address with the request, no cookie and no identifier, and it keeps no log of visitors (Section 2).</li>
         <li>Your preferences and any Discord webhook address you enter are stored in your own browser, not on our servers. The one exception is a Beta Key, which invited beta testers send with their beta requests; we keep only a one-way hash of each Beta Key we issue (Section 2).</li>
       </ul>
 
@@ -4264,7 +4299,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
       <p><b>Fonts.</b> The site's typefaces are served from our own site. Your browser does not contact any other company to load them.</p>
       <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
-      <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
+      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 15 seconds while the match is in play and about every 2 minutes before it starts, and never while the page is hidden. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
+      <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services and keep a record of those prices in our database. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
       <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
       <p><b>What we do not collect.</b> We do not knowingly collect any of the following:</p>
       <ul>
@@ -4289,7 +4325,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 
       <h3>4. Features that connect you to third parties</h3>
       <p><b>Alerts.</b> If you turn on alerts, browser notifications are delivered by your browser and operating system. Discord alerts are sent from your browser to the webhook address you provide. Discord's policies apply to anything delivered there.</p>
-      <p><b>Links.</b> The Service links to other websites, such as match and player pages. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
+      <p><b>Links.</b> The Service links to other websites, such as match and player pages and, in the Market tab, the market's own event page on Polymarket. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
 
       <h3>5. How we use information</h3>
       <p>We use the limited information described above to:</p>
@@ -4306,7 +4342,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>6. How we share information</h3>
       <p>We share information only as follows:</p>
       <ul>
-        <li><b>Service providers:</b> companies that host and deliver the Service and provide its analytics (currently Vercel). Each processes information to provide its service.</li>
+        <li><b>Service providers:</b> companies that host and deliver the Service and provide its analytics (currently Vercel, and Amazon Web Services for our live price server). Each processes information to provide its service.</li>
         <li><b>Legal requirements:</b> when we believe in good faith that disclosure is required by law, subpoena or court order, or is needed to protect the rights, property or safety of us, our users or others.</li>
         <li><b>Business transfers:</b> as part of a merger, acquisition, financing or sale of all or part of the Service, subject to this Policy.</li>
       </ul>
@@ -4317,7 +4353,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p>Because we do not track you across other websites or sell or share your information, there is no tracking for Do Not Track or Global Privacy Control signals to turn off. We treat a Global Privacy Control signal as a valid request to opt out of any sale or sharing, which we do not do in any case.</p>
 
       <h3>8. Retention</h3>
-      <p>We keep email correspondence as long as needed to respond and keep reasonable records. Server logs and analytics are kept by our providers for limited periods under their own retention practices. Information stored in your browser remains until you or your browser delete it. We keep the hash and label of a Beta Key until the beta ends or the key is revoked.</p>
+      <p>We keep email correspondence as long as needed to respond and keep reasonable records. Server logs and analytics are kept by our providers for limited periods under their own retention practices. Our live price server keeps a caller's IP address in memory for about two minutes at most and logs no visitor information; its system log (service starts, stops and errors) is kept for up to 14 days. Information stored in your browser remains until you or your browser delete it. We keep the hash and label of a Beta Key until the beta ends or the key is revoked.</p>
 
       <h3>9. Security</h3>
       <p>We use reasonable technical and organizational measures appropriate to the small amount of information involved, including encrypted (HTTPS) connections. No system is perfectly secure, and we cannot guarantee absolute security. If a security breach involving personal information occurs, we will provide any notice required by applicable law, including Pennsylvania's Breach of Personal Information Notification Act.</p>
@@ -4333,7 +4369,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <h3>12. Visitors outside the United States</h3>
       <p>The Service is operated from the United States, and information is processed in the United States and wherever our providers operate. If you are in the European Economic Area, the United Kingdom or Switzerland:</p>
       <ul>
-        <li>We process technical and analytics information on the basis of our legitimate interests in operating, securing and improving the Service.</li>
+        <li>We process technical and analytics information, including the IP address our live price server holds briefly to limit request rates, on the basis of our legitimate interests in operating, securing and improving the Service.</li>
         <li>We process correspondence to respond to you.</li>
         <li>We process the hash and label of a Beta Key on the basis of our legitimate interest in limiting Beta Features to the people we invited.</li>
         <li>Browser storage you choose to use is necessary for the features you request.</li>
@@ -4385,6 +4421,7 @@ const EXT_HOSTS = {
   hltv: ["hltv.org", "www.hltv.org"],
   liquipedia: ["liquipedia.net"],
   src: ["hltv.org", "liquipedia.net", "dust2.us", "dexerto.com"],
+  pm: ["polymarket.com"],   // the Market tab's source link (an event page only: never an order)
 };
 function extHref(u, kind) {
   let x; try { x = new URL(String(u ?? "")); } catch (e) { return ""; }
@@ -5669,9 +5706,12 @@ function hoStand(top) {
   </section>`;
 }
 
-function hoTabs(bo, fixed = false, results = false) {
-  if (!HTABS.some(([k]) => k === desk.tab)) desk.tab = "overview";
-  const tabs = HTABS.map(([k, l]) => `<button type="button" role="tab" id="hoTab-${k}" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-controls="hoBody" tabindex="${desk.tab === k ? 0 : -1}">${ICON[k]}${results && k === "veto" ? "Results" : l}</button>`).join("");
+// the matchup tabs; Market only for a match the build knows has a mapped Polymarket market (DATA.mkt)
+const hoTabList = m => mktEntry(m) ? HTABS.concat([["market", "Market"]]) : HTABS;
+function hoTabs(bo, fixed = false, results = false, m = null) {
+  const list = hoTabList(m);
+  if (!list.some(([k]) => k === desk.tab)) desk.tab = "overview";
+  const tabs = list.map(([k, l]) => `<button type="button" role="tab" id="hoTab-${k}" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-controls="hoBody" tabindex="${desk.tab === k ? 0 : -1}">${ICON[k]}${results && k === "veto" ? "Results" : l}</button>`).join("");
   const fmt = `<div class="seg" role="group" aria-label="Series format">${(fixed ? [bo] : [1, 3, 5]).map(n => `<button type="button" data-bo="${n}" aria-pressed="${n === bo}"${fixed ? " disabled" : ""}>Bo${n}</button>`).join("")}</div>`;
   return `<div class="ho-tabs"><div class="ho-tl" role="tablist" aria-label="Matchup sections">${tabs}</div>
     <div class="ho-tr2"><span class="lbl">Format</span>${fmt}${fixed ? "" : `<button type="button" class="ho-swap" id="exSwap" aria-label="Swap the two teams" title="Swap teams">${ICON.swap}</button>`}</div></div>`;
@@ -5793,6 +5833,7 @@ function hoBody(pred, a, b, o, bo) {
   if (desk.tab === "lineups") desk.tab = "h2h";   // the lineups now sit in the Head-to-head tab
   // Analytics never scrolls: its sections are split into pages that fit the panel (anPaginate), with arrows
   if (desk.tab === "analytics") return anBody(pred, a, b, o, bo, pool);
+  if (desk.tab === "market" && o.mk) { mktWatch(o.mk); return mkTab(o.mk); }
   // the two lineups stacked on the left, the meetings beside them at the same height
   if (desk.tab === "h2h") return `<div class="h2h-tab"><div class="h2h-grid"><div class="h2h-lu">${lineup(a, "a", o.ev, o.rs && o.rs.a)}${lineup(b, "b", o.ev, o.rs && o.rs.b)}</div>${h2hList(a, b)}</div></div>`;
   if (desk.tab === "pools") return poolCompare(a, b, pool);
@@ -5836,6 +5877,7 @@ function viewHome() {
     }
   }
   o.notes = isFeat ? matchNotes(m, EV_BY[m.ev], pred, desk.bo) : "";
+  if (isFeat && mktEntry(m)) o.mk = { m, pred, bo: desk.bo, ent: mktEntry(m) };
   const key = `${desk.a}|${desk.b}`;
   if (desk.key !== key) { desk.key = key; desk.spot = null; desk.tab = "overview"; }
   PAIR = [desk.a, desk.b];
@@ -5847,7 +5889,7 @@ function viewHome() {
     o.nav = { list: [], prev: at((si - 1 + n) % n), next: at((si + 1) % n) };
   }
   return `${pageHead("Home")}<div class="ho">
-    ${hoComing(L.next, "Upcoming Picks")}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo)}
+    ${hoComing(L.next, "Upcoming Picks")}${hoUpNext(f)}${hoCourt(pred, desk.a, desk.b, o, bo)}${hoStand(L.top)}${hoTabs(bo, false, false, isFeat ? m : null)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, desk.a, desk.b, o, bo)}</div>
     ${hoResults(L.done)}
   </div>${builder()}`;
@@ -5932,7 +5974,7 @@ function viewBeta() {
     const edges = (BETA.data && BETA.data.edges) || [];
     body = `<p class="bt-msg">Connected as a beta tester.</p>
       ${edges.length ? `<ul class="bt-list">${edges.map(x => `<li>${esc(x.match || x.id || "comparison")}</li>`).join("")}</ul>`
-        : `<p>No market data yet. Model vs Polymarket comparisons appear here once the live engine is running.</p>`}
+        : `<p>No beta features right now. Polymarket prices beside the model are open to everyone in a match's Market tab.</p>`}
       <div class="pbtns"><button type="button" class="btn" data-betaforget="1">Forget this key</button></div>`;
   } else {
     const msg = BETA.state === "denied" ? `<p class="bt-msg err" role="alert">That key was not accepted.</p>`
@@ -5957,6 +5999,112 @@ document.addEventListener("click", e => {
   Object.assign(BETA, { key: null, state: "idle", data: null, why: "" });
   rerender();
 });
+
+/* ---------------- Market tab: Polymarket prices beside the model (owner decision 2026-11-02) ----------------
+   DATA.mkt (viewer/build_viewer.py market_index) says which matches have a mapped Polymarket market:
+   {o: the live engine's origin or "", m: {match id: {k: match_key, ev: Polymarket event slug, n: [kinds]}}}.
+   The tab appears only for those matches. Prices are never in the page (they change every few seconds):
+   the tab fetches its match from the engine (engine/live_http.py, GET <o>/v1/m/<match_key>) when it is
+   opened, then every MKT_LIVE_MS while the match is in play and MKT_PRE_MS before it, only while the
+   tab is shown and the page visible. mktSnap is the one reader: the snapshot, null (no engine, a failed
+   fetch or no such match: the tab's no-data state) or undefined (on its way). First paint fetches nothing.
+   Wording (docs/HANDOFF.md 1, binding): gaps between the model and the market, do your own research. */
+const MKT = { got: Object.create(null), at: Object.create(null), wait: Object.create(null), timer: 0, view: null };
+const MKT_LIVE_MS = 15000, MKT_PRE_MS = 120000, MKT_STALE_S = 30;
+ICON.market = svgI(`<path d="M7 3.5v17M17 3.5v17"/><rect x="4.75" y="7.5" width="4.5" height="7.5" rx="1"/><rect x="14.75" y="5.5" width="4.5" height="9" rx="1"/>`);
+const mktEntry = m => (m && m.id && DATA.mkt && own(DATA.mkt.m, m.id)) || null;
+function mktLoad(key, force) {
+  const origin = DATA.mkt && DATA.mkt.o;
+  if (!origin || !/^[0-9a-f]{16}$/.test(key)) { MKT.got[key] = null; return; }
+  if (MKT.wait[key] || (!force && key in MKT.got)) return;
+  MKT.wait[key] = fetch(`${origin}/v1/m/${key}`, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })
+    .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+      delete MKT.wait[key];
+      if (j && typeof j === "object" && j.v === 1 && j.match_key === key && Array.isArray(j.markets)) {
+        MKT.got[key] = j; MKT.at[key] = Date.now();
+      } else if (!MKT.got[key]) MKT.got[key] = null;   // a failed refresh keeps the last prices, which then age into stale
+      mktPaint();
+    });
+}
+function mktSnap(key) {
+  if (!(key in MKT.got)) { mktLoad(key, false); return key in MKT.got ? MKT.got[key] : undefined; }
+  return MKT.got[key];
+}
+function mktPaint() {
+  const el = document.getElementById("mkBody");
+  if (el && MKT.view) el.outerHTML = mkTab(MKT.view);
+}
+// the refresh loop runs only while the Market tab is on screen; a hidden page asks for nothing
+function mktTick() {
+  const v = MKT.view, el = document.getElementById("mkBody");
+  if (!v || !el) { clearInterval(MKT.timer); MKT.timer = 0; return; }
+  if (document.hidden) return;
+  const s = MKT.got[v.ent.k], age = Date.now() - (MKT.at[v.ent.k] || 0);
+  const live = s && s.state === "live", pre = s && s.state === "pre";
+  if (!MKT.wait[v.ent.k] && DATA.mkt.o && ((live && age >= MKT_LIVE_MS) || (pre && age >= MKT_PRE_MS))) mktLoad(v.ent.k, true);
+  else mktPaint();   // the "updated N s ago" times move on
+}
+function mktWatch(v) {
+  MKT.view = v;
+  // opening the tab asks again unless the last answer is fresh
+  if (MKT.got[v.ent.k] && Date.now() - (MKT.at[v.ent.k] || 0) >= MKT_LIVE_MS) mktLoad(v.ent.k, true);
+  if (!MKT.timer) MKT.timer = setInterval(mktTick, 5000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && MKT.timer) mktTick(); });
+const mkAgo = s => s == null ? "not yet" : s < 60 ? `${Math.max(0, Math.round(s))} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
+const mkCents = x => x == null ? "–" : `${Math.round(x * 100)}¢`;
+const mkUsd = x => x == null ? "–" : `$${Math.round(x).toLocaleString("en-US")}`;
+// one side of one market: the price (best ask net of the taker fee, as a chance), bid, spread, depth;
+// on the series market the model's published chance and the gap in points beside it
+function mkSide(q, model, inPlay) {
+  if (!q || q.ask_net == null) return `<div class="mk-c"><b class="mk-px none">–</b><span class="mk-sub">No offer right now${q && q.best_bid != null ? ` · bid ${mkCents(q.best_bid)}` : ""}</span></div>`;
+  const imp = q.ask_net * 100;
+  const mod = model == null ? "" : inPlay
+    ? `<span class="mk-mod">Model ${(model * 100).toFixed(0)}% <i>pre-match, not comparable in play</i></span>`
+    : `<span class="mk-mod" title="The model's chance minus the market's, in percentage points">Model ${(model * 100).toFixed(0)}% · gap ${(model * 100 - imp >= 0 ? "+" : "−")}${Math.abs(model * 100 - imp).toFixed(1)} pts</span>`;
+  return `<div class="mk-c"><b class="mk-px">${imp.toFixed(1)}%</b>
+    <span class="mk-sub">ask ${mkCents(q.best_ask)} + fee · bid ${mkCents(q.best_bid)} · spread ${mkCents(q.spread)} · ${mkUsd(q.ask_depth_usd)} within 2¢</span>${mod}</div>`;
+}
+function mkTab(v) {
+  const { m, ent } = v, s = mktSnap(ent.k), a = m.t1, b = m.t2;
+  const head = `<header class="ho-h">${ICON.market}<div><h2>Market <small>Polymarket</small></h2>
+    <p>Gaps between the model and the market, for information only. Do your own research.</p></div></header>`;
+  const slug = [ent.ev, s && s.pm_event].find(x => typeof x === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(x));
+  const src = slug ? extHref(`https://polymarket.com/event/${slug}`, "pm") : "";   // the event page, never an order
+  const notes = `<div class="mk-notes">
+    <p>Price: the best ask on Polymarket including its taker fee, read as a chance. The bid, the spread and the dollars offered within 2¢ of the ask show how much is really on offer at that price.</p>
+    <p>On past S/A-tier matches Polymarket's last pre-match price was more accurate than this model (log loss 0.6015 against 0.6243; lower is better), so a gap between the two is not a signal.</p>
+    <p>Model: Faceoff's published pre-match chance for the series; map markets are shown without one. Once a match starts the model's number is pre-match and is not comparable with a live price.</p>
+    <p>Prices from Polymarket; Faceoff is not affiliated with Polymarket. Polymarket's international platform does not accept new positions from the US, the UK and other countries.${src ? ` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">Polymarket event</a>` : ""}</p>
+    <p>If gambling is causing you harm, help is free and confidential: <span class="nw">1-800-GAMBLER</span> or <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer">ncpgambling.org</a>.</p></div>`;
+  let body;
+  if (s === undefined) body = `<p class="empty">Loading market prices…</p>`;
+  else if (!s || !s.markets.length) body = `<p class="empty">Market prices aren't available for this match yet.</p>`;
+  else {
+    // the engine names its sides by Faceoff team (market_map team_a / team_b); turn them to this page's order
+    const flip = s.a === b && s.b === a, same = s.a === a && s.b === b;
+    const p = v.pred ? pFor(v.pred, v.bo).p : null, inPlay = s.state !== "pre";
+    const elapsed = (Date.now() - (MKT.at[ent.k] || Date.now())) / 1000;
+    const rows = s.markets.map(x => {
+      const qa = flip ? x.b : x.a, qb = flip ? x.a : x.b;
+      const ages = [qa.age_s, qb.age_s].filter(t => t != null).map(t => t + elapsed);
+      const age = ages.length ? Math.max(...ages) : null;
+      const stale = s.poll_failing || qa.stale || qb.stale || age == null || age > x.cadence_s + MKT_STALE_S;
+      const series = x.kind === "series", name = series ? `Series${s.bo ? ` <small>Bo${esc(s.bo)}</small>` : ""}` : `Map ${esc(x.kind.slice(3))}`;
+      const ma = series && p != null && (same || flip) ? p : null;
+      const k = `<div class="mk-k"><b>${name}</b><span>${x.closed ? "Closed" : `Updated ${mkAgo(age)}`}${stale && !x.closed ? ` · <em class="mk-st">stale</em>` : ""}</span></div>`;
+      if (x.closed) return `${k}<div class="mk-c mk-x">Market closed (decided)</div>`;
+      return `${k}${mkSide(qa, ma, inPlay)}${mkSide(qb, ma == null ? null : 1 - ma, inPlay)}`;
+    }).join("");
+    const state = s.state === "live" ? `<p class="mk-live">In play. Live prices; the model's number is pre-match and not comparable.</p>` : "";
+    const down = s.poll_failing ? `<p class="mk-live">Prices are not updating right now. The last ones are shown, marked stale.</p>` : "";
+    body = `${state}${down}<div class="mk-g" role="table" aria-label="Polymarket prices for ${esc(a)} and ${esc(b)}">
+      <div class="mk-hd k" role="columnheader">Market</div>
+      <div class="mk-hd a" role="columnheader">${logo(a, "sm")}<span>${esc(shortName(a))}</span></div>
+      <div class="mk-hd b" role="columnheader">${logo(b, "sm")}<span>${esc(shortName(b))}</span></div>${rows}</div>`;
+  }
+  return `<section class="mk-tab" id="mkBody">${head}${body}${notes}</section>`;
+}
 
 /* ---------------- fresh data ----------------
    An open tab never keeps showing old numbers: every 3 minutes, and whenever the tab comes
@@ -6033,7 +6181,7 @@ function undoToast(msg, undo) {
   });
   for (const x of [d, pv]) if (x) x.addEventListener("click", e => { if (e.target === x) x.close(); });
   // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
-  const TOS_VERSION = "2026-10-26", bar = $("#tosBar");
+  const TOS_VERSION = "2026-11-02", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;
@@ -7396,14 +7544,15 @@ function viewMatch(id) {
   const navList = evMs.filter(x => x.pred), j = navList.findIndex(x => x.id === id);
   const ended = m.finished && m.maps.length > 0, recap = ended && pred ? recapPanel(m, pred) : "";
   const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo, !!recap),
-    recap, played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null } };
+    recap, played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null },
+    mk: mktEntry(m) ? { m, pred, bo, ent: mktEntry(m) } : null };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
   // the breadcrumb rides at the right of the title row, so the page lines up with Home exactly
   return `${pageHead(`${shortName(a)} vs ${shortName(b)}`, `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>`)}
   <div class="ho ho-m">
     ${ended ? hoMapsPlayed(m) : hoComingOrPlayed(up, evMs.filter(x => x.finished && x.w1 !== x.w2).reverse(), e, `#e-${e.slug}.matches`)}${hoEvCard(e, m, path)}
     ${hoCourt(pred, a, b, o, bo)}${hoStand(field.length ? field : [a, b].filter(t => T[t] && T[t].rank))}
-    ${hoTabs(bo, true, !!o.played)}
+    ${hoTabs(bo, true, !!o.played, m)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, a, b, o, bo)}</div>
     ${hoResults(done, "No finished series at this tournament yet.", `#e-${e.slug}.matches`)}
   </div>`;
@@ -9416,7 +9565,7 @@ document.addEventListener("keydown", e => {
   const tb = e.target.closest && e.target.closest(".ho-tl [role=tab]");
   if (!tb || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
   e.preventDefault();
-  const ks = HTABS.map(([k]) => k), i = ks.indexOf(tb.dataset.dtab);
+  const ks = [...document.querySelectorAll(".ho-tl [role=tab][data-dtab]")].map(x => x.dataset.dtab), i = ks.indexOf(tb.dataset.dtab);
   desk.tab = ks[e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + ks.length) % ks.length];
   rerender(); const n = $(`#hoTab-${desk.tab}`); if (n) n.focus();
 });

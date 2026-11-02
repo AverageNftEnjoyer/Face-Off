@@ -46,7 +46,25 @@ Read in this order before doing anything:
 - Another Claude session sometimes works in the same checkout. Before committing, check
   `git status` and `git diff` for changes that are not yours; stage only your own.
 
-## 1A. Decisions so far (all 2026-10-26)
+## 1A. Decisions so far (2026-10-26, and 2026-11-02 at the top)
+
+**2026-11-02 (Jack; supersede "market prices never reach the site" of 2026-10-26 and the plan's
+beta-only display rule for market prices; recorded as `docs/live-edge/plan.md` section 9):**
+
+- **Market prices are shown to everyone** in a "Market" tab on a mapped matchup (Home court, match
+  pages, so a tournament's matches), with the model's published chance, the gap, the look-back result
+  ("a gap is not a signal"), attribution and responsible-gambling lines. Built on
+  `claude/market-tab`: `docs/live-edge/g-market-tab.md`. Urgent use: the IEM events (Polymarket lists
+  ~2 weeks ahead; the tab lights up once `market_map` maps a match). The wording rule below still binds.
+- **The engine** (Live Edge D/E) is always on, writes to Neon, and runs on **AWS Lightsail** (us-east-2,
+  static IP, systemd + Caddy at `live.faceoffcs.com`, about $5 a month): `docs/live-edge/d-engine.md`
+  (design, budget, Neon cost, the owner's deploy steps). Vercel env `FACEOFF_LIVE_ORIGIN` turns the tab's
+  prices on.
+- **Polymarket's Terms of Use: not read, not confirmed.** polymarket.com is blocked from the sandbox and
+  docs.polymarket.com has no legal text. Jack decided to show the data publicly anyway, relying on the
+  public, keyless Gamma / CLOB API. An owner decision, **not a permission**: the site's Terms give
+  attribution and say Faceoff is not affiliated, nothing more. Never write that Polymarket allowed it.
+- The beta gate stays for future gated features; Terms 5A says so.
 
 - **Sub-prompt A: APPROVED and live.** Purpose in Jack's words: keep the public site
   analytics-only; everything market-related stays behind the gate.

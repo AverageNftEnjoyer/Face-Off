@@ -52,7 +52,15 @@ code that would open either door appears:
   9. images cannot run script: vercel.json has an unconditional "/img/(.*)"
      rule, after every "/(.*)" rule that sets one, whose Content-Security-Policy
      holds `default-src 'none'`, `sandbox` and `frame-ancestors 'none'` and no
-     script-src, so an SVG opened directly is inert.
+     script-src, so an SVG opened directly is inert;
+ 10. the live engine (engine/, docs/live-edge/d-engine.md) is a public server
+     outside api/ and keeps the same rules: rules 2, 3 and 5's literal checks
+     run on every engine/*.py (headers by literal name from ALLOWED_HEADERS |
+     ENGINE_HEADERS only, a fixed Access-Control-Allow-Origin, no credentials,
+     literal send_header names, no hard-coded secret), and the engine sends
+     X-Frame-Options DENY, a CSP with frame-ancestors 'none' and nosniff on its
+     responses (its own copy of rule 7: vercel.json does not cover it). Its
+     data is public (owner decision 2026-11-02), so it is not gated.
 
 A new allowed header (e.g. x-vercel-forwarded-for for a per-IP limit, set by
 Vercel and not by the client) goes in ALLOWED_HEADERS with its reason.
@@ -74,6 +82,12 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 ALLOWED_HEADERS = {
     "authorization",    # the beta key (api/_beta.py); later a signed session
 }
+ENGINE_HEADERS = {
+    "x-faceoff-client-ip",  # engine/live_http.py, FACEOFF_PROXY=caddy, loopback peers only: picks a rate-limit
+                            # bucket, nothing else; written by our own Caddy (engine/deploy/Caddyfile header_up),
+                            # which replaces any client value; the global cap holds whatever it says
+}
+ENGINE_DIR = "engine"
 PUBLIC_ENDPOINTS = {
     "notes_api.py",     # matchup notes: the same public data the page publishes
 }
@@ -204,8 +218,9 @@ def secret_violations(tree, rel):
     return out
 
 
-def api_violations(path, gated=False):
-    """Header reads, CORS values and hard-coded secrets in one api/ file that break the rules."""
+def api_violations(path, gated=False, allowed=None):
+    """Header reads, CORS values and hard-coded secrets in one api/ (or engine/) file that break the rules."""
+    allowed = ALLOWED_HEADERS if allowed is None else allowed
     src = open(path, encoding="utf-8").read()
     tree = ast.parse(src, path)
     rel = os.path.relpath(path, paths.ROOT).replace("\\", "/")
@@ -218,7 +233,7 @@ def api_violations(path, gated=False):
             up = parents.get(node)
             if isinstance(up, ast.Subscript) and up.value is node:            # headers["X"]
                 name = _literal(up.slice)
-                if name is None or name.lower() not in ALLOWED_HEADERS:
+                if name is None or name.lower() not in allowed:
                     out.append(f"{rel}:{line}: reads header {name or '<computed>'!r}")
             elif isinstance(up, ast.Attribute) and up.value is node:          # headers.<method>
                 call = parents.get(up)
@@ -226,7 +241,7 @@ def api_violations(path, gated=False):
                     out.append(f"{rel}:{line}: walks the request headers (.{up.attr})")
                 else:
                     name = _literal(call.args[0]) if call.args else None
-                    if name is None or name.lower() not in ALLOWED_HEADERS:
+                    if name is None or name.lower() not in allowed:
                         out.append(f"{rel}:{line}: reads header {name or '<computed>'!r}")
             elif isinstance(up, (ast.For, ast.comprehension)) and up.iter is node:
                 out.append(f"{rel}:{line}: iterates the request headers")
@@ -458,10 +473,35 @@ def frame_violations(root):
     return out
 
 
+def engine_violations(root):
+    """Rule 10: engine/ reads, CORS values and secrets as api/, and its responses refuse framing."""
+    d = os.path.join(root, ENGINE_DIR)
+    if not os.path.isdir(d):
+        return []
+    out, sent = [], {}
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".py"):
+            continue
+        path = os.path.join(d, f)
+        out += api_violations(path, allowed=ALLOWED_HEADERS | ENGINE_HEADERS)
+        for n in ast.walk(ast.parse(open(path, encoding="utf-8").read(), path)):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "send_header" \
+                    and len(n.args) >= 2 and _literal(n.args[0]) and _literal(n.args[1]) is not None:
+                sent.setdefault(_literal(n.args[0]).lower(), set()).add(_literal(n.args[1]))
+    if sent:
+        for key, what in (("x-frame-options", "X-Frame-Options: DENY"),
+                          ("content-security-policy", "Content-Security-Policy with frame-ancestors 'none'"),
+                          ("x-content-type-options", "X-Content-Type-Options: nosniff")):
+            vals = sent.get(key, set())
+            if not vals or not all(_frame_ok(key, v) for v in vals):
+                out.append(f"{ENGINE_DIR}/: responses must send {what} (rule 10; docs/security/18)")
+    return out
+
+
 def violations(root=None):
     root = root or paths.ROOT
     out = framework_files(root) + fetch_violations(root) + frame_violations(root) + image_violations(root)
-    out += layout_violations(root)
+    out += layout_violations(root) + engine_violations(root)
     api = os.path.join(root, "api")
     for f in sorted(os.listdir(api)) if os.path.isdir(api) else []:
         if f.endswith(".py"):
@@ -496,7 +536,8 @@ def main():
             print("  " + b)
         print(f"  allowed headers: {sorted(ALLOWED_HEADERS)}; add one there only with its reason")
         return 1
-    print(f"header_trust: OK (api/ reads only {sorted(ALLOWED_HEADERS)}; no Next.js or middleware)")
+    print(f"header_trust: OK (api/ reads only {sorted(ALLOWED_HEADERS)}, engine/ also {sorted(ENGINE_HEADERS)}; "
+          "no Next.js or middleware)")
     return 0
 
 

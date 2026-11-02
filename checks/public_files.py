@@ -14,11 +14,20 @@ be served:
   3. no file looks like a credential (secret_scan.PATTERNS), and none holds the
      literal value of a secret env var present at build time (DATABASE_URL on
      Vercel); only the variable's name is printed;
-  4. no gated (beta / Live Edge) data is published: no market field
+  4. no market price, book or token is published in a file: no market field
      (GATED_KEYS) and no Polymarket token id in any file, and no module that
-     builds the site (BUILDER_DIRS) imports an edge/ module. Gated data is served
-     only by an api/ endpoint behind _beta.check, never in the page or a lazy
-     file, because every published file is public by URL;
+     builds the site (BUILDER_DIRS) imports an edge/ module. Since the owner's
+     decision of 2026-11-02 market prices are public, shown to every visitor in
+     the matchup's Market tab, but they change every few seconds and grow with
+     time, so they are never inlined or written as a lazy file: the browser
+     fetches them from the live engine (engine/live_http.py, its own host). The
+     page carries only DATA.mkt (build_viewer.market_index: which matches have
+     a mapped market; keys "k", "ev", "n", none of them a GATED_KEYS name), read
+     from market_map through db/queries.py, not edge/, so both rules stand
+     unchanged and still catch a price or token that leaks into public/.
+     Gated data (beta, later paid) is still served only by an api/ endpoint
+     behind _beta.check, never in the page or a lazy file, because every
+     published file is public by URL;
   5. nothing points a reader at hidden source or switches on hidden code
      (docs/security/17-source-maps.md): no sourceMappingURL / sourceURL
      comment, no `debugger` statement, no browser-side key shape the commit
@@ -40,7 +49,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
 import secret_scan  # noqa: E402
 
-# keys only Live Edge data has (edge/, market_map / market_prices / edge_alerts), as JSON keys
+# keys only Live Edge price / book / token data has (edge/, market_map / market_prices / edge_alerts, the
+# engine's answers), as JSON keys: public since 2026-11-02, but served live by the engine, never as a file
 GATED_KEYS = re.compile(r'"(?:best_ask|best_bid|market_price|market_prices|market_map|edges|edge_alerts?|'
                         r'token_a|token_b|clob_token_ids|pm_event|ask_depth|bid_depth)"\s*:')
 TOKEN_ID = re.compile(r'"\d{60,80}"')          # a Polymarket CLOB token id (~77 digits)

@@ -1,0 +1,52 @@
+# The live engine as a systemd service on the Lightsail instance (docs/live-edge/d-engine.md).
+# Installed by engine/deploy/deploy.sh to /etc/systemd/system/faceoff-live.service.
+# Secrets come from /etc/faceoff/engine.env (root:root, mode 600; read by systemd before it drops to
+# the faceoff user), never from the repo. The engine listens on 127.0.0.1:8080 only: Caddy is the
+# one way in (engine/deploy/Caddyfile).
+[Unit]
+Description=Faceoff live market engine (Polymarket books -> memory, Neon, live.faceoffcs.com)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=faceoff
+Group=faceoff
+WorkingDirectory=/opt/faceoff/app
+EnvironmentFile=/etc/faceoff/engine.env
+Environment=FACEOFF_HOST=127.0.0.1 PORT=8080 FACEOFF_PROXY=caddy
+# -I: ignore PYTHON* variables and the user site; -B: no .pyc writes (the filesystem is read-only)
+ExecStart=/opt/faceoff/venv/bin/python -I -B /opt/faceoff/app/engine/live_engine.py
+Restart=always
+RestartSec=5
+# SIGTERM: the engine writes its queue and a last heartbeat, then exits 0
+KillSignal=SIGTERM
+TimeoutStopSec=45
+
+# Hardening: nothing on disk is writable by the engine (it keeps state in memory and in Neon)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+MemoryMax=300M
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

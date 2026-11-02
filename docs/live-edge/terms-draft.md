@@ -9,6 +9,37 @@ to have his lawyers review the result later. The live text is `#tosDlg` and `#pr
 visitor accepts the new Terms again). The starting draft is kept below; the live text is the
 authority. "Research and open questions" lists what counsel should check.
 
+## What was applied (2026-11-02): the public Market tab
+
+Owner decision (Jack, 2026-11-02): Polymarket prices and the model comparison are shown to every
+visitor in a matchup's Market tab (`g-market-tab.md`), served by the live engine at
+live.faceoffcs.com (`d-engine.md`). Both documents effective November 2, 2026; `TOS_VERSION`
+"2026-11-02".
+
+- **Polymarket's Terms of Use: still not read.** polymarket.com is not reachable from the build
+  sandbox and docs.polymarket.com has no legal text. Jack decided to show the data publicly anyway,
+  relying on the public, keyless Gamma / CLOB API. This is an **owner decision, not a confirmed
+  permission**. The Terms give attribution ("Prices from Polymarket") and say Faceoff is not
+  affiliated; they claim no licence or permission. Open question for any later legal review:
+  whether Polymarket's terms allow redisplay, and whether showing the prices publicly (not only to
+  invited testers) raises the advertising / touting questions below.
+- **Terms:** Section 3 (Market Data and Model Comparisons are for adults); Section 5 rewritten (what
+  the Market tab shows, to everyone; still never accepting, placing, routing, brokering or settling
+  wagers, trades or orders; no trade buttons, affiliate links or pre-filled orders; a source link only
+  names the source; adults only, 18 or the local wagering / prediction-market age; information, not
+  advice; the market beat the model on past matches, so a gap is not a signal; do your own research;
+  restrictions, Polymarket's international platform close-only in the US, UK and others;
+  responsible-gambling help kept); Section 5A (Beta Features stay for future gated features; the Market
+  tab is not one); Section 6 (refresh, stale marks, fee-adjusted prices may differ); Section 11
+  (attribution, not affiliated, not responsible for our comparisons); Section 23 (Market Data and Model
+  Comparisons may be limited by location).
+- **Privacy:** Section 1 (the browser calls live.faceoffcs.com when a Market tab is open); Section 2
+  (the live price server on AWS Lightsail: when the browser calls it, what a request carries, no
+  cookie, key, identifier or referrer, the IP in memory for about two minutes for rate limits, no log
+  of visitors; Market Data recorded by our systems); Section 4 (the Polymarket event link); Section 6
+  (Amazon Web Services as a provider); Section 8 (retention: two minutes in memory, a 14-day system
+  log without visitor data); Section 12 (legitimate interest for the rate-limit IP).
+
 ## What was applied (2026-10-26)
 
 - **Terms:** Section 2 adds "Market Data", "Model Comparison", "Beta Features" and "Beta Key";

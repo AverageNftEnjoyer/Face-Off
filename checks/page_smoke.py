@@ -18,7 +18,9 @@ Checks:
     "<script" or "</script" (one would hide the real end tag or close the
     script early; build_viewer.js_json escapes "<" in all inlined data);
   * every IMG value is an image file the build wrote (img/<hash>.<ext>) and
-    every team / event slug is [a-z0-9-]+;
+    every team / event slug is [a-z0-9-]+; the Market tab's index (DATA.mkt)
+    names an approved engine origin and holds identity only (match keys,
+    market kinds, Polymarket event slugs), never a price or a token;
   * the page script parses: `node --check` on the inline script. This is
     the check that catches a typo or a duplicate declaration, which would
     otherwise ship a blank page. Node is present on Vercel and GitHub's
@@ -58,7 +60,11 @@ ALLOWED_ORIGINS = (
     "https://discord.com", "https://discordapp.com", "https://ptb.discord.com",
     "https://canary.discord.com",                                    # the visitor's own alert webhook
     "http://127.0.0.1:*", "http://localhost:*",                      # local builds only (?notesapi=)
+    "https://live.faceoffcs.com",    # the live engine (engine/, the Market tab's prices; Privacy Policy Section 2)
 )
+_LOCAL_ORIGIN = re.compile(r"http://(?:127\.0\.0\.1|localhost):\d{2,5}")
+_MKT_KEY = re.compile(r"[0-9a-f]{16}")
+_MKT_KIND = re.compile(r"series|map[1-9]")
 
 
 def check(path):
@@ -207,6 +213,17 @@ def asset_names(html):
                     errs.append(f"IMG.{sub}[{k[:60]!r}] = {str(v)[:80]!r} is not an image file name (img/<hash>.<ext>)"
                                 if sub not in _IMG_NOT_URL else f"IMG.{sub}[{k[:60]!r}] = {str(v)[:80]!r} is malformed")
     data = const("DATA")
+    if isinstance(data, dict) and isinstance(data.get("mkt"), dict):
+        # the Market tab's index (build_viewer.market_index): its engine origin is approved, and it holds
+        # identity only (a match key and market kinds per page match), never a price or a token
+        mk = data["mkt"]
+        if mk.get("o") and mk["o"] not in ALLOWED_ORIGINS and not _LOCAL_ORIGIN.fullmatch(str(mk["o"])):
+            errs.append(f"DATA.mkt.o {str(mk['o'])[:80]!r} is not an approved origin (ALLOWED_ORIGINS)")
+        for mid, ent in (mk.get("m") or {}).items():
+            if not (isinstance(ent, dict) and set(ent) <= {"k", "ev", "n"} and _MKT_KEY.fullmatch(str(ent.get("k")))
+                    and (not ent.get("ev") or _SLUG.fullmatch(str(ent["ev"])))
+                    and all(_MKT_KIND.fullmatch(str(x)) for x in ent.get("n") or [])):
+                errs.append(f"DATA.mkt.m[{str(mid)[:40]!r}] is malformed (identity only: k, ev, n)")
     if isinstance(data, dict):
         teams = data.get("teams") if isinstance(data.get("teams"), dict) else {}
         slugs = [("team", n, t.get("slug") if isinstance(t, dict) else None) for n, t in teams.items()]

@@ -323,7 +323,10 @@ One row per tracked match and market kind; a match always has its full set (`ser
   and exactly when `reason` is null.
 - **Growth**: at most 1 + best-of rows per tracked match (under 1,000 rows a month).
 - **Written by**: `edge/market_map.py` (through `edge/market_record.py`, the refreshes' recording pass)
-- **Read by**: `edge/market_record.py` (`queries.market_book_targets`, `market_history_due`)
+- **Read by**: `edge/market_record.py` (`queries.market_book_targets`, `market_history_due`); the live engine
+  `engine/live_engine.py` (`queries.market_engine_targets`: mapped rows starting within 14 days or in play,
+  every ~10 minutes while one is near, hourly otherwise); the site build `viewer/build_viewer.py`
+  (`queries.market_site_index`: the same rows' match key, kind and event slug only, for the Market tab)
 
 | column | type | meaning |
 |---|---|---|
@@ -372,8 +375,11 @@ Polymarket's scheduled start; `fidelity` says which; migration 0007), filled aft
   rows; prices between 0 and 1; `fidelity` is set exactly on `history` rows (0007).
 - **Growth**: per mapped market, per point: 624 history rows a market (72 + 240 points x 2 sides), plus
   one book row per side per snapshot from 24 h before to 4 h after the start (2 more snapshots a
-  minute apart while in play): about 350k rows (~115 MB) a month.
-- **Written by**: `edge/market_record.py`
+  minute apart while in play): about 350k rows (~115 MB) a month. The live engine (2026-11-02) adds
+  `book` rows only when a side's quote changed, at most one a minute per side in play, every change
+  from T-24 h (polled every 5 min) and one per 3 h from T-14 d: ~0.5k to 1.3k rows a market, ~0.3M to
+  0.7M rows (~100 to 230 MB) a month (docs/live-edge/d-engine.md).
+- **Written by**: `edge/market_record.py`; `engine/live_engine.py` (`book` rows)
 - **Read by**: `edge/market_record.py` (`queries.market_history_due`: by key, which windows are
   stored); later the scoring of the pre-registered test (Sub-prompt F)
 
@@ -404,16 +410,17 @@ nothing is visible.
 - **PK**: `run_id` (identity)
 - **Indexes**: `market_record_runs_at` (`run_at`)
 - **Upsert rule**: insert-only (`queries.market_record_run_insert`).
-- **Checks**: `mode` in `daily` / `live` / `manual`; `ok` exactly when `error` is null.
-- **Growth**: per pass: about 300 rows a month.
-- **Written by**: `edge/market_record.py`
+- **Checks**: `mode` in `daily` / `live` / `manual` / `engine` (`engine`: migration 0013); `ok` exactly when `error` is null.
+- **Growth**: per pass: about 300 rows a month; the live engine adds one per database cycle (at most 144 a
+  day while matches are near, 24 a day otherwise): up to ~4.4k rows (~1.5 MB) a month.
+- **Written by**: `edge/market_record.py`; `engine/live_engine.py` (mode `engine`: its counts, or the error)
 - **Read by**: people (`SELECT * FROM market_record_runs ORDER BY run_at DESC LIMIT 5`)
 
 | column | type | meaning |
 |---|---|---|
 | `run_id` | bigint NOT NULL | Identity. |
 | `run_at` | timestamptz NOT NULL | When the pass wrote the row (default now()). |
-| `mode` | text NOT NULL | `daily`, `live` or `manual`. |
+| `mode` | text NOT NULL | `daily`, `live` or `manual` (the recorder), or `engine` (the live engine's heartbeat, migration 0013). |
 | `workflow_run` | text | `GITHUB_RUN_ID` of the run, when there is one. |
 | `ok` | boolean NOT NULL | The pass finished without a failure. |
 | `summary` | jsonb | The pass's counts (mapping, books, windows, requests). |
