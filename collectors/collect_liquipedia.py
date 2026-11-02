@@ -442,9 +442,36 @@ def build(titles):
             tier_cache[page] = t
         return tier_cache[page]
 
+    # the event's own dates (infobox sdate / edate; a stage page with none takes its parent's)
+    window_cache = {}
+
+    def window_of(page):
+        if page not in window_cache:
+            txt = texts.get(page, "")
+            sd = re.search(r"\|\s*sdate\s*=\s*(\d{4}-\d{2}-\d{2})", txt)
+            ed = re.search(r"\|\s*edate\s*=\s*(\d{4}-\d{2}-\d{2})", txt)
+            if sd and ed:
+                window_cache[page] = (sd.group(1), ed.group(1))
+            else:
+                window_cache[page] = window_of(page.rsplit("/", 1)[0]) if "/" in page else None
+        return window_cache[page]
+
     # dedupe and normalize
     seen = {}
+    fixed = dropped = 0
     for m in raw:
+        # a series dated outside its own event (a wrong year typed into the wiki: "October 27, 2025" on the
+        # 2026 page) would land in the data as a second series a year away. One year off and inside the
+        # window: the year is corrected (it then de-duplicates with the real one); otherwise it is left out.
+        d = date_in_window(m["date"], window_of(m["page"]))
+        if d != m["date"]:
+            print(f"WARNING {m['page']}: series dated {m['date']} is outside the event's dates "
+                  f"{window_of(m['page'])}; " + (f"read as {d}" if d else "left out"), file=sys.stderr)
+            if not d:
+                dropped += 1
+                continue
+            fixed += 1
+            m = dict(m, date=d)
         a, b = disp(m["c1"]), disp(m["c2"])
         if a == b or is_showmatch(a) or is_showmatch(b):
             continue
@@ -469,8 +496,38 @@ def build(titles):
             continue
         seen[key] = rec
     matches = sorted(seen.values(), key=lambda r: (r["date"], r["event"], r["team_a"]))
-    print(f"pages parsed: {len(texts)}  raw match records: {len(raw)}  unique finished: {len(matches)}")
+    print(f"pages parsed: {len(texts)}  raw match records: {len(raw)}  unique finished: {len(matches)}"
+          f"  dated outside their event: {fixed} year-corrected, {dropped} left out")
     return matches, codes, disp
+
+
+WINDOW_SLACK_DAYS = 7   # a series may sit a few days outside the infobox dates (a late reschedule, a loose infobox)
+
+
+def date_in_window(date, window):
+    """The series date to keep: `date` when it lies within the event's (sdate, edate) window give or
+    take WINDOW_SLACK_DAYS (or the event has no dates); the same day a year earlier or later when that
+    lies inside it (a wrong year typed into the wiki); else None (left out)."""
+    if not window or not date:
+        return date
+    try:
+        lo = datetime.strptime(window[0], "%Y-%m-%d").toordinal() - WINDOW_SLACK_DAYS
+        hi = datetime.strptime(window[1], "%Y-%m-%d").toordinal() + WINDOW_SLACK_DAYS
+        d = datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return date
+    if lo > hi:   # an infobox with its dates the wrong way round says nothing
+        return date
+    if lo <= d.toordinal() <= hi:
+        return date
+    for y in (d.year + 1, d.year - 1):
+        try:
+            alt = d.replace(year=y)
+        except ValueError:   # 29 February
+            continue
+        if lo <= alt.toordinal() <= hi:
+            return alt.strftime("%Y-%m-%d")
+    return None
 
 
 def main():
