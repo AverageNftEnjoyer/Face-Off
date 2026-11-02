@@ -489,8 +489,9 @@ jobs:
 
       # The B-tier completeness audit (checks/lower_coverage.py, the evening sweep) writes what it
       # could not fix to data/lower_coverage.json "issue": a played match on our pages the lower file
-      # lacks, a gap that is a rated event, a recent gap Liquipedia search did not place. One open
-      # issue, commented on while gaps remain; the data still publishes.
+      # lacks, a gap that is a rated event, a recent gap Liquipedia search did not place (once: the
+      # next runs keep it under "known", with S/A qualifier series, never in the issue). One open
+      # issue, commented on while new gaps appear; the data still publishes.
       - name: Open an issue when B-tier matches are missing
         if: ${{ !cancelled() && steps.refresh.outcome == 'success' && hashFiles('data/lower_coverage.json') != '' }}
         env:

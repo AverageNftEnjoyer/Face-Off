@@ -12,6 +12,12 @@ USAGE (repo root):  python pipeline/roster_watch.py [--report PATH]
 Exit 0 = candidate matches live (or no live file yet and none needed).
 Exit 1 = differences found; report written to --report (default
          data/roster_diff.md).
+Hand-confirmed entries (`"manual": true`, written by pipeline/roster_edit.py for a
+stand-in the team page does not list) are never proposed for removal: keep_manual
+carries them into the candidate (collectors/rosters.py does it when it writes one,
+and main() again before diffing), so promoting keeps them and the diff stops
+listing them as "removed".
+
 Stdlib only. Never touches the network.
 """
 import json
@@ -29,6 +35,29 @@ def load(path):
         return None
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def keep_manual(live, cand):
+    """The candidate with every hand-confirmed live entry ("manual": true) kept: an
+    entry the candidate lacks is carried over as it is; one the candidate also has
+    keeps the hand-confirmed rows first, then any other stand-in the page lists, and
+    covers the IGL when either does. A new dict; `cand` is not changed. Grows with the
+    hand-made entries only (one per team and page)."""
+    out = json.loads(json.dumps(cand or {}))
+    for team, tours in (live or {}).items():
+        for tour, ev in (tours or {}).items():
+            if not (isinstance(ev, dict) and ev.get("manual")):
+                continue
+            c = out.setdefault(team, {}).get(tour)
+            if c is None:
+                out[team][tour] = json.loads(json.dumps(ev))
+                continue
+            rows = [list(r) for r in ev.get("players", [])]
+            have = {r[0] for r in rows if r}
+            rows += [list(r) for r in c.get("players", []) if r and r[0] not in have]
+            out[team][tour] = dict(c, standin=True, manual=True, players=rows,
+                                   missing_igl=bool(ev.get("missing_igl") or c.get("missing_igl")))
+    return out
 
 
 def diff_events(live, cand):
@@ -86,7 +115,7 @@ def main(argv=None):
     if live is None:
         print("no live roster_events.json yet; candidate becomes the baseline on first promote")
         return 0
-    diffs = diff_events(live, cand)
+    diffs = diff_events(live, keep_manual(live, cand))
     if not diffs:
         print("roster candidate matches live: no changes to review")
         if os.path.exists(report_path):

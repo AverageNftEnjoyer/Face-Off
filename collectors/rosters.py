@@ -13,6 +13,9 @@ former entries), i.e. the stand-in covered the in-game leader.
 Output: data/roster_events.json
     {"<team>": {"<tournament page title>": {"standin": true, "missing_igl": bool,
                                            "players": [[standin, replaced], ...]}}}
+An entry with "manual": true was confirmed by hand (pipeline/roster_edit.py) and
+is carried over from the live file into every file this writes
+(roster_watch.keep_manual).
 
 Limits (also in data/SOURCES.md):
   * a stand-in is applied to every match the team played at that tournament,
@@ -48,6 +51,39 @@ CANDIDATE = "--candidate" in sys.argv
 def out_name():
     return "roster_events.candidate.json" if CANDIDATE else "roster_events.json"
 LINK = re.compile(r"\[\[([^|\]]+)(?:\|[^\]]*)?\]\]")
+# What a tournament cell may carry besides its tournament links: a citation
+# (<ref>...[[HLTV]]...</ref>, <ref name=x/>, {{cite web|publisher=[[HLTV]]}}) or a
+# comment. Their links name the source, not an event: read as tournaments they made
+# entries such as "Astralis @ HLTV" (issue #24), so they are cut before the links are read.
+REF = re.compile(r"<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->", re.S | re.I)
+CITE = re.compile(r"\{\{\s*cite\b", re.I)
+
+
+def _cut_cites(cell):
+    """`cell` without its {{cite ...}} templates (brace-balanced)."""
+    while True:
+        m = CITE.search(cell)
+        if not m:
+            return cell
+        j, depth = m.start(), 0
+        while j < len(cell):
+            if cell.startswith("{{", j):
+                depth, j = depth + 1, j + 2
+            elif cell.startswith("}}", j):
+                depth, j = depth - 1, j + 2
+                if depth == 0:
+                    break
+            else:
+                j += 1
+        cell = cell[:m.start()] + cell[j:]
+
+
+def tournament_links(cell):
+    """Tournament page titles linked in a stand-in row's `tournament` cell, without
+    the links inside its citations and comments."""
+    cell = _cut_cites(REF.sub("", cell or ""))
+    return [t.strip().replace("_", " ") for t in LINK.findall(cell)
+            if not t.strip().startswith(("File:", "Category:"))]
 
 
 def team_pages(teams):
@@ -78,8 +114,7 @@ def standin_rows(txt):
             continue
         sid, rep = nm.get("id", "").strip(), nm.get("for", "").strip()
         # links are written both "ESL/Pro_League/Season_24" and "ESL/Pro League/Season 24"
-        tours = [t.strip().replace("_", " ") for t in LINK.findall(nm.get("tournament", ""))
-                 if not t.startswith(("File:", "Category:"))]
+        tours = tournament_links(nm.get("tournament", ""))
         if sid and tours:
             rows.append((sid, rep, tours))
     return rows
@@ -103,6 +138,13 @@ def main():
     ms = json.load(open(os.path.join(DATA, "matches.json"), encoding="utf-8"))
     teams = sorted({m["team_a"] for m in ms} | {m["team_b"] for m in ms})
     out, texts = build(teams)
+    # hand-confirmed entries (pipeline/roster_edit.py, "manual": true) are kept, so a
+    # promoted candidate never drops a stand-in the page does not list
+    live_path = os.path.join(DATA, "roster_events.json")
+    if os.path.exists(live_path):
+        import roster_watch
+        with open(live_path, encoding="utf-8") as f:
+            out = roster_watch.keep_manual(json.load(f), out)
     with open(os.path.join(DATA, out_name()), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False, sort_keys=True)
     n_rows = sum(len(v) for v in out.values())

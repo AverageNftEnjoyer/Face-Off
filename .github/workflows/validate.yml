@@ -82,7 +82,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
 
-      # Healable (a live page a little behind, a fresh refusal): wait for the refresh just
+      # Healable (a live page a little behind, a refusal, also one that has lasted past
+      # validate_freshness.STALE_FAIL_MIN: issue #25): wait for the refresh just
       # started, then check again. A behind-check that the refresh heals is the system
       # working, not an incident: only a refresh that fails or does not heal turns this red.
       - name: Wait for that refresh

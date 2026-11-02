@@ -4,9 +4,13 @@ roster_edit.py -- add, change or remove one hand-confirmed stand-in entry in
 data/roster_events.json: a team's stand-in at one tournament page, for when the
 page does not list it (yet) and the roster-review flow cannot propose it.
 
-The entry has the shape rosters.py writes, so backtest.roster_flags (the model's
+The entry has the shape rosters.py writes plus "manual": true (hand-confirmed):
+collectors/rosters.py and pipeline/roster_watch.py keep such an entry when they
+build and diff the candidate, so promoting the candidate never deletes it and the
+review issue never lists it as removed. backtest.roster_flags (the model's
 stand-in / missing-IGL multipliers) and roster_flags.py (the note on the match
-card) read it like any other. Run by the "Roster edit" workflow
+card) read it like any other (they ignore the marker). An entry written before the
+marker existed (2026-11-02) gets it when this is run again with the same values. Run by the "Roster edit" workflow
 (.github/workflows/roster-edit.yml), which pulls from Neon, runs this and pushes
 the file back; locally: `db/datasync.py pull`, this, `db/datasync.py push`.
 
@@ -41,7 +45,7 @@ def edit(doc, team, page, standin=None, replaced="", missing_igl=False, remove=F
     rows = [r for r in (old or {}).get("players", []) if r and r[0] != standin]
     rows.append([standin, replaced or ""])
     doc[team][page] = {"standin": True, "missing_igl": bool(missing_igl or (old or {}).get("missing_igl")),
-                       "players": rows}
+                       "players": rows, "manual": True}
     return doc, (f"{'updated' if old else 'added'} {team} @ {page}: {standin} for {replaced or '?'}"
                  f"{', missing IGL' if doc[team][page]['missing_igl'] else ''}")
 

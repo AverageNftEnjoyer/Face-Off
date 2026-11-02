@@ -77,25 +77,27 @@ def minutes_since_data_update(path="matches.json"):
     return (datetime.now(timezone.utc) - at).total_seconds() / 60.0
 
 
-def live_pages_behind(live):
+def live_pages_behind(live, current=None):
     """Live pages whose Liquipedia content differs from the repo's cached copy, or
     None when Liquipedia could not be read this run (HTTP 429 / 5xx, a timeout,
     no network): the pages are then unverified, which is not a failure (the next
     check, 30 min later, asks again). Fetched into a scratch cache so the repo's
-    cache is untouched."""
+    cache is untouched. `current` (a set), when given, receives the pages read
+    fresh from Liquipedia and found equal to the cached copy."""
     try:
-        return _live_pages_behind(live)
+        return _live_pages_behind(live, current)
     except (OSError, ValueError) as e:     # urllib's HTTPError / URLError are OSErrors
         print(f"::warning::could not read Liquipedia ({type(e).__name__}: {e}); "
               f"the live pages are unverified this run", file=sys.stderr)
         return None
 
 
-def _live_pages_behind(live):
+def _live_pages_behind(live, current=None):
     import lpfetch
     have = lpfetch.cached_pages()
     saved = lpfetch.CACHE
-    behind = []
+    behind, same = [], set()
+    served = len(lpfetch.STALE_SERVED)
     with tempfile.TemporaryDirectory() as tmp:
         lpfetch.CACHE = tmp
         lpfetch.FRESH_TITLES |= set(live)
@@ -106,11 +108,15 @@ def _live_pages_behind(live):
                 for t, txt in got.items():
                     if txt is not None and (t not in have or have[t][1] != txt):
                         behind.append(t)
+                    elif txt is not None:
+                        same.add(t)
         finally:
             lpfetch.CACHE = saved
-    if lpfetch.STALE_SERVED:
+    if len(lpfetch.STALE_SERVED) > served:
         print("could not reach Liquipedia for a fresh read; treating the live pages as unverified",
               file=sys.stderr)
+    elif current is not None:
+        current |= same
     return sorted(behind)
 
 
@@ -148,6 +154,7 @@ def main(argv=None):
     hard = []         # real staleness: red at once (the workflow still starts a refresh)
     notes = []        # worth knowing, never red: unverified pages, steps the refresh skipped
     heal = False      # B: a fresh refusal -> start the live refresh without failing the run
+    current = set()   # A: live pages this run read from Liquipedia and found equal to the published copy
 
     # A. live pages against Liquipedia
     import daily_refresh as dr
@@ -158,7 +165,7 @@ def main(argv=None):
             # the live refresh just ran and published: asking Liquipedia again adds a request and tells us nothing
             print(f"data was refreshed {recent:.0f} min ago: not asking Liquipedia again")
         elif live:
-            behind = live_pages_behind(live)
+            behind = live_pages_behind(live, current)
             if behind is None:
                 notes.append(f"Liquipedia could not be read; live pages unverified this run: {sorted(live)}")
             elif behind:
@@ -182,18 +189,24 @@ def main(argv=None):
     try:
         with open(os.path.join(ROOT, "data", "refresh_status.json"), encoding="utf-8") as f:
             st = json.load(f)
-        if st.get("stale_pages"):
-            # one refusal is healed by starting the live refresh at once; only a page that
-            # has stayed stale for STALE_FAIL_MIN (retries keep failing) fails the run
+        stale = [p for p in st.get("stale_pages") or [] if p not in current]
+        if current & set(st.get("stale_pages") or []):
+            print(f"the last refresh could not update {sorted(current & set(st['stale_pages']))}, but this "
+                  f"check read them from Liquipedia and the published copy is current")
+        if stale:
+            # one refusal is healed by starting the live refresh at once; a page that has
+            # stayed stale for STALE_FAIL_MIN (retries keep failing) fails the run, but it is
+            # still HEALABLE, never hard (issue #25, 2026-10-31): a Liquipedia refusal leaves
+            # the page unverified, and the live refresh this run starts is what fixes it. The
+            # workflow waits for that refresh and re-checks; the run is red only when the
+            # page is still stale after it (Liquipedia kept refusing) or the refresh failed.
             try:
                 since = datetime.strptime(str(st.get("stale_since")), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 age = (datetime.now(timezone.utc) - since).total_seconds() / 60
             except (TypeError, ValueError):
                 age = float("inf")
             if age >= STALE_FAIL_MIN:
-                msg = f"the last refresh could not update {st['stale_pages']} for {age:.0f} min"
-                problems.append(msg)
-                hard.append(msg)
+                problems.append(f"the last refresh could not update {stale} for {age:.0f} min")
             else:
                 heal = True
                 print(f"::warning::Liquipedia refused {st['stale_pages']} {age:.0f} min ago; starting the live "

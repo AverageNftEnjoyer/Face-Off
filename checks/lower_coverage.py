@@ -25,14 +25,25 @@ Two independent checks, then a fix for what they find:
      first, each gap once):
        B-tier page covering the date   -> the page is added to the tracked
                                           list and the lower file rebuilt now
-       S/A-tier page                    -> rated: the issue (matches.json misses it)
+       S/A qualifier page               -> sa_qualifier: excluded from the rated
+                                          plane by design, not a gap (the issue
+                                          only when the page is on our lower-tier
+                                          list, whose series the lower file should hold)
+       other S/A-tier page              -> rated: the issue (matches.json misses it)
        another tier / no event page     -> out_of_scope (C-tier, open qualifier...)
        nothing found                    -> unresolved
-     Outcomes are kept in data/lower_coverage.json, so a gap is searched once.
+     Outcomes are kept in data/lower_coverage.json, so a gap is searched once. An
+     unresolved gap is in the issue once, on the run that searched it (its outcome
+     then records `reported`); after that it is a known gap, counted and listed in
+     the report's `known` but never in the issue again: Valve-only series (Asian and
+     South American ladders) that Liquipedia has no page for cannot be fixed in code.
 
 data/lower_coverage.json: the latest run's counts, the pages it added, the
-lines for the issue (our-page misses, rated gaps, unresolved gaps of the last
-ISSUE_DAYS), and every searched gap's outcome. The daily workflow opens (or
+lines for the issue (our-page misses, rated gaps, S/A qualifier gaps on our
+lower-tier list, unresolved gaps of the last ISSUE_DAYS searched this run), the
+known gaps (`known`: reported unresolved gaps and S/A qualifier series, both
+within the VALVE_DAYS window, so it is bounded like the gaps), and every searched
+gap's outcome. The daily workflow opens (or
 comments on) one "B-tier coverage gaps" issue while `issue` is not empty.
 
 USAGE (repo root):  python checks/lower_coverage.py [--offline] [--searches N]
@@ -151,6 +162,17 @@ def gap_key(g):
     return "|".join([d] + sorted([a, b]))
 
 
+def is_qualifier(title, texts=None):
+    """Is the page a qualifier: a "Qualifier" segment in its path below the series
+    name, or the qualifier tier type on its own infobox or its nearest ancestor's
+    (`texts`: page texts by title)."""
+    import events as E
+    if any("Qualifier" in seg for seg in title.split("/")[1:]):
+        return True
+    chain = [title] + [title[:i] for i in range(len(title) - 1, 0, -1) if title[i] == "/"]
+    return any(E.event_info(texts[c])[1].lower() == "qualifier" for c in chain if (texts or {}).get(c))
+
+
 def classify(gap, search, texts_of):
     """One gap -> {outcome, page, tier}: search Liquipedia for a page with both
     teams, keep the one whose event (its own infobox or its nearest ancestor's)
@@ -174,7 +196,7 @@ def classify(gap, search, texts_of):
     if tier in LOWER_SCOPE:
         return {"outcome": "added", "page": t, "tier": tier}
     if tier in RATED:
-        return {"outcome": "rated", "page": t, "tier": tier}
+        return {"outcome": "sa_qualifier" if is_qualifier(t, texts) else "rated", "page": t, "tier": tier}
     return {"outcome": "out_of_scope", "page": t, "tier": tier or None}
 
 
@@ -259,20 +281,42 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
             LR.rebuild(rep)
             rebuilt = {k: rep.get(k) for k in ("series", "added_series", "written", "warnings", "duplicates_dropped")}
     open_gaps = [g for g in gaps if g not in forfeits]
+    day = today.isoformat()
+    for g in open_gaps:
+        res = searched.get(gap_key(g)) or {}
+        # outcomes stored before the S/A qualifier class (2026-11-02): the page title tells
+        if res.get("outcome") == "rated" and res.get("page") and is_qualifier(res["page"]):
+            searched[gap_key(g)] = res = dict(res, outcome="sa_qualifier")
+        # an unresolved gap is reported on the run that searched it; one stored before
+        # `reported` existed (2026-11-02) has been in every issue comment since its search
+        if res.get("outcome") == "unresolved" and not res.get("reported"):
+            searched[gap_key(g)] = dict(res, reported=res.get("at") or day)
     outcome = lambda g: (searched.get(gap_key(g)) or {}).get("outcome", "pending")  # noqa: E731
+    page = lambda g: (searched.get(gap_key(g)) or {}).get("page")  # noqa: E731
     recent = (today - timedelta(days=ISSUE_DAYS)).isoformat()
+    tracked = set(titles)
+    new_unresolved = lambda g: (outcome(g) == "unresolved"  # noqa: E731
+                                and searched[gap_key(g)]["reported"] == day and g[0] >= recent)
     issue = [f"our page, not in matches_lower.json: {x}" for x in internal]
-    issue += [f"rated event, not in matches.json: {g[0]} {g[1]} vs {g[2]} ({searched[gap_key(g)]['page']})"
+    issue += [f"rated event, not in matches.json: {g[0]} {g[1]} vs {g[2]} ({page(g)})"
               for g in open_gaps if outcome(g) == "rated"]
-    issue += [f"not found on Liquipedia: {g[0]} {g[1]} vs {g[2]}"
-              for g in open_gaps if outcome(g) == "unresolved" and g[0] >= recent]
+    # an S/A qualifier is out of the rated plane by design: a gap only when the page is on
+    # our lower-tier list, whose series matches_lower.json should then hold
+    issue += [f"S/A qualifier on our lower-tier list, not in matches_lower.json: {g[0]} {g[1]} vs {g[2]} ({page(g)})"
+              for g in open_gaps if outcome(g) == "sa_qualifier" and page(g) in tracked]
+    issue += [f"not found on Liquipedia: {g[0]} {g[1]} vs {g[2]}" for g in open_gaps if new_unresolved(g)]
+    # known and not fixable in code: in the report, never in the issue (bounded by the Valve window)
+    known = [f"{outcome(g)}: {g[0]} {g[1]} vs {g[2]}" + (f" ({page(g)})" if page(g) else "")
+             for g in open_gaps
+             if (outcome(g) == "unresolved" and not new_unresolved(g))
+             or (outcome(g) == "sa_qualifier" and page(g) not in tracked)]
     counts = defaultdict(int)
     for g in open_gaps:
         counts[outcome(g)] += 1
     report = {"schema": 1, "checked": today.isoformat(), "valve_through": through,
               "internal": {"pages": len(texts), "since": LR.window_start(today).isoformat(), "missing": internal},
               "valve": {"days": VALVE_DAYS, "gaps": len(gaps), "forfeits": len(forfeits), **dict(sorted(counts.items()))},
-              "added_pages": added, "searches_stopped": stopped, "rebuilt": rebuilt, "issue": issue,
+              "added_pages": added, "searches_stopped": stopped, "rebuilt": rebuilt, "issue": issue, "known": known,
               "searched": dict(sorted(searched.items()))}
     with open(report_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=1, ensure_ascii=False, sort_keys=True)
@@ -284,8 +328,9 @@ def summary(rep):
     v = rep["valve"]
     return (f"B-tier coverage: our pages {rep['internal']['pages']}, {len(rep['internal']['missing'])} missing; "
             f"Valve gaps {v['gaps']} (forfeits {v['forfeits']}, added {v.get('added', 0)}, rated {v.get('rated', 0)}, "
-            f"out of scope {v.get('out_of_scope', 0)}, unresolved {v.get('unresolved', 0)}, "
-            f"pending {v.get('pending', 0)}); {len(rep['added_pages'])} page(s) added; {len(rep['issue'])} for the issue"
+            f"S/A qualifier {v.get('sa_qualifier', 0)}, out of scope {v.get('out_of_scope', 0)}, unresolved {v.get('unresolved', 0)}, "
+            f"pending {v.get('pending', 0)}); {len(rep['added_pages'])} page(s) added; {len(rep['issue'])} for the issue, "
+            f"{len(rep.get('known', []))} known (not repeated)"
             + (f"; searches stopped: {rep['searches_stopped']}" if rep.get("searches_stopped") else ""))
 
 

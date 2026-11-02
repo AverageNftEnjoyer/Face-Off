@@ -14,6 +14,8 @@ USAGE (repo root):
 
 Run it after `python db/datasync.py pull`, review the diff, then publish
 data/roster_events.json with `python db/datasync.py push`.
+Hand-confirmed entries of the live file (`"manual": true`, pipeline/roster_edit.py)
+are carried into the candidate (roster_watch.keep_manual), so promoting keeps them.
 Offline: it reads only the pulled page cache. Stdlib only.
 """
 import json
