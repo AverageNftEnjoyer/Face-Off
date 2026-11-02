@@ -6,6 +6,8 @@ Work through the parts **in order** and stop at every **ASK JACK**. **When every
 
 ---
 
+**Status 2026-11-02 (owner chose systemd for go-live, Docker after):** part 3 step 1 and step 8 are done with the systemd path in `d-engine.md`: DNS set, engine live at `live.faceoffcs.com`, `FACEOFF_LIVE_ORIGIN` set, the Market tab working on faceoffcs.com. Still open in part 3: Docker (steps 2 and 6), `/healthz` and `/live` (3), the restart proof (4), cadence logging (5), and the probe as a script. The secrets file is still `/etc/faceoff/engine.env`. The instance has 412 MB usable, so measure Docker before committing to it. Part 2: the terms were read and display is not explicitly banned; the quotes are not yet in `terms-draft.md`.
+
 ## 0. Rules (binding)
 
 - **Read first:** `CLAUDE.md`, `ARCHITECTURE.md`, `docs/HANDOFF.md`, `docs/live-edge/plan.md`, `docs/live-edge/d-engine.md`, `docs/live-edge/g-market-tab.md`.

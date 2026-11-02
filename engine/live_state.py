@@ -12,8 +12,9 @@ datetime). engine/live_engine.py drives it; engine/live_http.py serves what it b
       warm  T - 24 h   .. T - 15 min      every WARM_S (5 min)
       far   T - 14 d   .. T - 24 h        every FAR_S (30 min): the tab lights up when a market is mapped
       (outside: not polled, not served)
-    A market whose book has neither a bid nor an ask is `closed` (a decided map) and is asked
-    again only every FAR_S.
+    A market whose book has neither a bid nor an ask, or a started market /books stopped
+    answering for GONE_POLLS polls in a row (Polymarket drops a decided map's book), is `closed`
+    and is asked again only every FAR_S.
   * Writes (market_prices `book` rows, queries.market_prices_insert): one row per side when its
     quote changed since the last row written for it, at most one per WRITE_GAP of its tier (hot
     60 s, warm every change, far 3 h). The page sees every poll; Neon gets the thinned changes.
@@ -42,6 +43,7 @@ HOT_S, WARM_S, FAR_S = 12, 300, 1800    # poll cadence of each tier, seconds
 CADENCE = {"hot": HOT_S, "warm": WARM_S, "far": FAR_S}
 WRITE_GAP = {"hot": 60, "warm": 0, "far": 3 * 3600}   # seconds between two Neon rows of one side
 STALE_MARGIN_S = 30                     # a price older than its cadence + this is stale
+GONE_POLLS = 3                          # polls with neither side answered before a started market is closed
 MAX_MATCHES = 400                       # /v1/matches lists at most this many
 MAX_PENDING = 50_000                    # rows queued for Neon at most (a long outage drops the oldest)
 KINDS = ("series",) + tuple(f"map{i}" for i in range(1, 10))
@@ -93,7 +95,7 @@ class Side:
 
 
 class Market:
-    __slots__ = ("key", "kind", "row", "start", "fee", "a", "b", "polled", "closed")
+    __slots__ = ("key", "kind", "row", "start", "fee", "a", "b", "polled", "closed", "missing")
 
     def __init__(self, row):
         self.key, self.kind = row["match_key"], row["market_kind"]
@@ -103,6 +105,7 @@ class Market:
         self.a, self.b = Side(row["token_a"]), Side(row["token_b"])
         self.polled = None          # last time a poll asked for this market's books
         self.closed = False
+        self.missing = 0            # polls in a row that answered neither side's book
 
     def due(self, now):
         t = tier(self.start, now)
@@ -148,7 +151,7 @@ class State:
                 old = self.markets.get(k)
                 m = Market(r)
                 if old and old.a.token == m.a.token and old.b.token == m.b.token:
-                    m.a, m.b, m.polled, m.closed = old.a, old.b, old.polled, old.closed
+                    m.a, m.b, m.polled, m.closed, m.missing = old.a, old.b, old.polled, old.closed, old.missing
                 new[k] = m
             self.markets = new
             self.mapped_at = now
@@ -199,11 +202,12 @@ class State:
                     continue
                 m.polled = now
                 t = tier(m.start, now) or "far"
-                empty = 0
+                empty = answered = 0
                 for side, s in (("a", m.a), ("b", m.b)):
                     book = books.get(s.token)
                     if book is None:
                         continue                       # not answered: this side's price ages into stale
+                    answered += 1
                     q = PM.quote(book)
                     s.checked = now
                     if q["best_bid"] is None and q["best_ask"] is None:
@@ -222,7 +226,12 @@ class State:
                                              **{x: q[x] for x in QUOTE_KEYS}, "tick": q["tick"], "fetched_at": now})
                         s.written, s.written_at = sig, now
                         queued += 1
-                m.closed = empty == 2
+                if answered:
+                    m.missing, m.closed = 0, empty == 2
+                else:
+                    m.missing += 1
+                    if m.missing >= GONE_POLLS and m.start and now >= m.start:
+                        m.closed = True                # never before the start: a market not listed yet is not decided
             if len(self.pending) > MAX_PENDING:
                 self.dropped += len(self.pending) - MAX_PENDING
                 del self.pending[:len(self.pending) - MAX_PENDING]

@@ -3,7 +3,8 @@
 # (docs/live-edge/d-engine.md, "Owner steps"). Run once, as the default `ubuntu` user:
 #   curl is NOT used to fetch this file: copy it over with scp, read it, then
 #   sudo bash setup.sh
-# It installs updates, unattended-upgrades, git, python3-venv and Caddy (from Caddy's own apt
+# It adds a 1 GB swap file (the 512 MB plan has 412 MB usable; a full git clone ran out of memory),
+# installs updates, unattended-upgrades, git, python3-venv and Caddy (from Caddy's own apt
 # repository), turns off SSH passwords and root login, limits the system journal to 14 days,
 # turns on a host firewall (22, 80, 443) under the Lightsail one, creates the `faceoff` system user
 # with a read-only GitHub deploy key, and the root-only secrets file /etc/faceoff/engine.env.
@@ -11,6 +12,14 @@
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
+
+if [ ! -f /swapfile ]; then
+    fallocate -l 1G /swapfile
+    chmod 600 /swapfile
+    mkswap -q /swapfile
+    swapon /swapfile
+    echo "/swapfile none swap sw 0 0" >> /etc/fstab
+fi
 
 apt-get update -q
 apt-get -y -q upgrade
@@ -41,7 +50,8 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 EOF
-systemctl reload ssh || systemctl reload sshd
+# Ubuntu 24.04 starts ssh from ssh.socket: when ssh.service is idle, the next connection reads the new config
+systemctl is-active --quiet ssh && systemctl reload ssh || true
 
 # the system journal: at most 200 MB, 14 days (the Privacy Policy states 14 days)
 mkdir -p /etc/systemd/journald.conf.d
@@ -82,6 +92,6 @@ echo "Set-up done. Next (docs/live-edge/d-engine.md):"
 echo " 1. Check the GitHub fingerprint above (SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU)."
 echo " 2. Add this public key as a READ-ONLY deploy key on GitHub (repo Settings > Deploy keys):"
 cat /opt/faceoff/.ssh/id_ed25519.pub
-echo " 3. sudo -u faceoff git clone git@github.com:AverageNftEnjoyer/Face-Off.git /opt/faceoff/app"
+echo " 3. sudo -u faceoff -H git clone --depth 1 --single-branch --branch main git@github.com:AverageNftEnjoyer/Face-Off.git /opt/faceoff/app"
 echo " 4. sudo nano /etc/faceoff/engine.env   (keys: /opt/faceoff/app/engine/deploy/engine.env.example)"
 echo " 5. sudo bash /opt/faceoff/app/engine/deploy/deploy.sh <commit sha>"

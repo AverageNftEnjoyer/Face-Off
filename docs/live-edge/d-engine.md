@@ -27,8 +27,9 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
    | far | T-14 d to T-24 h | 30 min | a changed quote, at most one per 3 h |
    | (none) | otherwise | not polled, not served | |
 
-   A market whose book has neither a bid nor an ask (a decided map) is `closed` and asked again only
-   every 30 minutes.
+   A market whose book has neither a bid nor an ask, or a started market `/books` has stopped answering
+   for 3 polls in a row (Polymarket drops a decided map's book), is `closed` and asked again only every
+   30 minutes.
 3. **Writes.** A changed book becomes one `market_prices` row (`source = 'book'`, the same columns as
    the recorder's: best bid / ask, spread, USDC within 2 cents of each, tick), queued in memory and
    written in the next database cycle with the existing insert-only `queries.market_prices_insert`
@@ -158,7 +159,7 @@ deleted **before** the instance or the static IP is ever released; step 9.)
     ssh -i <key> ubuntu@<static IP>
     sudo bash setup.sh
 
-It installs updates and unattended-upgrades (daily security updates, Caddy's repository included), git,
+It adds a 1 GB swap file (412 MB of the plan's 512 MB is usable), installs updates and unattended-upgrades (daily security updates, Caddy's repository included), git,
 python3-venv and Caddy; turns off SSH passwords and root login; caps the journal at 14 days; turns on a
 host firewall for 22, 80, 443; creates the `faceoff` user with a deploy key, and an empty root-only
 `/etc/faceoff/engine.env`. It prints GitHub's host-key fingerprint (compare it with GitHub's published
@@ -167,7 +168,10 @@ host firewall for 22, 80, 443; creates the `faceoff` user with a deploy key, and
 **6. Code.** GitHub, the repository, Settings, Deploy keys, Add deploy key: paste the public key, leave
 "Allow write access" **off**. Then on the instance:
 
-    sudo -u faceoff git clone git@github.com:AverageNftEnjoyer/Face-Off.git /opt/faceoff/app
+    sudo -u faceoff -H git clone --depth 1 --single-branch --branch main git@github.com:AverageNftEnjoyer/Face-Off.git /opt/faceoff/app
+
+(Shallow on purpose: a full clone failed on this instance with `fetch-pack: invalid index-pack output`,
+before the swap file existed. A commit to deploy must be on `main`.)
 
 **7. Secrets.** `sudo nano /etc/faceoff/engine.env` and fill in the keys from
 `engine/deploy/engine.env.example`: `DATABASE_URL=<writer pooler URL>`,
@@ -218,3 +222,11 @@ instance; 5. remove the GitHub deploy key.
   database unreachable a cycle failed cleanly, kept the queue, and no password appeared in the log.
 - Not verified here: the Lightsail instance, Caddy, systemd and the DNS record (no AWS account in the
   sandbox; `systemd-analyze verify` and `bash -n` pass on the files).
+
+## Live (2026-11-02, systemd path; Docker not done)
+
+Deployed on `faceoff-live` (3.149.46.200) with the steps above. Polymarket reads from the instance:
+`/api/geoblock` 200 `{"blocked":true,"country":"US","region":"OH"}` (the order-placement rule), Gamma
+`/events` 200, CLOB `/books` 200 with live books; no Cloudflare block. Measured: 412 MB of memory usable,
+~190 MB available before the engine, the engine ~48 MB. The Market tab was opened in a real browser on
+faceoffcs.com at 1600 px and 393 px with `FACEOFF_LIVE_ORIGIN` set.

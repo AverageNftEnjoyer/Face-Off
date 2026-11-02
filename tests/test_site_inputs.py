@@ -47,6 +47,11 @@ INPUTS = {
     "calibration.json": "workflow: .github/workflows/daily-refresh.yml (ledger/ledger_refit.py, step refit)",
     "cc_registry.json": "registry act (ledger/ledger_cc.py admit) + daily-refresh.yml step cc_control",
     "cc_champion.json": "registry act (ledger/ledger_cc.py admit) + daily-refresh.yml step cc_control",
+    # named by ledger_contract, which build_viewer imports for match_key; the site build does not read them
+    "ledger_checkpoint.json": "workflow: .github/workflows/daily-refresh.yml (pipeline/ledger_refresh.py)",
+    "ledger_metrics.json": "workflow: .github/workflows/daily-refresh.yml (pipeline/ledger_refresh.py)",
+    "ledger_audit.json": "workflow: .github/workflows/daily-refresh.yml (pipeline/ledger_refresh.py)",
+    "ledger_dispositions.json": "manual: written dispositions of audit flags (absent until the first one)",
 }
 
 
