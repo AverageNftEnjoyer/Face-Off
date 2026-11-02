@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-01",
+ "fetched_for": "2026-11-03",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4769,15 +4769,15 @@
    "path": "data/raw/media/teams/baks-esports-light.png",
    "dark_path": "data/raw/media/teams/baks-esports-dark.png"
   },
+  "BARCA esports": {
+   "file": "BARCA esports allmode.png",
+   "path": "data/raw/media/teams/barca-esports.png",
+   "dark_path": "data/raw/media/teams/barca-esports.png"
+  },
   "BASEMENT BOYS": {
    "file": "BASEMENT BOYS darkmode.png",
    "path": "data/raw/media/teams/basement-boys-light.png",
    "dark_path": "data/raw/media/teams/basement-boys-dark.png"
-  },
-  "BESTIA Academy": {
-   "file": "BESTIA darkmode.png",
-   "path": "data/raw/media/teams/bestia-academy-light.png",
-   "dark_path": "data/raw/media/teams/bestia-academy-dark.png"
   },
   "BIG Academy": {
    "file": "BIG 2020 darkmode.png",
@@ -5134,11 +5134,6 @@
    "path": "data/raw/media/teams/kzg-light.png",
    "dark_path": "data/raw/media/teams/kzg-dark.png"
   },
-  "Keyd Stars": {
-   "file": "Keyd Stars 2022 allmode.png",
-   "path": "data/raw/media/teams/keyd-stars.png",
-   "dark_path": "data/raw/media/teams/keyd-stars.png"
-  },
   "LE-LUX Esports": {
    "file": "LE-LUX Esports darkmode.png",
    "path": "data/raw/media/teams/le-lux-esports-light.png",
@@ -5268,11 +5263,6 @@
    "file": "Nordic Partners Gaming darkmode.png",
    "path": "data/raw/media/teams/nordic-partners-gaming-light.png",
    "dark_path": "data/raw/media/teams/nordic-partners-gaming-dark.png"
-  },
-  "Not A Squad Esports": {
-   "file": "Nas Esports allmode.png",
-   "path": "data/raw/media/teams/not-a-squad-esports.png",
-   "dark_path": "data/raw/media/teams/not-a-squad-esports.png"
   },
   "Nouns Esports": {
    "file": "Nouns Esports CSGO allmode.png",
