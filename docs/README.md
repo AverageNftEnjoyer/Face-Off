@@ -42,6 +42,7 @@ and list them here.
 - [build-time-2026-10-27.md](research/build-time-2026-10-27.md): why the Vercel build took ~8 min (two fixed 200-step bisections in the predictor, ~70% wasted) and the fix (stop when a step changes nothing; bundle 82 s -> 38 s, simulator 82 s -> 34 s locally, every output byte-identical), with the savings left (prebuilt deploys from Actions first)
 - [build-once-2026-10-27.md](research/build-once-2026-10-27.md): build the site once on GitHub and upload it to Vercel prebuilt; **taken back 2026-10-28** (it cost Actions minutes)
 - [map-markets-and-lower-tiers-2026-10-26.md](research/map-markets-and-lower-tiers-2026-10-26.md): map 1 markets add ~79 S/A comparisons a month and the market wins there too; no lower-tier calls exist to compare (ADR-001)
+- [market-situational-mispricing-2026-11-02.md](research/market-situational-mispricing-2026-11-02.md): where Polymarket's CS2 closing price misses, by stage, finals / third place, team, price band, best-of, volume, tier and region (10,956 settled series, market-only, discovery / holdout split); stage, teams and best-of show nothing; favourites at 0.80-0.90 win ~3.4 points over price in both halves; own-volume slices are biased (upsets draw volume); forward tests S1 and S2 pre-registered 2026-11-02, fixed by SHA-256; region and Swiss records blocked pending Liquipedia / Neon
 
 **Architecture** (`architecture/`)
 - [adr-001-two-planes.md](architecture/adr-001-two-planes.md): two data planes and the wall
