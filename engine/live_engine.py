@@ -8,7 +8,7 @@ tab, kept fresh by this one process. It:
      DB_ACTIVE_MIN minutes while a market is within 24 h of its start or in play, every
      DB_IDLE_MIN otherwise; the refreshes keep writing the mapping (edge/market_record.py);
   2. polls CLOB /books for the due markets in one batched request (edge/polymarket.py, through
-     collectors/netsafe.py), by tier (engine/live_state.py): every 12 s from T-15 min through play
+     collectors/netsafe.py), by tier (engine/live_state.py): every 5 s from T-15 min through play
      to T+4 h, every 5 min from T-24 h, every 30 min from T-14 d; nothing when no market is near;
   3. queues every changed book as a market_prices `book` row (thinned per tier, live_state
      WRITE_GAP) and writes the queue in the same database cycle, insert-only
@@ -20,7 +20,7 @@ WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdl
 websocket client, and a hand-written RFC 6455 client would need a raw TLS socket outside
 collectors/netsafe.py (checks/header_trust.py rule 6 forbids one) plus framing, masking, ping
 and reconnect code to keep safe. One batched /books request covers up to 500 tokens, so polling
-every 12 s costs 5 requests a minute however many matches are live, 0.17% of Polymarket's
+every 5 s costs 12 requests a minute however many matches are live, 0.4% of Polymarket's
 /books limit, and its book (bid, ask, depth) is exactly what the tab shows. A websocket can
 replace the hot tier later without changing the state, the writes or the endpoint.
 
@@ -28,12 +28,12 @@ REQUEST BUDGET (plan section 8; Polymarket's docs: CLOB /books 500 requests per 
 tokens a request; back-off with jitter on 429 / 5xx, 3 tries, in polymarket.py; requests are
 sequential). Every due market of every tier goes in the same request, so the rate is set by the
 fastest tier present, not by the number of markets:
-  peak (any market in play or within 15 min):  1 /books per 12 s = 5 a minute, 300 an hour
+  peak (any market in play or within 15 min):  1 /books per 5 s = 12 a minute, 720 an hour
   only warm markets (T-24 h .. T-15 min):      1 per 5 min = 12 an hour
   only far markets (T-14 d .. T-24 h):         1 per 30 min = 48 a day
   nothing mapped near:                         0
-  per match: its hot window (4 h 15 min) is ~1,275 polls, shared with every match live at the
-  same time; per day of a tournament with matches over ~10 h: ~3,000 + ~150 + ~48 = ~3,200.
+  per match: its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the
+  same time; per day of a tournament with matches over ~10 h: ~7,200 + ~150 + ~48 = ~7,400.
   After three failed requests in a row (each already retried 3 times) the poller backs off
   (FAIL_BACKOFF, doubling to 10 min) and every price is served marked stale.
 

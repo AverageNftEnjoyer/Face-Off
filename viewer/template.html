@@ -276,7 +276,7 @@ body[data-w="wide"], body:has(#view > .court) { --pagew: 140rem; }
 .pool { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
 /* map tiles on a tournament page are buttons: click for the map's standings */
 button.maptile { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-button.maptile[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
+button.maptile[aria-pressed="true"] { border-color: var(--acc); }
 .mapstand .maptbl td:nth-child(2) { min-width: 10rem; }
 .mapstand .maptbl tr:first-child td { font-weight: 700; }
 .maptile {
@@ -1017,7 +1017,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .tm .tst .na { color: var(--dim); font-weight: 600; }
 .tm:hover { border-color: var(--dim); }
 .tm:hover::before { background: linear-gradient(180deg, rgba(5, 11, 13, .25), rgba(5, 11, 13, .1) 45%, rgba(5, 11, 13, .72)); }
-.tm[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
+.tm[aria-pressed="true"] { border-color: var(--acc); }
 
 .spot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 1.1rem; align-items: stretch; }
 .spot .img {
@@ -4299,7 +4299,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
       <p><b>Fonts.</b> The site's typefaces are served from our own site. Your browser does not contact any other company to load them.</p>
       <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
-      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 15 seconds while the match is in play and about every 2 minutes before it starts, and never while the page is hidden. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
+      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 5 seconds from about 15 minutes before the match starts until it ends and about every 2 minutes before that, and never while the page is hidden. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
       <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services and keep a record of those prices in our database. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
       <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
       <p><b>What we do not collect.</b> We do not knowingly collect any of the following:</p>
@@ -6005,12 +6005,12 @@ document.addEventListener("click", e => {
    {o: the live engine's origin or "", m: {match id: {k: match_key, ev: Polymarket event slug, n: [kinds]}}}.
    The tab appears only for those matches. Prices are never in the page (they change every few seconds):
    the tab fetches its match from the engine (engine/live_http.py, GET <o>/v1/m/<match_key>) when it is
-   opened, then every MKT_LIVE_MS while the match is in play and MKT_PRE_MS before it, only while the
-   tab is shown and the page visible. mktSnap is the one reader: the snapshot, null (no engine, a failed
+   opened, then every MKT_LIVE_MS while the engine polls it fastest (its hot tier: T-15 min through play)
+   and MKT_PRE_MS before that, only while the tab is shown and the page visible. mktSnap is the one reader: the snapshot, null (no engine, a failed
    fetch or no such match: the tab's no-data state) or undefined (on its way). First paint fetches nothing.
    Wording (docs/HANDOFF.md 1, binding): gaps between the model and the market, do your own research. */
-const MKT = { got: Object.create(null), at: Object.create(null), wait: Object.create(null), timer: 0, view: null };
-const MKT_LIVE_MS = 15000, MKT_PRE_MS = 120000, MKT_STALE_S = 30;
+const MKT = { got: Object.create(null), at: Object.create(null), wait: Object.create(null), timer: 0, view: null, painted: 0 };
+const MKT_LIVE_MS = 5000, MKT_PRE_MS = 120000, MKT_STALE_S = 30, MKT_PAINT_MS = 5000;
 ICON.market = svgI(`<path d="M7 3.5v17M17 3.5v17"/><rect x="4.75" y="7.5" width="4.5" height="7.5" rx="1"/><rect x="14.75" y="5.5" width="4.5" height="9" rx="1"/>`);
 const mktEntry = m => (m && m.id && DATA.mkt && own(DATA.mkt.m, m.id)) || null;
 function mktLoad(key, force) {
@@ -6032,7 +6032,7 @@ function mktSnap(key) {
 }
 function mktPaint() {
   const el = document.getElementById("mkBody");
-  if (el && MKT.view) el.outerHTML = mkTab(MKT.view);
+  if (el && MKT.view) { el.outerHTML = mkTab(MKT.view); MKT.painted = Date.now(); }
 }
 // the refresh loop runs only while the Market tab is on screen; a hidden page asks for nothing
 function mktTick() {
@@ -6040,15 +6040,15 @@ function mktTick() {
   if (!v || !el) { clearInterval(MKT.timer); MKT.timer = 0; return; }
   if (document.hidden) return;
   const s = MKT.got[v.ent.k], age = Date.now() - (MKT.at[v.ent.k] || 0);
-  const live = s && s.state === "live", pre = s && s.state === "pre";
-  if (!MKT.wait[v.ent.k] && DATA.mkt.o && ((live && age >= MKT_LIVE_MS) || (pre && age >= MKT_PRE_MS))) mktLoad(v.ent.k, true);
-  else mktPaint();   // the "updated N s ago" times move on
+  const hot = s && s.markets.some(x => x.tier === "hot");
+  if (s && !MKT.wait[v.ent.k] && DATA.mkt.o && age >= (hot ? MKT_LIVE_MS : MKT_PRE_MS)) mktLoad(v.ent.k, true);
+  else if (Date.now() - MKT.painted >= MKT_PAINT_MS) mktPaint();   // the "updated N s ago" times move on
 }
 function mktWatch(v) {
   MKT.view = v;
   // opening the tab asks again unless the last answer is fresh
   if (MKT.got[v.ent.k] && Date.now() - (MKT.at[v.ent.k] || 0) >= MKT_LIVE_MS) mktLoad(v.ent.k, true);
-  if (!MKT.timer) MKT.timer = setInterval(mktTick, 5000);
+  if (!MKT.timer) MKT.timer = setInterval(mktTick, 1000);   // a 5 s timer would miss a 5 s refresh by a hair and wait 10
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && MKT.timer) mktTick(); });
 const mkAgo = s => s == null ? "not yet" : s < 60 ? `${Math.max(0, Math.round(s))} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;

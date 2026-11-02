@@ -46,7 +46,7 @@ SITE_ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://faceoffcs.com")
 PROXY = os.environ.get("FACEOFF_PROXY", "")             # "caddy": the client IP comes from our Caddy
 MAX_CONNS = 64
 MAX_BODY = 256 * 1024          # a match is a few KB; /v1/matches at MAX_MATCHES is ~80 KB
-RATE_PER_S, BURST = 1.0, 20    # per caller: the tab asks once per 15 s while a match is live
+RATE_PER_S, BURST = 1.0, 20    # per caller: the tab asks once per 5 s from T-15 min through play
 GLOBAL_PER_S, GLOBAL_BURST = 200.0, 400
 MAX_BUCKETS = 20_000
 BUCKET_IDLE_S = 120
@@ -151,7 +151,8 @@ class Handler(BaseHTTPRequestHandler):
             if snap is None:
                 return self._send(404, {"ok": False, "error": "no market held for this match"}, "public, max-age=60")
             live = any(x["tier"] == "hot" for x in snap["markets"])
-            return self._send(200, snap, "public, max-age=5" if live else "public, max-age=30")
+            # shorter than the tab's 5 s refresh, so a refresh never gets the browser's previous copy
+            return self._send(200, snap, "public, max-age=2" if live else "public, max-age=30")
         if path == "/v1/matches":
             return self._send(200, {"v": 1, "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "matches": state.matches(now)},
                               "public, max-age=30")

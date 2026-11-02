@@ -22,7 +22,7 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
 
    | Tier | Window | Poll every | Neon rows (per side) |
    |---|---|---|---|
-   | hot | T-15 min to T+4 h (close and in play) | 12 s | a changed quote, at most one a minute |
+   | hot | T-15 min to T+4 h (close and in play) | 5 s | a changed quote, at most one a minute |
    | warm | T-24 h to T-15 min | 5 min | every changed quote |
    | far | T-14 d to T-24 h | 30 min | a changed quote, at most one per 3 h |
    | (none) | otherwise | not polled, not served | |
@@ -45,7 +45,7 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
      `ask_depth_usd` / `bid_depth_usd` (within 2 cents), `checked_at`, `age_s`, `stale`. ~1.5 KB.
    - `GET /v1/matches`: the held matches (at most 400), `GET /health`: counts, 503 when the poller
      has not run for 3 minutes.
-   - No Neon read and no Polymarket call per request. `Cache-Control: public, max-age=5` for an
+   - No Neon read and no Polymarket call per request. `Cache-Control: public, max-age=2` for an
      in-play match, 30 s otherwise; `/health` `no-store`.
    - **Stale**: a side whose last successful check is older than its tier's cadence + 30 s, or every
      side while three polls in a row have failed. The page also ages each price by its own clock.
@@ -70,15 +70,15 @@ and serves every price marked stale.
 
 | Situation | Requests |
 |---|---|
-| a market in play or within 15 min (any number of matches) | 1 per 12 s = **5 a minute**, 300 an hour (0.17% of the limit) |
+| a market in play or within 15 min (any number of matches) | 1 per 5 s = **12 a minute**, 720 an hour (0.4% of the limit) |
 | only markets within 24 h | 1 per 5 min = 12 an hour |
 | only markets 1 to 14 days away | 1 per 30 min = 48 a day |
 | nothing mapped near | **0** |
-| per match | its hot window (4 h 15 min) is ~1,275 polls, shared with every match live at the same time |
-| a tournament day (matches over ~10 h) | ~3,000 + ~150 + ~48 = **~3,200** |
+| per match | its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the same time |
+| a tournament day (matches over ~10 h) | ~7,200 + ~150 + ~48 = **~7,400** |
 
 Measured 2026-11-02 on IEM Beijing (8 BO3s, 24 markets, 48 tokens): one `/books` answer is ~100 KB
-(about 2 KB a token), so in play ~30 MB an hour inbound (free on Lightsail).
+(about 2 KB a token), so in play ~72 MB an hour inbound (free on Lightsail).
 
 ## Neon
 

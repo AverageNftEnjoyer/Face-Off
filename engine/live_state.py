@@ -8,7 +8,7 @@ datetime). engine/live_engine.py drives it; engine/live_http.py serves what it b
   * Targets: the mapped markets of market_map (queries.market_engine_targets), replaced as a
     whole on every mapping read; a market whose tokens are unchanged keeps its prices.
   * Tiers (by Polymarket's scheduled start T, else Faceoff's), each with its poll cadence:
-      hot   T - 15 min .. T + 4 h          every HOT_S (12 s): close-time and in-play books
+      hot   T - 15 min .. T + 4 h          every HOT_S (5 s): close-time and in-play books
       warm  T - 24 h   .. T - 15 min      every WARM_S (5 min)
       far   T - 14 d   .. T - 24 h        every FAR_S (30 min): the tab lights up when a market is mapped
       (outside: not polled, not served)
@@ -39,7 +39,7 @@ HOT_BEFORE = timedelta(minutes=15)
 IN_PLAY = timedelta(hours=4)            # a whole BO3 (as edge/market_record.py BOOK_BACK)
 WARM_BEFORE = timedelta(hours=24)
 FAR_BEFORE = timedelta(days=14)         # market_map maps 14 days ahead (market_map.HORIZON_DAYS)
-HOT_S, WARM_S, FAR_S = 12, 300, 1800    # poll cadence of each tier, seconds
+HOT_S, WARM_S, FAR_S = 5, 300, 1800     # poll cadence of each tier, seconds
 CADENCE = {"hot": HOT_S, "warm": WARM_S, "far": FAR_S}
 WRITE_GAP = {"hot": 60, "warm": 0, "far": 3 * 3600}   # seconds between two Neon rows of one side
 STALE_MARGIN_S = 30                     # a price older than its cadence + this is stale

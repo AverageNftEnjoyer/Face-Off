@@ -30,8 +30,8 @@ A simulated pair (no scheduled match) never has it. A match drops out of the ind
   in a local build), and the build adds it to the page's CSP `connect-src`; `checks/page_smoke.py`
   approves it (`ALLOWED_ORIGINS`) and checks `DATA.mkt`'s shape.
 - **When it fetches** (template `mktLoad` / `mktSnap` / `mktTick`): never at first paint. Opening the tab
-  fetches its match (unless the last answer is under 15 s old); while the tab stays on screen and the
-  page is visible it asks again every 15 s for a match in play and every 2 minutes before the start;
+  fetches its match (unless the last answer is under 5 s old); while the tab stays on screen and the
+  page is visible it asks again every 5 s from 15 minutes before the start through play, and every 2 minutes before that;
   nothing while the page is hidden or after the tab is left. `credentials: "omit"`,
   `referrerPolicy: "no-referrer"`. One reader, `mktSnap`: the snapshot, `null` (no origin, a failed
   fetch, the engine holds no such match) or `undefined` (on its way). A failed first fetch is not retried
