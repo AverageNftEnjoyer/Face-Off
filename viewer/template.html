@@ -9439,10 +9439,11 @@ document.addEventListener("click", e => {
   if (pg) {
     const sc = $("#hoCards");
     if (sc) {
-      // iOS Safari can scroll the page itself (to the top) while a snapping row scrolls programmatically; that shows
-      // on a match page, where the row sits lower than on Home. Hold the page where it was until the row settles.
-      const y = scrollY, until = performance.now() + 900;
-      const hold = () => { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); if (performance.now() < until) requestAnimationFrame(hold); };
+      // iOS Safari scrolls the page itself (to the top) when a scroll-snap row is scrolled with scrollTo({behavior:
+      // "smooth"}). So the row is moved by hand: snapping off, scrollLeft stepped each frame (an element's scrollLeft
+      // never moves the page), snapping back on once it rests exactly on a card. The page is held where it was
+      // until then as a safety net.
+      const y = scrollY;
       // step to the exact start of the next page of cards (a card is the row's width plus a gap, so scrolling by
       // the row's width stopped between two cards; iOS Safari then left it there, half a card each side)
       const cards = [...sc.children], r0 = sc.getBoundingClientRect(), pl = parseFloat(getComputedStyle(sc).paddingLeft) || 0;
@@ -9451,8 +9452,20 @@ document.addEventListener("click", e => {
       const per = Math.max(1, Math.floor((sc.clientWidth + gap + 1) / (cw + gap)));
       const at = Math.max(0, pos.findIndex(x => x >= sc.scrollLeft - 2));
       const to = Math.max(0, Math.min(cards.length - 1, at + +pg.dataset.cupg * per));
-      sc.scrollTo({ left: Math.min(pos[to] || 0, sc.scrollWidth - sc.clientWidth), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      requestAnimationFrame(hold);
+      const x1 = Math.min(pos[to] || 0, sc.scrollWidth - sc.clientWidth), x0 = sc.scrollLeft;
+      const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320, t0 = performance.now();
+      cancelAnimationFrame(sc._cuAnim || 0);
+      sc.style.scrollSnapType = "none";
+      const step = now => {
+        const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+        sc.scrollLeft = x0 + (x1 - x0) * (1 - Math.pow(1 - k, 3));   // ease-out
+        if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
+        if (k < 1) { sc._cuAnim = requestAnimationFrame(step); return; }
+        sc.scrollLeft = x1;
+        // snapping back on once the next frame has the final position, so there is nothing left to snap
+        sc._cuAnim = requestAnimationFrame(() => { sc.style.scrollSnapType = ""; sc._cuAnim = 0; if (Math.abs(scrollY - y) > 2) scrollTo(0, y); hoPagerSync(sc); });
+      };
+      sc._cuAnim = requestAnimationFrame(step);
     }
     return;
   }
