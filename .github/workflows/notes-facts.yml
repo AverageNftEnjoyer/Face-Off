@@ -8,9 +8,10 @@
 # (FACEOFF_NOTES_BUDGET_USD, default $1.00, summed from
 # data/notes_manifest_log.jsonl): when the next call could exceed it, calls stop
 # for the month and the run still exits 0. Estimates (constants in the script,
-# to verify against OpenAI's pricing page): ~$0.02 per call (almost all of it
-# the $0.01-per-search fee, 2 searches), 5-8 teams a day ~$0.11-0.17/day,
-# ~$3-5/month uncapped, so the $1 budget binds after about a week of the month.
+# to verify against OpenAI's pricing page): ~$0.03-0.04 per call (almost all of
+# it the $0.01-per-search fee, up to 4 searches since fact schema v2), 5-8 teams
+# a day ~$0.16-0.34/day, ~$5-10/month uncapped, so the $1 budget binds after
+# about 3-6 days of the month.
 # data/notes_manifest.json reports calls, tokens, cost and the budget.
 #
 # The key: Settings > Secrets and variables > Actions > "New repository

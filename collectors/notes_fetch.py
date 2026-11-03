@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""notes_fetch.py -- web facts for the matchup notes (fact schema v1,
+"""notes_fetch.py -- web facts for the matchup notes (fact schema v2,
 docs/site/notes-contracts.md section 1) -> data/notes_facts.json.
 
 Facts are display context only: nothing written here is read by the
@@ -13,9 +13,11 @@ default DEFAULT_MODEL) with the `web_search` tool returns, in one strict
 json_schema output, BOTH
   players  the HLTV form of every current roster player (rating over the last
            30 days, maps in that window, a 12-month or career baseline, the
-           stats page URL), and
-  news     stand-ins and roster rumours of the last 30 days, each with an
-           https source_url.
+           stats page URL) and, where HLTV gives it, his rating and maps at
+           the team's current or most recent event (all three or none), and
+  news     stand-ins, absences (a current player missing a match or event:
+           illness, injury, visa, personal, other) and roster rumours of the
+           last 30 days, each with an https source_url.
 Never prose. (We do not fetch HLTV ourselves: its robots.txt disallows the
 dated stats pages and plain HTTP gets a Cloudflare challenge.)
 
@@ -23,7 +25,9 @@ The answer is mapped onto exact bundle names (a team the bundle does not
 know, or a player not on the team's roster, is rejected), stamped with this
 run's one `observed_at`, built with notes_facts.make_fact and checked with
 notes_facts.validate_fact. A rejected fact is logged in the manifest with its
-reasons and never written. Accepted facts are appended with notes_facts.merge
+reasons and never written (an event-form block that fails is dropped on its
+own, the 30-day form kept; roster players with no accepted form are listed in
+the manifest's `form_missing`). Accepted facts are appended with notes_facts.merge
 (history kept, 400-day prune); the file is rewritten only when it changes.
 
 Cost bounds (all four apply on every run):
@@ -40,22 +44,26 @@ Cost bounds (all four apply on every run):
     not made and the team is deferred with "monthly budget reached". That is
     not a failure (exit 0); the manifest records `budget`.
   * per call: web_search with search_context_size "low", max_tool_calls
-    MAX_TOOL_CALLS (2), max_output_tokens MAX_OUTPUT_TOKENS, reasoning effort
-    low. If the API rejects one of those optional parameters (HTTP 400 naming
+    MAX_TOOL_CALLS (4), max_output_tokens MAX_OUTPUT_TOKENS (8000), reasoning
+    effort low. If the API rejects one of those optional parameters (HTTP 400 naming
     it) the call is retried once without it (a 400 is not billed).
 
 Expected spend, from the PRICE_* constants below (ESTIMATES: verify against
-https://openai.com/api/pricing) and the fixtures' usage numbers (about 11k
-input tokens incl. search results, 2.2k output tokens incl. reasoning, 2
-searches):
-  per call   0.0006 (input) + 0.0009 (output) + 0.02 (2 searches) ~= $0.021
-             (one search: ~$0.011). The per-search fee is ~93% of the bill.
-  per day    5-8 teams in a 3-day scope, once a day: ~$0.11-0.17
-  per month  ~$3.2-5.2 uncapped; the default $1.00 budget therefore binds
-             after roughly 6-9 days of the month, after which calls stop
-             (exit 0, "monthly budget reached") until the 1st. Fewer calls
-             (a longer TTL, e.g. --ttl-hours 72: each team about once per
-             3-day window, ~$1.5/month) or a larger budget are the levers.
+https://openai.com/api/pricing). The v1 answer (form + news, 2 searches)
+measured about 11k input tokens incl. search results and 2.2k output tokens
+incl. reasoning (the fixtures' usage). The v2 answer (2026-11-03: + event
+form, + absences) plans 4 searches (30-day table, 12-month table, the event,
+news), so roughly 20k input and 3k output tokens:
+  per call   0.0010 (input) + 0.0012 (output) + 0.03-0.04 (3-4 searches)
+             ~= $0.032-0.042; worst case (worst_call_usd: 60k in, 8k out,
+             4 searches) $0.0462. The per-search fee is ~95% of the bill.
+  per day    5-8 teams in a 3-day scope, once a day: ~$0.16-0.34
+  per month  ~$5-10 uncapped (v1: ~$3.2-5.2); the default $1.00 budget
+             therefore binds after roughly 3-6 days of the month, after
+             which calls stop (exit 0, "monthly budget reached") until the
+             1st. Fewer calls (a longer TTL, e.g. --ttl-hours 72: each team
+             about once per 3-day window, ~$2-3.5/month) or a larger budget
+             are the levers.
 
 Exit policy:
   0  run finished (facts may be empty: no fixtures, all cached, nothing
@@ -129,9 +137,11 @@ NEWS_DAYS = 30          # news window asked for (and enforced on the answer)
 DEFAULT_MAX_CALLS = 10
 DEFAULT_CONCURRENCY = 2
 DEFAULT_BUDGET_USD = 1.00
-MAX_TOOL_CALLS = 2      # web searches per call
-MAX_OUTPUT_TOKENS = 6000
-WORST_INPUT_TOKENS = 40000   # budget guard's upper bound on one call's input (prompt + search results)
+# Web searches per call: 4 since fact schema v2 (2026-11-03). Two could not read the 30-day
+# table, the 12-month baseline, the current event and the news; each search is ~$0.01.
+MAX_TOOL_CALLS = 4
+MAX_OUTPUT_TOKENS = 8000     # v2's answer is larger (event form, absences); reasoning is most of it
+WORST_INPUT_TOKENS = 60000   # budget guard's upper bound on one call's input (prompt + 4 searches' results)
 FAIL_RATIO = 0.5        # more than this share of attempted teams failing -> exit 1 ...
 FAIL_MIN = 3            # ... once at least min(FAIL_MIN, attempted) failed
 CHECKED_KEEP_HOURS = 24 * 8
@@ -172,6 +182,10 @@ PLAYER_ITEM = _strict({
     "maps_last30": _nullable("integer"),
     "rating_version": _nullable("string"),
     "source_url": _nullable("string"),
+    "event": _nullable("string"),
+    "rating_event": _nullable("number"),
+    "maps_event": _nullable("integer"),
+    "event_url": _nullable("string"),
 })
 NEWS_ITEM = _strict({
     "type": {"type": "string", "enum": list(nf.NEWS_TYPES)},
@@ -184,6 +198,7 @@ NEWS_ITEM = _strict({
     "event": _nullable("string"),
     "move": _nullable("string", ("in", "out")),
     "other_team": _nullable("string"),
+    "reason": _nullable("string", nf.ABSENCE_REASONS),
 })
 TEAM_SCHEMA = _strict({"players": {"type": "array", "items": PLAYER_ITEM},
                        "news": {"type": "array", "items": NEWS_ITEM}})
@@ -196,21 +211,33 @@ RULES = ("You are a data extractor for a Counter-Strike 2 statistics site. Answe
 def team_request(team, players, day):
     lo = (day - timedelta(days=NEWS_DAYS)).isoformat()
     return (f"Today is {day.isoformat()}. CS2 team: {team!r}; current players: {', '.join(players) or 'unknown'}.\n"
-            f"Use at most {MAX_TOOL_CALLS} web searches (HLTV first: the team's page and its players' stats).\n"
-            f"players: one entry per current player listed above, player = that exact nickname. "
+            f"Use at most {MAX_TOOL_CALLS} web searches, HLTV first: the team's player-stats table over the last "
+            f"30 days and over the last 12 months (each lists every player at once: "
+            f"https://www.hltv.org/stats/teams/players/<id>/<team>), the team's current or most recent event, "
+            f"then the news.\n"
+            f"players: exactly one entry per current player listed above (all of them), player = that exact "
+            f"nickname. "
             f"rating_last30 = HLTV Rating over the last 30 days; maps_last30 = maps played in that window; "
             f"rating_baseline = the same rating over the last 12 months (baseline='last12m') or the career "
             f"figure (baseline='career'); rating_version as labelled (e.g. '2.1', '3.0'); source_url = the "
             f"https URL of the stats page the numbers are on (prefer https://www.hltv.org/stats/players/<id>/<nick>). "
             f"If a required number is not on a page you read: found=false and the numbers null.\n"
+            f"Event form: event = the HLTV name of the event {team!r} is playing now, or its most recent event "
+            f"that ended on or after {lo}; rating_event = the player's HLTV Rating at that event; maps_event = "
+            f"maps he played there; event_url = the https URL of the HLTV page those two numbers are on. All "
+            f"four null unless a page you read gives both numbers for this player at that event.\n"
             f"news: ONLY items dated {lo} or later:\n"
             f"1. stand_in: a player standing in for {team!r} (player = the stand-in, replaced = the regular if "
             f"named, date = first day of the stand-in or the announcement, until = last day if stated, event = "
             f"the event if stated).\n"
             f"2. roster_rumor: a player reported or rumoured to be joining (move=in) or leaving (move=out) "
             f"{team!r}; other_team = the other organisation if named.\n"
+            f"3. absence: a current player listed above missing a match or event of {team!r} (player = that "
+            f"exact nickname, date = first day missed, until = last day if stated, event = the event if stated, "
+            f"reason = illness, injury, visa, personal or other, as the source says; other when it gives none).\n"
             f"team = {team!r} for every news item. date = YYYY-MM-DD as the source dates it. source_url = the "
-            f"https URL of the article. Fields that do not apply: null. Nothing found: news = [].")
+            f"https URL of the article. Fields that do not apply (reason on a non-absence too): null. "
+            f"Nothing found: news = [].")
 
 
 def payload(model, prompt, schema=TEAM_SCHEMA, name="team_facts"):
@@ -430,11 +457,26 @@ def form_facts_from(players, unit, ctx):
             rej.append({"kind": "form", "player": _short(it.get("player")), "reasons": reasons})
             continue
         seen.add(nick)
-        f = nf.make_fact(team=unit["team"], player=nick, observed_at=ctx["observed_at"],
-                         source_url=it["source_url"], source=_domain_label(it["source_url"]), method="web_search",
-                         rating_last30=it.get("rating_last30"), rating_baseline=it.get("rating_baseline"),
-                         baseline=it.get("baseline"), maps_last30=it.get("maps_last30"),
-                         rating_version=it.get("rating_version"))
+        base = dict(team=unit["team"], player=nick, observed_at=ctx["observed_at"],
+                    source_url=it["source_url"], source=_domain_label(it["source_url"]), method="web_search",
+                    rating_last30=it.get("rating_last30"), rating_baseline=it.get("rating_baseline"),
+                    baseline=it.get("baseline"), maps_last30=it.get("maps_last30"),
+                    rating_version=it.get("rating_version"))
+        ev = {k: it.get(k) for k in nf.FORM_EVENT}
+        if any(v is not None for v in ev.values()):
+            # event_url only when the event numbers came from another page than the 30-day ones
+            url = it.get("event_url") if it.get("event_url") != it["source_url"] else None
+            f = nf.make_fact(**base, **ev, event_url=url)
+            errs = nf.validate_fact(f, ctx["teams"])
+            if not errs:
+                facts.append(f)
+                continue
+            plain = nf.make_fact(**base)       # a bad event block costs only itself
+            if not nf.validate_fact(plain, ctx["teams"]):
+                rej.append({"kind": "event_form", "player": _short(nick), "reasons": errs})
+                facts.append(plain)
+                continue
+        f = nf.make_fact(**base)
         errs = nf.validate_fact(f, ctx["teams"])
         if errs:
             rej.append({"kind": "form", "player": _short(nick), "reasons": errs})
@@ -469,7 +511,7 @@ def news_facts_from(items, unit, ctx):
             reasons.append("missing source_url")
         try:
             d = date.fromisoformat(str(it.get("date")))
-            if not lo <= d <= (hi if it.get("type") == "stand_in" else ctx["as_of"]):
+            if not lo <= d <= (hi if it.get("type") in ("stand_in", "absence") else ctx["as_of"]):
                 reasons.append(f"date {d} outside the last {NEWS_DAYS} days")
             if it.get("until") and date.fromisoformat(str(it["until"])) < d:
                 reasons.append("until before date")
@@ -483,11 +525,13 @@ def news_facts_from(items, unit, ctx):
                          observed_at=ctx["observed_at"], source_url=it["source_url"],
                          source=_domain_label(it["source_url"]), method="web_search", date=it.get("date"),
                          replaced=it.get("replaced"), until=it.get("until"), event=it.get("event"),
-                         move=it.get("move"), other_team=(ctx["names"](other) or other) if other else None)
+                         move=it.get("move"), other_team=(ctx["names"](other) or other) if other else None,
+                         reason=it.get("reason"))
         errs = nf.validate_fact(f, ctx["teams"])
         roster = {p.lower() for p in unit.get("players") or []}
-        # who leaves (a rumored move out) or is replaced (a stand-in) must be on the team's roster
-        named = (it.get("player") if it.get("type") == "roster_rumor" and it.get("move") == "out"
+        # who leaves (a rumored move out), is absent, or is replaced (a stand-in) must be on the roster
+        named = (it.get("player") if (it.get("type") == "roster_rumor" and it.get("move") == "out")
+                 or it.get("type") == "absence"
                  else it.get("replaced") if it.get("type") == "stand_in" else None)
         if named and roster and str(named).lower() not in roster:
             errs.append(f"{_short(named)!r} is not on {team}'s roster")
@@ -686,7 +730,7 @@ class Budget:
 def run_unit(unit, ctx):
     """One team -> result dict. Raises nothing: failures are recorded."""
     res = {"unit": unit, "facts": [], "rejected": [], "error": None, "usage": None, "called": False,
-           "deferred": None}
+           "deferred": None, "form_missing": []}
     reserved = ctx["budget"].reserve()
     if reserved is None:
         res["deferred"] = BUDGET_REASON
@@ -704,6 +748,8 @@ def run_unit(unit, ctx):
         ff, fr = form_facts_from(out.get("players"), unit, ctx)
         nfacts, nr = news_facts_from(out.get("news"), unit, ctx)
         res["facts"], res["rejected"] = ff + nfacts, fr + nr
+        got = {f["player"] for f in ff}
+        res["form_missing"] = [p for p in unit["players"] if p not in got]   # bundle names: safe to publish
     except FetchError as e:
         res["error"] = str(e)
     except Exception as e:      # per-team isolation: one failure never stops the others
@@ -833,6 +879,7 @@ def main(argv=None, now=None, llm=None, env=None):
             summary["scope_teams"] = len(manifest["scope_teams"])
             summary["teams_attempted"] = len(manifest.get("teams_attempted") or [])
             summary["facts_rejected"] = len(manifest.get("facts_rejected") or [])
+            summary["form_players_missing"] = sum(len(x["players"]) for x in manifest.get("form_missing") or [])
             summary["fail_reasons"] = sorted({x["reason"] for x in manifest.get("fetches_failed") or []})[:10]
             summary["budget_stopped"] = manifest["budget"]["stopped"]
             append_log(log_path, redact(json.dumps(summary, sort_keys=True, separators=(",", ":"),
@@ -904,7 +951,7 @@ def main(argv=None, now=None, llm=None, env=None):
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.concurrency)) as ex:
         results = list(ex.map(lambda u: run_unit(u, ctx), todo))   # map keeps the plan order
 
-    new_facts, rejected, failed = [], [], []
+    new_facts, rejected, failed, form_missing = [], [], [], []
     tok_in = tok_out = searches = calls = 0
     for r in results:
         u = r["unit"]
@@ -923,6 +970,8 @@ def main(argv=None, now=None, llm=None, env=None):
         new_facts += r["facts"]
         for x in r["rejected"]:
             rejected.append({"team": u["team"], **x})
+        if r["form_missing"]:
+            form_missing.append({"team": u["team"], "players": r["form_missing"]})
     deferred.sort(key=lambda x: [u["team"] for u in units].index(x["team"]))
 
     old_ids = {f["id"] for f in form_old + news_old}
@@ -949,6 +998,7 @@ def main(argv=None, now=None, llm=None, env=None):
         "units_deferred": len(deferred), "deferred": deferred,
         "facts_written": len(added), "facts_written_ids": sorted(f["id"] for f in added),
         "facts_pruned": pruned, "facts_rejected": rejected, "fetches_failed": failed,
+        "form_missing": form_missing,      # roster players of an answered team with no accepted form fact
         "cache_hits": hits, "cache_hit_rate": round(hits / denom, 3) if denom else None,
         "llm_calls": calls, "input_tokens": tok_in, "output_tokens": tok_out, "web_search_calls": searches,
         "est_cost_usd": estimate_cost(tok_in, tok_out, searches),

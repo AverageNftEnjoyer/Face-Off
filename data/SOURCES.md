@@ -236,9 +236,12 @@ by the predictor, the backtest or any weight fit, and never by
 - What is read: for the teams with a fixture in the next 3 days only, one
   OpenAI Responses API call per team (`https://api.openai.com/v1/responses`,
   key in the `OPENAI_API_KEY` secret) with OpenAI's `web_search` tool (at most
-  2 searches, low search context) returns the team's player form (HLTV
-  ratings, last 30 days and a 12-month or career baseline) and its stand-ins
-  and roster rumours of the last 30 days. The model is used as an extractor
+  4 searches since 2026-11-03, low search context) returns the team's player
+  form (HLTV ratings, last 30 days and a 12-month or career baseline, and
+  where HLTV gives it each player's rating and maps at the team's current or
+  most recent event) and its stand-ins, absences (a current player missing a
+  match or event, with a fixed reason: illness, injury, visa, personal,
+  other) and roster rumours of the last 30 days. The model is used as an extractor
   with strict JSON output; every fact must carry the `https://` URL it came
   from (no source, no fact), name a team in the bundle (form: a player on its
   roster) and pass `model/notes_facts.py::validate_fact`, or it is rejected

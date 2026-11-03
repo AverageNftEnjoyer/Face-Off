@@ -1,4 +1,4 @@
-# Matchup notes: shared contracts (frozen v1)
+# Matchup notes: shared contracts (fact schema v2; note schema and tool v1)
 
 Three contracts every piece of the notes feature speaks: the fact schema (what
 the fetcher writes), the note schema (what the rule engine emits and the page
@@ -10,15 +10,24 @@ by `model/predictor.py`, `model/backtest.py` or any weight fit.
 
 ---
 
-## 1. Fact schema v1 (`data/notes_facts.json`)
+## 1. Fact schema v2 (`data/notes_facts.json`)
 
 Written only by `collectors/notes_fetch.py`; validated by
 `model/notes_facts.py::validate_fact` on write **and** again on read (a fact
 that fails is dropped, never repaired).
 
+**v2 (2026-11-03)** adds only optional fields and one news type: the event-form
+block on a form fact (`event`, `rating_event`, `maps_event`, `event_url`), the
+`absence` news type and its `reason`. A v1 fact is a valid v2 fact with the
+same `id` (a v2 key enters the id only when the fact has it), so a store
+written as `"fact_schema": 1` is read as it is (`notes_facts.READ_SCHEMAS`);
+the next fetch rewrites it as 2. A reader written for v1 keeps working:
+`notes_facts.live_news` returns only `stand_in` and `roster_rumor` unless asked
+for more (`live_absences`, or `types=NEWS_TYPES`).
+
 ```json
 {
-  "fact_schema": 1,
+  "fact_schema": 2,
   "updated_at": "2026-10-14T06:00:00Z",
   "form": [ <form fact>, ... ],
   "news": [ <news fact>, ... ]
@@ -52,6 +61,14 @@ older than 400 days are pruned.
 | `baseline` | string | yes | `last12m` or `career` |
 | `maps_last30` | int | yes | 0 ≤ n ≤ 80 |
 | `rating_version` | string | no | e.g. `2.1`, `3.0` as labelled by the source |
+| `event` | string | no (v2) | Event-form block: the team's current or most recent event (ended within 30 days), as HLTV names it; plain label, 1-80 characters |
+| `rating_event` | number | with `event` | 0.3 ≤ x ≤ 2.5: the player's HLTV Rating at that event |
+| `maps_event` | int | with `event` | 1 ≤ n ≤ 40: maps he played at that event |
+| `event_url` | string | no (v2) | `https://` HLTV page the event numbers are on, when it is not `source_url`; only with the block |
+
+`event`, `rating_event` and `maps_event` come all three or not at all. The
+fetcher drops a failing block on its own and keeps the 30-day form. A form
+fact's `source_url` and `event_url` must be on HLTV (`SOURCE_HOSTS["form"]`).
 
 Expiry: an observation counts on cutoff C only when `observed_at < C` and
 `C − observed_at ≤ 14 days`. Per (team, player) the newest such observation
@@ -61,18 +78,24 @@ is used.
 
 | Field | Type | Req | Rule |
 |---|---|---|---|
-| `type` | string | yes | `stand_in` or `roster_rumor` |
-| `date` | string | yes | `YYYY-MM-DD`: the date the source dates the news / the stand-in starts |
+| `type` | string | yes | `stand_in`, `roster_rumor` or (v2) `absence` |
+| `date` | string | yes | `YYYY-MM-DD`: the date the source dates the news / the stand-in starts / the first day the player misses |
 | `replaced` | string | no | `stand_in`: the regular being replaced |
-| `until` | string | no | `stand_in`: last day the stand-in applies, `YYYY-MM-DD` |
-| `event` | string | no | `stand_in`: event name the stand-in is announced for |
+| `until` | string | no | `stand_in` / `absence`: last day it applies, `YYYY-MM-DD` |
+| `event` | string | no | `stand_in` / `absence`: event name it is announced for |
 | `move` | string | no | `roster_rumor`: `in` (linked with joining `team`) or `out` (linked with leaving) |
 | `other_team` | string | no | `roster_rumor`: the other organisation named |
+| `reason` | string | `absence`: yes; else absent | `illness`, `injury`, `visa`, `personal` or `other` (`other` when the source gives none) |
 
-Expiry on cutoff C (day = C's date): both types need `observed_at < C`.
+`absence` (v2): a current player of `team` (the fetcher checks the bundle
+roster) misses a match or event. `player` is that player. News sources are
+`SOURCE_HOSTS["news"]` (HLTV, Liquipedia, dust2.us, Dexerto).
+
+Expiry on cutoff C (day = C's date): every type needs `observed_at < C`.
 `stand_in` is active while `date − 3 days ≤ day ≤ until` (no `until`: `date +
-21 days`). `roster_rumor` is shown while `day − date < 90 days`. A rumor is
-never phrased as fact.
+21 days`); `absence` the same, with `date + 14 days` when there is no `until`.
+`roster_rumor` is shown while `day − date < 90 days`. A rumor is never
+phrased as fact.
 
 ---
 

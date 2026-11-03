@@ -183,8 +183,9 @@ class Budget(Base):
         self.seed_log({"run_at": "2026-10-01T06:47:00Z", "mode": "live", "est_cost_usd": 1.0 - 2.5 * worst},
                       {"run_at": "2026-09-30T06:47:00Z", "mode": "live", "est_cost_usd": 50},
                       {"run_at": "2026-10-02T06:47:00Z", "mode": "dry-run", "est_cost_usd": 50})
-        expensive = {k: resp(answer([player(k.split("|")[1][0].lower() + "1")]), inp=40000, out=6000, searches=2)
-                     for k in good_table(self.TEAMS)}
+        expensive = {k: resp(answer([player(k.split("|")[1][0].lower() + "1")]), inp=notes_fetch.WORST_INPUT_TOKENS,
+                             out=notes_fetch.MAX_OUTPUT_TOKENS, searches=notes_fetch.MAX_TOOL_CALLS)
+                     for k in good_table(self.TEAMS)}       # each call costs exactly the worst case
         llm = FakeLLM(expensive)
         self.assertEqual(self.run_fetch(llm, extra=["--concurrency", "1"], env={"OPENAI_API_KEY": "x"}), 0)
         m = self.manifest()
