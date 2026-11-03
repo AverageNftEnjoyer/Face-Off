@@ -1,0 +1,13 @@
+# Every 5 minutes, the live tournament refresh (faceoff-refresh.service). A quiet run (no tracked match
+# due or on) ends in seconds without touching Liquipedia or Neon. Installed by engine/deploy/deploy.sh.
+[Unit]
+Description=Faceoff live tournament refresh every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

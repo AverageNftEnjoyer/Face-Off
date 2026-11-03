@@ -1,0 +1,43 @@
+# The live tournament refresh on the Lightsail instance (docs/live-edge/d-engine.md, "Live results"),
+# started by faceoff-refresh.timer. Installed by engine/deploy/deploy.sh. One run at a time (a oneshot
+# unit is not started again while it runs). Secrets from /etc/faceoff/engine.env (DATABASE_URL, the writer;
+# VERCEL_DEPLOY_HOOK). It writes only the data working copy, /opt/faceoff/app/data.
+[Unit]
+Description=Faceoff live tournament refresh (Liquipedia -> data -> Neon -> site rebuild)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=faceoff
+Group=faceoff
+WorkingDirectory=/opt/faceoff/app
+EnvironmentFile=/etc/faceoff/engine.env
+ExecStart=/bin/bash /opt/faceoff/app/engine/deploy/live-refresh.sh
+TimeoutStartSec=9min
+# below the live engine: prices keep flowing while a refresh parses pages
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=350M
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/faceoff/app/data
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077

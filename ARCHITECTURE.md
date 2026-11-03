@@ -416,7 +416,10 @@ growth and the owner's deploy steps: `docs/live-edge/d-engine.md`; the tab: `doc
 Non-code engine files (`engine/deploy/`): `faceoff-live.service` (systemd: `Restart=always`, user
 `faceoff`, read-only filesystem, secrets from `/etc/faceoff/engine.env`), `Caddyfile` (TLS, reverse
 proxy, no access log), `setup.sh` (one-time instance set-up), `deploy.sh` (a pinned commit, a
-hash-pinned venv, restart, health check), `engine.env.example` (the keys, no values).
+hash-pinned venv, restart, health check, the refresh timer), `engine.env.example` (the keys, no values),
+`live-refresh.sh` + `faceoff-refresh.service` + `faceoff-refresh.timer` (the live tournament refresh on the
+instance every 5 minutes: the steps of `live-refresh.yml` as the `faceoff` user, writing only the data working
+copy `/opt/faceoff/app/data`, secrets `DATABASE_URL` and `VERCEL_DEPLOY_HOOK` from `/etc/faceoff/engine.env`).
 
 ### `tests/`
 
@@ -511,7 +514,11 @@ an AWS Lightsail instance (us-east-2, static IP, systemd + Caddy), deployed by h
 `engine/deploy/deploy.sh <commit>`. It reads `market_map` (written by the refreshes'
 `edge/market_record.py`) and writes `market_prices` / `market_record_runs` with the writer role. The
 Vercel build reads `market_map` (read-only) for the Market tab's index and takes the engine's origin
-from the Vercel env `FACEOFF_LIVE_ORIGIN`.
+from the Vercel env `FACEOFF_LIVE_ORIGIN`. The same instance runs the live tournament refresh every 5
+minutes (`faceoff-refresh.timer` → `engine/deploy/live-refresh.sh`: the steps of `live-refresh.yml` without
+migrations; its own data working copy; compare-and-set publish, so it and the Actions refreshes never
+overwrite each other), which is what keeps results current during an event; `live-refresh.yml` stays as
+the fallback that `validate.yml` dispatches when the site falls behind.
 
 **Domain and DNS.** `faceoffcs.com` (Porkbun: registrar and DNS) is the one canonical host:
 `www.faceoffcs.com` answers a 308 to the same path on the apex (`vercel.json` `redirects`,
@@ -546,6 +553,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
 
+- **2026-11-03**: Live results from the Lightsail instance: `engine/deploy/live-refresh.sh` with `faceoff-refresh.service` / `faceoff-refresh.timer` runs the live tournament refresh every 5 minutes on the always-on instance (the steps of `live-refresh.yml`: `daily_refresh.py --live`, then on a change the gates, `pgsync`, the compare-and-set `datasync push` and the Vercel deploy hook; no migrations), because GitHub ran the 15-minute schedule only 3-4 times a day. `deploy.sh` installs and starts the timer and checks the script; `engine.env.example` gains `VERCEL_DEPLOY_HOOK`. `live-refresh.yml` is unchanged for now (the fallback).
 - **2026-11-03**: Matchup notes overhaul, part 3, the writer: AI match reads tell the matchup's story (`collectors/notes_summarize.py`, prompt v5): the writer gets the event's LAN or online setting and each team's home country, each team's last 12 maps with round scores and overtime flags plus map / overtime / close-map trends, the run at this event with map scores, every player's live form fact (newer optional fields passed through) and news, every rule note by rule id with its values, and a ranked list of storylines (home crowd, overtime pattern, hot or cold player, event run, map streak, roster move, absence, rust, stakes). Reads must lead with those storylines using names and numbers from the input (several allowed, all grounded; 3-5 sentences, 2-3 keys). The checker also rejects filler phrases, betting talk and reads that ignore the strong storylines, and a recap must say when a map went to overtime. The writer still has no web access; v4 reads stay on the page until the runs rewrite them.
 - **2026-11-03**: Matchup notes overhaul, part 2, web research: fact schema v2 (`model/notes_facts.py`, docs/site/notes-contracts.md section 1). `collectors/notes_fetch.py`'s one call per team now also returns each player's rating and maps at the team's current or most recent event (optional, validated, HLTV only) and a new `absence` news type (player, date, until, event, reason from a fixed list), asks for all five players' form and lists players with no form in the manifest (`form_missing`; the log line gains `form_players_missing`). Up to 4 web searches and 8000 output tokens per call (was 2 and 6000); the monthly budget is unchanged. v1 facts still validate with the same ids; `live_news` returns only the v1 types unless asked (`live_absences`).
 - **2026-11-03**: Matchup notes overhaul, part 1, rules: three new rules (tool 1.2.0): HOME_CROWD (a LAN in the team's own country, or in its region when the host country's region is unambiguous in the team data, not Europe, and the opponent is from neither), OVERTIME (at least 5 overtime maps in 180 days with at most 20% or at least 80% won, or at least 3 already at this event) and MOMENTUM (every map won or lost at this event, 8 straight maps won or lost in 60 days, or ±5 rounds a map over the last 10 maps). The notes snapshot gains `inputs.maps` (round scores of every map at a tracked S/A event, packed and sharded by quarter with the series, ~80 KB a year), `inputs.team_geo` and `inputs.event_info` (infobox fields, in core.json). Rule ranks after REVENGE move down. Leakage test 8 adds canary events (maps dated ≥ D turned into overtimes) and a map-row canary, and its fact canary now uses an allowed source host (it had been rejected and the check was blind). `evaluation/notes_eval.py` reports the new rules from the built bundle. Display only; nothing is read by the predictor.
