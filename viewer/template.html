@@ -5327,8 +5327,9 @@ function ctxFor(m, e) {
     <span class="small dim">${when}</span></div>`;
 }
 function centreFor(m, a, b) {
-  // the centre of the court holds only the score (once played) or "vs"; status lives under the court
-  if (m.finished || isLive(m)) return `<div class="score cond"><span class="${m.w1 >= m.w2 ? "ct" : "lost"}">${m.w1}</span><span class="dim">:</span><span class="${m.w2 >= m.w1 ? "t" : "lost"}">${m.w2}</span></div>`;
+  // the centre of the court holds the score once maps are played (the same size and style as the predicted
+  // score, labelled live or final) or "vs"; status lives under the court
+  if (m.finished || isLive(m)) return `<span class="ho-psc" role="img" aria-label="${esc(`${m.finished ? "Final" : "Live"} scoreline: ${m.t1} ${m.w1}, ${m.t2} ${m.w2}`)}"><span><b><span class="sa">${m.w1}</span><i>–</i><span class="sb">${m.w2}</span></b><small>${m.finished ? "Final" : "Live"} scoreline</small></span></span>`;
   return `<span class="vsword cond">vs</span>`;
 }
 function statusFor(m) {
@@ -9306,6 +9307,8 @@ function vaPage(h) {
 // position in history.state (manual restoration: the page renders only after the hash changes).
 // popstate fires before hashchange; a link click makes a new entry whose state is null.
 let backY = null;
+// a page change that should keep the visitor where they are (the court's arrows stepping to the next match)
+let stayY = null;
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 addEventListener("popstate", e => { backY = e.state && typeof e.state.y === "number" ? e.state.y : null; });
 (() => {
@@ -9333,7 +9336,7 @@ function go() {
 }
 function show(page) {
   const h = route();
-  const y = backY; backY = null;
+  const y = stayY != null ? stayY : backY; backY = stayY = null;
   // a new page starts at the top (or where Back left it); a section tab of the same page (#e-slug.matches, #t-slug.maps) keeps the scroll
   if (h !== lastHash) {
     if (page(h) !== page(lastHash)) {
@@ -9424,7 +9427,11 @@ document.addEventListener("click", e => {
   if (vs) { desk.spot = vs.dataset.vspot; desk.tab = "veto"; rerender(); const t = $(`.tape .tm[data-spot="${CSS.escape(desk.spot)}"]`); if (t) t.focus({ preventScroll: true }); return; }
   const fn = e.target.closest("[data-fxnav]");
   // on a match page the arrows step through that tournament's matches
-  if (fn && !fn.disabled && location.hash.startsWith("#m-")) { if (fn.dataset.go) location.hash = `m-${fn.dataset.go}`; return; }
+  if (fn && !fn.disabled && location.hash.startsWith("#m-")) {
+    // the next match opens where the visitor is, not at the top (it is a new page to the router)
+    if (fn.dataset.go) { stayY = window.scrollY; location.hash = `m-${fn.dataset.go}`; }
+    return;
+  }
   if (fn && !fn.disabled && /^show-\d+$/.test(fn.dataset.go || "")) {   // Home's example matchups
     showPair(+fn.dataset.go.slice(5) % SHOWCASE.length); rerender();
     const b = $(`[data-fxnav="${fn.dataset.fxnav}"]`); if (b && !b.disabled) b.focus({ preventScroll: true });
