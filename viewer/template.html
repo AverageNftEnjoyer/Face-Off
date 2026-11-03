@@ -5663,7 +5663,8 @@ function hoCourt(pred, a, b, o, bo) {
   const nav = o.nav || {};
   const arw = (d, m, cls) => `<button type="button" class="ho-arw ${cls}" data-fxnav="${d}"${m ? ` data-go="${m.id}"` : ""} ${m ? `aria-label="${esc(`${d < 0 ? "Previous" : "Next"} ${String(m.id).startsWith("show-") ? "example matchup" : "match"}: ${m.t1} vs ${m.t2}`)}" title="${esc(`${m.t1} vs ${m.t2}`)}"` : `aria-label="${d < 0 ? "No earlier match" : "No later match"}" disabled`}>${d < 0 ? HI.prev : HI.next}</button>`;
   const thin = o.sim ? [] : [a, b].filter(thinTeam);
-  const chips = [o.live ? `<span class="chip live">Live</span>` : "", o.verdict || ""].join("");
+  // no Live chip: the centre's "Live scoreline" says it, and a live court looks like any other
+  const chips = o.verdict || "";
   const mid = `<div class="ho-mid">
       ${evHead(o)}
       <div class="ho-vsrow">${arw(-1, nav.prev, "a")}${o.centre || psc || `<span class="ho-vs" aria-hidden="true">VS</span>`}${arw(1, nav.next, "b")}</div>
