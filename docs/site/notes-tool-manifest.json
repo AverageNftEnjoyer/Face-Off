@@ -1,8 +1,8 @@
 {
  "name": "faceoff_get_notes",
- "version": "1.1.0",
+ "version": "1.2.0",
  "note_schema": 1,
- "description": "Deterministic context notes for a CS2 matchup or a team, from the Faceoff data bundle: rest and schedule (short rest, heavy schedule, weeks without an official), roster tenure (days with the current five, new players), win/loss streaks, the last head-to-head, and, where the web fetcher has recorded them, player form (HLTV rating over the last 30 days vs the player's baseline), stand-ins and roster rumors. Call it whenever you need to explain or add colour to a matchup ('why is Aurora favored?', 'anything I should know about this series?', 'what is going on with NiP lately?'), next to the prediction tool for the numbers. Every note is computed by fixed rules from dated data, never written by a model: quote its headline or values and cite source_url when it has one. Notes are context only. They are NOT inputs to the win probability (counted_in_win_probability is always false), so never say a note moved the prediction. ok=true with an empty notes list means the rules ran and nothing notable fired; ok=false is an error to report or fix (for example retry with a name from close_matches).",
+ "description": "Deterministic context notes for a CS2 matchup or a team, from the Faceoff data bundle: rest and schedule (short rest, heavy schedule, weeks without an official), roster tenure (days with the current five, new players), win/loss streaks, map-level momentum (maps won or lost in a row, round difference, a run at this event), overtime records, a LAN in the team's home country or region, the last head-to-head, and, where the web fetcher has recorded them, player form (HLTV rating over the last 30 days vs the player's baseline), stand-ins and roster rumors. Call it whenever you need to explain or add colour to a matchup ('why is Aurora favored?', 'anything I should know about this series?', 'what is going on with NiP lately?'), next to the prediction tool for the numbers. Every note is computed by fixed rules from dated data, never written by a model: quote its headline or values and cite source_url when it has one. Notes are context only. They are NOT inputs to the win probability (counted_in_win_probability is always false), so never say a note moved the prediction. ok=true with an empty notes list means the rules ran and nothing notable fired; ok=false is an error to report or fix (for example retry with a name from close_matches).",
  "when_to_call": [
   "Before or while explaining a prediction for a specific series.",
   "When asked what is notable about a team right now (team_notes).",
@@ -53,7 +53,7 @@
      },
      "event": {
       "type": "string",
-      "description": "The series' event name; a SHORT_REST is not shown when the team's last series was at the same event."
+      "description": "The series' event name; a SHORT_REST is not shown when the team's last series was at the same event. HOME_CROWD, OVERTIME and MOMENTUM read it too (a LAN in the team's country; overtimes and maps at this event); without it they use the one fixture on match_day naming the team(s), if any."
      },
      "limit": {
       "type": "integer",
@@ -181,9 +181,12 @@
       "TENURE_NEW",
       "NEW_ADDITION",
       "REVENGE",
+      "HOME_CROWD",
       "HOT_PLAYER",
       "COLD_PLAYER",
       "STREAK",
+      "MOMENTUM",
+      "OVERTIME",
       "HEAVY_SCHEDULE",
       "TENURE_STABLE",
       "ROSTER_RUMOR"
@@ -223,7 +226,7 @@
     },
     "source": {
      "type": "string",
-     "description": "'matches' (results data), 'lineups' (lineup data) or a web source label such as 'HLTV'"
+     "description": "'matches' (results data), 'lineups' (lineup data), 'events' (tracked events: map round scores, event and team infoboxes; HOME_CROWD, OVERTIME, MOMENTUM) or a web source label such as 'HLTV'"
     },
     "source_url": {
      "type": [
@@ -424,16 +427,19 @@
   }
  },
  "rules": {
-  "order": "STAND_IN, SHORT_REST, COLD_REST, TENURE_NEW, NEW_ADDITION, REVENGE, HOT_PLAYER, COLD_PLAYER, STREAK, HEAVY_SCHEDULE, TENURE_STABLE, ROSTER_RUMOR",
+  "order": "STAND_IN, SHORT_REST, COLD_REST, TENURE_NEW, NEW_ADDITION, REVENGE, HOME_CROWD, HOT_PLAYER, COLD_PLAYER, STREAK, MOMENTUM, OVERTIME, HEAVY_SCHEDULE, TENURE_STABLE, ROSTER_RUMOR",
   "STAND_IN": "A sourced stand-in is active for the team.",
   "SHORT_REST": "Last official at most 4 days before the match, at a different event.",
   "COLD_REST": "No official for at least 21 days.",
   "TENURE_NEW": "At least 2 of the current five arrived in the last 90 days.",
   "NEW_ADDITION": "Exactly one arrival in the last 90 days, at most 45 days ago.",
   "REVENGE": "The team lost the pair's last meeting, at most 90 days before the match.",
+  "HOME_CROWD": "The series is at a LAN (event type Offline) in the team's own country (values.scope 'country'), or in its region (scope 'region': the host country's region is unambiguous in the team data, not Europe, the team is not from the host country and the opponent is from neither). From the event and team infoboxes; says only that the crowd is a home one.",
   "HOT_PLAYER": "HLTV rating over the last 30 days at least 0.10 above the player's baseline, at least 5 maps, observed within the last 14 days.",
   "COLD_PLAYER": "The same, at least 0.10 below the baseline.",
   "STREAK": "At least 4 straight officials won or lost.",
+  "MOMENTUM": "Map level, one note a team (first that holds): every map won or every map lost at this event (at least 5); at least 8 straight maps won or lost within 60 days; or a round difference of at least 5 a map either way over the last 10 maps (all within 60 days). values.kind says which.",
+  "OVERTIME": "Overtime maps (winner above 13 rounds) at tracked S/A events: at least 5 in the last 180 days with at most 20% or at least 80% won, or at least 3 already at this event. values carry the counts and the latest overtime map.",
   "HEAVY_SCHEDULE": "At least 8 officials in the 14 days before the match.",
   "TENURE_STABLE": "The current five together at least 180 days, no arrival in the last 90 days.",
   "ROSTER_RUMOR": "A sourced report under 90 days old linking a player with a move. Always kind = rumor."
@@ -441,7 +447,7 @@
  "versioning": "tool_version is semver: a breaking change to the output or the note schema bumps the major (and note_schema); new optional fields bump the minor. Check tool_version and note_schema before parsing.",
  "error_example": {
   "tool": "faceoff_get_notes",
-  "tool_version": "1.1.0",
+  "tool_version": "1.2.0",
   "note_schema": 1,
   "ok": false,
   "error": {
@@ -457,7 +463,7 @@
   "call": "get_notes('Aurora Gaming', 'Ninjas in Pyjamas', '2026-10-15', bundle, match_day='2026-10-15', event='Thunderpick World Championship 2026')",
   "result": {
    "tool": "faceoff_get_notes",
-   "tool_version": "1.1.0",
+   "tool_version": "1.2.0",
    "note_schema": 1,
    "ok": true,
    "team_a": "Aurora Gaming",
@@ -512,7 +518,7 @@
      "source_url": null,
      "observed_at": "2026-10-14",
      "age_days": 1,
-     "rank": 10
+     "rank": 13
     }
    ],
    "omitted": 0,
@@ -551,7 +557,7 @@
    "source_url": "https://www.hltv.org/stats/players/...",
    "observed_at": "2026-10-13",
    "age_days": 2,
-   "rank": 7
+   "rank": 8
   },
   "narration_example": "Context, not part of the win chance: Aurora have played 8 officials in the last 14 days (Oct 3 to Oct 14), and two of NiP's five (adamb, Krimbo) joined in mid-September. Both come from results and lineup data; neither moves the model's number."
  },
@@ -563,6 +569,7 @@
   "Text fields contain the UTF-8 '·' separator: set PYTHONIOENCODING=utf-8 on a Windows console, or serialise with ensure_ascii=True.",
   "values keys differ per rule; read them from the note itself (worked_example shows TENURE_NEW, HEAVY_SCHEDULE and HOT_PLAYER).",
   "Narrating: say first that notes are context, not part of the win chance; present a note that cuts against the team asked about as such; label rumors as unconfirmed; mention when freshness.stale means no current web facts.",
-  "sheet (1.1.0) carries the plain numbers (last match, rest, matches in 14/30 days, streak and last ten, the five and days together, head-to-head record and recent meetings) even when no note fired: use it to answer factual questions, and the notes for what stands out."
+  "sheet (1.1.0) carries the plain numbers (last match, rest, matches in 14/30 days, streak and last ten, the five and days together, head-to-head record and recent meetings) even when no note fired: use it to answer factual questions, and the notes for what stands out.",
+  "1.2.0 adds HOME_CROWD, MOMENTUM and OVERTIME (source 'events'). HOME_CROWD says only that the crowd is a home one (values.scope 'country' or 'region'): never turn it into a number or an advantage. OVERTIME and MOMENTUM count maps at tracked S/A events in the data (this calendar year's), so phrase them as 'in the data'."
  ]
 }

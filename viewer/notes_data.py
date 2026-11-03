@@ -8,6 +8,8 @@ half of the notes feature (notes.py itself reads nothing).
 
 Inputs (all point-in-time filtered by the engine, never here):
   series    data/matches.json (S/A), one row per series with its stage
+  maps      round scores of each map at a tracked S/A event (the bundle's events)
+  team_geo / event_info  team location / region, event type / country (infoboxes)
   lineups   data/lineups.json (who played each series) + Liquipedia squads
             (data/event_lineups.json) for tenure.py
   overrides data/roster_overrides.json (the engine reads them only for the present)
@@ -65,6 +67,61 @@ def series_rows(matches, events):
         st = next((s for name, s in got if name == m["event"]), got[0][1] if len(got) == 1 else None)
         rows.append([m["date"], m["event"], st, m["team_a"], m["team_b"], m["winner"], bt.actual_scoreline(m)])
     return rows
+
+
+TRACKED_TIERS = ("S", "A")     # map rows come from these tiers, like the series (data/matches.json)
+_MAX_TEXT = 80                  # longest scraped location / region / country / type / map name kept
+
+
+def _txt(v):
+    """A scraped infobox string, trimmed (untrusted data: plain text only, capped)."""
+    return " ".join(str(v or "").split())[:_MAX_TEXT]
+
+
+def map_rows(events):
+    """[date, event, t1, t2, map, s1, s2] for every map with round scores of a finished
+    series between two named teams at a tracked S/A event (viewer/events.py map rows;
+    forfeits and maps without round data have s1 / s2 None and are skipped). Date order;
+    a day's maps keep the event's match order and play order. Grows per map played at a
+    tracked event (~2,500 a year, ~80 KB a year packed; published in the quarter shards)."""
+    rows = []
+    for e in events:
+        if e.get("tl") not in TRACKED_TIERS:
+            continue
+        for m in sorted(e.get("matches") or [], key=lambda m: (m.get("day") or "", m.get("when") or "")):
+            if not (m.get("finished") and m.get("t1") and m.get("t2") and _day(m.get("day"))):
+                continue
+            for x in m.get("maps") or []:
+                s1, s2 = x.get("s1"), x.get("s2")
+                ok = all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 99 for v in (s1, s2))
+                if ok and s1 != s2 and x.get("map"):
+                    rows.append([m["day"], e["name"], m["t1"], m["t2"], _txt(x["map"]), s1, s2])
+    return sorted(rows, key=lambda r: r[0])     # stable: same-day rows keep their order
+
+
+def team_geo(data_teams, teams):
+    """team -> [location, region] from the team's Liquipedia infobox (build_viewer's
+    data.teams), for teams that give either. Grows per team (~40 bytes each)."""
+    if not isinstance(data_teams, dict):
+        return {}
+    out = {}
+    for t in sorted(data_teams):
+        rec = data_teams[t] if isinstance(data_teams[t], dict) else {}
+        loc, reg = _txt(rec.get("location")), _txt(rec.get("region"))
+        if t in teams and (loc or reg):
+            out[t] = [loc, reg]
+    return out
+
+
+def event_info(events):
+    """event name -> [type, country] from each tracked event's infobox (any tier: a series'
+    event is looked up by name). Grows per tracked event (this calendar year's, ~50 bytes each)."""
+    out = {}
+    for e in events:
+        typ, country = _txt(e.get("type")), _txt(e.get("country"))
+        if e.get("name") and (typ or country):
+            out.setdefault(e["name"], [typ, country])
+    return dict(sorted(out.items()))
 
 
 def live_cutoff(as_of, facts):
@@ -148,6 +205,11 @@ def section(as_of, matches, events, data_teams, players, fixtures, lineups, squa
             "roster_state": {f"{f['day']}|{f[k]}": f["roster_state"][s]
                              for f in fixtures if f.get("day") and f.get("roster_state")
                              for k, s in (("team_a", "a"), ("team_b", "b")) if f["roster_state"].get(s)},
+            # round scores of every map at a tracked S/A event (OVERTIME, MOMENTUM; growth: map_rows)
+            "maps": map_rows(events),
+            # team -> [location, region]; event -> [type, country] (HOME_CROWD; growth: team_geo, event_info)
+            "team_geo": team_geo(data_teams, set(teams)),
+            "event_info": event_info(events),
         },
         "facts": {"fact_schema": NF.FACT_SCHEMA, "updated_at": facts.get("updated_at"), "form": form, "news": news},
     }

@@ -301,6 +301,9 @@ section changes no other byte of the bundle.
 | `notes.inputs.aliases` | Short name → team (`data/team_aliases.json`), e.g. `"nip" → "Ninjas in Pyjamas"`. |
 | `notes.inputs.names` | Normalised player id → display id (`data.players`). |
 | `notes.inputs.fixtures` | `[day, event, team_a, team_b]` of `fixtures[]` (freshness scope, next-match context). |
+| `notes.inputs.maps` | Every map with round scores of a finished series at a tracked S/A event, oldest first: `[date, event, t1, t2, map, s1, s2]` (forfeits and maps without round data left out; OVERTIME, MOMENTUM). Grows per map played (~80 KB a year packed, in the quarter shards). |
+| `notes.inputs.team_geo` | `team → [location, region]` from the Liquipedia team infobox (`data.teams`), for HOME_CROWD. Per team. |
+| `notes.inputs.event_info` | `event name → [type, country]` from each tracked event's infobox, for HOME_CROWD. Per tracked event. |
 | `notes.facts` | `data/notes_facts.json` after validation (fact schema v1; malformed facts are dropped at build). |
 | `notes.freshness` | The `notes_freshness` signal over teams with a fixture in the next 3 days, the fetcher's scope (contracts, section 2). |
 | `notes.next` | `team → {day, event, opp}`: the team's next fixture within `config.next_match_days` (team-page notes count rest to it). |
@@ -310,9 +313,9 @@ section changes no other byte of the bundle.
 
 Nothing is pre-rendered: the same section is written to
 `viewer/notes-inputs.json` (published as `public/notes/<v>/core.json`, whose `shards`
-index names one `<YYYY>q<N>.json` per quarter of series and lineups: `notes.shard_inputs`;
+index names one `<YYYY>q<N>.json` per quarter of series, lineups and map rows: `notes.shard_inputs`;
 the endpoint's fallback loads all of them and checks the hash, or answers 503), packed
-(`model/notes.pack_inputs`: `inputs.packed = {strs, series, lineups}`, names interned;
+(`model/notes.pack_inputs`: `inputs.packed = {strs, series, lineups, maps}`, names interned;
 `notes.unpack_inputs` restores the plain form; `squads` holds only the spells tenure can
 read), and the page
 asks `GET /api/notes_api` (`api/notes_api.py`) for the notes it shows

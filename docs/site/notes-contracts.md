@@ -131,7 +131,7 @@ Every note, whatever surface it appears on:
 | `headline` | string | One plain line, built from a template in `notes.py`, never by an LLM |
 | `evidence` | string | The numbers behind it, `·`-separated |
 | `values` | object | The same numbers, machine-readable (what an LLM should quote) |
-| `source` | string | `matches` (data/matches.json), `lineups` (data/lineups.json + squads), or a web fact's `source` label |
+| `source` | string | `matches` (data/matches.json), `lineups` (data/lineups.json + squads), `events` (tracked events: map round scores, event and team infoboxes; since tool 1.2.0), or a web fact's `source` label |
 | `source_url` | string\|null | Web facts only; `null` for bundle-derived notes |
 | `observed_at` | string | `YYYY-MM-DD`: date of the newest information the note rests on |
 | `age_days` | int | asof day − `observed_at` (≥ 0) |
@@ -140,8 +140,30 @@ Every note, whatever surface it appears on:
 ### Importance order (fixed)
 
 1 STAND_IN · 2 SHORT_REST · 3 COLD_REST · 4 TENURE_NEW · 5 NEW_ADDITION ·
-6 REVENGE · 7 HOT_PLAYER · 8 COLD_PLAYER · 9 STREAK · 10 HEAVY_SCHEDULE ·
-11 TENURE_STABLE · 12 ROSTER_RUMOR
+6 REVENGE · 7 HOME_CROWD · 8 HOT_PLAYER · 9 COLD_PLAYER · 10 STREAK ·
+11 MOMENTUM · 12 OVERTIME · 13 HEAVY_SCHEDULE · 14 TENURE_STABLE ·
+15 ROSTER_RUMOR
+
+(Tool 1.2.0 added HOME_CROWD, MOMENTUM and OVERTIME; the ranks of the rules
+after them moved down. Read `rank`, never a hard-coded number.)
+
+### Tracked-event rules (tool 1.2.0)
+
+Thresholds are `notes.CONFIG`; `evaluation/notes_eval.py` reports their fire
+rates from the built bundle. All three read only rows dated before the cutoff
+day (leakage test 8 covers them with canary events).
+
+| Rule | Fires when | `values` |
+|---|---|---|
+| `HOME_CROWD` | The series' event is a LAN (infobox type `Offline`) in the team's own country (`scope: "country"`), or in its region (`scope: "region"`): the host country's region is the single region every team located there names, the region is not in `home_region_skip` (Europe), the team is not from the host country and the opponent is from neither. Countries match case-insensitively or through `notes.COUNTRY_ALIASES` (`USA` = `United States`). Says only that the crowd is a home one. | `event`, `country`, `team_location`, `team_region`, `scope`, (`region`) |
+| `OVERTIME` | Overtime maps (the winner took more than 13 rounds: MR12) at tracked S/A events: at least `ot_min_maps` (5) in the last `ot_window_days` (180) with at most `ot_low_share` (20%) or at least `ot_high_share` (80%) won (`trigger: "record"`), or at least `ot_event_min` (3) already at this event (`trigger: "event"`). Forfeits are skipped. | `window_days`, `ot_maps`, `won`, `lost`, `maps`, `event`, `event_ot_maps`, `event_won`, `last` {date, event, opp, map, score, won}, `trigger` |
+| `MOMENTUM` | One note a team, the first that holds: every map won or every map lost at this event, at least `momentum_event_maps` (5) (`kind: "event_run"`); at least `momentum_map_run` (8) straight maps won or lost within `momentum_window_days` (60) (`kind: "map_run"`); a round difference of at least `momentum_rd_per_map` (5) a map either way over the last `momentum_maps` (10) maps, all within the window (`kind: "round_diff"`). | `kind` and its counts (`won`, `lost`, `n`, `round_diff`, `per_map`, `since`, `last`) |
+
+The series' event is the `event` argument; without it, the one fixture on
+`match_day` naming the team (and the opponent) in the snapshot's fixtures.
+Map rows come from the tracked events of the current calendar year
+(`viewer/events.py`), so a window reaching into the previous year sees only
+this year's maps.
 
 A matchup keeps at most 6 notes: sorted by (`rank`, side order a → b,
 magnitude desc, `id`), at most `CONFIG["max_per_rule_team"]` of one rule per
@@ -183,13 +205,15 @@ team_notes(team, asof_date, bundle) -> dict
 - `match_day`: day the series is played (rest / schedule counts run to it);
   default = asof day. Never moves the information cutoff.
 - `event`: the series' event name; a SHORT_REST at that same event is not shown
-  (playing again inside one event is not rest).
+  (playing again inside one event is not rest). HOME_CROWD, OVERTIME and
+  MOMENTUM read it as the series' event (without it: the one fixture on
+  `match_day` naming the team, if any).
 - `matchups`: `[{"team_a", "team_b", "match_day"?, "event"?}]`.
 
 Success:
 
 ```json
-{"tool": "faceoff_get_notes", "tool_version": "1.0.0", "note_schema": 1, "ok": true,
+{"tool": "faceoff_get_notes", "tool_version": "1.2.0", "note_schema": 1, "ok": true,
  "team_a": "Aurora", "team_b": "9z", "asof_date": "2026-10-14", "match_day": "2026-10-14",
  "notes": [<note>, ...], "omitted": 2, "freshness": {...},
  "counted_in_win_probability": false}
@@ -206,7 +230,7 @@ cutoff rules. The site's Notes tab shows the notes and the sheet. `notes: []` wi
 Errors (`ok: false`, never an empty note list):
 
 ```json
-{"tool": "faceoff_get_notes", "tool_version": "1.0.0", "ok": false,
+{"tool": "faceoff_get_notes", "tool_version": "1.2.0", "ok": false,
  "error": {"code": "UNKNOWN_TEAM", "message": "No team named 'Aurorra' in the bundle.",
            "team": "Aurorra", "close_matches": ["Aurora"]}}
 ```
@@ -223,8 +247,11 @@ Batch: `{"tool", "tool_version", "ok": true, "results": [<get_notes output>, ...
 one bad matchup is an error object in its slot, the others still return.
 
 **Versioning**: `tool_version` is semver. A breaking change to the output or
-the note schema bumps the major (and `note_schema`); new optional fields bump
-the minor.
+the note schema bumps the major (and `note_schema`); new optional fields or
+new rule values bump the minor (1.2.0: HOME_CROWD, MOMENTUM, OVERTIME, source
+`events`; note schema unchanged at 1, snapshot `inputs` schema unchanged at 1:
+its new fields `maps`, `team_geo`, `event_info` are optional and read with
+defaults).
 
 CLI: `python model/notes.py --a Aurora --b 9z --date 2026-10-14 [--bundle PATH] [--team-only]`.
 
@@ -267,14 +294,18 @@ Consequences, stated plainly:
   lineups and web facts, so a facts-only fetch also changes it. The snapshot
   is never modified; the page carries its version (`NOTES.v`). The file stores
   `series` and `lineups` packed (`notes.pack_inputs` / `unpack_inputs`, names
-  interned), so it stays small as history grows (~85 KB a year). The published
+  interned), so it stays small as history grows (~85 KB a year). Since tool
+  1.2.0 it also holds `maps` (round scores of every map at a tracked S/A event,
+  packed and sharded with the series: ~80 KB a year), `team_geo` (team ->
+  [location, region], per team) and `event_info` (event -> [type, country], per
+  tracked event); the last two are infobox fields, not dated results. The published
   copy is split: `public/notes/<v>/core.json` plus one file per quarter of
-  series and lineups (`notes.shard_inputs` / `join_shards`), each under 500 KB.
+  series, lineups and map rows (`notes.shard_inputs` / `join_shards`), each under 500 KB.
 - The engine is a pure function
   `notes = f(snapshot, team_a, team_b, asof, match_day, event)`.
   Same arguments → same bytes, always (tests/test_notes.py).
 - `asof` is **an information cutoff inside that snapshot**, applied by fixed
-  rules on dated fields only: series and lineup rows dated before the cutoff
+  rules on dated fields only: series, lineup and map rows dated before the cutoff
   day, facts with `observed_at` before the cutoff instant, fact expiry per
   section 1. Different `asof` values on one snapshot *deliberately* give
   different notes (a historical view of what was known then); that is a
