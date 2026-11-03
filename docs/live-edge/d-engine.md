@@ -206,31 +206,6 @@ notification; and an uptime monitor on `/health` (step "Health and alerting" abo
 redeploy; 2. **delete the Porkbun `live` A record**; 3. detach and release the static IP; 4. delete the
 instance; 5. remove the GitHub deploy key.
 
-## Live results (the tournament refresh on the instance, 2026-11-03)
-
-GitHub's 15-minute schedule for `live-refresh.yml` is best effort and ran only 3-4 times a day, so the
-always-on instance now runs the same refresh itself: `faceoff-refresh.timer` starts
-`faceoff-refresh.service` every 5 minutes, which runs `engine/deploy/live-refresh.sh` as the `faceoff` user:
-
-1. the data working copy is `/opt/faceoff/app/data` (pulled from Neon once with the writer login, then kept);
-2. `pipeline/daily_refresh.py --live`: 1 to 3 Liquipedia requests while a tracked match is due or on, and
-   nothing at all otherwise (a quiet run touches neither Liquipedia nor Neon);
-3. only when a data file changed: `checks/data_gates.py --old-store`, `db/pgsync.py`, `db/datasync.py push`
-   (compare and set: a file another run changed meanwhile is skipped and the copy re-pulled, so this and the
-   Actions refreshes never overwrite each other), then the Vercel deploy hook (`VERCEL_DEPLOY_HOOK`);
-4. the stale-page check, as a log line.
-
-No migrations (the owner login stays off the instance). The unit has `MemoryMax=350M`, `Nice=10` and idle I/O
-so the price engine keeps priority, a read-only filesystem except the data folder, and a 9-minute limit; a
-oneshot unit never overlaps itself. Logs: `journalctl -u faceoff-refresh`. `live-refresh.yml` stays as the
-fallback (`validate.yml` dispatches it hourly when the site is behind).
-
-Owner steps (once): add `VERCEL_DEPLOY_HOOK=<the hook URL>` to `/etc/faceoff/engine.env` (the same value as
-the GitHub secret; Vercel, the project, Settings, Git, Deploy Hooks), then deploy the commit as usual
-(`sudo bash /opt/faceoff/app/engine/deploy/deploy.sh <sha>`); it installs and starts the timer. Check:
-`systemctl list-timers faceoff-refresh.timer` and `journalctl -u faceoff-refresh -n 50` (the first run pulls the
-data from Neon). Once it has run through an event day, the Actions schedule of `live-refresh.yml` can go.
-
 ## Verified here (2026-11-02, sandbox: no Neon, no deploy)
 
 - **Dry run against live Polymarket** with a fake mapping of the eight IEM Beijing group-stage BO3s
