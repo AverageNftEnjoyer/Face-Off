@@ -4779,6 +4779,11 @@
    "path": "data/raw/media/teams/basement-boys-light.png",
    "dark_path": "data/raw/media/teams/basement-boys-dark.png"
   },
+  "BESTIA Academy": {
+   "file": "BESTIA darkmode.png",
+   "path": "data/raw/media/teams/bestia-academy-light.png",
+   "dark_path": "data/raw/media/teams/bestia-academy-dark.png"
+  },
   "BIG Academy": {
    "file": "BIG 2020 darkmode.png",
    "path": "data/raw/media/teams/big-academy-light.png",
@@ -5179,11 +5184,6 @@
    "path": "data/raw/media/teams/life-s-a-game-light.png",
    "dark_path": "data/raw/media/teams/life-s-a-game-dark.png"
   },
-  "Low Cortisol": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/low-cortisol-light.png",
-   "dark_path": "data/raw/media/teams/low-cortisol-dark.png"
-  },
   "MANA eSports": {
    "file": "MANA eSports darkmode.png",
    "path": "data/raw/media/teams/mana-esports-light.png",
@@ -5343,11 +5343,6 @@
    "file": "QUAZAR.GG allmode.png",
    "path": "data/raw/media/teams/quazar.png",
    "dark_path": "data/raw/media/teams/quazar.png"
-  },
-  "QUINTESSÊNCIA": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/quintessencia-light.png",
-   "dark_path": "data/raw/media/teams/quintessencia-dark.png"
   },
   "QWENTRY": {
    "file": "Hesta darkmode.png",
@@ -5663,11 +5658,6 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/mellren-light.png",
    "dark_path": "data/raw/media/teams/mellren-dark.png"
-  },
-  "naocopulas": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/naocopulas-light.png",
-   "dark_path": "data/raw/media/teams/naocopulas-dark.png"
   },
   "regain": {
    "file": "Regain 2025 darkmode.png",
