@@ -54,8 +54,10 @@ Exit code 0 = no leakage found, 1 = leakage (offending fields are printed).
      byte-identical when outcomes dated >= D are inverted, lineups dated >= D
      are made-up fives, squads gain spells joined after D, hand-entered
      overrides are added (history never reads them) and web facts observed
-     at or after D's start are added. CANARIES: facts observed just before D
-     must show on every day, and the notes computed with a one-day-late
+     at or after D's start are added, and map round scores dated >= D (canary
+     events built from the matches) all become overtimes. CANARIES: facts
+     observed just before D must show on every day, the map rows must change
+     the notes on at least one day, and the notes computed with a one-day-late
      cutoff must differ on at least one day.
 
   9. ELO DECAY + VRS (backtest.ELO_DECAY, all candidates switched on
@@ -411,7 +413,7 @@ def _canary_facts(teams, day, after):
     for t in sorted(teams):
         for i, obs in enumerate(ts):
             tag = f"{'late' if after else 'early'}{i}"
-            base = dict(team=t, observed_at=obs, source_url=f"https://example.org/{tag}", source="CANARY",
+            base = dict(team=t, observed_at=obs, source_url=f"https://www.hltv.org/canary/{tag}", source="CANARY",
                         method="scrape")
             out.append(NF.make_fact(player=f"canary_{tag}", rating_last30=1.9 if after else 1.3,
                                     rating_baseline=1.0, baseline="last12m", maps_last30=20, **base))
@@ -420,27 +422,56 @@ def _canary_facts(teams, day, after):
     return out
 
 
+def _canary_events(matches, day=None):
+    """Tracked S/A events built from `matches` for the notes' map rules (the check has no
+    bundle): every event a LAN in "Canaryland", every map given made-up round scores
+    (some overtime) from its winner. With `day`, maps dated >= day all go to a long
+    overtime (19-17), so a map rule reading them changes. -> (events, data_teams), the
+    data_teams half of the teams located in Canaryland (HOME_CROWD runs)."""
+    import hashlib
+    evs = {}
+    for m in sorted(matches, key=lambda m: (m["date"], m["team_a"], m["team_b"])):
+        maps = []
+        for i, x in enumerate(m.get("maps") or []):
+            h = int(hashlib.sha1(f"{m['date']}|{m['team_a']}|{m['team_b']}|{i}".encode()).hexdigest()[:8], 16)
+            win, lose = (19, 17) if day and m["date"] >= day else ((16, 14) if h % 5 == 0 else (13, h % 12))
+            s1, s2 = (win, lose) if x["winner"] == m["team_a"] else (lose, win)
+            maps.append({"map": x["map"], "s1": s1, "s2": s2})
+        e = evs.setdefault(m["event"], {"name": m["event"], "tl": "S", "type": "Offline",
+                                        "country": "Canaryland", "matches": []})
+        e["matches"].append({"t1": m["team_a"], "t2": m["team_b"], "day": m["date"], "finished": True,
+                             "maps": maps})
+    teams = sorted({t for m in matches for t in (m["team_a"], m["team_b"])})
+    geo = {t: {"location": "Canaryland" if i % 2 else "Elsewhere", "region": "Canary"} for i, t in enumerate(teams)}
+    return list(evs.values()), geo
+
+
 def check_notes(matches, test_days):
     """Test 8: matchup notes (notes.py over notes_data.section). For each day D,
     every series dated D must get byte-identical notes when, in the variant
     inputs, every outcome dated >= D is inverted, every lineup dated >= D is
     five made-up players, squads gain spells joined after D, hand-entered roster
     overrides are added on and before D, and web facts observed at or after
-    D's start are added. Canary facts observed before D must show (the check
-    sees facts at all), and the same notes computed one day late (cutoff D+1)
-    on the variant must differ on at least one day (the check has teeth).
-    -> (problems, days tested, early facts seen on, leaky cutoff caught on)."""
+    D's start are added, and the map round scores (canary events, _canary_events)
+    dated >= D all become overtimes. Canary facts observed before D must show (the
+    check sees facts at all), the map rows must change the notes on at least one
+    day (it sees the map rules), and the same notes computed one day late (cutoff
+    D+1) on the variant must differ on at least one day (the check has teeth).
+    -> (problems, days tested, early facts seen on, leaky cutoff caught on,
+    days the map rows changed the notes)."""
     import notes_data as ND
     _, lineups, squads, _, _ = ND.load_inputs()
     as_of = max(bt._d(m["date"]) for m in matches) + bt.timedelta(days=1)
     empty = {"fact_schema": 1, "updated_at": None, "form": [], "news": []}
-    problems, seen, caught = [], 0, 0
+    problems, seen, caught, maps_seen = [], 0, 0, 0
+    clean_events, geo = _canary_events(matches)
+    bare_events = [dict(e, matches=[dict(m, maps=[]) for m in e["matches"]]) for e in clean_events]
     for day in test_days:
         teams = {t for m in matches if m["date"] == day for t in (m["team_a"], m["team_b"])}
         early = _canary_facts(teams, day, after=False)
         clean_facts = dict(empty, form=[f for f in early if "rating_last30" in f],
                            news=[f for f in early if "type" in f])
-        clean = ND.section(as_of, matches, [], [], {}, [], lineups, squads, [], clean_facts)
+        clean = ND.section(as_of, matches, clean_events, geo, {}, [], lineups, squads, [], clean_facts)
         late = _canary_facts(teams, day, after=True)
         var_facts = dict(clean_facts, form=clean_facts["form"] + [f for f in late if "rating_last30" in f],
                          news=clean_facts["news"] + [f for f in late if "type" in f])
@@ -456,14 +487,17 @@ def check_notes(matches, test_days):
                 var_squads.setdefault(t, []).extend([[p, nxt, ""] for p in five or []])
         overrides = [{"team": t, "kind": "roster_change", "from": f, "players": [f"ov{i}" for i in range(5)]}
                      for t in sorted(teams) for f in ((bt._d(day) - bt.timedelta(days=5)).isoformat(), day)]
-        variant = ND.section(as_of, scramble_from(matches, day), [], [], {}, [], var_lineups, var_squads,
-                             overrides, var_facts)
+        var_matches = scramble_from(matches, day)
+        variant = ND.section(as_of, var_matches, _canary_events(var_matches, day)[0], geo, {}, [], var_lineups,
+                             var_squads, overrides, var_facts)
         got_clean = _notes_day(clean, matches, day)
+        no_maps = ND.section(as_of, matches, bare_events, geo, {}, [], lineups, squads, [], clean_facts)
+        maps_seen += _notes_day(no_maps, matches, day) != got_clean
         if got_clean != _notes_day(variant, matches, day):
             problems.append(f"{day}: notes changed when information dated >= D was altered")
         seen += "sub_early0" in got_clean
         caught += _notes_day(variant, matches, day, (bt._d(day) + bt.timedelta(days=1)).isoformat()) != got_clean
-    return problems, len(test_days), seen, caught
+    return problems, len(test_days), seen, caught, maps_seen
 
 
 def sample_days(days, k):
@@ -554,11 +588,11 @@ def main(argv=None):
 
     # 8. matchup notes (display only): results, lineups, squads, overrides and
     #    web facts dated >= D never reach a day-D note
-    n_fail, n_days, n_seen, n_caught = check_notes(matches, test_days)
+    n_fail, n_days, n_seen, n_caught, n_maps = check_notes(matches, test_days)
     failures += n_fail
-    canary_ok = canary_ok and n_seen == n_days and n_caught > 0
+    canary_ok = canary_ok and n_seen == n_days and n_caught > 0 and n_maps > 0
     print(f"notes: {len(n_fail)} leaks on {n_days} days; facts observed before D shown on {n_seen}/{n_days} "
-          f"days; one-day-late cutoff caught on {n_caught} days")
+          f"days; map rows change the notes on {n_maps} days; one-day-late cutoff caught on {n_caught} days")
 
     # 9. Elo decay candidates + VRS snapshots: nothing published on/after D reaches day D
     vrs_fail, vrs_days, vrs_sees, vrs_caught = check_vrs(matches, lower, test_days[::2])

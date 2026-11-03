@@ -17,9 +17,10 @@ PURE
 
 POINT IN TIME (evaluation/leakage_check.py, test 8)
   asof is the information cutoff: a series is visible only when dated before
-  the cutoff's day, a lineup row likewise, a web fact only when observed
-  before the cutoff instant. The cutoff is never later than the start of
-  match_day. Hand-entered roster overrides (entered with
+  the cutoff's day, a lineup row or a map row (round scores) likewise, a web
+  fact only when observed before the cutoff instant. Team location / region
+  and an event's country / type are static infobox fields (not results).
+  The cutoff is never later than the start of match_day. Hand-entered roster overrides (entered with
   hindsight) are read only for cutoffs on or after the bundle's as_of, i.e.
   for the present, never for history.
 
@@ -47,7 +48,7 @@ import notes_facts as NF  # noqa: E402
 import tenure as TN  # noqa: E402
 
 TOOL_NAME = "faceoff_get_notes"
-TOOL_VERSION = "1.1.0"   # 1.1: `sheet` (the always-filled fact sheet) and `limit`
+TOOL_VERSION = "1.2.0"   # 1.1: `sheet` and `limit`; 1.2: HOME_CROWD, OVERTIME, MOMENTUM (new rule values)
 NOTE_SCHEMA = 1
 INPUTS_SCHEMA = 1
 
@@ -65,6 +66,23 @@ CONFIG = {
     "form_min_maps": 5,          # ... over at least this many maps
     "streak_min": 4,             # STREAK: at least this many straight officials won or lost
     "revenge_max_days": 90,      # REVENGE: the last meeting at most this long ago
+    # HOME_CROWD: a LAN (event type "Offline") in the team's own country (scope "country"), or
+    # in its region when the host country's region is unambiguous in the team data and the
+    # opponent is from neither (scope "region"); regions listed here never give a regional note
+    # (most events and most teams are European: "a European crowd" says nothing)
+    "home_region_skip": ["Europe"],
+    # OVERTIME: maps whose winner took more than 13 rounds (MR12: 12-12 goes to overtime)
+    "ot_window_days": 180,       # ... counted over this many days before the match
+    "ot_min_maps": 5,            # record note: at least this many overtime maps in the window (fewer: a coin flip)
+    "ot_low_share": 0.2,         # ... and won at most this share of them (5 maps: 0 or 1 won)
+    "ot_high_share": 0.8,        # ... or at least this share (5 maps: 4 or 5 won)
+    "ot_event_min": 3,           # event note: at least this many overtime maps already at this event
+    # MOMENTUM (map level, across series; one note per team: event run, else map run, else rounds)
+    "momentum_event_maps": 5,    # event run: at least this many maps at this event, all won or all lost
+    "momentum_window_days": 60,  # map run / round difference: only maps this recent
+    "momentum_map_run": 8,       # map run: at least this many straight maps won or lost
+    "momentum_maps": 10,         # round difference over the last this many maps (all in the window)
+    "momentum_rd_per_map": 5.0,  # ... fires at |rounds won - rounds lost| / maps at least this
     "max_matchup_notes": 6,
     "max_team_notes": 6,
     "max_per_rule_team": 2,      # at most this many notes of one rule about one team
@@ -74,8 +92,9 @@ CONFIG = {
 }
 
 # fixed importance order (docs/site/notes-contracts.md); rank = position + 1
-RULES = ("STAND_IN", "SHORT_REST", "COLD_REST", "TENURE_NEW", "NEW_ADDITION", "REVENGE",
-         "HOT_PLAYER", "COLD_PLAYER", "STREAK", "HEAVY_SCHEDULE", "TENURE_STABLE", "ROSTER_RUMOR")
+RULES = ("STAND_IN", "SHORT_REST", "COLD_REST", "TENURE_NEW", "NEW_ADDITION", "REVENGE", "HOME_CROWD",
+         "HOT_PLAYER", "COLD_PLAYER", "STREAK", "MOMENTUM", "OVERTIME", "HEAVY_SCHEDULE", "TENURE_STABLE",
+         "ROSTER_RUMOR")
 RANK = {r: i + 1 for i, r in enumerate(RULES)}
 
 REQUIRED = ("notes.schema", "notes.as_of", "notes.live_cutoff", "notes.inputs.series",
@@ -102,6 +121,19 @@ def _days(n):
 
 def _plural(n, word):
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+# Team locations and event countries both come from Liquipedia infoboxes, so they mostly
+# share one spelling; a match is exact (case- and space-insensitive) or through this table.
+COUNTRY_ALIASES = {"usa": "united states", "us": "united states", "united states of america": "united states",
+                   "uk": "united kingdom", "great britain": "united kingdom", "korea": "south korea",
+                   "republic of korea": "south korea", "czechia": "czech republic", "türkiye": "turkey",
+                   "turkiye": "turkey", "uae": "united arab emirates", "russian federation": "russia"}
+
+
+def _country(s):
+    k = " ".join(str(s or "").split()).casefold()
+    return COUNTRY_ALIASES.get(k, k)
 
 
 # ---- the bundle's notes section, indexed once ------------------------------
@@ -140,10 +172,30 @@ class Inputs:
         self.facts_updated_at = (notes.get("facts") or {}).get("updated_at")
         self.fixtures = [tuple(f) for f in inp.get("fixtures") or []]
         self.roster_state = dict(inp.get("roster_state") or {})   # "day|team" -> roster_state row
+        # map round scores (tracked S/A events): team -> [(date, event, opp, map, own, opp rounds)], date order
+        self.maps_by_team = defaultdict(list)
+        for dt, ev, t1, t2, mp, s1, s2 in sorted(inp.get("maps") or [], key=lambda r: r[0]):
+            d = _d(dt)
+            self.maps_by_team[t1].append((d, ev, t2, mp, s1, s2))
+            self.maps_by_team[t2].append((d, ev, t1, mp, s2, s1))
+        self.map_dates = {t: [r[0] for r in rows] for t, rows in self.maps_by_team.items()}
+        # team -> (location, region); event name -> (type, country): static infobox fields, not dated
+        self.geo = {t: (v[0] or "", v[1] or "") for t, v in (inp.get("team_geo") or {}).items()}
+        self.event_info = {n: (v[0] or "", v[1] or "") for n, v in (inp.get("event_info") or {}).items()}
+        # a country's region, only when every team located there names the same one
+        regs = defaultdict(set)
+        for loc, reg in self.geo.values():
+            if _country(loc) and reg:
+                regs[_country(loc)].add(reg)
+        self.country_region = {c: next(iter(r)) for c, r in regs.items() if len(r) == 1}
 
     def prior(self, team, day):
         """The team's series dated before `day`, oldest first."""
         return self.by_team.get(team, [])[:bisect_left(self.dates.get(team, []), day)]
+
+    def prior_maps(self, team, day):
+        """The team's map rows dated before `day`, oldest first."""
+        return self.maps_by_team.get(team, [])[:bisect_left(self.map_dates.get(team, []), day)]
 
     def player(self, norm):
         return self.names.get(norm, norm)
@@ -159,10 +211,12 @@ _CACHE = {}
 # series played (~800 a year: ~85 KB a year packed, ~175 KB raw; 240 KB packed
 # on 2026-10-28 for three years); packing stores each team, event, stage and
 # player name once instead of on every row.
+# The map rows (inputs.maps, round scores of tracked S/A events) are packed the
+# same way; they grow per map played (~2,500 a year: ~80 KB a year packed).
 # The bundle keeps the plain form; only viewer/notes_data.write_inputs packs and
 # api/notes_api.py unpacks, so unpack_inputs(pack_inputs(s)) == s exactly.
-def _pack(series, lineups):
-    """{strs, series, lineups}: the rows with every name interned."""
+def _pack(series, lineups, maps=None):
+    """{strs, series, lineups[, maps]}: the rows with every name interned (maps only when given)."""
     strs, ix = [], {}
 
     def i(s):
@@ -180,11 +234,14 @@ def _pack(series, lineups):
     for k, (fa, fb) in sorted(lineups.items()):
         dt, a, b = k.split("|", 2)
         lus.append([dt, i(a), i(b)] + [None if f is None else [i(p) for p in f] for f in (fa, fb)])
-    return {"strs": strs, "series": rows, "lineups": lus}
+    out = {"strs": strs, "series": rows, "lineups": lus}
+    if maps is not None:
+        out["maps"] = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), r[5], r[6]] for r in maps]
+    return out
 
 
 def _unpack(p):
-    """_pack undone -> (series, lineups)."""
+    """_pack undone -> (series, lineups, maps or None when the pack has none)."""
     s = p["strs"]
 
     def v(x):
@@ -193,13 +250,14 @@ def _unpack(p):
     series = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), v(r[5]), r[6]] for r in p["series"]]
     lineups = {f"{dt}|{s[a]}|{s[b]}": [None if f is None else [s[x] for x in f] for f in (fa, fb)]
                for dt, a, b, fa, fb in p["lineups"]}
-    return series, lineups
+    maps = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), r[5], r[6]] for r in p["maps"]] if "maps" in p else None
+    return series, lineups, maps
 
 
 def pack_inputs(notes):
-    """The notes section with inputs.series / inputs.lineups as inputs.packed."""
+    """The notes section with inputs.series / inputs.lineups (/ inputs.maps) as inputs.packed."""
     inp = dict(notes["inputs"])
-    inp["packed"] = _pack(inp.pop("series"), inp.pop("lineups"))
+    inp["packed"] = _pack(inp.pop("series"), inp.pop("lineups"), inp.pop("maps", None))
     return dict(notes, inputs=inp)
 
 
@@ -208,7 +266,9 @@ def unpack_inputs(notes):
     if "packed" not in notes.get("inputs", {}):
         return notes
     inp = dict(notes["inputs"])
-    inp["series"], inp["lineups"] = _unpack(inp.pop("packed"))
+    inp["series"], inp["lineups"], maps = _unpack(inp.pop("packed"))
+    if maps is not None:
+        inp["maps"] = maps
     return dict(notes, inputs=inp)
 
 
@@ -229,6 +289,7 @@ def snapshot_version(notes):
 # series and lineup rows, packed. Growth: ~800 series a year = ~85 KB a year packed,
 # ~20-40 KB a quarter (largest 39 KB, 2026q2, on 2026-10-28), so even 10x the teams
 # and tournaments stays under ~400 KB a file; history only adds files (4 a year), never grows one.
+# The map rows (inputs.maps) go into the same quarter files: ~20 KB a quarter packed.
 # The endpoint needs the whole history (any asof, all-time rules, tenure's global
 # data_start), so it loads the core and every shard and refuses a partial set.
 SHARD_NAME = re.compile(r"[0-9]{4}q[1-4]\Z")
@@ -243,17 +304,28 @@ def shard_inputs(notes):
     notes = unpack_inputs(notes)
     inp = dict(notes["inputs"])
     series, lineups = inp.pop("series"), inp.pop("lineups")
-    by_s, by_l = defaultdict(list), defaultdict(dict)
+    maps = inp.get("maps")
+    by_s, by_l, by_m = defaultdict(list), defaultdict(dict), defaultdict(list)
     for r in series:
         by_s[_quarter(r[0])].append(r)
     for k, f in lineups.items():
         by_l[_quarter(k)][k] = f
-    names = sorted(set(by_s) | set(by_l))
+    for r in maps or []:
+        by_m[_quarter(r[0])].append(r)
+    names = sorted(set(by_s) | set(by_l) | set(by_m))
     # rows are date-ordered, so the shards in name order give the rows back in their order
     if [r for n in names for r in by_s.get(n, [])] != series:
         raise ValueError("notes series rows are not in date order: the quarter shards would reorder them")
+    if maps is not None and [r for n in names for r in by_m.get(n, [])] != maps:
+        raise ValueError("notes map rows are not in date order: the quarter shards would reorder them")
+    if maps is not None and names:
+        inp.pop("maps")         # in the shards (with no shard at all an empty list stays in the core)
+    else:
+        maps = None
     ver = notes.get("inputs_version")
-    shards = {n: {"v": ver, "shard": n, "packed": _pack(by_s.get(n, []), by_l.get(n, {}))} for n in names}
+    shards = {n: {"v": ver, "shard": n,
+                  "packed": _pack(by_s.get(n, []), by_l.get(n, {}), None if maps is None else by_m.get(n, []))}
+              for n in names}
     core = dict(notes, inputs=inp, shards=names)
     return core, shards
 
@@ -265,15 +337,19 @@ def join_shards(core, shards):
     if not isinstance(names, list) or set(shards) != set(names):
         raise ValueError("the notes shards do not match the core's index")
     inp = dict(core["inputs"])
-    series, lineups = [], {}
+    series, lineups, maps = [], {}, None
     for n in names:
         sh = shards[n]
         if sh.get("v") != ver or sh.get("shard") != n:
             raise ValueError(f"notes shard {n} is not of snapshot {ver}")
-        s, lu = _unpack(sh["packed"])
+        s, lu, mp = _unpack(sh["packed"])
         series += s
         lineups.update(lu)
+        if mp is not None:
+            maps = (maps or []) + mp
     inp["series"], inp["lineups"] = series, dict(sorted(lineups.items()))
+    if maps is not None:
+        inp["maps"] = maps
     out = {k: v for k, v in core.items() if k != "shards"}
     out["inputs"] = inp
     return out
@@ -501,12 +577,169 @@ def h2h_notes(inp, a, b, cutoff_day, ref_day, match_day=None):
                   d, ref_day, scope="matchup", mag=-days)]
 
 
-def _team_candidates(inp, team, cutoff, match_day, event):
+def _event_of(inp, team, match_day, event, opp=None):
+    """The series' event: the caller's, else the one fixture on match_day naming the team
+    (and the opponent, when given); None when that is not one event."""
+    if event is not None:
+        return event
+    day = match_day.isoformat()
+    evs = {ev for d, ev, a, b in inp.fixtures if d == day and team in (a, b) and (opp is None or opp in (a, b))}
+    return evs.pop() if len(evs) == 1 else None
+
+
+def home_notes(inp, team, event, opp, ref_day):
+    """HOME_CROWD: the series is at a LAN in the team's own country (scope "country"), or in
+    its region (scope "region": the host country's region is unambiguous in the team data,
+    the region is not in CONFIG["home_region_skip"], the team is not from the host country
+    and the opponent is from neither the host country nor its region). Event country / type
+    and team location / region are infobox fields, not dated results."""
+    if event is None or event not in inp.event_info:
+        return []
+    typ, country = inp.event_info[event]
+    host = _country(country)
+    if _country(typ) != "offline" or not host:
+        return []
+    loc, reg = inp.geo.get(team, ("", ""))
+    base = {"event": event, "country": country, "team_location": loc, "team_region": reg}
+    if _country(loc) == host:
+        return [_note("HOME_CROWD", team, f"{team} play at home in {country}: a home crowd at {event}",
+                      f"{team}: based in {loc} · {event}: LAN in {country}",
+                      dict(base, scope="country"), ref_day, ref_day, source="events", mag=2)]
+    host_reg = inp.country_region.get(host)
+    if not host_reg or reg != host_reg or reg in CONFIG["home_region_skip"]:
+        return []
+    if opp is not None:
+        oloc, oreg = inp.geo.get(opp, ("", ""))
+        if _country(oloc) == host or oreg == host_reg:
+            return []
+    return [_note("HOME_CROWD", team, f"{team} play in their home region ({reg}): {event} is a LAN in {country}",
+                  f"{team}: based in {loc or 'unknown'}, region {reg} · {event}: LAN in {country} ({host_reg})",
+                  dict(base, scope="region", region=reg), ref_day, ref_day, source="events", mag=1)]
+
+
+def _map_ref(r):
+    d, ev, opp, mp, own, other = r
+    return {"date": d.isoformat(), "event": ev, "opp": opp, "map": mp, "score": f"{own}-{other}", "won": own > other}
+
+
+def _is_ot(r):
+    return max(r[4], r[5]) > 13      # MR12: regulation ends at 13; 12-12 goes to overtime
+
+
+def overtime_notes(inp, team, cutoff_day, match_day, event, ref_day):
+    """OVERTIME: a lopsided overtime record over CONFIG["ot_window_days"] (at least
+    ot_min_maps overtime maps, won at most ot_low_share or at least ot_high_share of them),
+    or at least ot_event_min overtime maps already at this event. Maps dated before the
+    cutoff day only."""
+    rows = inp.prior_maps(team, cutoff_day)
+    ot = [r for r in rows if _is_ot(r)]
+    if not ot:
+        return []
+    win = CONFIG["ot_window_days"]
+    recent = [r for r in ot if (match_day - r[0]).days <= win]
+    n_maps = sum(1 for r in rows if (match_day - r[0]).days <= win)
+    n = len(recent)
+    w = sum(1 for r in recent if r[4] > r[5])
+    lost = n - w
+    at_ev = [r for r in ot if event is not None and r[1] == event]
+    we = sum(1 for r in at_ev if r[4] > r[5])
+    record = n >= CONFIG["ot_min_maps"] and (w <= n * CONFIG["ot_low_share"] + 1e-9
+                                             or w >= n * CONFIG["ot_high_share"] - 1e-9)
+    at_event = len(at_ev) >= CONFIG["ot_event_min"]
+    if not (record or at_event):
+        return []
+    last = ot[-1]
+    if record:
+        k, verb = (w, "won") if w * 2 > n else (lost, "lost")
+        head = (f"{team} have {verb} all of their last {n} overtimes" if k == n
+                else f"{team} have {verb} {k} of their last {n} overtimes")
+        mag = n
+    else:
+        head = f"{team} have already gone to overtime {len(at_ev)} times at {event} ({we}-{len(at_ev) - we})"
+        mag = len(at_ev)
+    lr = _map_ref(last)
+    ev_line = " · ".join(x for x in (
+        f"{n} of {n_maps} maps in the last {win} days went to overtime: {w} won, {lost} lost",
+        at_ev and f"at {event}: {len(at_ev)} overtime maps ({we}-{len(at_ev) - we})",
+        f"latest: {lr['map']} {lr['score']} vs {lr['opp']} on {lr['date']}",
+        "S/A events in the data") if x)
+    vals = {"window_days": win, "ot_maps": n, "won": w, "lost": lost, "maps": n_maps,
+            "event": event, "event_ot_maps": len(at_ev), "event_won": we, "last": lr,
+            "trigger": "record" if record else "event"}
+    return [_note("OVERTIME", team, head, ev_line, vals, last[0], ref_day, source="events", mag=mag)]
+
+
+def momentum_notes(inp, team, cutoff_day, match_day, event, ref_day):
+    """MOMENTUM (one note a team, first that holds): every map won or every map lost at this
+    event (at least momentum_event_maps); a run of momentum_map_run straight maps won or lost
+    inside momentum_window_days; the round difference of the last momentum_maps maps (all in
+    the window) at least momentum_rd_per_map a map either way. Maps before the cutoff day only."""
+    rows = inp.prior_maps(team, cutoff_day)
+    if not rows:
+        return []
+    at_ev = [r for r in rows if event is not None and r[1] == event]
+    we = sum(1 for r in at_ev if r[4] > r[5])
+    le = len(at_ev) - we
+    if len(at_ev) >= CONFIG["momentum_event_maps"] and (we == 0 or le == 0):
+        lr = _map_ref(at_ev[-1])
+        head = (f"{team} have not dropped a map at {event} ({we}-0)" if le == 0
+                else f"{team} have not won a map at {event} (0-{le})")
+        rd = sum(r[4] - r[5] for r in at_ev)
+        return [_note("MOMENTUM", team, head,
+                      f"{len(at_ev)} maps at {event} since {at_ev[0][0].isoformat()}, rounds {rd:+d} · "
+                      f"latest: {lr['map']} {lr['score']} vs {lr['opp']} on {lr['date']}",
+                      {"kind": "event_run", "event": event, "won": we, "lost": le, "round_diff": rd,
+                       "since": at_ev[0][0].isoformat(), "last": lr},
+                      at_ev[-1][0], ref_day, source="events", mag=len(at_ev))]
+    win = CONFIG["momentum_window_days"]
+    recent = [r for r in rows if (match_day - r[0]).days <= win]
+    if not recent:
+        return []
+    won = recent[-1][4] > recent[-1][5]
+    n = 0
+    for r in reversed(recent):
+        if (r[4] > r[5]) != won:
+            break
+        n += 1
+    if n >= CONFIG["momentum_map_run"]:
+        seg = recent[-n:]
+        series = len({(r[0], r[1], r[2]) for r in seg})
+        lr = _map_ref(seg[-1])
+        return [_note("MOMENTUM", team, f"{team} have {'won' if won else 'lost'} {n} maps in a row",
+                      f"Since {seg[0][0].isoformat()} across {series} series, rounds "
+                      f"{sum(r[4] - r[5] for r in seg):+d} · latest: {lr['map']} {lr['score']} vs {lr['opp']} on {lr['date']}",
+                      {"kind": "map_run", "result": "W" if won else "L", "n": n, "series": series,
+                       "since": seg[0][0].isoformat(), "last": lr},
+                      seg[-1][0], ref_day, source="events", mag=n)]
+    k = CONFIG["momentum_maps"]
+    if len(recent) < k:
+        return []
+    last = recent[-k:]
+    rd = sum(r[4] - r[5] for r in last)
+    w = sum(1 for r in last if r[4] > r[5])
+    if abs(rd) < k * CONFIG["momentum_rd_per_map"] - 1e-9:
+        return []
+    head = (f"{team} are winning maps big: {rd:+d} rounds over their last {k} maps ({w}-{k - w})" if rd > 0
+            else f"{team} are losing maps heavily: {rd:+d} rounds over their last {k} maps ({w}-{k - w})")
+    return [_note("MOMENTUM", team, head,
+                  f"{k} maps from {last[0][0].isoformat()} to {last[-1][0].isoformat()}: "
+                  f"{sum(r[4] for r in last)} rounds won, {sum(r[5] for r in last)} lost, "
+                  f"{rd / k:+.1f} a map",
+                  {"kind": "round_diff", "maps": k, "won": w, "lost": k - w, "round_diff": rd,
+                   "per_map": round(rd / k, 1), "since": last[0][0].isoformat()},
+                  last[-1][0], ref_day, source="events", mag=abs(rd) / k)]
+
+
+def _team_candidates(inp, team, cutoff, match_day, event, opp=None):
     c = NF.cutoff_of(cutoff)
     cday = c.date()
     ref = cday
-    return (schedule_notes(inp, team, cday, match_day or cday, event, ref)
-            + tenure_notes(inp, team, cday, ref) + fact_notes(inp, team, c, ref))
+    md = match_day or cday
+    ev = _event_of(inp, team, md, event, opp)
+    return (schedule_notes(inp, team, cday, md, event, ref)
+            + tenure_notes(inp, team, cday, ref) + fact_notes(inp, team, c, ref)
+            + home_notes(inp, team, ev, opp, ref) + overtime_notes(inp, team, cday, md, ev, ref)
+            + momentum_notes(inp, team, cday, md, ev, ref))
 
 
 def _rank(cands, side_of):
@@ -693,8 +926,8 @@ def _matchup(inp, team_a, team_b, asof, match_day=None, event=None, limit=None):
     md = _day(match_day, "match_day") or cday
     cutoff = _clamp(cutoff, md)
     cday = NF.cutoff_of(cutoff).date()
-    cands = (_team_candidates(inp, a, cutoff, md, event) + h2h_notes(inp, a, b, cday, cday, md)
-             + _team_candidates(inp, b, cutoff, md, event))
+    cands = (_team_candidates(inp, a, cutoff, md, event, b) + h2h_notes(inp, a, b, cday, cday, md)
+             + _team_candidates(inp, b, cutoff, md, event, a))
     side = {a: 0, b: 2}
     notes, omitted = _select(cands, _limit(limit, CONFIG["max_matchup_notes"]),
                              lambda n: 1 if n["scope"] == "matchup" else side[n["team_scope"]])

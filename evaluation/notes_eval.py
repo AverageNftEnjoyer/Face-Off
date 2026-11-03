@@ -16,7 +16,11 @@ Each series dated D is evaluated as of D (cutoff = start of D, the notes'
 own point-in-time rule), from data files only (no bundle needed; series carry
 no stage here). Web-fact rules (STAND_IN, HOT_PLAYER, COLD_PLAYER,
 ROSTER_RUMOR) are live-forward: they have no history to fire on and are
-reported as such, not cut.
+reported as such, not cut. The tracked-event rules (HOME_CROWD, OVERTIME,
+MOMENTUM) read map round scores and event / team infoboxes from the built
+bundle (viewer/data-bundle.json, data.events / data.teams); their fire rate is
+counted from the engine's own candidates (no mirror, no sweep), and without a
+bundle they are reported as not evaluated.
 
 USAGE (repo root):  python evaluation/notes_eval.py [--days 365]
 Stdlib only, deterministic.
@@ -37,6 +41,8 @@ import notes_data as ND  # noqa: E402
 
 OUT = os.path.join(paths.DATA, "notes_eval_report.json")
 WEB_RULES = ("STAND_IN", "HOT_PLAYER", "COLD_PLAYER", "ROSTER_RUMOR")
+EVENT_RULES = ("HOME_CROWD", "OVERTIME", "MOMENTUM")     # need the bundle's events (map scores, infoboxes)
+BUNDLE = os.path.join(paths.VIEWER, "data-bundle.json")
 SWEEPS = {
     "short_rest_days": [2, 3, 4, 5, 7],
     "heavy_min_series": [6, 7, 8, 9, 10],
@@ -103,13 +109,19 @@ def main(argv=None):
 
     matches, lineups, squads, overrides, facts = ND.load_inputs()
     as_of = max(bt._d(m["date"]) for m in matches) + timedelta(days=1)
-    sec = ND.section(as_of, matches, [], [], {}, [], lineups, squads, overrides, facts)
+    events, data_teams = [], []
+    if os.path.exists(BUNDLE):
+        with open(BUNDLE, encoding="utf-8") as f:
+            data = json.load(f).get("data") or {}
+        events, data_teams = data.get("events") or [], data.get("teams") or []
+    sec = ND.section(as_of, matches, events, data_teams, {}, [], lineups, squads, overrides, facts)
     bundle = {"notes": sec}
     inp = NT.inputs_of(bundle)
     lo = as_of - timedelta(days=a.days)
     window = sorted((m for m in matches if bt._d(m["date"]) >= lo), key=lambda m: (m["date"], m["team_a"]))
 
     sides, shown, shown_n, wins = [], Counter(), Counter(), defaultdict(lambda: [0, 0])
+    ev_fired = Counter()
     per_series, mismatch = [], []
     for m in window:
         d = bt._d(m["date"])
@@ -117,8 +129,13 @@ def main(argv=None):
             sm = side_metrics(inp, t, o, d, m["event"])
             sides.append(sm)
             # the mirror must agree with the engine's own pre-cap candidates
-            got = {n["rule"] for n in NT._team_candidates(inp, t, m["date"], d, m["event"])
+            got = {n["rule"] for n in NT._team_candidates(inp, t, m["date"], d, m["event"], o)
                    + NT.h2h_notes(inp, t, o, d, d, d) if n["team_scope"] == t} - set(WEB_RULES)
+            for rule in got & set(EVENT_RULES):
+                ev_fired[rule] += 1
+                wins[rule][0] += 1
+                wins[rule][1] += m["winner"] == t
+            got -= set(EVENT_RULES)
             want = {r for r, hit in fires(sm, NT.CONFIG).items() if hit}
             if got != want:
                 mismatch.append(f"{m['date']} {t} vs {o}: engine {sorted(got)} != mirror {sorted(want)}")
@@ -141,7 +158,11 @@ def main(argv=None):
             rules[r] = {"status": "live-forward (web facts begin at deployment; no history to fire on)",
                         "fired_sides": None, "shown_series": shown.get(r, 0)}
             continue
-        k = base.get(r, 0)
+        if r in EVENT_RULES and not events:
+            rules[r] = {"status": "not evaluated (no bundle: map scores and infoboxes come from its events)",
+                        "fired_sides": None, "shown_series": shown.get(r, 0)}
+            continue
+        k = ev_fired[r] if r in EVENT_RULES else base.get(r, 0)
         rules[r] = {"fired_sides": k, "fire_rate_sides": round(k / n_sides, 4) if n_sides else None,
                     "shown_series": shown.get(r, 0),
                     "shown_rate_series": round(shown.get(r, 0) / n_series, 4) if n_series else None,
