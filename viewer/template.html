@@ -5710,8 +5710,10 @@ function hoStand(top) {
 
 // the matchup tabs; Market only for a match the build knows has a mapped Polymarket market (DATA.mkt)
 const hoTabList = m => mktEntry(m) ? HTABS.concat([["market", "Market"]]) : HTABS;
+// results: false; true (live: the veto tab shows the maps played, as "Results"); "hide" (finished: the maps
+// panel at the top already shows every map, so there is no Results tab)
 function hoTabs(bo, fixed = false, results = false, m = null) {
-  const list = hoTabList(m);
+  const list = hoTabList(m).filter(([k]) => !(results === "hide" && k === "veto"));
   if (!list.some(([k]) => k === desk.tab)) desk.tab = "overview";
   const tabs = list.map(([k, l]) => `<button type="button" role="tab" id="hoTab-${k}" data-dtab="${k}" aria-selected="${desk.tab === k}" aria-controls="hoBody" tabindex="${desk.tab === k ? 0 : -1}">${ICON[k]}${results && k === "veto" ? "Results" : l}</button>`).join("");
   const fmt = `<div class="seg" role="group" aria-label="Series format">${(fixed ? [bo] : [1, 3, 5]).map(n => `<button type="button" data-bo="${n}" aria-pressed="${n === bo}"${fixed ? " disabled" : ""}>Bo${n}</button>`).join("")}</div>`;
@@ -7554,7 +7556,7 @@ function viewMatch(id) {
   <div class="ho ho-m">
     ${ended ? hoMapsPlayed(m) : hoComingOrPlayed(up, evMs.filter(x => x.finished && x.w1 !== x.w2).reverse(), e, `#e-${e.slug}.matches`)}${hoEvCard(e, m, path)}
     ${hoCourt(pred, a, b, o, bo)}${hoStand(field.length ? field : [a, b].filter(t => T[t] && T[t].rank))}
-    ${hoTabs(bo, true, !!o.played, m)}
+    ${hoTabs(bo, true, ended ? "hide" : !!o.played, m)}
     <div class="ho-body" id="hoBody" role="tabpanel" aria-labelledby="hoTab-${desk.tab}">${hoBody(pred, a, b, o, bo)}</div>
     ${hoResults(done, "No finished series at this tournament yet.", `#e-${e.slug}.matches`)}
   </div>`;
