@@ -32,6 +32,9 @@ fastest tier present, not by the number of markets:
   only warm markets (T-24 h .. T-15 min):      1 per 5 min = 12 an hour
   only far markets (T-14 d .. T-24 h):         1 per 30 min = 48 a day
   nothing mapped near:                         0
+  chart history (CLOB /prices-history): at most 3 per market, once per run, SEED_PER_PASS markets
+  per HIST_PASS_S (~36 markets: ~110 requests over 90 s after a restart);
+  volumes (Gamma /markets): 1 per 100 markets, every VOLUME_ACTIVE_S while a market is near, else hourly;
   per match: its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the
   same time; per day of a tournament with matches over ~10 h: ~7,200 + ~150 + ~48 = ~7,400.
   After three failed requests in a row (each already retried 3 times) the poller backs off
@@ -72,6 +75,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
+import live_alerts  # noqa: E402
 import live_http  # noqa: E402
 import live_state as LS  # noqa: E402
 import pgconn  # noqa: E402
@@ -82,6 +86,11 @@ DB_ACTIVE_MIN = float(os.environ.get("FACEOFF_ENGINE_DB_MINUTES") or 10)
 DB_IDLE_MIN = 60
 DB_RETRY_S = (30, 60, 120, 300)          # a failed cycle is retried after these waits
 FAIL_BACKOFF = 60                        # seconds after 3 failed polls in a row, doubling, at most 600
+HIST_PASS_S = 15                 # the history / volume loop's pace
+SEED_PER_PASS = 6                # markets whose chart history is read per pass
+VOLUME_ACTIVE_S, VOLUME_IDLE_S = 600, 3600
+ALERT_PASS_S = 15
+CALLS_S = 600                    # how often the alerts re-read the site's published calls
 POLL_DEAD_S = 180                        # /health is 503 when the poller has not run for this long
 MAX_RESTARTS = 5
 TABLES = ("market_map", "market_prices", "market_record_runs")
@@ -100,6 +109,11 @@ class Engine:
         self.state = LS.State()
         self.state.started = now_utc()
         self.dry_run, self.map_file = dry_run, map_file
+        self.alert_hook = os.environ.get("FACEOFF_DISCORD_WEBHOOK") or ""
+        self.calls = {}                 # match_key -> the published chance and range (live_alerts.read_calls)
+        self.calls_at = 0.0
+        self.raised = None              # (match_key, side, rule) already posted; read once from Neon
+        self.alert_times = []
         self.stop = threading.Event()
         self.poll_beat = time.monotonic()
         self.db_wake = threading.Event()
@@ -221,6 +235,71 @@ class Engine:
             self.poll_wake.wait(self.state.next_due_in(now_utc()))
             self.poll_wake.clear()
 
+    # ---- chart history and volume: slow, and never in the way of the prices ----
+    def seed_one(self, key, token, start):
+        """One market's chart history: hourly to 24 h ago, 5-minute to 6 h ago, then 1-minute.
+        At most 3 requests a market, once per run (at most ~1,000 points: live_state.HIST_MAX)."""
+        now = int(time.time())
+        begin = int(start.timestamp()) - 14 * 86400 if start else now - 14 * 86400
+        spans = [(begin, now - 86400, 60), (max(begin, now - 86400), now - 6 * 3600, 5),
+                 (max(begin, now - 6 * 3600), now, 1)]
+        points = {}
+        for a, b, fidelity in spans:
+            if a < b:
+                points.update(PM.price_history(token, a, b, fidelity))
+        self.state.seed_history(key, sorted(points.items()))
+
+    def hist_loop(self):
+        volumes_at = 0.0
+        while not self.stop.is_set():
+            now = now_utc()
+            for key, token, start in self.state.seed_due(now, SEED_PER_PASS):
+                self.state.seed_tried(key, now)
+                try:
+                    self.seed_one(key, token, start)
+                except PM.PolymarketError as e:
+                    log(f"chart history not read for {key[1]} ({str(e)[:120]}); will try again")
+            gap = VOLUME_ACTIVE_S if self.state.active(now) else VOLUME_IDLE_S
+            ids = self.state.volume_ids(now)
+            if ids and time.monotonic() - volumes_at >= gap:
+                volumes_at = time.monotonic()
+                try:
+                    self.state.set_volumes(PM.market_volumes(ids))
+                except PM.PolymarketError as e:
+                    log(f"volumes not read ({str(e)[:120]})")
+            self.stop.wait(HIST_PASS_S)
+
+    # ---- Discord alerts (live_alerts): only with a webhook, and never in a dry run ----
+    def alert_pass(self, now):
+        if self.raised is None:
+            self.raised = queries.edge_alerts_raised()      # before anything posts: a restart never repeats one
+        self.alert_times = [t for t in self.alert_times if time.time() - t < 3600]
+        if time.monotonic() - self.calls_at >= CALLS_S or not self.calls_at:
+            self.calls_at = time.monotonic()
+            try:
+                self.calls = live_alerts.read_calls()
+            except Exception as e:  # noqa: BLE001  (the last calls stay; none means no alerts)
+                log(f"published calls not read ({type(e).__name__})")
+        for b in self.state.board(now):
+            snap = self.state.match(b["k"], now)
+            for play in live_alerts.plays(snap, self.calls.get(b["k"]), now) if snap else []:
+                key = (b["k"], play["side"], play["rule"])
+                if key in self.raised or len(self.alert_times) >= live_alerts.MAX_PER_HOUR:
+                    continue
+                queries.edge_alert_insert(live_alerts.row(play, snap, now))   # logged first: at most one post
+                self.raised.add(key)
+                self.alert_times.append(time.time())
+                ok = live_alerts.send(self.alert_hook, live_alerts.message(play, snap, now))
+                log(f"alert {play['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
+
+    def alert_loop(self):
+        while not self.stop.is_set():
+            try:
+                self.alert_pass(now_utc())
+            except (pgconn.DBError, OSError, ValueError) as e:
+                log(f"alert pass failed ({pgconn.redact(type(e).__name__)})")
+            self.stop.wait(ALERT_PASS_S)
+
     def alive(self):
         return (time.monotonic() - self.poll_beat) < POLL_DEAD_S and not self.stop.is_set()
 
@@ -228,7 +307,9 @@ class Engine:
     def supervise(self, port):
         srv = live_http.serve(self.state, self.alive, host=os.environ.get("FACEOFF_HOST") or "127.0.0.1", port=port)
         log(f"serving on :{port}; {'dry run, mapping from ' + self.map_file if self.dry_run else 'Neon mapping'}")
-        loops = {"db": self.db_loop, "poll": self.poll_loop}
+        loops = {"db": self.db_loop, "poll": self.poll_loop, "hist": self.hist_loop}
+        if self.alert_hook and not self.dry_run:
+            loops["alerts"] = self.alert_loop
         threads, deaths = {}, []
 
         def start(name):

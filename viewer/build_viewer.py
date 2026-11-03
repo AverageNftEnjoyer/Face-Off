@@ -1385,6 +1385,27 @@ def market_index(events, rows, origin):
     return {"o": origin, "m": out}
 
 
+def market_calls(events, index):
+    """mkt-calls.json: each mapped match's published chance and likely range for the live engine's alerts
+    (engine/live_alerts.py), the same numbers the page shows, for its own format. {"v": 1, "calls": {match_key:
+    {"a", "b", "p", "lo", "hi"}}}, for team a. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
+    by market_map's 14-day horizon, never by history."""
+    by_key = {k: m for k, _e, m in LC.bundle_match_keys(events)}
+    calls = {}
+    for ent in index["m"].values():
+        m = by_key.get(ent["k"])
+        c = m.get("pred") if m else None
+        if not c or not m.get("t1") or not m.get("t2"):
+            continue
+        bo = m.get("bo") or 3
+        i = {1: 0, 5: 1}.get(bo)
+        if i is not None and not c.get("pf"):
+            continue
+        p, band = (c["p"], c["b"]) if i is None else (c["pf"][i], c["bf"][i])
+        calls[ent["k"]] = {"a": m["t1"], "b": m["t2"], "p": p, "lo": band[0], "hi": band[1]}
+    return {"v": 1, "calls": calls}
+
+
 def main(out_path):
     # --- bundle contract -----------------------------------------------------
     # The viewer renders EXCLUSIVELY from viewer/data-bundle.json (schema:
@@ -1438,6 +1459,8 @@ def main(out_path):
     local = os.path.basename(out_dir) != "public"
     live = live_origin(local)
     data["mkt"] = market_index(events, market_rows(), live)
+    with open(os.path.join(out_dir, "mkt-calls.json"), "w", encoding="utf-8") as f:
+        json.dump(market_calls(events, data["mkt"]), f, separators=(",", ":"))
     print(f"market index: {len(data['mkt']['m'])} matches with a mapped market, "
           f"{len(json.dumps(data['mkt'], separators=(',', ':')))} bytes; engine origin {live or 'not set'}")
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()

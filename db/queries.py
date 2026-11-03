@@ -955,6 +955,21 @@ def market_engine_targets(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT
         return [dict(zip(ENGINE_TARGET_KEYS, r)) for r in cur.fetchall()]
 
 
+def edge_alert_insert(row, conn=None):
+    """Log one raised alert (migration 0006). Later only outcome / outcome_at are filled."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("INSERT INTO edge_alerts (alert_at, match_key, market_kind, side, model_prob, market_price, gap, rule) "
+                    "VALUES (%(alert_at)s, %(match_key)s, %(market_kind)s, %(side)s, %(model_prob)s, %(market_price)s, "
+                    "%(gap)s, %(rule)s) ON CONFLICT DO NOTHING", row)
+
+
+def edge_alerts_raised(days=30, conn=None):
+    """What has been raised lately, so a restart never posts it again: {(match_key, side, rule)}."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT match_key, side, rule FROM edge_alerts WHERE alert_at > now() - make_interval(days => %s)", (days,))
+        return {tuple(r) for r in cur.fetchall()}
+
+
 def market_site_index(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT, conn=None):
     """The site build's market index (viewer/build_viewer.py market_index): which upcoming or
     in-play matches have a mapped market, and of which kinds. Identity only: no token, no price.

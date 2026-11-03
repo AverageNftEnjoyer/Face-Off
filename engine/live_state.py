@@ -20,6 +20,9 @@ datetime). engine/live_engine.py drives it; engine/live_http.py serves what it b
     60 s, warm every change, far 3 h). The page sees every poll; Neon gets the thinned changes.
     Growth: per mapped market, at most ~2 x (255 hot minutes + 285 warm polls + 112 far) = ~1.3k
     rows, ~0.5k in practice (books change less often than polled); see d-engine.md.
+  * History (the tab's chart): per market, token a's mid price, seeded once from CLOB
+    /prices-history and then a point per HIST_GAP_S from the polls. Growth: per market, capped at
+    HIST_MAX points (~100 KB of memory, ~18 KB on the wire); held only while the market is mapped.
   * Snapshot (served from memory only): per match the series and map markets, per side best bid,
     best ask, the ask net of the market's taker fee, spread, USDC within 2 cents, when it was last
     checked and whether that is stale (older than the tier's cadence + STALE_MARGIN_S, or the
@@ -46,6 +49,12 @@ STALE_MARGIN_S = 30                     # a price older than its cadence + this 
 GONE_POLLS = 3                          # polls with neither side answered before a started market is closed
 MAX_MATCHES = 400                       # /v1/matches lists at most this many
 MAX_PENDING = 50_000                    # rows queued for Neon at most (a long outage drops the oldest)
+HIST_MAX = 1000                         # chart points held per market
+HIST_GAP_S = 60                         # a new chart point at most once a minute
+SEED_RETRY_S = 600                      # a failed history seed is tried again after this
+T1_PRICE = 0.95                         # map 1 is decided when its winner's token reaches this and stays there
+CASE_SETTLE_S, CASE_A_S, CASE_B_S = 300, 900, 4200   # after T1: the baseline, rule A's window, rule B's window
+CASE_DIP, CASE_FLOOR = 0.10, 0.50       # rule B: this far below the baseline, and not below this
 KINDS = ("series",) + tuple(f"map{i}" for i in range(1, 10))
 QUOTE_KEYS = ("best_bid", "best_ask", "spread", "ask_depth_usd", "bid_depth_usd")
 
@@ -95,7 +104,8 @@ class Side:
 
 
 class Market:
-    __slots__ = ("key", "kind", "row", "start", "fee", "a", "b", "polled", "closed", "missing")
+    __slots__ = ("key", "kind", "row", "start", "fee", "a", "b", "polled", "closed", "missing",
+                 "hist", "seeded", "seed_at", "volume")
 
     def __init__(self, row):
         self.key, self.kind = row["match_key"], row["market_kind"]
@@ -106,6 +116,10 @@ class Market:
         self.polled = None          # last time a poll asked for this market's books
         self.closed = False
         self.missing = 0            # polls in a row that answered neither side's book
+        self.hist = []              # [(unix seconds, token a's mid price)], oldest first, at most HIST_MAX
+        self.seeded = False
+        self.seed_at = None         # last try at seeding hist
+        self.volume = (None, None)  # (total, 24 h) USDC
 
     def due(self, now):
         t = tier(self.start, now)
@@ -113,6 +127,58 @@ class Market:
             return False
         gap = FAR_S if self.closed else CADENCE[t]
         return self.polled is None or (now - self.polled).total_seconds() >= gap - 0.5
+
+
+def _hist_point(m, now):
+    """A chart point from token a's book: the mid (the one price a decided map's book has left),
+    at most one per HIST_GAP_S."""
+    q = m.a.quote
+    if not q or (q["best_bid"] is None and q["best_ask"] is None):
+        return
+    px = [x for x in (q["best_bid"], q["best_ask"]) if x is not None]
+    t = int(now.timestamp())
+    if m.hist and t - m.hist[-1][0] < HIST_GAP_S:
+        return
+    m.hist.append((t, round(sum(px) / len(px), 4)))
+    del m.hist[:-HIST_MAX]
+
+
+def case_for(series, map1, now):
+    """The in-play case a BO3 is in right now, from the prices alone, or None. The rules of
+    docs/research/after-map-1-2026-10-26.md: T1 is when the map-1 winner's token reaches T1_PRICE and
+    stays there; the baseline is the winner's series price 5 minutes after T1.
+      A  from T1 + 5 min to T1 + 15 min, at about the baseline
+      B  up to T1 + 70 min, at least CASE_DIP below the baseline and not below CASE_FLOOR
+    -> {"rule", "team", "baseline"}. Nothing while the series market is closed or all but decided."""
+    if series.row.get("best_of") != 3 or series.closed or map1 is None or not map1.hist:
+        return None
+    last = map1.hist[-1][1]
+    if 1 - T1_PRICE < last < T1_PRICE:
+        return None
+    won_a = last >= T1_PRICE
+    price = (lambda v: v) if won_a else (lambda v: 1 - v)
+    t1 = map1.hist[-1][0]
+    for t, v in reversed(map1.hist):
+        if price(v) < T1_PRICE:
+            break
+        t1 = t
+    t = now.timestamp()
+    if not t1 + CASE_SETTLE_S <= t <= t1 + CASE_B_S:
+        return None
+    after = [(x, price(v)) for x, v in series.hist if t1 < x <= t1 + CASE_A_S]
+    settled = [v for x, v in after if x <= t1 + CASE_SETTLE_S]
+    baseline = settled[-1] if settled else after[0][1] if after else None
+    q = (series.a if won_a else series.b).quote
+    if baseline is None or not q or q["best_bid"] is None or q["best_ask"] is None:
+        return None
+    mid = (q["best_bid"] + q["best_ask"]) / 2
+    if mid >= T1_PRICE:
+        return None
+    rule = ("B" if baseline - mid >= CASE_DIP and mid >= CASE_FLOOR
+            else "A" if t <= t1 + CASE_A_S and baseline - mid < CASE_DIP else None)
+    if rule is None:
+        return None
+    return {"rule": rule, "team": series.row.get("team_a" if won_a else "team_b"), "baseline": round(baseline, 4)}
 
 
 def _valid(row):
@@ -152,6 +218,7 @@ class State:
                 m = Market(r)
                 if old and old.a.token == m.a.token and old.b.token == m.b.token:
                     m.a, m.b, m.polled, m.closed, m.missing = old.a, old.b, old.polled, old.closed, old.missing
+                    m.hist, m.seeded, m.seed_at, m.volume = old.hist, old.seeded, old.seed_at, old.volume
                 new[k] = m
             self.markets = new
             self.mapped_at = now
@@ -226,6 +293,7 @@ class State:
                                              **{x: q[x] for x in QUOTE_KEYS}, "tick": q["tick"], "fetched_at": now})
                         s.written, s.written_at = sig, now
                         queued += 1
+                _hist_point(m, now)
                 if answered:
                     m.missing, m.closed = 0, empty == 2
                 else:
@@ -237,6 +305,71 @@ class State:
                 del self.pending[:len(self.pending) - MAX_PENDING]
             self.counts["rows_queued"] += queued
         return queued
+
+    # ---- chart history, volume ----
+    def seed_due(self, now, limit):
+        """Markets whose chart history has not been read yet: [(key, token a, start)], at most `limit`."""
+        with self.lock:
+            out = []
+            for k, m in self.markets.items():
+                if (not m.seeded and tier(m.start, now) is not None
+                        and (m.seed_at is None or (now - m.seed_at).total_seconds() >= SEED_RETRY_S)):
+                    out.append((k, m.a.token, m.start))
+                    if len(out) >= limit:
+                        break
+            return out
+
+    def seed_tried(self, key, now):
+        with self.lock:
+            if key in self.markets:
+                self.markets[key].seed_at = now
+
+    def seed_history(self, key, points):
+        """Put the read history before the points the polls have added since."""
+        with self.lock:
+            m = self.markets.get(key)
+            if m is None:
+                return
+            first = m.hist[0][0] if m.hist else None
+            old = sorted({t: p for t, p in points if first is None or t < first}.items())
+            m.hist = (old + m.hist)[-HIST_MAX:]
+            m.seeded = True
+
+    def volume_ids(self, now):
+        with self.lock:
+            return [m.row.get("pm_market_id") for m in self.markets.values() if tier(m.start, now) is not None]
+
+    def set_volumes(self, got):
+        with self.lock:
+            for m in self.markets.values():
+                v = got.get(str(m.row.get("pm_market_id")))
+                if v:
+                    m.volume = v
+
+    def history(self, key, kind):
+        """One market's chart points [[unix seconds, token a's price]], or None when not held."""
+        with self.lock:
+            m = self.markets.get((key, kind))
+            return None if m is None else [list(x) for x in m.hist]
+
+    def board(self, now):
+        """Every held match's series prices, for the tab's list of other matches. Capped at MAX_MATCHES."""
+        with self.lock:
+            out = []
+            for (key, kind), m in self.markets.items():
+                t = tier(m.start, now)
+                if kind != "series" or t is None or m.closed:
+                    continue
+                cad = CADENCE[t]
+                sa, sb = self._side(m.a, m.fee, now, cad, False), self._side(m.b, m.fee, now, cad, False)
+                out.append({"k": key, "a": m.row.get("team_a"), "b": m.row.get("team_b"), "start": iso(m.start),
+                            "state": match_state(m.start, now),
+                            "case": case_for(m, self.markets.get((key, "map1")), now),
+                            "ask_a": sa["ask_net"], "ask_b": sb["ask_net"],
+                            "depth_a": sa["ask_depth_usd"], "depth_b": sb["ask_depth_usd"],
+                            "stale": sa["stale"] or sb["stale"]})
+            out.sort(key=lambda e: (e["start"] or "", e["k"]))
+            return out[:MAX_MATCHES]
 
     # ---- Neon queue ----
     def take_pending(self):
@@ -280,11 +413,16 @@ class State:
             out = {"v": 1, "now": iso(now), "match_key": key, "mid": first.row.get("match_id"),
                    "event": first.row.get("event_slug"), "a": first.row.get("team_a"), "b": first.row.get("team_b"),
                    "bo": first.row.get("best_of"), "start": iso(start), "state": match_state(start, now),
-                   "pm_event": first.row.get("pm_event_slug"), "poll_failing": failing, "markets": []}
+                   "pm_event": first.row.get("pm_event_slug"), "poll_failing": failing, "markets": [],
+                   "case": None}
+            series = self.markets.get((key, "series"))
+            if series is not None:
+                out["case"] = case_for(series, self.markets.get((key, "map1")), now)
             for m in ms:
                 t = tier(m.start, now)
                 cad = FAR_S if m.closed else CADENCE[t]
                 out["markets"].append({"kind": m.kind, "tier": t, "cadence_s": cad, "closed": m.closed,
+                                       "volume": m.volume[0], "volume_24h": m.volume[1],
                                        "a": self._side(m.a, m.fee, now, cad, failing),
                                        "b": self._side(m.b, m.fee, now, cad, failing)})
             return out

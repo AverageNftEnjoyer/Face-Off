@@ -9,6 +9,8 @@ automatic HTTPS for live.faceoffcs.com, reverse proxy to this port).
   GET /v1/m/<match_key>   one mapped match: per market (series, map1..) and side best bid / ask,
                           the ask net of the taker fee, spread, depth, last check, stale flag
                           (live_state.State.match); 404 when the engine holds no such match
+  GET /v1/h/<key>/<kind>  one market's chart points (live_state HIST_MAX at most)
+  GET /v1/board           every held match's series prices, for the tab's list of other matches
   GET /v1/matches         the held matches (keys, teams, start, state, kinds), at most MAX_MATCHES
   GET /health             200 while the poller is alive, else 503; counts only (no-store)
   GET /                   what this is
@@ -51,6 +53,7 @@ GLOBAL_PER_S, GLOBAL_BURST = 200.0, 400
 MAX_BUCKETS = 20_000
 BUCKET_IDLE_S = 120
 KEY = re.compile(r"^/v1/m/([0-9a-f]{16})$")
+HIST = re.compile(r"^/v1/h/([0-9a-f]{16})/(series|map[1-9])$")
 
 
 class Bucket:
@@ -153,6 +156,14 @@ class Handler(BaseHTTPRequestHandler):
             live = any(x["tier"] == "hot" for x in snap["markets"])
             # shorter than the tab's 5 s refresh, so a refresh never gets the browser's previous copy
             return self._send(200, snap, "public, max-age=2" if live else "public, max-age=30")
+        m = HIST.match(path)
+        if m:
+            pts = state.history(m.group(1), m.group(2))
+            if pts is None:
+                return self._send(404, {"ok": False, "error": "no market held"}, "public, max-age=60")
+            return self._send(200, {"v": 1, "points": pts}, "public, max-age=60")
+        if path == "/v1/board":
+            return self._send(200, {"v": 1, "matches": state.board(now)}, "public, max-age=10")
         if path == "/v1/matches":
             return self._send(200, {"v": 1, "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "matches": state.matches(now)},
                               "public, max-age=30")
@@ -162,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200 if alive else 503, dict(h, ok=alive), "no-store")
         if path == "/":
             return self._send(200, {"service": "Faceoff live market prices (Polymarket; not affiliated)",
-                                    "endpoints": ["/v1/m/<match_key>", "/v1/matches", "/health"]}, "public, max-age=3600")
+                                    "endpoints": ["/v1/m/<match_key>", "/v1/h/<match_key>/<market>", "/v1/board", "/v1/matches", "/health"]}, "public, max-age=3600")
         return self._send(404, {"ok": False, "error": "not found"}, "public, max-age=3600")
 
     def do_GET(self):  # noqa: N802

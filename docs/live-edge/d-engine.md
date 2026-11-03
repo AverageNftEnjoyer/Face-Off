@@ -43,6 +43,11 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
      event slug, and per market (`series`, `map1`..): per side `best_bid`, `best_ask`, `fee`
      (the market's `feeSchedule`: rate x p x (1 - p)), `ask_net` (ask + fee), `spread`,
      `ask_depth_usd` / `bid_depth_usd` (within 2 cents), `checked_at`, `age_s`, `stale`. ~1.5 KB.
+   - `GET /v1/h/<match_key>/<market>`: one market's chart points (token a's mid, at most 1,000: read once from
+     `/prices-history`, hourly to 24 h ago, 5-minute to 6 h ago, then 1-minute, then one a minute from the polls;
+     ~18 KB at most, `max-age=60`). `GET /v1/board`: every held match's series prices (`max-age=10`). The match
+     answer also carries `case` (`live_state.case_for`) and `volume` / `volume_24h` (Gamma, every 10 minutes while a
+     market is near, hourly otherwise).
    - `GET /v1/matches`: the held matches (at most 400), `GET /health`: counts, 503 when the poller
      has not run for 3 minutes.
    - No Neon read and no Polymarket call per request. `Cache-Control: public, max-age=2` for an
@@ -74,6 +79,8 @@ and serves every price marked stale.
 | only markets within 24 h | 1 per 5 min = 12 an hour |
 | only markets 1 to 14 days away | 1 per 30 min = 48 a day |
 | nothing mapped near | **0** |
+| chart history (`/prices-history`) | at most 3 per market, once per run; ~110 over 90 s after a restart |
+| volumes (Gamma `/markets`) | 1 per 100 markets, every 10 min while a market is near, else hourly |
 | per match | its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the same time |
 | a tournament day (matches over ~10 h) | ~7,200 + ~150 + ~48 = **~7,400** |
 

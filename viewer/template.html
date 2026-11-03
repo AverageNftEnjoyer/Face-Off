@@ -3896,36 +3896,74 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
 }
 @container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
-/* Market tab: one plain grid (market | team 1 | team 2), hairlines only; notes under it in small type */
-.mk-tab { container-type: inline-size; display: grid; gap: .75rem; align-content: start; min-width: 0; }
-.mk-g { display: grid; grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
-.mk-g > div { padding: .6rem .7rem; border-bottom: 1px solid var(--line); min-width: 0; }
-.mk-hd { display: flex; align-items: center; gap: .45rem; color: var(--dim); font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.mk-hd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-hd.a span { color: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-hd.b span { color: color-mix(in srgb, var(--t) 80%, #fff); }
-.mk-k { display: grid; align-content: start; gap: .15rem; }
-.mk-k b { font-stretch: 75%; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; }
-.mk-k b small { font-size: .72rem; color: var(--dim); font-weight: 600; }
-.mk-k span { color: var(--dim); font-size: .72rem; }
-.mk-st { font-style: normal; color: var(--amber); font-weight: 600; }
-.mk-c { display: grid; align-content: start; gap: .2rem; }
-.mk-px { font-stretch: 75%; font-weight: 700; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.mk-px.none { color: var(--dim); }
-.mk-sub { font-size: .72rem; color: var(--dim); line-height: 1.35; }
-.mk-mod { font-size: .76rem; line-height: 1.35; }
-.mk-mod i { font-style: normal; color: var(--dim); }
-.mk-x { grid-column: span 2; color: var(--dim); font-size: .8rem; }
-.mk-live { font-size: .8rem; color: var(--amber); }
-.mk-notes { display: grid; gap: .3rem; font-size: .72rem; line-height: 1.45; color: var(--dim); }
-.mk-notes a { color: var(--text); }
-.mk-notes a:hover { text-decoration: underline; }
-.mk-notes .nw { white-space: nowrap; }
-@container (max-width: 560px) {   /* phones: the market's name over its two prices */
-  .mk-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .mk-g .mk-hd.k { display: none; }
-  .mk-g > .mk-k { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; border-bottom: 0; padding-bottom: 0; }
-  .mk-g > div { padding: .5rem .45rem; }
-  .mk-px { font-size: 1.3rem; }
+/* Market tab: the two prices, the chart, the plays. Nothing else competes with them */
+.mk-tab { container-type: inline-size; display: grid; gap: .8rem; align-content: start; min-width: 0; }
+.mk-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding-top: .5rem; }
+.mk-t { display: grid; gap: .1rem; min-width: 0; }
+.mk-t.b { justify-items: end; text-align: right; }
+.mk-t .n { display: flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 600; color: var(--dim); min-width: 0; }
+.mk-t.b .n { flex-direction: row-reverse; }
+.mk-t .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-t .px { font-stretch: 75%; font-weight: 800; font-size: 3.6rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.mk-t.a .px { color: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-t.b .px { color: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-t .ch { font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mk-ch.up { color: var(--win); } .mk-ch.dn { color: var(--loss); } .mk-ch.flat { color: var(--dim); }
+.mk-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.mk-opts { display: flex; gap: .95rem; }
+.mk-opt { all: unset; cursor: pointer; color: var(--dim); font-size: .82rem; font-weight: 600; padding: .15rem 0; border-bottom: 2px solid transparent; }
+.mk-opt:hover { color: #fff; }
+.mk-opt.on { color: var(--text); border-color: var(--text); }
+.mk-opt:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.mk-chart { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem; grid-template-rows: 20rem 1.3rem; min-width: 0; }
+.mk-area { position: relative; touch-action: pan-y; cursor: crosshair; min-width: 0; }
+.mk-area:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.mk-area svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.mk-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mk-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mk-line.a { stroke: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-line.b { stroke: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-model { fill: none; stroke-width: 1.25; stroke-dasharray: 6 5; opacity: .75; vector-effect: non-scaling-stroke; }
+.mk-model.a { stroke: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-model.b { stroke: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-kick { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.mk-end { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; pointer-events: none; }
+.mk-end.a { background: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-end.b { background: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-end.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: mkPulse 1.8s ease-out infinite; }
+@keyframes mkPulse { from { transform: scale(1); opacity: .6; } to { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mk-end.live::after { animation: none; display: none; } }
+.mk-mlab { position: absolute; left: .2rem; font-size: .72rem; color: var(--text); white-space: nowrap; pointer-events: none; transform: translateY(-120%); }
+.mk-y { position: relative; }
+.mk-y span { position: absolute; left: .55rem; transform: translateY(-50%); font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mk-x { position: relative; }
+.mk-x span { position: absolute; top: .3rem; transform: translateX(-50%); font-size: .72rem; color: var(--dim); white-space: nowrap; }
+.mk-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--dim); pointer-events: none; }
+.mk-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--panel); pointer-events: none; }
+.mk-dot.a { background: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-dot.b { background: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-tip { position: absolute; top: .3rem; padding: .35rem .55rem; background: var(--panel); border: 1px solid var(--line); font-size: .76rem; line-height: 1.45; white-space: nowrap; pointer-events: none; z-index: 2; font-variant-numeric: tabular-nums; }
+.mk-tip b { display: flex; justify-content: space-between; gap: .9rem; font-weight: 700; } .mk-tip b span { font-weight: 500; color: var(--dim); }
+.mk-tip i { font-style: normal; color: var(--dim); display: block; }
+.mk-none { grid-column: 1 / -1; grid-row: 1 / -1; align-self: center; text-align: center; color: var(--dim); font-size: .85rem; }
+.mk-stats { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .8rem; color: var(--dim); }
+.mk-stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mk-stats .st { color: var(--amber); }
+.mk-plays { display: grid; }
+.mk-plays h3 { margin: 0 0 .25rem; font-stretch: 75%; font-size: 1.05rem; font-weight: 700; }
+.mk-play { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; padding: .45rem 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; min-width: 0; }
+a.mk-play:hover .n { text-decoration: underline; }
+.mk-play .n { display: grid; gap: .05rem; font-weight: 600; font-size: .9rem; min-width: 0; }
+.mk-play .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-play .n small { color: var(--dim); font-weight: 500; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-play .p { font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.mk-play .e { font-stretch: 75%; font-weight: 800; font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; min-width: 4.4rem; text-align: right; }
+.mk-play .e.up { color: var(--win); } .mk-play .e.dn { color: var(--loss); }
+.mk-noplay { margin: 0; padding: .4rem 0; border-top: 1px solid var(--line); color: var(--dim); font-size: .85rem; }
+.mk-note { font-size: .78rem; color: var(--amber); margin: 0; }
+.mk-foot { display: grid; gap: .15rem; font-size: .7rem; line-height: 1.4; color: var(--dim); }
+.mk-foot p { margin: 0; } .mk-foot a { color: var(--text); } .mk-foot a:hover { text-decoration: underline; }
+.mk-foot .nw { white-space: nowrap; }
+@container (max-width: 560px) {
+  .mk-t .px { font-size: 2.7rem; }
+  .mk-chart { grid-template-rows: 14rem 1.3rem; }
+  .mk-play { gap: .5rem; }
+  .mk-play .e { font-size: 1.15rem; min-width: 3.8rem; }
 }
 /* the matchup court sizes its logos, names and big percentages by its own width (container units), not
    the window's: on a laptop the court is ~800-1000px wide and window-sized type spilled out of each side,
@@ -4104,7 +4142,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 2, 2026 · Last updated November 2, 2026</p>
+      <p class="tos-eff">Effective November 3, 2026 · Last updated November 3, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4127,10 +4165,10 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
-      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them) and a Model Comparison (our model's published chance beside the market's price, and the difference in percentage points). Once a match has started, the model's figure is a pre-match estimate and is labelled as not comparable with a live price.</p>
+      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them) a chart of the market's price over time and its volume, and a Model Comparison: before a match starts, our model's published chance beside the market's price with an expected value (EV) figure, which is our model's chance divided by the price including the taker fee, minus one, shown as a "play" only when it is at least 5% and the price is below our model's likely range; and "plays" that name a match or team fitting a rule we tested on past matches and show the average return that rule had on those matches after the fee and before the spread. Once a match has started we show no model EV, because our model's figure is a pre-match estimate.</p>
       <p>The Service does not accept, place, route, broker, match or settle any wager, trade or order. It has no trade or order buttons and no affiliate links, and it does not pre-fill or start an order anywhere. It does not hold, receive or move anyone's money. Where the Service links to a market's own page, it does so only to name the source of the Market Data, not to send you there to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
       <p>Market Data and Model Comparisons are meant for adults. Do not use them if you are under 18, or under the minimum legal age for wagering or for trading on prediction markets where you are located, whichever is higher.</p>
-      <p>A Model Comparison, including any difference, gap or alert, is information for review. It is not a measure of value: on past matches the market's last price before the start was, on average, more accurate than our model, so a gap between them is not a signal. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between a model estimate and a market price can come from an error in our model or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models performed in the past describes the past only. Do your own research.</p>
+      <p>A Model Comparison, including any EV figure, play, past return, difference, gap or alert, is information for review. An EV figure is arithmetic that assumes our model's chance is correct, and it may not be: on past matches the market's last price before the start was, on average, more accurate than our model, so a positive EV figure does not mean a price is wrong. A past return describes past matches only; the rules behind plays are still being tested on new matches and are not proven. We may post plays as alerts to a Discord channel: an alert is the same information, may arrive late or not at all, and the price may have moved by the time you read it. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between a model estimate and a market price can come from an error in our model or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models performed in the past describes the past only. Do your own research.</p>
       <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, to trade on any prediction market or exchange, or to take part in any contest, whether or not that decision was based on the Content.</p>
       <p>Wagering and prediction markets are restricted or prohibited in many places, may be limited by age, and their legal status is disputed and changing, including between U.S. federal and state authorities. A market whose prices the Service shows may not be available to you where you are: at the time of writing, Polymarket's own documentation lists the United States, the United Kingdom and many other countries among the places where its international platform does not accept new positions. You are responsible for knowing and complying with the laws and age limits that apply to you and with the market's own terms, and you must not use the Service, or any Content, where doing so would break them.</p>
       <p>If gambling is causing harm to you or someone you know, free and confidential help is available at 1-800-GAMBLER (U.S.) and ncpgambling.org.</p>
@@ -4281,7 +4319,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 2, 2026 · Last updated November 2, 2026</p>
+      <p class="tos-eff">Effective November 3, 2026 · Last updated November 3, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4299,7 +4337,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
       <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
       <p><b>Fonts.</b> The site's typefaces are served from our own site. Your browser does not contact any other company to load them.</p>
       <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
-      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 5 seconds from about 15 minutes before the match starts until it ends and about every 2 minutes before that, and never while the page is hidden. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
+      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 5 seconds from about 15 minutes before the match starts until it ends and about every 2 minutes before that, and never while the page is hidden. While the tab is open it also asks that server for the market's price history and, about every 30 seconds, for the prices of other matches.</p>
+      <p><b>Discord alerts.</b> Our server posts market alerts to a Discord channel. We keep a record of each alert we post, and these posts send us nothing about who reads them. If you join the channel, Discord handles your account and what it sees, under its own privacy policy. Reading the website does not involve these alerts. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
       <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services and keep a record of those prices in our database. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
       <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
       <p><b>What we do not collect.</b> We do not knowingly collect any of the following:</p>
@@ -6012,9 +6051,11 @@ document.addEventListener("click", e => {
    opened, then every MKT_LIVE_MS while the engine polls it fastest (its hot tier: T-15 min through play)
    and MKT_PRE_MS before that, only while the tab is shown and the page visible. mktSnap is the one reader: the snapshot, null (no engine, a failed
    fetch or no such match: the tab's no-data state) or undefined (on its way). First paint fetches nothing.
-   Wording (docs/HANDOFF.md 1, binding): gaps between the model and the market, do your own research. */
-const MKT = { got: Object.create(null), at: Object.create(null), wait: Object.create(null), timer: 0, view: null, painted: 0 };
-const MKT_LIVE_MS = 5000, MKT_PRE_MS = 120000, MKT_STALE_S = 30, MKT_PAINT_MS = 5000;
+   Chart points and the other matches' prices come from the engine too (/v1/h, /v1/board), fetched only while the tab is open.
+   Plays (owner decision 2026-11-03): model EV before the start only, and the tested cases (MK_CASES), beside "do your own research". */
+const MKT = { got: Object.create(null), at: Object.create(null), wait: Object.create(null), timer: 0, view: null, painted: 0, hist: Object.create(null), histAt: Object.create(null), histWait: Object.create(null),
+  board: undefined, boardAt: 0, boardWait: false, next: null, plot: null, ui: { k: null, kind: "series", range: "1d", hover: null } };
+const MKT_LIVE_MS = 5000, MKT_PRE_MS = 120000, MKT_STALE_S = 30, MKT_PAINT_MS = 5000, MKT_HIST_MS = 300000, MKT_BOARD_MS = 30000;
 ICON.market = svgI(`<path d="M7 3.5v17M17 3.5v17"/><rect x="4.75" y="7.5" width="4.5" height="7.5" rx="1"/><rect x="14.75" y="5.5" width="4.5" height="9" rx="1"/>`);
 const mktEntry = m => (m && m.id && DATA.mkt && own(DATA.mkt.m, m.id)) || null;
 function mktLoad(key, force) {
@@ -6034,9 +6075,46 @@ function mktSnap(key) {
   if (!(key in MKT.got)) { mktLoad(key, false); return key in MKT.got ? MKT.got[key] : undefined; }
   return MKT.got[key];
 }
+// one market's chart points (engine /v1/h, capped there): the array, null (a failed fetch) or undefined (on its way);
+// asked again every MKT_HIST_MS, and sooner while the engine has not read the market's history yet
+function mktHist(key, kind) {
+  const id = `${key}/${kind}`, have = MKT.hist[id], at = MKT.histAt[id] || 0;
+  const due = !(id in MKT.hist) || (have && Date.now() - at >= (have.length >= 5 ? MKT_HIST_MS : 30000));
+  if (due && !MKT.histWait[id] && DATA.mkt && DATA.mkt.o) {
+    MKT.histWait[id] = true;
+    fetch(`${DATA.mkt.o}/v1/h/${key}/${kind}`, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+        delete MKT.histWait[id];
+        MKT.histAt[id] = Date.now();
+        if (j && j.v === 1 && Array.isArray(j.points)) MKT.hist[id] = j.points;
+        else if (!MKT.hist[id]) MKT.hist[id] = null;
+        mktPaint();
+      });
+  }
+  return MKT.hist[id];
+}
+// every held match's series prices (engine /v1/board, capped there), for the list of other matches
+function mktBoard() {
+  if (!MKT.boardWait && DATA.mkt && DATA.mkt.o && Date.now() - MKT.boardAt >= MKT_BOARD_MS) {
+    MKT.boardWait = true;
+    fetch(`${DATA.mkt.o}/v1/board`, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+        MKT.boardWait = false;
+        MKT.boardAt = Date.now();
+        if (j && j.v === 1 && Array.isArray(j.matches)) { MKT.board = j.matches; mktPaint(); }
+      });
+  }
+  return MKT.board;
+}
 function mktPaint() {
   const el = document.getElementById("mkBody");
-  if (el && MKT.view) { el.outerHTML = mkTab(MKT.view); MKT.painted = Date.now(); }
+  if (!el || !MKT.view) return;
+  // a repaint keeps the keyboard's place and the crosshair
+  const f = document.activeElement, mark = f && f.closest("#mkBody") && f.dataset.mkf;
+  el.outerHTML = mkTab(MKT.view);
+  MKT.painted = Date.now();
+  if (mark) { const again = document.querySelector(`#mkBody [data-mkf="${mark}"]`); if (again) again.focus({ preventScroll: true }); }
+  if (MKT.ui.hover != null) mkHover(MKT.ui.hover);
 }
 // the refresh loop runs only while the Market tab is on screen; a hidden page asks for nothing
 function mktTick() {
@@ -6050,64 +6128,195 @@ function mktTick() {
 }
 function mktWatch(v) {
   MKT.view = v;
+  if (MKT.ui.k !== v.ent.k) MKT.ui = { k: v.ent.k, kind: "series", range: "1d", hover: null };
   // opening the tab asks again unless the last answer is fresh
   if (MKT.got[v.ent.k] && Date.now() - (MKT.at[v.ent.k] || 0) >= MKT_LIVE_MS) mktLoad(v.ent.k, true);
   if (!MKT.timer) MKT.timer = setInterval(mktTick, 1000);   // a 5 s timer would miss a 5 s refresh by a hair and wait 10
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && MKT.timer) mktTick(); });
 const mkAgo = s => s == null ? "not yet" : s < 60 ? `${Math.max(0, Math.round(s))} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
-const mkCents = x => x == null ? "–" : `${Math.round(x * 100)}¢`;
-const mkUsd = x => x == null ? "–" : `$${Math.round(x).toLocaleString("en-US")}`;
-// one side of one market: the price (best ask net of the taker fee, as a chance), bid, spread, depth;
-// on the series market the model's published chance and the gap in points beside it
-function mkSide(q, model, inPlay) {
-  if (!q || q.ask_net == null) return `<div class="mk-c"><b class="mk-px none">–</b><span class="mk-sub">No offer right now${q && q.best_bid != null ? ` · bid ${mkCents(q.best_bid)}` : ""}</span></div>`;
-  const imp = q.ask_net * 100;
-  const mod = model == null ? "" : inPlay
-    ? `<span class="mk-mod">Model ${(model * 100).toFixed(0)}% <i>pre-match, not comparable in play</i></span>`
-    : `<span class="mk-mod" title="The model's chance minus the market's, in percentage points">Model ${(model * 100).toFixed(0)}% · gap ${(model * 100 - imp >= 0 ? "+" : "−")}${Math.abs(model * 100 - imp).toFixed(1)} pts</span>`;
-  return `<div class="mk-c"><b class="mk-px">${imp.toFixed(1)}%</b>
-    <span class="mk-sub">ask ${mkCents(q.best_ask)} + fee · bid ${mkCents(q.best_bid)} · spread ${mkCents(q.spread)} · ${mkUsd(q.ask_depth_usd)} within 2¢</span>${mod}</div>`;
+const mkCents = x => x == null ? "–" : `${(x * 100).toFixed(1).replace(/\.0$/, "")}¢`;
+const mkUsd = x => x == null ? "–" : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e4 ? `$${Math.round(x / 1e3)}k` : `$${Math.round(x).toLocaleString("en-US")}`;
+const mkPct = e => `${e >= 0 ? "+" : "−"}${Math.abs(e * 100).toFixed(1)}%`;
+const mkClock = (t, span) => new Date(t * 1000).toLocaleString([], span > 172800 ? { month: "short", day: "numeric" } : { hour: "numeric", minute: "2-digit" });
+const mkStamp = t => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const MK_RANGES = [["1h", "1H", 3600], ["6h", "6H", 21600], ["1d", "1D", 86400], ["all", "All", Infinity]];
+/* the cases: rules tested on past matches, with what they returned there after the fee, before the spread
+   (docs/research/after-map-1-2026-10-26.md, lookback-model-vs-polymarket-2026-10-26.md). A and B come from the
+   engine (live_state.case_for); U is worked out here, from the model's published chance. None is proven yet:
+   each has a forward test running. */
+const MK_CASES = {
+  A: { name: "Won map 1", ret: .054, n: 718 },
+  B: { name: "Won map 1, dipped in map 2", ret: .077, n: 387 },
+  U: { name: "Underdog the model rates higher", ret: .051, n: 280 }
+};
+// model EV: only before the start, and only on a price the market has not already all but decided. When two
+// numbers differ, one side is always above zero, so that alone is no play: it takes MK_MIN_EV, and a price below
+// the model's own likely range, the plan's rule (a gap wider than the model's uncertainty)
+const MK_MIN_EV = .05;
+const mkModelEv = (p, ask, state) => state !== "pre" || p == null || !ask || ask < .03 || ask > .97 ? null : p / ask - 1;
+const mkIsU = (p, ask) => p != null && ask != null && ask < .5 && p - ask >= .05;
+function mkPlayRow(r) {
+  const e = `<b class="e ${r.ev >= 0 ? "up" : "dn"}">${mkPct(r.ev)}</b>`, inner = `${logo(r.team, "sm")}<span class="n"><span>${esc(shortName(r.team))}${r.opp ? ` vs ${esc(shortName(r.opp))}` : ""}</span><small>${esc(r.why)}</small></span><span class="p">${mkCents(r.ask)}</span>${e}`;
+  return r.id ? `<a class="mk-play" href="#m-${esc(r.id)}" data-mkgo="${esc(r.id)}">${inner}</a>` : `<div class="mk-play">${inner}</div>`;
+}
+// what one match offers right now, for one team: its case first (past return), else the model's EV
+function mkPlaysFor(k) {
+  const out = [], c = k.case && MK_CASES[k.case.rule];
+  if (c) out.push({ team: k.case.team, ask: k.case.team === k.a ? k.askA : k.askB, ev: c.ret, why: `${c.name}, past return on ${c.n}` });
+  for (const [team, p, ask, lo, hi] of [[k.a, k.pa, k.askA, k.band && k.band[0], k.band && k.band[1]], [k.b, k.pa == null ? null : 1 - k.pa, k.askB, k.band && 1 - k.band[1], k.band && 1 - k.band[0]]]) {
+    const ev = mkModelEv(p, ask, k.state);
+    if (ev == null || ev < MK_MIN_EV || lo == null || ask >= lo) continue;
+    out.push({ team, ask, ev, why: `Model ${(p * 100).toFixed(1)}%, range ${(lo * 100).toFixed(0)}–${(hi * 100).toFixed(0)}%${mkIsU(p, ask) ? `, underdog case ${mkPct(MK_CASES.U.ret)} past` : ""}` });
+  }
+  return out;
+}
+
+/* the chart: both teams' market price, the model's chance dashed for the team it favours against the price and
+   only up to the start. A stretched 1000 x 300 box; every label is HTML, so nothing distorts. */
+function mkChart(a, b, o) {
+  if (a === undefined) return `<div class="mk-chart"><p class="mk-none">Loading price history…</p></div>`;
+  const now = Date.now() / 1000, span = (MK_RANGES.find(r => r[0] === MKT.ui.range) || MK_RANGES[2])[2];
+  const idx = (a || []).map((x, i) => i).filter(i => a[i][0] >= now - span);
+  if (idx.length < 5) return `<div class="mk-chart"><p class="mk-none">${a.length < 5 ? "Loading price history…" : "No price history in this range yet."}</p></div>`;
+  const stride = Math.ceil(idx.length / 420), keep = idx.filter((_, j) => j % stride === 0 || j === idx.length - 1);
+  const pa = keep.map(i => a[i]), pb = keep.map(i => b[i]);
+  const t0 = pa[0][0], t1 = Math.max(now, pa[pa.length - 1][0]), X = t => (t - t0) / ((t1 - t0) || 1);
+  const vals = pa.concat(pb).map(x => x[1]).concat(o.model != null ? [o.model] : []);
+  const pad = Math.max(.02, (Math.max(...vals) - Math.min(...vals)) * .08);
+  const lo = Math.max(0, Math.min(...vals) - pad), hi = Math.min(1, Math.max(...vals) + pad);
+  const Y = v => 1 - (v - lo) / ((hi - lo) || 1);
+  const step = [.05, .1, .2, .25].find(s => (hi - lo) / s <= 5) || .25, ticks = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) ticks.push(v);
+  const path = p => `M${p.map(x => `${(X(x[0]) * 1000).toFixed(1)} ${(Y(x[1]) * 300).toFixed(1)}`).join("L")}`;
+  const hasStart = o.start >= t0 && o.start <= t1;
+  const showModel = o.model != null && o.start > t0;
+  const yM = showModel ? Y(o.model) * 300 : 0, xM = showModel ? X(Math.min(o.start, t1)) * 1000 : 0;
+  const last = i => (i === "a" ? pa : pb)[pa.length - 1];
+  const end = i => `<div class="mk-end ${i}${o.live ? " live" : ""}" style="left:${(X(last(i)[0]) * 100).toFixed(2)}%;top:${(Y(last(i)[1]) * 100).toFixed(2)}%"></div>`;
+  const xs = [.1, .35, .6, .85].map(f => t0 + (t1 - t0) * f);
+  MKT.plot = { a: pa, b: pb, X, Y, names: o.names };
+  return `<div class="mk-chart">
+    <div class="mk-area" tabindex="0" data-mkf="plot" role="img" aria-label="${esc(o.names[0])} from ${mkCents(pa[0][1])} to ${mkCents(last("a")[1])}, ${esc(o.names[1])} from ${mkCents(pb[0][1])} to ${mkCents(last("b")[1])}. Use the left and right arrow keys to read it.">
+      <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+        ${ticks.map(v => `<line class="mk-grid" x1="0" x2="1000" y1="${(Y(v) * 300).toFixed(1)}" y2="${(Y(v) * 300).toFixed(1)}"/>`).join("")}
+        ${hasStart && o.start < t1 ? `<line class="mk-kick" x1="${(X(o.start) * 1000).toFixed(1)}" x2="${(X(o.start) * 1000).toFixed(1)}" y1="0" y2="300"/>` : ""}
+        ${showModel ? `<line class="mk-model ${o.modelSide}" x1="0" x2="${xM.toFixed(1)}" y1="${yM.toFixed(1)}" y2="${yM.toFixed(1)}"/>` : ""}
+        <path class="mk-line a" d="${path(pa)}"/><path class="mk-line b" d="${path(pb)}"/>
+      </svg>${showModel ? `<span class="mk-mlab" style="top:${(yM / 3).toFixed(1)}%">Model ${(o.model * 100).toFixed(1)}%</span>` : ""}${end("a")}${end("b")}<div id="mkHov"></div></div>
+    <div class="mk-y">${ticks.map(v => `<span style="top:${(Y(v) * 100).toFixed(1)}%">${Math.round(v * 100)}¢</span>`).join("")}</div>
+    <div class="mk-x">${xs.map(t => `<span style="left:${(X(t) * 100).toFixed(1)}%">${esc(mkClock(t, t1 - t0))}</span>`).join("")}</div>
+  </div>`;
+}
+// the crosshair: moved directly, so the 5 s repaint and a finger on the chart never fight
+function mkHover(f) {
+  const box = document.getElementById("mkHov"), pl = MKT.plot;
+  MKT.ui.hover = f;
+  if (!box) return;
+  if (f == null || !pl) { box.innerHTML = ""; return; }
+  const t = pl.a[0][0] + f * (pl.a[pl.a.length - 1][0] - pl.a[0][0]);
+  let j = 0;
+  pl.a.forEach((x, i) => { if (Math.abs(x[0] - t) < Math.abs(pl.a[j][0] - t)) j = i; });
+  const x = pl.X(pl.a[j][0]) * 100, dot = (p, c) => `<div class="mk-dot ${c}" style="left:${x.toFixed(2)}%;top:${(pl.Y(p[j][1]) * 100).toFixed(2)}%"></div>`;
+  box.innerHTML = `<div class="mk-cross" style="left:${x.toFixed(2)}%"></div>${dot(pl.a, "a")}${dot(pl.b, "b")}
+    <div class="mk-tip" style="${x > 58 ? `right:${(100 - x + 1.5).toFixed(2)}%` : `left:${(x + 1.5).toFixed(2)}%`}"><b><span>${esc(pl.names[0])}</span>${mkCents(pl.a[j][1])}</b><b><span>${esc(pl.names[1])}</span>${mkCents(pl.b[j][1])}</b><i>${esc(mkStamp(pl.a[j][0]))}</i></div>`;
+}
+document.addEventListener("pointermove", e => {
+  const a = e.target.closest && e.target.closest(".mk-area");
+  if (a) { const r = a.getBoundingClientRect(); mkHover(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); }
+  else if (MKT.ui.hover != null) mkHover(null);
+});
+document.addEventListener("keydown", e => {
+  if (!e.target.closest || !e.target.closest(".mk-area")) return;
+  if (e.key === "Escape") return mkHover(null);
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  mkHover(Math.max(0, Math.min(1, (MKT.ui.hover == null ? 1 : MKT.ui.hover) + (e.key === "ArrowLeft" ? -.02 : .02))));
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-mkkind],[data-mkrange],[data-mkgo]");
+  if (!t || !t.closest("#mkBody")) return;
+  if (t.dataset.mkgo) { MKT.next = t.dataset.mkgo; return; }   // the link itself navigates; the match opens on this tab
+  if (t.dataset.mkkind) MKT.ui.kind = t.dataset.mkkind;
+  if (t.dataset.mkrange) MKT.ui.range = t.dataset.mkrange;
+  mktPaint();
+});
+// the plays on other matches: starting within a day (earlier prices are thin) or in play under a case, best first
+function mkOther(key) {
+  const board = mktBoard();
+  if (!board) return "";
+  const rev = Object.create(null);
+  for (const id of Object.keys(DATA.mkt.m)) rev[DATA.mkt.m[id].k] = id;
+  const now = Date.now(), out = [];
+  for (const x of board) {
+    const id = rev[x.k], m = id && MATCH[id];
+    if (x.k === key || !m || x.stale || (x.state === "pre" && Date.parse(x.start) - now > 864e5)) continue;
+    const same = x.a === m.t1 && x.b === m.t2, flip = x.a === m.t2 && x.b === m.t1;
+    if (!same && !flip) continue;
+    const f = m.pred ? pFor(decode(m.pred), [1, 3, 5].includes(m.bo) ? m.bo : 3) : null;
+    const plays = mkPlaysFor({ a: x.a, b: x.b, pa: !f ? null : same ? f.p : 1 - f.p, band: !f ? null : same ? f.band : [1 - f.band[1], 1 - f.band[0]], askA: x.ask_a, askB: x.ask_b, state: x.state, case: x.case });
+    for (const r of plays) out.push(Object.assign(r, { id, opp: r.team === x.a ? x.b : x.a }));
+  }
+  if (!out.length) return "";
+  return `<section class="mk-plays"><h3>Plays on other matches</h3>${out.sort((u, w) => w.ev - u.ev).slice(0, 5).map(mkPlayRow).join("")}</section>`;
 }
 function mkTab(v) {
   const { m, ent } = v, s = mktSnap(ent.k), a = m.t1, b = m.t2;
-  const head = `<header class="ho-h">${ICON.market}<div><h2>Market <small>Polymarket</small></h2>
-    <p>Gaps between the model and the market, for information only. Do your own research.</p></div></header>`;
   const slug = [ent.ev, s && s.pm_event].find(x => typeof x === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(x));
   const src = slug ? extHref(`https://polymarket.com/event/${slug}`, "pm") : "";   // the event page, never an order
-  const notes = `<div class="mk-notes">
-    <p>Price: the best ask on Polymarket including its taker fee, read as a chance. The bid, the spread and the dollars offered within 2¢ of the ask show how much is really on offer at that price.</p>
-    <p>On past S/A-tier matches Polymarket's last pre-match price was more accurate than this model (log loss 0.6015 against 0.6243; lower is better), so a gap between the two is not a signal.</p>
-    <p>Model: Faceoff's published pre-match chance for the series; map markets are shown without one. Once a match starts the model's number is pre-match and is not comparable with a live price.</p>
-    <p>Prices from Polymarket; Faceoff is not affiliated with Polymarket. Polymarket's international platform does not accept new positions from the US, the UK and other countries.${src ? ` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">Polymarket event</a>` : ""}</p>
-    <p>If gambling is causing you harm, help is free and confidential: <span class="nw">1-800-GAMBLER</span> or <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer">ncpgambling.org</a>.</p></div>`;
-  let body;
-  if (s === undefined) body = `<p class="empty">Loading market prices…</p>`;
-  else if (!s || !s.markets.length) body = `<p class="empty">Market prices aren't available for this match yet.</p>`;
-  else {
-    // the engine names its sides by Faceoff team (market_map team_a / team_b); turn them to this page's order
-    const flip = s.a === b && s.b === a, same = s.a === a && s.b === b;
-    const p = v.pred ? pFor(v.pred, v.bo).p : null, inPlay = s.state !== "pre";
-    const elapsed = (Date.now() - (MKT.at[ent.k] || Date.now())) / 1000;
-    const rows = s.markets.map(x => {
-      const qa = flip ? x.b : x.a, qb = flip ? x.a : x.b;
-      const ages = [qa.age_s, qb.age_s].filter(t => t != null).map(t => t + elapsed);
-      const age = ages.length ? Math.max(...ages) : null;
-      const stale = s.poll_failing || qa.stale || qb.stale || age == null || age > x.cadence_s + MKT_STALE_S;
-      const series = x.kind === "series", name = series ? `Series${s.bo ? ` <small>Bo${esc(s.bo)}</small>` : ""}` : `Map ${esc(x.kind.slice(3))}`;
-      const ma = series && p != null && (same || flip) ? p : null;
-      const k = `<div class="mk-k"><b>${name}</b><span>${x.closed ? "Closed" : `Updated ${mkAgo(age)}`}${stale && !x.closed ? ` · <em class="mk-st">stale</em>` : ""}</span></div>`;
-      if (x.closed) return `${k}<div class="mk-c mk-x">Market closed (decided)</div>`;
-      return `${k}${mkSide(qa, ma, inPlay)}${mkSide(qb, ma == null ? null : 1 - ma, inPlay)}`;
-    }).join("");
-    const state = s.state === "live" ? `<p class="mk-live">In play. Live prices; the model's number is pre-match and not comparable.</p>` : "";
-    const down = s.poll_failing ? `<p class="mk-live">Prices are not updating right now. The last ones are shown, marked stale.</p>` : "";
-    body = `${state}${down}<div class="mk-g" role="table" aria-label="Polymarket prices for ${esc(a)} and ${esc(b)}">
-      <div class="mk-hd k" role="columnheader">Market</div>
-      <div class="mk-hd a" role="columnheader">${logo(a, "sm")}<span>${esc(shortName(a))}</span></div>
-      <div class="mk-hd b" role="columnheader">${logo(b, "sm")}<span>${esc(shortName(b))}</span></div>${rows}</div>`;
-  }
-  return `<section class="mk-tab" id="mkBody">${head}${body}${notes}</section>`;
+  const foot = `<div class="mk-foot">
+    <p>Model EV is the model's chance divided by the price with its fee, minus 1, shown before the start only and only at +5% or more with the price below the model's range. A case shows what that rule returned on past matches after the fee, before the spread. Neither is proven: Polymarket's last price before the start has been more accurate than the model. Do your own research.</p>
+    <p>Prices from Polymarket; Faceoff is not affiliated.${src ? ` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">Polymarket event</a>.` : ""} Its international platform takes no new positions from the US, the UK and other countries. 18+. Help: <span class="nw">1-800-GAMBLER</span>, <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer">ncpgambling.org</a>.</p></div>`;
+  if (s === undefined) return `<section class="mk-tab" id="mkBody"><p class="empty">Loading market prices…</p>${foot}</section>`;
+  if (!s || !s.markets.length) return `<section class="mk-tab" id="mkBody"><p class="empty">Market prices aren't available for this match yet.</p>${foot}</section>`;
+  const ui = MKT.ui, x = s.markets.find(k => k.kind === ui.kind) || s.markets[0];
+  // the engine names its sides by Faceoff team (market_map team_a / team_b); turn them to this page's order
+  const flip = s.a === b && s.b === a, same = s.a === a && s.b === b;
+  const qa = flip ? x.b : x.a, qb = flip ? x.a : x.b;
+  const start = Date.parse(s.start) / 1000, live = s.state === "live";
+  const pa = x.kind === "series" && v.pred && (same || flip) ? pFor(v.pred, v.bo).p : null;
+  // token a's history, as each team's price on this page; the live end comes from the snapshot, so the line moves
+  const raw = mktHist(ent.k, x.kind);
+  const series = c => {
+    if (!raw) return raw;
+    const q = c === "a" ? qa : qb, h = raw.map(r => [r[0], (c === "a") === !flip ? r[1] : 1 - r[1]]);
+    return !x.closed && q.best_bid != null && q.best_ask != null ? h.concat([[Date.now() / 1000, (q.best_bid + q.best_ask) / 2]]) : h;
+  };
+  const ha = series("a"), hb = series("b");
+  const range = (MK_RANGES.find(r => r[0] === ui.range) || MK_RANGES[2]);
+  const change = h => {
+    if (!h || h.length < 2) return "";
+    const first = h.find(r => r[0] >= Date.now() / 1000 - range[2]) || h[0], d = h[h.length - 1][1] - first[1];
+    const c = Math.abs(d) < .0005 ? "flat" : d > 0 ? "up" : "dn";
+    return `<span class="ch mk-ch ${c}">${c === "up" ? "▲" : c === "dn" ? "▼" : ""} ${(Math.abs(d) * 100).toFixed(1)}¢ <span class="mk-ch flat">${range[1]}</span></span>`;
+  };
+  const head = (t, c, q, h) => `<div class="mk-t ${c}"><span class="n">${logo(t, "sm")}<span>${esc(shortName(t))}</span></span>
+    <b class="px">${x.closed ? "Closed" : mkCents(q.ask_net)}</b>${change(h)}</div>`;
+  const elapsed = (Date.now() - (MKT.at[ent.k] || Date.now())) / 1000;
+  const ages = [qa.age_s, qb.age_s].filter(t => t != null).map(t => t + elapsed), age = ages.length ? Math.max(...ages) : null;
+  const stale = !x.closed && (s.poll_failing || qa.stale || qb.stale || age == null || age > x.cadence_s + MKT_STALE_S);
+  // the plays on this match: the series market's prices, whichever market the chart shows
+  const sm = s.markets.find(k => k.kind === "series"), sa = sm && (flip ? sm.b : sm.a), sb = sm && (flip ? sm.a : sm.b);
+  const call = v.pred && (same || flip) ? pFor(v.pred, v.bo) : null;
+  const plays = sm && !sm.closed ? mkPlaysFor({ a, b, pa: call && call.p, band: call && call.band, askA: sa.ask_net, askB: sb.ask_net, state: s.state, case: s.case }).sort((u, w) => w.ev - u.ev) : [];
+  const mine = plays.length ? plays.map(mkPlayRow).join("") : `<p class="mk-noplay">${live ? "Pass. No case is active on this match right now." : `Pass. Neither price is far enough from the model${call ? ` (${esc(shortName(a))} ${(call.band[0] * 100).toFixed(0)}–${(call.band[1] * 100).toFixed(0)}%)` : ""}.`}</p>`;
+  // the dashed line belongs to the team with the better model EV
+  const evA = mkModelEv(pa, qa.ask_net, s.state), evB = mkModelEv(pa == null ? null : 1 - pa, qb.ask_net, s.state);
+  const modelSide = (evB || -9) > (evA || -9) ? "b" : "a";
+  const chart = mkChart(ha, hb, { live, start, model: pa == null ? null : modelSide === "a" ? pa : 1 - pa, modelSide, names: [shortName(a), shortName(b)] });
+  const early = !live && start - Date.now() / 1000 > 86400 ? `<p class="mk-note">Early price: these markets stay thin until hours before the match.</p>` : "";
+  const down = s.poll_failing ? `<p class="mk-note">Prices are not updating right now. The last ones are shown, marked stale.</p>` : "";
+  const tabs = s.markets.map(k => `<button type="button" class="mk-opt${k.kind === x.kind ? " on" : ""}" data-mkkind="${esc(k.kind)}" data-mkf="kind-${esc(k.kind)}" aria-pressed="${k.kind === x.kind}">${k.kind === "series" ? `Series${s.bo ? ` Bo${esc(s.bo)}` : ""}` : `Map ${esc(k.kind.slice(3))}`}</button>`).join("");
+  const ranges = MK_RANGES.map(r => `<button type="button" class="mk-opt${ui.range === r[0] ? " on" : ""}" data-mkrange="${r[0]}" data-mkf="range-${r[0]}" aria-pressed="${ui.range === r[0]}">${r[1]}</button>`).join("");
+  return `<section class="mk-tab" id="mkBody">
+    <div class="mk-head">${head(a, "a", qa, ha)}${head(b, "b", qb, hb)}</div>
+    ${down}${early}
+    <div class="mk-bar"><div class="mk-opts">${tabs}</div><div class="mk-opts">${ranges}</div></div>
+    ${chart}
+    <div class="mk-stats"><span><b>${mkUsd(x.volume)}</b> volume</span><span><b>${mkCents(qa.spread)}</b> spread</span><span${stale ? ` class="st"` : ""}>${x.closed ? "Closed" : `Updated <b${stale ? ` class="st"` : ""}>${mkAgo(age)}</b>${stale ? ", stale" : ""}`}</span></div>
+    <section class="mk-plays"><h3>Plays</h3>${mine}</section>
+    ${mkOther(ent.k)}
+    ${foot}</section>`;
 }
 
 /* ---------------- fresh data ----------------
@@ -6185,7 +6394,7 @@ function undoToast(msg, undo) {
   });
   for (const x of [d, pv]) if (x) x.addEventListener("click", e => { if (e.target === x) x.close(); });
   // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
-  const TOS_VERSION = "2026-11-02", bar = $("#tosBar");
+  const TOS_VERSION = "2026-11-03", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;
@@ -7537,7 +7746,7 @@ function viewMatch(id) {
   const a = m.t1, b = m.t2, pred = decode(m.pred), bo = [1, 3, 5].includes(m.bo) ? m.bo : 3;
   PAIR = [a, b];
   const key = `m:${id}`;
-  if (desk.key !== key) { desk.key = key; desk.spot = null; desk.tab = "overview"; }
+  if (desk.key !== key) { desk.key = key; desk.spot = null; desk.tab = MKT.next === id ? "market" : "overview"; MKT.next = null; }
   // in a bracket: where the winner goes next and who (or which match) waits there
   const st = m.finished ? null : nextStep(m);
   const path = st ? `<p class="ho-uns ho-next">Winner plays next: <a href="#m-${st.m.id}">${esc(st.m.stage)}</a> vs ${st.opp}</p>` : "";

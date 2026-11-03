@@ -30,47 +30,65 @@ A simulated pair (no scheduled match) never has it. A match drops out of the ind
   in a local build), and the build adds it to the page's CSP `connect-src`; `checks/page_smoke.py`
   approves it (`ALLOWED_ORIGINS`) and checks `DATA.mkt`'s shape.
 - **When it fetches** (template `mktLoad` / `mktSnap` / `mktTick`): never at first paint. Opening the tab
-  fetches its match (unless the last answer is under 5 s old); while the tab stays on screen and the
+  fetches its match (unless the last answer is under 5 s old), that market's chart points (`/v1/h`, again every
+  5 minutes) and the other matches' prices (`/v1/board`, every 30 s); while the tab stays on screen and the
   page is visible it asks again every 5 s from 15 minutes before the start through play, and every 2 minutes before that;
   nothing while the page is hidden or after the tab is left. `credentials: "omit"`,
   `referrerPolicy: "no-referrer"`. One reader, `mktSnap`: the snapshot, `null` (no origin, a failed
   fetch, the engine holds no such match) or `undefined` (on its way). A failed first fetch is not retried
   in the visit; a failed refresh keeps the last prices, which then age into "stale".
 
-## What the tab shows
+## What the tab shows (rebuilt 2026-11-03)
 
-Per market, the series first, then each map, in the page's team order (the engine's sides are named by
-Faceoff team and turned to the page's order; a pair that matches neither order gets no model figure):
-- **price**: Polymarket's best ask **including its taker fee** (the market's `feeSchedule`), as a chance;
-- under it: the ask before the fee, the best bid, the spread and the dollars offered within 2 cents of
-  the ask;
-- **updated N s ago** (the engine's age plus the time since the answer came) and **stale** when that is
-  older than the tier's cadence + 30 s, or when the engine says its polls are failing ("Prices are not
-  updating right now");
-- a decided map: "Market closed (decided)";
-- on the series market only: **the model's published chance** for the match (`pFor(pred, bo)`, the number
-  the court shows) and **the gap** (model minus market, in points). Map markets carry no model figure:
-  the research's flat-map rule is not a published number, so it is not shown.
-- **in play** (from the scheduled start): live prices, and the model's number labelled "pre-match, not
-  comparable in play", with no gap (plan section 3: a pre-match model against a live market makes fake
-  gaps).
+Owner decision (Jack, 2026-11-03): charts and plays, little text, like Polymarket's own page.
 
-Fixed lines under it: how the price is computed; "On past S/A-tier matches Polymarket's last pre-match
-price was more accurate than this model (log loss 0.6015 against 0.6243; lower is better), so a gap
-between the two is not a signal" (`docs/research/lookback-model-vs-polymarket-2026-10-26.md`); what the
-model figure is; "Prices from Polymarket; Faceoff is not affiliated with Polymarket" with the
-international platform's restrictions and a plain link to the Polymarket event page (`extHref(..., "pm")`,
-`polymarket.com` only, never an order or a referral); "1-800-GAMBLER or ncpgambling.org".
+- **The two prices**, large, in team colours: each team's best ask with its fee, and its move over the chosen range.
+- **Series / Map n, and 1H / 6H / 1D / All**.
+- **The chart**: both teams' market price, right-hand axis, dotted grid, a live dot at the end of each line. The model's
+  chance is a thin dashed line for the team with the better model EV, up to the start only. Scrub with the pointer, a
+  finger or the arrow keys.
+- **One line of stats**: volume, spread, updated (stale marked).
+- **Plays** on this match, and **plays on other matches** (starting within 24 h, or in play; five at most; a row opens that
+  match on this tab). Series market only.
+- **Two short lines**: what the numbers are and that none is proven; attribution, the event link, restrictions, 18+, help.
 
-No states: "Loading market prices…", and "Market prices aren't available for this match yet" for no
-engine origin, the engine down, an unknown match or an empty answer.
+**Plays come from two places, never from a pre-match number against a live price:**
 
-**Wording** (HANDOFF section 1, binding): "gaps between the model and the market", "do your own
-research"; never bet, lock, pick, guaranteed or +EV; no trade buttons, no affiliate links, no pre-filled
-orders. **UI**: the tab bar's own style, a plain grid with hairlines, no pills or hover boxes; on a phone
-(container under 560 px) each market's name sits over its two prices.
+- **Model EV, before the start only**: the model's published series chance / the best ask with its fee - 1. A play needs **+5% or
+  more and a price below the model's likely range** (plan section 1: a gap wider than the model's uncertainty). Where two numbers
+  differ, one side is always above zero, so EV alone is no play; anything else shows "Pass". None on a price under 3 or over 97 cents. A team at 99 cents in play says nothing about the other team's value, so once a match starts
+  there is no model EV at all.
+- **Cases**: rules tested on past matches, showing what the rule returned there, after the fee and before the spread. All
+  have forward tests running; none is proven.
 
-## Legal text (applied 2026-11-02)
+| Case | When | Past return | n | Source |
+|---|---|---|---|---|
+| A, won map 1 | BO3, T1 + 5 to 15 min, the map-1 winner near its baseline | +5.4% | 718 | `after-map-1`, baseline row |
+| B, dipped in map 2 | BO3, to T1 + 70 min, 10+ points below the baseline, not below 50 cents | +7.7% | 387 | `after-map-1`, "drop of 10" (the row has no 50-cent floor; the rule does) |
+| U, underdog | before the start, market under 50 cents, model 5+ points above it | +5.1% | 280 | `lookback`, 5-point row: (+0.026 - fee 0.0106) / 0.303; its interval includes zero |
+
+T1, the baseline and A / B are worked out by the engine from the map 1 and series prices (`live_state.case_for`). Favourites
+at 0.80-0.90 (rule S1) are not a case: the study found they do not hold at S/A organisers, which is all the site tracks.
+
+**UI**: the tab bar's own flat underlines, no pills or hover boxes. Green and red carry a sign, so never colour alone.
+
+## Discord alerts (Sub-prompt K, owner decision 2026-11-03)
+
+One channel, one webhook, nothing stored per reader (Jack chose Discord over the Telegram of HANDOFF 1A). The engine posts a play the moment it qualifies
+(`engine/live_alerts.py`; a pass every 15 s, from memory): **model** EV of +5% or more with the price below the model's range,
+within 3 h of the start, and case **B** in play. Case A is off, because every BO3 has a map-1 winner. Both need a published call
+(`mkt-calls.json`, written by the site build, re-read every 10 minutes, so alerts and page agree), a spread of 3 cents or less
+and $500 offered within 2 cents. One post per match, team and rule, ever; 12 an hour at most; logged in `edge_alerts` first,
+so a restart never repeats one. Settings: `FACEOFF_ALERT_MIN_EV`, `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`, `_RULES`.
+The secret `FACEOFF_DISCORD_WEBHOOK` lives in `/etc/faceoff/engine.env`; without it nothing posts. Whoever holds that URL can
+post to the channel: never in the repo, a chat or a log; if it leaks, delete the webhook in Discord and make a new one.
+Filling `edge_alerts.outcome` is not built yet.
+
+## Legal text (applied 2026-11-02; EV 2026-11-03)
+
+2026-11-03: Terms Section 5 describes the chart, EV and the list, and no longer says a gap is "not a measure of
+value": an EV figure is arithmetic that assumes the model is right. Privacy Policy Section 2 names the new requests.
+Effective November 3, 2026; `TOS_VERSION` "2026-11-03". Earlier text:
 
 Terms: Section 3 (Market Data for adults), 5 rewritten (the Market tab shown to all; never accepting,
 placing or routing wagers or orders; no trade buttons, affiliate links or pre-filled orders; information,

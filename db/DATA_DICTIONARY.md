@@ -457,13 +457,13 @@ other's spend (the published JSONL logs could).
 ### edge_alerts
 
 The Live Edge alert log (plan section 3: every alert and its outcome is logged; migration 0006).
-Created with Sub-prompt C; **unused until the engine** (Sub-prompts D / E / K) raises alerts.
+Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: `model`, `A` or `B`.
 
 - **PK**: `alert_id` (identity)
 - **Indexes**: `edge_alerts_match` (`match_key`); unique (`match_key`, `market_kind`, `side`, `rule`, `alert_at`)
 - **Upsert rule**: insert an alert; later only `outcome` and `outcome_at` are filled.
 - **Checks**: probabilities between 0 and 1; `outcome` and `outcome_at` set together.
-- **Growth**: per alert raised (none yet).
+- **Growth**: per alert raised (a few a day, at most 12 an hour).
 - **Written by**: nothing yet (the engine)
 - **Read by**: nothing yet
 

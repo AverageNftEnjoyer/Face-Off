@@ -123,6 +123,20 @@ def books(token_ids):
     return out
 
 
+def market_volumes(market_ids):
+    """{Gamma market id: (total volume, 24 h volume)} in USDC, a request per 100 ids."""
+    ids = list(dict.fromkeys(str(i) for i in market_ids if i))
+    out = {}
+    for i in range(0, len(ids), 100):
+        q = [("limit", 100)] + [("id", x) for x in ids[i:i + 100]]
+        got = _request(f"{GAMMA}/markets?{urllib.parse.urlencode(q)}")
+        if not isinstance(got, list):
+            raise PolymarketError("Gamma /markets: expected a list")
+        for m in got:
+            out[str(m.get("id"))] = (m.get("volumeNum"), m.get("volume24hr"))
+    return out
+
+
 def price_history(token_id, start_ts, end_ts, fidelity=5):
     """[(unix seconds, price)] for one outcome token between start_ts and end_ts (unix seconds),
     one point per `fidelity` minutes: CLOB /prices-history. Works for settled markets too, so a

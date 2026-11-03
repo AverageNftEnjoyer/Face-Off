@@ -176,3 +176,18 @@ prices only, the beta-only display rule of sections 3 and 5 (Sub-prompt G):
 4. The beta gate (`api/_beta.py`, `api/edge_api.py`, `#beta`) stays for future gated features. The
    Sub-prompt F gate (the model must beat the market) still governs any "edge" claim and alerts; the
    public tab makes no such claim.
+
+## 10. Amendment, 2026-11-03 (owner decision, Jack)
+
+The public Market tab shows **expected value (EV)**: the model's chance / the price with its fee - 1, charts, and
+a list of the top EV on other matches (`g-market-tab.md`). This supersedes the wording rule's ban on EV language,
+and amendment 9's "the public tab makes no such claim", for that figure. It does not lift Sub-prompt F: the ledger
+has not shown the model beats the market, the look-back says the market's close is more accurate, and the tab says
+so beside the number. Pre-match model against a live price stays out (section 3): in play the EV is frozen at the
+last price before the start. No trade buttons, affiliate links, pre-filled orders or alerts (section 6).
+
+Same day, Jack corrected this: no model EV at all once a match starts (a team at 99 cents says nothing about the other's
+value). Model EV is before the start only; in-play plays come from the tested cases A and B, showing their past return.
+
+Also 2026-11-03: Jack starts Sub-prompt K's alerts now, on Discord instead of Telegram, ahead of the gates of sections 4 and 7 (F, J), on the plays
+above (`g-market-tab.md`). Alerts are still a review item, never a trade, and every alert is logged.

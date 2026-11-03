@@ -36,7 +36,8 @@ Read in this order before doing anything:
 - **UI rules (binding):** links underline on hover; no colour/row highlight hovers; no
   pill/box/outline hover effects; dialogs close from their X alone; titles in a panel share one font
   size; no wasted empty space; the phone layout matters as much as desktop.
-- **Live Edge wording (binding, memory `live-edge-wording.md`):** everything market-related is
+- **Live Edge wording (binding, memory `live-edge-wording.md`; since 2026-11-03 the Market tab shows EV,
+  `docs/live-edge/plan.md` section 10):** everything else market-related is
   framed as **finding gaps between the model and the market**, with "do your own research". Never
   "bet", "lock", "pick", "guaranteed", "+EV play". No affiliate links, no trade buttons, and no
   "edge" claim until the ledger proves the model beats the market (Sub-prompt F).
@@ -46,7 +47,12 @@ Read in this order before doing anything:
 - Another Claude session sometimes works in the same checkout. Before committing, check
   `git status` and `git diff` for changes that are not yours; stage only your own.
 
-## 1A. Decisions so far (2026-10-26, and 2026-11-02 at the top)
+## 1A. Decisions so far (2026-10-26, and 2026-11-02 and 11-03 at the top)
+
+**2026-11-03 (Jack):** the Market tab is rebuilt around EV and charts, with little text (`docs/live-edge/g-market-tab.md`;
+plan section 10). EV assumes the model is right and the tab says the market's close has been more accurate; Sub-prompt F
+is not lifted. Model EV is before the start only; in play, plays come from the tested cases (A, B). No order book.
+Discord alerts of plays (not Telegram, as first planned below) go to one channel from the engine (`engine/live_alerts.py`).
 
 **2026-11-02 (Jack; supersede "market prices never reach the site" of 2026-10-26 and the plan's
 beta-only display rule for market prices; recorded as `docs/live-edge/plan.md` section 9):**
