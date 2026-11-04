@@ -458,6 +458,10 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
         "r": r["reliability"][0],
         "s": s,
         "vm": r["veto_maps"], "vp": r["map_probs_exact"],
+        # every pool map's chance (BO3 level), keyed by its DATA.vmaps code: a map no veto plays still gets
+        # one. Grows per call: ~7 maps x ~9 bytes, wherever the call is (inline calls, pair shards)
+        **({"pm": {_vcode(mp): round(q, 4) for mp, q in sorted(r["pool_map_probs_exact"].items())}}
+           if r.get("pool_map_probs_exact") else {}),
         "v": [re.sub(r"^(A|B) (bans|picks) ", lambda m: m.group(1) + ("-" if m.group(2) == "bans" else "+"), x)
               .replace(" (permaban)", "").replace("decider: ", "D") for x in r["veto_log"]],
         "f": [round(fac.get(k, 0.0), 1) for k in FACTORS],

@@ -4003,10 +4003,16 @@ a.mk-play:hover .n { text-decoration: underline; }
   .mpt { min-height: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "n" "s"; row-gap: .3rem; } }
 .ho-recap .fx-h3 { display: none; }   /* the winner and score ride in the panel's subtitle */
 .ho-recap { border: 0; border-radius: 0; box-shadow: none; background: none; }
-/* Overview never clips: on desktop it grows to its content (38rem at the least: a long AI read used to be cut off
-   with no scroll); the other tabs keep the fixed box
+/* Overview has the same fixed box as the other tabs on desktop; a long read scrolls inside its own column (it used to
+   be cut off with no way to scroll); the other tabs keep the fixed box
    they page their content to */
-@media (min-width: 1101px) { .ho > .ho-body:has(> .ho-ov2) { height: auto; min-height: 38rem; overflow: visible; } .ho > .ho-body > .ho-ov2 > .ho-ovb { min-height: 0; } .ho-ovr { overflow: visible; } }
+@media (min-width: 1101px) {
+  .ho > .ho-body:has(> .ho-ov2) { overflow: hidden; }
+  .ho > .ho-body > .ho-ov2 { flex: 1 1 0; min-height: 0; }
+  .ho > .ho-body > .ho-ov2 > .ho-ovb { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .ho-ovb > .ho-ovl, .ho-ovb > .ho-ovr { min-height: 0; }
+  .ho-ovr { overflow-y: auto; overscroll-behavior: contain; }
+}
 /* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
 .ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
 .ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
@@ -4648,6 +4654,8 @@ function decode(c) {
     p: c.p, band: c.b, rel: c.r, score: { p_2_0: c.s[0], p_2_1: c.s[1], p_1_2: c.s[2], p_0_2: c.s[3] },
     score5: c.s5 ? { p_3_0: c.s5[0], p_3_1: c.s5[1], p_3_2: c.s5[2], p_2_3: c.s5[3], p_1_3: c.s5[4], p_0_3: c.s5[5] } : null,
     maps: c.vm, map_p: c.vp, warn: c.w,
+    // every pool map's chance (BO3 level) by map name: a map no format's veto plays still has one
+    pool_p: c.pm ? Object.fromEntries(Object.entries(c.pm).map(([k, x]) => [(DATA.vmaps || [])[VCODE.indexOf(k)], x]).filter(([n]) => n)) : null,
     veto: c.v.map(x => x[0] === "D" ? { verb: "decider", map: x.slice(1) } : { side: x[0], verb: x[1] === "-" ? "bans" : "picks", map: x.slice(2) }),
     factors: DATA.factors.map((k, i) => ({ factor: k, pp: c.f[i] })), fx: c.fx || null,
     pf: c.pf || null, bf: c.bf || null, mr: c.mr || null, vd: c.vd || null, ev: c.ev || null, guard: c.g || [], dy: c.dy || null,
@@ -5296,13 +5304,15 @@ function spotlight(pred, a, b, bo = 3) {
     const j = (mm || []).indexOf(m);
     if (j >= 0 && pp && pp[j] != null) { pm = pp[j]; pmFrom = lbl; break; }
   }
+  // banned in every format's veto: the model's chance for it all the same (the same map model and level)
+  if (pm === null && pred.pool_p && pred.pool_p[m] != null) { pm = pred.pool_p[m]; pmFrom = "pool"; }
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
   const pair = pm !== null ? displayPercent([pm, 1 - pm]) : null;
   const chance = pair
     ? `<div class="si-chance">
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
       <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`
-    : `<div class="si-none">${HI.veto}<span>No win chance for this map: it is banned in every format's veto, so it is never played.</span></div>`;
+    : `<div class="si-none">${HI.veto}<span>No map chance in this call's data yet: it appears with the next rebuild.</span></div>`;
   // one card per team: its win rate on this map over the 90 days before the series, how many maps that is, the record
   const when = pred.mr ? "90 days before this series" : "last 90 days";
   const card = (t, cls) => {

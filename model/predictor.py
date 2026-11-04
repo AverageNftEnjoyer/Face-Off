@@ -1142,6 +1142,13 @@ def predict_match(m):
     else:
         p_maps, c_shift = _scoreline_maps(veto, p_a, T * CONFIG["map_shape"] / k)
         s20, s21, s12, s02 = series_probs(*p_maps)
+    # every pool map's chance at the level the veto maps got (the same scale and shift c_shift): the page
+    # shows a map that no format's veto plays with this number. Display only: nothing here moves p_a.
+    s_maps = T * CONFIG["map_shape"] / k
+    pool_now = _pool(m)
+    ra, _, _ = _team_maps(m.get("maps_a"), pool_now)
+    rb, _, _ = _team_maps(m.get("maps_b"), pool_now)
+    pool_map_probs = {mp: sigmoid(s_maps * CONFIG["map_scale"] * (ra[mp] - rb[mp]) + c_shift) for mp in pool_now}
     fav_is_a = p_a >= 0.5
     fav_name = a_name if fav_is_a else b_name
     opts = [(s20, a_name, "2-0", 0), (s21, a_name, "2-1", 1),
@@ -1292,6 +1299,7 @@ def predict_match(m):
         "veto_maps": veto["maps"],
         "map_probs": [round(p, 3) for p in p_maps],  # final-p-consistent, per veto_maps
         "map_probs_exact": list(p_maps),
+        "pool_map_probs_exact": pool_map_probs,   # every pool map, BO3 level (veto maps: = map_probs_exact)
         # veto-only view (pool-relative map edges, before blending/shrinkage):
         "veto_only_series_p_a": veto["p_series_a"],
         "veto_only_map_probs": list(veto["p_map"]),
