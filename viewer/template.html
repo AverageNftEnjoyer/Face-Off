@@ -4003,9 +4003,10 @@ a.mk-play:hover .n { text-decoration: underline; }
   .mpt { min-height: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "n" "s"; row-gap: .3rem; } }
 .ho-recap .fx-h3 { display: none; }   /* the winner and score ride in the panel's subtitle */
 .ho-recap { border: 0; border-radius: 0; box-shadow: none; background: none; }
-/* Overview never clips: on desktop it grows to its content (36rem at the least); the other tabs keep the fixed box
+/* Overview never clips: on desktop it grows to its content (38rem at the least: a long AI read used to be cut off
+   with no scroll); the other tabs keep the fixed box
    they page their content to */
-@media (min-width: 1101px) { .ho > .ho-body:has(> .ho-ov2) { height: 38rem; min-height: 0; overflow: hidden; } .ho > .ho-body > .ho-ov2 > .ho-ovb { min-height: 0; } }
+@media (min-width: 1101px) { .ho > .ho-body:has(> .ho-ov2) { height: auto; min-height: 38rem; overflow: visible; } .ho > .ho-body > .ho-ov2 > .ho-ovb { min-height: 0; } .ho-ovr { overflow: visible; } }
 /* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
 .ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
 .ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
