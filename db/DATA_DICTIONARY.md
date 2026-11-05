@@ -454,10 +454,61 @@ other's spend (the published JSONL logs could).
 | `workflow_run` | text | `GITHUB_RUN_ID` of the run, when there is one. |
 | `recorded_at` | timestamptz NOT NULL | When the row was written (default now()). |
 
+### ev_moments
+
+Each side of a match's series market at a fixed grid of moments, passes included (migration 0014; owner decision 2026-11-04;
+docs/research/ev-program-2026-11-04.md): the record a later refit learns from. It carries every input to the estimate; outcomes are not
+here, the refit settles them by `match_key` (not built yet).
+
+- **PK**: `moment_id` (identity)
+- **Indexes**: `ev_moments_at` (`observed_at`); unique (`match_key`, `moment`, `side`)
+- **Upsert rule**: insert-only (`queries.ev_moments_insert`, a repeat is skipped).
+- **Checks**: `side` and `focus` in `a` / `b`; `rating` in `red` / `amber` / `green`.
+- **Growth**: per match: about 6 moments x 2 sides, at most ~30 x 2. ~60 tracked BO3s a month: ~750 rows, ~250 KB a month. Kept: no fade.
+- **Written by**: `engine/live_engine.py`, through `live_state.record_moments`' queue, in the database cycle
+- **Read by**: people; the later refit. Never per request.
+
+| column | type | meaning |
+|---|---|---|
+| `moment_id` | bigint NOT NULL | Identity. |
+| `match_key` | text NOT NULL | `ledger_contract.match_key`. |
+| `moment` | text NOT NULL | `pre_6h`, `pre_1h`, `pre_5m`; `t1_5` (first moment after map 1), `t2_5` (the decider's); `map2_10`, `decider_dip_10`, `map1_dip_5` (first time at that dip, in cents); `alert_<situation>_<side>` (the row of a post). |
+| `observed_at` | timestamptz NOT NULL | When the engine rated it. |
+| `side` | text NOT NULL | The market's team `a` or `b`. |
+| `focus` | text | The team the table's row was oriented to. |
+| `sit` | text NOT NULL | `pre`, `after_m1`, `dog_won_m1`, `map2`, `decider`, `decider_dip`, `map1_dip`, or `market` (no estimate beyond the price). |
+| `rung` | double precision | The dip rung reached, when the situation has one. |
+| `bo` | smallint | Best of. |
+| `dog` | boolean | The focus team was the pre-match underdog (in-play situations). |
+| `mid` | double precision | (bid + ask) / 2 of this side's book; null when one-sided or stale. |
+| `bid` | double precision | Best bid. |
+| `ask` | double precision | Best ask, before the fee. |
+| `fee_rate` | double precision | The market's taker fee rate used. |
+| `spread` | double precision | Best ask minus best bid. |
+| `ask_depth_usd` | double precision | USDC offered within 2 cents of the best ask. |
+| `baseline` | double precision | The focus team's price the dip is measured from. |
+| `pre_close` | double precision | This side's last price before the start. |
+| `model_prob` | double precision | This side's published chance (`mkt-calls.json`), when there is a call. |
+| `model_lo` | double precision | Its range, low. |
+| `model_hi` | double precision | Its range, high. |
+| `table_version` | text NOT NULL | `engine/ev_table.json`'s version (`none` when it could not be read). |
+| `estimate` | double precision | Our estimate; null: none at this moment. |
+| `low` | double precision | Low end of its range; null on the market-right estimate. |
+| `high` | double precision | High end. |
+| `limit_central` | double precision | `limit_now` on the estimate, before the fee and before the cap at the ask. |
+| `limit_strict` | double precision | The same on the low end. |
+| `limit_hold` | double precision | `live_ev.limit`: the highest ask that holds up as the price moves there; never shown. |
+| `rating` | text NOT NULL | `red`, `amber` or `green`. |
+| `quality` | boolean NOT NULL | The price passed the alerts' staleness, spread and depth test. |
+| `posted` | boolean NOT NULL | An alert had posted for this match, side and situation. |
+| `written_at` | timestamptz NOT NULL | When the row was written (default now()). |
+
 ### edge_alerts
 
 The Live Edge alert log (plan section 3: every alert and its outcome is logged; migration 0006).
-Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: `model`, `A` or `B`.
+Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: the situation since 2026-11-04 (`pre`,
+`dog_won_m1`, `after_m1`, `map2`, `decider`, `decider_dip`, `map1_dip`), with `model_prob` our estimate and `gap` the points after
+costs; older rows: `model`, `A` or `B`.
 
 - **PK**: `alert_id` (identity)
 - **Indexes**: `edge_alerts_match` (`match_key`); unique (`match_key`, `market_kind`, `side`, `rule`, `alert_at`)

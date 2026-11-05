@@ -49,6 +49,11 @@ Read in this order before doing anything:
 
 ## 1A. Decisions so far (2026-10-26, and 2026-11-02 and 11-03 at the top)
 
+**2026-11-04 (Jack):** per-play ratings replace the plays below (`docs/research/ev-program-2026-11-04.md`, `docs/live-edge/g-market-tab.md`):
+every match rated green / amber / Pass on the server from its live price (`engine/live_ev.py`, `engine/ev_table.json`), alerts on green and on amber at +2 points or
+more, a stake guide as a share of a bank, `ev_moments` logging for a later refit (not built). Nothing is proven; first green case `dog_won_m1` is labelled unproven.
+**Owner steps before it runs:** apply migration 0014 (`db/migrate.py`), deploy the engine, and only then rely on the new alert rules.
+
 **2026-11-03 (Jack):** the Market tab is rebuilt around EV and charts, with little text (`docs/live-edge/g-market-tab.md`;
 plan section 10). EV assumes the model is right and the tab says the market's close has been more accurate; Sub-prompt F
 is not lifted. Model EV is before the start only; in play, plays come from the tested cases (A, B). No order book.

@@ -1390,8 +1390,9 @@ def market_index(events, rows, origin):
 
 
 def market_calls(events, index):
-    """mkt-calls.json: each mapped match's published chance and likely range for the live engine's alerts
-    (engine/live_alerts.py), the same numbers the page shows, for its own format. {"v": 1, "calls": {match_key:
+    """mkt-calls.json: each mapped match's published chance and likely range, the model's input to the live engine's
+    pre-match estimate (engine/live_ev.py, read by engine/live_engine.py), the same numbers the page shows, for its own
+    format. {"v": 1, "calls": {match_key:
     {"a", "b", "p", "lo", "hi"}}}, for team a. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
     by market_map's 14-day horizon, never by history."""
     by_key = {k: m for k, _e, m in LC.bundle_match_keys(events)}

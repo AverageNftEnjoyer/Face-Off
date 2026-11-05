@@ -30,6 +30,7 @@ and list them here.
 - [terms-draft.md](live-edge/terms-draft.md): Terms / Privacy changes for the beta and the public Market tab, open questions for counsel
 
 **Research** (`research/`)
+- [ev-program-2026-11-04.md](research/ev-program-2026-11-04.md): the per-play EV ratings that ship in the engine, the alerts and the Market tab: results, the `dog_won_m1` case, the skeptic's fixes and every caveat; nothing proven
 - [ml-rebuild-plan-2026-10-26.md](research/ml-rebuild-plan-2026-10-26.md): **the plan in force**: rebuild the model with machine learning, player data and the market price as inputs (decided by Jack)
 - [ml-program-2026-10-27.md](research/ml-program-2026-10-27.md): the ML program's workstreams, order and acceptance (W1-W8), with Jack's 2026-10-27 answers
 - [player-stat-sources-2026-10-27.md](research/player-stat-sources-2026-10-27.md): per-player CS2 stat sources compared (GRID, PandaScore, Abios, bo3.gg, demos and others), with terms, prices and citations and a ranked recommendation for Jack (W6; research only, nothing integrated)

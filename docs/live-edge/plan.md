@@ -191,3 +191,10 @@ value). Model EV is before the start only; in-play plays come from the tested ca
 
 Also 2026-11-03: Jack starts Sub-prompt K's alerts now, on Discord instead of Telegram, ahead of the gates of sections 4 and 7 (F, J), on the plays
 above (`g-market-tab.md`). Alerts are still a review item, never a trade, and every alert is logged.
+
+2026-11-04 (Jack): per-play ratings replace all of the above plays. Every match gets a rating from its price against a limit, with no fixed
+EV numbers; alerts post only at +2 points or more after costs (central estimate), or on green; the old alerts are paused; the learned model
+will keep all history, no fade; green is earned on price, not on years of proof, with small stakes
+(`docs/research/ev-program-2026-11-04.md`, `g-market-tab.md`). It does not lift Sub-prompt F: nothing is proven, the estimator did not
+measurably beat the market's price on holdout, and the tab says estimates are not proven. In play, estimates come from the market's price and
+the situation, never from a pre-match number against a live price.

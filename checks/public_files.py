@@ -75,7 +75,7 @@ IMG = r"\.(?:png|jpe?g|webp|svg|gif|ico|avif|woff2)"   # woff2: the self-hosted 
 ALLOWED = [re.compile(p + r"\Z") for p in (
     r"index\.html",
     r"status\.json",
-    r"mkt-calls\.json",                  # each mapped match's chance and range, for the engine's alerts
+    r"mkt-calls\.json",                  # each mapped match's chance and range, the engine's pre-match model input
     r"img/[A-Za-z0-9._/-]+" + IMG,
     r"pairs/[A-Za-z0-9._/-]+\.json",     # matchup grids (build_viewer pair_shards)
     r"notes/[0-9a-f]{12}/(?:core|[0-9]{4}q[1-4])\.json",   # notes snapshot: core + quarter shards

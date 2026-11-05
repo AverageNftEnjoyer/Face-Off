@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 """
-live_alerts.py -- positive-EV plays posted to one Discord channel by webhook (Live Edge K, owner
-decision 2026-11-03; docs/live-edge/g-market-tab.md, "Discord alerts").
+live_alerts.py -- rated plays posted to one Discord channel by webhook (Live Edge K; owner decision 2026-11-04;
+docs/live-edge/g-market-tab.md, "Discord alerts"; docs/research/ev-program-2026-11-04.md).
 
-Pure except `send`: engine/live_engine.py reads the snapshots, the published calls and the log.
-A play is the same thing the Market tab shows, on a series market with a real price behind it:
-  * model  before the start, within WINDOW_H of it (earlier prices are thin): the published chance
-           / the ask with its fee - 1 is at least MIN_EV, and the ask is below the model's likely range;
-  * B      in play, the map-1 winner dipped in map 2 (live_state.case_for), with that rule's past
-           return. Case A is off by default: every BO3 has a map-1 winner, so it would post on all
-           of them (FACEOFF_ALERT_RULES=model,A,B turns it on).
-Both need a published call for the match, spread at most MAX_SPREAD and at least MIN_DEPTH dollars
-offered within 2 cents. One alert per match, team and rule, ever; at most MAX_PER_HOUR an hour.
-Growth: edge_alerts, one row per alert (a few a day). Nothing is stored per reader: the webhook
-only posts to the channel. Stdlib only; the webhook URL is a secret and is never logged.
+Pure except `send` and `read_calls`: engine/live_engine.py reads the snapshots, the published calls and the log.
+The rating is the snapshot's own (engine/live_ev.py, on the server), the same one the Market tab shows:
+  * green posts, amber posts at +MIN_POINTS or more after costs (central estimate), red never;
+  * the price must be worth an alert (live_ev.quality: not stale, spread at most MAX_SPREAD, at least MIN_DEPTH dollars
+    offered within 2 cents); before the start, only within WINDOW_H of it (earlier prices are thin);
+  * one post per match, team and situation, ever: a rating that flips and flips back never posts again. At most
+    MAX_PER_HOUR an hour. FACEOFF_ALERT_RULES (default "green,amber"; "none" posts nothing).
+Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
+channel. Stdlib only; the webhook URL is a secret and is never logged.
 """
 import json
 import os
@@ -22,24 +20,22 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+import live_ev  # noqa: E402
 import netsafe  # noqa: E402
 
 HOSTS = {"discord.com"}
 WEBHOOK_PREFIX = "https://discord.com/api/webhooks/"
 SITE = "https://faceoffcs.com"
-MIN_EV = float(os.environ.get("FACEOFF_ALERT_MIN_EV") or 0.05)
 WINDOW_H = float(os.environ.get("FACEOFF_ALERT_WINDOW_H") or 3)
-MAX_SPREAD = float(os.environ.get("FACEOFF_ALERT_MAX_SPREAD") or 0.03)
-MIN_DEPTH = float(os.environ.get("FACEOFF_ALERT_MIN_DEPTH") or 500)
-RULES = set((os.environ.get("FACEOFF_ALERT_RULES") or "model,B").split(","))
+RULES = {x.strip().lower() for x in (os.environ.get("FACEOFF_ALERT_RULES") or "green,amber").split(",")}
 MAX_PER_HOUR = 12
-# what each case returned on past matches, after the fee, before the spread (as MK_CASES in the page)
-PAST = {"A": (0.054, 718, "Won map 1"), "B": (0.077, 387, "Won map 1, dipped in map 2")}
+CIRCLE = {"green": "\U0001F7E2", "amber": "\U0001F7E1"}
 
 
 def read_calls(opener=None):
-    """The published chance and range of each mapped match, from the site's own build (build_viewer.market_calls).
-    -> {match_key: {"a", "b", "p", "lo", "hi"}}. Raises on failure; the caller keeps what it has."""
+    """The published chance and range of each mapped match, from the site's own build (build_viewer.market_calls): the
+    model's input to the pre-match estimate. -> {match_key: {"a", "b", "p", "lo", "hi"}}. Raises on failure; the caller
+    keeps what it has, and a match with no call simply has no model input."""
     with (opener or netsafe.open)(f"{SITE}/mkt-calls.json", {"faceoffcs.com"},
                                   headers={"User-Agent": "FaceoffAlerts (https://faceoffcs.com, 1.0)"},
                                   timeout=15, max_bytes=1024 * 1024) as r:
@@ -47,63 +43,60 @@ def read_calls(opener=None):
     return got["calls"] if got.get("v") == 1 and isinstance(got.get("calls"), dict) else {}
 
 
-def _quality(q):
-    """A price worth posting: live, not all but decided, and with money behind it."""
-    return (not q["stale"] and q["ask_net"] is not None and 0.03 <= q["ask_net"] <= 0.97
-            and q["spread"] is not None and q["spread"] <= MAX_SPREAD
-            and q["ask_depth_usd"] is not None and q["ask_depth_usd"] >= MIN_DEPTH)
-
-
-def plays(snap, call, now):
-    """The plays one match's snapshot offers now: [{rule, side, team, opp, q, ev, prob, why}]."""
+def plays(snap, now):
+    """The sides of one match's snapshot worth posting now: [{rule (the situation), side, team, opp, q, rate}]."""
     series = next((m for m in snap["markets"] if m["kind"] == "series"), None)
-    if series is None or series["closed"] or snap["poll_failing"] or call is None:
+    sit = snap.get("sit") or {}
+    if series is None or series["closed"] or snap["poll_failing"] or not sit.get("key"):
         return []
-    if (call["a"], call["b"]) == (snap["a"], snap["b"]):
-        pa, lo_a, lo_b = call["p"], call["lo"], 1 - call["hi"]
-    elif (call["b"], call["a"]) == (snap["a"], snap["b"]):
-        pa, lo_a, lo_b = 1 - call["p"], 1 - call["hi"], call["lo"]
-    else:
-        return []
+    if snap["state"] == "pre":
+        start = datetime.fromisoformat(snap["start"].replace("Z", "+00:00"))
+        if (start - now).total_seconds() > WINDOW_H * 3600:
+            return []
     out = []
-    sides = (("a", snap["a"], snap["b"], pa, lo_a), ("b", snap["b"], snap["a"], 1 - pa, lo_b))
-    start = datetime.fromisoformat(snap["start"].replace("Z", "+00:00"))
-    if "model" in RULES and snap["state"] == "pre" and (start - now).total_seconds() <= WINDOW_H * 3600:
-        for side, team, opp, p, lo in sides:
-            q = series[side]
-            if _quality(q) and p / q["ask_net"] - 1 >= MIN_EV and q["ask_net"] < lo:
-                out.append({"rule": "model", "side": side, "team": team, "opp": opp, "q": q, "prob": p,
-                            "ev": p / q["ask_net"] - 1, "why": f"Model {p * 100:.1f}%, price below its range (from {lo * 100:.0f}%)"})
-    case = snap.get("case")
-    if case and case["rule"] in RULES and case["rule"] in PAST:
-        for side, team, opp, p, _lo in sides:
-            q = series[side]
-            if team == case["team"] and _quality(q):
-                ret, n, name = PAST[case["rule"]]
-                out.append({"rule": case["rule"], "side": side, "team": team, "opp": opp, "q": q, "prob": p, "ev": ret,
-                            "why": f"{name}: past return on {n} matches, not proven"})
+    for side, team, opp in (("a", snap["a"], snap["b"]), ("b", snap["b"], snap["a"])):
+        q = series[side]
+        b = q.get("rate")
+        if not b or b["rating"] not in CIRCLE or b["rating"] not in RULES or not b.get("quality"):
+            continue
+        if b["rating"] == "amber" and (b["points"] is None or b["points"] < live_ev.MIN_POINTS):
+            continue
+        out.append({"rule": sit["key"], "side": side, "team": team, "opp": opp, "q": q, "rate": b})
     return out
 
 
+def _cents(x):
+    return f"{x * 100:.1f}¢"
+
+
+def _pct(x):
+    return f"{x * 100:.1f}"
+
+
 def message(play, snap, now):
-    q = play["q"]
+    """Points and range first, EV second; the colour word and its circle only on green or amber."""
+    q, b = play["q"], play["rate"]
     start = datetime.fromisoformat(snap["start"].replace("Z", "+00:00"))
     mins = int((start - now).total_seconds() // 60)
     when = "In play" if mins <= 0 else f"Starts in {mins // 60}h {mins % 60}m" if mins >= 60 else f"Starts in {mins}m"
-    return (f"\U0001F7E2 {play['ev'] * 100:+.1f}% EV: {play['team']} at {q['ask_net'] * 100:.1f}¢\n"
-            f"{play['why']}\n"
-            f"vs {play['opp']}. {when}\n"
+    word = b["rating"]
+    tail = "low end clears costs" if word == "green" else "range includes a loss"
+    share = f" Stake guide {b['stake'] * 100:.1f}% of a bank." if b["stake"] else ""
+    return (f"{CIRCLE[word]} {word.capitalize()}: {play['team']} at {_cents(b['net'])}. "
+            f"Our estimate {_pct(b['estimate'])}% ({_pct(b['low'])}-{_pct(b['high'])}), "
+            f"{b['points'] * 100:+.1f} points after costs (EV {b['ev'] * 100:+.1f}%), {tail}. "
+            f"Worth paying up to {_cents(b['limit_now'])} at this moment (limits untested).{share} "
+            f"{'Unproven' if word == 'green' else 'Not proven'}. Do your own research. 18+.\n"
+            f"{snap['sit']['label']}. vs {play['opp']}. {when}\n"
             f"{q['spread'] * 100:.0f}¢ spread, ${q['ask_depth_usd']:,.0f} offered within 2¢\n"
-            f"<{SITE}/#m-{snap['mid']}>\n"
-            "Not advice. Do your own research. 18+.")
+            f"<{SITE}/#m-{snap['mid']}>")
 
 
 def row(play, snap, now):
-    """The edge_alerts row (the rule name says which kind; gap is the model's chance minus the price)."""
-    q = play["q"]
+    """The edge_alerts row: the rule is the situation, model_prob our estimate, gap the points after costs."""
+    b = play["rate"]
     return {"alert_at": now, "match_key": snap["match_key"], "market_kind": "series", "side": play["side"],
-            "model_prob": play["prob"], "market_price": q["ask_net"], "gap": play["prob"] - q["ask_net"],
-            "rule": play["rule"]}
+            "model_prob": b["estimate"], "market_price": b["net"], "gap": b["points"], "rule": play["rule"]}
 
 
 def send(webhook, text, opener=None):

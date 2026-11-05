@@ -8,9 +8,10 @@ automatic HTTPS for live.faceoffcs.com, reverse proxy to this port).
 
   GET /v1/m/<match_key>   one mapped match: per market (series, map1..) and side best bid / ask,
                           the ask net of the taker fee, spread, depth, last check, stale flag
-                          (live_state.State.match); 404 when the engine holds no such match
+                          (live_state.State.match), and per side of the series market its rating, estimate, range,
+                          points, EV, limit at this moment, stake guide and reason (live_ev); 404 when not held
   GET /v1/h/<key>/<kind>  one market's chart points (live_state HIST_MAX at most)
-  GET /v1/board           every held match's series prices, for the tab's list of other matches
+  GET /v1/board           every held match's series prices and best rating, for the tab's list of other matches
   GET /v1/matches         the held matches (keys, teams, start, state, kinds), at most MAX_MATCHES
   GET /health             200 while the poller is alive, else 503; counts only (no-store)
   GET /                   what this is
@@ -47,7 +48,8 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 SITE_ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://faceoffcs.com")
 PROXY = os.environ.get("FACEOFF_PROXY", "")             # "caddy": the client IP comes from our Caddy
 MAX_CONNS = 64
-MAX_BODY = 256 * 1024          # a match is a few KB; /v1/matches at MAX_MATCHES is ~80 KB
+MAX_BODY = 256 * 1024          # a match is a few KB; /v1/matches at MAX_MATCHES is ~80 KB; /v1/board at MAX_MATCHES is
+                               # ~100 KB (a red match carries only the word; green and amber are ~250 bytes more, and few)
 RATE_PER_S, BURST = 1.0, 20    # per caller: the tab asks once per 5 s from T-15 min through play
 GLOBAL_PER_S, GLOBAL_BURST = 200.0, 400
 MAX_BUCKETS = 20_000

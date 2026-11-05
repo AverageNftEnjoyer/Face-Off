@@ -40,51 +40,65 @@ A simulated pair (no scheduled match) never has it. A match drops out of the ind
 
 ## What the tab shows (rebuilt 2026-11-03)
 
-Owner decision (Jack, 2026-11-03): charts and plays, little text, like Polymarket's own page.
+Owner decision (Jack, 2026-11-03): charts and plays, little text, like Polymarket's own page. Ratings replaced the plays' model EV and
+past-return cases on 2026-11-04.
 
 - **The two prices**, large, in team colours: each team's best ask with its fee, and its move over the chosen range.
 - **Series / Map n, and 1H / 6H / 1D / All**.
 - **The chart**: both teams' market price, right-hand axis, dotted grid, a live dot at the end of each line. The model's
-  chance is a thin dashed line for the team with the better model EV, up to the start only. Scrub with the pointer, a
+  chance is a thin dashed line, up to the start only. Scrub with the pointer, a
   finger or the arrow keys.
 - **One line of stats**: volume, spread, updated (stale marked).
-- **Plays** on this match, and **plays on other matches** (starting within 24 h, or in play; five at most; a row opens that
-  match on this tab). Series market only.
-- **Two short lines**: what the numbers are and that none is proven; attribution, the event link, restrictions, 18+, help.
+- **Plays**: each team's rating, and **plays on other matches**: from the engine's board, green first, then amber at +2 points or more;
+  starting within 24 h, or in play; five at most; a row opens that match on this tab. Series market only.
+- **Two short lines**: estimates, not proven, limits untested, do your own research, the stake guide's day caps; attribution, the
+  event link, restrictions, 18+, help.
 
-**Plays come from two places, never from a pre-match number against a live price:**
+**Ratings (owner decision 2026-11-04; rules, numbers and caveats in `docs/research/ev-program-2026-11-04.md`).** The engine works them out
+(`engine/live_ev.py`, `engine/ev_table.json`) and the tab only shows them, so the page and the alerts cannot disagree. Every match gets one:
 
-- **Model EV, before the start only**: the model's published series chance / the best ask with its fee - 1. A play needs **+5% or
-  more and a price below the model's likely range** (plan section 1: a gap wider than the model's uncertainty). Where two numbers
-  differ, one side is always above zero, so EV alone is no play; anything else shows "Pass". None on a price under 3 or over 97 cents. A team at 99 cents in play says nothing about the other team's value, so once a match starts
-  there is no model EV at all.
-- **Cases**: rules tested on past matches, showing what the rule returned there, after the fee and before the spread. All
-  have forward tests running; none is proven.
+| Word | Means | The tab shows |
+|---|---|---|
+| **Green** | the ask with its fee is at or under the low end of the range (still unproven) | estimate, range, points, EV, "up to X at this moment", stake guide |
+| **Amber** | at or under the estimate only: the range includes a loss | the same |
+| **Pass** (red) | neither, or above 90 cents or under 15 cents, or a one-sided or stale book | the reason, and the estimate when there is one |
 
-| Case | When | Past return | n | Source |
-|---|---|---|---|---|
-| A, won map 1 | BO3, T1 + 5 to 15 min, the map-1 winner near its baseline | +5.4% | 718 | `after-map-1`, baseline row |
-| B, dipped in map 2 | BO3, to T1 + 70 min, 10+ points below the baseline, not below 50 cents | +7.7% | 387 | `after-map-1`, "drop of 10" (the row has no 50-cent floor; the rule does) |
-| U, underdog | before the start, market under 50 cents, model 5+ points above it | +5.1% | 280 | `lookback`, 5-point row: (+0.026 - fee 0.0106) / 0.303; its interval includes zero |
+No estimate (a BO1 or BO5 once started, a one-sided book, an engine without ratings) says so; a match is never blank. A started BO3 in no
+known situation uses the market's own price, no range, always Pass. Situations are read from live prices only (`live_state.case_for`). The
+"up to" is `limit_now`: the highest price with its fee worth paying at this quote, redone every poll, limits untested.
+The stake guide is a share of a bank, never an amount.
 
-T1, the baseline and A / B are worked out by the engine from the map 1 and series prices (`live_state.case_for`). Favourites
-at 0.80-0.90 (rule S1) are not a case: the study found they do not hold at S/A organisers, which is all the site tracks.
+`/v1/m`: `markets[series].a.rate` and `.b.rate`: `{rating, estimate, low, high, points, ev, limit_now, net, stake, reason, quality}`, and
+`sit: {key, label, team}`, `table_version`. `/v1/board`: `best`: the word only on red, the better side's block on green or amber.
 
-**UI**: the tab bar's own flat underlines, no pills or hover boxes. Green and red carry a sign, so never colour alone.
+The dashed model line stays on the chart up to the start, for the team with more points after costs.
 
-## Discord alerts (Sub-prompt K, owner decision 2026-11-03)
+**UI**: the tab bar's own flat underlines, no pills or hover boxes. Colour always comes with the word.
 
-One channel, one webhook, nothing stored per reader (Jack chose Discord over the Telegram of HANDOFF 1A). The engine posts a play the moment it qualifies
-(`engine/live_alerts.py`; a pass every 15 s, from memory): **model** EV of +5% or more with the price below the model's range,
-within 3 h of the start, and case **B** in play. Case A is off, because every BO3 has a map-1 winner. Both need a published call
-(`mkt-calls.json`, written by the site build, re-read every 10 minutes, so alerts and page agree), a spread of 3 cents or less
-and $500 offered within 2 cents. One post per match, team and rule, ever; 12 an hour at most; logged in `edge_alerts` first,
-so a restart never repeats one. Settings: `FACEOFF_ALERT_MIN_EV`, `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`, `_RULES`.
-The secret `FACEOFF_DISCORD_WEBHOOK` lives in `/etc/faceoff/engine.env`; without it nothing posts. Whoever holds that URL can
-post to the channel: never in the repo, a chat or a log; if it leaks, delete the webhook in Discord and make a new one.
+## Discord alerts (Sub-prompt K; rules replaced 2026-11-04)
+
+One channel, one webhook, nothing stored per reader (Jack chose Discord over the Telegram of HANDOFF 1A). `engine/live_alerts.py`, a pass
+every 15 s, from memory, reading the snapshot's own rating:
+
+- **Posts** green, and amber at **+2 points or more after costs** on the central estimate. Old rules (model +5%, case B, past returns) are gone.
+- **The price must be real**: not stale, a spread of 3 cents or less, $500 offered within 2 cents; before the start, within 3 h of it.
+- **One post per match, team and situation, ever**: a rating that flips and flips back does not post again. 12 an hour at most. Logged in
+  `edge_alerts` first, so a restart never repeats one (`rule` is the situation).
+- **Copy** leads with points and range, EV second; a circle and the colour word only on green or amber; "at this moment", limits untested,
+  not proven, do your own research, 18+. Never bet, lock, pick, guaranteed or wager.
+
+Settings: `FACEOFF_ALERT_RULES` (default `green,amber`; `none` posts nothing), `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`. The published calls
+(`mkt-calls.json`) feed the pre-match estimate and are read every 10 minutes **whether or not a webhook is set**; no call means no model
+input, not an error. The secret `FACEOFF_DISCORD_WEBHOOK` lives in `/etc/faceoff/engine.env`; without it nothing posts. Whoever holds that
+URL can post to the channel: never in the repo, a chat or a log; if it leaks, delete the webhook in Discord and make a new one.
 Filling `edge_alerts.outcome` is not built yet.
 
-## Legal text (applied 2026-11-02; EV 2026-11-03)
+## Legal text (applied 2026-11-02; EV 2026-11-03; ratings 2026-11-04)
+
+2026-11-04: Terms Section 5 describes exactly what ships: the ratings, estimates and ranges, points, EV, the "up to" price and stake guide,
+how they are worked out, the alert rules, that all of it including green is unproven and that limits are untested. Privacy Policy
+Section 2 names the ratings record (`ev_moments`, nothing about visitors) and the board's ratings, and two sentences that had drifted into
+the Discord paragraph are back under live prices. Effective November 4, 2026; `TOS_VERSION` "2026-11-04".
 
 2026-11-03: Terms Section 5 describes the chart, EV and the list, and no longer says a gap is "not a measure of
 value": an EV figure is arithmetic that assumes the model is right. Privacy Policy Section 2 names the new requests.

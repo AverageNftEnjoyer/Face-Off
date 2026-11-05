@@ -14,7 +14,11 @@ tab, kept fresh by this one process. It:
      WRITE_GAP) and writes the queue in the same database cycle, insert-only
      (queries.market_prices_insert), plus one heartbeat row in market_record_runs (mode 'engine',
      migration 0013); the connection is opened per cycle and closed, so Neon can suspend between;
-  4. serves the snapshot from memory (engine/live_http.py): no Neon read per request.
+  4. serves the snapshot from memory (engine/live_http.py): no Neon read per request, with the per-play
+     ratings computed here (engine/live_ev.py), from the live book, the situation and the site's published call
+     (mkt-calls.json, read whether or not a webhook is set; no call means no model input);
+  5. rate loop, every ALERT_PASS_S: queues the fixed ev_moments rows (written in the database cycle), and posts the
+     alerts when a webhook is set (engine/live_alerts.py).
 
 WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdlib has no
 websocket client, and a hand-written RFC 6455 client would need a raw TLS socket outside
@@ -32,6 +36,8 @@ fastest tier present, not by the number of markets:
   only warm markets (T-24 h .. T-15 min):      1 per 5 min = 12 an hour
   only far markets (T-14 d .. T-24 h):         1 per 30 min = 48 a day
   nothing mapped near:                         0
+  (the ratings and ev_moments add no Polymarket request: they read the polled books; mkt-calls.json is one small
+  GET to our own site every 10 minutes.)
   chart history (CLOB /prices-history): at most 3 per market, once per run, SEED_PER_PASS markets
   per HIST_PASS_S (~36 markets: ~110 requests over 90 s after a restart);
   volumes (Gamma /markets): 1 per 100 markets, every VOLUME_ACTIVE_S while a market is near, else hourly;
@@ -46,7 +52,7 @@ cycle. A 10-minute cycle keeps the compute awake about half the time while match
 to ~$10 a month if that were all month; FACEOFF_ENGINE_DB_MINUTES=15 cuts it to about a third);
 idle, one hourly cycle (~$1.6 a month). Growth: book rows per mapped market ~0.5k to 1.3k
 (live_state), ~525 markets a month: ~0.3 to 0.7M rows, ~100 to 230 MB a month; heartbeats ~4.4k
-rows a month. d-engine.md has the arithmetic.
+rows a month; ev_moments ~750 rows a month. d-engine.md has the arithmetic.
 
 RUN (repo root):
   python engine/live_engine.py                   DATABASE_URL (the writer role, pooler URL)
@@ -90,10 +96,11 @@ HIST_PASS_S = 15                 # the history / volume loop's pace
 SEED_PER_PASS = 6                # markets whose chart history is read per pass
 VOLUME_ACTIVE_S, VOLUME_IDLE_S = 600, 3600
 ALERT_PASS_S = 15
-CALLS_S = 600                    # how often the alerts re-read the site's published calls
+CALLS_S = 600                    # how often the site's published calls are re-read
 POLL_DEAD_S = 180                        # /health is 503 when the poller has not run for this long
 MAX_RESTARTS = 5
 TABLES = ("market_map", "market_prices", "market_record_runs")
+OPTIONAL_TABLES = ("ev_moments",)        # migration 0014: until it is applied the rows wait in the (capped) queue
 
 
 def now_utc():
@@ -110,7 +117,6 @@ class Engine:
         self.state.started = now_utc()
         self.dry_run, self.map_file = dry_run, map_file
         self.alert_hook = os.environ.get("FACEOFF_DISCORD_WEBHOOK") or ""
-        self.calls = {}                 # match_key -> the published chance and range (live_alerts.read_calls)
         self.calls_at = 0.0
         self.raised = None              # (match_key, side, rule) already posted; read once from Neon
         self.alert_times = []
@@ -119,6 +125,7 @@ class Engine:
         self.db_wake = threading.Event()
         self.poll_wake = threading.Event()     # set by a new mapping and on stop
         self.run_warned = False
+        self.ev_warned = False
 
     # ---- mapping and writes ----
     def _targets(self, conn):
@@ -140,8 +147,9 @@ class Engine:
                     s["markets"] = self.state.set_targets(self._targets(None), now_utc())
                 self.poll_wake.set()
                 self.state.db_ok_at, self.state.db_error = now_utc(), None
+                ev = self.state.take_ev()
                 log(f"dry run: {'final write' if final else 'mapping read'}, {s['markets']} markets; "
-                    f"{len(rows)} book rows would be written")
+                    f"{len(rows)} book rows and {len(ev)} ev_moments rows would be written")
                 return True
             conn = pgconn.connect(timeout=15, retry_wait=5)     # a waking Neon compute gets one retry
             missing = queries.missing_tables(TABLES, conn)
@@ -157,6 +165,7 @@ class Engine:
                 conn.commit()
                 self.state.counts["rows_written"] += s["written"]
             rows = []
+            s["ev_rows"] = self._write_moments(conn)
             self.state.db_ok_at, self.state.db_error = now_utc(), None
             self._heartbeat(conn, True, s, None)
             log(f"{'final cycle' if final else 'cycle'}: {s['markets']} markets mapped; {s['rows']} book rows, {s['written']} new; "
@@ -177,6 +186,32 @@ class Engine:
                     conn.close()
                 except Exception:  # noqa: BLE001
                     pass
+
+    def _write_moments(self, conn):
+        """The queued ev_moments rows. A missing table or a failed write never stops the cycle: the prices and the
+        heartbeat go on, the rows go back in the queue (capped), and it is logged once. -> rows inserted."""
+        rows = self.state.take_ev()
+        if not rows:
+            return 0
+        try:
+            missing = queries.missing_tables(OPTIONAL_TABLES, conn)
+            conn.commit()
+            if missing:
+                raise pgconn.DBError(f"tables missing: {', '.join(missing)}")
+            n = queries.ev_moments_insert(rows, conn)
+            conn.commit()
+            self.state.counts["ev_rows_written"] += n
+            return n
+        except pgconn.DBError as e:
+            self.state.put_back_ev(rows)
+            try:
+                conn.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+            if not self.ev_warned:
+                log(f"ev_moments not written ({type(e).__name__}); is migration 0014 applied?")
+                self.ev_warned = True
+            return 0
 
     def _heartbeat(self, conn, ok, s, error):
         try:
@@ -269,35 +304,51 @@ class Engine:
                     log(f"volumes not read ({str(e)[:120]})")
             self.stop.wait(HIST_PASS_S)
 
+    # ---- the published calls: the model's input to the pre-match estimate, webhook or not ----
+    def read_calls(self):
+        if self.calls_at and time.monotonic() - self.calls_at < CALLS_S:
+            return
+        self.calls_at = time.monotonic()
+        try:
+            self.state.set_calls(live_alerts.read_calls())
+        except Exception as e:  # noqa: BLE001  (the last calls stay; no call means no model input, not an error)
+            log(f"published calls not read ({type(e).__name__})")
+
     # ---- Discord alerts (live_alerts): only with a webhook, and never in a dry run ----
     def alert_pass(self, now):
         if self.raised is None:
             self.raised = queries.edge_alerts_raised()      # before anything posts: a restart never repeats one
         self.alert_times = [t for t in self.alert_times if time.time() - t < 3600]
-        if time.monotonic() - self.calls_at >= CALLS_S or not self.calls_at:
-            self.calls_at = time.monotonic()
-            try:
-                self.calls = live_alerts.read_calls()
-            except Exception as e:  # noqa: BLE001  (the last calls stay; none means no alerts)
-                log(f"published calls not read ({type(e).__name__})")
         for b in self.state.board(now):
             snap = self.state.match(b["k"], now)
-            for play in live_alerts.plays(snap, self.calls.get(b["k"]), now) if snap else []:
+            for play in live_alerts.plays(snap, now) if snap else []:
                 key = (b["k"], play["side"], play["rule"])
                 if key in self.raised or len(self.alert_times) >= live_alerts.MAX_PER_HOUR:
                     continue
+                text = live_alerts.message(play, snap, now)
                 queries.edge_alert_insert(live_alerts.row(play, snap, now))   # logged first: at most one post
                 self.raised.add(key)
                 self.alert_times.append(time.time())
-                ok = live_alerts.send(self.alert_hook, live_alerts.message(play, snap, now))
+                ok = live_alerts.send(self.alert_hook, text)
+                self.state.alert_moment(key[0], key[1], key[2], now, self.raised)
                 log(f"alert {play['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
 
-    def alert_loop(self):
+    def rate_pass(self, now):
+        """One pass: the calls when due, the alerts when a webhook is set, the ev_moments rows. One failing never stops the others."""
+        self.read_calls()
+        if self.alert_hook and not self.dry_run:
+            try:
+                self.alert_pass(now)
+            except (pgconn.DBError, OSError, ValueError, KeyError, TypeError) as e:
+                log(f"alert pass failed ({pgconn.redact(type(e).__name__)})")
+        self.state.record_moments(now, self.raised or ())
+
+    def rate_loop(self):
         while not self.stop.is_set():
             try:
-                self.alert_pass(now_utc())
-            except (pgconn.DBError, OSError, ValueError) as e:
-                log(f"alert pass failed ({pgconn.redact(type(e).__name__)})")
+                self.rate_pass(now_utc())
+            except Exception as e:  # noqa: BLE001  (bad data never stops the prices; logged by type only)
+                log(f"rate pass failed ({type(e).__name__})")
             self.stop.wait(ALERT_PASS_S)
 
     def alive(self):
@@ -307,9 +358,7 @@ class Engine:
     def supervise(self, port):
         srv = live_http.serve(self.state, self.alive, host=os.environ.get("FACEOFF_HOST") or "127.0.0.1", port=port)
         log(f"serving on :{port}; {'dry run, mapping from ' + self.map_file if self.dry_run else 'Neon mapping'}")
-        loops = {"db": self.db_loop, "poll": self.poll_loop, "hist": self.hist_loop}
-        if self.alert_hook and not self.dry_run:
-            loops["alerts"] = self.alert_loop
+        loops = {"db": self.db_loop, "poll": self.poll_loop, "hist": self.hist_loop, "rate": self.rate_loop}
         threads, deaths = {}, []
 
         def start(name):

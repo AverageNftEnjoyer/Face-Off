@@ -955,6 +955,31 @@ def market_engine_targets(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT
         return [dict(zip(ENGINE_TARGET_KEYS, r)) for r in cur.fetchall()]
 
 
+# ---- ev_moments (migration 0014; engine/live_state.py record_moments). Growth: ~750 rows a month, kept (no fade) ----
+EV_MOMENT_COLS = ("match_key", "moment", "observed_at", "side", "focus", "sit", "rung", "bo", "dog", "mid", "bid", "ask",
+                  "fee_rate", "spread", "ask_depth_usd", "baseline", "pre_close", "model_prob", "model_lo", "model_hi",
+                  "table_version", "estimate", "low", "high", "limit_central", "limit_strict", "limit_hold", "rating",
+                  "quality", "posted")
+
+
+def ev_moments_insert(rows, conn=None):
+    """Insert ev_moments rows (dicts keyed by EV_MOMENT_COLS). A moment already stored for that match and side is
+    skipped, so a restart repeats nothing. Insert-only. -> rows inserted.
+
+    SQL: INSERT INTO ev_moments (<cols>) VALUES (...), ... ON CONFLICT DO NOTHING."""
+    cols = ", ".join(EV_MOMENT_COLS)
+    one = "(" + ", ".join(["%s"] * len(EV_MOMENT_COLS)) + ")"
+    rows = list(rows)
+    inserted = 0
+    with _session(conn) as c, c.cursor() as cur:
+        for i in range(0, len(rows), MARKET_PRICE_BATCH):
+            chunk = rows[i:i + MARKET_PRICE_BATCH]
+            cur.execute(f"INSERT INTO ev_moments ({cols}) VALUES {', '.join([one] * len(chunk))} ON CONFLICT DO NOTHING",
+                        [r.get(k) for r in chunk for k in EV_MOMENT_COLS])
+            inserted += cur.rowcount
+    return inserted
+
+
 def edge_alert_insert(row, conn=None):
     """Log one raised alert (migration 0006). Later only outcome / outcome_at are filled."""
     with _session(conn) as c, c.cursor() as cur:

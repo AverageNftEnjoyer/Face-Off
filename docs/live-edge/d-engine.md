@@ -6,7 +6,8 @@ tab (`g-market-tab.md`). Owner decisions (Jack, 2026-11-02): market prices are s
 (not behind the beta key); the engine runs on **AWS Lightsail** in **us-east-2 (Ohio)**, Neon's region.
 
 Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory state, pure),
-`engine/live_http.py` (the endpoint). Deploy files: `engine/deploy/`.
+`engine/live_http.py` (the endpoint), `engine/live_ev.py` + `engine/ev_table.json` (the per-play ratings, 2026-11-04),
+`engine/live_alerts.py` (Discord). Deploy files: `engine/deploy/`.
 
 ## What it does
 
@@ -82,6 +83,7 @@ and serves every price marked stale.
 | chart history (`/prices-history`) | at most 3 per market, once per run; ~110 over 90 s after a restart |
 | volumes (Gamma `/markets`) | 1 per 100 markets, every 10 min while a market is near, else hourly |
 | per match | its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the same time |
+| ratings, `ev_moments`, alerts | **0** more to Polymarket: computed from the polled books. `mkt-calls.json`: one small GET to our own site every 10 min, webhook or not |
 | a tournament day (matches over ~10 h) | ~7,200 + ~150 + ~48 = **~7,400** |
 
 Measured 2026-11-02 on IEM Beijing (8 BO3s, 24 markets, 48 tokens): one `/books` answer is ~100 KB
@@ -96,7 +98,8 @@ Measured 2026-11-02 on IEM Beijing (8 BO3s, 24 markets, 48 tokens): one `/books`
   markets a month (~150 tracked matches x ~3.5 markets): **~0.3M to 0.7M rows, ~100 to 230 MB a month**
   (~330 bytes a row with the key index), on top of the recorder's ~115 MB. Storage on Neon Launch is
   $0.35 per GB-month, so a year of it costs under $1 a month. `market_record_runs`: at most ~4.4k rows
-  (~1.5 MB) a month.
+  (~1.5 MB) a month. `ev_moments` (migration 0014): ~750 rows (~250 KB) a month, written in the same cycle; until the migration is
+  applied the rows wait in a capped queue and the engine logs it once.
 - **Compute** (0.25 CU, scale-to-zero after 5 minutes): a 10-minute cycle keeps the compute awake
   about half the time while matches are near: **up to ~$10 a month** if that lasted all month
   (0.52 x 730 h x 0.25 CU x ~$0.106); `FACEOFF_ENGINE_DB_MINUTES=15` cuts that to ~$7, and idle (hourly
