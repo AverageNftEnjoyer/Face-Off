@@ -341,14 +341,6 @@
      "joined": "2025-11-19"
     },
     {
-     "id": "meyern",
-     "name": "Ignacio Meyer",
-     "flag": "ar",
-     "igl": false,
-     "role": "",
-     "joined": "2025-11-19"
-    },
-    {
      "id": "dgt",
      "name": "Franco Garcia",
      "flag": "uy",
@@ -3363,6 +3355,14 @@
      "igl": false,
      "role": "",
      "joined": "2026-09-15"
+    },
+    {
+     "id": "NBK-",
+     "name": "Nathan Schmitt",
+     "flag": "fr",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-11-07"
     }
    ],
    "icon": "Phantom Esports lightmode.png",
@@ -5304,6 +5304,11 @@
    "path": "data/raw/media/teams/og.png",
    "dark_path": "data/raw/media/teams/og.png"
   },
+  "Oasis Gaming": {
+   "file": "Flag of Philippines 4 by 3.png",
+   "path": "data/raw/media/teams/oasis-gaming.png",
+   "dark_path": "data/raw/media/teams/oasis-gaming.png"
+  },
   "Off Chops": {
    "file": "Off Chops darkmode.png",
    "path": "data/raw/media/teams/off-chops-light.png",
@@ -5801,6 +5806,7 @@
   "nl": "data/raw/media/flags/nl.png",
   "no": "data/raw/media/flags/no.png",
   "nz": "data/raw/media/flags/nz.png",
+  "ph": "data/raw/media/flags/ph.png",
   "pk": "data/raw/media/flags/pk.png",
   "pl": "data/raw/media/flags/pl.png",
   "ps": "data/raw/media/flags/ps.png",
