@@ -75,6 +75,26 @@ The dashed model line stays on the chart up to the start, for the team with more
 
 **UI**: the tab bar's own flat underlines, no pills or hover boxes. Colour always comes with the word.
 
+## Results posts (owner decision 2026-11-07)
+
+When a mapped match's series market settles, the engine posts its result to the same Discord channel
+(`live_state.results`, `live_alerts.result_message`, the rate pass every 15 s):
+
+    ✅ HIT | IEM Beijing 2026: The MongolZ 2-0 Natus Vincere
+    Faceoff called The MongolZ 2-0 (63.4% to win). Exact score.
+    Polymarket before the start: The MongolZ 58.0¢, Natus Vincere 42.0¢.
+
+- **Settled**: one side's best bid at 99 cents or more on 3 polls in a row after the scheduled start (15 s while hot); after
+  a restart, a market whose book is gone and whose last chart price is 99 cents or more. Never before the start.
+- **Map score**: from Polymarket's map-winner markets (last price 95 cents or more); a BO3 at 1-1 after two maps is 2-1 (there is
+  no map 3 market); otherwise the post says "beat" without a score.
+- **Call**: the pick and predicted series score the page published, read from `mkt-calls.json` (`score`, from
+  `build_viewer.predicted_score`, the template's `scoreSet` + `predictedIdx` rule). HIT when the pick won, MISS when not, RESULT
+  when the site had no call. "Exact score" when the pick won with the predicted score.
+- **Price before the start**: each team's last chart price before the scheduled start (a traded or mid price).
+- One post per match (`edge_alerts`, rule `result`, logged first); at most 30 an hour; `FACEOFF_ALERT_RESULTS=off` stops them.
+  Matches are followed to 6 hours after the scheduled start (`IN_PLAY`), so a late start or overtime still gets its post.
+
 ## Discord alerts (Sub-prompt K; rules replaced 2026-11-04)
 
 One channel, one webhook, nothing stored per reader (Jack chose Discord over the Telegram of HANDOFF 1A). `engine/live_alerts.py`, a pass

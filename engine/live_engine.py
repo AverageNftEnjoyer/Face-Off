@@ -120,6 +120,7 @@ class Engine:
         self.calls_at = 0.0
         self.raised = None              # (match_key, side, rule) already posted; read once from Neon
         self.alert_times = []
+        self.result_times = []
         self.stop = threading.Event()
         self.poll_beat = time.monotonic()
         self.db_wake = threading.Event()
@@ -132,7 +133,7 @@ class Engine:
         if self.map_file:
             with open(self.map_file, encoding="utf-8") as f:
                 return json.load(f)
-        return queries.market_engine_targets(conn=conn)
+        return queries.market_engine_targets(hours_back=int(LS.IN_PLAY.total_seconds() // 3600), conn=conn)
 
     def db_cycle(self, final=False):
         """One database cycle: read the mapping (unless final), write the queue, a heartbeat.
@@ -333,6 +334,23 @@ class Engine:
                 self.state.alert_moment(key[0], key[1], key[2], now, self.raised)
                 log(f"alert {play['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
 
+    def results_pass(self, now):
+        """One post per decided match (live_alerts.result_message), logged in edge_alerts first, like the alerts."""
+        if self.raised is None:
+            self.raised = queries.edge_alerts_raised()
+        self.result_times = [t for t in self.result_times if time.time() - t < 3600]
+        calls = getattr(self.state, "calls", {}) or {}
+        for r in self.state.results(now):
+            key = (r["k"], r["side"], "result")
+            if key in self.raised or len(self.result_times) >= live_alerts.RESULTS_PER_HOUR:
+                continue
+            text, hit = live_alerts.result_message(r, calls.get(r["k"]))
+            queries.edge_alert_insert(live_alerts.result_row(r, calls.get(r["k"]), now))
+            self.raised.add(key)
+            self.result_times.append(time.time())
+            ok = live_alerts.send(self.alert_hook, text)
+            log(f"result {r['k']} {r['side']} hit={hit}: {'posted' if ok else 'NOT posted'}")
+
     def rate_pass(self, now):
         """One pass: the calls when due, the alerts when a webhook is set, the ev_moments rows. One failing never stops the others."""
         self.read_calls()
@@ -341,6 +359,11 @@ class Engine:
                 self.alert_pass(now)
             except (pgconn.DBError, OSError, ValueError, KeyError, TypeError) as e:
                 log(f"alert pass failed ({pgconn.redact(type(e).__name__)})")
+            if live_alerts.RESULTS:
+                try:
+                    self.results_pass(now)
+                except (pgconn.DBError, OSError, ValueError, KeyError, TypeError) as e:
+                    log(f"results pass failed ({pgconn.redact(type(e).__name__)})")
         self.state.record_moments(now, self.raised or ())
 
     def rate_loop(self):

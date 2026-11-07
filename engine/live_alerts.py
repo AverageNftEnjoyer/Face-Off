@@ -29,6 +29,8 @@ SITE = "https://faceoffcs.com"
 WINDOW_H = float(os.environ.get("FACEOFF_ALERT_WINDOW_H") or 3)
 RULES = {x.strip().lower() for x in (os.environ.get("FACEOFF_ALERT_RULES") or "green,amber").split(",")}
 MAX_PER_HOUR = 12
+RESULTS = (os.environ.get("FACEOFF_ALERT_RESULTS") or "on").strip().lower() != "off"   # results posts
+RESULTS_PER_HOUR = 30
 CIRCLE = {"green": "\U0001F7E2", "amber": "\U0001F7E1"}
 
 
@@ -90,6 +92,52 @@ def message(play, snap, now):
             f"{snap['sit']['label']}. vs {play['opp']}. {when}\n"
             f"{q['spread'] * 100:.0f}¢ spread, ${q['ask_depth_usd']:,.0f} offered within 2¢\n"
             f"<{SITE}/#m-{snap['mid']}>")
+
+
+def _event_name(slug):
+    words = str(slug or "").replace("-", " ").split()
+    return " ".join(w.upper() if w in ("iem", "pgl", "esl", "cct") else w.capitalize() for w in words)
+
+
+def _score(x):
+    return f"{x[0]}-{x[1]}" if x else None
+
+
+def result_message(r, call):
+    """The results post: who won, the map score (from Polymarket's map markets), Faceoff's published call and whether it
+    hit, and each team's Polymarket price before the start. -> (text, hit) where hit is True, False or None (no call)."""
+    w, l_ = r["winner"], r["loser"]
+    score = _score(r["score"])
+    head = f"{w} {score} {l_}" if score else f"{w} beat {l_}"
+    pre = [f"{t} {_cents(r['close'][s])}" for t, s in ((r["a"], "a"), (r["b"], "b")) if r["close"][s] is not None]
+    pm = f"Polymarket before the start: {', '.join(pre)}." if pre else "No Polymarket price before the start."
+    hit = None
+    if call and call.get("p") is not None and {call.get("a"), call.get("b")} == {w, l_}:
+        pick = call["a"] if call["p"] >= .5 else call["b"]
+        chance = call["p"] if pick == call["a"] else 1 - call["p"]
+        hit = pick == w
+        said = f"{pick} {call['score']}" if call.get("score") else pick
+        exact = " Exact score." if hit and call.get("score") and call["score"] == score else ""
+        line = f"Faceoff called {said} ({_pct(chance)}% to win).{exact}"
+        mark = "✅ HIT" if hit else "❌ MISS"
+    else:
+        line, mark = "No Faceoff call on this match.", "⚪ RESULT"
+    ev = (call or {}).get("event") or _event_name(r["event"])
+    return (f"{mark} | {ev + ': ' if ev else ''}{head}\n{line}\n{pm}\n<{SITE}/#m-{r['mid']}>", hit)
+
+
+def result_row(r, call, now):
+    """The edge_alerts row of a results post (rule "result", side the winner): model_prob the call's chance for the
+    winner, market_price the winner's price before the start (0.5 when either is unknown), gap the two's difference."""
+    side = r["side"]
+    p = None
+    if call and call.get("p") is not None:
+        p = call["p"] if call.get("a") == r["winner"] else 1 - call["p"]
+    m = r["close"][side]
+    p = .5 if p is None else min(max(p, 0.0), 1.0)
+    m = .5 if m is None else min(max(m, 0.0), 1.0)
+    return {"alert_at": now, "match_key": r["k"], "market_kind": "series", "side": side,
+            "model_prob": p, "market_price": m, "gap": p - m, "rule": "result"}
 
 
 def row(play, snap, now):

@@ -8,7 +8,7 @@ datetime). engine/live_engine.py drives it; engine/live_http.py serves what it b
   * Targets: the mapped markets of market_map (queries.market_engine_targets), replaced as a
     whole on every mapping read; a market whose tokens are unchanged keeps its prices.
   * Tiers (by Polymarket's scheduled start T, else Faceoff's), each with its poll cadence:
-      hot   T - 15 min .. T + 4 h          every HOT_S (5 s): close-time and in-play books
+      hot   T - 15 min .. T + 6 h          every HOT_S (5 s): close-time and in-play books
       warm  T - 24 h   .. T - 15 min      every WARM_S (5 min)
       far   T - 14 d   .. T - 24 h        every FAR_S (30 min): the tab lights up when a market is mapped
       (outside: not polled, not served)
@@ -46,7 +46,10 @@ import live_ev  # noqa: E402
 import polymarket as PM  # noqa: E402
 
 HOT_BEFORE = timedelta(minutes=15)
-IN_PLAY = timedelta(hours=4)            # a whole BO3 (as edge/market_record.py BOOK_BACK)
+IN_PLAY = timedelta(hours=6)            # a whole BO3 with a late start or overtime, so its result is seen
+RESULT_PX = 0.99                        # a series is decided when one side's best bid holds at this or more
+RESULT_POLLS = 3                        # ... on this many polls in a row (15 s while hot)
+MAP_DONE_PX = 0.95                      # a map market's winner, from its last price
 WARM_BEFORE = timedelta(hours=24)
 FAR_BEFORE = timedelta(days=14)         # market_map maps 14 days ahead (market_map.HORIZON_DAYS)
 HOT_S, WARM_S, FAR_S = 5, 300, 1800     # poll cadence of each tier, seconds
@@ -120,7 +123,8 @@ class Side:
 
 class Market:
     __slots__ = ("key", "kind", "row", "start", "fee", "a", "b", "polled", "closed", "missing",
-                 "hist", "seeded", "seed_at", "volume", "focus", "moments", "memo")
+                 "hist", "seeded", "seed_at", "volume", "focus", "moments", "memo",
+                 "decided", "result")
 
     def __init__(self, row):
         self.key, self.kind = row["match_key"], row["market_kind"]
@@ -138,6 +142,8 @@ class Market:
         self.focus = None           # the team the pre-match estimate is oriented to, fixed once (State._focus)
         self.moments = set()        # ev_moments already taken
         self.memo = None            # (when, the last ratings)
+        self.decided = (None, 0)    # (side, polls in a row) its best bid has held at RESULT_PX or more
+        self.result = None          # (winning side, when it was seen), once, for the results post
 
     def due(self, now):
         t = tier(self.start, now)
@@ -178,6 +184,35 @@ def _trigger(m, after):
     if m.closed and prev is not None and (prev >= T1_PRICE or 1 - prev >= T1_PRICE):
         return m.hist[-1][0], "a" if prev >= T1_PRICE else "b"
     return None
+
+
+def _decide(m, now):
+    """A started series market is decided when one side's best bid holds at RESULT_PX for RESULT_POLLS polls in a row,
+    or, after a restart, when its book is gone and its last chart price is there. Set once."""
+    if m.result is not None or not m.start or now < m.start:
+        return
+    won = None
+    for side, s in (("a", m.a), ("b", m.b)):
+        if s.quote and s.quote["best_bid"] is not None and s.quote["best_bid"] >= RESULT_PX:
+            won = side
+    if won is None and m.closed and m.hist:
+        last = m.hist[-1][1]
+        won = "a" if last >= RESULT_PX else "b" if last <= 1 - RESULT_PX else None
+        if won:
+            m.result = (won, now)
+            return
+    side, n = m.decided
+    m.decided = (won, n + 1 if won and won == side else 1 if won else 0)
+    if won and m.decided[1] >= RESULT_POLLS:
+        m.result = (won, now)
+
+
+def _map_winner(m):
+    """'a' / 'b' from a map market's last price, or None while undecided or unknown."""
+    if m is None or not m.hist:
+        return None
+    last = m.hist[-1][1]
+    return "a" if last >= MAP_DONE_PX else "b" if last <= 1 - MAP_DONE_PX else None
 
 
 def _mid(q):
@@ -356,6 +391,7 @@ class State:
                     m.a, m.b, m.polled, m.closed, m.missing = old.a, old.b, old.polled, old.closed, old.missing
                     m.hist, m.seeded, m.seed_at, m.volume = old.hist, old.seeded, old.seed_at, old.volume
                     m.focus, m.moments = old.focus, old.moments
+                    m.decided, m.result = old.decided, old.result
                 new[k] = m
             self.markets = new
             self.mapped_at = now
@@ -431,6 +467,8 @@ class State:
                         s.written, s.written_at = sig, now
                         queued += 1
                 _hist_point(m, now)
+                if m.kind == "series":
+                    _decide(m, now)
                 if answered:
                     m.missing, m.closed = 0, empty == 2
                 else:
@@ -506,6 +544,34 @@ class State:
                             "stale": sa["stale"] or sb["stale"], "best": self._best(m, now)})
             out.sort(key=lambda e: (e["start"] or "", e["k"]))
             return out[:MAX_MATCHES]
+
+    # ---- results ----
+    def results(self, now):
+        """Every decided series market: [{k, mid, event, bo, winner, loser, side, score, close}]. score is
+        (winner's maps, loser's maps) from the map markets, or None when they do not settle it; close is each team's
+        last price before the start, from the chart. Bounded by the held markets."""
+        with self.lock:
+            out = []
+            for (key, kind), m in self.markets.items():
+                if kind != "series" or m.result is None:
+                    continue
+                side = m.result[0]
+                other = "b" if side == "a" else "a"
+                bo = m.row.get("best_of") or 3
+                need = bo // 2 + 1
+                maps = [_map_winner(self.markets.get((key, f"map{i}"))) for i in range(1, bo + 1)]
+                w, l_ = maps.count(side), maps.count(other)
+                score = (w, l_) if w == need and l_ < need else None
+                if score is None and bo == 3 and None not in maps[:2] and maps[0] != maps[1]:
+                    score = (2, 1)                       # 1-1 after two maps: the winner took the third (no map 3 market)
+                if score is None and bo == 1:
+                    score = (1, 0)
+                close = _close_a(m)
+                out.append({"k": key, "mid": m.row.get("match_id"), "event": m.row.get("event_slug"), "bo": bo,
+                            "side": side, "winner": m.row.get("team_" + side), "loser": m.row.get("team_" + other),
+                            "score": score, "close": {"a": close, "b": None if close is None else 1 - close},
+                            "a": m.row.get("team_a"), "b": m.row.get("team_b"), "at": m.result[1]})
+            return out
 
     # ---- ratings ----
     def set_calls(self, calls):

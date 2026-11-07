@@ -508,7 +508,8 @@ here, the refit settles them by `match_key` (not built yet).
 The Live Edge alert log (plan section 3: every alert and its outcome is logged; migration 0006).
 Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: the situation since 2026-11-04 (`pre`,
 `dog_won_m1`, `after_m1`, `map2`, `decider`, `decider_dip`, `map1_dip`), with `model_prob` our estimate and `gap` the points after
-costs; older rows: `model`, `A` or `B`.
+costs; `result`: a results post (side the winner, `model_prob` the published chance for the winner, `market_price` its
+price before the start, 0.5 when unknown); older rows: `model`, `A` or `B`.
 
 - **PK**: `alert_id` (identity)
 - **Indexes**: `edge_alerts_match` (`match_key`); unique (`match_key`, `market_kind`, `side`, `rule`, `alert_at`)

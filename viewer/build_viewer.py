@@ -1389,13 +1389,35 @@ def market_index(events, rows, origin):
     return {"o": origin, "m": out}
 
 
+def predicted_score(c, bo, p):
+    """The page's predicted series score for the pick (template scoreSet + predictedIdx), winner's maps first: the most
+    likely scoreline among those the pick wins. "1-0" for a BO1; None when the page has no scorelines for the format."""
+    if bo == 1:
+        return "1-0"
+    if bo == 3 and len(c.get("s") or []) == 4:
+        lines, mine = [(2, 0), (2, 1), (1, 2), (0, 2)], c["s"]
+    elif bo == 5 and len(c.get("s5") or []) == 6:
+        lines, mine = [(3, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 3)], c["s5"]
+    else:
+        return None
+    pick_a = p >= .5
+    best = max((i for i, (x, y) in enumerate(lines) if (x > y) == pick_a), key=lambda i: mine[i], default=None)
+    if best is None:
+        return None
+    x, y = lines[best]
+    return f"{max(x, y)}-{min(x, y)}"
+
+
 def market_calls(events, index):
     """mkt-calls.json: each mapped match's published chance and likely range, the model's input to the live engine's
     pre-match estimate (engine/live_ev.py, read by engine/live_engine.py), the same numbers the page shows, for its own
     format. {"v": 1, "calls": {match_key:
-    {"a", "b", "p", "lo", "hi"}}}, for team a. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
+    {"a", "b", "p", "lo", "hi", "score", "event"}}}, for team a; score is the page's predicted series score for the
+    pick (winner's maps first) and event its tournament, both for the engine's results post. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
     by market_map's 14-day horizon, never by history."""
-    by_key = {k: m for k, _e, m in LC.bundle_match_keys(events)}
+    keyed = LC.bundle_match_keys(events)
+    by_key = {k: m for k, _e, m in keyed}
+    by_ev = {k: e for k, e, _m in keyed}
     calls = {}
     for ent in index["m"].values():
         m = by_key.get(ent["k"])
@@ -1407,7 +1429,8 @@ def market_calls(events, index):
         if i is not None and not c.get("pf"):
             continue
         p, band = (c["p"], c["b"]) if i is None else (c["pf"][i], c["bf"][i])
-        calls[ent["k"]] = {"a": m["t1"], "b": m["t2"], "p": p, "lo": band[0], "hi": band[1]}
+        calls[ent["k"]] = {"a": m["t1"], "b": m["t2"], "p": p, "lo": band[0], "hi": band[1],
+                           "score": predicted_score(c, bo, p), "event": _e.get("name") if (_e := by_ev.get(ent["k"])) else None}
     return {"v": 1, "calls": calls}
 
 

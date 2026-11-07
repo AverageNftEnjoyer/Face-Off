@@ -23,7 +23,7 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
 
    | Tier | Window | Poll every | Neon rows (per side) |
    |---|---|---|---|
-   | hot | T-15 min to T+4 h (close and in play) | 5 s | a changed quote, at most one a minute |
+   | hot | T-15 min to T+6 h (close and in play) | 5 s | a changed quote, at most one a minute |
    | warm | T-24 h to T-15 min | 5 min | every changed quote |
    | far | T-14 d to T-24 h | 30 min | a changed quote, at most one per 3 h |
    | (none) | otherwise | not polled, not served | |
@@ -40,7 +40,7 @@ Code: `engine/live_engine.py` (the process), `engine/live_state.py` (in-memory s
 4. **Endpoint, from memory.** `https://live.faceoffcs.com` (Caddy on the instance, automatic HTTPS,
    reverse proxy to the engine on 127.0.0.1:8080):
    - `GET /v1/m/<match_key>`: one match: teams (`market_map` team_a / team_b), page match id, best-of,
-     scheduled start, state (`pre`, `live` from the scheduled start to +4 h, `over`), the Polymarket
+     scheduled start, state (`pre`, `live` from the scheduled start to +6 h, `over`), the Polymarket
      event slug, and per market (`series`, `map1`..): per side `best_bid`, `best_ask`, `fee`
      (the market's `feeSchedule`: rate x p x (1 - p)), `ask_net` (ask + fee), `spread`,
      `ask_depth_usd` / `bid_depth_usd` (within 2 cents), `checked_at`, `age_s`, `stale`. ~1.5 KB.
@@ -82,7 +82,7 @@ and serves every price marked stale.
 | nothing mapped near | **0** |
 | chart history (`/prices-history`) | at most 3 per market, once per run; ~110 over 90 s after a restart |
 | volumes (Gamma `/markets`) | 1 per 100 markets, every 10 min while a market is near, else hourly |
-| per match | its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the same time |
+| per match | its hot window (6 h 15 min) is ~4,500 polls, shared with every match live at the same time |
 | ratings, `ev_moments`, alerts | **0** more to Polymarket: computed from the polled books. `mkt-calls.json`: one small GET to our own site every 10 min, webhook or not |
 | a tournament day (matches over ~10 h) | ~7,200 + ~150 + ~48 = **~7,400** |
 
