@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-07",
+ "fetched_for": "2026-11-08",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4869,11 +4869,6 @@
    "path": "data/raw/media/teams/bounty-hunters-esports-light.png",
    "dark_path": "data/raw/media/teams/bounty-hunters-esports-dark.png"
   },
-  "Bushido Wildcats": {
-   "file": "Bushido Wildcats 2026 allmode.png",
-   "path": "data/raw/media/teams/bushido-wildcats.png",
-   "dark_path": "data/raw/media/teams/bushido-wildcats.png"
-  },
   "Butterfly (Russian team)": {
    "file": "Butterfly RU allmode.png",
    "path": "data/raw/media/teams/butterfly-russian-team.png",
@@ -5609,6 +5604,11 @@
    "path": "data/raw/media/teams/zomblers.png",
    "dark_path": "data/raw/media/teams/zomblers.png"
   },
+  "against All authority": {
+   "file": "Against All authority allmode.png",
+   "path": "data/raw/media/teams/against-all-authority.png",
+   "dark_path": "data/raw/media/teams/against-all-authority.png"
+  },
   "boomerang": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/boomerang.jpg",
@@ -5683,6 +5683,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/mellren-light.png",
    "dark_path": "data/raw/media/teams/mellren-dark.png"
+  },
+  "playersclub": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/playersclub-light.png",
+   "dark_path": "data/raw/media/teams/playersclub-dark.png"
   },
   "regain": {
    "file": "Regain 2025 darkmode.png",
