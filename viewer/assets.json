@@ -160,14 +160,6 @@
      "igl": false,
      "role": "Coach",
      "joined": "2026-08-01"
-    },
-    {
-     "id": "cau",
-     "name": "İlnar Galeev",
-     "flag": "kz",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2025-07-21"
     }
    ],
    "icon": "1win Team 2024 allmode.png",
@@ -1193,14 +1185,6 @@
      "igl": true,
      "role": "",
      "joined": "2022-06-09"
-    },
-    {
-     "id": "dex",
-     "name": "Sebastian Samuelsson",
-     "flag": "se",
-     "igl": false,
-     "role": "",
-     "joined": "2024-10-22"
     },
     {
      "id": "Ro1f",
