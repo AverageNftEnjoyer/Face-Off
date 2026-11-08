@@ -113,7 +113,6 @@ header.top {
   view-transition-name: topbar;
   position: sticky; top: 0; z-index: 20;
   background: rgba(8, 16, 18, .92);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -1305,7 +1304,7 @@ svg.rchart { cursor: crosshair; touch-action: pan-y; }
 /* ---------- v7: wide screens, phones, Stats rows ---------- */
 /* thin dark scrollbars for every scroller, page included: invisible at rest, shown while that
    element scrolls (JS adds .sb-on for ~1 s after each scroll event) */
-* { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .35s; }
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .sb-on { scrollbar-color: #3B4757 transparent; }
 .tablewrap, .strip-wrap, .scrolly, .rec-season, .tdlg .picker {
   scrollbar-width: thin;
@@ -2134,7 +2133,6 @@ html {
     linear-gradient(118deg, transparent 0 38%, rgba(164, 92, 255, .035) 38% 40%, transparent 40% 63%, rgba(255, 95, 210, .03) 63% 64%, transparent 64%),
     linear-gradient(180deg, #0A0E25, #070A1B 45rem);
   background-color: #070A1B;
-  background-attachment: fixed;
 }
 /* primary buttons and active controls in the brand gradient */
 .ho-btn { border: 1px solid var(--acc) !important; color: #fff !important; background: rgba(47, 212, 162, .14) !important; }
@@ -2196,7 +2194,7 @@ html {
     radial-gradient(ellipse 50% 40% at 50% 100%, rgba(40, 120, 200, .07), transparent 70%),
     linear-gradient(118deg, transparent 0 38%, rgba(47, 212, 162, .03) 38% 40%, transparent 40% 63%, rgba(40, 150, 220, .025) 63% 64%, transparent 64%),
     linear-gradient(180deg, #08161E, #06121A 45rem);
-  background-color: #06121A; background-attachment: fixed;
+  background-color: #06121A;
 }
 header.top { background: rgba(7, 17, 23, .94); }
 .tabs a[aria-current="page"]::after, .tabs a[aria-current]::after { background: var(--acc) !important; }
@@ -2219,6 +2217,8 @@ body { --brand1: #8FF7D6; --brand2: #2FD4A2; --brand3: #1A9DBF; }
 /* v16: the site background: a grey, toned-down Mirage still on its own fixed layer that always
    covers exactly the screen (background-attachment: fixed is unreliable, and broken on phones) */
 html { background: #06121A; }
+/* the body paints nothing of its own: the fixed layer below covers the screen (no repaint on scroll) */
+body { background: none !important; }
 body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
     linear-gradient(180deg, rgba(6, 18, 26, .3) 0%, rgba(6, 18, 26, .45) 55%, rgba(6, 18, 26, .7) 100%),
@@ -8182,11 +8182,14 @@ function viewTeam(slugv) {
 function tmFit() {
   const g = document.querySelector(".tmg");
   if (!g) return;
-  g.style.height = "";
+  // the grid's top does not depend on its own height, so it is measured without clearing it first, and written only
+  // when it changes: clearing and re-setting it forced extra full layouts of a 4,000-element page on every click
+  let want = "";
   if (matchMedia("(min-width: 1101px) and (min-height: 720px)").matches) {
     const pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0, foot = $("#siteFoot");
-    g.style.height = `${Math.max(600, innerHeight - (g.getBoundingClientRect().top + scrollY) - pad - (foot ? foot.offsetHeight : 0))}px`;
+    want = `${Math.max(600, Math.round(innerHeight - (g.getBoundingClientRect().top + scrollY) - pad - (foot ? foot.offsetHeight : 0)))}px`;
   }
+  if (g.style.height !== want) g.style.height = want;
   tmDrawElo();
 }
 addEventListener("resize", () => tmFit());
@@ -9338,7 +9341,7 @@ function route() {
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; footFit(); hoFitRes(); anPaginate(); h2Fit(); tmFit(); requestAnimationFrame(() => { footFit(); hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
+  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v, bars);
   return h;
@@ -9440,10 +9443,25 @@ function hoFitRes() {
 addEventListener("resize", () => { hoFitRes(); footFit(); });
 // #view's min-height (CSS) reads the measured header and footer heights, so a short page ends exactly at the
 // screen's foot whatever the footer wraps to; a long page simply scrolls to its footer
+// Written only when a height changes, by a ResizeObserver: setting them on every page change restyled and re-laid out
+// the whole page a second time on each click.
+const FOOT_H = { "--headh": "", "--footh": "" };
+function footSet(name, px) {
+  const v = `${Math.round(px)}px`;
+  if (FOOT_H[name] !== v) { FOOT_H[name] = v; document.documentElement.style.setProperty(name, v); }
+}
 function footFit() {
-  const r = document.documentElement.style, h = document.querySelector("header.top"), f = $("#siteFoot");
-  if (h) r.setProperty("--headh", `${h.offsetHeight}px`);
-  if (f) r.setProperty("--footh", `${f.offsetHeight}px`);
+  const h = document.querySelector("header.top"), f = $("#siteFoot");
+  if (h) footSet("--headh", h.offsetHeight);
+  if (f) footSet("--footh", f.offsetHeight);
+}
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const px = e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].blockSize : e.target.offsetHeight;
+    footSet(e.target.id === "siteFoot" ? "--footh" : "--headh", px);
+  }));
+  const watch = () => [document.querySelector("header.top"), $("#siteFoot")].forEach(el => el && ro.observe(el));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 }
 // Match Center / Simulate list: as many slots as fit between the list's top and the bottom of the
 // window (less its pager and the site footer), so the panel ends at the screen's foot. Re-renders
