@@ -107,10 +107,7 @@ button { font: inherit; color: inherit; }
    Brand mark and an italic wordmark at the left, sections with small icons (the
    current one underlined in the accent), a search box that finds teams, players
    and matches, and the data date at the right. */
-/* page changes cross-fade (go(), View Transitions): short, and the header is its own layer so it holds still */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 header.top {
-  view-transition-name: topbar;
   position: sticky; top: 0; z-index: 20;
   background: rgba(8, 16, 18, .92);
   border-bottom: 1px solid var(--line);
@@ -4990,10 +4987,10 @@ function rsCore(s) {
 const rsJoined = s => Object.fromEntries((s && s.m || []).filter(([, , k]) => k === "in").map(([d, p]) => [p.toLowerCase(), d]));
 
 /* ---------------- shared match widgets ---------------- */
-// The win bar animates only when what it shows changes (page, teams or series format);
-// tab switches, map clicks and other re-renders of the same matchup set it in place.
-// A new pair or format on the same page glides each bar from where it is drawn (mid-animation
-// included: barState reads the computed position before the re-render), not from the 50% default.
+// The win bar animates only when a new pair or format is chosen on the same page: it glides from where
+// it is drawn (mid-animation included: barState reads the computed position before the re-render).
+// A new page draws it in place (a .9 s width / left transition re-laid out and repainted the page every
+// frame after each click); tab switches, map clicks and other re-renders set it in place too.
 let lastBarKey = null, lastBarHash = null;
 const BAR_SEL = ".bar .fill, .bar .band, .bar .mk";
 function barState(root) {
@@ -5023,8 +5020,8 @@ function animateBars(root, prev) {
     else if (el.classList.contains("mk")) el.style.left = el.dataset.w + "%";
     else { el.style.left = el.dataset.l + "%"; el.style.width = el.dataset.bw + "%"; }
   });
-  if (!same) {
-    if (samePage && prev && els.length && prev.length === els.length && prev.every((p, i) => p[0] === els[i].className)) {
+  if (!same && samePage) {
+    if (prev && els.length && prev.length === els.length && prev.every((p, i) => p[0] === els[i].className)) {
       els.forEach((el, i) => {
         el.style.transition = "none";
         if (!el.classList.contains("fill")) el.style.left = prev[i][1];
@@ -6649,10 +6646,10 @@ function tzFitTeams() {
   items.forEach(a => { a.hidden = false; });
   if (more) more.textContent = "";
   if (matchMedia("(max-width: 1100px)").matches) return;
-  const h = box.clientHeight;
-  let hid = 0;
-  items.forEach(a => { if (a.offsetTop + a.offsetHeight > h + 1) { a.hidden = true; hid++; } });
-  if (more && hid) more.textContent = `+${hid} more`;
+  // every position read first, then the writes: hiding one and reading the next re-laid out the page per logo
+  const h = box.clientHeight, out = items.filter(a => a.offsetTop + a.offsetHeight > h + 1);
+  out.forEach(a => { a.hidden = true; });
+  if (more && out.length) more.textContent = `+${out.length} more`;
 }
 // The list always takes the height of a full page of rows (TZ_PER), measured from a real row, so a
 // filter that leaves one event (Ongoing) keeps the big list panel and the full preview beside it.
@@ -6669,20 +6666,20 @@ function tzHoldHeight() {
 // show as many team logos as the row's width allows, the rest as "+N more" (runs after each render / resize)
 function tzFitStrips() {
   tzHoldHeight();
-  document.querySelectorAll("#tzList .evr-tm[data-n]").forEach(el => {
-    const logos = [...el.querySelectorAll(".logo")], more = el.querySelector(".evr-more"), n = +el.dataset.n;
-    if (!logos.length || !more) return;
-    logos.forEach(l => { l.hidden = false; });
-    more.hidden = true;
-    const w = el.clientWidth, step = logos[0].getBoundingClientRect().width + 7;
-    if (!w || !step) return;
+  // three passes over every row (reset, measure, write), so the list is laid out once, not once per row
+  const rows = [...document.querySelectorAll("#tzList .evr-tm[data-n]")].map(el => ({ el, logos: [...el.querySelectorAll(".logo")], more: el.querySelector(".evr-more"), n: +el.dataset.n }))
+    .filter(r => r.logos.length && r.more);
+  for (const r of rows) { r.logos.forEach(l => { l.hidden = false; }); r.more.hidden = true; }
+  for (const r of rows) { r.w = r.el.clientWidth; r.step = r.logos[0].getBoundingClientRect().width + 7; }
+  for (const { logos, more, n, w, step } of rows) {
+    if (!w || !step) continue;
     let fit = Math.floor(w / step);
-    if (fit >= logos.length && n === logos.length) return;
+    if (fit >= logos.length && n === logos.length) continue;
     fit = Math.max(1, Math.floor((w - 74) / step));
     logos.forEach((l, i) => { l.hidden = i >= fit; });
     more.textContent = `+${n - Math.min(fit, logos.length)} more`;
     more.hidden = false;
-  });
+  }
 }
 // one list card: the card selects the event into the preview, its chevron opens the event
 function evRow(e) {
@@ -7831,8 +7828,8 @@ function ctxLoad(key, url, quiet) {   // quiet: as simLoad
     if (CTX.loud[key] && /^#(t-|e-|events)/.test(location.hash)) rerender();
   });
 }
-/* Warm on intent: when the pointer rests on, a finger touches or the keyboard focuses a team link or a
-   team in Home's chooser, fetch the file that page or pair will need, so it opens without the
+/* Warm on intent: when the pointer rests on, a finger touches or the keyboard focuses a team link, an
+   Events or tournament link, or a team in Home's chooser, fetch the file that page or pair will need, so it opens without the
    placeholder. One file per intent, each fetched once per visit; nothing before the visitor acts
    (first paint makes no fetch), nothing with Data Saver on. The files are the same ones, only sooner. */
 (() => {
@@ -7847,6 +7844,8 @@ function ctxLoad(key, url, quiet) {   // quiet: as simLoad
       ctxLoad(`t:${slug}`, `ctx/teams/${slug}.json`, true);
       return;
     }
+    // the Events page and a tournament page read the context index (B-tier events, team links)
+    if (e.target.closest('a[href="#events"], a[href^="#e-"]')) { ctxLoad("idx", "ctx/index.json", true); return; }
     const pk = e.target.closest("#tDlg .pick[data-dpick]");
     if (pk && !chooseEv()) {   // Home's simulation for the pair this pick would make: team 1's file, as viewHome reads it
       const t = pk.dataset.dpick, P = choosePair(), one = dlgSide === "a" ? t : P.a, two = dlgSide === "a" ? P.b : t;
@@ -8057,7 +8056,7 @@ function tmPicks(n) {
   const ms = Object.values(MATCH).filter(m => m.finished && m.pred && (m.t1 === n || m.t2 === n) && m.w1 !== m.w2 && !mxHidden(m))
     .sort((p, q) => ((q.day || "") + (q.when || "")).localeCompare((p.day || "") + (p.when || "")));
   return `<section class="ho-res ho-p tm-picks" aria-labelledby="tmPkT"><header class="ho-h">${HI.clock}<div><h2 id="tmPkT">Model's picks</h2></div></header>
-    ${ms.length ? `<div class="tm-scroll">${ms.map(m => hoResRow(m).replace('class="ho-rr"', `class="ho-rr ${winnerOf(m) === n ? "won" : "lost"}"`)).join("")}</div><a class="ho-rf" href="#record" data-tmrec="${esc(n)}"><span>Every call</span>${HI.arrow}</a>`
+    ${ms.length ? `${moreBox("tm-scroll", ms, m => hoResRow(m).replace('class="ho-rr"', `class="ho-rr ${winnerOf(m) === n ? "won" : "lost"}"`))}<a class="ho-rf" href="#record" data-tmrec="${esc(n)}"><span>Every call</span>${HI.arrow}</a>`
       : `<p class="empty">${tmState(n) === "unrated" ? "No calls for this team yet." : "No finished series with a model call for this team yet."}</p>`}</section>`;
 }
 
@@ -8097,6 +8096,28 @@ function tmRoster(n, cx) {
     ${foot.length ? `<div class="lu-foot">${foot.join("")}</div>` : ""}</section>`;
 }
 
+/* A long list in a scroll box (a team's history and picks: hundreds of rows, ~10 in view) renders its first
+   MORE_N rows with the page and the next MORE_N each time the box scrolls near its end, so a page change
+   lays out ~1,000 elements, not ~5,000. MORE holds the rest for the current page; route() clears it. */
+const MORE = new Map(), MORE_N = 40;
+let moreSeq = 0;
+function moreBox(cls, items, row) {
+  if (items.length <= MORE_N) return `<div class="${cls}">${items.map(row).join("")}</div>`;
+  const id = String(++moreSeq);
+  MORE.set(id, { items, row, at: MORE_N });
+  return `<div class="${cls}" data-more="${id}">${items.slice(0, MORE_N).map(row).join("")}</div>`;
+}
+function moreFill(box) {
+  const m = MORE.get(box.dataset.more);
+  if (!m) return;
+  while (m.at < m.items.length && box.scrollTop + box.clientHeight * 2 >= box.scrollHeight) {
+    box.insertAdjacentHTML("beforeend", m.items.slice(m.at, m.at + MORE_N).map(m.row).join(""));
+    m.at += MORE_N;
+  }
+  if (m.at >= m.items.length) { MORE.delete(box.dataset.more); delete box.dataset.more; }
+}
+document.addEventListener("scroll", e => { const t = e.target; if (t && t.dataset && t.dataset.more) moreFill(t); }, { capture: true, passive: true });
+
 /* match history: every series of both planes, newest first; B-tier is shown, never used by the model */
 function tmHistory(n, cx, rs) {
   const f = TM.hist, list = rs.filter(r => f === "all" || (f === "sa" ? r.t !== "B" : r.t === "B"));
@@ -8107,7 +8128,7 @@ function tmHistory(n, cx, rs) {
       <span class="tm-hs ${r.w ? "won" : "lost"}">${r.sc ? `<b class="${r.w ? "" : "l"}">${esc(a)}</b><i></i><b class="${r.w ? "l" : ""}">${esc(b)}</b>` : `<small>${r.w ? "won" : "lost"}</small>`}</span>
       <span class="tm-he"><span>${esc(r.ev)}</span>${r.env === "lan" ? `<small>LAN</small>` : r.env === "online" ? `<small>Online</small>` : ""}</span></div>`; };
   return `<section class="ho-p tm-hist"><header class="ho-h">${TMI.list}<div><h2>Match history</h2></div>${seg}</header>
-    ${list.length ? `<div class="tm-scroll">${list.map(row).join("")}</div>` : `<p class="empty">No series in the data.</p>`}</section>`;
+    ${list.length ? moreBox("tm-scroll", list, row) : `<p class="empty">No series in the data.</p>`}</section>`;
 }
 
 /* maps: the current pool, the team's record on each (365 days) and how often the veto simulation
@@ -9307,7 +9328,7 @@ function route() {
   const raw = (location.hash || "#home").slice(1);
   let h; try { h = decodeURIComponent(raw); } catch (e) { h = raw; }
   let html, tab = "home";
-  PAIR = null;
+  PAIR = null; MORE.clear();
   if (h === "" || h === "home" || h === "compare") { html = viewHome(); }
   else if (h === "events") { html = viewEvents(); tab = "events"; }
   else if (h === "teams") { html = viewTeams(); tab = "rankings"; }
@@ -9334,14 +9355,14 @@ function route() {
   const homeLike = tab === "home" || h.startsWith("m-") || h.startsWith("t-");
   if (h.startsWith("m-") || h.startsWith("t-")) document.body.dataset.w = "wide";
   document.body.dataset.page = homeLike ? "home" : "";
-  const bars = barState(v);
+  const bars = (location.hash || "#home") === lastBarHash ? barState(v) : null;   // only a same-page glide reads them
   v.innerHTML = html;
   skKeep(v);
   ddEnhance(v);
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); });
+  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); v.querySelectorAll("[data-more]").forEach(moreFill); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v, bars);
   return h;
@@ -9561,11 +9582,9 @@ function go() {
     desk.evOpen = rec.fOpen = false;
     for (const d of document.querySelectorAll("dialog[open]")) d.close();
   }
-  // a new page cross-fades in (View Transitions, ~.18s; the header stays put); the first paint, a
-  // section tab of the same page, reduced motion and browsers without the API swap at once
-  if (newPage && lastHash !== null && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.startViewTransition(() => show(page));
-  } else show(page);
+  // every page swaps at once: a View Transition cross-fade snapshotted the old page and held input for its
+  // .18 s, which read as lag on every click
+  show(page);
 }
 function show(page) {
   const h = route();
