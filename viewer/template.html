@@ -804,9 +804,9 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .tfin .en span { font-size: var(--s-1); color: var(--dim); }
 .plc { font-stretch: 62.5%; font-weight: 800; font-size: 1.75rem; line-height: 1; text-transform: uppercase; text-align: right; white-space: nowrap; }
 /* medal colours for the top three, green for events still running or coming up */
-.plc.p1 { color: #F2C14E; text-shadow: 0 0 18px rgba(242, 193, 78, .35); }
-.plc.p2 { color: #C9D3DC; text-shadow: 0 0 18px rgba(201, 211, 220, .25); }
-.plc.p3 { color: #D08A4E; text-shadow: 0 0 18px rgba(208, 138, 78, .3); }
+.plc.p1 { color: #F2C14E; }
+.plc.p2 { color: #C9D3DC; }
+.plc.p3 { color: #D08A4E; }
 .plc.deep { color: var(--dim); }
 .plc.word { font-size: 1.1rem; color: var(--dim); }
 .plc.word.on { font-size: 1.5rem; color: var(--win); }
@@ -910,8 +910,8 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .cside.b .cbig small { color: var(--t); }
 .clbl { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(228, 238, 236, .82); }
 .ccentre { display: grid; justify-items: center; gap: .5rem; text-align: center; align-self: center; max-width: 12rem; }
-.ccentre .vsword { font-style: italic; font-weight: 900; font-size: clamp(3rem, 6.5vw, 6.5rem); color: var(--text); letter-spacing: -.02em; text-shadow: 0 6px 30px rgba(0, 0, 0, .7); }
-.ccentre .score { font-size: clamp(3rem, 7vw, 5.5rem); font-style: italic; display: flex; gap: .5rem; align-items: baseline; text-shadow: 0 6px 30px rgba(0, 0, 0, .7); }
+.ccentre .vsword { font-style: italic; font-weight: 900; font-size: clamp(3rem, 6.5vw, 6.5rem); color: var(--text); letter-spacing: -.02em; text-shadow: 0 3px 12px rgba(0, 0, 0, .7); }
+.ccentre .score { font-size: clamp(3rem, 7vw, 5.5rem); font-style: italic; display: flex; gap: .5rem; align-items: baseline; text-shadow: 0 3px 12px rgba(0, 0, 0, .7); }
 .ccentre .score .lost { color: var(--dim); }
 .ccentre .chip { background: var(--bg); white-space: normal; }
 .court .cbar { grid-column: 1 / -1; display: grid; gap: .55rem; }
@@ -923,7 +923,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
   /* team 2's colour stays flat (so its side of the striped range matches it) and only
      dims over the last stretch, mirroring team 1's fill which brightens toward the estimate */
   background: linear-gradient(90deg, color-mix(in srgb, var(--t) 92%, #fff) 0 72%, color-mix(in srgb, var(--t) 62%, #0B1518) 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 0 22px -6px color-mix(in srgb, var(--ct) 55%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
 }
 .court .bar .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 70%, #0B1518), var(--ct)); }
 /* the likely range: the same solid team colours as the rest of the bar (team 1 up to
@@ -938,7 +938,7 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 }
 .court .bar .mk {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px;
-  background: #fff; box-shadow: 0 0 0 1px rgba(4, 10, 12, .7), 0 0 8px rgba(255, 255, 255, .85);
+  background: #fff; box-shadow: 0 0 0 1px rgba(4, 10, 12, .7);
   transition: left .9s cubic-bezier(.2, .8, .2, 1);
 }
 @media (prefers-reduced-motion: reduce) { .court .bar .mk { transition: none; } }
@@ -1137,8 +1137,6 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .dv { height: .55rem; }
 .dv::before { top: -.35rem; bottom: -.35rem; background: var(--line2); }
 .dv b { border-radius: 999px; }
-.dv b.pos { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--ct) 70%, transparent); }
-.dv b.neg { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--t) 70%, transparent); }
 .frow .v { font-size: var(--s0); }
 .frow.off .v { font-weight: 400; font-size: var(--s-1); }
 
@@ -1356,7 +1354,6 @@ svg.rchart { cursor: crosshair; touch-action: pan-y; }
 .pc-mid { color: var(--amber); }
 .pc-lo { color: var(--loss); }
 td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
-.board .num.pc-hi, .board .num.pc-mid, .board .num.pc-lo { text-shadow: 0 0 28px color-mix(in srgb, currentColor 25%, transparent); }
 /* home: coming up, as a list of fixtures. One hairline between rows, no boxes. */
 .fxlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 31rem), 1fr)); column-gap: 3rem; }
 .fx { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 2rem; gap: 0 1rem; align-items: start; padding: .8rem 0; border-top: 1px solid var(--line); }
@@ -1579,7 +1576,7 @@ header.top { background: rgba(7, 17, 23, .94); }
   font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .sf-sep { width: 1px; height: .9rem; background: var(--line2); }
 .sf-live { display: inline-flex; align-items: center; gap: .45rem; color: var(--win); }
-.sf-live i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--win); box-shadow: 0 0 8px var(--win); }
+.sf-live i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--win); }
 .sf-tag { margin-left: auto; letter-spacing: .18em; }
 .sf-tos { background: none; border: 0; padding: .2rem 0; font: inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--text);
   cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); }
@@ -1753,8 +1750,8 @@ body[data-page="home"] .page { padding-block: 1.4rem 4rem; }
 .ho-dots { display: flex; gap: .55rem; }
 .ho-dots i { display: grid; justify-items: center; gap: .15rem; font-style: normal; font-size: .62rem; font-weight: 700; color: var(--dim); }
 .ho-dots i b { width: .62rem; height: .62rem; border-radius: 50%; }
-.ho-dots i.W b { background: var(--win); box-shadow: 0 0 8px color-mix(in srgb, var(--win) 70%, transparent); }
-.ho-dots i.L b { background: var(--loss); box-shadow: 0 0 8px color-mix(in srgb, var(--loss) 70%, transparent); }
+.ho-dots i.W b { background: var(--win); }
+.ho-dots i.L b { background: var(--loss); }
 .ho-dots i.W { color: color-mix(in srgb, var(--win) 75%, #fff); }
 .ho-dots i.L { color: color-mix(in srgb, var(--loss) 80%, #fff); }
 .ho-dots i.bt b { background: transparent; box-shadow: none; border: 2px solid; }
@@ -1781,13 +1778,13 @@ body[data-page="home"] .page { padding-block: 1.4rem 4rem; }
 /* the predicted series score in the court's centre (in place of VS), in the court's own type: no plate */
 .ho-psc { display: grid; justify-items: center; gap: .3rem; }
 .ho-psc > span { display: contents; }
-.ho-psc b { display: flex; align-items: baseline; gap: .18em; font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3.4rem, 5.4vw, 5.2rem); line-height: .9; color: var(--text); font-variant-numeric: tabular-nums; text-shadow: 0 6px 30px rgba(0, 0, 0, .7); padding-right: .1em; }
+.ho-psc b { display: flex; align-items: baseline; gap: .18em; font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3.4rem, 5.4vw, 5.2rem); line-height: .9; color: var(--text); font-variant-numeric: tabular-nums; text-shadow: 0 3px 12px rgba(0, 0, 0, .7); padding-right: .1em; }
 .ho-psc b i { font-style: italic; font-weight: 700; font-size: .55em; color: rgba(230, 240, 242, .6); }
 /* each side's number in its team's colour, as the win probabilities */
 /* italic digits overhang their box: pad it so the clipped colour covers the slant */
 .ho-psc .sa, .ho-psc .sb { -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .16em .06em .06em; margin: -.06em -.1em -.06em 0; }
-.ho-psc .sa { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--ct) 70%, #fff)); filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--ct) 45%, transparent)); }
-.ho-psc .sb { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--t) 45%, transparent)); }
+.ho-psc .sa { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--ct) 70%, #fff)); }
+.ho-psc .sb { background-image: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); }
 .ho-psc b { text-shadow: none; }
 .ho-psc small { display: inline-flex; align-items: center; gap: .3rem; height: 1.1rem; font-size: .66rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(230, 240, 242, .8); white-space: nowrap; }
 .ho-psc .rfi .ico { width: .8rem; height: .8rem; fill: none; stroke: var(--amber); stroke-width: 2; }
@@ -1802,7 +1799,7 @@ body[data-page="home"] .page { padding-block: 1.4rem 4rem; }
 /* under the bar: a simulation's label */
 .ho-callrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .9rem; }
 .ho-vsrow { display: flex; align-items: center; justify-content: center; gap: clamp(.8rem, 2.4vw, 2.2rem); }
-.ho-vs { font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3rem, 5vw, 4.6rem); line-height: .9; color: var(--text); text-shadow: 0 6px 30px rgba(0, 0, 0, .7); padding-right: .1em; }
+.ho-vs { font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3rem, 5vw, 4.6rem); line-height: .9; color: var(--text); text-shadow: 0 3px 12px rgba(0, 0, 0, .7); padding-right: .1em; }
 .ho-mid .score { font-stretch: 62.5%; font-style: italic; font-weight: 900; font-size: clamp(3rem, 5vw, 4.4rem); line-height: .9; display: flex; gap: .4rem; }
 .ho-mid .score .lost { color: var(--dim); }
 .ho-arw { display: grid; place-items: center; width: 2.2rem; height: 2.75rem; padding: 0; cursor: pointer; background: none; border: 1px solid transparent; border-radius: 8px; }
@@ -1814,12 +1811,12 @@ body[data-page="home"] .page { padding-block: 1.4rem 4rem; }
 .ho-mid .cbar { width: 100%; }
 .ho-court .bar { width: 100%; height: .95rem; border-radius: 999px; overflow: hidden; margin-top: .25rem;
   background: linear-gradient(90deg, color-mix(in srgb, var(--t) 92%, #fff) 0 72%, color-mix(in srgb, var(--t) 62%, #0B1518) 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 0 22px -6px color-mix(in srgb, var(--ct) 55%, transparent); }
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
 .ho-court .bar .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 70%, #0B1518), var(--ct)); }
 .ho-court .bar .band { border: 0;
   background-image: repeating-linear-gradient(120deg, rgba(4, 10, 12, .3) 0 4px, rgba(255, 255, 255, .07) 4px 5px, transparent 5px 9px),
     linear-gradient(90deg, var(--ct) 0 var(--split, 50%), color-mix(in srgb, var(--t) 92%, #fff) var(--split, 50%) 100%); }
-.ho-court .bar .mk { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(4, 10, 12, .7), 0 0 8px rgba(255, 255, 255, .85); transition: left .9s cubic-bezier(.2, .8, .2, 1); }
+.ho-court .bar .mk { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(4, 10, 12, .7); transition: left .9s cubic-bezier(.2, .8, .2, 1); }
 .ho-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
 .ho-chips .chip { background: rgba(4, 10, 12, .6); }
 .ho-court .empty { color: rgba(230, 240, 242, .8); }
@@ -1905,8 +1902,8 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-frow { display: grid; grid-template-columns: minmax(6rem, 8.5rem) minmax(0, 1fr) 2.9rem; gap: .8rem; align-items: center; font-size: .86rem; padding: .12rem 0; cursor: help; }
 .ho-trk { position: relative; height: .62rem; border-radius: 999px; background: rgba(255, 255, 255, .05); overflow: hidden; }
 .ho-trk b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
-.ho-trk b.a { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 55%, #0A1820), var(--ct)); box-shadow: 0 0 10px -2px var(--ct); }
-.ho-trk b.b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 55%, #0A1820), var(--t)); box-shadow: 0 0 10px -2px var(--t); }
+.ho-trk b.a { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 55%, #0A1820), var(--ct)); }
+.ho-trk b.b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 55%, #0A1820), var(--t)); }
 .ho-fv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ho-fv.a { color: color-mix(in srgb, var(--ct) 82%, #fff); }
 .ho-fv.b { color: color-mix(in srgb, var(--t) 82%, #fff); }
@@ -1953,7 +1950,7 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-rm > .vd i, .ho-rm > .vd svg { width: .95rem; height: .95rem; }
 .ho-rm > .ho-chip.none { color: var(--dim); font-weight: 600; }
 .ho-rm > .ho-chip.live { display: inline-flex; align-items: center; gap: .35rem; color: var(--loss); }
-.ho-rm > .ho-chip.live::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+.ho-rm > .ho-chip.live::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
 .ho-rt { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; column-gap: .6rem; min-width: 0; }
 .ho-rs { display: flex; align-items: center; gap: .55rem; min-width: 0; font-size: .95rem; font-weight: 600; }
 .ho-rs .logo { width: 1.75rem; height: 1.75rem; flex: none; }
@@ -2062,7 +2059,7 @@ header.top { background: rgba(7, 11, 26, .94); }
 .brand:hover .bw span { color: transparent; }
 
 
-/* the court: painted streaks in each team's colour, glowing logos, light slashes beside VS */
+/* the court: painted streaks in each team's colour, light slashes beside VS (no coloured glows) */
 .ho-court { min-height: 16.5rem; border-radius: 10px; }
 .ho-court::before { opacity: 1;
   background:
@@ -2077,21 +2074,20 @@ header.top { background: rgba(7, 11, 26, .94); }
   background:
     radial-gradient(circle at 9% 42%, color-mix(in srgb, var(--ct) 42%, transparent), transparent 22%),
     radial-gradient(circle at 91% 42%, color-mix(in srgb, var(--t) 42%, transparent), transparent 22%); }
-.ho-clogo img, .ho-clogo .logo { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ct) 60%, transparent)) drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
-.ho-side.b .ho-clogo img, .ho-side.b .ho-clogo .logo { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--t) 60%, transparent)) drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
+.ho-clogo img, .ho-clogo .logo { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
 .ho-vsrow { position: relative; }
 .ho-vs { background: linear-gradient(180deg, #fff 30%, #C9D2F0); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .7)); text-shadow: none; }
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .7)); text-shadow: none; }
 /* W / L as small boxed chips */
 .ho-dots { gap: .3rem; }
 .ho-dots i { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 4px; font-size: .74rem; font-weight: 800; }
 .ho-dots i b { display: none; }
 .ho-dots i.W { color: #8FF0C1; background: color-mix(in srgb, var(--win) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--win) 45%, transparent); }
 .ho-dots i.L { color: #FFB1A4; background: color-mix(in srgb, var(--loss) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--loss) 50%, transparent); }
-/* the big numbers lit in each team's colour */
-.ho-side.a .ho-big { background: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--ct) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 20px color-mix(in srgb, var(--ct) 35%, transparent)); }
-.ho-side.b .ho-big { background: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 20px color-mix(in srgb, var(--t) 35%, transparent)); }
-.ho-court .bar { height: 1.05rem; box-shadow: 0 0 22px -6px color-mix(in srgb, var(--ct) 60%, transparent), 0 0 22px -6px color-mix(in srgb, var(--t) 60%, transparent); }
+/* the big numbers tinted in each team's colour */
+.ho-side.a .ho-big { background: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--ct) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.ho-side.b .ho-big { background: linear-gradient(180deg, #fff 15%, color-mix(in srgb, var(--t) 80%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.ho-court .bar { height: 1.05rem; }
 @media (prefers-reduced-motion: no-preference) {
 }
 
@@ -2160,9 +2156,9 @@ html {
 .ho-side.b .ho-clogo::after { background: linear-gradient(200deg, color-mix(in srgb, var(--t) 80%, #fff), transparent 75%); }
 /* series score distribution: bars lit in the winning side's colour, shading by margin */
 .ho-db { height: .7rem; background: rgba(255, 255, 255, .06); }
-.ho-dc.a .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 60%, var(--brand3)), var(--ct)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--ct) 70%, transparent); }
+.ho-dc.a .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 60%, var(--brand3)), var(--ct)); }
 .ho-dc.a + .ho-dc.a .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--ct) 45%, var(--brand2)), color-mix(in srgb, var(--ct) 70%, #fff)); }
-.ho-dc.b .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 55%, var(--brand2)), var(--t)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--t) 70%, transparent); }
+.ho-dc.b .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 55%, var(--brand2)), var(--t)); }
 .ho-dc.b + .ho-dc.b .ho-db b { background: linear-gradient(90deg, color-mix(in srgb, var(--t) 45%, var(--brand1)), color-mix(in srgb, var(--t) 70%, #fff)); }
 /* match page: no team changing; the tournament card sits where Up next does */
 .ho-m .ho-chg { display: none; }
@@ -2662,7 +2658,7 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 .ev-mps { display: grid; gap: .45rem; }
 .ev-mp { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 3.35rem; padding: .4rem .8rem; text-align: left; }
 .ev-mp::before { background: linear-gradient(90deg, rgba(5, 11, 13, .86), rgba(5, 11, 13, .35)); }
-.ev-mp[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px -6px rgba(47, 212, 162, .7); }
+.ev-mp[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
 .ev-maps { grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); }
 .ev-mpt { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; min-height: 0; }
 .ev-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
@@ -2705,7 +2701,7 @@ a.ev-r:hover { background: var(--raise); }
 .ev-st small { max-width: 100%; font-size: .72rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-st .vd { min-width: 0; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
 .ev-live { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--loss); }
-.ev-live::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+.ev-live::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
 /* standings: the group / Swiss table in the home page's ranking rows; the prize ladder beside it */
 .nm { display: flex; align-items: center; gap: .55rem; min-width: 0; font-weight: 600; color: var(--text); }
 .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2836,7 +2832,7 @@ a.ev-cr:hover { background: var(--raise); }
 .evrows { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
 .evr { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); overflow: hidden; }
 .evr:hover { border-color: color-mix(in srgb, var(--acc) 40%, var(--line2)); }
-.evr.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 20px -6px rgba(47, 212, 162, .55); }
+.evr.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
 .evr > button { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; min-width: 0; padding: .45rem .2rem .45rem .45rem;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tz-th { align-self: stretch; min-height: 5.2rem; border-radius: 5px; display: grid; place-items: center; }
@@ -3992,7 +3988,7 @@ a.mk-play:hover .n { text-decoration: underline; }
   padding: .6rem .85rem .75rem; min-width: 0; }
 .mpt::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(6, 14, 19, .55) 0%, rgba(6, 14, 19, .78) 55%, rgba(6, 14, 19, .94) 100%); }
-.mpt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--wc); box-shadow: 0 0 12px var(--wc); }
+.mpt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--wc); }
 .mpt-i { grid-area: i; align-self: start; display: flex; align-items: center; gap: .4rem; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(228, 238, 236, .7); }
 .mpt-i i { font-style: normal; padding: .05rem .35rem; border-radius: 3px; background: rgba(255, 255, 255, .12); color: var(--text); letter-spacing: .08em; }
 .mpt-n { font-size: clamp(1.15rem, 1.6vw, 1.45rem); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; line-height: 1;
@@ -4000,7 +3996,7 @@ a.mk-play:hover .n { text-decoration: underline; }
 .mpt-s { grid-area: s; display: flex; align-items: center; gap: .5rem; }
 .mpt-s .logo { width: 1.4rem; height: 1.4rem; flex: none; }
 .mpt-s b { font-stretch: 62.5%; font-style: italic; font-weight: 800; font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.mpt-s b.w { color: color-mix(in srgb, var(--wc) 55%, #fff); text-shadow: 0 0 14px color-mix(in srgb, var(--wc) 45%, transparent); }
+.mpt-s b.w { color: color-mix(in srgb, var(--wc) 55%, #fff); }
 .mpt-s b.l { color: rgba(228, 238, 236, .45); }
 .mpt-s em { font-style: normal; color: rgba(228, 238, 236, .35); font-weight: 700; }
 @media (max-width: 760px) { .mpl { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); }
@@ -4803,12 +4799,14 @@ function vdFor(pred, bo) {
    one team 1, fetched the first time a view asks and kept for the visit. The page keeps inline only
    the calls a list needs at first paint (a match with no stored call). pairCode is the one reader:
    -> the coded call, null (no such pair, or its file failed), or undefined (its file is on its way). */
-const PAIRS = { got: {}, wait: {} };
-function pairFile(url) {
+const PAIRS = { got: {}, wait: {}, loud: {} };
+// quiet: a prefetch (pairWarm) that never redraws the page when it lands, unless a view asks for the same file meanwhile
+function pairFile(url, quiet) {
   if (url in PAIRS.got) return PAIRS.got[url];
+  if (!quiet) PAIRS.loud[url] = 1;
   if (!PAIRS.wait[url]) PAIRS.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     PAIRS.got[url] = j && typeof j === "object" ? j : null; delete PAIRS.wait[url];
-    if (/^#?(home|compare)?$|^#e-/.test(location.hash)) rerender();   // the pages that show a pair's call
+    if (PAIRS.loud[url] && /^#?(home|compare)?$|^#e-/.test(location.hash)) rerender();   // the pages that show a pair's call
   });
   return undefined;
 }
@@ -4827,6 +4825,20 @@ function pairReady(ev, a) {
   const ix = DATA.pshard;
   return PAIRS.wait[`${PAIR_DIR}/${ix.v}/${ev ? `e/${ev}/` : ""}${T[a].slug}.json`] || Promise.resolve();
 }
+// Warm on intent (below): fetch, quietly, the files matchupPred(e, a, b) will read, in its order: the
+// tournament's file for team 1, then today's when that file lacks the pair. Nothing for an inline pair.
+function pairWarm(ev, a, b) {
+  const ix = DATA.pshard, k = `${a}|${b}`;
+  if (!ix || !T[a] || !T[b] || a === b) return;
+  const file = g => `${PAIR_DIR}/${ix.v}/${g ? `e/${g}/` : ""}${T[a].slug}.json`;
+  const today = () => { if (!DATA.pairs[k] && ix.p.includes(a)) pairFile(file(null), true); };
+  if (!ev) return today();
+  if ((DATA.epairs[ev] || {})[k]) return;
+  if (!(ix.e[ev] || []).includes(a)) return today();
+  const u = file(ev), f = pairFile(u, true);
+  if (f === undefined) PAIRS.wait[u].then(() => { if (!(PAIRS.got[u] || {})[b]) today(); });
+  else if (!(f || {})[b]) today();
+}
 // the tournament's own grid first (stand-ins, its map pool), else today's: undefined while a file loads
 function matchupPred(e, a, b) {
   const ec = e ? pairCode(e.slug, a, b) : null;
@@ -4838,6 +4850,41 @@ function matchupPred(e, a, b) {
   }
   const c = pairCode(null, a, b);
   return c === undefined ? undefined : decode(c);
+}
+/* Lazy stores beside the page (viewer/build_viewer.py lazy_files), the matchup grids' pattern: files in a
+   content-hashed folder, an index in DATA naming the files that exist (DATA.h2hix, DATA.vdix), one reader
+   each that answers loaded, absent or still loading. A file is fetched once per visit, never at first paint;
+   a failed one reads as absent, so its view shows its usual no-data state. */
+const LAZY = { got: {}, wait: {} };
+function lazyFile(url) {
+  if (url in LAZY.got) return LAZY.got[url];
+  if (!LAZY.wait[url]) LAZY.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    LAZY.got[url] = j && typeof j === "object" ? j : null; delete LAZY.wait[url];
+    // the matchup tabs that read these files (Home, a match page, a tournament's Matchup tab)
+    if (/^#?(home|compare)?$|^#[em]-/.test(location.hash) && ["h2h", "analytics", "veto"].includes(desk.tab)) rerender();
+  });
+  return undefined;
+}
+// head-to-head meetings, newest first (build_viewer h2h_shards: one file per team, every pair it is in):
+// -> the list ([] when the two never met), null (its file failed) or undefined (its file is on its way).
+// Either team's file answers, so a pair costs one fetch: b's when it is already in, else a's.
+function h2hOf(a, b) {
+  const ix = DATA.h2hix;
+  if (!ix || !T[a] || !T[b] || !ix.t.includes(a) || !ix.t.includes(b)) return [];   // no file: they never met
+  const url = t => `h2h/${ix.v}/${T[t].slug}.json`, fb = LAZY.got[url(b)];
+  if (fb) return fb[a] || [];
+  const f = lazyFile(url(a));
+  return f === undefined ? undefined : f ? f[b] || [] : null;
+}
+// a finished match's pick / ban chances (build_viewer vd_shards: one file per tournament): true while the file
+// loads; once it is in, the chances go back on the match's own call (m.pred.vd) as built; a failed file leaves none
+function vdWait(m) {
+  const ix = DATA.vdix, c = m && m.pred;
+  if (!ix || !c || c.vd || !m.finished || !ix.e.includes(m.ev)) return false;
+  const f = lazyFile(`vd/${ix.v}/${m.ev}.json`);
+  if (f === undefined) return true;
+  if (f && f[m.id]) c.vd = f[m.id];
+  return false;
 }
 
 /* ---------------- event helpers ---------------- */
@@ -5204,7 +5251,9 @@ function poolCompare(a, b, pool) {
 }
 
 function h2hList(a, b) {
-  const list = (DATA.h2h[[a, b].sort().join("|")] || []).slice(0, 30);
+  const got = h2hOf(a, b);
+  if (got === undefined) return `<div class="panel h2h-p"><h2>Head-to-head</h2>${linesSk("Loading the meetings…")}</div>`;
+  const list = (got || []).slice(0, 30);
   const aw = list.filter(x => x.winner === a).length, bw = list.length - aw;
   if (!list.length) return `<div class="panel h2h-p"><h2>Head-to-head</h2><p class="empty">These two have not met in the data.</p></div>`;
   // every row reads left = ${a}, right = ${b}: the winner bright, the loser dimmed, the score between them
@@ -5899,6 +5948,11 @@ function hoBody(pred, a, b, o, bo) {
   // the tab body is the one box: no second panel inside it, and the map spotlight takes the room that is left
   // a finished series: the maps it was played on fill this tab; the overview keeps the simulated veto like any pre-match page
   if (desk.tab === "veto" && o.played) return `<section class="vt-tab rs-tab"><header class="ho-h">${HI.veto}<div><h2>Results <small>tap a map for CT and T halves</small></h2></div></header>${o.played}</section>`;
+  // a finished match's pick / ban chances live in its tournament's vd/ file (vdWait), put back on its call when in
+  if (desk.tab === "veto" && pred && o.vm) {
+    if (vdWait(o.vm)) return `<section class="vt-tab"><header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2></div></header>${linesSk("Loading the veto…")}</section>`;
+    pred.vd = pred.vd || o.vm.pred.vd || null;
+  }
   if (desk.tab === "veto") return pred ? `<section class="vt-tab"><header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>${vetoFor(pred, bo) ? "choose a map to see who it suits" : ""}</small></h2></div></header>${vetoBody(pred, a, b, bo)}</section>` : none;
   // a finished series (match page): its recap takes the simulated veto's place; The Read stays the pre-match read
   const top = o.recap || (pred ? hoVeto(pred, a, b, bo) : "");
@@ -5914,7 +5968,7 @@ function viewHome() {
   if (isFeat) {
     pred = decode(m.pred);
     const e = EV_BY[m.ev];
-    o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: recentLive(m), rf: m.rf, rs: m.rs };
+    o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: recentLive(m), rf: m.rf, rs: m.rs, vm: m };
   } else {
     // a pair with a real upcoming match shows that match's official call, as the featured match does
     const fx = fixtureOf(desk.a, desk.b);
@@ -7265,10 +7319,11 @@ function evTeams(e) {
 }
 
 // The pair picked on Build a matchup (both teams rated, never the same team): the two best by Elo to start
-function evPair(e) {
+// peek: the same pair on a copy, nothing stored (a warm on hover must not pick for the visitor)
+function evPair(e, peek) {
   const list = evTeamsList(e).filter(t => T[t]);
   if (list.length < 2) return null;
-  const s = evPick[e.slug] = evPick[e.slug] || {};
+  const s = peek ? { ...evPick[e.slug] } : (evPick[e.slug] = evPick[e.slug] || {});
   // first visit: the match the court was showing (live, latest or next), so opening the tab keeps the pair
   if (!s.a && !s.b) { const f = evFeatured(evMs(e)); if (f && T[f.t1] && T[f.t2]) { s.a = f.t1; s.b = f.t2; } }
   if (!s.a || !list.includes(s.a)) s.a = list[0];
@@ -7758,7 +7813,7 @@ function viewMatch(id) {
   const ended = m.finished && m.maps.length > 0, recap = ended && pred ? recapPanel(m, pred) : "";
   const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo, !!recap),
     recap, played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null },
-    mk: mktEntry(m) ? { m, pred, bo, ent: mktEntry(m) } : null };
+    mk: mktEntry(m) ? { m, pred, bo, ent: mktEntry(m) } : null, vm: m };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
   // the breadcrumb rides at the right of the title row, so the page lines up with Home exactly
   return `${pageHead(`${shortName(a)} vs ${shortName(b)}`, `<nav class="crumb" aria-label="Breadcrumb"><a href="#events">Tournaments</a><span>/</span><a href="#e-${e.slug}">${esc(e.name)}</a><span>/</span><span>${esc(m.stage)}</span></nav>`)}
@@ -7829,8 +7884,9 @@ function ctxLoad(key, url, quiet) {   // quiet: as simLoad
   });
 }
 /* Warm on intent: when the pointer rests on, a finger touches or the keyboard focuses a team link, an
-   Events or tournament link, or a team in Home's chooser, fetch the file that page or pair will need, so it opens without the
-   placeholder. One file per intent, each fetched once per visit; nothing before the visitor acts
+   Events or tournament link, a tournament's Matchup tab or swap, or a team in the chooser (Home's or a
+   Matchup tab's), fetch the file that page or pair will need (ctx, sim or the matchup grid, pairWarm), so
+   it opens without the placeholder. Each file fetched once per visit; nothing before the visitor acts
    (first paint makes no fetch), nothing with Data Saver on. The files are the same ones, only sooner. */
 (() => {
   const thrifty = () => !!(navigator.connection && navigator.connection.saveData);
@@ -7845,14 +7901,30 @@ function ctxLoad(key, url, quiet) {   // quiet: as simLoad
       return;
     }
     // the Events page and a tournament page read the context index (B-tier events, team links)
-    if (e.target.closest('a[href="#events"], a[href^="#e-"]')) { ctxLoad("idx", "ctx/index.json", true); return; }
+    const ea = e.target.closest('a[href="#events"], a[href^="#e-"]');
+    if (ea) {
+      ctxLoad("idx", "ctx/index.json", true);
+      // a tournament's Matchup tab: the grid file for the pair it will open on (evPair, peeked, stores nothing)
+      const mu = ea.getAttribute("href").match(/^#e-([a-z0-9-]+)\.matchup$/), ev = mu && EV_BY[mu[1]];
+      const s = ev && evPair(ev, true);
+      if (s) pairWarm(ev.slug, s.a, s.b);
+      return;
+    }
+    const sw = e.target.closest("[data-eswap]");   // the Matchup tab's swap: the other team becomes team 1
+    if (sw) { const ev = EV_BY[sw.dataset.eswap], s = ev && evPair(ev, true); if (s) pairWarm(ev.slug, s.b, s.a); return; }
     const pk = e.target.closest("#tDlg .pick[data-dpick]");
-    if (pk && !chooseEv()) {   // Home's simulation for the pair this pick would make: team 1's file, as viewHome reads it
-      const t = pk.dataset.dpick, P = choosePair(), one = dlgSide === "a" ? t : P.a, two = dlgSide === "a" ? P.b : t;
-      if (!one || !two || one === two || fixtureOf(one, two)) return;
+    if (pk) {   // the pair this pick would make, as the click handler makes it (picking the other side's team swaps)
+      const t = pk.dataset.dpick, P = choosePair(), ev = chooseEv();
+      if (!P || t === P[dlgSide]) return;
+      const [one, two] = dlgSide === "a" ? [t, t !== P.b ? P.b : P.a] : t !== P.a ? [P.a, t] : [P.b, P.a];
+      if (!one || !two || one === two) return;
+      if (ev) { pairWarm(ev, one, two); return; }   // a tournament's Matchup tab: its grid, as evMatchup reads it
+      if (fixtureOf(one, two)) return;
+      // Home's simulation: team 1's file, as viewHome reads it; the S/A grid when the simulator's files failed
       simLoad("idx", "sim/index.json", true);
       const st = simTeam(one);
       if (st) simLoad(st.s, `sim/teams/${st.s}.json`, true);
+      if (SIM.got.idx === null || (simIdx() && !st) || (st && SIM.got[st.s] === null)) pairWarm(null, one, two);
     }
   };
   for (const ev of ["pointerover", "focusin", "touchstart"]) document.addEventListener(ev, warm, { passive: true, capture: true });
@@ -8477,7 +8549,7 @@ function teamTable(calls) {
   </section>`;
 }
 
-function viewRecord(sub = "") {
+function viewRecord(sub = "", tabOnly = false) {
   const calls = callLog();
   if (!calls.length) return `<div class="recpg">${pageHead("Stats")}<section class="panel"><h2>Stats</h2><p class="empty">No finished matches with a model call in this snapshot yet. Calls appear here as soon as results come in.</p></section></div>`;
   const n = calls.length, hits = calls.filter(c => c.hit).length;
@@ -8525,6 +8597,7 @@ function viewRecord(sub = "") {
     <section class="panel rec-season" id="rec-tours"><h2>Through the season</h2>${timeChart(calls)}
       ${tours}</section>
   </div>`;
+  if (tabOnly) return body;   // recFit rebuilds only the tab box when its page sizes change
   return `<div class="recpg">
   ${pageHead("Stats")}
   <section class="board" aria-label="Headline numbers">
@@ -8751,11 +8824,14 @@ function mxResRow(m) {
    screen fills down to the footer, a short one pages sooner. */
 let MX_ROWS = 8;
 const MX_ROWS_MIN = 6, MX_ROWS_MAX = 40;
+// the last list built (its arguments), so mxFit can rebuild just the list when the slot count changes
+let MX_LAST = null;
 function mxDayHead(d, n) {
   const o = dObj(d), w = dayWord(d);
   return `<div class="mc-dh"><b>${WDL[o.getUTCDay()]}, ${MON[o.getUTCMonth()]} ${o.getUTCDate()}, ${o.getUTCFullYear()}</b>${/^To/.test(w) ? `<span class="mc-tw">${w}</span>` : ""}<em>${n} ${n === 1 ? "match" : "matches"}</em></div>`;
 }
 function mxPaged(days, row, scope, padCls, noun = "matches") {
+  MX_LAST = [days, row, scope, padCls, noun];
   const R = MX_ROWS, pages = [];
   let cur = [];
   const close = () => { if (cur.length) pages.push(cur); cur = []; };
@@ -9261,7 +9337,7 @@ function anReasons(x, y, sx, sy, px, bo, rfY, pool) {
     return d >= .15 ? [2 + d * 6, `Stronger on ${m}: won ${tcPct(vx.w, vx.n)} of ${vx.n} maps, against ${tcPct(vy.w, vy.n)} of ${vy.n} for ${Y}.`] : null;
   }).filter(Boolean).sort((p, q) => q[0] - p[0]).slice(0, 2);
   out.push(...edges);
-  const h = DATA.h2h[[x, y].sort().join("|")] || [], hx = h.filter(r => r.winner === x).length;
+  const h = h2hOf(x, y) || [], hx = h.filter(r => r.winner === x).length;
   if (h.length && hx > h.length - hx) out.push([3 + (2 * hx - h.length) / 2, `Leads the head-to-head ${hx}-${h.length - hx} over their meetings in the data.`]);
   else if (h.length && h[0].winner === x) out.push([3, `Won the last meeting (${h[0].event}, ${fmtDate(h[0].date)}).`]);
   const tot = TC_SL.reduce((a2, [k]) => a2 + (sx.sl[k] || 0), 0);
@@ -9312,6 +9388,7 @@ function anBody(pred, a, b, o, bo, pool) {
   const k = AN_SUBS.some(([x]) => x === desk.anSub) ? desk.anSub : "why";
   const nav = `<nav class="an-tabs" aria-label="Analytics sections">${AN_SUBS.map(([x, l]) => `<button type="button" data-ansub="${x}" class="${k === x ? "on" : ""}"${k === x ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</nav>`;
   const body = k === "past" ? `<div class="grid2 an-2">${anPast(a, sa, "an-a")}${anPast(b, sb, "an-b")}</div>`
+    : h2hOf(a, b) === undefined ? linesSk("Loading the matchup…")   // the reasons read the head-to-head file
     : `${note}${anWhy(pred, a, b, sa, sb, o, bo, pool)}<div class="grid2 an-2">${anScores(pred, a, b, sa, sb)}${pred ? hoFactors(pred, a, b) : ""}</div>`;
   return `${nav}<div class="an-sec an-${k}">${body}</div>`;
 }
@@ -9459,7 +9536,20 @@ function hoFitRes() {
   }
   const ft = r.querySelector(".ho-rf");
   const lim = r.getBoundingClientRect().bottom - parseFloat(getComputedStyle(r).paddingBottom || 0) - (ft ? ft.offsetHeight : 0);
-  rows.forEach(x => { if (x.getBoundingClientRect().bottom > lim + 1) x.hidden = true; });
+  // One layout: read every box first, then hide. A hidden row (display: none in a grid panel with
+  // align-content: start and one uniform gap) lifts every later row, in its panel and in any panel
+  // below it (the event rail), by its own height plus one gap: the distance from the bottom of the box
+  // before it to its own bottom. Simulating that from the measured boxes hides the same rows as
+  // re-measuring each row after hiding the ones before it, without a layout per row.
+  const box = rows.map(x => x.getBoundingClientRect());
+  const prev = rows.map((x, i) => x.previousElementSibling ? x.previousElementSibling.getBoundingClientRect().bottom : box[i].top);
+  let up = 0;
+  const hide = rows.map((x, i) => {
+    if (box[i].bottom - up <= lim + 1) return false;
+    up += box[i].bottom - prev[i];
+    return true;
+  });
+  rows.forEach((x, i) => { if (hide[i]) x.hidden = true; });
 }
 addEventListener("resize", () => { hoFitRes(); footFit(); });
 // #view's min-height (CSS) reads the measured header and footer heights, so a short page ends exactly at the
@@ -9495,16 +9585,23 @@ function mxFit() {
   const below = (db.parentElement.querySelector(".mc-ft")?.offsetHeight || 0) + ($("#siteFoot")?.offsetHeight || 0) + 24;
   const avail = window.innerHeight - (db.getBoundingClientRect().top + window.scrollY) - below;
   const rows = Math.max(MX_ROWS_MIN, Math.min(MX_ROWS_MAX, Math.floor(avail / slot)));
-  if (rows !== MX_ROWS) { MX_ROWS = rows; rerender(); }
+  if (rows === MX_ROWS) return;
+  MX_ROWS = rows;
+  // only the list and its pager depend on the slot count (nothing above it moves): rebuild those in place
+  // instead of the whole page, which re-ran route() and a second full layout on the first visit
+  const ft = db.nextElementSibling;
+  if (MX_LAST && ft && ft.classList.contains("mc-ft")) { ft.remove(); db.outerHTML = mxPaged(...MX_LAST); }
+  else rerender();
 }
 // Stats: the tab box reaches down to the site footer (desktop; 36rem is the CSS fallback), and the call log
 // and team table take as many rows as fit it. Re-renders only when a page size changes; phones stack.
-function recFit() {
+function recFit(depth = 0) {
   const box = document.querySelector(".rec-tab");
   if (!box) return;
   if (matchMedia("(max-width: 1100px)").matches) { box.style.height = ""; return; }
   const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
-  box.style.height = `${Math.max(560, innerHeight - (box.getBoundingClientRect().top + scrollY) - foot - pad - 2)}px`;
+  const want = `${Math.max(560, innerHeight - (box.getBoundingClientRect().top + scrollY) - foot - pad - 2)}px`;
+  if (box.style.height !== want) box.style.height = want;
   let again = false;
   const t3 = !!document.querySelector(".rec-t3");   // the lists follow the team table there (below)
   const lim = { evPage: [3, 20], lb: [10, 20], cards: [10, 20], page: t3 ? [10, 20] : [5, 30] };
@@ -9521,7 +9618,16 @@ function recFit() {
     const n = Math.max(10, Math.min(20, TRACK.page));
     for (const k of ["page", "lb", "cards"]) if (TRACK[k] !== n) { TRACK[k] = n; again = true; }
   }
-  if (again) rerender();
+  if (!again) return;
+  // only the tab box depends on the page sizes: rebuild its panels in place (the box keeps its height) instead
+  // of the whole page, which re-ran route() and a second full layout on the first visit; then fit once more
+  const t = document.createElement("template");
+  t.innerHTML = viewRecord((location.hash.split(".")[1] || ""), true);
+  const nb = t.content.firstElementChild;
+  if (!nb || nb.className !== box.className) { rerender(); return; }
+  box.replaceChildren(...nb.childNodes);
+  ddEnhance(box);
+  if (depth < 2) recFit(depth + 1);
 }
 let recFitT = 0;
 addEventListener("resize", () => { clearTimeout(recFitT); recFitT = setTimeout(recFit, 150); });
@@ -9529,6 +9635,9 @@ let mxFitT = 0;
 addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxFit, 150); });
 // rows measure taller before the web font arrives: fit again once it has
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
+// the first visit to Stats or Matches built the call tables (both cached for the visit) inside the click:
+// build them once the browser is idle after first paint instead (no fetch, same values)
+(window.requestIdleCallback || (f => setTimeout(f, 2000)))(() => { callLog(); mxRecord(); }, { timeout: 5000 });
 
 let lastHash = null;
 // Every screen sends its own page view: a second team, match, player or event

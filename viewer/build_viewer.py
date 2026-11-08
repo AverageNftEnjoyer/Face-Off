@@ -1328,6 +1328,77 @@ def pair_shards(data, out_dir):
     return {"version": ver, "files": files, "bytes": total, "largest": largest}
 
 
+H2H_DIR = "h2h"   # head-to-head meetings, one file per team, next to the page
+VD_DIR = "vd"     # finished matches' pick / ban chances, one file per tournament, next to the page
+LAZY_MAX = 500 * 1024   # no lazy file past this (CLAUDE.md, "Build for scale")
+
+
+def lazy_files(out_dir, folder, files):
+    """Write `files` ({file name: object}) to <folder>/<v>/<name>.json beside the page, <v> a hash
+    of their content (a cached file never pairs with another page), and remove older versions.
+    Fails the build when a file passes LAZY_MAX. -> {"version", "files", "bytes", "largest"}."""
+    raw = {k: json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode("utf-8") for k, v in files.items()}
+    h = hashlib.sha1()
+    for k in sorted(raw):
+        h.update(k.encode("utf-8") + b"\0" + raw[k] + b"\0")
+    ver = h.hexdigest()[:12]
+    root = os.path.join(out_dir, folder)
+    os.makedirs(os.path.join(root, ver), exist_ok=True)
+    for old in os.listdir(root):
+        if old != ver:
+            shutil.rmtree(os.path.join(root, old), ignore_errors=True)
+    for k, b in raw.items():
+        if len(b) > LAZY_MAX:
+            raise SystemExit(f"{folder}/{ver}/{k}.json is {len(b) // 1024} KB, over {LAZY_MAX // 1024} KB: shard it finer")
+        with open(os.path.join(root, ver, f"{k}.json"), "wb") as f:
+            f.write(b)
+    sizes = [len(b) for b in raw.values()]
+    return {"version": ver, "files": len(sizes), "bytes": sum(sizes), "largest": max(sizes, default=0)}
+
+
+def h2h_shards(data, out_dir):
+    """Move the head-to-head meetings (DATA.h2h, {"A|B" sorted: [meeting, newest first]}) out of
+    the page: only the matchup's Head-to-head and Analytics tabs read them, after a click. Each
+    team's file h2h/<v>/<team slug>.json is {opponent: meetings} for every pair it is in (a pair
+    sits in both teams' files, so one file answers any pair of that team). DATA.h2hix = {"v",
+    "t": [teams with a file]}; the page reads them through one accessor (template h2hOf).
+    Growth: per pair that has met (grows with the square of the team count), capped at the last
+    30 meetings each; a file holds one team's own pairs (opponents met x 30 rows x ~110 bytes),
+    ~5-40 KB today. Run after pair_shards (showcase_pairs reads DATA.h2h). Changes how the
+    meetings are served, never a value. -> lazy_files' stats."""
+    h2h, teams = data.pop("h2h", None) or {}, data["teams"]
+    by = defaultdict(dict)
+    for k, rows in h2h.items():
+        a, b = k.split("|", 1)
+        by[a][b] = rows
+        by[b][a] = rows
+    if any(t not in teams for t in by):
+        raise SystemExit("a head-to-head pair names a team without a page slug")
+    st = lazy_files(out_dir, H2H_DIR, {teams[t]["slug"]: by[t] for t in sorted(by)})
+    data["h2hix"] = {"v": st["version"], "t": sorted(by)}
+    return st
+
+
+def vd_shards(data, out_dir):
+    """Move a finished match's pick / ban chances (its call's "vd", build_viewer.vd_encode) out of
+    the page: only the matchup's Veto tab reads them (template vdFor), and a finished match shows
+    that tab only after a click. One file per tournament, vd/<v>/<event slug>.json = {match id: vd};
+    DATA.vdix = {"v", "e": [event slugs with a file]}; the page reads them through one accessor
+    (template vdWait). Unfinished matches keep theirs inline (Home's court and the Matches list
+    open on them). Growth: per finished match (~1 KB each), one file per finished tournament
+    (~10-130 KB, the largest a 100-match Major); the index grows by one slug per tournament.
+    Changes how the chances are served, never a value. -> lazy_files' stats."""
+    files = {}
+    for e in data["events"]:
+        for m in e["matches"]:
+            c = m.get("pred")
+            if m.get("finished") and c and c.get("vd"):
+                files.setdefault(e["slug"], {})[m["id"]] = c.pop("vd")
+    st = lazy_files(out_dir, VD_DIR, files)
+    data["vdix"] = {"v": st["version"], "e": sorted(files)}
+    return st
+
+
 def live_origin(local):
     """The engine origin the Market tab calls (FACEOFF_LIVE_ORIGIN), "" when unset (the tab then shows
     its no-data state). Anything but LIVE_ORIGIN (or a localhost port in a local build) fails the build:
@@ -1484,6 +1555,8 @@ def main(out_path):
     og = og_tags(imw.url(OG_CARD) if os.path.exists(os.path.join(ROOT, OG_CARD)) else None)
     pruned = imw.prune()
     shards = pair_shards(data, out_dir)
+    h2st = h2h_shards(data, out_dir)    # after pair_shards: Home's example matchups read DATA.h2h
+    vdst = vd_shards(data, out_dir)
     local = os.path.basename(out_dir) != "public"
     live = live_origin(local)
     data["mkt"] = market_index(events, market_rows(), live)
@@ -1527,7 +1600,10 @@ def main(out_path):
           f"{len(html.encode('utf-8')) // 1024} KB (data {len(blob.encode('utf-8')) // 1024} KB); "
           f"{len(imw.names)} images in {IMG_DIR}/ ({imw.bytes // 1024} KB, {pruned} stale removed); "
           f"matchup grids in {PAIR_DIR}/{shards['version']}/: {shards['files']} files, "
-          f"{shards['bytes'] // 1024} KB, largest {shards['largest'] // 1024} KB")
+          f"{shards['bytes'] // 1024} KB, largest {shards['largest'] // 1024} KB; "
+          f"head-to-head in {H2H_DIR}/{h2st['version']}/: {h2st['files']} files, {h2st['bytes'] // 1024} KB, "
+          f"largest {h2st['largest'] // 1024} KB; veto chances in {VD_DIR}/{vdst['version']}/: "
+          f"{vdst['files']} files, {vdst['bytes'] // 1024} KB, largest {vdst['largest'] // 1024} KB")
     # form guardrails: never silent (docs/fixes/fix-form-windows.md)
     lines = guardrail_lines(events, bundle["data_through"])
     gha = bool(os.environ.get("GITHUB_ACTIONS"))
