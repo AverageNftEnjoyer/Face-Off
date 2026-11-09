@@ -59,7 +59,7 @@ class Base(unittest.TestCase):
 
     def run_(self, llm, env=None, now=NOW, extra=()):
         return S.main(["--bundle", self.b, "--out", self.out, "--log", self.log, *extra], now=now, llm=llm,
-                      env=env or {"OPENAI_API_KEY": "sk-test"})
+                      env={"FACEOFF_LLM_PROVIDER": "openai", **(env or {"OPENAI_API_KEY": "sk-test"})})
 
     def store(self):
         with open(self.out, encoding="utf-8") as f:

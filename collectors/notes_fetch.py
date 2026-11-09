@@ -65,9 +65,20 @@ news), so roughly 20k input and 3k output tokens:
              about once per 3-day window, ~$2-3.5/month) or a larger budget
              are the levers.
 
+Provider: FACEOFF_LLM_PROVIDER (collectors/llm_provider.py, shared with
+notes_summarize; default groq). Only openai (set explicitly) has the web_search
+tool these facts need: under groq no call is made, every team is deferred
+("provider groq has no web search", the TTL ledger kept) and the run exits 0.
+
+Quota stop: an OpenAI HTTP 429 insufficient_quota (or another billing code in
+QUOTA_CODES) or a 401 / 403 is never retried (QuotaError): no further call this
+run, the teams not yet answered are deferred (asked next run), the manifest
+records `quota_stop`, one line is printed, and it is not a failure (exit 0). A
+rate-limit 429 keeps its backoff (LLM_BACKOFF, Retry-After).
+
 Exit policy:
   0  run finished (facts may be empty: no fixtures, all cached, nothing
-     found, budget reached).
+     found, budget reached, quota stop, a provider without web search).
   1  more than 50% of attempted teams failed (LLM / network error, output
      that is not JSON) and at least min(FAIL_MIN, attempted) failed; the good
      facts and the manifest are still written. A failed team is not marked
@@ -112,6 +123,10 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 import netsafe  # noqa: E402
 
 import notes_facts as nf  # noqa: E402
+import llm_provider  # noqa: E402
+
+if __name__ == "__main__":     # run as a script: `import notes_fetch` (llm_provider, notes_summarize) is this module,
+    sys.modules.setdefault("notes_fetch", sys.modules[__name__])   # so FetchError / QuotaError are one class
 
 # ---- pricing: ESTIMATES, verify against https://openai.com/api/pricing -----
 # (USD, gpt-5-nano list prices as last known by hand. Cached-input discounts
@@ -159,6 +174,24 @@ FIXTURES = os.path.join(paths.ROOT, "tests", "fixtures", "notes_fetch")
 
 class FetchError(Exception):
     """A team's call failed (counted against the 50% rule)."""
+
+
+class QuotaError(FetchError):
+    """The provider will refuse every further call this run: out of credits (HTTP 429
+    insufficient_quota), a billing or auth refusal (401 / 403), or a free tier's daily cap.
+    Never retried; the job stops calling, records it and exits 0 (the page keeps its
+    rule-written text). A rate-limit 429 is not this: it keeps its backoff."""
+
+
+def is_quota(e):
+    """True for an error that stops the run's calls: QuotaError, or llm_freetier's QuotaExhausted
+    (a FetchError of its own, raised on a free tier's daily cap)."""
+    return isinstance(e, QuotaError) or any(c.__name__ == "QuotaExhausted" for c in type(e).__mro__)
+
+
+# OpenAI error codes / types that no retry can fix this run (a 429 with one of these is not a rate limit)
+QUOTA_CODES = {"insufficient_quota", "billing_hard_limit_reached", "billing_not_active", "account_deactivated"}
+QUOTA_STOP_REASON = "provider quota or key refused"
 
 
 # ---- structured-output schema (one per team) -------------------------------
@@ -293,16 +326,26 @@ def parse_response(resp):
 
 
 _KEYLIKE = re.compile(r"sk-[A-Za-z0-9*_.\-]{4,}")
+# the free-tier providers' key shapes (Groq gsk_..., Google AIza...), in case an error quotes one
+_KEYLIKE_FREE = re.compile(r"\bgsk_[A-Za-z0-9*_\-]{4,}|\bAIza[A-Za-z0-9*_\-]{8,}")
 
 
 def redact(text, key=None):
     """Scrub the API key, and anything shaped like an OpenAI key (OpenAI's own
-    error messages quote a masked one), from text bound for the manifest, the
-    log line, stdout or a GitHub issue: the manifest is committed in public."""
+    error messages quote a masked one) or a Groq / Google key, from text bound for
+    the manifest, the log line, stdout or a GitHub issue: the manifest is committed
+    in public."""
     text = str(text)
     if key:
         text = text.replace(key, "[redacted]")
-    return _KEYLIKE.sub("sk-[redacted]", text)
+    return _KEYLIKE_FREE.sub("[redacted]", _KEYLIKE.sub("sk-[redacted]", text))
+
+
+def _say_stop(job, line, env):
+    """The one clear line of a quota stop (a ::warning:: annotation in GitHub Actions too)."""
+    print(f"{job}: STOP {line}", file=sys.stderr)
+    if env.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{job}: {line}")
 
 
 # ---- LLM transports --------------------------------------------------------
@@ -322,11 +365,18 @@ class LiveLLM:
                                   timeout=self.timeout, max_bytes=API_MAX_BYTES) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                detail = ""
+                detail, codes = "", set()
                 try:
-                    detail = json.loads(e.read(64 * 1024).decode("utf-8")).get("error", {}).get("message", "")
+                    err = json.loads(e.read(64 * 1024).decode("utf-8")).get("error", {})
+                    detail = str(err.get("message") or "")
+                    codes = {str(err.get(k) or "") for k in ("code", "type")}
                 except Exception:
                     pass
+                if e.code in (401, 403) or (e.code == 429 and codes & QUOTA_CODES):
+                    # out of credits, billing off, or the key refused: every further call would fail too
+                    why = "/".join(sorted(codes & QUOTA_CODES))
+                    raise QuotaError(redact(f"OpenAI HTTP {e.code}{' ' + why if why else ''}: {detail[:160]}",
+                                            self.key))
                 if e.code == 400:
                     bad = next((p for p in OPTIONAL_PARAMS if p in detail and p not in dropped), None)
                     if bad:      # the model does not take this optional knob: ask again without it
@@ -731,6 +781,9 @@ def run_unit(unit, ctx):
     """One team -> result dict. Raises nothing: failures are recorded."""
     res = {"unit": unit, "facts": [], "rejected": [], "error": None, "usage": None, "called": False,
            "deferred": None, "form_missing": []}
+    if ctx["quota"].is_set():      # the provider refused a call this run: ask again next run
+        res["deferred"] = QUOTA_STOP_REASON
+        return res
     reserved = ctx["budget"].reserve()
     if reserved is None:
         res["deferred"] = BUDGET_REASON
@@ -751,7 +804,12 @@ def run_unit(unit, ctx):
         got = {f["player"] for f in ff}
         res["form_missing"] = [p for p in unit["players"] if p not in got]   # bundle names: safe to publish
     except FetchError as e:
-        res["error"] = str(e)
+        if is_quota(e):            # not a failure: no further call this run, the team is asked next run
+            ctx["quota"].set()
+            ctx.setdefault("quota_reason", str(e.args[0] if e.args else e))
+            res["deferred"] = QUOTA_STOP_REASON
+        else:
+            res["error"] = str(e)
     except Exception as e:      # per-team isolation: one failure never stops the others
         res["error"] = f"{type(e).__name__}: {e}"
     finally:
@@ -810,14 +868,21 @@ def main(argv=None, now=None, llm=None, env=None):
     observed_at = nf.fmt_ts(now)
     as_of = date.fromisoformat(a.as_of) if a.as_of else now.date()
     strict = a.strict or bool(env.get("CI") or env.get("GITHUB_ACTIONS"))
+    try:
+        provider = llm_provider.choose(env)       # FACEOFF_LLM_PROVIDER, read in one place for both jobs
+    except llm_provider.ProviderError as e:
+        print(f"notes_fetch: {e}", file=sys.stderr)
+        return 1
+    searches_ok = llm_provider.can_search(provider) or a.dry_run or llm is not None
     model = env.get("FACEOFF_NOTES_MODEL") or DEFAULT_MODEL
-    if model not in PRICES:
+    if searches_ok and model not in PRICES:
         print(f"notes_fetch: FACEOFF_NOTES_MODEL={model!r} has no price in PRICES ({', '.join(PRICES)}): "
               "refusing to run, so the budget is never computed at another model's price", file=sys.stderr)
         return 1
     log_path = a.log or os.path.join(os.path.dirname(os.path.abspath(a.manifest)), LOG_NAME)
     mode = "dry-run" if a.dry_run else "live"
-    key = env.get("OPENAI_API_KEY")
+    key_name = llm_provider.key_env(provider)
+    key = env.get(key_name)
 
     try:
         budget_limit = float(env.get("FACEOFF_NOTES_BUDGET_USD") or DEFAULT_BUDGET_USD)
@@ -855,7 +920,7 @@ def main(argv=None, now=None, llm=None, env=None):
                     refresh=(lambda: spend.others(observed_at[:7])) if spend.on else None)
     if spend.on and db_spent is None:
         budget.halt()           # the month's spend is unknown: spend nothing
-    manifest = {"run_at": observed_at, "mode": mode, "model": model, "as_of": as_of.isoformat(),
+    manifest = {"run_at": observed_at, "mode": mode, "provider": provider, "model": model, "as_of": as_of.isoformat(),
                 "scope_days": a.scope_days, "ttl_hours": a.ttl_hours,
                 "scope_teams": [t for t, _, _ in sc], "error": None, "warnings": [],
                 "pricing_estimate": {"note": "ESTIMATES: verify against https://openai.com/api/pricing",
@@ -872,7 +937,7 @@ def main(argv=None, now=None, llm=None, env=None):
         try:
             _write(a.manifest, redact(dumps(manifest), key))
             summary = {k: manifest.get(k) for k in (
-                "run_at", "mode", "model", "as_of", "error", "exit_code", "llm_calls",
+                "run_at", "mode", "provider", "model", "quota_stop", "as_of", "error", "exit_code", "llm_calls",
                 "input_tokens", "output_tokens", "web_search_calls", "est_cost_usd", "cache_hits",
                 "cache_hit_rate", "units_attempted", "units_failed", "units_deferred", "facts_written",
                 "store_changed")}
@@ -889,8 +954,23 @@ def main(argv=None, now=None, llm=None, env=None):
             return 2
         return code
 
+    if not searches_ok:
+        # the facts come only from web search: a provider without it is not asked at all. Every team is
+        # deferred (not failed), the TTL ledger is kept, the run exits 0; the summaries still run.
+        try:
+            prev_checked = (_read_json(a.manifest) or {}).get("checked") or {}
+        except (OSError, ValueError):
+            prev_checked = {}
+        reason = f"provider {provider} has no web search"
+        manifest.update({"units_planned": 0, "units_attempted": 0, "units_failed": 0, "llm_calls": 0,
+                         "units_deferred": len(sc), "deferred": [{"team": t, "reason": reason} for t, _, _ in sc],
+                         "checked": prev_checked if isinstance(prev_checked, dict) else {}, "est_cost_usd": 0.0})
+        manifest["warnings"].append(f"{reason}: web facts deferred, no calls made")
+        print(f"notes_fetch: {reason} (FACEOFF_LLM_PROVIDER): {len(sc)} teams deferred, no calls made; "
+              "the notes keep their current facts", file=sys.stderr)
+        return finish(0)
     if not a.dry_run and llm is None and not key:
-        msg = "OPENAI_API_KEY is not set: no facts can be fetched"
+        msg = f"{key_name} is not set: no facts can be fetched"
         if strict:
             manifest["error"] = msg
             print(f"notes_fetch: ERROR {msg} (strict / CI mode)", file=sys.stderr)
@@ -932,7 +1012,7 @@ def main(argv=None, now=None, llm=None, env=None):
             manifest["error"] = f"fixtures unreadable: {e}"
             return finish(1)
         llm = RecordedLLM(fx.get("llm") or {}, as_of)
-    llm = llm or LiveLLM(key)
+    llm = llm or (LiveLLM(key) if provider == "openai" else llm_provider.make(provider, key))
 
     # plan: one unit per team, soonest fixture first
     units, hits = [], 0
@@ -947,7 +1027,7 @@ def main(argv=None, now=None, llm=None, env=None):
     deferred = [{"team": u["team"], "reason": f"--max-calls {cap}"} for u in units[cap:]]
 
     ctx = {"model": model, "as_of": as_of, "observed_at": observed_at, "teams": teams, "names": names,
-           "llm": llm, "budget": budget, "spend": spend}
+           "llm": llm, "budget": budget, "spend": spend, "quota": threading.Event()}
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.concurrency)) as ex:
         results = list(ex.map(lambda u: run_unit(u, ctx), todo))   # map keeps the plan order
 
@@ -955,10 +1035,10 @@ def main(argv=None, now=None, llm=None, env=None):
     tok_in = tok_out = searches = calls = 0
     for r in results:
         u = r["unit"]
+        calls += r["called"]
         if r["deferred"]:
             deferred.append({"team": u["team"], "reason": r["deferred"]})
             continue
-        calls += r["called"]
         if r["usage"]:
             tok_in += r["usage"]["input_tokens"]
             tok_out += r["usage"]["output_tokens"]
@@ -1014,6 +1094,13 @@ def main(argv=None, now=None, llm=None, env=None):
                 f"or a larger FACEOFF_NOTES_BUDGET_USD")
         manifest["warnings"].append(line)
         print(f"notes_fetch: {line}", file=sys.stderr)
+    if ctx["quota"].is_set():
+        n = sum(1 for d in deferred if d["reason"] == QUOTA_STOP_REASON)
+        manifest["quota_stop"] = {"provider": provider, "reason": redact(ctx.get("quota_reason") or "", key)}
+        line = (f"{provider} refused the call ({manifest['quota_stop']['reason']}): no further calls this run, "
+                f"{n} teams deferred; the notes keep their current facts")
+        manifest["warnings"].append(line)
+        _say_stop("notes_fetch", line, env)
     code = 0
     if attempted and n_failed >= min(FAIL_MIN, attempted) and n_failed / attempted > FAIL_RATIO:
         manifest["error"] = f"{n_failed} of {attempted} teams failed (> {int(FAIL_RATIO * 100)}%)"

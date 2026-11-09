@@ -77,6 +77,8 @@ jobs:
         id: reads
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq (default) | openai (collectors/llm_provider.py)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # Groq free plan; unset = no call, exit 0
           FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
           FACEOFF_SUMMARY_BUDGET_USD: ${{ inputs.budget || vars.FACEOFF_SUMMARY_BUDGET_USD }}
           DAYS: ${{ inputs.days }}

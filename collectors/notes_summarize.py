@@ -48,9 +48,23 @@ COST (estimates; verify against OpenAI's pricing page)
   FACEOFF_SUMMARY_MODEL picks another model (the price constants below are for
   the default).
 
-KEY
-  OPENAI_API_KEY (the GitHub Actions secret), sent only to api.openai.com
-  through notes_fetch.LiveLLM, which scrubs it from every error text.
+KEY AND PROVIDER
+  FACEOFF_LLM_PROVIDER (collectors/llm_provider.py, shared with notes_fetch): groq, the default
+  (GROQ_API_KEY; collectors/llm_freetier.GroqLLM, its free plan, priced at $0: each call still an
+  llm_spend row and the dollar cap does not hold it back; FACEOFF_GROQ_MODEL or its default
+  model), or openai when named explicitly (OPENAI_API_KEY; notes_fetch.LiveLLM, api.openai.com
+  only, the key scrubbed from every error text; FACEOFF_SUMMARY_MODEL). An unset GROQ_API_KEY
+  makes no call and exits 0. GROQ'S LIMITS (llm_provider.LIMITS: 8,000 tokens a minute counting
+  the prompt plus the max tokens asked for, 30 requests a minute): each call asks for at most
+  2,500 output tokens fitted to its prompt, low reasoning; a prompt too large to fit is skipped
+  (`deferred_size`), and calls are paced under the limits, at most FACEOFF_LLM_MAX_WAIT_S
+  (default llm_provider.MAX_WAIT_S, 300) seconds of waiting a run (then `deferred_pace`, written
+  next run). A ~6k-token prompt + its max tokens is most of a minute's 8,000: about one call a
+  minute, so a run of N calls spends roughly N - 1 minutes of Actions time asleep.
+  QUOTA STOP: when the provider refuses a call for good (OpenAI 429 insufficient_quota, 401 /
+  403, a free tier's daily cap: notes_fetch.QuotaError) no further call is made this run, the
+  stop is recorded in the log line (`quota_stop`, `deferred_quota`), one line is printed and the
+  run exits 0: the page shows its rule-written text until the next run.
 
 VOICE (PROMPT_VERSION 5): a human analyst telling the matchup's story: a pre-match read
 is a 4-12 word take on the top storyline, 3-5 sentences (60-120 words) that open on it
@@ -89,6 +103,7 @@ import paths  # noqa: E402
 import notes as NT  # noqa: E402
 import notes_facts as NF  # noqa: E402
 import notes_fetch as NFX  # noqa: E402
+import llm_provider  # noqa: E402
 
 SCHEMA = 1
 OUT = os.path.join(paths.DATA, "notes_summaries.json")
@@ -920,7 +935,9 @@ def scheduled(bundle, as_of, days=SCOPE_DAYS):
                 yield m, e
 
 
-def cost(u, model=DEFAULT_SUMMARY_MODEL):
+def cost(u, model=DEFAULT_SUMMARY_MODEL, free=False):
+    if free:            # a free-tier provider: the ledger still gets a row per call, at $0
+        return 0.0
     pin, pout = NFX.PRICES[model]
     return round(u.get("input_tokens", 0) / 1e6 * pin + u.get("output_tokens", 0) / 1e6 * pout, 4)
 
@@ -949,18 +966,37 @@ def main(argv=None, now=None, llm=None, env=None):
     except (OSError, ValueError) as e:
         print(f"notes_summarize: cannot read the bundle {a.bundle} ({e})", file=sys.stderr)
         return 1
-    key = env.get("OPENAI_API_KEY")
+    try:
+        provider = llm_provider.choose(env)       # FACEOFF_LLM_PROVIDER, read in one place for both jobs
+    except llm_provider.ProviderError as e:
+        print(f"notes_summarize: {e}", file=sys.stderr)
+        return 1
+    free = llm_provider.is_free(provider)
+    key_name = llm_provider.key_env(provider)
+    key = env.get(key_name)
     strict = bool(env.get("CI") or env.get("GITHUB_ACTIONS"))
     if not key and not a.dry_run and llm is None:
-        print("notes_summarize: OPENAI_API_KEY is not set: no summaries written", file=sys.stderr)
+        if free:        # a free tier not set up yet: no call, not a red run (the page keeps its rule-written text)
+            NFX._say_stop("notes_summarize", f"{key_name} is not set: no calls made, no summaries written", env)
+            return 0
+        print(f"notes_summarize: {key_name} is not set: no summaries written", file=sys.stderr)
         return 1 if strict else 0
+    model = env.get("FACEOFF_SUMMARY_MODEL") or DEFAULT_SUMMARY_MODEL
+    if free:
+        # a free tier picks its own model (FACEOFF_GROQ_MODEL or its default): record that one
+        try:
+            if llm is None and not a.dry_run:
+                llm = llm_provider.make(provider, key)
+            model = getattr(llm, "model", None) or llm_provider.default_model(provider) or provider
+        except (llm_provider.ProviderError, NFX.FetchError) as e:
+            print(f"notes_summarize: {NFX.redact(e.args[0] if e.args else e, key)}", file=sys.stderr)
+            return 1
     try:
         limit = float(env.get("FACEOFF_SUMMARY_BUDGET_USD") or DEFAULT_BUDGET_USD)
     except ValueError:
         print("notes_summarize: FACEOFF_SUMMARY_BUDGET_USD is not a number", file=sys.stderr)
         return 1
-    model = env.get("FACEOFF_SUMMARY_MODEL") or DEFAULT_SUMMARY_MODEL
-    if model not in NFX.PRICES:
+    if not free and model not in NFX.PRICES:
         print(f"notes_summarize: FACEOFF_SUMMARY_MODEL={model!r} has no price in notes_fetch.PRICES "
               f"({', '.join(NFX.PRICES)}): refusing to run, so the budget is never computed at another "
               "model's price", file=sys.stderr)
@@ -970,24 +1006,35 @@ def main(argv=None, now=None, llm=None, env=None):
     if refusal:
         print(f"notes_summarize: ERROR {refusal}", file=sys.stderr)
         return 1
-    spend = NFX.SpendLedger("notes_summarize", mode, run_at, model, env)
+    # the ledger row names the provider of a free-tier call (its model ids are not OpenAI's)
+    spend = NFX.SpendLedger("notes_summarize", mode, run_at, f"{provider}/{model}" if free else model, env)
     db_spent = spend.month_spent(run_at[:7])
     # the higher of the two records: the database cannot lose a line, the log covers runs before it
     spent = max(NFX.month_spent(a.log, run_at[:7], mode), db_spent or 0.0)
     halted = spend.on and db_spent is None          # the month's spend is unknown: spend nothing
-    worst = cost({"input_tokens": WORST_INPUT_TOKENS, "output_tokens": MAX_OUTPUT_TOKENS}, model)
+    worst = cost({"input_tokens": WORST_INPUT_TOKENS, "output_tokens": MAX_OUTPUT_TOKENS}, model, free)
     known = known_words(bundle)
     if llm is None:
         llm = (lambda k, body: {"status": "completed", "usage": {"input_tokens": 2500, "output_tokens": 600},
                                 "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(
                                     {"headline": "Dry run", "summary": "Dry run: no model was called."})}]}]}
-               ) if a.dry_run else NFX.LiveLLM(key)
+               ) if a.dry_run else None
+    if llm is None:
+        llm = NFX.LiveLLM(key)          # openai (a free tier's transport is made above)
     store = NFX._read_json(a.out) or {"schema": SCHEMA, "updated_at": None, "summaries": {}, "recaps": {}}
     books = {"why": store.get("summaries") or {}, "recap": store.get("recaps") or {}}
     as_of = date.fromisoformat(bundle["data"]["as_of"])
-    stats = {"run_at": run_at, "mode": mode, "model": model, "scheduled": 0, "recaps_due": 0, "skipped_fresh": 0,
+    stats = {"run_at": run_at, "mode": mode, "provider": provider, "model": model, "scheduled": 0, "recaps_due": 0, "skipped_fresh": 0,
              "llm_calls": 0, "written": 0, "rejected": [], "failed": [], "deferred_budget": 0,
-             "input_tokens": 0, "output_tokens": 0}
+             "input_tokens": 0, "output_tokens": 0, "quota_stop": None, "deferred_quota": 0,
+             "deferred_size": 0, "deferred_pace": 0}
+    lim = llm_provider.limits(provider)
+    # a provider with per-minute limits (groq): requests paced under them, live runs only
+    try:        # FACEOFF_LLM_MAX_WAIT_S: most seconds a run sleeps for pacing (each one an Actions second)
+        max_wait = float(env.get("FACEOFF_LLM_MAX_WAIT_S") or llm_provider.MAX_WAIT_S)
+    except ValueError:
+        max_wait = llm_provider.MAX_WAIT_S
+    pacer = llm_provider.Pacer(lim["tpm"], lim["rpm"], max_wait=max_wait) if lim and not a.dry_run else None
     jobs = []
     for m, ev in sorted(scheduled(bundle, as_of, a.days), key=lambda x: (x[0].get("day") or "", x[0]["id"])):
         stats["scheduled"] += 1
@@ -1011,13 +1058,16 @@ def main(argv=None, now=None, llm=None, env=None):
                     now - NF.parse_ts(old["generated_at"]) < timedelta(hours=REWRITE_HOURS))):
             stats["skipped_fresh"] += 1
             continue
+        if stats["quota_stop"]:          # the provider refused a call: none more this run
+            stats["deferred_quota"] += 1
+            continue
         if stats["llm_calls"] >= a.max_calls:
             break
         if spend.on and not halted:       # other runs' spend, read now (docs/security/11)
             others = spend.others(run_at[:7])
             halted = others is None
             spent = max(spent, others or 0.0)
-        if halted or spent + run_cost + worst > limit + 1e-9:
+        if halted or (not free and spent + run_cost + worst > limit + 1e-9):
             stats["deferred_budget"] += 1
             continue
         body = {"model": model, "instructions": system, "store": False,
@@ -1025,19 +1075,34 @@ def main(argv=None, now=None, llm=None, env=None):
                 "max_output_tokens": MAX_OUTPUT_TOKENS,
                 "text": {"format": {"type": "json_schema", "name": f"{kind}_summary",
                                     "schema": OUT_SCHEMA if kind == "why" else RECAP_SCHEMA, "strict": True}}}
-        if model.startswith(("gpt-5", "o")):
+        if not free and model.startswith(("gpt-5", "o")):
             body["reasoning"] = {"effort": REASONING_EFFORT}
+        if lim:
+            # prompt + max tokens must fit the per-minute limit, or the request is refused (Groq: 413)
+            prompt = llm_provider.prompt_tokens(body)
+            body["max_output_tokens"] = llm_provider.output_tokens(provider, prompt)
+            if body["max_output_tokens"] is None:
+                stats["deferred_size"] += 1
+                continue
+            body["reasoning"] = {"effort": lim["effort"]}
+            if pacer and not pacer.wait(prompt + body["max_output_tokens"]):
+                stats["deferred_pace"] += 1      # the run's pacing wait is spent: next run
+                continue
         stats["llm_calls"] += 1
         try:
             out, u = NFX.parse_response(llm(f"{kind}|{m['id']}", body))
         except NFX.FetchError as e:
             u = e.args[1] if len(e.args) > 1 and isinstance(e.args[1], dict) else {}
-            run_cost += cost(u, model)
-            halted = halted or not spend.record(u, cost(u, model))
+            run_cost += cost(u, model, free)
+            halted = halted or not spend.record(u, cost(u, model, free))
+            if NFX.is_quota(e):     # out of credits / daily cap / key refused: stop, not a failure
+                stats["quota_stop"] = {"provider": provider, "kind": kind, "match": m["id"],
+                                       "reason": NFX.redact(e.args[0], key)}
+                continue
             stats["failed"].append({"kind": kind, "match": m["id"], "reason": NFX.redact(e.args[0], key)})
             continue
-        run_cost += cost(u, model)
-        halted = halted or not spend.record(u, cost(u, model))
+        run_cost += cost(u, model, free)
+        halted = halted or not spend.record(u, cost(u, model, free))
         stats["input_tokens"] += u.get("input_tokens", 0)
         stats["output_tokens"] += u.get("output_tokens", 0)
         errs = [] if a.dry_run else checker(out, inp, known)
@@ -1070,13 +1135,22 @@ def main(argv=None, now=None, llm=None, env=None):
         stats["spend_ledger_error"] = NFX.redact(spend.error, key)
         print(f"notes_summarize: WARNING {stats['spend_ledger_error']}; no further calls this run", file=sys.stderr)
     stats["budget"] = {"limit_usd": limit, "spent_month_usd": round(spent + run_cost, 4)}
+    if pacer:
+        stats["paced_wait_s"] = round(pacer.waited, 1)
+    if stats["quota_stop"]:
+        NFX._say_stop("notes_summarize", f"{provider} refused the call ({stats['quota_stop']['reason']}): no "
+                      f"further calls this run, {stats['deferred_quota']} reads / recaps deferred; the page keeps "
+                      "its rule-written text", env)
     # one line per run; lines older than NFX.LOG_KEEP_MONTHS are pruned (the budget reads this month)
     NFX.append_log(a.log, NFX.redact(json.dumps(stats, sort_keys=True, ensure_ascii=False, separators=(",", ":")),
                                      key), run_at[:7])
-    print(f"notes_summarize [{mode}]: {stats['scheduled']} scheduled, {stats['recaps_due']} recaps due, "
+    print(f"notes_summarize [{mode}, {provider}]: {stats['scheduled']} scheduled, {stats['recaps_due']} recaps due, "
           f"{stats['skipped_fresh']} unchanged, "
           f"{stats['llm_calls']} calls, {stats['written']} written, {len(stats['rejected'])} rejected, "
-          f"{len(stats['failed'])} failed, {stats['deferred_budget']} over budget; ~${stats['est_cost_usd']:.4f} "
+          f"{len(stats['failed'])} failed, {stats['deferred_budget']} over budget"
+          + (f", {stats['deferred_size']} too large / {stats['deferred_pace']} paced to the next run"
+             f" ({stats.get('paced_wait_s', 0)} s waited)" if lim else "")
+          + f"; ~${stats['est_cost_usd']:.4f} "
           f"(month ${stats['budget']['spent_month_usd']:.4f} of ${limit:.2f})")
     called = stats["llm_calls"]
     return 1 if strict and called >= 3 and len(stats["failed"]) * 2 > called else 0

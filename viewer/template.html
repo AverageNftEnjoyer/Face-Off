@@ -5629,17 +5629,17 @@ function showPair(i) { [desk.a, desk.b] = SHOWCASE[i]; desk.feat = null; }
 // show a scheduled match on the desk, in its real format (the format buttons stay free to change)
 function loadMatch(m) { desk.a = m.t1; desk.b = m.t2; desk.feat = m.id; desk.bo = [1, 3, 5].includes(m.bo) ? m.bo : 3; desk.spot = null; }
 function homeMatchup() {
-  const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
-  const tomorrow = daysBefore(today > DATA.as_of ? today : DATA.as_of, -1);
+  const now = Date.now();
   const all = Object.values(MATCH).filter(m => m.t1 && m.t2 && m.pred && T[m.t1] && T[m.t2]);
   const live = all.find(recentLive);
   if (live) { loadMatch(live); return; }
-  // a start more than 3 hours gone with no result is a match the data has not caught up on, not the next one
-  const soon = all.filter(m => !m.finished && m.day && m.day >= daysBefore(DATA.as_of, 1) && m.day <= tomorrow
+  // the next scheduled match, however far off (the Up next card's match), so Home never opens on an example
+  // while a real one is coming; a start more than 3 hours gone with no result is one the data has not caught up on
+  const soon = all.filter(m => !m.finished && m.day && m.day >= daysBefore(DATA.as_of, 1)
       && !(m.when && Date.parse(m.when) < now - 3 * 36e5))
     .sort((x, y) => ((x.day || "") + (x.when || "")).localeCompare((y.day || "") + (y.when || "")))[0];
   if (soon) { loadMatch(soon); return; }
-  // nothing live or due: the first of Home's example matchups (DATA.showcase, calls inline, so no fetch)
+  // nothing live or scheduled: the first of Home's example matchups (DATA.showcase, calls inline, so no fetch)
   if (SHOWCASE.length) { showPair(0); return; }
   const ok = n => CMP_NAMES.includes(n);
   let [a, b] = HOME_PAIR;
@@ -7542,110 +7542,351 @@ function whyModel(pred, a, b, bo) {
     : `A win for ${dog} would count as a real upset.`;
   return { fav, dog, text: t.trim() };
 }
-// the plain-text read, from the bundle alone (no notes API): what the page's numbers do not say. Used
-// until an AI read of the current prompt version exists for the match.
+// the cautions under the rule-written read: thin data, roster flags, low map coverage
 const plainText = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 function whyFacts(pred, a, b, m) {
-  const story = [], caution = [];
-  const rec5 = t => { const r = ((T[t] || {}).results || []).slice(0, 5); return r.length >= 3 ? [r.filter(x => x.won).length, r.length] : null; };
-  const ra = rec5(a), rb = rec5(b);
-  if (ra && rb) story.push(`${shortName(a)} won ${ra[0]} of their last ${ra[1]} series, ${shortName(b)} ${rb[0]} of their last ${rb[1]}.`);
-  const day = m && m.day;
-  for (const t of [a, b]) {
-    const last = (((T[t] || {}).results || [])[0] || {}).date;
-    const gap = day && last ? dayDiff(last, day) : null;
-    if (gap != null && gap >= 21) story.push(`${shortName(t)} have not played an S/A series in ${gap} days, so expect some rust.`);
-    else if (gap != null && gap <= 1) story.push(`${shortName(t)} are on a very short turnaround.`);
-  }
-  for (const [t, side] of [[a, "a"], [b, "b"]]) {
-    const s = m && m.rs && m.rs[side];
-    if (!s) continue;
-    if (s.t && s.t[0] <= 3) story.push(`${shortName(t)}'s current five has played ${s.t[0] ? `only ${s.t[0]} series` : "no series"} together.`);
-    else if (s.c && s.d != null && s.d <= 45) story.push(`${shortName(t)} changed their lineup ${s.d} days before this match.`);
-  }
-  for (const h of [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])]) caution.push(plainText(h));
-  return { story, caution };
-}
-// everything else, from the fact sheet and the simulated veto: context, not counted
-function whyContext(pred, a, b, sheet) {
-  const out = [];
-  if (pred && pred.maps && pred.map_p) {
-    const favA = pred.map_p.filter(x => x > 0.55).length, favB = pred.map_p.filter(x => x < 0.45).length;
-    out.push(favA > favB ? `the simulated veto lands mostly on maps that suit ${a}` : favB > favA ? `the simulated veto lands mostly on maps that suit ${b}` : `the simulated veto leaves the maps fairly even`);
-  }
-  if (sheet) for (const [t, sh] of [[a, sheet.a], [b, sheet.b]]) {
-    if (!sh) continue;
-    const L = sh.last, f = sh.form, r = sh.roster;
-    if (L && L.days <= 1) out.push(`${t} played just a day ago`);
-    else if (L && L.days <= 4) out.push(`${t} have had a short turnaround since their last match`);
-    else if (L && L.days >= 21) out.push(`${t} have not played an official match in weeks and may be rusty`);
-    if (sh.load && sh.load.d14 >= 8) out.push(`${t} are on a heavy schedule`);
-    if (f && f.streak.n >= 3) out.push(`${t} are on a ${f.streak.result === "W" ? "winning" : "losing"} run`);
-    if (r && r.days_together != null) {
-      if (r.days_together <= 45) out.push(`${t} are playing with a new five that has had little time together`);
-      else if (r.days_together >= 365) out.push(`${t}'s five has been together for over a year`);
-      else if (r.days_together >= 180) out.push(`${t} have a settled roster`);
-    }
-    if (r && r.stand_ins && r.stand_ins.length) out.push(`${t} fielded a stand-in in their latest lineup`);
-    for (const p of sh.players || []) {
-      if (p.delta >= 0.1) out.push(`${p.player} of ${t} is in strong individual form`);
-      else if (p.delta <= -0.1) out.push(`${p.player} of ${t} is in a cold spell`);
-    }
-  }
-  const h = sheet && sheet.h2h;
-  if (h && h.meetings) {
-    const wa = h.record[a], wb = h.record[b], last = h.recent[0];
-    out.push(wa === wb ? `across all their meetings in the data the record is even` : `across all their meetings in the data, ${wa > wb ? a : b} have the upper hand`);
-    if (last) out.push(`${last.winner} won the most recent one`);
-  } else if (h) out.push(`the two have not met before in the data`);
-  return out;
+  const caution = [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])].map(plainText);
+  return { caution };
 }
 /* Post-match recap at the top of a finished match's Notes tab: the AI-written one
    (collectors/notes_summarize.py, NOTES.recap; house style: cause first, map by map, the model
    check, what's next) when there is one, else a rule-based recap from the same match data. */
+/* Rule-written text: what a visitor reads when the match has no AI text (NOTES.recap / NOTES.sum),
+   which is now most matches. Same shape as collectors/notes_summarize.py asks the AI for (a read:
+   headline, summary, what decides it, the underdog's way through; a recap: headline, the cause, map
+   by map, the model check, what's next), built only for the match on screen from the page's own
+   data as known before it was played: the call (pred.fx factor inputs, pred.mr map records, the
+   simulated veto), the season's maps in MATCH, the event's own matches and T[t].results. No fetches.
+   Phrasings vary with the match id (the same text on every visit); a sentence whose data is missing
+   is left out, never replaced by a vague one. */
+const rwHash = s => Array.from(String(s)).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 17);
+const rwPick = (id, slot, xs) => { const ok = xs.filter(Boolean); return ok.length ? ok[rwHash(`${id}|${slot}`) % ok.length] : ""; };
+const rwAt = x => { const t = x.when ? Date.parse(x.when) : NaN; return isNaN(t) ? Date.parse(`${x.day}T12:00:00Z`) : t; };
+const rwOrder = (x, m) => x.when && m.when ? rwAt(x) - rwAt(m) : x.day < m.day ? -1 : x.day > m.day ? 1 : 0;
+const rwBefore = (x, m) => x.id !== m.id && rwOrder(x, m) < 0;
+const rwAfter = (x, m) => x.id !== m.id && rwOrder(x, m) > 0;
+// "Falcons's" -> "Falcons'", "a 8-4" -> "an 8-4"
+const rwTidy = t => String(t).replace(/(\w)([sS])'s\b/g, "$1$2'").replace(/\b([Aa]) (8|11|18|80)(?=\D|$)/g, "$1n $2");
+const rwScore = (x, t) => x.t1 === t ? `${x.w1}-${x.w2}` : `${x.w2}-${x.w1}`;
+// a stage worth naming in a sentence ("the semifinal"); group and Swiss rounds read badly, so none
+const rwStage = s => /final|quarterfinal|third-place|round of \d/i.test(s || "") ? String(s).charAt(0).toLowerCase() + String(s).slice(1) : "";
+// one team going into a match: its S/A results, its last 12 season maps (overtimes), its run at this
+// event and whether the event is in its home country, all from before the match
+function rwTeam(t, m, e) {
+  const day = m.day || DATA.as_of;
+  const res = ((T[t] || {}).results || []).filter(r => r.date && r.date < day);
+  const maps = [], ser = [];
+  for (const x of Object.values(MATCH)) {
+    if (!x.finished || !x.maps || (x.t1 !== t && x.t2 !== t) || !rwBefore(x, m)) continue;
+    if (x.w1 !== x.w2) ser.push(x);
+    x.maps.forEach((mp, i) => { if (mp.w) maps.push({ at: rwAt(x), i, won: (mp.w === 1) === (x.t1 === t), ot: mp.ot > 0 }); });
+  }
+  const last = maps.sort((p, q) => q.at - p.at || q.i - p.i).slice(0, 12), ot = last.filter(x => x.ot);
+  const run = ((e && e.matches) || []).filter(x => x.finished && x.w1 !== x.w2 && (x.t1 === t || x.t2 === t) && rwBefore(x, m))
+    .sort((p, q) => rwAt(p) - rwAt(q));
+  const won = x => winnerOf(x) === t, end = run[run.length - 1];
+  // the series streak over the season's tournament pages (same-day series in order, unlike T.results)
+  ser.sort((p, q) => rwAt(q) - rwAt(p));
+  let n = 0; while (n < ser.length && won(ser[n]) === won(ser[0])) n++;
+  const s0 = ser[0], o0 = s0 && (s0.t1 === t ? s0.t2 : s0.t1);
+  let rn = 0; while (rn < run.length && won(run[run.length - 1 - rn]) === won(end)) rn++;
+  const loc = (T[t] || {}).location;
+  return { t, S: shortName(t), streak: s0 ? { won: won(s0), n, last: { score: rwScore(s0, t), opp: o0, event: (EV_BY[s0.ev] || {}).name } } : null,
+    rest: res.length ? dayDiff(res[0].date, day) : null, lastDay: res.length ? res[0].date : null,
+    maps: last.length, otN: ot.length, otW: ot.filter(x => x.won).length, otL: ot.filter(x => !x.won).length,
+    run: run.length ? { sw: run.filter(won).length, sl: run.filter(x => !won(x)).length, n: rn, won: won(end), last: end,
+      mw: run.reduce((s, x) => s + (x.t1 === t ? x.w1 : x.w2), 0), ml: run.reduce((s, x) => s + (x.t1 === t ? x.w2 : x.w1), 0) } : null,
+    home: !!(e && loc && e.country && loc === e.country && e.type !== "Online" && !/online/i.test(m.stage || "")) };
+}
+// a team's 90-day record on a map as [won, played], from the call's own day
+const rwRec = (pred, t, mp) => { const r = mapRec(pred, t, mp); return r ? [Math.round(r[0] * r[1]), r[1]] : null; };
+/* The post-match recap from the match data: {head, paras}, or null when no map has a winner. */
 function recapRule(m, pred, a, b) {
-  const W = m.w1 > m.w2 ? a : b, L = W === a ? b : a, pc = x => `${(x * 100).toFixed(1)}%`;
-  const fav = pred.p >= 0.5 ? a : b, pf = Math.max(pred.p, 1 - pred.p), upset = fav !== W;
-  const exp = pred.maps || [], score = mp => mp.w === 1 ? `${mp.s1}-${mp.s2}` : `${mp.s2}-${mp.s1}`;
-  const side = mp => { const sd = mp.w === 1 ? mp.side1 : mp.side2; if (!sd) return null;
-    return sd.ct >= sd.t ? ["CT", sd.ct] : ["T", sd.t]; };
-  const maps = m.maps.filter(mp => mp.s1 != null);
-  const blow = maps.map(mp => ({ mp, d: Math.abs(mp.s1 - mp.s2) })).sort((x, y) => y.d - x.d)[0];
-  const off = maps.find(mp => !exp.includes(mp.map));
-  const winOf = mp => mp.w === 1 ? a : b;
-  let lede, offSaid = false;
-  if (upset && off && winOf(off) === W) offSaid = true, lede = `The veto went off script: ${off.map} was not one of the maps the model expected, and ${W} took it ${score(off)}.`;
-  else if (blow && blow.d >= 8) { const sd = side(blow.mp); lede = `${blow.mp.map} decided it: ${winOf(blow.mp)} won it ${score(blow.mp)}${sd ? `, built on a ${sd[1]}-round ${sd[0]} half` : ""}.`; }
-  else if (maps.some(mp => mp.ot)) lede = `It came down to overtime on ${maps.find(mp => mp.ot).map}.`;
-  else lede = `${W} won it without a blowout: every map stayed within a handful of rounds.`;
-  const per = maps.map(mp => { const sd = side(mp);
-    return `${mp.map}: ${winOf(mp)} ${score(mp)}${sd ? ` (${sd[1]} rounds on ${sd[0]})` : ""}${mp.ot ? ", after overtime" : ""}${exp.includes(mp.map) || offSaid ? "" : ", a map the simulated veto did not expect"}.`; }).join(" ");
-  const top = pred.factors.filter(f => Math.abs(f.pp) >= 0.05 && (pred.fx ? factFor(f.factor, pred.fx, a, b).kind === "data" : true))
-    .sort((x, y) => Math.abs(y.pp) - Math.abs(x.pp))[0];
-  const why = top ? `${(LABELS[top.factor] || [top.factor])[0].toLowerCase()}${pred.fx ? ` (${factFor(top.factor, pred.fx, a, b).text})` : ""}` : "";
-  // the sharpest miss: a map the winner took although the model gave them little chance on it
-  const pa = mp => (pred.map_p || [])[exp.indexOf(mp.map)];
-  const miss = maps.filter(mp => exp.includes(mp.map) && winOf(mp) === W && pa(mp) != null)
-    .map(mp => ({ mp, c: W === a ? pa(mp) : 1 - pa(mp) })).sort((x, y) => x.c - y.c)[0];
-  const check = upset
-    ? `The model had ${fav} at ${pc(pf)} and was wrong. Its call rested mainly on ${why || "the rating gap"}${miss && miss.c < 0.45 ? `; ${W} beat that on ${miss.mp.map}, where the model gave them ${pc(miss.c)}` : off && !offSaid ? `, and the series moved to ${off.map}, outside the veto it simulated` : ""}.`
-    : `The model had ${fav} at ${pc(pf)} and called it right${pf < 0.58 ? `, though it saw the matchup as close` : ""}.`;
-  return `${lede} ${per} ${check} Player statistics are not in our data, so this recap cannot name standouts.`;
+  const id = m.id, P = (s, xs) => rwPick(id, s, xs), bo = m.bo || 3, e = EV_BY[m.ev], evS = e ? shortEv(e.name) : "";
+  const W = m.w1 > m.w2 ? a : b, L = W === a ? b : a, WS = shortName(W), LS = shortName(L);
+  const F = pFor(pred, bo), fav = F.p >= 0.5 ? a : b, pf = Math.max(F.p, 1 - F.p), upset = fav !== W, FS = shortName(fav);
+  const V = vetoFor(pred, bo), exp = (V && V.maps) || [];
+  const chanceA = mp => { const i = exp.indexOf(mp); return i >= 0 && V.map_p && V.map_p[i] != null ? V.map_p[i] : pred.pool_p && pred.pool_p[mp] != null ? pred.pool_p[mp] : null; };
+  const info = m.maps.filter(mp => mp.map && (mp.w === 1 || mp.w === 2)).map((mp, i) => {
+    const win = mp.w === 1 ? a : b, one = win === a, sc = mp.s1 != null && mp.s2 != null ? (one ? [mp.s1, mp.s2] : [mp.s2, mp.s1]) : null;
+    let half = null;
+    const s1 = mp.side1, s2 = mp.side2, f = mp.first1 === "ct" ? "ct" : mp.first1 === "t" ? "t" : null;
+    if (s1 && s2 && f) {
+      const o = f === "ct" ? "t" : "ct", h1 = [s1[f], s2[o]], h2 = [s1[o], s2[f]];
+      if ([...h1, ...h2].every(v => Number.isInteger(v) && v >= 0) && h1[0] + h1[1] === 12)
+        half = one ? { w1: h1[0], l1: h1[1], w2: h2[0], l2: h2[1], s1: f.toUpperCase(), s2: o.toUpperCase() }
+          : { w1: h1[1], l1: h1[0], w2: h2[1], l2: h2[0], s1: o.toUpperCase(), s2: f.toUpperCase() };
+    }
+    const ca = chanceA(mp.map);
+    return { map: mp.map, i, win, wS: shortName(win), sc, scT: sc ? `${sc[0]}-${sc[1]}` : "", d: sc ? sc[0] - sc[1] : null,
+      ot: mp.ot > 0 && sc != null, half, inVeto: exp.includes(mp.map), cW: ca == null ? null : W === a ? ca : 1 - ca };
+  });
+  if (!info.length) return null;
+  const won = info.filter(o => o.win === W), lost = info.filter(o => o.win !== W), sweep = !lost.length;
+  const clinch = info[info.length - 1], decider = bo > 1 && info.length === bo && !sweep;
+  const comeback = won.find(o => o.half && o.half.l1 - o.half.w1 >= 2), otWin = won.find(o => o.ot);
+  const blow = won.filter(o => o.d != null).sort((p, q) => q.d - p.d)[0];
+  const close = won.filter(o => o.d != null).map(o => o.d), minD = close.length === won.length && close.length ? Math.min(...close) : null;
+  const halfAt = o => !o.half ? "" : o.half.w1 >= o.half.l1 ? `after leading ${o.half.w1}-${o.half.l1} at the half` : `from ${o.half.w1}-${o.half.l1} down at the half`;
+  const CW = rwTeam(W, m, e), CL = rwTeam(L, m, e);
+  // the lede: why the winner won, and the map it says it on
+  let lede, ledeMap = null, kind;
+  if (bo === 1) { ledeMap = clinch; kind = "bo1";
+    lede = clinch.ot ? `${WS} won the only map, ${clinch.map}, ${clinch.scT} in overtime.`
+      : `${WS} won the only map, ${clinch.map}${clinch.scT ? `, ${clinch.scT}` : ""}${clinch.half && clinch.half.w1 >= 8 ? `, on the back of a ${clinch.half.w1}-${clinch.half.l1} first half on ${clinch.half.s1}` : clinch.half && clinch.half.w1 < clinch.half.l1 ? `, ${halfAt(clinch)}` : ""}.`; }
+  else if (decider && clinch.ot) { ledeMap = clinch; kind = "decider";
+    lede = P("ld", [`It went the distance, and the decider on ${clinch.map} needed overtime before ${WS} closed it ${clinch.scT}.`,
+      `${WS} won it the hard way: the series went to a ${clinch.map} decider, and that went to overtime before they took it ${clinch.scT}.`]); }
+  else if (decider) { ledeMap = clinch; kind = "decider";
+    lede = P("ld", [`It went to a decider on ${clinch.map}, and ${WS} won it${clinch.scT ? ` ${clinch.scT}` : ""}${clinch.half ? ` ${halfAt(clinch)}` : ""}.`,
+      `${clinch.map} settled it: ${WS} took the decider${clinch.scT ? ` ${clinch.scT}` : ""}${clinch.half ? ` ${halfAt(clinch)}` : ""}.`]); }
+  else if (otWin) { ledeMap = otWin; kind = "ot";
+    lede = P("ld", [`The swing map was ${otWin.map}: ${WS} won it ${otWin.scT} in overtime.`, `${otWin.map} went to overtime, and ${WS} came out of it ${otWin.scT} winners.`]); }
+  else if (comeback) { ledeMap = comeback; kind = "comeback";
+    lede = P("ld", [`${WS} turned it on ${comeback.map}, coming back from ${comeback.half.w1}-${comeback.half.l1} down at the half to win ${comeback.scT}.`,
+      `The turning point was ${comeback.map}, where ${WS} trailed ${comeback.half.w1}-${comeback.half.l1} at the half and won the second ${comeback.half.w2}-${comeback.half.l2} on ${comeback.half.s2}.`]); }
+  else if (sweep && minD != null && minD >= 5) { kind = "clean";
+    lede = P("ld", [`${WS} never let ${LS} into it: no map finished closer than ${minD} rounds.`, `This was one-way traffic, with ${WS} winning every map by ${minD} rounds or more.`]); }
+  else if (blow && blow.d >= 8) { ledeMap = blow; kind = "blow";
+    lede = `${blow.map} set the tone: ${WS} won it ${blow.scT}${blow.half && blow.half.w1 >= 8 ? `, with a ${blow.half.w1}-${blow.half.l1} first half on ${blow.half.s1}` : ""}.`; }
+  else { kind = sweep ? "sweep" : "plain";
+    const maxD = close.length === won.length && close.length ? Math.max(...close) : null;
+    lede = !sweep ? `${WS} dropped ${whyList(lost.map(o => o.map))} but won the other ${won.length === 2 ? "two" : won.length === 3 ? "three" : won.length}.`
+      : maxD != null && maxD <= 4 ? P("ld", [`${WS} won ${won.length === 2 ? "both" : `all ${won.length}`} maps, none of them by more than ${maxD} rounds.`, `${WS} won every map, each by ${maxD} rounds or fewer.`])
+      : `${WS} won ${won.length === 2 ? "both" : `all ${won.length}`} maps.`; }
+  if (upset && pf >= 0.6) lede = `${LS} were clear favourites going in, and ${WS} beat them anyway. ${lede}`;
+  // one pre-match storyline the result connects to
+  const otMap = ledeMap && ledeMap.ot ? ledeMap : null;
+  const tie = otMap && CW.otN >= 2 ? `Overtime was familiar ground for ${WS}: ${CW.otN} of their previous ${CW.maps} maps had gone that far.`
+    : otMap && CL.otN >= 2 && CL.otL > CL.otW ? `For ${LS} it was another overtime lost: they had been ${CL.otW}-${CL.otL} in overtimes over their previous ${CL.maps} maps.`
+    : CW.home && !CL.home && e ? `They did it at home, at a LAN in ${e.city || e.country}.`
+    : CW.run && CW.run.sl === 0 && CW.run.sw >= 2 ? `It keeps them unbeaten at ${evS}: ${CW.run.sw + 1} series, ${CW.run.sw + 1} wins.`
+    : CL.run && CL.run.sw === 0 && CL.run.sl >= 1 ? `${LS} are still without a series win at ${evS}.` : "";
+  // map by map, skipping the map the lede already told
+  const mapLine = o => {
+    const H = o.half, s = `m${o.i}`;
+    if (!o.scT) return `${o.wS} won ${o.map}.`;
+    if (o.ot) return P(s, [`${o.map} went to overtime, and ${o.wS} took it ${o.scT}.`, `${o.wS} won ${o.map} ${o.scT} in overtime.`]);
+    if (H && H.l1 - H.w1 >= 2) return `${o.wS} trailed ${H.w1}-${H.l1} at the half on ${o.map} and came back with a ${H.w2}-${H.l2} second half on ${H.s2} to win ${o.scT}.`;
+    if (H && H.w1 >= 8) return P(s, [`${o.wS} took ${o.map} ${o.scT}, built on a ${H.w1}-${H.l1} first half on ${H.s1}.`, `A ${H.w1}-${H.l1} first half on ${H.s1} set up ${o.wS}'s ${o.scT} on ${o.map}.`]);
+    if (H && Math.abs(H.w1 - H.l1) <= 2 && H.w2 - H.l2 >= 4) return `${o.map} was ${H.w1}-${H.l1} at the half before ${o.wS} pulled away on ${H.s2} to win ${o.scT}.`;
+    if (o.d != null && o.d <= 2) return P(s, [`${o.map} was tight, and ${o.wS} edged it ${o.scT}.`, `${o.wS} squeezed out ${o.map} ${o.scT}.`]);
+    return P(s, [`${o.wS} took ${o.map} ${o.scT}.`, `${o.map} went to ${o.wS}, ${o.scT}.`]);
+  };
+  const per = info.filter(o => o !== ledeMap).map(mapLine).join(" ");
+  // the model's call against the result
+  const pc = `${Math.round(pf * 100)}%`, sl = bo === 5 ? pred.score5 : bo === 3 ? pred.score : null;
+  let modal = null;
+  if (sl) { const k = Object.entries(sl).filter(([, v]) => v != null).sort((p, q) => q[1] - p[1])[0]; if (k) modal = k[0].slice(2).replace("_", "-"); }
+  const real = `${m.w1}-${m.w2}`;   // team A first, like the scoreline keys
+  const favSc = s => fav === a ? s : s.split("-").reverse().join("-");
+  const missMap = won.filter(o => o.cW != null && o.cW < 0.45).sort((p, q) => p.cW - q.cW)[0];
+  const top = (pred.factors || []).filter(f => Math.abs(f.pp) >= 0.05 && (pred.fx ? factFor(f.factor, pred.fx, a, b).kind === "data" : true))
+    .sort((p, q) => Math.abs(q.pp) - Math.abs(p.pp))[0];
+  const rested = top ? `${(LABELS[top.factor] || [top.factor])[0].toLowerCase()}${pred.fx ? ` (${factFor(top.factor, pred.fx, a, b).text})` : ""}` : "";
+  let check;
+  if (!upset) check = modal && modal === real
+    ? `The model had ${FS} at ${pc} and called it right, down to the ${favSc(real)} it saw as the likeliest score.`
+    : `The model had ${FS} at ${pc} and called it right${pf < 0.58 ? ", though it saw the matchup as close" : modal ? `, though it expected ${favSc(modal)} rather than ${favSc(real)}` : ""}.`;
+  else {
+    const mm = missMap ? `${WS} won ${missMap.map}, where it gave them only ${Math.round(missMap.cW * 100)}%` : "";
+    check = `${pf >= 0.6 ? `The model had ${FS} at ${pc}, so this goes down as an upset.` : `The model leaned ${FS} at ${pc}, and the lean did not hold.`}${rested ? ` Its call rested mainly on ${rested}${mm ? `, and ${mm}` : ""}.` : mm ? ` ${mm}.` : ""}`;
+  }
+  let veto = "";
+  if (bo > 1 && exp.length) {
+    const off = info.filter(o => !o.inVeto).map(o => o.map);
+    veto = !off.length ? P("vt", [`Every map played was one the simulated veto expected.`, `The maps went as the simulated veto expected.`])
+      : off.length === info.length ? `None of the maps played were on the simulated veto, which expected ${whyList(exp)}.`
+      : `${whyList(off)} ${off.length > 1 ? "were" : "was"} not on the simulated veto, which expected ${whyList(exp)}.`;
+  }
+  // what's next for both teams at the event, when the event's own matches say
+  const next = t => ((e && e.matches) || []).filter(x => (x.t1 === t || x.t2 === t) && rwAfter(x, m)).sort((p, q) => rwAt(p) - rwAt(q))[0];
+  const nextLine = t => {
+    const TS = shortName(t), x = next(t);
+    if (x) {
+      const opp = x.t1 === t ? x.t2 : x.t1, stg = rwStage(x.stage);
+      if (!opp) return "";
+      if (x.finished && x.w1 !== x.w2) return `${TS} went on to ${winnerOf(x) === t ? "beat" : "lose to"} ${shortName(opp)} ${rwScore(x, t)}${stg ? ` in the ${stg}` : ""}.`;
+      return x.finished ? "" : `${TS} play ${shortName(opp)} next${stg ? ` in the ${stg}` : ""}${x.day ? ` on ${fmtDay(x.day)}` : ""}.`;
+    }
+    if (!e || e.status !== "finished") return "";
+    const pl = e.placements && e.placements[t];
+    if (e.champion === t) return `The win made ${TS} champions of ${evS}.`;
+    return pl && pl.label ? `That was ${TS}'s last series at ${evS}; they finished ${pl.label}.` : "";
+  };
+  const plW = e && e.placements && e.placements[W], plL = e && e.placements && e.placements[L];
+  const both = e && e.status === "finished" && !next(W) && !next(L) && e.champion !== W && plW && plL && plW.label && plL.label;
+  const what = both ? `It was the last series at ${evS} for both: ${WS} finished ${plW.label}, ${LS} ${plL.label}.`
+    : [nextLine(W), nextLine(L)].filter(Boolean).join(" ");
+  // the headline: a take, not the score
+  const hm = ledeMap ? ledeMap.map : "";
+  const tail = kind === "decider" ? ` in a ${hm} decider` : kind === "ot" ? ` through overtime on ${hm}` : kind === "comeback" ? ` with a comeback on ${hm}` : "";
+  const head = upset && pf >= 0.6 ? P("hd", [`${WS} upset ${LS}${tail}`, `${WS} knock off favourites ${LS}${tail}`])
+    : kind === "bo1" ? (clinch.ot ? `${WS} edge ${LS} in overtime on ${hm}` : `${WS} beat ${LS} on ${hm}`)
+    : kind === "decider" ? P("hd", [`${WS} take the ${hm} decider against ${LS}`, `${hm} decider goes ${WS}'s way`])
+    : kind === "ot" ? `${WS} edge ${LS} through overtime on ${hm}`
+    : kind === "comeback" ? `${WS} turn ${hm} around to beat ${LS}`
+    : kind === "clean" ? P("hd", [`${WS} sweep ${LS} without a close map`, `${WS} make short work of ${LS}`])
+    : sweep ? P("hd", [`${WS} sweep ${LS}`, `${WS} beat ${LS} in straight maps`])
+    : P("hd", [`${WS} get past ${LS}`, `${WS} come through against ${LS}`]);
+  const paras = [[lede, tie].filter(Boolean).join(" "), per, [check, veto].filter(Boolean).join(" "), what].filter(Boolean);
+  return { head: rwTidy(head), paras: paras.map(rwTidy) };
+}
+/* The pre-match read from the page's data: {head, summary, keys: [{title, detail}], path}. The
+   storylines the AI prompt leads with (home crowd, roster, overtime habit, event run, streaks,
+   form against the rating, rest, the last meeting), strongest first, then the map that decides it. */
+function readRule(pred, a, b, m, bo) {
+  m = m || { id: `${a}|${b}`, day: DATA.as_of };
+  const id = m.id, P = (s, xs) => rwPick(id, s, xs), e = m.ev ? EV_BY[m.ev] : null, evS = e ? shortEv(e.name) : "";
+  const F = pFor(pred, bo), fav = F.p >= 0.5 ? a : b, dog = fav === a ? b : a, pf = Math.max(F.p, 1 - F.p);
+  const FS = shortName(fav), DS = shortName(dog), x = pred.fx, ia = t => t === a;
+  const C = { [a]: rwTeam(a, m, e), [b]: rwTeam(b, m, e) };
+  // the call's own inputs (factFor): 30-day record and expected wins, last five, strong maps, stand-ins
+  const f30 = t => x ? (ia(t) ? [x[1], x[2], x[3] / 10] : [x[4], x[5], x[6] / 10]) : null;
+  const l5 = t => x ? (ia(t) ? [x[7], x[8]] : [x[9], x[10]]) : null;
+  const deep = t => x ? (ia(t) ? x[13] : x[14]) : null;
+  const ros = t => x ? (ia(t) ? Math.floor(x[16] / 4) : x[16] % 4) : 0;
+  const hw = x ? [x[11], x[12]] : [0, 0];
+  const V = vetoFor(pred, bo), vm = (V && V.maps) || [], vp = (V && V.map_p) || [];
+  const chance = (t, i) => vp[i] == null ? null : ia(t) ? vp[i] : 1 - vp[i];
+  const steps = (V && V.veto) || [];
+  const pickOf = t => steps.find(s => s.verb === "picks" && s.side === (ia(t) ? "A" : "B"));
+  const dec = bo > 1 ? steps.find(s => s.verb === "decider" && vm.includes(s.map)) : null;
+  // storylines: k orders them like notes_summarize.KIND_ORDER; weak/lever feed the underdog's path
+  const lines = [];
+  for (const t of [a, b]) {
+    const c = C[t], S = c.S, o = C[t === a ? b : a], rs = m.rs && m.rs[ia(t) ? "a" : "b"], r = ros(t);
+    const where = e ? e.city || e.country : "";
+    if (c.home && !o.home) lines.push({ k: 0, t, strong: 1, head: `${S} on home soil in ${where}`,
+      open: P(`h${t}`, [`${S} are at home for this one: the LAN is in ${e.city ? `${e.city}, ` : ""}${e.country}, where they are based.`, `${S} play this one at home, at a LAN in ${where}.`]),
+      title: `${S} at home`, detail: `${S} are based in ${e.country}, and this LAN is ${e.city ? `in ${e.city}` : "there"}.`, lever: `use the home crowd in ${where}` });
+    if (r) lines.push({ k: 1, t, strong: 1, head: r === 2 ? `${S} without their in-game leader` : P(`si${t}`, [`${S} turn to a stand-in`, `A stand-in in the ${S} lineup`, `${S} patch up the lineup with a stand-in`]),
+      open: `${S} ${r === 1 ? "are playing with a stand-in" : r === 2 ? "are missing their in-game leader" : "have a stand-in in their in-game leader's place"}.`,
+      title: r === 2 ? `${S} without their IGL` : `A stand-in for ${S}`, detail: `The lineup listed for ${S} has ${r === 1 ? "a stand-in in it" : r === 2 ? "no in-game leader from the regular five" : "a stand-in calling in place of the in-game leader"}.`,
+      weak: `${S} are ${r === 1 ? "playing with a stand-in" : "without their usual in-game leader"}`, gap: `punish a ${S} lineup ${r === 1 ? "with a stand-in" : "without its in-game leader"}` });
+    else if (rs && rs.t && rs.t[0] <= 3 && !(rs.n && (rs.n[0] > 3 || rs.n[1]))) lines.push({ k: 1, t, strong: 1, head: P(`nf${t}`, [`${S}'s new five meets ${o.S}`, `An untested ${S} five faces ${o.S}`]),
+      open: `${S}'s current five has played ${rs.t[0] ? `only ${rs.t[0]} series` : "no series"} together.`,
+      title: `${S}'s new five`, detail: `${rs.t[0] ? `This lineup has ${rs.t[0]} series together` : "This lineup has not played a series together yet"}${rs.c ? `; the last change was on ${fmtDate(rs.c)}` : ""}.`,
+      weak: `${S}'s new five is still unproven`, gap: `test a ${S} five that has barely played together` });
+    else if (rs && rs.c && rs.d != null && rs.d <= 30) lines.push({ k: 1, t, strong: 1, head: P(`lc${t}`, [`${S} after a lineup change`, `${S} still settling a new lineup`, `A changed ${S} take on ${o.S}`]),
+      open: `${S} changed their lineup ${rs.d} days before this match.`, title: `${S} changed the lineup`,
+      detail: `Their latest change came on ${fmtDate(rs.c)}, ${rs.d} days out.`, weak: `${S} are only ${rs.d} days into a new lineup`, gap: `catch ${S} early in a new lineup` });
+    if (c.otN >= 2 && c.otW !== c.otL && (c.otL > c.otW || c.otN >= 3)) { const bad = c.otL > c.otW;
+      lines.push({ k: 2, t, strong: 1, head: bad ? P(`ot${t}`, [`${S}'s overtime problem`, `Overtime keeps biting ${S}`, `${S} keep losing the long maps`]) : P(`ot${t}`, [`${S} keep winning overtimes`, `${S} thrive when maps go long`]),
+        open: `${S} have gone to overtime on ${c.otN} of their last ${c.maps} maps and are ${c.otW}-${c.otL} in those.`,
+        title: bad ? `${S}'s overtime problem` : `${S} close out overtimes`, detail: `${c.otN} of their last ${c.maps} maps went to overtime; they won ${c.otW} and lost ${c.otL}.`,
+        ...(bad && o.otN >= 2 && o.otL > o.otW ? {} : bad ? { weak: `${S} are ${c.otW}-${c.otL} in recent overtimes`, gap: `drag maps to overtime, where ${S} are ${c.otW}-${c.otL} lately` } : { lever: `push maps into overtime, where they are ${c.otW}-${c.otL} lately` }) }); }
+    const R = c.run;
+    if (R && e && R.sw + R.sl >= 2) { const opp = R.last.t1 === t ? R.last.t2 : R.last.t1, clean = R.sl === 0 && R.sw >= 2, none = R.sw === 0 && R.sl >= 2;
+      lines.push({ k: 3, t, strong: R.n >= 2, head: clean ? `${S} arrive unbeaten at ${evS}` : none ? `${S} still winless at ${evS}` : `${S}'s run at ${evS}`,
+        open: `${S} are ${R.sw}-${R.sl} in series at ${evS}${R.n >= 2 ? `, with ${R.n} ${R.won ? "wins" : "losses"} in a row` : ""}.`,
+        title: clean ? `${S} unbeaten here` : none ? `${S} still looking for a win` : `${S} at ${evS}`,
+        detail: `${R.sw}-${R.sl} in series and ${R.mw}-${R.ml} in maps at this event so far${opp ? `; last time out they ${R.won ? "beat" : "lost to"} ${shortName(opp)} ${rwScore(R.last, t)}` : ""}.`,
+        ...(clean ? { lever: `carry their unbeaten run at ${evS} into it` } : none ? { weak: `${S} have not won a series at ${evS}` } : {}) }); }
+    const K = c.streak;
+    if (K && K.n >= 3 && !(R && R.n >= K.n)) lines.push({ k: 4, t, strong: 0, head: K.won ? `${S} ride a ${K.n}-series winning run` : `${S} need to end a ${K.n}-series slide`,
+      open: `${S} have ${K.won ? "won" : "lost"} their last ${K.n} series.`, title: K.won ? `${S}'s ${K.n}-series run` : `${S}'s ${K.n}-series slide`,
+      detail: `${/^\d+-\d+$/.test(K.last.score || "") && K.last.opp ? `The latest was a ${K.last.score} ${K.won ? "win over" : "loss to"} ${shortName(K.last.opp)}${K.last.event ? ` at ${shortEv(K.last.event)}` : ""}.` : `${K.n} ${K.won ? "wins" : "losses"} in a row in S/A series.`}`,
+      ...(K.won ? { lever: `keep a ${K.n}-series winning run going` } : { weak: `${S} have lost ${K.n} series in a row` }) });
+    const f = f30(t);
+    if (f && f[0] + f[1] >= 4 && Math.abs(f[0] - f[2]) >= 1.5) { const up = f[0] > f[2];
+      lines.push({ k: 5, t, strong: 0, head: up ? `${S} winning more than their rating says` : `${S} below their usual level`,
+        open: `${S} are ${f[0]}-${f[1]} over the last 30 days, ${up ? "well above" : "well short of"} the ${f[2].toFixed(1)} wins their Elo pointed to.`,
+        title: up ? `${S} outperforming` : `${S} underperforming`, detail: `${f[0]}-${f[1]} in the last 30 days, against about ${f[2].toFixed(1)} wins expected from their Elo.`,
+        ...(up ? { lever: `keep up a month in which they have won ${f[0]} of ${f[0] + f[1]}` } : { weak: `${S} have won only ${f[0]} of ${f[0] + f[1]} in the last 30 days` }) }); }
+    if (c.rest != null && c.rest >= 21) lines.push({ k: 6, t, strong: 0, head: `${S} back after ${c.rest} days away`,
+      open: `${S} have not played an S/A series in ${c.rest} days.`, title: `${S} back from a break`,
+      detail: `Their last S/A series was on ${fmtDate(c.lastDay)}, ${c.rest} days before this one.`, weak: `${S} have not played an S/A series in ${c.rest} days`, gap: `get at ${S} early, after ${c.rest} days without an S/A series` });
+  }
+  // the last meeting (this season's tournament pages) and the past year's record (the call's input)
+  const met = (typeof anMeetings === "function" ? anMeetings(a, b) : []).filter(y => y.w1 !== y.w2 && rwBefore(y, m)).sort((p, q) => rwAt(q) - rwAt(p));
+  const yr = hw[0] + hw[1] >= 2 ? (hw[0] === hw[1] ? `the past year's meetings are level at ${hw[0]}-${hw[1]}` : `${shortName(hw[0] > hw[1] ? a : b)} lead ${Math.max(...hw)}-${Math.min(...hw)} over the past year`) : "";
+  if (met.length) { const L0 = met[0], lw = winnerOf(L0), ll = lw === a ? b : a, ev0 = EV_BY[L0.ev];
+    lines.push({ k: 7, t: lw, strong: 0, head: `${shortName(ll)} look to reverse the last meeting`,
+      open: `${shortName(lw)} won the last meeting ${rwScore(L0, lw)}${ev0 ? ` at ${shortEv(ev0.name)}` : ""}.`, title: `${shortName(lw)} won the last meeting`,
+      detail: `${rwScore(L0, lw)}${ev0 ? ` at ${shortEv(ev0.name)}` : ""}${L0.day ? ` on ${fmtDate(L0.day)}` : ""}${yr ? `; ${yr}` : ""}.` }); }
+  else if (yr) lines.push({ k: 7, t: null, strong: 0, head: "", open: `${whyCap(yr)}.`, title: hw[0] === hw[1] ? "Level in past meetings" : `${shortName(hw[0] > hw[1] ? a : b)} have had the better of it`, detail: `${whyCap(yr)}.` });
+  lines.sort((p, q) => q.strong - p.strong || p.k - q.k);
+  // the map that decides it: the simulated veto's decider, else its most even map
+  let mapKey = null, M = "";
+  if (vm.length) {
+    const i = dec ? vm.indexOf(dec.map) : vm.map((mp, j) => [j, Math.abs((vp[j] ?? 0.5) - 0.5)]).sort((p, q) => p[1] - q[1])[0][0];
+    M = vm[i];
+    const rf = rwRec(pred, fav, M), rd = rwRec(pred, dog, M), parts = [];
+    if (rf) parts.push(`${FS} have won ${rf[0]} of ${rf[1]}`);
+    if (rd) parts.push(rf ? `${DS} ${rd[0]} of ${rd[1]}` : `${DS} have won ${rd[0]} of ${rd[1]}`);
+    const recs = parts.length ? `${parts.join(" and ")} there over the last 90 days` : "";
+    mapKey = bo === 1 ? { title: `All on ${M}`, detail: `One map decides it, and the simulated veto lands on ${M}${recs ? `: ${recs}` : ""}.` }
+      : dec ? { title: `${M} as the decider`, detail: `${M} is the decider on the simulated veto${recs ? `; ${recs}` : ""}.` }
+      : { title: `${M} is the closest map`, detail: `Of the maps the simulated veto expects, ${M} is the most even${recs ? `; ${recs}` : ""}.` };
+  }
+  // why the favourite is favoured, in what the data shows they do better
+  const why = [], ff = f30(fav), fd = f30(dog), lf = l5(fav), ld = l5(dog), df = deep(fav), dd = deep(dog);
+  const rate = v => v && v[0] + v[1] ? v[0] / (v[0] + v[1]) : 0;
+  if (ff && fd && ff[0] + ff[1] >= 3 && fd[0] + fd[1] >= 2 && rate(ff) >= 0.55 && rate(ff) >= rate(fd) + 0.15) why.push(`they are ${ff[0]}-${ff[1]} over the last 30 days${fd && fd[0] + fd[1] ? ` to ${DS}'s ${fd[0]}-${fd[1]}` : ""}`);
+  else if (lf && ld && lf[0] + lf[1] >= 3 && lf[0] - ld[0] >= 2) why.push(`they have won ${lf[0] === lf[0] + lf[1] ? "all" : lf[0]} of their last ${lf[0] + lf[1]} series, ${DS} ${ld[0]} of ${ld[0] + ld[1]}`);
+  if (df != null && dd != null && df - dd >= 2) why.push(`their map pool is deeper, ${df} strong maps to ${dd}`);
+  if (vm.length >= 2 && vm.every((_, i) => (chance(fav, i) ?? 0) > 0.55)) why.push(`they are the stronger side on every map the simulated veto expects`);
+  if (hw[0] + hw[1] >= 2) { const w = ia(fav) ? hw[0] : hw[1], l = ia(fav) ? hw[1] : hw[0]; if (w > l) why.push(`they lead ${w}-${l} in meetings over the past year`); }
+  if (!why.length && x && (ia(fav) ? x[0] : -x[0]) >= 50) why.push(`they come in rated ${Math.abs(x[0])} Elo points higher`);
+  const fw = pf < 0.55 ? "the narrowest of favourites" : pf < 0.62 ? "slight favourites" : pf < 0.72 ? "favourites" : pf < 0.82 ? "clear favourites" : "heavy favourites";
+  const r2 = why.slice(0, 2);
+  const s2 = r2.length ? P("why", [`The model makes ${FS} ${fw} because ${r2[0]}${r2[1] ? `, and ${r2[1]}` : ""}.`, `The model has ${FS} as ${fw}: ${r2[0]}${r2[1] ? `, and ${r2[1]}` : ""}.`])
+    : `The model makes ${FS} ${fw}.`;
+  // what could flip it
+  const dogMaps = vm.map((mp, i) => ({ mp, c: chance(dog, i) })).filter(o => o.c != null).sort((p, q) => q.c - p.c);
+  const best = dogMaps[0] || null, pk = pickOf(dog);
+  const own = best && pk && pk.map === best.mp && bo > 1 ? ", their own pick" : "";
+  const br = best && rwRec(pred, dog, best.mp);
+  const brT = br && br[1] >= 3 && br[0] / br[1] >= 0.4 ? `, where they have won ${br[0]} of ${br[1]} over the last 90 days` : "";
+  const top = lines[0];
+  const favWeak = lines.find(l => l.t === fav && l.weak && l !== top), dogUp = lines.find(l => l.t === dog && l.lever);
+  const vol = (pred.warn || []).some(w => /VOLATIL/i.test(w));
+  const flips = [best && `${DS}'s best chance is ${best.mp}${own}${brT}`, favWeak && favWeak.weak, vol && `results lately have strayed from what the ratings expect`].filter(Boolean).slice(0, 2);
+  const flipT = flips.join(", and ");
+  const s3 = flips.length ? `${P("fl", ["", "What could swing it: "])}${/^results/.test(flipT) ? whyCap(flipT) : flipT}.`
+    : `A ${DS} win would be ${pf < 0.58 ? "no surprise at all" : pf < 0.72 ? "a mild surprise, not a shock" : "a real upset"}.`;
+  // the opener: the strongest storyline, else the shape of the matchup
+  const stg = m.stage ? rwStage(m.stage) : "";
+  const base = pf < 0.55 ? P("op", [`There is very little between ${shortName(a)} and ${shortName(b)}.`, `${shortName(a)} and ${shortName(b)} are as close to even as it gets.`])
+    : pf < 0.65 ? P("op", [`${FS} have the edge over ${DS}, but not by much.`, `${FS} are a step ahead of ${DS}, no more.`])
+    : pf < 0.8 ? P("op", [`${FS} come in as the stronger side.`, `${FS} are the side to beat here.`])
+    : P("op", [`${FS} should be too strong for ${DS}.`, `${FS} are a level above ${DS}.`]);
+  const s1 = top ? top.open : stg && /^[A-Z]/.test(base) && !/^There/.test(base) ? `In this ${stg}, ${base}` : base;
+  const head = top && top.head ? top.head
+    : pf >= 0.72 ? P("hd", [`${FS} should have too much for ${DS}`, `${FS} the clear side against ${DS}`])
+    : pf >= 0.58 ? P("hd", [`${FS} ahead, but ${DS} are within reach`, `${FS} edge it, ${DS} in range`])
+    : M ? `${M} could settle ${FS} against ${DS}` : `Little to choose between ${FS} and ${DS}`;
+  // what decides it: the other storylines, the deciding map; at most two a team, four in all
+  const keys = [], per = {}, told = l => l === top || (l === favWeak && flips.includes(l.weak));
+  for (const l of [...lines.filter(l => !told(l) && l.strong), ...(mapKey ? [mapKey] : []), ...lines.filter(l => !told(l) && !l.strong)]) {
+    if (keys.length >= 4) break;
+    if (l.t && (per[l.t] = (per[l.t] || 0) + 1) > 2) continue;
+    keys.push({ title: l.title, detail: l.detail });
+  }
+  // how the underdog wins it: a map, and a storyline that helps them or hurts the favourite
+  const mapPart = !best ? "" : bo === 1 ? `win ${best.mp}${brT}` : `take ${best.mp}${own}${brT}${dec && dec.map !== best.mp ? `, then win the decider on ${dec.map}` : ""}`;
+  const lever = (dogUp && dogUp.lever) || (favWeak && favWeak.gap) || "";
+  // a bare "win the map" says nothing: a best-of-one path needs the map's record or a storyline
+  const pathTxt = bo === 1 && !brT && !lever ? "" : [mapPart, lever].filter(Boolean).join(", and ");
+  return { head: rwTidy(head), summary: rwTidy([s1, s2, s3].join(" ")), keys: keys.map(k => ({ title: rwTidy(k.title), detail: rwTidy(k.detail) })),
+    path: pathTxt ? rwTidy(`${whyCap(pathTxt)}.`) : "" };
 }
 function recapPart(m, pred, a, b) {
   if (!m || !m.finished || !m.maps || !m.maps.length || m.w1 === m.w2 || !pred) return "";
   const ai = NOTES && NOTES.recap && NOTES.recap[m.id];
   const W = shortName(m.w1 > m.w2 ? a : b), sc = m.w1 > m.w2 ? `${m.w1}-${m.w2}` : `${m.w2}-${m.w1}`;
+  const r = ai ? null : recapRule(m, pred, a, b);
   const body = ai
     ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>`
-    : `<p class="fx-why">${esc(recapRule(m, pred, a, b))}</p>`;
+    : r ? `<p class="fx-why-h">${esc(r.head)}</p>${r.paras.map(p => `<p class="fx-why">${esc(p)}</p>`).join("")}`
+    : `<p class="fx-why">${esc(`${W} won ${sc}.`)}</p>`;
   return `<div class="fx-part"><h3 class="fx-h3">Recap <span>${esc(W)} win ${sc}</span></h3>${body}
-    ${ai ? "" : `<p class="fx-src">From the match data and the model's pre-match call.</p>`}</div>`;
+    ${ai ? "" : `<p class="fx-src">From the match data and the model's pre-match call. Player statistics for the match are not in our data.</p>`}</div>`;
 }
 function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   if (!pred) return "";
-  const m = whyModel(pred, a, b, bo), ctx = whyContext(pred, a, b, sheet);
-  const facts = whyFacts(pred, a, b, mid && MATCH[mid]);
+  const m = whyModel(pred, a, b, bo);
   const ai = mid && NOTES && NOTES.sum && NOTES.sum[mid];
   // the AI read of this format (written with that format's numbers; a read without `bo` is a BO3 one)
   // while the call has not moved more than WHY_DRIFT since it was written
@@ -7654,9 +7895,17 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   // the AI read: headline, the read, what decides it, and the underdog's way through
   const keys = fresh && (ai.keys || []).length ? `<ul class="fx-keys">${ai.keys.map(k => `<li><b>${esc(k.title)}</b> ${esc(k.detail)}</li>`).join("")}</ul>` : "";
   const path = fresh && ai.underdog_path ? `<p class="fx-why fx-path"><b>How ${esc(shortName(ai.underdog || (m.fav === a ? b : a)))} win${played ? "" : "s"} it:</b> ${esc(ai.underdog_path)}</p>` : "";
-  const body = fresh
-    ? `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>${keys}${path}`
-    : `<p class="fx-why">${esc(m.text)}</p>${facts.story.length ? `<p class="fx-why">${esc(facts.story.join(" "))}</p>` : ""}${ctx.length ? `<p class="fx-why"><b>What else matters:</b> ${esc(cap(whyList(ctx)))}.</p>` : ""}${facts.caution.length ? `<p class="fx-why fx-path"><b>Worth knowing:</b> ${esc(facts.caution.join(" · "))}</p>` : ""}`;
+  let body;
+  if (fresh) body = `<p class="fx-why-h">${esc(ai.headline)}</p><p class="fx-why">${esc(ai.summary)}</p>${keys}${path}`;
+  else {
+    // no AI read: the rule-written one (readRule), same markup, then the cautions and where it comes from
+    const R = readRule(pred, a, b, mid && MATCH[mid], bo), caution = whyFacts(pred, a, b, mid && MATCH[mid]).caution;
+    body = `<p class="fx-why-h">${esc(R.head)}</p><p class="fx-why">${esc(R.summary)}</p>`
+      + (R.keys.length ? `<ul class="fx-keys">${R.keys.map(k => `<li><b>${esc(k.title)}</b> ${esc(k.detail)}</li>`).join("")}</ul>` : "")
+      + (R.path ? `<p class="fx-why fx-path"><b>How ${esc(shortName(m.dog))} win${played ? "" : "s"} it:</b> ${esc(R.path)}</p>` : "")
+      + (caution.length ? `<p class="fx-why"><b>Worth knowing:</b> ${esc(caution.join(" · "))}</p>` : "")
+      + `<p class="fx-src">From the match data and the model's numbers before the match.</p>`;
+  }
   return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}</div>`;
 }
 // the model's uncertainty, at the top of the read: half the width of its likely range, and the range itself

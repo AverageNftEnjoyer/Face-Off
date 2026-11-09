@@ -93,7 +93,7 @@ class Base(unittest.TestCase):
     def run_fetch(self, llm, now=NOW, extra=(), env=None):
         argv = ["--bundle", self.bundle, "--out", self.out, "--manifest", self.man, "--concurrency", "2"] + list(extra)
         with contextlib.redirect_stderr(io.StringIO()):
-            return notes_fetch.main(argv, now=now, llm=llm, env={} if env is None else env)
+            return notes_fetch.main(argv, now=now, llm=llm, env={"FACEOFF_LLM_PROVIDER": "openai", **(env or {})})
 
     def manifest(self):
         with open(self.man, encoding="utf-8") as f:
@@ -220,9 +220,9 @@ class FailurePolicy(Base):
     def test_missing_key(self):
         argv = ["--bundle", self.bundle, "--out", self.out, "--manifest", self.man]
         with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(notes_fetch.main(argv, now=NOW, env={}), 0)          # local: message only
+            self.assertEqual(notes_fetch.main(argv, now=NOW, env={"FACEOFF_LLM_PROVIDER": "openai"}), 0)   # local: message only
             self.assertFalse(os.path.exists(self.man))
-            self.assertEqual(notes_fetch.main(argv, now=NOW, env={"GITHUB_ACTIONS": "true"}), 1)
+            self.assertEqual(notes_fetch.main(argv, now=NOW, env={"FACEOFF_LLM_PROVIDER": "openai", "GITHUB_ACTIONS": "true"}), 1)
         self.assertIn("OPENAI_API_KEY", self.manifest()["error"])
 
 

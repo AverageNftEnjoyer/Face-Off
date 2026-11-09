@@ -22,7 +22,21 @@
 # Authorization header to api.openai.com and scrubs it (and anything shaped
 # like an OpenAI key) from the published manifest, the log and issue text.
 #
-# Loud by design: a missing OPENAI_API_KEY secret, more than half the fetches
+# Provider (collectors/llm_provider.py): groq, unless the repository variable
+# FACEOFF_LLM_PROVIDER says openai. Groq's key is the secret GROQ_API_KEY (Groq
+# free plan; summary steps only); without it the summaries make no call and
+# exit 0 (the site shows its rule-written text). Groq has no web search, so
+# under groq the facts step makes no call and defers every team (exit 0). The
+# summaries are paced under Groq's 8,000 tokens a minute (at most 2 minutes of
+# waiting a run, the rest written next run).
+#
+# Out of credits is not a red run: an OpenAI 429 insufficient_quota, a 401 / 403
+# or a free tier's daily cap stops the calls after the first refusal (no
+# backoff retries, so no Actions minutes burnt), prints one STOP line and a
+# ::warning::, records it (manifest `quota_stop`, the summary log line) and exits
+# 0; the page keeps its rule-written text.
+#
+# Loud by design (openai): a missing OPENAI_API_KEY secret, more than half the fetches
 # failing or an unwritable manifest turns the run red and opens an issue; a
 # silently dead fetcher is the thing to avoid.
 name: Notes facts
@@ -86,6 +100,7 @@ jobs:
         id: fetch
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq: no web search, every team deferred (exit 0)
           FACEOFF_NOTES_MODEL: ${{ vars.FACEOFF_NOTES_MODEL }}   # optional repository variable; empty = default model
           FACEOFF_NOTES_BUDGET_USD: ${{ vars.FACEOFF_NOTES_BUDGET_USD }}   # optional; empty = $1.00 a month
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
@@ -102,6 +117,9 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq (default) | openai
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # Groq free plan; unset = no call, exit 0
+          FACEOFF_LLM_MAX_WAIT_S: "120"   # at most 2 min of pacing a run (~3 reads); the rest are written next run
           FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}   # optional repository variable; empty = gpt-5-mini
           FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}   # optional; empty = $10.00 a month
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
