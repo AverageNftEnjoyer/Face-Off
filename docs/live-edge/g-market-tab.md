@@ -43,14 +43,20 @@ A simulated pair (no scheduled match) never has it. A match drops out of the ind
 Owner decision (Jack, 2026-11-03): charts and plays, little text, like Polymarket's own page. Ratings replaced the plays' model EV and
 past-return cases on 2026-11-04.
 
-- **The two prices**, large, in team colours: each team's best ask with its fee, and its move over the chosen range.
-- **Series / Map n, and 1H / 6H / 1D / All**.
+- **The ticket** (compact since 2026-11-09): one line per team, in team colours: its best ask with its fee, its move over
+  the chosen range, "Model x% · Market y%" (the rating's estimate, else the page's chance before the start; the market's
+  mid), and the rating word with points and EV, then one short line: why, the range, the "up to" price and stake guide.
+  Map markets show "Series only" for the rating. On desktop the whole tab fits the panel without scrolling; the chart
+  takes the height left.
+- **Series / Map n, and 1H / 6H / 1D / All**, on one row with the stats and a small inline early-price / not-updating note.
 - **The chart**: both teams' market price, right-hand axis, dotted grid, a live dot at the end of each line. The model's
   chance is a thin dashed line, up to the start only. Scrub with the pointer, a
   finger or the arrow keys.
-- **One line of stats**: volume, spread, updated (stale marked).
-- **Plays**: each team's rating, and **plays on other matches**: from the engine's board, green first, then amber at +2 points or more;
-  starting within 24 h, or in play; five at most; a row opens that match on this tab. Series market only.
+  The axis zooms to the data with padding, each line's last price is marked on it, and the model line is labelled
+  with its team.
+- **Stats**: volume, spread, updated (stale marked), on the selector row.
+- **Plays on other matches**, beside the chart: from the engine's board, green first, then amber at +2 points or more;
+  starting within 24 h, or in play; five at most (four on desktop); a row opens that match on this tab. Series market only.
 - **Two short lines**: estimates, not proven, limits untested, do your own research, the stake guide's day caps; attribution, the
   event link, restrictions, 18+, help.
 

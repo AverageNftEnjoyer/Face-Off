@@ -3889,81 +3889,107 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
 }
 @container (max-width: 700px) { .h2h-grid { grid-template-columns: minmax(0, 1fr); } .h2h-tab .h2h-lu { grid-template-rows: auto; } }   /* too narrow for side by side: stack */
-/* Market tab: the two prices, the chart, the plays. Nothing else competes with them */
-.mk-tab { container-type: inline-size; display: grid; gap: .8rem; align-content: start; min-width: 0; }
-.mk-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding-top: .5rem; }
-.mk-t { display: grid; gap: .1rem; min-width: 0; }
-.mk-t.b { justify-items: end; text-align: right; }
-.mk-t .n { display: flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 600; color: var(--dim); min-width: 0; }
-.mk-t.b .n { flex-direction: row-reverse; }
-.mk-t .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-t .px { font-stretch: 75%; font-weight: 800; font-size: 3.6rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.mk-t.a .px { color: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-t.b .px { color: color-mix(in srgb, var(--t) 80%, #fff); }
-.mk-t .ch { font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Market tab (compact ticket, 2026-11-09): one line per team, the selectors and stats on one row, the chart takes the
+   height that is left (desktop: the tab never scrolls inside the panel), other matches beside it */
+.mk-tab { container-type: inline-size; display: grid; gap: .7rem; align-content: start; min-width: 0; }
+.mk-tk { display: grid; min-width: 0; font-variant-numeric: tabular-nums; }
+.mk-th, .mk-tr { display: grid; grid-template-columns: minmax(6.5rem, 1.1fr) 4.6rem 5.2rem minmax(11.5rem, 1.5fr) minmax(10rem, 1.4fr); column-gap: 1rem; align-items: baseline; min-width: 0; }
+.mk-th { font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); padding-bottom: .3rem; }
+.mk-th span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: .74rem; }
+.mk-th span:nth-child(2) { text-align: right; }
+.mk-tr { padding: .4rem 0; border-top: 1px solid var(--line); row-gap: .1rem; }
+.mk-tr .n { display: flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 600; min-width: 0; align-self: center; }
+.mk-tr .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-tr .px { font-stretch: 75%; font-weight: 800; font-size: 1.45rem; line-height: 1.1; text-align: right; white-space: nowrap; }
+.mk-tr.a .px { color: var(--ct); } .mk-tr.b .px { color: var(--t); }
+.mk-tr .ch { font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.mk-tr .ch i { font-style: normal; color: var(--dim); font-weight: 500; font-size: .72rem; }
+.mk-tr .cmp, .mk-tr .rt { font-size: .82rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mk-tr .cmp b { color: var(--text); font-weight: 600; } .mk-tr .cmp i { font-style: normal; padding: 0 .2rem; }
+.mk-tr .rt b { font-stretch: 75%; font-weight: 800; font-size: .98rem; } .mk-tr .rt span { color: var(--text); font-weight: 600; } .mk-tr .rt i { font-style: normal; }
+.mk-tr .why { grid-column: 2 / -1; margin: 0; font-size: .74rem; line-height: 1.35; color: var(--dim); }
+.mk-tr .why b { color: var(--text); font-weight: 600; }
 .mk-ch.up { color: var(--win); } .mk-ch.dn { color: var(--loss); } .mk-ch.flat { color: var(--dim); }
-.mk-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.mk-bar { display: flex; align-items: center; gap: .5rem 1.6rem; flex-wrap: wrap; }
 .mk-opts { display: flex; gap: .95rem; }
 .mk-opt { all: unset; cursor: pointer; color: var(--dim); font-size: .82rem; font-weight: 600; padding: .15rem 0; border-bottom: 2px solid transparent; }
 .mk-opt:hover { color: #fff; }
 .mk-opt.on { color: var(--text); border-color: var(--text); }
 .mk-opt:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.mk-chart { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem; grid-template-rows: 20rem 1.3rem; min-width: 0; }
+.mk-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; min-width: 0; min-height: 0; }
+.mk-main.side { grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); }
+.mk-chart { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; grid-template-rows: 15rem 1.3rem; min-width: 0; min-height: 0; }
 .mk-area { position: relative; touch-action: pan-y; cursor: crosshair; min-width: 0; }
 .mk-area:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .mk-area svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .mk-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.mk-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.mk-line.a { stroke: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-line.b { stroke: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-line { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mk-line.a { stroke: var(--ct); } .mk-line.b { stroke: var(--t); }
 .mk-model { fill: none; stroke-width: 1.25; stroke-dasharray: 6 5; opacity: .75; vector-effect: non-scaling-stroke; }
-.mk-model.a { stroke: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-model.b { stroke: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-model.a { stroke: var(--ct); } .mk-model.b { stroke: var(--t); }
 .mk-kick { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .mk-end { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; pointer-events: none; }
-.mk-end.a { background: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-end.b { background: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-end.a { background: var(--ct); } .mk-end.b { background: var(--t); }
 .mk-end.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: mkPulse 1.8s ease-out infinite; }
 @keyframes mkPulse { from { transform: scale(1); opacity: .6; } to { transform: scale(3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mk-end.live::after { animation: none; display: none; } }
-.mk-mlab { position: absolute; left: .2rem; font-size: .72rem; color: var(--text); white-space: nowrap; pointer-events: none; transform: translateY(-120%); }
+.mk-mlab { position: absolute; left: .2rem; font-size: .72rem; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translateY(-125%); }
+.mk-mlab.below { transform: translateY(25%); }
+.mk-mlab.a { color: var(--ct); } .mk-mlab.b { color: var(--t); }
 .mk-y { position: relative; }
-.mk-y span { position: absolute; left: .55rem; transform: translateY(-50%); font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mk-y span { position: absolute; left: .55rem; transform: translateY(-50%); font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-y span.last { font-weight: 700; }
+.mk-y span.last.a { color: var(--ct); } .mk-y span.last.b { color: var(--t); }
 .mk-x { position: relative; }
 .mk-x span { position: absolute; top: .3rem; transform: translateX(-50%); font-size: .72rem; color: var(--dim); white-space: nowrap; }
 .mk-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--dim); pointer-events: none; }
 .mk-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--panel); pointer-events: none; }
-.mk-dot.a { background: color-mix(in srgb, var(--ct) 80%, #fff); } .mk-dot.b { background: color-mix(in srgb, var(--t) 80%, #fff); }
+.mk-dot.a { background: var(--ct); } .mk-dot.b { background: var(--t); }
 .mk-tip { position: absolute; top: .3rem; padding: .35rem .55rem; background: var(--panel); border: 1px solid var(--line); font-size: .76rem; line-height: 1.45; white-space: nowrap; pointer-events: none; z-index: 2; font-variant-numeric: tabular-nums; }
 .mk-tip b { display: flex; justify-content: space-between; gap: .9rem; font-weight: 700; } .mk-tip b span { font-weight: 500; color: var(--dim); }
 .mk-tip i { font-style: normal; color: var(--dim); display: block; }
 .mk-none { grid-column: 1 / -1; grid-row: 1 / -1; align-self: center; text-align: center; color: var(--dim); font-size: .85rem; }
-.mk-stats { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .8rem; color: var(--dim); }
+.mk-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.1rem; margin-left: auto; font-size: .78rem; color: var(--dim); }
 .mk-stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mk-stats .st { color: var(--amber); }
-.mk-plays { display: grid; }
-.mk-plays h3 { margin: 0 0 .25rem; font-stretch: 75%; font-size: 1.05rem; font-weight: 700; }
-.mk-play { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; padding: .45rem 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; min-width: 0; }
-a.mk-play:hover .n { text-decoration: underline; }
-.mk-play .n { display: grid; gap: .05rem; font-weight: 600; font-size: .9rem; min-width: 0; }
-.mk-play .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-play .n small { color: var(--dim); font-weight: 500; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-play .p { font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.mk-play .e { font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 5.4rem; text-align: right; }
+.mk-plays { display: grid; align-content: start; min-width: 0; min-height: 0; overflow: hidden; }
+.mk-plays h3 { margin: 0 0 .2rem; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.mk-play { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "l n p" "l w e"; align-items: baseline; column-gap: .55rem; row-gap: .05rem; padding: .4rem 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; min-width: 0; }
+.mk-play > .logo { grid-area: l; align-self: center; }
+a.mk-play:hover .n span { text-decoration: underline; }
+.mk-play .n { display: contents; }
+.mk-play .n span { grid-area: n; font-weight: 600; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mk-play .n small { grid-area: w; color: var(--dim); font-weight: 500; font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mk-play .p { grid-area: p; text-align: right; font-weight: 600; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.mk-play .e { grid-area: e; font-stretch: 75%; font-weight: 800; font-size: .9rem; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@media (min-width: 1101px) { .mk-full .mk-play:nth-of-type(n+5) { display: none; } }   /* four fit beside the chart at any desktop width */
 .mk-green { color: var(--win); } .mk-amber { color: var(--amber); } .mk-red { color: var(--loss); }
-.mk-sit { margin: 0 0 .1rem; color: var(--dim); font-size: .8rem; }
-.mk-rate { display: grid; gap: .1rem; padding: .5rem 0; border-top: 1px solid var(--line); min-width: 0; }
-.mk-rate .l { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; }
-.mk-rate .n { display: flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .9rem; min-width: 0; }
-.mk-rate .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-rate .w { font-stretch: 75%; font-weight: 800; font-size: 1.15rem; line-height: 1.1; flex: none; }
-.mk-rate p { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--dim); font-variant-numeric: tabular-nums; }
-.mk-rate p b { color: var(--text); font-weight: 600; }
-.mk-note { font-size: .78rem; color: var(--amber); margin: 0; }
-.mk-foot { display: grid; gap: .15rem; font-size: .7rem; line-height: 1.4; color: var(--dim); }
+.mk-note { font-size: .74rem; color: var(--amber); }
+.mk-foot { display: grid; gap: .1rem; font-size: .68rem; line-height: 1.35; color: var(--dim); }
 .mk-foot p { margin: 0; } .mk-foot a { color: var(--text); } .mk-foot a:hover { text-decoration: underline; }
 .mk-foot .nw { white-space: nowrap; }
+/* desktop: the tab is the panel's height; the chart flexes to what the ticket, the bar and the small print leave */
+@media (min-width: 1101px) {
+  .ho > .ho-body:has(> .mk-full) { overflow: hidden; }
+  .ho > .ho-body > .mk-full { flex: 1 1 0; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .mk-full .mk-main { grid-template-rows: minmax(0, 1fr); }
+  .mk-full .mk-chart { grid-template-rows: minmax(0, 1fr) 1.3rem; }
+}
+/* narrower: the other matches go under the chart; phones: each team's line stacks (name, price and move; chances; rating; why) */
+@container (max-width: 1000px) { .mk-main.side { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.1rem; } }
+@container (max-width: 780px) {
+  .mk-th { display: none; }
+  .mk-tr { grid-template-columns: minmax(0, 1fr) auto auto minmax(9rem, auto); grid-template-areas: "n px ch rt" "cmp cmp cmp cmp" "why why why why"; column-gap: .8rem; }
+  .mk-tr .n { grid-area: n; } .mk-tr .px { grid-area: px; } .mk-tr .ch { grid-area: ch; } .mk-tr .cmp { grid-area: cmp; } .mk-tr .rt { grid-area: rt; text-align: right; } .mk-tr .why { grid-area: why; }
+  .mk-tr .ch { min-width: 4.4rem; }
+}
 @container (max-width: 560px) {
-  .mk-t .px { font-size: 2.7rem; }
+  .mk-main.side { grid-template-columns: minmax(0, 1fr); }
+  .mk-tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n px ch" "cmp cmp cmp" "rt rt rt" "why why why"; column-gap: .7rem; }
+  .mk-tr .rt { text-align: left; }
+  .mk-tr .ch { text-align: right; }
   .mk-chart { grid-template-rows: 14rem 1.3rem; }
-  .mk-play { gap: .5rem; }
-  .mk-play .e { font-size: 1.15rem; min-width: 3.8rem; }
+  .mk-stats { margin-left: 0; }
 }
 /* the matchup court sizes its logos, names and big percentages by its own width (container units), not
    the window's: on a laptop the court is ~800-1000px wide and window-sized type spilled out of each side,
@@ -4015,7 +4041,7 @@ a.mk-play:hover .n { text-decoration: underline; }
 }
 /* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
 .ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
-.ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; }
+.ho > .ho-body > .ho-one.ho-ov2:has(> .ho-recap) { grid-template-rows: auto auto; flex: none; }   /* flex: 1 1 0 in a height: auto box was 0 tall */
 /* Teams & best calls: the three columns line up row for row: the same title, toolbar strip, header row and row
    height (--rh); the page size is shared too (recFit) */
 .rec-t3 { --rh: 2.2rem; }
@@ -6214,18 +6240,27 @@ const MK_RANGES = [["1h", "1H", 3600], ["6h", "6H", 21600], ["1d", "1D", 86400],
 const MK_WORD = { green: "Green", amber: "Amber", red: "Pass" };
 const mkPts = x => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}`;
 const mkShare = x => `${(x * 100).toFixed(1).replace(/\.0$/, "")}`;
-// the range is the estimate's own; the market-right fallback has none
-const mkEst = r => r.estimate == null ? "No estimate" : `Estimate <b>${mkShare(r.estimate)}%</b>${r.low != null ? ` (${mkShare(r.low)}–${mkShare(r.high)})` : ""}, <b>${mkPts(r.points)}</b> points after costs`;
-// one team's rating: the word in its colour; red says Pass and why; no team is ever blank
-function mkRate(team, r) {
+/* one team's line of the ticket: the ask with its fee, its move over the chosen range, the model's chance beside the
+   market's (the mid), and the rating. `r` is the series rating (engine), `rated` false on a map market (ratings are the
+   series market's only); `model` the page's chance when the engine has no estimate. The second line says why. */
+function mkRow(t, c, q, move, r, model, rated, closed) {
+  const mid = q.best_bid != null && q.best_ask != null ? (q.best_bid + q.best_ask) / 2 : null;
+  const est = r && r.estimate != null ? r.estimate : model;
   const word = r && MK_WORD[r.rating] ? r.rating : "red";
-  const body = !r ? "No estimate right now."
-    : word === "red" ? `${esc(r.reason || "No estimate right now")}.${r.estimate != null ? ` ${mkEst(r)}.` : ""}`
-    : `${mkEst(r)}, EV ${mkPct(r.ev)}. ${esc(r.reason)}.${r.limit_now != null ? ` Up to <b>${mkCents(r.limit_now)}</b> at this moment.` : ""} ${r.stake ? `Stake guide <b>${mkShare(r.stake)}%</b> of a bank.` : "Stake guide: none at this size."}`;
-  return `<div class="mk-rate"><div class="l"><span class="n">${logo(team, "sm")}<span>${esc(shortName(team))}</span></span><b class="w mk-${word}">${MK_WORD[word]}</b></div><p>${body}</p></div>`;
+  const pts = r && r.points != null ? ` <span title="points after costs">${mkPts(r.points)} pts</span>` : "";
+  const rate = !rated ? `<span class="rt"><i>Series only</i></span>`
+    : `<span class="rt"><b class="mk-${word}">${MK_WORD[word]}</b>${pts}${r && word !== "red" && r.ev != null ? ` <span>· EV ${mkPct(r.ev)}</span>` : ""}</span>`;
+  const range = r && r.low != null ? ` Range <b>${mkShare(r.low)}–${mkShare(r.high)}%</b>.` : "";
+  const why = !rated ? "" : !r ? "No estimate right now."
+    : word === "red" ? `${esc(r.reason || "No estimate right now")}.${range}`
+    : `${esc(r.reason)}.${range}${r.limit_now != null ? ` Up to <b>${mkCents(r.limit_now)}</b> at this moment.` : ""} ${r.stake ? `Stake guide <b>${mkShare(r.stake)}%</b> of a bank.` : "Stake guide: none at this size."}`;
+  return `<div class="mk-tr ${c}"><span class="n">${logo(t, "sm")}<span>${esc(shortName(t))}</span></span>
+    <b class="px">${closed ? "Closed" : mkCents(q.ask_net)}</b>${move}
+    <span class="cmp">${est == null ? "" : `Model <b>${mkShare(est)}%</b> <i>·</i> `}Market <b>${mid == null ? "–" : `${mkShare(mid)}%`}</b></span>
+    ${rate}${why ? `<p class="why">${why}</p>` : ""}</div>`;
 }
 function mkPlayRow(r) {
-  const inner = `${logo(r.team, "sm")}<span class="n"><span>${esc(shortName(r.team))} vs ${esc(shortName(r.opp))}</span><small>${esc(r.why)}</small></span><span class="p">${mkCents(r.net)}</span><b class="e mk-${r.rating}">${MK_WORD[r.rating]} ${mkPts(r.points)}</b>`;
+  const inner = `${logo(r.team, "sm")}<span class="n"><span>${esc(shortName(r.team))} vs ${esc(shortName(r.opp))}</span><small title="${esc(r.why)}">${esc(r.why)}</small></span><span class="p">${mkCents(r.net)}</span><b class="e mk-${r.rating}">${MK_WORD[r.rating]} ${mkPts(r.points)}</b>`;
   return `<a class="mk-play" href="#m-${esc(r.id)}" data-mkgo="${esc(r.id)}">${inner}</a>`;
 }
 
@@ -6235,15 +6270,17 @@ function mkChart(a, b, o) {
   if (a === undefined) return `<div class="mk-chart"><p class="mk-none">Loading price history…</p></div>`;
   const now = Date.now() / 1000, span = (MK_RANGES.find(r => r[0] === MKT.ui.range) || MK_RANGES[2])[2];
   const idx = (a || []).map((x, i) => i).filter(i => a[i][0] >= now - span);
+  if (!a) return `<div class="mk-chart"><p class="mk-none">No price history right now.</p></div>`;
   if (idx.length < 5) return `<div class="mk-chart"><p class="mk-none">${a.length < 5 ? "Loading price history…" : "No price history in this range yet."}</p></div>`;
   const stride = Math.ceil(idx.length / 420), keep = idx.filter((_, j) => j % stride === 0 || j === idx.length - 1);
   const pa = keep.map(i => a[i]), pb = keep.map(i => b[i]);
   const t0 = pa[0][0], t1 = Math.max(now, pa[pa.length - 1][0]), X = t => (t - t0) / ((t1 - t0) || 1);
   const vals = pa.concat(pb).map(x => x[1]).concat(o.model != null ? [o.model] : []);
-  const pad = Math.max(.02, (Math.max(...vals) - Math.min(...vals)) * .08);
-  const lo = Math.max(0, Math.min(...vals) - pad), hi = Math.min(1, Math.max(...vals) + pad);
+  // zoomed to the data with room above and below, so no line sits on the frame
+  const vmin = Math.min(...vals), vmax = Math.max(...vals), pad = Math.max(.02, (vmax - vmin) * .14);
+  const lo = Math.max(0, vmin - pad), hi = Math.min(1, vmax + pad);
   const Y = v => 1 - (v - lo) / ((hi - lo) || 1);
-  const step = [.05, .1, .2, .25].find(s => (hi - lo) / s <= 5) || .25, ticks = [];
+  const step = [.01, .02, .05, .1, .2, .25].find(s => (hi - lo) / s <= 7) || .25, ticks = [];
   for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) ticks.push(v);
   const path = p => `M${p.map(x => `${(X(x[0]) * 1000).toFixed(1)} ${(Y(x[1]) * 300).toFixed(1)}`).join("L")}`;
   const hasStart = o.start >= t0 && o.start <= t1;
@@ -6252,6 +6289,11 @@ function mkChart(a, b, o) {
   const last = i => (i === "a" ? pa : pb)[pa.length - 1];
   const end = i => `<div class="mk-end ${i}${o.live ? " live" : ""}" style="left:${(X(last(i)[0]) * 100).toFixed(2)}%;top:${(Y(last(i)[1]) * 100).toFixed(2)}%"></div>`;
   const xs = [.1, .35, .6, .85].map(f => t0 + (t1 - t0) * f);
+  // each line's last price sits on the axis in its colour; the grid labels it would cover step aside
+  let ya = Y(last("a")[1]), yb = Y(last("b")[1]);
+  if (Math.abs(ya - yb) < .08) { const m = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = m + s * .04; yb = m - s * .04; }
+  const tags = [["a", ya], ["b", yb]], near = v => tags.some(g => Math.abs(Y(v) - g[1]) < .07);
+  const mName = o.names[o.modelSide === "b" ? 1 : 0], mBelow = yM < 30;
   MKT.plot = { a: pa, b: pb, X, Y, names: o.names };
   return `<div class="mk-chart">
     <div class="mk-area" tabindex="0" data-mkf="plot" role="img" aria-label="${esc(o.names[0])} from ${mkCents(pa[0][1])} to ${mkCents(last("a")[1])}, ${esc(o.names[1])} from ${mkCents(pb[0][1])} to ${mkCents(last("b")[1])}. Use the left and right arrow keys to read it.">
@@ -6260,8 +6302,8 @@ function mkChart(a, b, o) {
         ${hasStart && o.start < t1 ? `<line class="mk-kick" x1="${(X(o.start) * 1000).toFixed(1)}" x2="${(X(o.start) * 1000).toFixed(1)}" y1="0" y2="300"/>` : ""}
         ${showModel ? `<line class="mk-model ${o.modelSide}" x1="0" x2="${xM.toFixed(1)}" y1="${yM.toFixed(1)}" y2="${yM.toFixed(1)}"/>` : ""}
         <path class="mk-line a" d="${path(pa)}"/><path class="mk-line b" d="${path(pb)}"/>
-      </svg>${showModel ? `<span class="mk-mlab" style="top:${(yM / 3).toFixed(1)}%">Model ${(o.model * 100).toFixed(1)}%</span>` : ""}${end("a")}${end("b")}<div id="mkHov"></div></div>
-    <div class="mk-y">${ticks.map(v => `<span style="top:${(Y(v) * 100).toFixed(1)}%">${Math.round(v * 100)}¢</span>`).join("")}</div>
+      </svg>${showModel ? `<span class="mk-mlab ${o.modelSide}${mBelow ? " below" : ""}" style="top:${(yM / 3).toFixed(1)}%">Model · ${esc(mName)} ${(o.model * 100).toFixed(1)}%</span>` : ""}${end("a")}${end("b")}<div id="mkHov"></div></div>
+    <div class="mk-y">${ticks.filter(v => !near(v)).map(v => `<span style="top:${(Y(v) * 100).toFixed(1)}%">${Math.round(v * 100)}¢</span>`).join("")}${tags.map(g => `<span class="last ${g[0]}" style="top:${(g[1] * 100).toFixed(1)}%">${mkCents(last(g[0])[1])}</span>`).join("")}</div>
     <div class="mk-x">${xs.map(t => `<span style="left:${(X(t) * 100).toFixed(1)}%">${esc(mkClock(t, t1 - t0))}</span>`).join("")}</div>
   </div>`;
 }
@@ -6344,32 +6386,31 @@ function mkTab(v) {
     if (!h || h.length < 2) return "";
     const first = h.find(r => r[0] >= Date.now() / 1000 - range[2]) || h[0], d = h[h.length - 1][1] - first[1];
     const c = Math.abs(d) < .0005 ? "flat" : d > 0 ? "up" : "dn";
-    return `<span class="ch mk-ch ${c}">${c === "up" ? "▲" : c === "dn" ? "▼" : ""} ${(Math.abs(d) * 100).toFixed(1)}¢ <span class="mk-ch flat">${range[1]}</span></span>`;
+    return `<span class="ch mk-ch ${c}">${c === "up" ? "+" : c === "dn" ? "−" : ""}${(Math.abs(d) * 100).toFixed(1)}¢ <i>${range[1]}</i></span>`;
   };
-  const head = (t, c, q, h) => `<div class="mk-t ${c}"><span class="n">${logo(t, "sm")}<span>${esc(shortName(t))}</span></span>
-    <b class="px">${x.closed ? "Closed" : mkCents(q.ask_net)}</b>${change(h)}</div>`;
   const elapsed = (Date.now() - (MKT.at[ent.k] || Date.now())) / 1000;
   const ages = [qa.age_s, qb.age_s].filter(t => t != null).map(t => t + elapsed), age = ages.length ? Math.max(...ages) : null;
   const stale = !x.closed && (s.poll_failing || qa.stale || qb.stale || age == null || age > x.cadence_s + MKT_STALE_S);
   // the ratings on this match: the series market's, whichever market the chart shows; worked out by the engine
   const sm = s.markets.find(k => k.kind === "series"), ra = sm && (flip ? sm.b : sm.a).rate, rb = sm && (flip ? sm.a : sm.b).rate;
-  const sit = s.sit && s.sit.label ? `<p class="mk-sit">${esc(s.sit.label)}${s.table_version ? "" : ". No estimates right now"}</p>` : "";
-  const mine = sm ? `${sit}${mkRate(a, ra)}${mkRate(b, rb)}` : `<div class="mk-rate"><p>No estimate: this match has no series market.</p></div>`;
+  const sit = s.sit && s.sit.label ? `${esc(s.sit.label)}${s.table_version ? "" : ". No estimates right now"}` : sm ? "" : "No series market, no estimate";
   // the dashed line belongs to the team with more points after costs
   const modelSide = ra && rb && (rb.points || -9) > (ra.points || -9) ? "b" : "a";
   const chart = mkChart(ha, hb, { live, start, model: pa == null ? null : modelSide === "a" ? pa : 1 - pa, modelSide, names: [shortName(a), shortName(b)] });
-  const early = !live && start - Date.now() / 1000 > 86400 ? `<p class="mk-note">Early price: these markets stay thin until hours before the match.</p>` : "";
-  const down = s.poll_failing ? `<p class="mk-note">Prices are not updating right now. The last ones are shown, marked stale.</p>` : "";
+  // the ticket: one line per team; the page's own chance stands in for the model until the start when the engine has no estimate
+  const isSeries = x.kind === "series", mFor = c => pa == null || live ? null : c === "a" ? pa : 1 - pa;
+  const ticket = `<div class="mk-tk"><div class="mk-th"><span>${sit || "Polymarket"}</span><span>Ask + fee</span><span>Move</span><span>Chance</span><span>Rating</span></div>
+    ${mkRow(a, "a", qa, change(ha), isSeries ? ra : null, mFor("a"), isSeries && !!sm, x.closed)}${mkRow(b, "b", qb, change(hb), isSeries ? rb : null, mFor("b"), isSeries && !!sm, x.closed)}</div>`;
+  const early = !live && start - Date.now() / 1000 > 86400 ? `<span class="mk-note" title="These markets stay thin until hours before the match.">Early price, thin market</span>` : "";
+  const down = s.poll_failing ? `<span class="mk-note">Not updating, last prices shown</span>` : "";
   const tabs = s.markets.map(k => `<button type="button" class="mk-opt${k.kind === x.kind ? " on" : ""}" data-mkkind="${esc(k.kind)}" data-mkf="kind-${esc(k.kind)}" aria-pressed="${k.kind === x.kind}">${k.kind === "series" ? `Series${s.bo ? ` Bo${esc(s.bo)}` : ""}` : `Map ${esc(k.kind.slice(3))}`}</button>`).join("");
   const ranges = MK_RANGES.map(r => `<button type="button" class="mk-opt${ui.range === r[0] ? " on" : ""}" data-mkrange="${r[0]}" data-mkf="range-${r[0]}" aria-pressed="${ui.range === r[0]}">${r[1]}</button>`).join("");
-  return `<section class="mk-tab" id="mkBody">
-    <div class="mk-head">${head(a, "a", qa, ha)}${head(b, "b", qb, hb)}</div>
-    ${down}${early}
-    <div class="mk-bar"><div class="mk-opts">${tabs}</div><div class="mk-opts">${ranges}</div></div>
-    ${chart}
-    <div class="mk-stats"><span><b>${mkUsd(x.volume)}</b> volume</span><span><b>${mkCents(qa.spread)}</b> spread</span><span${stale ? ` class="st"` : ""}>${x.closed ? "Closed" : `Updated <b${stale ? ` class="st"` : ""}>${mkAgo(age)}</b>${stale ? ", stale" : ""}`}</span></div>
-    <section class="mk-plays"><h3>Plays</h3>${mine}</section>
-    ${mkOther(ent.k)}
+  const other = mkOther(ent.k);
+  return `<section class="mk-tab mk-full" id="mkBody">
+    ${ticket}
+    <div class="mk-bar"><div class="mk-opts">${tabs}</div><div class="mk-opts">${ranges}</div>
+      <div class="mk-stats">${down}${early}<span><b>${mkUsd(x.volume)}</b> vol</span><span><b>${mkCents(qa.spread)}</b> spread</span><span${stale ? ` class="st"` : ""}>${x.closed ? "Closed" : `Updated <b${stale ? ` class="st"` : ""}>${mkAgo(age)}</b>${stale ? ", stale" : ""}`}</span></div></div>
+    <div class="mk-main${other ? " side" : ""}">${chart}${other}</div>
     ${foot}</section>`;
 }
 
