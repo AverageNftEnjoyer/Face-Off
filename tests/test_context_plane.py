@@ -42,8 +42,8 @@ class TestV1Isolation(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         rated = {t for m in bt.load_matches() for t in (m["team_a"], m["team_b"])}
-        # the context store only: since ADR-001 amendment 2, matches_lower.json's results are a
-        # rated input (the stale-team Elo path, pinned by context_wall's static check)
+        # The context store is mutated while the S/A-rated inputs stay fixed.
+        # Amendment 4 also pins matches_lower.json's production Elo weight at zero.
         cls.store = os.path.join(cls.tmp.name, "store.json")
         import context_ingest as CI
         st = CI.fresh_store()   # from the committed sources (the store itself is in Postgres)

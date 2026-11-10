@@ -165,8 +165,8 @@ LOWER_KINDS = {"main", "qualifier", "sa_gap"}
 
 
 def gate_lower(path=None):
-    """data/matches_lower.json (lower-tier series: Elo data and team-page
-    results, never events). WARN ONLY: the S/A publish must never be blocked by
+    """data/matches_lower.json (lower-tier context and team-page results,
+    never rated events). WARN ONLY: the S/A publish must never be blocked by
     lower-tier data. The same schema rules as matches.json plus a known
     `kind`; malformed records are reported here and skipped by
     backtest.read_lower, and the refresh never writes a file that fails them

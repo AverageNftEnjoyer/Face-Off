@@ -10,10 +10,10 @@ STATIC (V2; also run by every ingestion, its status lands in the DQ report):
      context_api
   3. only context_contract.STORE_READERS import context_store, and no module
      outside context/ names the store file
-  4. the rated history's lower-tier path is exactly ADR-001 amendment 2's:
+  4. the rated history's lower-tier path is exactly ADR-001 amendment 4's:
      backtest.LOWER_TIER_ELO_WEIGHT == LOWER_TIER_ADR[0] in mode LOWER_TIER_ADR[1]
-     (a lower-tier result moves only the Elo of a team with no recent S/A
-     series); any other weight or mode fails
+     (weight zero: lower-tier results never move champion Elo); any other
+     weight or mode fails
   5. the simulator stays off the rated plane (ADR-001 amendment 1): no module
      imports viewer/sim_build.py, and only backtest.py and sim_build.py name
      the all-tier history (History.all_tier)
@@ -22,8 +22,8 @@ END TO END (V1, --bundle, ~3 min): builds the site data twice, the second time
 with the context store replaced by a mutated copy (winners flipped, synthetic
 series added between rated teams, lineups and environments changed), and
 compares every model number in the bundle (model_numbers: probabilities, Elo,
-ranks, picks). Any difference fails. data/matches_lower.json is not mutated:
-since amendment 2 its results are a rated input (check 4 pins how).
+ranks, picks). Any difference fails. Check 4 separately pins the dormant
+lower-tier path off.
 
 USAGE (from D:/Face-Off):  python checks/context_wall.py [--bundle]
 """
@@ -43,8 +43,9 @@ CONTEXT_DIR = "context"
 STORE_LITERAL = re.compile(r"['\"]context_store\.json['\"]")
 SIM_MODULE = "sim_build"
 ALL_TIER = re.compile(r"\ball_tier\b")
-# ADR-001 amendments 2 and 3: the rated history's lower-tier weight and mode (backtest.py)
-LOWER_TIER_ADR = (0.25, "elo")
+# ADR-001 amendment 4: the rated history is S/A-only. Mode remains available
+# only for explicit research that overrides the zero production weight.
+LOWER_TIER_ADR = (0.0, "elo")
 
 
 def _modules():
@@ -92,7 +93,7 @@ def static_violations(modules=None):
     import backtest as bt
     if (bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE) != LOWER_TIER_ADR:
         bad.append(f"backtest lower tier is weight {bt.LOWER_TIER_ELO_WEIGHT} / mode {bt.LOWER_TIER_MODE!r}, "
-                   f"not ADR-001 amendment 3's {LOWER_TIER_ADR[0]} / {LOWER_TIER_ADR[1]!r}")
+                   f"not ADR-001 amendment 4's {LOWER_TIER_ADR[0]} / {LOWER_TIER_ADR[1]!r}")
     return bad
 
 

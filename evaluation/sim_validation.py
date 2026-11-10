@@ -19,6 +19,7 @@ import paths  # noqa: E402
 import ledger_contract as LC  # noqa: E402
 import ledger_store as LS  # noqa: E402
 import sim  # noqa: E402
+import backtest as bt  # noqa: E402
 
 
 REPORT_TEMPLATE = {
@@ -32,6 +33,7 @@ REPORT_TEMPLATE = {
     "coverage": {
         "scored_champion": 0,
         "bo3": 0,
+        "gate_pass": 0,
         "eligible": 0,
         "insufficient_data": 0,
         "defective": 0,
@@ -54,6 +56,7 @@ REPORT_TEMPLATE = {
         "A gated or defective row contributes no probability and is not scored.",
         "The 90-day cutoff is baked into recorded engine inputs, so this ledger-only harness cannot count its counterfactual exclusions.",
         "The revised gate is shadow-only and never changes sim.CONFIG.",
+        "The observed-map oracle joins current rated matches by Liquipedia id and is marked matches-known-now.",
     ],
 }
 
@@ -69,6 +72,21 @@ def _loss(probability_a, a_won):
 
 def _brier(probability_a, a_won):
     return (probability_a - (1.0 if a_won else 0.0)) ** 2
+
+
+def _mc_rejection_probability(probability, sims, tolerance_pp):
+    """Continuity-corrected binomial normal approximation for |p_hat-p| > tolerance."""
+    mean = sims * probability
+    sd = math.sqrt(sims * probability * (1.0 - probability))
+    if not sd:
+        return 0.0
+    tolerance = tolerance_pp / 100.0
+    lower_max = math.ceil(sims * (probability - tolerance)) - 1
+    upper_min = math.floor(sims * (probability + tolerance)) + 1
+    cdf = lambda z: 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))  # noqa: E731
+    lower = cdf((lower_max + 0.5 - mean) / sd)
+    upper = 1.0 - cdf((upper_min - 0.5 - mean) / sd)
+    return min(1.0, max(0.0, lower + upper))
 
 
 def _metrics(rows, key):
@@ -208,11 +226,23 @@ def _coverage_waterfall(entries):
     }
 
 
-def _evaluate(entries, config, generated_at):
+def _actual_maps():
+    """Current rated-corpus map order by Liquipedia id; diagnostic only."""
+    try:
+        return {
+            str(match["match_id"]): [row["map"] for row in match.get("maps", []) if row.get("map")]
+            for match in bt.load_matches()
+        }
+    except (OSError, KeyError, TypeError, ValueError):
+        return {}
+
+
+def _evaluate(entries, config, generated_at, actual_maps):
     paired = []
+    exact_rows = []
     reasons = {}
     coverage = {
-        "scored_champion": len(entries), "bo3": 0, "eligible": 0,
+        "scored_champion": len(entries), "bo3": 0, "gate_pass": 0, "eligible": 0,
         "insufficient_data": 0, "defective": 0, "reasons": {},
     }
     for entry in entries:
@@ -234,26 +264,39 @@ def _evaluate(entries, config, generated_at):
             for reason in output["reasons"]:
                 reasons[reason] = reasons.get(reason, 0) + 1
             continue
+        winner = entry["outcome"]["winner"]
+        team_a = match_ref["team_a"]
+        estimates = sim.estimate_map_probabilities(engine_input, config)
+        veto = sim.simulate_veto(estimates, config["veto_sequence"])
+        veto_exact = sim.exact_bo3(
+            *(estimates["maps"][name]["probability_a"] for name in veto["maps"])
+        )
+        mean_map_p = (sum(row["probability_a"] for row in estimates["maps"].values())
+                      / len(estimates["maps"]))
+        exact_row = {
+            "match_key": entry["match_key"],
+            "a_won": winner == team_a,
+            "champion_p_a": entry["prob_a"],
+            "no_veto_exact_p_a": sim.fixed_p_bo3(mean_map_p),
+            "veto_exact_p_a": veto_exact,
+        }
+        played = actual_maps.get(str(match_ref.get("source_id")), [])
+        if len(played) == 3 and all(name in estimates["maps"] for name in played):
+            exact_row["oracle_exact_p_a"] = sim.exact_bo3(
+                *(estimates["maps"][name]["probability_a"] for name in played)
+            )
+        exact_rows.append(exact_row)
         if output.get("defective"):
             coverage["defective"] += 1
             for reason in output["reasons"]:
                 reasons[reason] = reasons.get(reason, 0) + 1
             continue
-        winner = entry["outcome"]["winner"]
-        team_a = match_ref["team_a"]
-        estimates = sim.estimate_map_probabilities(engine_input, config)
-        mean_map_p = (sum(row["probability_a"] for row in estimates["maps"].values())
-                      / len(estimates["maps"]))
         no_veto_check = sim.fixed_p_check(mean_map_p, seed)
-        paired.append({
-            "match_key": entry["match_key"],
-            "a_won": winner == team_a,
+        paired.append(dict(exact_row, **{
             "challenger_p_a": output["series_win"]["team_a"]["probability"],
-            "champion_p_a": entry["prob_a"],
             "no_veto_p_a": no_veto_check["simulated"],
-            "no_veto_exact_p_a": no_veto_check["exact"],
-            "veto_exact_p_a": output["exact_series_probability_a"],
-        })
+        }))
+    coverage["gate_pass"] = len(exact_rows)
     coverage["eligible"] = len(paired)
     coverage["reasons"] = dict(sorted(reasons.items()))
     challenger = _metrics(paired, "challenger_p_a")
@@ -263,10 +306,38 @@ def _evaluate(entries, config, generated_at):
         "paired": {"challenger": challenger, "champion": champion,
                    "verdict": _verdict(challenger, champion)},
         "calibration": {
-        "challenger": _calibration(paired, "challenger_p_a"),
-        "champion": _calibration(paired, "champion_p_a"),
+            "challenger": _calibration(paired, "challenger_p_a"),
+            "champion": _calibration(paired, "champion_p_a"),
+        },
+        "exact_gate_pass": {
+            "champion": _metrics(exact_rows, "champion_p_a"),
+            "no_veto": _metrics(exact_rows, "no_veto_exact_p_a"),
+            "predicted_veto": _metrics(exact_rows, "veto_exact_p_a"),
+            "observed_maps_oracle": _metrics(
+                [row for row in exact_rows if "oracle_exact_p_a" in row],
+                "oracle_exact_p_a",
+            ),
+            "oracle_note": (
+                "Current matches.json supplies all three observed maps only for series that reached "
+                "a decider; this outcome-selected diagnostic is not a promotion comparison."
+            ),
+        },
+        "monte_carlo_acceptance": {
+            "runs": config["sims"],
+            "tolerance_pp": config["cross_check_tolerance_pp"],
+            "observed_rejections": coverage["defective"],
+            "expected_rejections_approx": sum(
+                _mc_rejection_probability(
+                    row["veto_exact_p_a"],
+                    config["sims"],
+                    config["cross_check_tolerance_pp"],
+                )
+                for row in exact_rows
+            ),
+            "method": "sum of continuity-corrected binomial normal tail approximations",
         },
         "rows": paired,
+        "exact_rows": exact_rows,
     }
 
 
@@ -274,8 +345,9 @@ def validate(lines, generated_at=None):
     report = json.loads(json.dumps(REPORT_TEMPLATE))
     report["generated_at"] = generated_at or _utc_now()
     entries = _scored_champions(lines)
-    original = _evaluate(entries, sim.CONFIG, report["generated_at"])
-    revised = _evaluate(entries, sim.REVISED_GATE_CONFIG, report["generated_at"])
+    actual_maps = _actual_maps()
+    original = _evaluate(entries, sim.CONFIG, report["generated_at"], actual_maps)
+    revised = _evaluate(entries, sim.REVISED_GATE_CONFIG, report["generated_at"], actual_maps)
     report["coverage"] = original["coverage"]
     report["paired"] = original["paired"]
     report["calibration"] = original["calibration"]
@@ -292,8 +364,12 @@ def validate(lines, generated_at=None):
         },
     }
     report["variants"] = {
-        "original_gate": {key: value for key, value in original.items() if key != "rows"},
-        "revised_total20_shadow": {key: value for key, value in revised.items() if key != "rows"},
+        "original_gate": {
+            key: value for key, value in original.items() if key not in ("rows", "exact_rows")
+        },
+        "revised_total20_shadow": {
+            key: value for key, value in revised.items() if key not in ("rows", "exact_rows")
+        },
     }
     report["fixed_p_checks"] = [
         sim.fixed_p_check(p, seed) for p, seed in ((0.4, 4004), (0.5, 5005), (0.6, 6006))

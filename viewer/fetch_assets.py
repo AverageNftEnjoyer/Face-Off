@@ -350,8 +350,8 @@ def main():
     # teams: everyone in the event + every team in the site's ranking
     ms = bt.load_matches()
     as_of = max(bt._d(m["date"]) for m in ms) + timedelta(days=1)
-    # the same history the site rates teams with (lower-tier series included
-    # at bt.LOWER_TIER_ELO_WEIGHT), so the same top teams get their assets
+    # The same S/A-only history the site rates teams with. Lower-tier results
+    # can keep an already-rated team active in the display ranking only.
     h = bt.Replay(ms, bt.load_lower()).until(as_of)
     import events as E
     evs = E.discover()

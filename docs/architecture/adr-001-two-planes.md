@@ -157,3 +157,24 @@ point, Stake Ranked fixtures up to 5.
 
 The wall: `checks/context_wall.py` pins (0.25, "elo"). `evaluation/leakage_check.py`'s
 canary uses any day a team plays both tiers (in mode "elo" every team's Elo moves).
+
+## Amendment 4 (2026-11-09, by the owner): restore the hard rated-plane wall
+
+Amendments 2 and 3 are superseded. `backtest.LOWER_TIER_ELO_WEIGHT` returns to
+zero: S/A series in `data/matches.json` are again the sole input to Elo, the
+blend and every probability. B-tier and qualifier results remain available as
+labelled context and for explicit research, but never move a production
+rating or probability.
+
+The earlier lower-tier experiments remain recorded above as history. Their
+point estimates do not override the data-plane contract, and their strongest
+claim was not a pre-registered promotion result. Existing ledger entries are
+immutable historical records and are never recomputed or rewritten; newly
+published calls use the corrected S/A-only state and naturally receive a new
+input hash.
+
+The free matchup simulator follows the same wall: it may display labelled
+lower-tier form as context, but its computed Elo, form, maps, head-to-head and
+probabilities use S/A history only. `checks/context_wall.py` pins the rated
+weight to `(0.0, "elo")`, and the isolation test requires a lower-tier record
+to leave every engine input and output byte-identical.

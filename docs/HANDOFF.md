@@ -337,13 +337,10 @@ stop for Jack's sign-off.
    Offered a rework; not done.
 6. **Stats page (`#record`)**: the "one box, fills to the footer" layout was never screenshot-checked
    after its last change. Check desktop (1600x1000, 2000x1200) and phone.
-7. **A-tier and Stake Ranked calls miss too often** (added 2026-10-29, Jack asked for it). Since
-   2026-02-01, with B-tier in every team's Elo (ADR-001 amendment 3), the model's favourite won
-   67.7% of 638 S-tier series but only 57.8% of 232 A-tier and 52.5% of 61 Stake Ranked series,
-   against Jack's 65% bar for picks. Investigate why (unstable rosters, online events, specific
-   teams, thin S/A data) and decide whether A-tier picks get a lower-confidence flag or a higher
-   bar before they are published. Its own study, not part of the UX pass. The scratch scripts that
-   produced these numbers were throwaway; rebuild the A-tier / Stake cut from `backtest.build_dataset`.
+7. **A-tier and Stake Ranked calls miss too often** (added 2026-10-29, Jack asked for it). The
+   earlier figures used the now-superseded B-tier Elo path (ADR-001 amendment 3). Rebuild the
+   S-tier, A-tier and Stake Ranked cuts under amendment 4's S/A-only history before deciding
+   whether A-tier picks need a lower-confidence flag or a higher publication bar.
 8. **UX review** (`docs/site/ux-review.md`, removed 2026-11-10, in git history): finished 2026-10-30, every item resolved (see its
    "Status" line).
 9. **Version `sim/` and `ctx/` like `pairs/`** (added 2026-10-29, UX review #6B, Jack agreed to

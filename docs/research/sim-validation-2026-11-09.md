@@ -71,6 +71,36 @@ The initial accuracy loss is therefore not explained by low coverage alone.
 The same direction in exact probabilities shows it is not a seeded-RNG
 artifact.
 
+## Exact-probability follow-up on every gate-passing row
+
+The 10,000-run acceptance check randomly suppresses occasional rows. The
+model comparison therefore also scores exact BO3 probabilities on all rows
+that pass the evidence gate, while continuing to suppress failed simulation
+outputs from publication.
+
+| Gate / exact probability | N | Log loss | Brier |
+|---|---:|---:|---:|
+| Original paired champion | 62 | 0.68858 | 0.24691 |
+| Original no veto | 62 | 0.69376 | 0.24726 |
+| Original predicted veto | 62 | 0.70052 | 0.24991 |
+| Total-20 paired champion | 421 | 0.62678 | 0.21894 |
+| Total-20 no veto | 421 | 0.61907 | 0.21603 |
+| Total-20 predicted veto | 421 | 0.62256 | 0.21749 |
+
+On the revised cohort, the challenger beats the paired historical champion,
+but deterministic veto gives back 0.00349 log loss and 0.00146 Brier versus
+the same estimator without veto. No-veto is the stronger challenger. The
+historical champion snapshots in this report predate ADR-001 amendment 4 and
+therefore contain the then-current lower-tier Elo contribution; this report
+does not measure the corrected S/A-only champion.
+
+As a limited estimator diagnostic, the harness joins current
+`matches.json` map order by Liquipedia id. All three observed maps exist only
+for series that reached a decider: the resulting oracle is outcome-selected
+(173 rows, log loss 0.67325) and is not a valid promotion comparison. Full
+veto validation remains blocked because Liquipedia does not provide bans,
+picker identity, veto starter, or an unplayed decider.
+
 ## Revised gate rationale
 
 The shadow candidate keeps the S/A hard wall, PRIVATE silence, and the

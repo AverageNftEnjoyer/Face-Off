@@ -4235,7 +4235,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 4, 2026 · Last updated November 4, 2026</p>
+      <p class="tos-eff">Effective November 9, 2026 · Last updated November 9, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4254,7 +4254,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p><b>Information and entertainment only.</b> The Service publishes the output of an automated statistical model built from historical Counter-Strike 2 results and related public data. Every Prediction is an estimate of likelihood, not a statement of fact, a promise, an endorsement or a recommendation to take any action.</p>
       <p><b>Probabilities are not certainties.</b> A team shown at 70% is expected to lose about three times in ten. A favourite losing is a normal and expected outcome, not an error or a breach of these Terms. Past accuracy, backtests, track records, calibration tables and any other measure of past performance do not guarantee future results.</p>
       <p><b>The model changes.</b> We may change the model, its inputs, weights, calibration, data sources, methods or presentation at any time, without notice, including through automated processes. Published figures may be recalculated, revised, superseded or withdrawn. A figure you saw earlier may differ from one shown later for the same match.</p>
-      <p><b>Simulations are not predictions.</b> The matchup simulator and any "what-if" figures are hypothetical. They may combine data from different tiers and periods. Where the Service labels a figure as a simulation, low confidence, thin data or similar, the figure is especially unreliable.</p>
+      <p><b>Simulations are not predictions.</b> The matchup simulator and any "what-if" figures are hypothetical. Their computed ratings and probabilities use the same S-tier and A-tier rated history as the prediction engine; lower-tier results may appear only as labelled context. Where the Service labels a figure as a simulation, low confidence, thin data or similar, the figure is especially unreliable.</p>
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
@@ -5097,27 +5097,26 @@ function rfItems(sides, a, b) {
   }
   return items;
 }
-// Teams with no S/A-tier series in the last 90 days or none at all (a team playing only B-tier events
-// can still be ranked: the ranking counts a series of any tier). Their Elo is kept current
-// by their B-tier results at a quarter of an S/A step (ADR-001 amendment 2), but their form, map records
-// and veto evidence are S/A only and old, so the page calls the call low confidence and shows their
-// B-tier form and map rates beside it: display only, the model counts none of them.
+// Teams with no S/A-tier series in the last 90 days or none at all (a team
+// playing only B-tier events can still be ranked for display). Every model
+// input is S/A-only, so the page calls the estimate low confidence and may
+// show B-tier context beside it, clearly marked as not counted.
 const lastRated = t => (((T[t] || {}).results || [])[0] || {}).date || null;
 const thinTeam = t => !lastRated(t) || lastRated(t) < daysBefore(DATA.as_of, 90);
-const THIN_TIP = "Low confidence: this team has played no S-tier or A-tier series lately. Its Elo follows its B-tier results (each counts a quarter of an S/A series), but the model's form, map records and veto read S/A series only, so they are old. Form dots with a ring and map rates marked B-tier come from B-tier events; they are shown, not counted.";
+const THIN_TIP = "Low confidence: this team has played no S-tier or A-tier series lately, so its Elo, form, map records and veto evidence are old. Form dots with a ring and map rates marked B-tier come from B-tier events; they are shown as context and never counted.";
 function thinItems(a, b) {
   return [a, b].filter(thinTeam).map(t => { const d = lastRated(t);
-    return `<b>${esc(shortName(t))}</b> ${d ? `has no S/A-tier series since ${fmtDate(d)}` : "has no S/A-tier series"}: low confidence. Its Elo follows its B-tier results (a quarter of an S/A step), but the model's form and map records are S/A only. Its form and map rates here include B-tier events, which the model does not count`; });
+    return `<b>${esc(shortName(t))}</b> ${d ? `has no S/A-tier series since ${fmtDate(d)}` : "has no S/A-tier series"}: low confidence. Its Elo, form and map records use S/A history only; B-tier form and map rates shown here are context the model does not count`; });
 }
 // the simulator (no pick): what its odds are built from, for the label's tooltip and Notes
 const SIM_TIP = {
   show: "An example matchup between two of the most-played teams: they have no match scheduled. These are the model's odds from S/A series, shown for interest, and never recorded.",
-  all: "A simulation with every tier we have: S/A, B-tier and qualifier series. A B-tier series counts a quarter as much as an S/A series in Elo, and fully in form, map records and the veto. It is not a prediction: the site only makes picks for S/A-tier matches, and simulations are never recorded.",
+  all: "A simulation computed only from S/A-tier rated history. B-tier and qualifier results may be shown as labelled context but never change its Elo, form, maps, veto or odds. It is not a prediction, and simulations are never recorded.",
   sa: "The simulation data did not load, so these are the S/A-only odds. It is not a prediction: the site only makes picks for S/A-tier matches.",
 };
 const simItems = sim => [sim === "all"
-  ? "<b>Simulation, not a prediction</b>: these odds use every tier, B-tier and qualifiers included (a B-tier series counts a quarter as much as an S/A series in Elo, fully in form and map records). Picks are only made for S/A-tier matches"
-  : "<b>Simulation, not a prediction</b>: the all-tier data did not load, so these odds use S/A-tier series only"];
+  ? "<b>Simulation, not a prediction</b>: these odds use S/A-tier rated history only. B-tier and qualifier results may be shown as context but never change the odds"
+  : "<b>Simulation, not a prediction</b>: the simulation file did not load, so these fallback odds use S/A-tier series only"];
 function thinNote(a, b) {
   const items = thinItems(a, b);
   return items.length ? `<p class="rfnote" title="${esc(THIN_TIP)}"><span class="rfi" aria-label="Low confidence">${ICON.caution}</span><span>${items.join(`<span class="sep"> · </span>`)}</span></p>` : "";
@@ -5862,7 +5861,7 @@ function hoEvCard(e, m, extra) {
 function hoCourt(pred, a, b, o, bo) {
   const F = pred ? pFor(pred, bo) : null;
   const shown = pred ? displayPercent([F.p, 1 - F.p]) : null;
-  const st = t => o.sim === "all" ? simTeam(t) : null;   // the simulator's own row: sim Elo, form of every tier
+  const st = t => o.sim === "all" ? simTeam(t) : null;   // S/A Elo plus labelled all-tier context form
   const dots = t => {
     const r = (st(t) ? st(t).f.map(([date, opp, won, score, tier]) => ({ date, opp, won: !!won, score, event: `${tier}-tier`, bt: tier !== "S/A" }))
       : formRows(t)).slice(0, 5).reverse();
@@ -6114,7 +6113,8 @@ function viewHome() {
       pred = decode(DATA.pairs[`${desk.a}|${desk.b}`]);
       o = { rf: rfTool(null, desk.a, desk.b), sim: "show" };
     } else {
-    // any other pair is a simulation: every tier, odds only, no pick (o.sim: "all" | "sa" fallback | "wait")
+    // any other pair is a simulation: S/A-rated odds only, no pick
+    // (o.sim: "all" = simulation file loaded | "sa" fallback | "wait")
     simLoad("idx", "sim/index.json");
     const sa = simTeam(desk.a);
     if (sa) simLoad(sa.s, `sim/teams/${sa.s}.json`);
@@ -6600,7 +6600,7 @@ function undoToast(msg, undo) {
   });
   for (const x of [d, pv]) if (x) x.addEventListener("click", e => { if (e.target === x) x.close(); });
   // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
-  const TOS_VERSION = "2026-11-04", bar = $("#tosBar");
+  const TOS_VERSION = "2026-11-09", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;
@@ -8257,7 +8257,8 @@ function viewTeams() {
    (ctx/index.json and ctx/teams/<slug>.json, S/A + B-tier, rebuilt on every deploy by
    context/context_export.py) gives the match history, the maps and the all-tier records: shown here,
    never read by the model. Every team in either plane has a page; an unrated team shows Elo as N/A. */
-// The matchup simulator's odds (viewer/sim_build.py): every tier, B-tier included, and never a pick.
+// The matchup simulator's odds (viewer/sim_build.py): S/A-rated, lower-tier
+// context may be shown, and never a pick.
 // sim/index.json lists its teams (sim Elo, last five series of any tier); sim/teams/<slug>.json holds one
 // team's pairs as team 1. A local file:// preview has neither: the home court then falls back to the
 // S/A-only grid (DATA.pairs, via pairCode) and says so.

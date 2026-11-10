@@ -146,7 +146,10 @@ variant's verdict says plainly whether the challenger wins, loses or ties. The
 full current ledger metric is reference only because the gate changes the
 subset. The snapshots contain already-truncated 90-day aggregates, so this
 ledger-only report cannot measure the 90-day cutoff's counterfactual
-exclusions.
+exclusions. Exact probabilities are scored on every gate-passing row,
+including seeded simulations rejected by the ±1pp publication check. A
+matches-known-now observed-map diagnostic is reported separately and never
+treated as a promotion comparison.
 
 ## Refresh wiring (not activated)
 

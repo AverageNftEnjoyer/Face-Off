@@ -31,22 +31,19 @@ class Isolation(unittest.TestCase):
     """A reference-only map must not move any rating, input or probability."""
 
     def test_reference_maps_move_nothing_in_the_model(self):
-        # the shipped setting (ADR-001 amendment 3): a lower-tier series moves every side's series
-        # Elo at a quarter step, and nothing else; its maps never reach map records, form or the veto
-        self.assertEqual((bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE), (0.25, "elo"))
-        elo_in, elo_meta = {"rating_a", "rating_b"}, {"elo_a", "elo_b", "p_elo"}
+        self.assertEqual((bt.LOWER_TIER_ELO_WEIGHT, bt.LOWER_TIER_MODE), (0.0, "elo"))
         clean = bt.build_dataset(SA, [])
         with_ref = bt.build_dataset(SA, REF)
         for x, y in zip(clean, with_ref):
-            self.assertEqual({k: v for k, v in x["input"].items() if k not in elo_in},
-                             {k: v for k, v in y["input"].items() if k not in elo_in})
-            self.assertEqual({k: v for k, v in x["meta"].items() if k not in elo_meta},
-                             {k: v for k, v in y["meta"].items() if k not in elo_meta})
+            self.assertEqual(x["input"], y["input"])
+            self.assertEqual(x["meta"], y["meta"])
+            left, right = dict(x["input"]), dict(y["input"])
+            left["map_pool"] = right["map_pool"] = ["Nuke", "Mirage", "Ancient"]
+            self.assertEqual(pr.predict_match(left), pr.predict_match(right))
         h1, h2 = bt.Replay(SA, []).all(), bt.Replay(SA, REF).all()
         self.assertEqual(h1.team_feats("A", date(2026, 7, 1))["maps_raw"], h2.team_feats("A", date(2026, 7, 1))["maps_raw"])
-        # the adjusted map rates weigh opponents by Elo, so they may shift with it; the maps and counts may not
         m1, m2 = h1.team_feats("A", date(2026, 7, 1))["maps"], h2.team_feats("A", date(2026, 7, 1))["maps"]
-        self.assertEqual({k: v[1] for k, v in m1.items()}, {k: v[1] for k, v in m2.items()})
+        self.assertEqual(m1, m2)
         self.assertNotIn("Cache", m2)
 
 

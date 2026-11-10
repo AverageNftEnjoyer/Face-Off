@@ -697,9 +697,9 @@ def rank_active(rated_days, lower_by_team, day, days=RANK_DAYS):
     """The teams in the site's ranking on `day` (ISO): a Faceoff Elo (at least
     one rated S/A series dated before `day`) and a series of any tier, rated or
     lower-tier, in the `days` before it. A team that now plays only B-tier
-    events stays ranked; its Elo follows those results (backtest
-    LOWER_TIER_MODE "elo": every team's B-tier results count at a quarter step). The model's own active pool (backtest.ACTIVE_DAYS)
-    is a separate rule. rated_days / lower_by_team: team -> ISO dates."""
+    events stays listed, but its Elo remains the last S/A-only rating. The
+    model's own active pool (backtest.ACTIVE_DAYS) is a separate rule.
+    rated_days / lower_by_team: team -> ISO dates."""
     from datetime import date, timedelta
     since = (date.fromisoformat(day) - timedelta(days=days)).isoformat()
     out = set()
