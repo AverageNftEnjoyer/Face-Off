@@ -36,7 +36,7 @@ Checks:
     policy allows is in ALLOWED_ORIGINS (a new third party is approved there,
     with a Privacy Policy update);
   * links built from data are safe (docs/security/19-open-redirect.md): every
-    `vod` / `source_url` in the inlined data and the lazy notes/ctx/pairs/h2h/vd/sim
+    `vod` / `source_url` in the inlined data and the lazy notes/ctx/pairs/h2h/vd/rec/sim
     files is https on an allowed host, and no string there is a javascript: URL.
 
 USAGE (repo root):  python checks/page_smoke.py public/index.html
@@ -266,7 +266,7 @@ def third_party(html, scripts):
 # events.VOD_HOSTS, a `source_url` https on a notes source site (notes_facts.SOURCE_HOSTS or a subdomain),
 # and no string in the page's data or its lazy JSON files may hold a javascript:/vbscript: URL.
 _DATA_CONSTS = ("DATA", "IMG", "FIXTURES", "RESULTS", "META", "NOTES")
-_LAZY_DIRS = ("notes", "ctx", "pairs", "h2h", "vd", "sim")
+_LAZY_DIRS = ("notes", "ctx", "pairs", "h2h", "vd", "rt", "rec", "sim")
 
 
 def _link_hosts():
@@ -296,7 +296,7 @@ def _bad_link(key, val, vod_hosts, src_hosts):
 
 
 def data_links(html, out_dir):
-    """-> problems with links in the page's data and its lazy notes/ctx/pairs/h2h/vd/sim files."""
+    """-> problems with links in the page's data and its lazy notes/ctx/pairs/h2h/vd/rec/sim files."""
     vod_hosts, src_hosts = _link_hosts()
     errs, seen = [], set()
     # the page's own allowlist (template EXT_HOSTS) must match the build's, or the two would drift

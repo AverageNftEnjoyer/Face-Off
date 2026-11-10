@@ -53,7 +53,7 @@ def write_reports(ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH
     entries = LS.materialize(LS.read(ledger))
     wrote = []
     if entries:
-        doc = LM.report(entries, bt.load_matches())
+        doc = LM.report(entries, bt.load_matches(), prices=market_prices(entries, ledger))
         reg, pointer, decisions = CCX.read_state(log=lambda *_: None)
         doc["champion_challenger"] = CCX.section(entries, reg, pointer, decisions, datetime.now(timezone.utc))
         if LS.write_json(doc, metrics):
@@ -67,6 +67,21 @@ def write_reports(ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_PATH
         if LS.write_checkpoint(ledger, checkpoint) != before:
             wrote.append(os.path.basename(checkpoint))
     return wrote
+
+
+def market_prices(entries, ledger=LC.LEDGER):
+    """Polymarket's closing (and while-the-call-stood) prices for the scored calls, read from the
+    market tables (db/queries.ledger_market_prices) for the metrics' market section. None on a file
+    ledger, or when the read fails (a warning; the rest of the report is written as before)."""
+    if not LS.is_db(ledger):
+        return None
+    try:
+        import queries
+        return queries.ledger_market_prices(LM.market_calls(entries))
+    except Exception as e:   # the market section is a benchmark: its failure never blocks the ledger step
+        print(f"::warning::prediction ledger: market prices unavailable, the metrics' market section is null: "
+              f"{type(e).__name__}: {e}")
+        return None
 
 
 def checkpoint_problem(ledger=LC.LEDGER, checkpoint=LC.CHECKPOINT_PATH):

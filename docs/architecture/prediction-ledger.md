@@ -1,9 +1,11 @@
 # Prediction ledger: contract (Stage 1)
 
-Status: frozen 2026-10-22, schema version 3 (`ledger/ledger_contract.py`
-`SCHEMA_VERSION`; 2 adds `origin`, `source`, `recorded_at`, `pit_caveats`;
-3 adds `raw_probability`, `published_probability`, `calibration_version`,
-ADR-L5).
+Status: frozen 2026-10-22 and extended by owner decision 2026-11-09. Live
+champion entries use schema version 5 (`ledger/ledger_contract.py`): 2 adds
+`origin`, `source`, `recorded_at`, `pit_caveats`; 3 adds `raw_probability`,
+`published_probability`, `calibration_version` (ADR-L5); 4 is reserved for
+challenger shadows; 5 adds direct publish-time Map 1 / Map 2 calls. Historical
+backfill remains schema 3 and shadows remain schema 4.
 Decisions are in ADR-L1 (`adr-l1-ledger-append-only.md`), ADR-L2
 (`adr-l2-state-hash.md`), ADR-L3 (`adr-l3-ledger-backfill.md`, the
 historical backfill, superseding ADR-L1 §3) and ADR-L4
@@ -22,7 +24,7 @@ the later stages. It changes no prediction and nothing the site shows.
 | ID | Module | Does |
 |---|---|---|
 | S1-C1 | `ledger/ledger_store.py` | Append-only store, the Postgres table `prediction_ledger` (see "Store"; a JSONL file for fixtures): hash-chained lines, `materialize()` to entries, `in_force()` (one open entry per match), the checkpoint. |
-| S1-C2 | `ledger/ledger_record.py` | Recorder: the build's calls for unplayed, unstarted rated matches → entries (snapshot, recompute check, idempotent, supersede). |
+| S1-C2 | `ledger/ledger_record.py` | Recorder: the build's calls for unplayed, unstarted rated matches → entries (snapshot, recompute check, idempotent only when schema and direct map calls also match, otherwise supersede). |
 | S1-C3 | `ledger/ledger_score.py` | Scorer: results from `data/matches.json` → score lines (outcome, log loss, Brier); void for cancelled or unlisted matches. |
 | S1-C4 | `ledger/ledger_metrics.py` | Metrics report `data/ledger_metrics.json`. |
 | S1-C5 | `ledger/ledger_audit.py` | State-delta audit (ADR-L2): summary `data/ledger_audit.json`, comparisons in the table `ledger_audit_steps`. |
@@ -128,6 +130,7 @@ Until the checkpoint exists, `ledger_refresh` refuses to run.
 | `raw_probability` | schema 3: team_a's engine probability before the map |
 | `published_probability` | schema 3: team_a's published probability (= `prob_a`) |
 | `calibration_version` | schema 3: the map's version (`data/calibration.json`; 0 = the identity). Before schema 3 none of the three exists: raw = published, version 0 |
+| `map_calls` | schema 5 live champion entries: `map1` and, for BO3/BO5, `map2`, each with team_a's full-precision raw flat pre-veto probability, method `flat_pre_veto`, and calibration version 0. Held-out evidence favours flat over a guessed veto slot; the value is captured directly from the publish-time engine result rather than reconstructed later from the calibrated ledger series call. The method names a frozen recomputation used by the verifier, so a future method cannot reinterpret old entries. Historical entries have no map calls. |
 | `baseline_prob_a` | Elo-only probability for team_a as published (pred `q`). The baseline. |
 | `pick` | team_a when the published probability is ≥ 0.5, else team_b (the page's rule) |
 | `scoreline` | the published most likely scoreline, from team_a's side |
@@ -234,6 +237,34 @@ time.
 - **baseline:** pick-the-favourite on the same entries, where the favourite is
   the Elo favourite and its probability is the Elo-only one
   (`baseline_prob_a`). Same metrics; `missing` counts entries without one.
+- **live:** `model` and `calibration` of the live entries alone (written by
+  the recorder before the match), and their `runs`.
+- **runs:** in match order (scheduled start, else the day), the longest run
+  of wrong picks and of right picks, and the drawdown: the largest fall of the
+  running sum of (won − stated probability), with the matches it spans.
+- **market** (`metrics_version` 3, 2026-11-09; null when the refresh could not
+  read the market tables, or on a file ledger). Per Polymarket market
+  (`series`, `map1`, `map2`) of a scored call's match, from `market_map` /
+  `market_prices` (`queries.ledger_market_prices`, read only):
+  - the close is each side's last `history` point before the scheduled start
+    (Polymarket's, else Faceoff's), the pair normalised to sum to 1 (traded /
+    mid prices, no fee);
+  - schema-5 live entries use their direct publish-time `map_calls`; older
+    schema-3 entries predate map recording and retain
+    `predictor.flat_map_prob` of the recorded series probability, labelled
+    and counted as `derived` rather than represented as direct calls;
+  - the model against the close on the identical set: log loss, Brier,
+    calibration of each, by tier;
+  - `vs_close`: on the side the call rates above the close, won minus that
+    price (points), its total and its worst fall in units, by tier and market
+    favourite / underdog;
+  - `clv`: on the side the call rates above the price while it stood (side
+    a's first point from 15 minutes before `published_at` to 1 hour before the
+    start; live and published entries only, a reconstruction has no publish
+    time), the closing price minus that price, in points; `beat_share` = the
+    close moved to the call; by tier and market favourite / underdog at that
+    price.
+  `MARKET_RULE` in the report states the same rules.
 - **gate:**
   - `gate_field_present` counts entries carrying the field;
   - gated count and share (0 until the gate exists);
@@ -266,10 +297,12 @@ A challenger's call is a schema-4 entry with `entry_kind: shadow`, `variant`
 snapshot and `state_hash` it shares). Its model_version config is
 `<variant_id>.<hash16>`, `published_at` and `scoreline` are null, and it is
 never published. It supersedes only the same variant's open shadow for the
-match, and only a later shadow supersedes it. Champion entries are unchanged
-(schema 3). The scorer scores shadow entries like any other. Nothing else
+match, and only a later shadow supersedes it. The scorer scores shadow entries
+like any other. Nothing else
 reads them: in-force, the publish guard, the calibration refit, the headline
-metrics and the audit skip them explicitly. The comparison is
+metrics, direct map-call recording and the audit skip them explicitly. Live
+champion entries are schema 5; historical champion entries remain schema 3.
+The comparison is
 `ledger/ledger_cc.py`, reported in the metrics' `champion_challenger` section.
 
 ## Verification (critical set)

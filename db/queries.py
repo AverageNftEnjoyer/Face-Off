@@ -36,7 +36,8 @@ PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
-          "prediction_ledger", "ledger_audit_steps", "context_records", "context_meta", "data_files",
+          "prediction_ledger", "simulation_results", "ledger_audit_steps",
+          "context_records", "context_meta", "data_files",
           "market_map", "market_prices", "edge_alerts")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
 LEDGER_LOCK = 0x6661636531                 # "face1": serialises ledger appends
@@ -597,6 +598,100 @@ def ledger_guards(conn=None):
                 "one_transition": bool(r and r[0])}
 
 
+SIM_RESULT_COLS = ("simulation_id", "anchor_entry_hash", "champion_prediction_id", "match_key",
+                   "model_version", "engine_input_hash", "inputs_hash", "seed", "sims_run",
+                   "generated_at", "pricing_hash", "result")
+
+
+def simulation_anchor(prediction_id, conn=None):
+    """The immutable champion entry a simulation may attach to, or None.
+
+    SQL: one prediction_ledger entry by prediction_id. The entry_hash is the
+    FK anchor; state_snapshot supplies the exact point-in-time engine input.
+    """
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT entry_hash, prediction_id, match_key, input_hash, state_snapshot, match_ref "
+                    "FROM prediction_ledger WHERE kind = 'entry' "
+                    "AND coalesce(line::jsonb ->> 'entry_kind', '') <> 'shadow' AND prediction_id = %s",
+                    (str(prediction_id),))
+        row = cur.fetchone()
+    if row is None:
+        return None
+    keys = ("entry_hash", "prediction_id", "match_key", "input_hash", "state_snapshot", "match_ref")
+    return dict(zip(keys, row))
+
+
+def simulation_latest(match_key, model_version, conn=None):
+    """Newest stored simulation for a match/model, or None.
+
+    Growth is one row per distinct champion state, price and seed. This lookup
+    uses simulation_results_match_recorded and reads one row.
+    """
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT simulation_id, champion_prediction_id, engine_input_hash, inputs_hash, seed, "
+                    "pricing_hash, result, generated_at, recorded_at FROM simulation_results "
+                    "WHERE match_key = %s AND model_version = %s ORDER BY recorded_at DESC LIMIT 1",
+                    (str(match_key), str(model_version)))
+        row = cur.fetchone()
+    if row is None:
+        return None
+    keys = ("simulation_id", "champion_prediction_id", "engine_input_hash", "inputs_hash", "seed",
+            "pricing_hash", "result", "generated_at", "recorded_at")
+    out = dict(zip(keys, row))
+    for key in ("generated_at", "recorded_at"):
+        out[key] = _iso(out[key])
+    return out
+
+
+def simulation_result_insert(row, conn=None):
+    """Append one validated simulation result; return inserted / unchanged.
+
+    recorded_at is intentionally absent from SIM_RESULT_COLS and comes from
+    the database default. The ledger writer role has SELECT/INSERT only, and
+    migration 0015's triggers reject every rewrite.
+    """
+    missing = [key for key in SIM_RESULT_COLS if row.get(key) is None]
+    unknown = [key for key in row if key not in SIM_RESULT_COLS]
+    if missing or unknown:
+        raise ValueError(f"simulation result: missing {missing}, unknown {unknown}")
+    result = row["result"]
+    if not isinstance(result, dict):
+        raise ValueError("simulation result.result must be an object")
+    params = []
+    for key in SIM_RESULT_COLS:
+        value = row[key]
+        if key == "result":
+            value = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        elif key == "seed":
+            value = str(value)
+        params.append(value)
+    placeholders = ", ".join("%s::jsonb" if key == "result" else "%s" for key in SIM_RESULT_COLS)
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SET LOCAL ROLE {LEDGER_WRITER}")
+        cur.execute(f"INSERT INTO simulation_results ({_cols(SIM_RESULT_COLS)}) "
+                    f"VALUES ({placeholders}) ON CONFLICT DO NOTHING RETURNING simulation_id",
+                    tuple(params))
+        inserted = cur.fetchone()
+    return "inserted" if inserted else "unchanged"
+
+
+def simulation_guards(conn=None):
+    """Append-only trigger and writer privileges of simulation_results."""
+    names = ("simulation_results_anchor", "simulation_results_no_rewrite",
+             "simulation_results_no_truncate")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT tgname, tgenabled <> 'D' FROM pg_trigger "
+                    "WHERE tgrelid = 'simulation_results'::regclass AND NOT tgisinternal")
+        triggers = dict(cur.fetchall())
+        privileges = {}
+        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+            cur.execute("SELECT has_table_privilege(%s, 'simulation_results', %s)",
+                        (LEDGER_WRITER, privilege))
+            privileges[privilege] = cur.fetchone()[0]
+    return {"triggers": {name: triggers.get(name, False) for name in names},
+            "writer": privileges}
+
+
 def ledger_write_audit_steps(rows, conn=None):
     """Replace the audit's comparisons (derived from the ledger, rebuilt whole).
 
@@ -930,6 +1025,59 @@ def market_history_due(hours_back=48, before_hours=6, after_hours=1, limit=40, c
         return [dict(zip(_MAPPED_KEYS, r)) for r in cur.fetchall()]
 
 
+LEDGER_MARKET_KINDS = ("series", "map1", "map2")
+LEDGER_ANCHOR_LEAD_MIN = 15       # the price "when the call went up": from this long before its publish time
+LEDGER_ANCHOR_MIN_GAP_MIN = 60    # ... and at least this long before the start, so the price can still move
+
+
+def ledger_market_prices(calls, kinds=LEDGER_MARKET_KINDS, conn=None):
+    """The Polymarket prices the ledger's closing-line metrics read (ledger_metrics.market), for
+    `calls` = [(match_key, published_at or None)], one per match. -> {(match_key, kind): {team_a,
+    team_b, start, close_a, close_b, close_at, anchor_a, anchor_at}} for every mapped market of
+    those matches. Read only; nothing is stored.
+      close   each side's last 'history' point (5-minute, traded / mid) before the scheduled start
+              (Polymarket's, else Faceoff's): the closing price, as market_history.load_cache reads it;
+      anchor  side a's first point (a 'history' price, else a 'book' mid) from LEDGER_ANCHOR_LEAD_MIN
+              before the call's publish time to LEDGER_ANCHOR_MIN_GAP_MIN before the start: the
+              market while the call stood. None for a call with no publish time (a reconstruction).
+    Every lookup probes market_prices by its key (match_key, market_kind, side, source,
+    observed_at); never a table scan. Grows per scored match (<= 3 rows each), read once a refresh.
+
+    SQL: WITH q AS (unnest(keys, pubs)) SELECT m.match_key, m.market_kind, m.team_a, m.team_b, start,
+    close a, close b, anchor FROM q JOIN market_map m (mapped, kind in kinds) LEFT JOIN LATERAL
+    (last history point before start, per side) LEFT JOIN LATERAL (first point in the anchor window)."""
+    calls = list(calls)
+    if not calls:
+        return {}
+    start = "COALESCE(m.pm_start, m.match_start)"
+    close = ("LEFT JOIN LATERAL (SELECT p.price, p.observed_at FROM market_prices p WHERE p.match_key = m.match_key "
+             "AND p.market_kind = m.market_kind AND p.side = '{s}' AND p.source = 'history' "
+             f"AND p.observed_at < {start} ORDER BY p.observed_at DESC LIMIT 1) c{{s}} ON TRUE ")
+    sql = ("WITH q AS (SELECT * FROM unnest(%(keys)s::text[], %(pubs)s::timestamptz[]) AS t(match_key, pub)) "
+           f"SELECT m.match_key, m.market_kind, m.team_a, m.team_b, {start}, ca.price, cb.price, ca.observed_at, "
+           "an.price, an.observed_at FROM q JOIN market_map m ON m.match_key = q.match_key AND m.status = 'mapped' "
+           "AND m.market_kind = ANY(%(kinds)s) "
+           + close.format(s="a") + close.format(s="b") +
+           "LEFT JOIN LATERAL (SELECT COALESCE(p.price, (p.best_bid + p.best_ask) / 2) AS price, p.observed_at "
+           "FROM market_prices p WHERE q.pub IS NOT NULL AND p.match_key = m.match_key "
+           "AND p.market_kind = m.market_kind AND p.side = 'a' "
+           "AND p.observed_at >= q.pub - make_interval(mins => %(lead)s) "
+           f"AND p.observed_at <= {start} - make_interval(mins => %(gap)s) "
+           "AND (p.price IS NOT NULL OR (p.best_bid IS NOT NULL AND p.best_ask IS NOT NULL)) "
+           "ORDER BY (p.source = 'history') DESC, p.observed_at LIMIT 1) an ON TRUE")
+    keys = ("team_a", "team_b", "start", "close_a", "close_b", "close_at", "anchor_a", "anchor_at")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(sql, {"keys": [k for k, _ in calls], "pubs": [p for _, p in calls], "kinds": list(kinds),
+                          "lead": LEDGER_ANCHOR_LEAD_MIN, "gap": LEDGER_ANCHOR_MIN_GAP_MIN})
+        out = {}
+        for r in cur.fetchall():
+            d = dict(zip(keys, r[2:]))
+            for k in ("start", "close_at", "anchor_at"):
+                d[k] = _iso(d[k])
+            out[(r[0], r[1])] = d
+        return out
+
+
 # ---- the live engine and the site build (Live Edge D/E, engine/live_engine.py; owner decision 2026-11-02) ----
 ENGINE_TARGET_KEYS = ("match_key", "market_kind", "match_id", "event_slug", "team_a", "team_b", "best_of",
                       "pm_event_slug", "pm_market_id", "token_a", "token_b", "fee_schedule", "start")
@@ -1009,3 +1157,55 @@ def market_site_index(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT, co
                     f"AND {start} BETWEEN now() - make_interval(hours => %s) AND now() + make_interval(days => %s) "
                     f"ORDER BY {start}, 1, 2 LIMIT %s", (hours_back, days_ahead, limit))
         return [{"match_key": r[0], "market_kind": r[1], "pm_event_slug": r[2]} for r in cur.fetchall()]
+
+
+# ---- the plays record (ledger/plays_record.py; the site build's Stats > Plays tab). Read only ----
+PLAY_ALERT_COLS = ("alert_id", "alert_at", "match_key", "market_kind", "side", "model_prob", "market_price", "gap", "rule")
+PLAY_MARKET_COLS = ("match_key", "market_kind", "match_id", "event_slug", "team_a", "team_b", "best_of", "start")
+PLAY_PRICE_COLS = ("match_key", "market_kind", "side", "close", "close_at", "last", "last_at", "bid", "bid_at")
+
+
+def plays_inputs(conn=None):
+    """What the plays grader reads (ledger/plays_record.py): every edge_alerts row, every ev_moments row, the
+    market_map row of each market they name, and per side of those markets the closing price (the last 'history'
+    point before the scheduled start), the last 'history' point (the settlement: Polymarket's price runs to ~1 or ~0
+    once the market resolves) and the last 'book' best bid (the same, from the engine's books). -> {"alerts",
+    "moments", "markets", "prices"}, lists of dicts (timestamps as ISO strings). Read only.
+    Growth: edge_alerts per alert (a few a day), ev_moments ~750 rows a month (both kept forever), markets and prices
+    per alerted or rated market (one row a market, two a side). Every price lookup probes market_prices by its key;
+    never a table scan. Read once a site build (~10k moments a year: well under a second for years).
+
+    SQL: SELECT ... FROM edge_alerts; SELECT ... FROM ev_moments; WITH k AS (the alerted / rated markets) SELECT
+    market_map row, LATERAL (last history point before start), LATERAL (last history point), LATERAL (last book bid)."""
+    mcols = ", ".join(EV_MOMENT_COLS)
+    start = "COALESCE(m.pm_start, m.match_start)"
+    last = ("LEFT JOIN LATERAL (SELECT p.{v} AS v, p.observed_at FROM market_prices p WHERE p.match_key = m.match_key "
+            "AND p.market_kind = m.market_kind AND p.side = s.side AND p.source = '{src}' AND p.{v} IS NOT NULL {cond} "
+            "ORDER BY p.observed_at DESC LIMIT 1) {name} ON TRUE ")
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT {', '.join(PLAY_ALERT_COLS)} FROM edge_alerts ORDER BY alert_at, alert_id")
+        alerts = [dict(zip(PLAY_ALERT_COLS, r)) for r in cur.fetchall()]
+        cur.execute(f"SELECT {mcols} FROM ev_moments ORDER BY observed_at, moment_id")
+        moments = [dict(zip(EV_MOMENT_COLS, r)) for r in cur.fetchall()]
+        keys = sorted({(a["match_key"], a["market_kind"]) for a in alerts} | {(x["match_key"], "series") for x in moments})
+        markets, prices = [], []
+        if keys:
+            q = ("WITH k AS (SELECT * FROM unnest(%s::text[], %s::text[]) AS t(match_key, market_kind)) "
+                 f"SELECT m.match_key, m.market_kind, m.match_id, m.event_slug, m.team_a, m.team_b, m.best_of, {start} "
+                 "FROM k JOIN market_map m USING (match_key, market_kind)")
+            args = ([k for k, _ in keys], [x for _, x in keys])
+            cur.execute(q, args)
+            markets = [dict(zip(PLAY_MARKET_COLS, r)) for r in cur.fetchall()]
+            cur.execute("WITH k AS (SELECT * FROM unnest(%s::text[], %s::text[]) AS t(match_key, market_kind)) "
+                        "SELECT m.match_key, m.market_kind, s.side, c.v, c.observed_at, l.v, l.observed_at, b.v, b.observed_at "
+                        "FROM k JOIN market_map m USING (match_key, market_kind) CROSS JOIN (VALUES ('a'), ('b')) AS s(side) "
+                        + last.format(v="price", src="history", cond=f"AND p.observed_at < {start}", name="c")
+                        + last.format(v="price", src="history", cond="", name="l")
+                        + last.format(v="best_bid", src="book", cond="", name="b"), args)
+            prices = [dict(zip(PLAY_PRICE_COLS, r)) for r in cur.fetchall()]
+    for rows, cols in ((alerts, ("alert_at",)), (moments, ("observed_at",)), (markets, ("start",)),
+                       (prices, ("close_at", "last_at", "bid_at"))):
+        for r in rows:
+            for k in cols:
+                r[k] = _iso(r[k])
+    return {"alerts": alerts, "moments": moments, "markets": markets, "prices": prices}

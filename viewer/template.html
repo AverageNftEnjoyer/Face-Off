@@ -2271,6 +2271,50 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
    team table runs full width over the two lists and the box takes its own height */
 @media (min-width: 1500px) { .rec-t3 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); } .rec-t3 > #rec-teams { grid-column: auto; } }
 @media (max-width: 1499px) { .rec-tab.rec-t3 { height: auto !important; } }
+/* Ledger tab: a heading row over calibration | the full record | the market close. Plain tables and one
+   chart; the box keeps the Stats height on desktop, phones stack the panels at their own height. */
+.rec-t4 { grid-template-rows: auto minmax(0, 1fr); }
+.rec-t4 > .lg-head { grid-column: 1 / -1; }
+.rec-t4 > .lg-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.rec-t4 > .lg-head h2 .seg { margin-left: auto; }
+.recpg .rec-t4 .lg-trust { margin: 0; max-width: none; font-size: .78rem; color: var(--dim); line-height: 1.45; }
+.lg-cal { width: 100%; max-width: 30rem; height: auto; display: block; margin: .2rem auto 0; }
+.lg-cal .lg-md { fill: var(--acc); stroke: var(--acc); }
+.lg-cal path.lg-md, .lg-cal path.lg-mk { fill: none; }
+.lg-cal .lg-mk { fill: none; stroke: var(--text); stroke-opacity: .55; }
+.lg-key { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: .4rem 0 0; font-size: .74rem; color: var(--dim); }
+.lg-key .k { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; vertical-align: middle; }
+.lg-key .k.md { background: var(--acc); }
+.lg-key .k.mk { border: 1.5px solid var(--text); opacity: .55; }
+.lg-key .k.dg { width: .9rem; height: 0; border-radius: 0; border-top: 1.5px dashed var(--dim); }
+.lg-t { width: 100%; font-size: var(--s-1); }
+.rec-t4 .tablewrap { flex: none; }
+.recpg .lg-t th, .recpg .lg-t td { padding: .26rem .35rem; }
+.recpg .lg-t th:first-child { padding-left: 0; }
+.recpg .lg-t td:last-child, .recpg .lg-t th:last-child { padding-right: 0; }
+.lg-t thead th { vertical-align: bottom; font-weight: 600; color: var(--dim); font-size: .74rem; }
+.lg-m { font-size: .8rem; }
+.lg-rec .lg-t td.n { white-space: normal; }
+@media (max-width: 760px) { .lg-m { font-size: .72rem; } .rec-t4 .lg-m td.n, .rec-t4 .lg-m th.n { white-space: normal; } .lg-m .cl { display: block; color: var(--dim); } }
+/* three Stats tabs on a narrow phone: a little less side padding so all three fit the strip */
+@media (max-width: 420px) { .rec-box .ho-tl a { padding: 0 .65rem; } }
+.lg-t th[scope="row"] { font-weight: 600; text-align: left; color: var(--text); }
+.lg-t td.n, .lg-t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lg-t th .ev { display: block; font-weight: 400; font-size: .7rem; color: var(--dim); }
+.lg-t td .ev { display: block; font-size: .7rem; color: var(--dim); }
+.lg-t tr.sub th { font-weight: 400; color: var(--dim); padding-left: .8rem; }
+.lg-t .win { color: var(--win); }
+.lg-t .loss { color: var(--loss); }
+.rec-t4 h3 { margin: .55rem 0 .15rem; font-size: var(--s-1); }
+.rec-t4 h3 .dim { font-weight: 400; }
+.lg-note { margin: .3rem 0 0; font-size: .72rem; color: var(--dim); line-height: 1.35; }
+@media (min-width: 761px) { .rec-t4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rec-t4 > .lg-mkt { grid-column: 1 / -1; } }
+/* desktop: the heading over calibration and the record; the market close runs the box's full height beside them */
+@media (min-width: 1101px) {
+  .rec-t4 { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.3fr); grid-template-areas: "head head mkt" "cal rec mkt"; }
+  .rec-t4 > .lg-head { grid-area: head; } .rec-t4 > .lg-calp { grid-area: cal; } .rec-t4 > .lg-rec { grid-area: rec; } .rec-t4 > .lg-mkt { grid-area: mkt; grid-column: auto; }
+}
+@media (max-width: 1100px) { .rec-tab.rec-t4 { height: auto !important; } }
 /* Best calls: one compact line a call (pick over opponent, rating gap, model chance, series score) */
 .bcl { display: grid; gap: 0; }
 .bcl .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) 2.4rem 3.4rem 2.4rem; gap: .5rem; align-items: center; padding: .38rem 0;
@@ -3575,6 +3619,22 @@ a.pl-team:hover { background: var(--raise); }
 .tm-mt .tc-mth { width: 2.4rem; height: 1.3rem; }
 /* the table fills its panel: the rows share the height */
 .tm-maps .tm-scroll > .tm-mt { height: 100%; }
+/* the Rounds view: the expected value rides small and grey after each number; the flagged lean in the accent */
+.tm-maps .tm-rt > .tm-mt { height: auto; }
+.tm-rt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .45rem; }
+.tm-ex { margin-left: .3rem; font-size: .7rem; font-weight: 500; color: var(--dim); }
+.tm-mt .tm-rta td { border-bottom-color: var(--line); }
+.tm-mt td.tm-lean { color: var(--acc); font-weight: 700; }
+.tm-rts { margin: 0; padding: 0 .45rem; list-style: none; display: grid; gap: .3rem; font-size: .78rem; line-height: 1.45; color: var(--text); white-space: normal; }
+.tm-rt .tm-note { padding: 0 .45rem .2rem; white-space: normal; }
+@media (max-width: 560px) {
+  .tm-rt .tc-mth { display: none; }
+  .tm-rt .tm-mt { font-size: .74rem; }
+  .tm-rt .tm-mt th { letter-spacing: .02em; font-size: .6rem; }
+  .tm-rt .tm-mt th, .tm-rt .tm-mt td { padding-left: .22rem; padding-right: .22rem; }
+  .tm-rt .tm-ex { font-size: .64rem; }
+  .tm-rt .tm-ex { margin-left: .18rem; }
+}
 .tm-wr { display: grid; grid-template-columns: minmax(3rem, 1fr) 3rem; align-items: center; gap: .5rem; }
 .tm-wr b { text-align: right; font-weight: 600; }
 
@@ -4888,6 +4948,7 @@ function lazyFile(url) {
     LAZY.got[url] = j && typeof j === "object" ? j : null; delete LAZY.wait[url];
     // the matchup tabs that read these files (Home, a match page, a tournament's Matchup tab)
     if (/^#?(home|compare)?$|^#[em]-/.test(location.hash) && ["h2h", "analytics", "veto"].includes(desk.tab)) rerender();
+    else if (location.hash === "#record.ledger") rerender();   // the Stats page's Ledger tab (recLedger)
   });
   return undefined;
 }
@@ -4911,6 +4972,43 @@ function vdWait(m) {
   if (f === undefined) return true;
   if (f && f[m.id]) c.vd = f[m.id];
   return false;
+}
+// a team's round tendencies (build_viewer rt_shards, model/round_tendencies.py: its S/A maps of the last year
+// against what its map odds give): the file's object, null (no file: no maps in the data, or it failed) or
+// undefined (on its way). Read only by the team page's Maps panel and an upcoming match's read, after a click.
+const RTS = { got: {}, wait: {} };
+function rtOf(t) {
+  const ix = DATA.rtix;
+  if (!ix || !T[t] || !ix.t.includes(t)) return null;
+  const url = `rt/${ix.v}/${T[t].slug}.json`;
+  if (url in RTS.got) return RTS.got[url];
+  if (!RTS.wait[url]) RTS.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    RTS.got[url] = j && typeof j === "object" ? j : null; delete RTS.wait[url];
+    if (/^#[tm]-/.test(location.hash)) rerender();
+  });
+  return undefined;
+}
+// a curve of DATA.rtix.c at map chance p (round_tendencies.Baseline.at: linear on the logit grid, flat past the ends)
+function rtAt(arr, p) {
+  const [lo, step, n] = DATA.rtix.c.g, q = Math.min(Math.max(p, 1e-4), 1 - 1e-4);
+  const x = (Math.min(Math.max(Math.log(q / (1 - q)), lo), lo + step * (n - 1)) - lo) / step, i = Math.min(Math.floor(x), n - 2), f = x - i;
+  return arr[i] * (1 - f) + arr[i + 1] * f;
+}
+// the matchup's expected rounds on its likely maps from the map odds, plus the two teams' over-21.5 leans
+// (round_tendencies.match_line, same words); never the pair's own history (it does not carry forward)
+function rtLine(pred, a, b, bo, A, B) {
+  const c = DATA.rtix && DATA.rtix.c, V = pred && vetoFor(pred, bo);
+  if (!c || !V || !V.maps || !V.maps.length || !V.map_p) return "";
+  const lean = x => (x && x.lean && x.lean.over && x.lean.over[0]) || 0, flag = x => !!(x && (x.flags || []).includes("over"));
+  const la = lean(A), lb = lean(B), fa = flag(A), fb = flag(B), na = shortName(a), nb = shortName(b);
+  const ps = V.maps.map((_, i) => V.map_p[i]).filter(p => p > 0 && p < 1);
+  if (!ps.length) return "";
+  const rounds = ps.reduce((s, p) => s + rtAt(c.tot, p), 0) / ps.length;
+  const over = Math.min(.98, Math.max(.02, ps.reduce((s, p) => s + rtAt(c.over, p), 0) / ps.length + la + lb));
+  const lw = x => x > 0 ? "long" : "short";
+  const tail = fa && fb && (la > 0) === (lb > 0) ? `both teams lean ${lw(la)}` : fa && fb ? `${na} lean ${lw(la)}, ${nb} ${lw(lb)}`
+    : fa || fb ? `${fa ? na : nb} lean ${lw(fa ? la : lb)}, ${fa ? nb : na} show no lean on the total` : "neither team leans on the total beyond its odds";
+  return `Expected rounds per map ~${rounds.toFixed(1)} on the likely maps (${V.maps.slice(0, ps.length).join(", ")}); over 21.5 about ${Math.round(over * 100)}%; ${tail}.`;
 }
 
 /* ---------------- event helpers ---------------- */
@@ -5324,6 +5422,19 @@ function flatQ(p, n) {
   }
   return (lo + hi) / 2;
 }
+// Maps are not independent (predictor.correlated_scorelines): with DATA.sn (the shared match-day
+// shock's quantile nodes) the map logits get one shift, solved so the series P(A) is p, then each
+// node's scorelines are averaged. Without DATA.sn it is plain scorelines(pm).
+function corrScorelines(pm, p) {
+  const zs = DATA.sn;
+  if (!zs || !zs.length) return scorelines(pm);
+  const need = (pm.length + 1) / 2, lg = x => { const q = Math.min(Math.max(x, 1e-12), 1 - 1e-12); return Math.log(q / (1 - q)); };
+  const base = pm.map(lg), sg = x => 1 / (1 + Math.exp(-x));
+  const mix = c => { const out = Array(pm.length + 1).fill(0); for (const z of zs) scorelines(base.map(L => sg(L + c + z))).forEach((v, i) => { out[i] += v / zs.length; }); return out; };
+  let lo = -40, hi = 40;
+  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (mix(mid).slice(0, need).reduce((x, y) => x + y, 0) < p) lo = mid; else hi = mid; }
+  return mix((lo + hi) / 2);
+}
 // [{a, b, p}] final scores from team A's view, A's wins first
 function scoreSet(pred, bo) {
   let s;
@@ -5333,7 +5444,7 @@ function scoreSet(pred, bo) {
   else if (bo === 5 && pred.map_p5) {
     // the engine's BO5 per-map chances (5 decimals in the page); rescale each
     // side so the series total is exactly the engine's BO5 win probability
-    const p5 = pFor(pred, 5).p, r = scorelines(pred.map_p5), wa = r[0] + r[1] + r[2];
+    const p5 = pFor(pred, 5).p, r = corrScorelines(pred.map_p5, p5), wa = r[0] + r[1] + r[2];
     s = r.map((x, i) => i < 3 ? x * p5 / wa : x * (1 - p5) / (1 - wa));
   }
   else s = scorelines(Array(bo).fill(flatQ(pFor(pred, bo).p, bo)));
@@ -7921,7 +8032,7 @@ function storyPanel(w, a, b, sheet, at) {
   const parts = (played ? recapPart(w.m, w.pred, a, b) : "") + whyPart(w.pred, a, b, w.mid, w.bo, sheet, played);
   return `<section class="ho-p fx-story">${fxHead(played ? "Match story" : "The Read", played ? "What happened, and what the model expected" : "Why the model leans the way it does", HI.spark)}
     ${played ? "" : uncPart(w.pred, a, b, w.bo)}
-    ${parts}<p class="fx-src fx-foot">${at ? `${at} · ` : ""}Everything beyond the model's counted factors is context only and not part of the win chance.</p></section>`;
+    ${parts}${w.rt && !played ? rtPart(w.pred, a, b, w.bo) : ""}<p class="fx-src fx-foot">${at ? `${at} · ` : ""}Everything beyond the model's counted factors is context only and not part of the win chance.</p></section>`;
 }
 /* Notes are generated on request: a panel renders as a slot (skeleton), the observer below
    asks api/notes_api.py once per canonical URL, and the answer is kept for this visit.
@@ -7994,8 +8105,19 @@ document.addEventListener("click", e => {
 });
 // The Notes tab: the model's read (and, after a match, the recap), drawn straight from the page's
 // own data. The on-request facts panel is gone, so nothing here waits on the notes API or retries.
-function matchNotes(m, e, pred, bo = 3, pre = false) {
-  return pred ? storyPanel({ pred, mid: m.id, bo, m, pre }, m.t1, m.t2, null, "") : "";
+function matchNotes(m, e, pred, bo = 3, pre = false, rt = false) {
+  return pred ? storyPanel({ pred, mid: m.id, bo, m, pre, rt: rt && !m.finished }, m.t1, m.t2, null, "") : "";
+}
+// An upcoming match's round tendencies (match pages only: Home's first paint fetches nothing): the expected
+// rounds on the likely maps and each team's flagged leans, as of today, so never on a finished match
+function rtPart(pred, a, b, bo) {
+  if (!DATA.rtix) return "";
+  const A = rtOf(a), B = rtOf(b), h3 = `<h3 class="fx-h3">Round tendencies <span>against the map odds</span></h3>`;
+  if (A === undefined || B === undefined) return `<div class="fx-part">${h3}${linesSk("Loading round tendencies…", 2)}</div>`;
+  const line = rtLine(pred, a, b, bo, A, B), ss = [...((A && A.s) || []), ...((B && B.s) || [])];
+  if (!line && !ss.length) return "";
+  return `<div class="fx-part">${h3}${line ? `<p class="fx-why">${esc(line)}</p>` : ""}${ss.length ? `<ul class="fx-keys fx-rt">${ss.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+    <p class="fx-src">S/A maps in the data, last 12 months; expected is what each map's odds alone give. Small effects, not part of the win chance. Gaps in markets, do your own research.</p></div>`;
 }
 // a finished series' recap as its own panel: it takes the simulated veto's place in Overview
 function recapPanel(m, pred) {
@@ -8101,7 +8223,7 @@ function viewMatch(id) {
   const done = evMs.filter(x => x.finished && x.w1 !== x.w2).reverse().slice(0, 14);
   const navList = evMs.filter(x => x.pred), j = navList.findIndex(x => x.id === id);
   const ended = m.finished && m.maps.length > 0, recap = ended && pred ? recapPanel(m, pred) : "";
-  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo, !!recap),
+  const o = { ev: e, evName: shortEv(e.name), centre: m.finished || isLive(m) ? centreFor(m) : "", verdict: verdictFor(m, pred), live: isLive(m), rf: m.rf, rs: m.rs, notes: matchNotes(m, e, pred, bo, !!recap, true),
     recap, played: m.maps.length ? playedMaps(m) : "", nav: { prev: j > 0 ? navList[j - 1] : null, next: j >= 0 ? navList[j + 1] || null : null },
     mk: mktEntry(m) ? { m, pred, bo, ent: mktEntry(m) } : null, vm: m };
   const field = evTeamsList(e).filter(t => T[t] && T[t].rank).sort((x, y) => T[x].rank - T[y].rank);
@@ -8240,7 +8362,7 @@ function tmState(n) {
   const k = T[n] ? T[n].series : 0;
   return !k ? "unrated" : k < 5 ? "provisional" : "rated";
 }
-const TM = { range: "90", hist: "all" };
+const TM = { range: "90", hist: "all", maps: "rec" };
 const TM_RANGES = [["7", "7D"], ["30", "30D"], ["90", "90D"], ["season", "Season"]];
 const TMI = {
   chart: svgI(`<path d="M4 4v16h16"/><path d="M7.5 15.5l4-4.5 3 3L20 7.5"/>`),
@@ -8494,9 +8616,13 @@ function tmHistory(n, cx, rs) {
 }
 
 /* maps: the current pool, the team's record on each (365 days) and how often the veto simulation
-   had the map right: picked when it was played, banned when it was not */
+   had the map right: picked when it was played, banned when it was not. "Rounds" (a team with an rt/
+   file): how its S/A maps of the last year ran against what its map odds alone give (tmRounds) */
 function tmMaps(n, cx) {
-  const head = `<header class="ho-h">${TMI.map}<div><h2>Maps</h2></div></header>`;
+  const rt = !!(DATA.rtix && DATA.rtix.t.includes(n));
+  const seg = rt ? `<div class="seg" role="group" aria-label="Maps view">${[["rec", "Results"], ["rnd", "Rounds"]].map(([k, l]) => `<button type="button" data-tmm="${k}" aria-pressed="${TM.maps === k}">${l}</button>`).join("")}</div>` : "";
+  const head = `<header class="ho-h">${TMI.map}<div><h2>Maps</h2></div>${seg}</header>`;
+  if (rt && TM.maps === "rnd") return `<section class="ho-p tm-maps">${head}${tmRounds(n)}</section>`;
   const rec = {};
   if (cx && cx.maps) for (const [m, v] of Object.entries(cx.maps)) rec[m] = { p: v.all[0], w: v.all[1] };
   else for (const [m, v] of Object.entries((scT(n) || {}).maps || {})) rec[m] = { p: v.n, w: v.w };
@@ -8509,6 +8635,35 @@ function tmMaps(n, cx) {
       <td class="n${r.p < 3 ? " few" : ""}">${r.p ? `${r.w}-${r.p - r.w}` : `<span class="dim">-</span>`}</td><td class="n${r.p < 3 ? " few" : ""}"${r.p && r.p < 3 ? ` title="Fewer than 3 maps"` : ""}>${pct(r.w, r.p)}</td>
       <td class="n" title="${esc(r.v[1] ? `${r.m}: right in ${r.v[0]} of ${r.v[1]} series` : `${r.m}: no simulated veto on record`)}">${pct(r.v[0], r.v[1])}</td></tr>`).join("")}</tbody></table></div></section>`;
 }
+/* the Maps panel's Rounds view (rt/ file, model/round_tendencies.py): per map and over all maps, rounds a map,
+   over 21.5, wins by 6+ and losses by 6+, each beside its expected value from the team's own map odds (the
+   small grey number). Only the all-maps leans are ever flagged: one map's gap did not carry forward in the
+   walk-forward once the odds were counted, so the map rows are history. */
+function tmRounds(n) {
+  const R = rtOf(n);
+  if (R === undefined) return linesSk("Loading round tendencies…", 4);
+  if (!R || !R.all) return `<p class="empty">No round data for this team.</p>`;
+  const fl = R.flags || [], ex = v => `<small class="tm-ex">${v}</small>`, dash = `<span class="dim">-</span>`;
+  const share = (k, t, e) => t ? `${k}/${t}${ex(Math.round(e))}` : dash;
+  const row = (label, x, all) => `<tr${all ? ` class="tm-rta"` : ""}><td>${label}</td>
+    <td class="n${x.n < 3 ? " few" : ""}" title="${esc(`${plural(x.n, "map")}: ${x.rounds} rounds a map, about ${x.rounds_exp} expected`)}">${x.rounds.toFixed(1)}${ex(x.rounds_exp.toFixed(1))}</td>
+    <td class="n${x.n < 3 ? " few" : ""}${all && fl.includes("over") ? " tm-lean" : ""}" title="${esc(`Over 21.5 on ${x.over} of ${plural(x.n, "map")}, about ${x.over_exp} expected`)}">${Math.round(x.over / x.n * 100)}%${ex(`${Math.round(x.over_exp / x.n * 100)}%`)}</td>
+    <td class="n${x.wins < 3 ? " few" : ""}" title="${esc(`Won by 6 or more in ${x.big_wins} of ${plural(x.wins, "won map")}, about ${x.big_wins_exp} expected`)}">${share(x.big_wins, x.wins, x.big_wins_exp)}</td>
+    <td class="n${x.losses < 3 ? " few" : ""}" title="${esc(`Lost by 6 or more in ${x.big_losses} of ${plural(x.losses, "lost map")}, about ${x.big_losses_exp} expected`)}">${share(x.big_losses, x.losses, x.big_losses_exp)}</td></tr>`;
+  const maps = Object.entries(R.maps || {}).sort((p, q) => q[1].n - p[1].n || (p[0] < q[0] ? -1 : 1));
+  const mapCell = (m, x) => `<span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b><small class="tm-ex">${x.n}</small></span>`;
+  return `<div class="tm-scroll tm-rt"><table class="tm-mt"><thead><tr><th>Map</th><th class="n" title="Rounds a map (small: expected from the map odds)">Rounds</th>
+    <th class="n" title="Maps over 21.5 rounds (small: expected from the map odds)">Over 21.5</th><th class="n" title="Wins by 6 or more rounds, of all wins (small: expected)">Won by 6+</th>
+    <th class="n" title="Losses by 6 or more rounds, of all losses (small: expected)">Lost by 6+</th></tr></thead><tbody>
+    ${row(`<b>All maps</b><small class="tm-ex">${R.all.n}</small>`, R.all, true)}${maps.map(([m, x]) => row(mapCell(m, x), x, false)).join("")}</tbody></table>
+    ${(R.s || []).length ? `<ul class="tm-rts">${R.s.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+    <p class="tm-note">S/A maps in the data, last 12 months (map count beside each map). Small grey numbers: what the team's own map odds alone give.
+    Only a lean over all maps is flagged; one map's gap has not carried forward once the odds are counted. Gaps in markets, do your own research.</p></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-tmm]");
+  if (b && TM.maps !== b.dataset.tmm) { TM.maps = b.dataset.tmm; rerender(); }
+});
 
 /* next match: the home page's Up next card for this team, with the model's chance */
 function tmNext(n) {
@@ -8839,6 +8994,80 @@ function teamTable(calls) {
   </section>`;
 }
 
+/* ---- Stats > Ledger: the prediction ledger's own report (build_viewer record_file, one lazy file). Every
+   number here is the ledger's (data/ledger_metrics.json, ledger/ledger_metrics.py), for a whole stated period:
+   all time by default, or the last 90 / 30 days. Never a best stretch picked after the fact. ---- */
+const LEDGER_WINS = [["all", "All time"], ["90d", "90 days"], ["30d", "30 days"]];
+// -> the report, null (no file in this build, or it failed) or undefined (on its way)
+function recLedger() { const ix = DATA.recix; return ix ? lazyFile(`rec/${ix.v}/ledger.json`) : null; }
+const lgPct = x => x == null ? "–" : `${(x * 100).toFixed(1)}%`;
+const lgNum = (x, d = 4) => x == null ? "–" : x.toFixed(d);
+const lgPts = x => x == null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)} pts`;
+const lgDay = d => d ? `${fmtDay(d)} ${d.slice(0, 4)}` : "–";
+const lgMkt = k => ({ series: "Series", map1: "Map 1", map2: "Map 2" })[k];
+// reliability: the pick's stated chance (x) against how often it won (y), one dot a bucket, sized by its calls;
+// the market close's dots (series) beside them when the report has them
+function lgCalChart(cal, close) {
+  const W = 340, H = 236, L = 38, R = 18, Tp = 10, B = 30, y0 = .3;
+  const x = v => L + (v - .5) / .5 * (W - L - R), y = v => Tp + (1 - Math.max(y0, v)) / (1 - y0) * (H - Tp - B);
+  let g = "";
+  for (let v = .5; v <= 1.0001; v += .1) g += `<line x1="${x(v)}" x2="${x(v)}" y1="${Tp}" y2="${H - B}" stroke="var(--line2)" stroke-dasharray="2 5"/><text x="${x(v)}" y="${H - B + 15}" text-anchor="middle" font-size="11" fill="var(--dim)">${Math.round(v * 100)}%</text>`;
+  for (let v = .3; v <= 1.0001; v += .1) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line2)" stroke-dasharray="2 5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${Math.round(v * 100)}%</text>`;
+  g += `<line x1="${x(.5)}" y1="${y(.5)}" x2="${x(1)}" y2="${y(1)}" stroke="var(--dim)" stroke-opacity=".7" stroke-dasharray="5 4"/>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="var(--dim)">Stated chance of the pick</text>`;
+  const dots = (rows, cls, label) => {
+    const pts = (rows || []).filter(b => b.n > 0 && b.stated != null);
+    const line = pts.map((b, i) => `${i ? "L" : "M"}${x(b.stated).toFixed(1)},${y(b.realized).toFixed(1)}`).join(" ");
+    return (pts.length > 1 ? `<path d="${line}" class="${cls}" fill="none" stroke-width="1.6"/>` : "")
+      + pts.map(b => `<circle cx="${x(b.stated).toFixed(1)}" cy="${y(b.realized).toFixed(1)}" r="${Math.min(7, 2.5 + Math.sqrt(b.n) / 3).toFixed(1)}" class="${cls}"><title>${esc(`${label}: ${Math.round(b.lo * 100)}–${Math.round(b.hi * 100)}%, ${b.n} calls, stated ${lgPct(b.stated)}, won ${lgPct(b.realized)}`)}</title></circle>`).join("");
+  };
+  return `<svg class="lg-cal" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calibration: stated chance against how often the pick won, by bucket">${g}${close ? dots(close, "lg-mk", "Market close") : ""}${dots(cal, "lg-md", "Model")}</svg>`;
+}
+function lgLedgerTab() {
+  const doc = recLedger();
+  if (doc === undefined) return `<div class="rec-tab rec-t4"><section class="panel lg-head"><h2>The ledger</h2><p class="empty">Loading the ledger's record…</p></section></div>`;
+  const w = doc && doc.windows && doc.windows[rec.lw || "all"];
+  if (!w || !w.model) return `<div class="rec-tab rec-t4"><section class="panel lg-head"><h2>The ledger</h2><p class="empty">The ledger's record isn't in this build. The other tabs still show every call.</p></section></div>`;
+  const key = rec.lw || "all", cov = doc.coverage || {}, bf = cov.backfill || {}, m = w.model, o = w.origins || {};
+  const from = key === "all" ? (bf.floor || cov.go_live) : daysBefore(doc.as_of, key === "30d" ? 30 : 90);
+  const seg = `<div class="seg" role="group" aria-label="Period">${LEDGER_WINS.map(([k, l]) => `<button type="button" data-lw="${k}" aria-pressed="${k === key}">${l}</button>`).join("")}</div>`;
+  const mk = w.market, runs = w.runs, live = w.live;
+  const missed = cov.defects_n != null ? cov.defects_n : (cov.defects || []).length;
+  const head = `<section class="panel lg-head"><h2>Every call on record <span class="dim">${lgDay(from)} – ${lgDay(doc.as_of)}, ${m.n} scored calls</span>${seg}</h2>
+    <p class="lg-trust">From ${lgDay(cov.go_live)}, each daily refresh checks every available site call for an unstarted rated match against the prediction ledger and appends a new or changed call before the match starts. The ledger only appends: a line can't be edited or deleted, each line carries the hash of the line before it, and a call that changes is added as a new line with the old one kept. Calls from ${lgDay(bf.floor)} to ${lgDay(bf.through)} were added once afterwards, from earlier page builds or rebuilt from past data, and are counted apart${missed ? `. ${missed} completed rated ${missed === 1 ? "match" : "matches"} since then ${missed === 1 ? "has" : "have"} no entry` : ""}.</p></section>`;
+  const row = (l, v, cls = "") => `<tr><th scope="row">${l}</th><td class="n ${cls}">${v}</td></tr>`;
+  const rd = runs && runs.drawdown;
+  const record = `<section class="panel lg-rec"><h2>The full record</h2><div class="tablewrap"><table class="lg-t"><tbody>
+    ${row("Scored calls", `${m.n}`)}
+    ${row("Recorded before the match", `${o.n_live ?? "–"}`)}
+    ${row("Added afterwards (backfill)", `${(o.n_reconstructed ?? 0) + (o.n_published ?? 0)}`)}
+    ${row("Picks right", lgPct(m.accuracy))}
+    ${row("Brier score", lgNum(m.brier))}
+    ${row("Log loss", lgNum(m.log_loss))}
+    ${row("Longest wrong run", runs ? `${runs.longest_wrong} in a row` : "–", "loss")}
+    ${row("Worst stretch", rd && rd.calls ? `${rd.wins.toFixed(1)} fewer wins than stated` : "–", "loss")}
+    ${rd && rd.calls ? `<tr><td colspan="2" class="n dim">${rd.calls} calls, ${lgDay(rd.from)} – ${lgDay(rd.to)}</td></tr>` : ""}
+    ${live && live.model && live.model.n ? row("Before-the-match calls only", `${live.model.n} · ${lgPct(live.model.accuracy)} right · log loss ${lgNum(live.model.log_loss)}`) : ""}
+  </tbody></table></div>${runs ? "" : `<p class="lg-note">Runs, the market close and closing-line value arrive with the ledger's next refresh.</p>`}</section>`;
+  const cal = `<section class="panel lg-calp"><h2>Calibration <span class="dim">stated vs won, by bucket</span></h2>${lgCalChart(w.calibration, mk && mk.series && mk.series.n ? mk.series.close.calibration : null)}
+    <p class="lg-key"><span><i class="k md"></i>Model</span>${mk && mk.series && mk.series.n ? `<span><i class="k mk"></i>Polymarket close (series)</span>` : ""}<span><i class="k dg"></i>Stated = won</span></p></section>`;
+  let market = `<p class="lg-note">No market prices in this report yet.</p>`;
+  if (mk) {
+    const kinds = ["series", "map1", "map2"].filter(k => mk[k] && mk[k].n);
+    const better = (a, b) => a == null || b == null ? "" : a <= b ? "win" : "loss";
+    market = kinds.length ? `<div class="tablewrap"><table class="lg-t lg-m"><thead><tr><th>Market</th><th class="n">Calls</th><th class="n">Log loss<span class="ev">model / close</span></th><th class="n">Brier<span class="ev">model / close</span></th><th class="n">Won − close<span class="ev">mean</span></th><th class="n">Worst<span class="ev">fall</span></th></tr></thead><tbody>
+      ${kinds.map(k => { const b = mk[k], v = b.vs_close, calls = k === "series" ? `${b.n}` : `${b.n} total <span class="ev">${b.direct_calls || 0} direct · ${b.derived_calls || 0} derived</span>`; return `<tr><th scope="row">${lgMkt(k)}</th><td class="n">${calls}</td><td class="n"><span class="${better(b.model.log_loss, b.close.log_loss)}">${lgNum(b.model.log_loss)}</span><span class="cl"> / ${lgNum(b.close.log_loss)}</span></td><td class="n"><span class="${better(b.model.brier, b.close.brier)}">${lgNum(b.model.brier)}</span><span class="cl"> / ${lgNum(b.close.brier)}</span></td><td class="n">${lgPts(v.mean_pp)}</td><td class="n loss">${v.drawdown_units.toFixed(1)}u</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <h3>Closing-line value <span class="dim">the close minus the price while the call stood, on the call's side</span></h3>
+    <div class="tablewrap"><table class="lg-t lg-m"><thead><tr><th></th><th class="n">Calls</th><th class="n">Mean</th><th class="n">Beat the close</th></tr></thead><tbody>
+      ${kinds.map(k => { const c = mk[k].clv; return `<tr><th scope="row">${lgMkt(k)}</th><td class="n">${c.n}</td><td class="n">${c.n ? lgPts(c.mean_pp) : "–"}</td><td class="n">${c.n ? lgPct(c.beat_share) : "–"}</td></tr>`; }).join("")}
+      ${mk.series && mk.series.clv.n ? [...Object.entries(mk.series.clv.by_tier || {}).map(([t, c]) => [`Series, ${t}-tier`, c]), ...Object.entries(mk.series.clv.by_side || {}).map(([sd, c]) => [`Series, market ${sd}`, c])].filter(([, c]) => c.n).map(([l, c]) => `<tr class="sub"><th scope="row">${l}</th><td class="n">${c.n}</td><td class="n">${lgPts(c.mean_pp)}</td><td class="n">${lgPct(c.beat_share)}</td></tr>`).join("") : ""}
+    </tbody></table></div>
+    <p class="lg-note">Close: Polymarket's last traded price before the start, both sides scaled to 100%, no fee. Won − close: a 1-unit contract on the call's side at the close. CLV counts only calls with a publish time. Direct map rows use their recorded flat pre-veto call; derived rows predate map-call recording and use the recorded series call's flat map chance. A record of past calls, not advice: do your own research.</p>` : market;
+  }
+  const mkt = `<section class="panel lg-mkt"><h2>Against the market close</h2>${market}</section>`;
+  return `<div class="rec-tab rec-t4">${head}${cal}${record}${mkt}</div>`;
+}
 function viewRecord(sub = "", tabOnly = false) {
   const calls = callLog();
   if (!calls.length) return `<div class="recpg">${pageHead("Stats")}<section class="panel"><h2>Stats</h2><p class="empty">No finished matches with a model call in this snapshot yet. Calls appear here as soon as results come in.</p></section></div>`;
@@ -8860,12 +9089,12 @@ function viewRecord(sub = "", tabOnly = false) {
   const eloPct = c => c.qPick == null ? "" : `<span class="elo"> · Elo ${(c.qPick * 100).toFixed(1)}%</span>`;
   // two tabs under the headline numbers, one fixed-height box (as the home page's tabs): the calls, the
   // season and the tournaments; the teams (every team, the most consistent, the best calls)
-  const tab = sub === "teams" ? sub : "calls";
-  const tabs = [["calls", "Calls", HI.bars], ["teams", "Teams & best calls", MC_I.trophy]];
+  const tab = sub === "teams" || sub === "ledger" ? sub : "calls";
+  const tabs = [["calls", "Calls", HI.bars], ["teams", "Teams & best calls", MC_I.trophy], ["ledger", "Ledger", MC_I.layers]];
   const tours = `<h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + TRACK.evPage, evs.length)} of ${evs.length}` : "none"}</span>${evs.length > TRACK.evPage ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + TRACK.evPage >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th></tr></thead><tbody>
         ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + TRACK.evPage).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td></tr>`; }).join("")}
       </tbody></table></div>`;
-  const body = tab === "teams" ? `<div class="rec-tab rec-t3">
+  const body = tab === "ledger" ? lgLedgerTab() : tab === "teams" ? `<div class="rec-tab rec-t3">
     ${teamTable(calls)}
     ${leaderboard(calls)}
     ${bestCalls(calls)}
@@ -10197,6 +10426,8 @@ document.addEventListener("click", e => {
   }
   const rg = e.target.closest("[data-range]");
   if (rg) { rec.range = rg.dataset.range; rerender(); return; }
+  const lw = e.target.closest("[data-lw]");
+  if (lw) { rec.lw = lw.dataset.lw; rerender(); return; }
   const ep = e.target.closest("[data-epick]");
   if (ep) {
     const s = evPick[ep.dataset.ev] = evPick[ep.dataset.ev] || {}, t = ep.dataset.epick;

@@ -34,6 +34,9 @@ ENTRY (ledger_store.materialize gives one per prediction_id):
   calibration_version   (schema 3) the map's version (model/calibration.py); 0 is
                   the identity. Entries before schema 3 carry none of the three:
                   raw = published, version 0 (raw_prob_a, calibration_version)
+  map_calls       (schema 5, live champion entries) the model's publish-time
+                  Map 1 / Map 2 probabilities for team_a, before any map-market
+                  result is known; flat pre-veto by the held-out map evidence
   baseline_prob_a the Elo-only expectation for team_a, as published (pred "q"):
                   the pick-the-favourite baseline
   pick, scoreline the page's pick (team_a when prob_a >= 0.5) and its most likely
@@ -62,10 +65,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402
 
-SCHEMA_VERSION = 3            # 2: origin, source, recorded_at, pit_caveats (ADR-L3);
-                              # 3: raw_probability, published_probability, calibration_version (ADR-L5)
+SCHEMA_VERSION = 5            # latest live champion schema; 5 adds direct Map 1 / Map 2 calls
+BACKFILL_SCHEMA = 3           # historical entries stay honest: no retroactive map calls
 SHADOW_SCHEMA = 4             # 4: a shadow entry's entry_kind, variant, shadow_of (ADR-L6); champion
-                              # entries stay schema 3, so champion recording is unchanged
+                              # shadows remain series-only
 LEDGER = "postgres"           # the store: the prediction_ledger table (ADR-L4); ledger_store targets
 CHECKPOINT_PATH = os.path.join(paths.DATA, "ledger_checkpoint.json")   # committed head of the table
 LEGACY_JSONL = "data/prediction_ledger.jsonl"   # the file store before ADR-L4 (in git history; the import's source)
@@ -208,6 +211,26 @@ def model_key(mv):
 def engine_prob_a(result, best_of):
     """Team A's win probability for the match's format from a predict_match result."""
     return {1: result["p_a_bo1_exact"], 3: result["p_a_exact"], 5: result["p_a_bo5_exact"]}[best_of or 3]
+
+
+def map_calls(result, best_of, method="flat_pre_veto"):
+    """The direct pre-match map-slot calls exposed by one prediction result.
+
+    Held-out evidence says the flat pre-veto map chance beats a guessed veto
+    slot (the veto names the real Map 1 too rarely), so both BO3/BO5 slots use
+    the engine's full-precision BO1 chance. This is captured from the result at
+    publish time, not reconstructed later from the calibrated ledger series
+    call. Map calibration is not in force. A BO1 has only Map 1. `method` is
+    recorded in every call and selects this frozen computation, so a later
+    method can be added without changing how old entries verify.
+    """
+    if method != "flat_pre_veto":
+        raise ValueError(f"unknown map-call method {method!r}")
+    bo = best_of or 3
+    n = 1 if bo == 1 else 2
+    return {f"map{i}": {"prob_a": result["p_a_bo1_exact"],
+                        "method": method, "calibration_version": 0}
+            for i in range(1, n + 1)}
 
 
 def log_loss(p, won):

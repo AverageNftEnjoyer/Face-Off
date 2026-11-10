@@ -1,4 +1,4 @@
-# Handoff for the next Claude session (updated 2026-10-27)
+# Handoff for the next Claude session (updated 2026-11-09)
 
 You are picking up Faceoff Analytics (a CS2 match prediction and analytics site,
 `https://faceoffcs.com/`). This file is the bridge between sessions. Read it top to bottom once,
@@ -47,7 +47,20 @@ Read in this order before doing anything:
 - Another Claude session sometimes works in the same checkout. Before committing, check
   `git status` and `git diff` for changes that are not yours; stage only your own.
 
-## 1A. Decisions so far (2026-10-26, and 2026-11-02 and 11-03 at the top)
+## 1A. Decisions so far (2026-10-26 through 2026-11-09, newest first)
+
+**2026-11-09 (Jack):** switch on the evidence-backed correlated series-score
+fix: `predictor.CONFIG["series_sigma"] = 0.8`. It changes the split between
+sweeps and full-length series, not any series winner chance. The config change
+restarts the null control and supersedes open ledger entries on the next
+refresh with identical series win chances.
+
+**2026-11-09 (Jack):** record Map 1 and Map 2 calls directly to gain forward
+evidence. New live champion ledger entries are schema 5 and carry the model's
+full-precision raw flat pre-veto calls (the held-out map-market choice); the verifier recomputes them from
+the stored snapshot. Historical entries remain schema 3 and challenger shadows
+schema 4. Ledger market metrics use direct calls when present and clearly count
+older series-derived map rows separately.
 
 **2026-11-04 (Jack):** per-play ratings replace the plays below (`docs/research/ev-program-2026-11-04.md`, `docs/live-edge/g-market-tab.md`):
 every match rated green / amber / Pass on the server from its live price (`engine/live_ev.py`, `engine/ev_table.json`), alerts on green and on amber at +2 points or
@@ -264,7 +277,7 @@ stop for Jack's sign-off.
   resolution rules), keyed by the ledger's `match_key`; `queries.market_map_upsert`.
 - Acceptance: 6 of 6 upcoming tracked matches mapped (series plus maps 1-2; map 3 not listed yet);
   deltas, vanished markets and table checks verified in a scratch schema (dropped); edge cases held.
-  Full write-up: `docs/live-edge/b-market-mapping.md`; report `docs/live-edge/b-coverage-2026-10-26.md`.
+  Full write-up: `docs/live-edge/b-market-mapping.md`.
 - Resolution: Polymarket resolves from HLTV, Faceoff scores from Liquipedia; they agree except a
   match postponed 8 to 14 days (Polymarket resolves on the result, the ledger voids it). Scoring
   (F) must treat a 50-50 resolution as no outcome.
@@ -288,9 +301,9 @@ stop for Jack's sign-off.
 ### 5.4 Notes for later sub-prompts
 
 - **C (ledger extension):** `prediction_ledger` (ADR-L4) is append-only with a hash chain (ADR-L1,
-  L2), schema 3 since Stage 2 (ADR-L5). Market prices go in NEW columns or a NEW table beside the
-  published call, joined through `match_key` (the key `market_map` already uses); never alter
-  existing columns or rewrite history; `checks/ledger_verify.py` must pass unchanged.
+  L2). Historical champion calls are schema 3, shadows schema 4, and new live champion calls schema
+  5 with direct Map 1 / Map 2 probabilities. Market prices remain in the side tables joined through
+  `match_key`; never alter existing lines or rewrite history; `checks/ledger_verify.py` must pass.
 - **D (engine):** always-on Python process on Jack's chosen host (undecided). Use `status.json`
   `watch` windows (or `events.watch_windows`) to poll vs idle: one rule shared with the live
   refresh. Pooler connection; tolerate the 0.25 CU compute waking. One Neon write per change, fan out
@@ -331,7 +344,7 @@ stop for Jack's sign-off.
    teams, thin S/A data) and decide whether A-tier picks get a lower-confidence flag or a higher
    bar before they are published. Its own study, not part of the UX pass. The scratch scripts that
    produced these numbers were throwaway; rebuild the A-tier / Stake cut from `backtest.build_dataset`.
-8. **UX review** (`docs/site/ux-review.md`): finished 2026-10-30, every item resolved (see its
+8. **UX review** (`docs/site/ux-review.md`, removed 2026-11-10, in git history): finished 2026-10-30, every item resolved (see its
    "Status" line).
 9. **Version `sim/` and `ctx/` like `pairs/`** (added 2026-10-29, UX review #6B, Jack agreed to
    defer). Both are lazy files under fixed names (`sim/index.json`, `sim/teams/<slug>.json`,

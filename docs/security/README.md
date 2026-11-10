@@ -57,7 +57,7 @@ design.
 | Email addresses | Real only once a link or code sent to it is used; trimmed, domain lower-cased, at most 254 characters, one `@`; never the account key (provider + id) | reel-2, 12 |
 | Privacy Policy and Terms | Updated in the same change as the account system (CLAUDE.md) | all |
 
-### UX to build with accounts (from `docs/site/ux-review.md`, 2026-10-29)
+### UX to build with accounts (from the UX review of 2026-10-29; the review doc was removed 2026-11-10 once every item was resolved, it is in git history)
 
 Not security rules: interface work that only makes sense once accounts store data on a server.
 Today every follow, pick and setting lives in the visitor's browser and shows instantly.

@@ -260,7 +260,7 @@ def entry(t, origin, prob_a, scoreline, baseline, mv, snap, source, published_at
     pick = m["t1"] if prob_a >= 0.5 else m["t2"]
     inp = snap["engine_input"]
     return {
-        "kind": "entry", "schema": LC.SCHEMA_VERSION, "prediction_id": str(uuid.uuid4()), "match_key": t["key"],
+        "kind": "entry", "schema": LC.BACKFILL_SCHEMA, "prediction_id": str(uuid.uuid4()), "match_key": t["key"],
         "origin": origin, "source": source, "recorded_at": iso(now), "pit_caveats": LC.pit_caveats(inp, origin),
         "match_ref": {"source_id": t["sid"], "event": t["event"]["name"], "event_slug": t["event"]["slug"],
                       "tier": t["event"].get("tl"), "stage": m.get("stage"), "team_a": m["t1"], "team_b": m["t2"],

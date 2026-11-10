@@ -95,8 +95,9 @@ output files (44 MB). The new step lines will show the real split.
    again from Neon. Actions could instead run `vercel build` + `vercel deploy --prebuilt`.
    Vercel's build would then be close to zero: it would only upload. This needs a
    `VERCEL_TOKEN` secret and a change to the deploy step of the workflows that deploy.
-   Jack's call. **Done 2026-10-27** for the daily refresh and the notes workflows:
-   docs/research/build-once-2026-10-27.md.
+   Jack's call. **Done 2026-10-27, taken back 2026-10-28** (building on GitHub cost Actions
+   minutes; Vercel's own build is ~2 min). Its design doc, build-once-2026-10-27.md, was removed
+   on 2026-11-10 and is in git history.
 2. **Parallel predictions in the bundle.** `build_data` makes its ~12,900 predictions
    serially, while the simulator already forks one worker per CPU. Splitting them across
    a fork pool would save maybe another 20 to 30 s on 4 CPUs. `predict()` writes to

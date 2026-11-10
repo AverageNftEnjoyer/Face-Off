@@ -118,7 +118,7 @@ Scheduled since Sub-prompt C: `edge/market_record.py` runs the mapping in every 
 
 - **Coverage:** every match in the next round (PGL Masters Bucharest 2026 and Stake Ranked
   Episode 5, the 6 upcoming tracked matches with both teams known) mapped, series plus maps 1
-  and 2; map 3 `no_map_market` (not listed yet). Report: `b-coverage-2026-10-26.md`.
+  and 2; map 3 `no_map_market` (not listed yet). The first coverage report (2026-10-26) was removed on 2026-11-10; it is in git history.
 - **Rules held on edge cases:** academy and second teams ("Eternal Fire Academy", "BIG Academy",
   "MOUZ NXT", "VP.Future") resolve to no team; no normalised name means two teams; another
   episode, PGL Bucharest vs PGL Masters Bucharest, and a qualifier vs its main event all fail the

@@ -42,6 +42,10 @@ import notes_data as ND  # noqa: E402
 OUT = os.path.join(paths.DATA, "notes_eval_report.json")
 WEB_RULES = ("STAND_IN", "HOT_PLAYER", "COLD_PLAYER", "ROSTER_RUMOR")
 EVENT_RULES = ("HOME_CROWD", "OVERTIME", "MOMENTUM")     # need the bundle's events (map scores, infoboxes)
+# need each map's pre-match chance (notes_data.map_rows with the bundle's vmaps), not passed here: rebuilding
+# the round curves for every day of the window would add minutes to the evening run; the rule's own
+# walk-forward is in model/round_tendencies.py's docstring
+ROUND_RULES = ("ROUND_LEAN",)
 BUNDLE = os.path.join(paths.VIEWER, "data-bundle.json")
 SWEEPS = {
     "short_rest_days": [2, 3, 4, 5, 7],
@@ -135,7 +139,7 @@ def main(argv=None):
                 ev_fired[rule] += 1
                 wins[rule][0] += 1
                 wins[rule][1] += m["winner"] == t
-            got -= set(EVENT_RULES)
+            got -= set(EVENT_RULES) | set(ROUND_RULES)
             want = {r for r, hit in fires(sm, NT.CONFIG).items() if hit}
             if got != want:
                 mismatch.append(f"{m['date']} {t} vs {o}: engine {sorted(got)} != mirror {sorted(want)}")
@@ -156,6 +160,10 @@ def main(argv=None):
     for r in NT.RULES:
         if r in WEB_RULES:
             rules[r] = {"status": "live-forward (web facts begin at deployment; no history to fire on)",
+                        "fired_sides": None, "shown_series": shown.get(r, 0)}
+            continue
+        if r in ROUND_RULES:
+            rules[r] = {"status": "not evaluated here (walk-forward in model/round_tendencies.py)",
                         "fired_sides": None, "shown_series": shown.get(r, 0)}
             continue
         if r in EVENT_RULES and not events:

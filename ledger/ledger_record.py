@@ -20,8 +20,9 @@ publish time, the recorder
      and checks it against the published value (rounded as the page rounds
      it), so the ledger holds what was published and the snapshot really
      produced it; a mismatch is an error and nothing is recorded for the match;
-  3. writes a new entry (raw_probability, published_probability and
-     calibration_version stamped) unless the match's open entry already has
+  3. writes a new entry (raw_probability, published_probability,
+     calibration_version and direct Map 1 / Map 2 calls stamped) unless the
+     match's open entry already has
      the same state_hash, model_key and calibration version (idempotent
      re-runs); a changed state, model or map supersedes the open entry, which
      stays in the ledger.
@@ -174,7 +175,9 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
             continue
         bo = m.get("bo") or 3
         inp = got["input"]
-        raw_a = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(inp))), bo)
+        result = predictor.predict_match(json.loads(json.dumps(inp)))
+        raw_a = LC.engine_prob_a(result, bo)
+        map_calls = LC.map_calls(result, bo)
         prob_a = CAL.apply(cal, raw_a)
         pub, places, scoreline = published(m["pred"], bo)
         if abs(round(prob_a, places) - pub) > 10 ** -(places + 2):
@@ -184,8 +187,9 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
         snap = snapshot(inp, got["day"], api)
         sh = LC.state_hash(snap)
         old = force.get(key)
-        if (old and old["state_hash"] == sh and LC.model_key(old["model_version"]) == mkey
-                and LC.calibration_version(old) == cal_n):
+        if (old and old.get("schema", 1) == LC.SCHEMA_VERSION
+                and old["state_hash"] == sh and LC.model_key(old["model_version"]) == mkey
+                and LC.calibration_version(old) == cal_n and old.get("map_calls") == map_calls):
             rep["unchanged"] += 1
             continue
         sid, _ = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"])
@@ -201,13 +205,15 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
             "published_at": iso(at), "model_version": mv,
             "probability": prob_a if pick == m["t1"] else 1.0 - prob_a, "prob_a": prob_a,
             "raw_probability": raw_a, "published_probability": prob_a, "calibration_version": cal_n,
+            "map_calls": map_calls,
             "baseline_prob_a": m["pred"].get("q"), "pick": pick, "scoreline": scoreline,
             "gate_state": dict(LC.GATE_RESERVED), "state_snapshot": snap, "state_hash": sh,
             "input_hash": LC.input_hash(inp),
         })
         if old:
             out.append({"kind": "status", "prediction_id": old["prediction_id"], "status": "superseded",
-                        "at": iso(at), "reason": "re-published: state, model or calibration changed", "by": pid})
+                        "at": iso(at), "reason": "re-published: state, model, calibration or entry contract changed",
+                        "by": pid})
             rep["superseded"] += 1
         rep["recorded"].append(name)
     return out, rep

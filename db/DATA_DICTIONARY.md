@@ -9,8 +9,9 @@ The database is the record for every data file: `data_files` (migration 0004) ho
 file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/database/data-in-neon.md`).
 `series` / `maps` are the same results as rows, written after each refresh
 (`db/pgsync.py`) or by the backfill (`db/backfill.py`). The prediction ledger
-(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the
-context store (`context_records`, `context_meta`, migration 0003) are records of
+(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4), its
+challenger outputs (`simulation_results`, migration 0015), and the context
+store (`context_records`, `context_meta`, migration 0003) are records of
 their own (the ledger's head is published as a checkpoint file). All SQL lives in `db/queries.py`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
 `public`), see `db/pgconn.py`.
@@ -145,6 +146,11 @@ series row).
 
 The prediction ledger (ADR-L4, `docs/architecture/prediction-ledger.md`): one
 row per ledger line (entry, status or score), append-only and hash-chained.
+The canonical JSON `line` is versioned independently of the SQL columns:
+historical champion entries are schema 3, challenger shadows schema 4, and
+new live champion entries schema 5 with direct publish-time `map_calls` for
+Map 1 / Map 2. No SQL migration is needed because those calls are inside the
+hashed `line`; generated identity columns and indexes are unchanged.
 **Authoritative**: unlike the tables above it is not a copy of a JSON file;
 `data/ledger_checkpoint.json` is its committed head.
 
@@ -207,6 +213,38 @@ the hashed text.
 | `scored_at` | timestamptz | Generated: when it was scored. |
 | `log_loss` | double precision | Generated: log loss of the pick. |
 | `brier` | double precision | Generated: Brier score of the pick. |
+
+### simulation_results
+
+The Monte Carlo BO3 challenger's immutable outputs (migration 0015), beside
+but not inside the prediction ledger. One row is anchored to the exact
+champion entry that supplied its point-in-time state. Growth is per simulated
+champion state / supplied price / seed (normally one row per published match);
+it is unbounded and read by indexed match or prediction id.
+
+- **PK**: `simulation_id`; the insert trigger validates `anchor_entry_hash`
+  against `prediction_ledger.entry_hash` (not an SQL FK, because an FK changes
+  the ledger's established TRUNCATE refusal before its append-only trigger runs)
+- **Indexes**: UNIQUE `(champion_prediction_id, model_version, engine_input_hash, inputs_hash, seed)`; `(match_key, model_version, recorded_at DESC)`; `(champion_prediction_id, recorded_at DESC)`
+- **Write rule**: insert only. The anchor trigger requires an entry row with the same prediction and match. The prediction-ledger refusal trigger rejects UPDATE, DELETE and TRUNCATE. `faceoff_ledger_writer` has SELECT and INSERT only.
+- **Written by**: `ledger/sim_record.py` through `queries.simulation_result_insert`
+- **Read by**: `ledger/sim_record.py` through `queries.simulation_latest`
+
+| column | type | meaning |
+|---|---|---|
+| `simulation_id` | text NOT NULL | SHA-256 identity of the anchor and canonical result (PK). |
+| `anchor_entry_hash` | text NOT NULL | Exact immutable champion ledger row, validated by the insert trigger. |
+| `champion_prediction_id` | text NOT NULL | Prediction the result sits beside. |
+| `match_key` | text NOT NULL | Stable Faceoff match identity. |
+| `model_version` | text NOT NULL | Challenger version (`sim-v1`). |
+| `engine_input_hash` | text NOT NULL | Champion engine-input hash used for state-purity checks. |
+| `inputs_hash` | text NOT NULL | Hash of match input, supplied price and effective sim config. |
+| `seed` | text NOT NULL | Logged RNG seed (text accepts the full Python integer range). |
+| `sims_run` | integer NOT NULL | Exactly 10,000. |
+| `generated_at` | timestamptz NOT NULL | When code generated the result; carried in the result JSON. |
+| `pricing_hash` | text NOT NULL | Hash of deterministic map/series/scoreline odds, excluding RNG counts and price. |
+| `result` | jsonb NOT NULL | Full validated output contract; must pass its exact cross-check. |
+| `recorded_at` | timestamptz NOT NULL | Honest database insertion time (`now()`); never client supplied. |
 
 ### ledger_audit_steps
 

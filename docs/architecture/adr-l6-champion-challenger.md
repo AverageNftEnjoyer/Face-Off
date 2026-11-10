@@ -59,7 +59,9 @@ flip, never a code change or a deploy.
    - idempotent on (match_key, state_hash, model_key). A changed state
      supersedes the variant's own open shadow entry, never a champion
      entry.
-   Champion entries are unchanged: schema 3, no new fields.
+   At Stage 3 adoption champion entries were unchanged at schema 3. The later
+   2026-11-09 map-call extension uses schema 5 for new live champions only;
+   shadows remain schema 4 and series-only.
 5. **Isolation**, explicit in code. Shadow entries are:
    - never in force for the recorder or the publish guard (`ledger_store.in_force`, `ledger_record`);
    - never in the calibration refit's fit set (`ledger_refit.reduce`);

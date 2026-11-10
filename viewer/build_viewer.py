@@ -52,6 +52,7 @@ import predictor as pr  # noqa: E402
 import ledger_contract as LC  # noqa: E402  (match_key: the identity market_map is keyed by)
 import lineup_features as LF  # noqa: E402  (data/lineups.json reader)
 import roster_flags as RF  # noqa: E402
+import round_tendencies as RTD  # noqa: E402  (round tendencies vs the map odds, display only)
 import stats_build as SB  # noqa: E402  (data.stats: records, maps, sides, eras, players)
 import team_colors as TC  # noqa: E402
 import veto_cache as vc  # noqa: E402
@@ -1399,6 +1400,69 @@ def vd_shards(data, out_dir):
     return st
 
 
+REC_DIR = "rec"   # the prediction ledger's record for the Stats page's Ledger tab, next to the page
+LEDGER_METRICS = LC.METRICS_PATH   # data/ledger_metrics.json
+REC_KEEP = ("model", "calibration", "origins", "live", "runs", "market")
+REC_MAX_NAMES = 50   # coverage lists (series with no entry) kept by name, newest first; the count is always whole
+
+
+def record_file(data, out_dir, path=None):
+    """The ledger's metrics report (data/ledger_metrics.json, ledger/ledger_metrics.py) as one lazy file
+    rec/<v>/ledger.json for the Stats page's Ledger tab (template recLedger), which only that tab reads,
+    after a click. DATA.recix = {"v"}; null when the report is missing or unreadable (the tab then shows
+    its no-data state). Kept: as_of, the versions, status, coverage (names capped at REC_MAX_NAMES), and
+    per window model, calibration, origins, live, runs, market; the champion / challenger section and the
+    baseline's details stay in the repo. Growth: fixed (three windows x fixed buckets and market kinds);
+    only the coverage name lists could grow, and they are capped. ~10-50 KB. Changes no value."""
+    try:
+        with open(path or LEDGER_METRICS, encoding="utf-8") as f:
+            doc = json.load(f)
+        wins = doc["windows"]
+    except (OSError, ValueError, KeyError, TypeError):
+        print("ledger record: no readable ledger_metrics.json, the Stats page's Ledger tab shows its no-data state")
+        data["recix"] = None
+        return None
+    cov = dict(doc.get("coverage") or {})
+    for k in ("defects", "unscored"):
+        if isinstance(cov.get(k), list):
+            cov[k + "_n"], cov[k] = len(cov[k]), sorted(cov[k], reverse=True)[:REC_MAX_NAMES]
+    if isinstance(cov.get("backfill"), dict):
+        bf = dict(cov["backfill"])
+        bf["gaps_n"], bf["gaps"] = len(bf.get("gaps") or []), sorted(bf.get("gaps") or [], reverse=True)[:REC_MAX_NAMES]
+        cov["backfill"] = bf
+    out = {"as_of": doc.get("as_of"), "schema": doc.get("schema"), "metrics_version": doc.get("metrics_version", 1),
+           "entries": doc.get("entries"), "status": doc.get("status"), "coverage": cov,
+           "windows": {n: {k: w[k] for k in REC_KEEP if k in w} for n, w in wins.items()}}
+    st = lazy_files(out_dir, REC_DIR, {"ledger": round_floats(out, 6)})
+    data["recix"] = {"v": st["version"]}
+    return st
+
+
+RT_DIR = "rt"     # round tendencies (model/round_tendencies.py), one file per team, next to the page
+
+
+def rt_shards(data, out_dir):
+    """Each team's round tendencies as of the site's day (model/round_tendencies.py: how its S/A maps ran
+    against what its map odds give; display only, never a model input) beside the page: only the team
+    page's Maps panel and an upcoming match's read show them, after a click. rt/<v>/<team slug>.json =
+    {"all", "maps", "lean", "flags", "s": sentences, "a": as of, "w": window days}; DATA.rtix = {"v", "t":
+    [teams with a file], "c": the two curves the match line reads (round_tendencies.curve_payload, fixed
+    41 + 41 numbers)}. Read from the season's S/A maps with each match's own pre-match call
+    (notes_data.map_rows). Growth: per team (an all-maps summary + one row per map played, bounded by
+    the map pool: ~1-2 KB a team); the index by one name per team with a map in the last year.
+    -> lazy_files' stats."""
+    rows = ND.map_rows(data["events"], data.get("vmaps"))
+    base, tt = RTD.by_team(rows, data["as_of"], set(data["teams"]))
+    files = {}
+    for t, x in tt.items():
+        files[data["teams"][t]["slug"]] = {"a": x["as_of"], "w": x["window_days"], "all": x["all"], "maps": x["maps"],
+                                           "lean": x["lean"], "flags": x["flags"], "s": RTD.sentences(x)}
+    st = lazy_files(out_dir, RT_DIR, files)
+    data["rtix"] = {"v": st["version"], "t": sorted(tt), "c": RTD.curve_payload(base)}
+    st["flagged"] = sum(1 for x in tt.values() if x["flags"])
+    return st
+
+
 def live_origin(local):
     """The engine origin the Market tab calls (FACEOFF_LIVE_ORIGIN), "" when unset (the tab then shows
     its no-data state). Anything but LIVE_ORIGIN (or a localhost port in a local build) fails the build:
@@ -1557,6 +1621,14 @@ def main(out_path):
     shards = pair_shards(data, out_dir)
     h2st = h2h_shards(data, out_dir)    # after pair_shards: Home's example matchups read DATA.h2h
     vdst = vd_shards(data, out_dir)
+    rtst = rt_shards(data, out_dir)
+    recst = record_file(data, out_dir)
+    # correlated maps (predictor.correlated_scorelines): the shared shock's fixed quantile nodes, so the page's one
+    # fallback that builds scorelines from per-map chances (template corrScorelines: a BO5 view from map_p5) splits
+    # the score as the engine does. Fixed size (SHOCK_NODES numbers); [] while series_sigma is absent / 0
+    data["sn"] = [round(z, 6) for z in pr._shock_nodes(pr.CONFIG["series_sigma"])] if pr.CONFIG.get("series_sigma") else []
+    if recst:
+        print(f"ledger record in {REC_DIR}/{recst['version']}/: {recst['bytes'] // 1024} KB")
     local = os.path.basename(out_dir) != "public"
     live = live_origin(local)
     data["mkt"] = market_index(events, market_rows(), live)
@@ -1603,7 +1675,9 @@ def main(out_path):
           f"{shards['bytes'] // 1024} KB, largest {shards['largest'] // 1024} KB; "
           f"head-to-head in {H2H_DIR}/{h2st['version']}/: {h2st['files']} files, {h2st['bytes'] // 1024} KB, "
           f"largest {h2st['largest'] // 1024} KB; veto chances in {VD_DIR}/{vdst['version']}/: "
-          f"{vdst['files']} files, {vdst['bytes'] // 1024} KB, largest {vdst['largest'] // 1024} KB")
+          f"{vdst['files']} files, {vdst['bytes'] // 1024} KB, largest {vdst['largest'] // 1024} KB; "
+          f"round tendencies in {RT_DIR}/{rtst['version']}/: {rtst['files']} files ({rtst['flagged']} with a lean), "
+          f"{rtst['bytes'] // 1024} KB, largest {rtst['largest'] // 1024} KB")
     # form guardrails: never silent (docs/fixes/fix-form-windows.md)
     lines = guardrail_lines(events, bundle["data_through"])
     gha = bool(os.environ.get("GITHUB_ACTIONS"))

@@ -187,6 +187,17 @@ CONFIG = {
     # predicted score in ~14% of BO3s and scores slightly better than the old
     # setup on 661 held-out BO3s: scoreline log loss 1.3054 vs 1.3064, exact
     # score 37.4% vs 37.5%. The winner is unchanged.
+    "series_sigma": 0.8,
+    # Correlated maps (correlated_scorelines): a shared match-day logit shock N(0, sigma^2) on
+    # every map of a series. Moves the score split only; every series win chance (p_a, BO1, BO5)
+    # stays byte-identical. Shipped by owner decision 2026-11-09; 0 restores independent maps.
+    # The champion / challenger gate scores the winner only, so it cannot judge this; adding the
+    # key changes the config hash, so the null control restarts (ADR-L6 amendment). Held-out
+    # 2025-10-01..2026-11-03, 959 S/A BO3s, today's model on point-in-time inputs (A1, 2026-11-09):
+    # P(3 maps) 0.473 -> 0.413 vs 0.417 actual (Brier 0.2467 -> 0.2435); favourite 2-0 0.369 ->
+    # 0.409 vs 0.396; scoreline log loss 1.3098 -> 1.3037 (paired CI [-0.0139, +0.0017]); exact
+    # score hit 36.7% -> 39.9%. 34 BO5s: 3-2 0.334 -> 0.262 vs 0.176. sigma fitted 2024-01..2025-09
+    # (docs/research/props-series-maps-2026-11-09.md).
     "veto_comfort": 0.8,
     # Weight of map comfort in the simulated veto's picks and bans (see
     # simulate_veto); comfort = maps_played / (maps_played + veto_comfort_k).
@@ -480,6 +491,66 @@ def series_scorelines(p_maps):
                     nxt[(ii, jj)] = nxt.get((ii, jj), 0.0) + pr_ * q
         state = nxt
     return a_end + b_end[::-1]
+
+
+SHOCK_NODES = 41   # equal-weight quantile nodes of the shared match-day shock (fixed, deterministic)
+_SHOCK_Z = {}
+
+
+def _shock_nodes(sigma):
+    """Quantile nodes z_i = sigma * Phi^-1((i + 0.5) / SHOCK_NODES), equal weight."""
+    key = round(sigma, 12)
+    if key not in _SHOCK_Z:
+        from statistics import NormalDist
+        nd = NormalDist(0.0, sigma)
+        _SHOCK_Z[key] = [nd.inv_cdf((i + 0.5) / SHOCK_NODES) for i in range(SHOCK_NODES)]
+    return _SHOCK_Z[key]
+
+
+def correlated_scorelines(p_maps, p_series, sigma):
+    """series_scorelines with maps that are NOT independent: one shared match-day
+    shock z ~ N(0, sigma^2) is added to every map's logit (a team that is "on"
+    is on for the whole series), integrated on SHOCK_NODES fixed quantile nodes.
+    The map logits are first shifted by one constant, re-solved by bisection, so
+    the mixture's series P(A) equals p_series; each side is then rescaled to
+    exactly p_series / 1 - p_series, so the series winner never moves. Only the
+    split between the scores does: more sweeps, fewer full-length series.
+    sigma <= 0 returns series_scorelines(p_maps) itself (the independent model).
+    Fitted value and evidence: docs/research/props-series-maps-2026-11-09.md
+    (sigma 0.8, MLE on 2024-01..2025-09 BO3s; edge/props_series.py prices props
+    with the same shock)."""
+    if not sigma or sigma <= 0:
+        return series_scorelines(p_maps)
+    zs = _shock_nodes(sigma)
+    base = [logit(min(max(p, 1e-12), 1 - 1e-12)) for p in p_maps]
+
+    def win(c):
+        return sum(_series_win([sigmoid(L + c + z) for L in base]) for z in zs) / len(zs)
+    t = min(max(p_series, 1e-9), 1 - 1e-9)
+    lo, hi = -40.0, 40.0
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        if win(mid) < t:
+            if mid == lo:
+                break
+            lo = mid
+        else:
+            if mid == hi:
+                break
+            hi = mid
+        if hi - lo < 1e-11:
+            break
+    c = (lo + hi) / 2.0
+    n = len(p_maps)
+    out = [0.0] * (n + 1)
+    for z in zs:
+        for i, v in enumerate(series_scorelines([sigmoid(L + c + z) for L in base])):
+            out[i] += v / len(zs)
+    need = (n + 1) // 2
+    wa = sum(out[:need])
+    if not 0.0 < wa < 1.0:
+        return out
+    return [x * p_series / wa if i < need else x * (1.0 - p_series) / (1.0 - wa) for i, x in enumerate(out)]
 
 
 def flat_map_prob(p_series, n_maps):
@@ -1142,6 +1213,12 @@ def predict_match(m):
     else:
         p_maps, c_shift = _scoreline_maps(veto, p_a, T * CONFIG["map_shape"] / k)
         s20, s21, s12, s02 = series_probs(*p_maps)
+    # Correlated maps (series_sigma, see correlated_scorelines): the score split, never the winner.
+    # Absent from CONFIG = 0 = independent maps, every output exactly as before. Point veto only
+    # (the "dist" mixture keeps its own scorelines). Per-map chances (map_probs) stay as they are.
+    sigma = CONFIG.get("series_sigma", 0.0)
+    if sigma and veto_dist is None:
+        s20, s21, s12, s02 = correlated_scorelines(p_maps, p_a, sigma)
     # every pool map's chance at the level the veto maps got (the same scale and shift c_shift): the page
     # shows a map that no format's veto plays with this number. Display only: nothing here moves p_a.
     s_maps = T * CONFIG["map_shape"] / k
@@ -1275,7 +1352,7 @@ def predict_match(m):
                     "map_logit_shift": round(c5, 4)}
     else:
         p5, veto_bo5 = [q5] * 5, None
-    s5 = series_scorelines(p5)
+    s5 = correlated_scorelines(p5, p_bo5, sigma) if sigma else series_scorelines(p5)
     s5_shown = display_percent(s5)
     return {
         "match": f"{a_name} vs {b_name}",

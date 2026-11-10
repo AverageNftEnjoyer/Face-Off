@@ -18,6 +18,9 @@ ADR-L4). Every problem names the entry; any problem exits 1.
     data/calibration.json (every version ever minted stays there); entries
     before schema 3 carry no version and verify under the identity (raw =
     published), explicitly here, never by editing them;
+  * MAP CALLS (schema 5): each live champion entry's Map 1 / Map 2 call is
+    recomputed from the same stored engine input and model config; historical
+    schema-3 entries and schema-4 challenger shadows remain series-only;
   * CHAMPION / CHALLENGER (ADR-L6): a champion entry stamped with another
     config than the current one is recomputed under the registered config
     with that hash (data/cc_registry.json keeps every variant's full config
@@ -65,6 +68,7 @@ FIELDS = ("prediction_id", "match_key", "match_ref", "published_at", "model_vers
 FIELDS_V2 = ("origin", "source", "recorded_at", "pit_caveats")
 FIELDS_V3 = ("raw_probability", "published_probability", "calibration_version")
 FIELDS_SHADOW = ("entry_kind", "variant", "shadow_of")   # schema 4 (ADR-L6)
+FIELDS_V5 = ("map_calls",)
 # a recomputed probability may differ from the stored one by a few units in the last place
 # when the entry was written on another platform (math.exp / log come from the platform's C
 # library: the backfill ran on Linux, a check may run on Windows); any real edit is far larger
@@ -147,7 +151,8 @@ def verify(lines, mv=None, cal_path=None, reg_path=None):
     for pid, e in entries.items():
         miss = [f for f in FIELDS + (FIELDS_V2 if e.get("schema", 1) >= 2 else ())
                 + (FIELDS_V3 if e.get("schema", 1) >= 3 else ())
-                + (FIELDS_SHADOW if e.get("schema", 1) >= LC.SHADOW_SCHEMA else ()) if f not in e]
+                + (FIELDS_SHADOW if LC.is_shadow(e) else ())
+                + (FIELDS_V5 if e.get("schema", 1) >= 5 and not LC.is_shadow(e) else ()) if f not in e]
         if miss:
             bad.append(f"{pid}: missing {', '.join(miss)}")
             continue
@@ -172,12 +177,14 @@ def verify(lines, mv=None, cal_path=None, reg_path=None):
             bad.append(why)
         if cfg is not None:
             with CH.using(cfg):
-                raw = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(snap["engine_input"]))),
-                                       ref["best_of"])
+                result = predictor.predict_match(json.loads(json.dumps(snap["engine_input"])))
+                raw = LC.engine_prob_a(result, ref["best_of"])
             info["recomputed"] += 1
             if not same(raw, LC.raw_prob_a(e)):
                 bad.append(f"{pid}: stored raw probability {LC.raw_prob_a(e)!r}, its snapshot gives {raw!r} "
                            f"({ref['event']}: {ref['team_a']} vs {ref['team_b']})")
+            if e.get("schema", 1) >= 5 and not LC.is_shadow(e):
+                bad += verify_map_calls(pid, e["map_calls"], result, ref["best_of"])
         else:
             raw = LC.raw_prob_a(e)
             info["other_model"] += 1
@@ -194,6 +201,42 @@ def verify(lines, mv=None, cal_path=None, reg_path=None):
             if e["log_loss"] != LC.log_loss(e["probability"], won) or e["brier"] != LC.brier(e["probability"], won):
                 bad.append(f"{pid}: log loss / Brier do not follow from its probability and outcome")
     return bad, info
+
+
+def verify_map_calls(pid, got, result, best_of):
+    """Recompute schema-5 calls under their recorded, frozen method."""
+    if not isinstance(got, dict):
+        return [f"{pid}: map_calls is {type(got).__name__}, expected an object"]
+    if not got or any(not isinstance(v, dict) for v in got.values()):
+        return [f"{pid}: every map call must be an object carrying one recorded method"]
+    methods = {v.get("method") for v in got.values()}
+    if len(methods) != 1 or None in methods:
+        return [f"{pid}: map_calls must carry one recorded method"]
+    method = next(iter(methods))
+    try:
+        want = LC.map_calls(result, best_of, method=method)
+    except ValueError as e:
+        return [f"{pid}: {e}"]
+    return map_call_problems(pid, got, want)
+
+
+def map_call_problems(pid, got, want):
+    """Schema-5 direct map calls must exactly describe the recomputed slots."""
+    if not isinstance(got, dict) or set(got) != set(want):
+        return [f"{pid}: map_calls has slots {sorted(got) if isinstance(got, dict) else type(got).__name__}, "
+                f"expected {sorted(want)}"]
+    bad = []
+    for kind in sorted(want):
+        g, w = got[kind], want[kind]
+        if not isinstance(g, dict):
+            bad.append(f"{pid}: {kind} call is not an object")
+            continue
+        for field in ("method", "calibration_version"):
+            if g.get(field) != w[field]:
+                bad.append(f"{pid}: {kind} {field} {g.get(field)!r}, its snapshot gives {w[field]!r}")
+        if not isinstance(g.get("prob_a"), (int, float)) or not same(g["prob_a"], w["prob_a"]):
+            bad.append(f"{pid}: {kind} prob_a {g.get('prob_a')!r}, its snapshot gives {w['prob_a']!r}")
+    return bad
 
 
 def shadow_problems(pid, e, entries):

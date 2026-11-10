@@ -78,12 +78,35 @@ def _txt(v):
     return " ".join(str(v or "").split())[:_MAX_TEXT]
 
 
-def map_rows(events):
-    """[date, event, t1, t2, map, s1, s2] for every map with round scores of a finished
+_VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # build_viewer._VCODE
+
+
+def _map_chance(pred, mp, codes):
+    """t1's pre-match chance on map `mp` from the match's own call (point in time: the call is
+    made from data before the match day): the pool chance (pred.pm, raw BO3 level, keyed by the
+    DATA.vmaps code), else the veto map's chance (pred.vm / vp), else None."""
+    if not isinstance(pred, dict):
+        return None
+    pm = pred.get("pm") or {}
+    c = codes.get(mp)
+    q = pm.get(c) if c is not None else None
+    if q is None and mp in (pred.get("vm") or []):
+        vp = pred.get("vp") or []
+        i = pred["vm"].index(mp)
+        q = vp[i] if i < len(vp) else None
+    ok = isinstance(q, (int, float)) and not isinstance(q, bool) and 0 < q < 1
+    return round(float(q), 4) if ok else None
+
+
+def map_rows(events, vmaps=None):
+    """[date, event, t1, t2, map, s1, s2, p1] for every map with round scores of a finished
     series between two named teams at a tracked S/A event (viewer/events.py map rows;
-    forfeits and maps without round data have s1 / s2 None and are skipped). Date order;
-    a day's maps keep the event's match order and play order. Grows per map played at a
-    tracked event (~2,500 a year, ~80 KB a year packed; published in the quarter shards)."""
+    forfeits and maps without round data have s1 / s2 None and are skipped); p1 is t1's
+    point-in-time chance on that map from the match's own call (_map_chance; None without
+    one), read only by model/round_tendencies.py. Date order; a day's maps keep the event's
+    match order and play order. Grows per map played at a tracked event (~2,500 a year,
+    ~95 KB a year packed; published in the quarter shards)."""
+    codes = {m: _VCODE[i] for i, m in enumerate(vmaps or []) if i < len(_VCODE)}
     rows = []
     for e in events:
         if e.get("tl") not in TRACKED_TIERS:
@@ -95,7 +118,8 @@ def map_rows(events):
                 s1, s2 = x.get("s1"), x.get("s2")
                 ok = all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 99 for v in (s1, s2))
                 if ok and s1 != s2 and x.get("map"):
-                    rows.append([m["day"], e["name"], m["t1"], m["t2"], _txt(x["map"]), s1, s2])
+                    rows.append([m["day"], e["name"], m["t1"], m["t2"], _txt(x["map"]), s1, s2,
+                                 _map_chance(m.get("pred"), x["map"], codes)])
     return sorted(rows, key=lambda r: r[0])     # stable: same-day rows keep their order
 
 
@@ -174,7 +198,7 @@ def _day(s):
 
 
 def section(as_of, matches, events, data_teams, players, fixtures, lineups, squads, overrides, facts,
-            aliases=None):
+            aliases=None, vmaps=None):
     """The engine half of the `notes` section from already-loaded inputs (no
     I/O; evaluation/leakage_check.py rebuilds it from scrambled copies)."""
     teams = sorted(set(data_teams) | {t for m in matches for t in (m["team_a"], m["team_b"])})
@@ -205,8 +229,9 @@ def section(as_of, matches, events, data_teams, players, fixtures, lineups, squa
             "roster_state": {f"{f['day']}|{f[k]}": f["roster_state"][s]
                              for f in fixtures if f.get("day") and f.get("roster_state")
                              for k, s in (("team_a", "a"), ("team_b", "b")) if f["roster_state"].get(s)},
-            # round scores of every map at a tracked S/A event (OVERTIME, MOMENTUM; growth: map_rows)
-            "maps": map_rows(events),
+            # round scores of every map at a tracked S/A event, with t1's map chance
+            # (OVERTIME, MOMENTUM, ROUND_LEAN; growth: map_rows)
+            "maps": map_rows(events, vmaps),
             # team -> [location, region]; event -> [type, country] (HOME_CROWD; growth: team_geo, event_info)
             "team_geo": team_geo(data_teams, set(teams)),
             "event_info": event_info(events),
@@ -233,7 +258,7 @@ def build(data, fixtures, facts_path=None):
     matches, lineups, squads, overrides, facts = load_inputs(facts_path)
     aliases = _load(os.path.join(paths.DATA, "team_aliases.json"), {}).get("aliases", {})
     sec = section(as_of, matches, data["events"], data["teams"], data["players"], fixtures,
-                  lineups, squads, overrides, facts, aliases)
+                  lineups, squads, overrides, facts, aliases, data.get("vmaps"))
     fx = sec["inputs"]["fixtures"]
     b = {"notes": sec}
     inp = NT.inputs_of(b)

@@ -45,10 +45,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import notes_facts as NF  # noqa: E402
+import round_tendencies as RT  # noqa: E402
 import tenure as TN  # noqa: E402
 
 TOOL_NAME = "faceoff_get_notes"
-TOOL_VERSION = "1.2.0"   # 1.1: `sheet` and `limit`; 1.2: HOME_CROWD, OVERTIME, MOMENTUM (new rule values)
+TOOL_VERSION = "1.3.0"   # 1.1: `sheet` and `limit`; 1.2: HOME_CROWD, OVERTIME, MOMENTUM (new rule values); 1.3: ROUND_LEAN
 NOTE_SCHEMA = 1
 INPUTS_SCHEMA = 1
 
@@ -94,7 +95,7 @@ CONFIG = {
 # fixed importance order (docs/site/notes-contracts.md); rank = position + 1
 RULES = ("STAND_IN", "SHORT_REST", "COLD_REST", "TENURE_NEW", "NEW_ADDITION", "REVENGE", "HOME_CROWD",
          "HOT_PLAYER", "COLD_PLAYER", "STREAK", "MOMENTUM", "OVERTIME", "HEAVY_SCHEDULE", "TENURE_STABLE",
-         "ROSTER_RUMOR")
+         "ROSTER_RUMOR", "ROUND_LEAN")
 RANK = {r: i + 1 for i, r in enumerate(RULES)}
 
 REQUIRED = ("notes.schema", "notes.as_of", "notes.live_cutoff", "notes.inputs.series",
@@ -172,9 +173,12 @@ class Inputs:
         self.facts_updated_at = (notes.get("facts") or {}).get("updated_at")
         self.fixtures = [tuple(f) for f in inp.get("fixtures") or []]
         self.roster_state = dict(inp.get("roster_state") or {})   # "day|team" -> roster_state row
-        # map round scores (tracked S/A events): team -> [(date, event, opp, map, own, opp rounds)], date order
+        # map round scores (tracked S/A events): team -> [(date, event, opp, map, own, opp rounds)], date order;
+        # a row's optional 8th field is t1's map chance (ROUND_LEAN reads the rows as they are: map_rows)
         self.maps_by_team = defaultdict(list)
-        for dt, ev, t1, t2, mp, s1, s2 in sorted(inp.get("maps") or [], key=lambda r: r[0]):
+        self.map_rows = sorted(inp.get("maps") or [], key=lambda r: r[0])
+        self._rt = {}                          # cutoff day -> (round_tendencies.Baseline, {team: views})
+        for dt, ev, t1, t2, mp, s1, s2 in (r[:7] for r in self.map_rows):
             d = _d(dt)
             self.maps_by_team[t1].append((d, ev, t2, mp, s1, s2))
             self.maps_by_team[t2].append((d, ev, t1, mp, s2, s1))
@@ -199,6 +203,24 @@ class Inputs:
 
     def player(self, norm):
         return self.names.get(norm, norm)
+
+    def round_tendency(self, team, day):
+        """round_tendencies.team_tendency of `team` from map rows dated before `day` (None without
+        map chances or curves); the curves and the team-view index are built once per day."""
+        if day not in self._rt:
+            if len(self._rt) > 8:
+                self._rt.clear()
+            base = RT.Baseline(self.map_rows, day)
+            idx = defaultdict(list)
+            if base.curve is not None:
+                lo = (day - timedelta(days=RT.WINDOW_DAYS)).isoformat()
+                for v in RT._views(self.map_rows, lo, day.isoformat()):
+                    idx[v[1]].append(v)
+            self._rt[day] = (base, idx)
+        base, idx = self._rt[day]
+        if base.curve is None or team not in idx:
+            return None
+        return RT.team_tendency(base, None, team, day, views=idx[team])
 
 
 _CACHE = {}
@@ -235,8 +257,8 @@ def _pack(series, lineups, maps=None):
         dt, a, b = k.split("|", 2)
         lus.append([dt, i(a), i(b)] + [None if f is None else [i(p) for p in f] for f in (fa, fb)])
     out = {"strs": strs, "series": rows, "lineups": lus}
-    if maps is not None:
-        out["maps"] = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), r[5], r[6]] for r in maps]
+    if maps is not None:     # r[7:] keeps the optional map chance (a row of 7 stays 7)
+        out["maps"] = [[r[0], i(r[1]), i(r[2]), i(r[3]), i(r[4]), r[5], r[6]] + list(r[7:8]) for r in maps]
     return out
 
 
@@ -250,7 +272,8 @@ def _unpack(p):
     series = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), v(r[5]), r[6]] for r in p["series"]]
     lineups = {f"{dt}|{s[a]}|{s[b]}": [None if f is None else [s[x] for x in f] for f in (fa, fb)]
                for dt, a, b, fa, fb in p["lineups"]}
-    maps = [[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), r[5], r[6]] for r in p["maps"]] if "maps" in p else None
+    maps = ([[r[0], v(r[1]), v(r[2]), v(r[3]), v(r[4]), r[5], r[6]] + list(r[7:8]) for r in p["maps"]]
+            if "maps" in p else None)
     return series, lineups, maps
 
 
@@ -730,6 +753,34 @@ def momentum_notes(inp, team, cutoff_day, match_day, event, ref_day):
                   last[-1][0], ref_day, source="events", mag=abs(rd) / k)]
 
 
+def round_notes(inp, team, cutoff_day, ref_day):
+    """ROUND_LEAN: the team's maps over the last round_tendencies.WINDOW_DAYS run long or short
+    for their map odds (over 21.5), or it wins few / many rounds in its losses, by a shrunk lean
+    past round_tendencies.FLAG (the only two round gaps that carried forward in the walk-forward,
+    module docstring). One note a lean; each sentence states its sample. Maps before the cutoff
+    day only; never about a pair."""
+    t = inp.round_tendency(team, cutoff_day)
+    if not t or not t["flags"]:
+        return []
+    out, s = [], t["all"]
+    last = max((r[0] for r in inp.prior_maps(team, cutoff_day)), default=cutoff_day)
+    for stat, text in zip(t["flags"], RT.sentences(t)):
+        lean = t["lean"][stat]
+        head, _, rest = text.partition(" Allowing")
+        vals = {"stat": stat, "lean": lean[0], "raw_gap": lean[1], "n_eff": lean[2], "window_days": t["window_days"]}
+        if stat == "over":
+            vals.update(maps=s["n"], over=s["over"], over_exp=s["over_exp"], rounds=s["rounds"], rounds_exp=s["rounds_exp"])
+            mag = abs(lean[0]) * 10
+        else:
+            vals.update(losses=s["losses"], rl=s["rl"], rl_exp=s["rl_exp"])
+            mag = abs(lean[0])
+        out.append(_note("ROUND_LEAN", team, head,
+                         f"Allowing{rest} · S/A maps in the data, last {t['window_days']} days · expected = what "
+                         "the map odds alone give · gaps in markets, do your own research", vals, last, ref_day,
+                         source="events", mag=mag))
+    return out
+
+
 def _team_candidates(inp, team, cutoff, match_day, event, opp=None):
     c = NF.cutoff_of(cutoff)
     cday = c.date()
@@ -739,7 +790,7 @@ def _team_candidates(inp, team, cutoff, match_day, event, opp=None):
     return (schedule_notes(inp, team, cday, md, event, ref)
             + tenure_notes(inp, team, cday, ref) + fact_notes(inp, team, c, ref)
             + home_notes(inp, team, ev, opp, ref) + overtime_notes(inp, team, cday, md, ev, ref)
-            + momentum_notes(inp, team, cday, md, ev, ref))
+            + momentum_notes(inp, team, cday, md, ev, ref) + round_notes(inp, team, cday, ref))
 
 
 def _rank(cands, side_of):
