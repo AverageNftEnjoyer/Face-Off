@@ -41,10 +41,9 @@ import lpfetch  # noqa: E402
 
 OFFLINE = "--offline" in sys.argv
 # --candidate: write data/roster_events.candidate.json instead of the live file.
-# Roster changes are SUPERVISED: the candidate is diffed against the live file
-# by pipeline/roster_watch.py, and a human promotes it only after review.
-# Auto-applying roster changes corrupts everything downstream, so the daily
-# refresh never writes the live file directly.
+# The daily refresh promotes the candidate through pipeline/roster_watch.py
+# (auto_promote), which holds a batch of prediction-moving changes too large for
+# one run for review, so this script never writes the live file during a refresh.
 CANDIDATE = "--candidate" in sys.argv
 
 

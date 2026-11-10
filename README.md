@@ -245,7 +245,8 @@ Contributions are welcome. Before opening a pull request:
    python viewer/build_bundle.py viewer/data-bundle.json && python viewer/build_viewer.py out/index.html
    ```
 
-Roster changes are reviewed by hand. The scraper proposes a candidate file, and
+Roster changes are applied by the daily refresh. Only a batch of more than 8
+prediction-moving changes in one run is held for a roster-review issue, and
 `python pipeline/promote_rosters.py --yes` promotes it after review.
 
 ---

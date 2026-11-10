@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Review and promote the roster candidate.
+"""Review and promote the roster candidate by hand.
 
-The daily refresh never rewrites data/roster_events.json (stand-ins and missing
-IGLs feed every prediction, so a misread page must not go live unreviewed). It
-builds a candidate, diffs it against the live file and opens a "roster-review"
-issue. The candidate itself is never published; this script rebuilds it from
-the Liquipedia page cache, shows the diff, and promotes it on request.
+The daily refresh promotes the candidate itself (pipeline/roster_watch.py
+auto_promote) and holds only a batch of prediction-moving changes larger than
+roster_watch.AUTO_MAX, with a "roster-review" issue. For those, this script
+rebuilds the candidate from the Liquipedia page cache, shows the full diff, and
+promotes all of it on request.
 
 USAGE (repo root):
   python pipeline/promote_rosters.py            show the diff only (changes nothing)

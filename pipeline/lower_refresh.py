@@ -99,6 +99,8 @@ SWEEP_SECONDS = 300
 SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
+# infobox tier types a closed-qualifier page (backfill_lower.is_qualifier_path) may carry
+QUALIFIER_TYPES = ("qualifier", "", "online stage")
 
 TITLES = os.path.join(ROOT, "data", "raw", "lp_titles_lower.txt")
 KINDS = os.path.join(ROOT, "data", "raw", "lp_titles_lower_kinds.json")
@@ -246,7 +248,8 @@ def discover_qualifiers(today, have, budget):
         info = E.event_info(txt)
         if not txt or "{{Match" not in txt:
             continue          # not played yet: found again on a later run
-        if info[1].lower() not in ("qualifier", "") or info[2][:4] not in years:
+        # the path already makes it a qualifier: BLAST Bounty's closed qualifiers say "Online Stage"
+        if info[1].lower() not in QUALIFIER_TYPES or info[2][:4] not in years:
             continue
         keep.append(t)
     return keep

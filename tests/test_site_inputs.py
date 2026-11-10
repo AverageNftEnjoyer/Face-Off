@@ -32,7 +32,7 @@ INPUTS = {
     "event_lineups.json": "refresh:refresh_event_lineups",
     "backtest_report.json": "refresh:refresh_reports",
     "walkforward_report.json": "refresh:refresh_reports",
-    "roster_events.json": "manual: a human promotes the staged roster candidate (refresh_rosters only stages it)",
+    "roster_events.json": "refresh:refresh_rosters",
     "roster_overrides.json": "manual: dated roster overrides Jack supplies",
     "inactive_teams.json": "manual: teams that stopped competing",
     "hltv_players.json": "manual: HLTV profile ids for player-name links, looked up by hand",

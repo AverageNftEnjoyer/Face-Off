@@ -21,9 +21,9 @@ Daily data refresh for the Faceoff hub (run by .github/workflows/daily-refresh.y
    team in them (rosters, stand-ins, logos). Everything else keeps being
    served from the cache.
 3. Rebuild, in order: data/matches.json (collect_liquipedia), data/
-   roster_events.candidate.json (rosters --candidate: SUPERVISED, a human
-   promotes it to roster_events.json after reviewing pipeline/roster_watch.py's
-   diff), viewer/assets.json + new images
+   roster_events.json (rosters --candidate, then pipeline/roster_watch.py
+   auto_promote: applied unless a run has more than AUTO_MAX prediction-moving
+   changes, which are held for a "roster-review" issue), viewer/assets.json + new images
    (fetch_assets), data/lineups.json (per-series five-man lineups from the
    detail pages of Valve's public repository on GitHub, incremental: only
    snapshots newer than the file's newest one are read, so most runs
@@ -573,20 +573,34 @@ def main(argv=None):
 
 
 def refresh_rosters():
+    """Stage the roster candidate from the team pages and promote it
+    (roster_watch.auto_promote): changes that cannot move a prediction always, the
+    rest when a run has at most roster_watch.AUTO_MAX of them. Held changes go to
+    data/roster_diff.md, which the workflow turns into a "roster-review" issue."""
+    import json
     import rosters
+    import roster_watch as RW
     rosters.OFFLINE = False
-    # SUPERVISED roster flow: the refresh only stages a candidate; a human
-    # promotes it after reviewing the roster_watch diff. Auto-applying roster
-    # changes corrupts every downstream prediction.
     rosters.CANDIDATE = True
     rosters.main()
-    import roster_watch
-    rc = roster_watch.main()
-    if rc == 1:
-        print("roster changes need human review: see data/roster_diff.md "
-              "(the live roster_events.json is unchanged)", file=sys.stderr)
-    elif rc == 2:
+    live, cand = RW.load(RW.LIVE), RW.load(RW.CAND)
+    report = os.path.join(ROOT, "data", "roster_diff.md")
+    if cand is None:
         print("roster_watch found no candidate to diff", file=sys.stderr)
+        return
+    new, applied, held = RW.auto_promote(live, cand, RW.tracked_titles())
+    if new != (live or {}):
+        with open(RW.LIVE, "w", encoding="utf-8") as f:
+            json.dump(new, f, indent=1, ensure_ascii=False, sort_keys=True)
+    for kind, team, tour, detail in applied:
+        print(f"  roster {kind}: {team} @ {tour}: {detail}")
+    print(f"rosters: {len(applied)} change(s) applied to data/roster_events.json, {len(held)} held for review")
+    if held:
+        with open(report, "w", encoding="utf-8") as f:
+            f.write(RW.report_md(held))
+        print(f"roster changes need human review: see data/roster_diff.md ({len(held)} held)", file=sys.stderr)
+    elif os.path.exists(report):
+        os.remove(report)
 
 
 def refresh_assets():

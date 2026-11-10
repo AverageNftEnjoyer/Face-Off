@@ -34,8 +34,9 @@ permissions:
 # Its own queue (docs/security/11-race-condition.md): in the refreshes' queue it waited behind a
 # daily run, and GitHub keeps one pending run per group, so the next live refresh (every 15 min)
 # replaced it and the edit was silently dropped. Running beside a refresh is safe: it writes only
-# roster_events.json, which no refresh writes, and datasync push uploads only files a run changed
-# (compare-and-set), so neither overwrites the other; the next refresh builds with the edit.
+# roster_events.json, and datasync push uploads only files a run changed (compare-and-set): a daily
+# refresh that promoted roster changes from the copy before the edit has its push of the file
+# skipped, so neither overwrites the other; the next refresh promotes again on top of the edit.
 concurrency:
   group: roster-edit
   cancel-in-progress: false

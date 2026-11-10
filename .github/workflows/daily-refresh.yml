@@ -387,9 +387,11 @@ jobs:
             gh issue create --title "Code tests failed ($(date -u +%Y-%m-%d))" --body-file /tmp/issue.md --label data-pipeline
           fi
 
-      # The roster candidate and its diff are NOT published (local only): the
-      # issue is the review request, and pipeline/promote_rosters.py rebuilds the
-      # candidate from the page cache when someone approves it.
+      # The refresh promotes roster changes itself (pipeline/roster_watch.py auto_promote);
+      # data/roster_diff.md exists only when it held a batch of prediction-moving changes too
+      # large for one run. The candidate and diff are NOT published (local only): the issue
+      # is the review request, and pipeline/promote_rosters.py rebuilds the candidate from
+      # the page cache when someone approves it.
       - name: Open an issue when roster changes need review
         if: ${{ !cancelled() && steps.gates.outcome == 'success' && hashFiles('data/roster_diff.md') != '' }}
         env:

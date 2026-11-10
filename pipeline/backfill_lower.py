@@ -201,7 +201,7 @@ def discover_qualifiers(have):
         info = E.event_info(qtexts.get(t))
         if not qtexts.get(t) or "{{Match" not in qtexts[t]:
             continue
-        if info[1].lower() not in ("qualifier", "") or not info[2][:4] in ("2025", "2026"):
+        if info[1].lower() not in ("qualifier", "", "online stage") or not info[2][:4] in ("2025", "2026"):
             continue
         keep[t] = info
     return keep, new_listings

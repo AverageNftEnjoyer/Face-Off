@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Supervised roster diff: compare the candidate roster events
+"""Roster diff and promotion: compare the candidate roster events
 (data/roster_events.candidate.json, built by `python collectors/rosters.py --candidate`)
-against the live, human-confirmed data/roster_events.json.
+against the live data/roster_events.json, and promote what is safe.
 
-Roster changes are never auto-applied: a stand-in the scraper misreads would
-corrupt every downstream prediction. This script reports the diff; the workflow
-opens a GitHub issue with the report, and a human promotes the candidate only
-after review (python pipeline/promote_rosters.py --yes).
+The daily refresh promotes the candidate itself (auto_promote, called by
+pipeline/daily_refresh.py): a change whose tournament key matches no page we track
+(backtest.roster_flags matches the key, its sub-pages and its parents) cannot move
+any prediction and is always applied; that is how keys read from citations or
+team links ("Astralis @ HLTV") leave the file. Changes that can move a prediction
+are applied when a run has at most AUTO_MAX of them; more than that in one run
+reads as a scraper or page break, so those are held, written to the report and
+the workflow opens a "roster-review" issue (promote by hand with
+python pipeline/promote_rosters.py --yes).
 
 USAGE (repo root):  python pipeline/roster_watch.py [--report PATH]
 Exit 0 = candidate matches live (or no live file yet and none needed).
@@ -78,6 +83,49 @@ def diff_events(live, cand):
     return out
 
 
+AUTO_MAX = 8
+
+
+def tracked_titles():
+    """Tournament pages a roster key can match: the S/A list and the lower-tier list."""
+    out = set()
+    for name in ("lp_titles_selected.txt", "lp_titles_lower.txt"):
+        path = os.path.join(DATA, "raw", name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                out |= {l.strip() for l in f if l.strip()}
+    return out
+
+
+def can_move(tour, titles):
+    """Can a key `tour` reach a prediction? backtest.roster_flags matches the page,
+    its sub-pages and its parents."""
+    return any(t == tour or t.startswith(tour + "/") or tour.startswith(t + "/") for t in titles)
+
+
+def auto_promote(live, cand, titles, cap=AUTO_MAX):
+    """-> (new live dict, applied diffs, held diffs). Every change that cannot move a
+    prediction is applied; those that can are applied when there are at most `cap`
+    of them, otherwise all of them are held for review. Hand-confirmed entries stay."""
+    live = live or {}
+    full = keep_manual(live, cand)
+    diffs = diff_events(live, full)
+    moving = [d for d in diffs if can_move(d[2], titles)]
+    held = moving if len(moving) > cap else []
+    new = json.loads(json.dumps(live))
+    for d in diffs:
+        if d in held:
+            continue
+        kind, team, tour, _ = d
+        if kind == "removed":
+            new.get(team, {}).pop(tour, None)
+            if team in new and not new[team]:
+                del new[team]
+        else:
+            new.setdefault(team, {})[tour] = json.loads(json.dumps(full[team][tour]))
+    return new, [d for d in diffs if d not in held], held
+
+
 def fmt(ev):
     if not ev:
         return "-"
@@ -89,7 +137,8 @@ def fmt(ev):
 def report_md(diffs):
     lines = ["# Roster watch: candidate differs from live",
              "",
-             "The roster scraper found changes. **Do not auto-apply.** Review each",
+             f"The roster scraper found more than {AUTO_MAX} changes that move predictions in one run,",
+             "so the daily refresh held them (everything else was applied). Review each",
              "entry, then promote with: `python pipeline/promote_rosters.py --yes`",
              "(after `python db/datasync.py pull`; it rebuilds the candidate from the page cache),",
              "then publish data/roster_events.json with `python db/datasync.py push`.",

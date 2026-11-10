@@ -33,8 +33,12 @@ Two independent checks, then a fix for what they find:
        another tier / no event page     -> out_of_scope (C-tier, open qualifier...)
        nothing found                    -> unresolved
      A search result is used only when its page actually lists the pair; a
-     matching no-map result is a forfeit. Outcomes are kept in
-     data/lower_coverage.json, so a gap is searched once. An
+     matching no-map result is a forfeit (so is a match scored FF / W on any
+     cached page we track). The search uses the name a page writes ("Mindfreak",
+     not "Mindfreak (Australian team)") and the most recently edited pages first.
+     Outcomes are kept in data/lower_coverage.json, so a gap is searched once and an
+     unresolved one again every RESEARCH_DAYS; a stored "added", "rated" or
+     "sa_qualifier" is re-checked against its page on every run. An
      unresolved gap is in the issue once, on the run that searched it (its outcome
      then records `reported`); after that it is a known gap, counted and listed in
      the report's `known` but never in the issue again: Valve-only series (Asian and
@@ -53,6 +57,7 @@ USAGE (repo root):  python checks/lower_coverage.py [--offline] [--searches N]
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from collections import defaultdict
@@ -69,6 +74,9 @@ SEARCHES_PER_RUN = 15
 # a search is never retried (the next run asks again), so the audit never waits on Liquipedia
 SEARCH_SECONDS = 90
 ISSUE_DAYS = 60
+# an unresolved gap is searched again this many days after its last search (Liquipedia
+# pages of small events often appear or get their results weeks late)
+RESEARCH_DAYS = 14
 LOWER_SCOPE = ("B",)
 RATED = ("S", "A")
 
@@ -95,6 +103,33 @@ def series_index(records):
     return idx
 
 
+FORFEIT_SCORES = {"FF", "W", "L", "DQ"}
+
+
+def forfeits_on(title, txt, alias):
+    """(day, t1, t2) of every match on the page decided by forfeit: an opponent scored
+    FF / W / L / DQ, or a walkover, with no map played. events.parse_matches leaves
+    these unfinished (no winner field, no maps), yet Valve lists them as series."""
+    import collect_liquipedia as C
+    import events as E
+    out = []
+    for _, body in C.find_templates(txt, "Match"):
+        _, nm = C.split_params(body)
+        k1, c1, s1 = C.parse_opponent(nm.get("opponent1"))
+        k2, c2, s2 = C.parse_opponent(nm.get("opponent2"))
+        if k1 != "TeamOpponent" or k2 != "TeamOpponent" or not (c1 and c2):
+            continue
+        scores = {(s1 or "").strip().upper(), (s2 or "").strip().upper()}
+        if not (scores & FORFEIT_SCORES or nm.get("walkover")):
+            continue
+        if any(E.parse_map(nm[k]) and E.parse_map(nm[k]).get("w") in (1, 2) for k in nm if k[:3] == "map"):
+            continue
+        day, _ = E.parse_when(nm.get("date"))
+        if day:
+            out.append((day, alias.get(c1, c1), alias.get(c2, c2)))
+    return out
+
+
 def page_matches(titles, texts, alias):
     """Every named match on the pages: (title, day, t1, t2, played, forfeit)."""
     import events as E
@@ -108,6 +143,7 @@ def page_matches(titles, texts, alias):
                 continue
             played = any(x.get("w") in (1, 2) for x in m["maps"])
             out.append((t, m["day"], m["t1"], m["t2"], played, not played))
+        out += [(t, d, a, b, False, True) for d, a, b in forfeits_on(t, txt, alias)]
     return out
 
 
@@ -192,6 +228,33 @@ def page_gap_status(gap, title, text, alias):
     return "absent" if matches else "unknown"
 
 
+def _within(d, lo, hi):
+    """Is day `d` inside lo..hi, give or take GAP_DAYS (Valve dates a series in UTC, the page in local time)?"""
+    try:
+        x = date.fromisoformat(d)
+        return date.fromisoformat(lo) - timedelta(days=GAP_DAYS) <= x <= date.fromisoformat(hi) + timedelta(days=GAP_DAYS)
+    except ValueError:
+        return False
+
+
+def cached_pairs(idx, alias):
+    """{normalised pair: [cached page titles that list it]} over every cached page with
+    matches: the first place a gap is looked for (no request)."""
+    import events as E
+    out = defaultdict(set)
+    for t, (_, txt) in idx.items():
+        if not txt or "{{Match" not in txt:
+            continue
+        try:
+            ms = E.parse_matches(t, txt, alias)
+        except Exception:   # noqa: BLE001  one odd page never stops the audit
+            continue
+        for m in ms:
+            if m.get("t1") and m.get("t2"):
+                out[_pair(m["t1"], m["t2"])].add(t)
+    return out
+
+
 def classify(gap, search, texts_of, alias=None):
     """One gap -> {outcome, page, tier}: search Liquipedia for a page with both
     teams, verify that the page really lists that pair, keep the one whose event
@@ -211,7 +274,7 @@ def classify(gap, search, texts_of, alias=None):
         chain = [t] + [t[:i] for i in range(len(t) - 1, 0, -1) if t[i] == "/"]
         info = next((E.event_info(texts[c]) for c in chain if texts.get(c) and E.event_info(texts[c])[2]), None)
         status = page_gap_status(gap, t, texts.get(t, ""), alias)
-        if info and info[2] <= d <= (info[3] or info[2]) and status != "absent":
+        if info and _within(d, info[2], info[3] or info[2]) and status != "absent":
             cands.append((t, info[0], status))
     if not cands:
         return {"outcome": "unresolved", "page": None, "tier": None}
@@ -219,6 +282,8 @@ def classify(gap, search, texts_of, alias=None):
     t, tier, status = best
     if status == "forfeit":
         return {"outcome": "forfeit", "page": t, "tier": tier or None}
+    if any("Open" in seg.split() for seg in t.split("/")[1:]):
+        return {"outcome": "out_of_scope", "page": t, "tier": tier or None}
     if tier in LOWER_SCOPE:
         return {"outcome": "added", "page": t, "tier": tier}
     if tier in RATED:
@@ -226,11 +291,23 @@ def classify(gap, search, texts_of, alias=None):
     return {"outcome": "out_of_scope", "page": t, "tier": tier or None}
 
 
-def live_search(a, b, limit=20):
+def search_name(team):
+    """The name a page's text carries: "Mindfreak (Australian team)" is written "Mindfreak"."""
+    return re.sub(r"\s*\([^)]*\)\s*$", "", team).strip() or team
+
+
+# search hits that are never an event page: standings tables, team / player sub-pages
+NOT_EVENT = re.compile(r"^Valve Regional Standings/|/(Matches|Results|Coaching)$")
+
+
+def live_search(a, b, limit=30):
+    """Pages naming both teams, most recently edited first: by relevance, a pair's
+    old seasons fill the list and the event Valve dated last month is not in it."""
     import lpfetch
-    resp = lpfetch.query({"action": "query", "list": "search", "srsearch": f'"{a}" "{b}"', "srnamespace": "0",
-                          "srlimit": str(limit), "srprop": ""}) or {}
-    return [r["title"] for r in resp.get("query", {}).get("search", [])]
+    resp = lpfetch.query({"action": "query", "list": "search", "srnamespace": "0", "srprop": "",
+                          "srsearch": f'"{search_name(a)}" "{search_name(b)}"', "srsort": "last_edit_desc",
+                          "srlimit": str(limit)}) or {}
+    return [r["title"] for r in resp.get("query", {}).get("search", []) if not NOT_EVENT.search(r["title"])]
 
 
 def live_texts(titles):
@@ -274,7 +351,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
         key = gap_key(g)
         res = searched.get(key) or {}
         p = res.get("page")
-        if res.get("outcome") not in ("rated", "sa_qualifier") or not p or p not in idx:
+        if res.get("outcome") not in ("rated", "sa_qualifier", "added") or not p or p not in idx:
             continue
         status = page_gap_status(g, p, idx[p][1], alias)
         if status == "forfeit":
@@ -289,8 +366,32 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
                        for _, d, a, b, _, forfeit in page_matches(all_titles, {t: idx[t][1] for t in all_titles
                                                                               if t in idx}, alias) if forfeit])
     forfeits = [g for g in gaps if _near(ff.get(_pair(g[1], g[2]), []), g[0], 1)]
-    todo = [g for g in gaps if g not in forfeits and gap_key(g) not in searched]
     added, stopped = [], None
+
+    def record(g, res):
+        prev = searched.get(gap_key(g)) or {}
+        # a gap searched again and still unresolved was reported already: not in the issue again
+        keep = {"reported": prev["reported"]} if prev.get("reported") and res["outcome"] == "unresolved" else {}
+        searched[gap_key(g)] = dict(res, at=today.isoformat(), **keep)
+        if res["outcome"] == "added" and res["page"] not in titles and res["page"] not in added:
+            added.append(res["page"])
+
+    # every open gap is looked for on the cached pages first (no request): a page some
+    # other step fetched often holds it, and a search by team name misses pages that
+    # write the team's template code
+    unknown = [g for g in gaps if g not in forfeits
+               and (searched.get(gap_key(g)) or {}).get("outcome", "unresolved") == "unresolved"]
+    if unknown:
+        pairs = cached_pairs(idx, alias)
+        local = lambda a, b: sorted(pairs.get(_pair(a, b), ()))  # noqa: E731
+        for g in unknown:
+            res = classify(g, local, lambda ts: {t: idx[t][1] for t in ts if t in idx}, alias)
+            if res["outcome"] != "unresolved":
+                record(g, res)
+    again = (today - timedelta(days=RESEARCH_DAYS)).isoformat()
+    todo = [g for g in gaps if g not in forfeits and gap_key(g) not in searched]
+    todo += [g for g in gaps if g not in forfeits and (searched.get(gap_key(g)) or {}).get("outcome") == "unresolved"
+             and (searched[gap_key(g)].get("at") or "") <= again]
     if not offline:
         search = search or live_search
         texts_of = texts_of or live_texts
@@ -309,9 +410,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
                         stopped = f"Liquipedia answered {e.code}"
                         break
                     continue
-                searched[gap_key(g)] = dict(res, at=today.isoformat())
-                if res["outcome"] == "added" and res["page"] not in titles and res["page"] not in added:
-                    added.append(res["page"])
+                record(g, res)
         finally:
             lpfetch.RETRY_BACKOFF[:] = saved
     rebuilt = None
@@ -343,6 +442,8 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
     issue = [f"our page, not in matches_lower.json: {x}" for x in internal]
     issue += [f"rated event, not in matches.json: {g[0]} {g[1]} vs {g[2]} ({page(g)})"
               for g in open_gaps if outcome(g) == "rated"]
+    issue += [f"B-tier page we track, not in matches_lower.json: {g[0]} {g[1]} vs {g[2]} ({page(g)})"
+              for g in open_gaps if outcome(g) == "added" and page(g) in tracked and page(g) not in added]
     # an S/A qualifier is out of the rated plane by design: a gap only when the page is on
     # our lower-tier list, whose series matches_lower.json should then hold
     issue += [f"S/A qualifier on our lower-tier list, not in matches_lower.json: {g[0]} {g[1]} vs {g[2]} ({page(g)})"

@@ -27,9 +27,10 @@ templates, de-dupe by (date, teams,              every run: re-running is inhere
 hltv id), finished series only                   idempotent) + data/team_aliases.json
                                                  (output only, never read back)
         |
-        +── collectors/rosters.py ──► data/roster_events.json (stand-ins; SUPERVISED:
-        |                       candidate staged, review via a roster-review issue, then
-        |                       `python pipeline/promote_rosters.py --yes`)
+        +── collectors/rosters.py ──► data/roster_events.json (stand-ins; candidate staged,
+        |                       promoted by pipeline/roster_watch.py auto_promote; a batch of
+        |                       more than 8 prediction-moving changes is held for a roster-review
+        |                       issue, then `python pipeline/promote_rosters.py --yes`)
         +── viewer/fetch_assets.py ──► viewer/assets.json (logos, map art)
         +── collectors/lineups.py ──► data/lineups.json (incremental; failure-tolerant,
         |                       never breaks the refresh)
