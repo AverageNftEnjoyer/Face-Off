@@ -28,7 +28,8 @@ Steps
   2. Closed qualifiers of tracked S/A events: sub-pages found in the cached
      `allpages` listings (the S/A run refreshes the series listings every run,
      so this costs no listing request) whose path is a region / "Qualifier"
-     (backfill_lower.is_qualifier_path); open qualifiers are left out.
+     (backfill_lower.is_qualifier_path), open qualifiers included; a C-tier
+     one is left out by the builder's tier rule.
   3. Re-read the pages of lower-tier events that are on now or ended in the
      last daily_refresh.REFRESH_DAYS days (20 per request). Their stage
      listing is read again when the cached one is older than RELIST_DAYS.
@@ -99,7 +100,7 @@ SWEEP_SECONDS = 300
 SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
-# infobox tier types a closed-qualifier page (backfill_lower.is_qualifier_path) may carry
+# infobox tier types a qualifier page (backfill_lower.is_qualifier_path) may carry
 QUALIFIER_TYPES = ("qualifier", "", "online stage")
 
 TITLES = os.path.join(ROOT, "data", "raw", "lp_titles_lower.txt")

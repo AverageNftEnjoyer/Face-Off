@@ -16,14 +16,15 @@ WHAT IS FETCHED
     an event of its own). Stage pages: one `allpages` listing per parent
     path (most are cached already), filtered by daily_refresh.wanted /
     events.is_stage.
-  * Closed regional qualifiers of S/A events (2025 and 2026 events,
+  * Regional qualifiers of S/A events, closed and open (2025 and 2026 events,
     qualifier dated 2025 or 2026): sub-pages of the S/A main events in
-    lp_titles_selected.txt whose remaining path is a region / "Qualifier"
-    name ("PGL/2025/Astana/Europe", ".../Closed Qualifier",
-    "Thunderpick/World Championship/2025/Europe/1"). Open qualifiers
-    (a segment "Open" below the event) are left out: hundreds of amateur
-    teams, mostly BO1. Sub-pages come from the cached `allpages` listings;
-    an event no cached listing covers gets one listing of its own.
+    lp_titles_selected.txt whose remaining path is a region / "Qualifier" /
+    "Open" name ("PGL/2025/Astana/Europe", ".../Closed Qualifier",
+    "Thunderpick/World Championship/2025/Europe/1", ".../Qualifier/Global/Open").
+    Open qualifiers count (Jack, 2026-11-10: they show how teams perform); the
+    tier rule still holds, so a C-tier open qualifier is left out by the builder.
+    Sub-pages come from the cached `allpages` listings; an event no cached
+    listing covers gets one listing of its own.
   * S/A main events of 2025 that lp_titles_selected.txt does not track
     ("gap" events: Liquipedia lists them as S/A but the hand-picked list
     missed them). They are recorded with kind "sa_gap" in the lower file,
@@ -171,11 +172,12 @@ def sa_events():
 
 def is_qualifier_path(event, title):
     rest = [s for s in title[len(event):].strip("/").split("/") if s]
-    if not rest or "Open" in rest or any("Open" in s.split() for s in rest):
+    if not rest:
         return False
     if any("Showmatch" in s or "Stage" in s or "Playoff" in s for s in rest):
         return False
-    return all(s in REGION or "Qualifier" in s or s.isdigit() for s in rest) and not all(s.isdigit() for s in rest)
+    return (all(s in REGION or "Qualifier" in s or "Open" in s.split() or s.isdigit() for s in rest)
+            and not all(s.isdigit() for s in rest))
 
 
 def discover_qualifiers(have):

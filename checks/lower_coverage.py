@@ -30,7 +30,7 @@ Two independent checks, then a fix for what they find:
                                           only when the page is on our lower-tier
                                           list, whose series the lower file should hold)
        other S/A-tier page              -> rated: the issue (matches.json misses it)
-       another tier / no event page     -> out_of_scope (C-tier, open qualifier...)
+       another tier / no event page     -> out_of_scope (C-tier and below)
        nothing found                    -> unresolved
      A search result is used only when its page actually lists the pair; a
      matching no-map result is a forfeit (so is a match scored FF / W on any
@@ -282,8 +282,6 @@ def classify(gap, search, texts_of, alias=None):
     t, tier, status = best
     if status == "forfeit":
         return {"outcome": "forfeit", "page": t, "tier": tier or None}
-    if any("Open" in seg.split() for seg in t.split("/")[1:]):
-        return {"outcome": "out_of_scope", "page": t, "tier": tier or None}
     if tier in LOWER_SCOPE:
         return {"outcome": "added", "page": t, "tier": tier}
     if tier in RATED:
