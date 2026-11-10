@@ -32,7 +32,9 @@ Two independent checks, then a fix for what they find:
        other S/A-tier page              -> rated: the issue (matches.json misses it)
        another tier / no event page     -> out_of_scope (C-tier, open qualifier...)
        nothing found                    -> unresolved
-     Outcomes are kept in data/lower_coverage.json, so a gap is searched once. An
+     A search result is used only when its page actually lists the pair; a
+     matching no-map result is a forfeit. Outcomes are kept in
+     data/lower_coverage.json, so a gap is searched once. An
      unresolved gap is in the issue once, on the run that searched it (its outcome
      then records `reported`); after that it is a known gap, counted and listed in
      the report's `known` but never in the issue again: Valve-only series (Asian and
@@ -173,11 +175,32 @@ def is_qualifier(title, texts=None):
     return any(E.event_info(texts[c])[1].lower() == "qualifier" for c in chain if (texts or {}).get(c))
 
 
-def classify(gap, search, texts_of):
-    """One gap -> {outcome, page, tier}: search Liquipedia for a page with both
-    teams, keep the one whose event (its own infobox or its nearest ancestor's)
-    covers the date, and sort it by tier."""
+def page_gap_status(gap, title, text, alias):
+    """Whether `title` actually lists this Valve gap.
+
+    Search results are not evidence by themselves: a team called PRIVATE, for
+    example, matches every "Private Club" event title.  A matching old Valve
+    result with no played map is a forfeit / walkover, not a missing series.
+    """
     import events as E
+    d, a, b = gap
+    matches = E.parse_matches(title, text, alias)
+    near = [m for m in matches if m.get("day") and _pair(m.get("t1"), m.get("t2")) == _pair(a, b)
+            and abs((date.fromisoformat(m["day"]) - date.fromisoformat(d)).days) <= GAP_DAYS]
+    if near:
+        return "played" if any(x.get("w") in (1, 2) for m in near for x in m.get("maps", [])) else "forfeit"
+    return "absent" if matches else "unknown"
+
+
+def classify(gap, search, texts_of, alias=None):
+    """One gap -> {outcome, page, tier}: search Liquipedia for a page with both
+    teams, verify that the page really lists that pair, keep the one whose event
+    (its own infobox or its nearest ancestor's) covers the date, and sort it by
+    tier.  A matching result with no played maps is a forfeit."""
+    import events as E
+    if alias is None:
+        import collect_liquipedia as C
+        alias = C.cached_aliases()
     d, a, b = gap
     titles = search(a, b)
     if not titles:
@@ -187,12 +210,15 @@ def classify(gap, search, texts_of):
     for t in titles:
         chain = [t] + [t[:i] for i in range(len(t) - 1, 0, -1) if t[i] == "/"]
         info = next((E.event_info(texts[c]) for c in chain if texts.get(c) and E.event_info(texts[c])[2]), None)
-        if info and info[2] <= d <= (info[3] or info[2]):
-            cands.append((t, info[0]))
+        status = page_gap_status(gap, t, texts.get(t, ""), alias)
+        if info and info[2] <= d <= (info[3] or info[2]) and status != "absent":
+            cands.append((t, info[0], status))
     if not cands:
         return {"outcome": "unresolved", "page": None, "tier": None}
     best = next((c for c in cands if c[1] in LOWER_SCOPE + RATED), cands[0])
-    t, tier = best
+    t, tier, status = best
+    if status == "forfeit":
+        return {"outcome": "forfeit", "page": t, "tier": tier or None}
     if tier in LOWER_SCOPE:
         return {"outcome": "added", "page": t, "tier": tier}
     if tier in RATED:
@@ -241,6 +267,21 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
     internal = internal_misses(today, lower, titles, texts, alias, listed)
     vr = VR.load()
     gaps, through = valve_gaps(vr["series"] if vr else [], rated, lower)
+    # Repair stored classifications made before search results were verified
+    # against the pair.  This also recognizes a no-map Valve result as a
+    # walkover even when Liquipedia does not mark the match as finished.
+    for g in gaps:
+        key = gap_key(g)
+        res = searched.get(key) or {}
+        p = res.get("page")
+        if res.get("outcome") not in ("rated", "sa_qualifier") or not p or p not in idx:
+            continue
+        status = page_gap_status(g, p, idx[p][1], alias)
+        if status == "forfeit":
+            searched[key] = dict(res, outcome="forfeit")
+        elif status == "absent":
+            searched[key] = dict(res, outcome="unresolved", page=None, tier=None,
+                                 reported=res.get("reported") or res.get("at") or today.isoformat())
     # forfeits on any cached page we track (rated or lower): a walkover is not a missing series
     import daily_refresh as DR
     all_titles = titles + LR.read_lines(DR.TITLES_FILE)
@@ -262,7 +303,7 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
                     stopped = "time limit" if time.monotonic() >= deadline else "Liquipedia throttled"
                     break
                 try:
-                    res = classify(g, search, texts_of)
+                    res = classify(g, search, texts_of, alias)
                 except Exception as e:   # noqa: BLE001  one failed search never stops the audit
                     if getattr(e, "code", None) in (429, 500, 502, 503, 504):
                         stopped = f"Liquipedia answered {e.code}"
@@ -280,6 +321,8 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
             rep = {"warnings": []}
             LR.rebuild(rep)
             rebuilt = {k: rep.get(k) for k in ("series", "added_series", "written", "warnings", "duplicates_dropped")}
+    forfeits += [g for g in gaps if g not in forfeits
+                 and (searched.get(gap_key(g)) or {}).get("outcome") == "forfeit"]
     open_gaps = [g for g in gaps if g not in forfeits]
     day = today.isoformat()
     for g in open_gaps:
