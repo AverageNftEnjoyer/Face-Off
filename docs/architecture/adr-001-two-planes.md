@@ -158,7 +158,9 @@ point, Stake Ranked fixtures up to 5.
 The wall: `checks/context_wall.py` pins (0.25, "elo"). `evaluation/leakage_check.py`'s
 canary uses any day a team plays both tiers (in mode "elo" every team's Elo moves).
 
-## Amendment 4 (2026-11-09, by the owner): restore the hard rated-plane wall
+## Amendment 4 (2026-11-09): restore the hard rated-plane wall (superseded by amendment 5)
+
+This amendment was written and shipped on 2026-11-09 in commit 1adeabc; the owner later said it was not intended (amendment 5).
 
 Amendments 2 and 3 are superseded. `backtest.LOWER_TIER_ELO_WEIGHT` returns to
 zero: S/A series in `data/matches.json` are again the sole input to Elo, the
@@ -178,3 +180,25 @@ lower-tier form as context, but its computed Elo, form, maps, head-to-head and
 probabilities use S/A history only. `checks/context_wall.py` pins the rated
 weight to `(0.0, "elo")`, and the isolation test requires a lower-tier record
 to leave every engine input and output byte-identical.
+
+## Amendment 5 (2026-11-10, by the owner): B-tier back in Elo at 1/4
+
+Amendment 4 is reversed; amendment 3's rule is in force again. The owner (Jack, 2026-11-10)
+had not intended the 2026-11-09 change to weight zero.
+
+Decision: `backtest.LOWER_TIER_ELO_WEIGHT = 0.25`, `LOWER_TIER_MODE = "elo"`. Every B-tier
+and qualifier series in `data/matches_lower.json` moves both teams' Elo at a quarter of an
+S/A step. Nothing else in the model reads B-tier: form, map records, head-to-head, veto
+evidence, prior-series counts and the stats stay S/A only, and picks are made only for S/A
+matches. The matchup simulator returns to amendment 1's all-tier history (B-tier at 0.25 in
+Elo and fully in form, maps and veto, labelled as a simulation). `checks/context_wall.py`
+pins (0.25, "elo"); the context store still never moves a number.
+
+Why (measured in docs/research/rated-plane-correction-2026-11-09.md, same 703-match test
+set): weight zero worsened raw log loss by 0.0032 (0.62513 to 0.62832), Brier by 0.0014 and
+ECE10 by 0.0096, and flipped 47 of 703 winner directions. It also froze the Elo of teams
+that now play mostly B-tier events at their last S/A result (Eternal Fire's case, the reason
+for amendment 2).
+
+Ledger entries recorded while the weight was zero (2026-11-09 to the next refresh after this
+change ships) stay as recorded; open calls are superseded normally when their inputs change.

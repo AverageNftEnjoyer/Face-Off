@@ -82,6 +82,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import live_alerts  # noqa: E402
+import live_ev  # noqa: E402
 import live_http  # noqa: E402
 import live_state as LS  # noqa: E402
 import pgconn  # noqa: E402
@@ -119,6 +120,7 @@ class Engine:
         self.alert_hook = os.environ.get("FACEOFF_DISCORD_WEBHOOK") or ""
         self.calls_at = 0.0
         self.raised = None              # (match_key, side, rule) already posted; read once from Neon
+        self.entry_rating = {}          # (match_key, side) -> the rating its one play posted at (this process only)
         self.alert_times = []
         self.result_times = []
         self.stop = threading.Event()
@@ -322,17 +324,27 @@ class Engine:
         self.alert_times = [t for t in self.alert_times if time.time() - t < 3600]
         for b in self.state.board(now):
             snap = self.state.match(b["k"], now)
-            for play in live_alerts.plays(snap, now) if snap else []:
+            for play in live_alerts.plays(snap, now, live_ev.bar(getattr(self.state, "table", None))) if snap else []:
                 key = (b["k"], play["side"], play["rule"])
-                if key in self.raised or len(self.alert_times) >= live_alerts.MAX_PER_HOUR:
+                pk = key[:2]
+                if len(self.alert_times) >= live_alerts.MAX_PER_HOUR:
                     continue
-                text = live_alerts.message(play, snap, now)
-                queries.edge_alert_insert(live_alerts.row(play, snap, now))   # logged first: at most one post
-                self.raised.add(key)
+                if pk in live_alerts.played(self.raised):
+                    # one play per match, market and side: a later rating is never a second play; only amber -> green
+                    # posts one short note (only when this process posted the amber: after a restart, nothing)
+                    if not live_alerts.upgrade_due(self.raised, pk, self.entry_rating.get(pk), play):
+                        continue
+                    row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(play, snap)
+                else:
+                    row, text = live_alerts.row(play, snap, now), live_alerts.message(play, snap, now)
+                    self.entry_rating[pk] = play["rate"]["rating"]
+                row["rules_version"] = live_ev.rules_version(getattr(self.state, "table", None))
+                queries.edge_alert_insert(row)   # logged first: at most one post
+                self.raised.add((pk[0], pk[1], row["rule"]))
                 self.alert_times.append(time.time())
                 ok = live_alerts.send(self.alert_hook, text)
                 self.state.alert_moment(key[0], key[1], key[2], now, self.raised)
-                log(f"alert {play['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
+                log(f"alert {row['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
 
     def results_pass(self, now):
         """One post per decided match (live_alerts.result_message), logged in edge_alerts first, like the alerts."""

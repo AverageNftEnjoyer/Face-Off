@@ -8,8 +8,11 @@ The rating is the snapshot's own (engine/live_ev.py, on the server), the same on
   * green posts, amber posts at +MIN_POINTS or more after costs (central estimate), red never;
   * the price must be worth an alert (live_ev.quality: not stale, spread at most MAX_SPREAD, at least MIN_DEPTH dollars
     offered within 2 cents); before the start, only within WINDOW_H of it (earlier prices are thin);
-  * one post per match, team and situation, ever: a rating that flips and flips back never posts again. At most
-    MAX_PER_HOUR an hour. FACEOFF_ALERT_RULES (default "green,amber"; "none" posts nothing).
+  * one play per match, market and side, ever (owner, 2026-11-09): the first post is the play; a later rating on the
+    same side (another situation, amber then green, a flip back) never posts a second play. The one exception is a
+    short "upgraded to green" note, once, when the play went out amber and the side now rates green (`upgrade_due`;
+    logged in edge_alerts with rule "upgrade:<situation>", graded as a note on the play by ledger/plays_record.py).
+    At most MAX_PER_HOUR an hour. FACEOFF_ALERT_RULES (default "green,amber"; "none" posts nothing).
 Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
 channel. Stdlib only; the webhook URL is a secret and is never logged.
 """
@@ -46,8 +49,9 @@ def read_calls(opener=None):
     return got["calls"] if got.get("v") == 1 and isinstance(got.get("calls"), dict) else {}
 
 
-def plays(snap, now):
-    """The sides of one match's snapshot worth posting now: [{rule (the situation), side, team, opp, q, rate}]."""
+def plays(snap, now, bar=None):
+    """The sides of one match's snapshot worth posting now: [{rule (the situation), side, team, opp, q, rate}]. bar: the
+    amber +points bar in force (live_ev.bar(table)); None: live_ev.MIN_POINTS."""
     series = next((m for m in snap["markets"] if m["kind"] == "series"), None)
     sit = snap.get("sit") or {}
     if series is None or series["closed"] or snap["poll_failing"] or not sit.get("key"):
@@ -62,10 +66,37 @@ def plays(snap, now):
         b = q.get("rate")
         if not b or b["rating"] not in CIRCLE or b["rating"] not in RULES or not b.get("quality"):
             continue
-        if b["rating"] == "amber" and (b["points"] is None or b["points"] < live_ev.MIN_POINTS):
+        if b["rating"] == "amber" and (b["points"] is None or b["points"] < (live_ev.MIN_POINTS if bar is None else bar)):
             continue
         out.append({"rule": sit["key"], "side": side, "team": team, "opp": opp, "q": q, "rate": b})
     return out
+
+
+UPGRADE = "upgrade"   # rule prefix of the "upgraded to green" note's edge_alerts row
+
+
+def played(raised):
+    """The (match_key, side) pairs that already have their one play: every logged rule but results and notes."""
+    return {(k, s) for k, s, r in raised or () if r != "result" and not str(r).startswith(UPGRADE)}
+
+
+def upgrade_due(raised, pk, entry_rating, play):
+    """True once: the side's play went out amber (as this process saw it posted) and the side now rates green."""
+    return (entry_rating == "amber" and play["rate"]["rating"] == "green"
+            and not any(k == pk[0] and s == pk[1] and str(r).startswith(UPGRADE) for k, s, r in raised or ()))
+
+
+def upgrade_message(play, snap):
+    """The short note: the same play, now rated green. Not a new play."""
+    b = play["rate"]
+    return (f"{CIRCLE['green']} Upgraded to green: {play['team']} (vs {play['opp']}), same play as posted earlier, "
+            f"now at {_cents(b['net'])}, {b['points'] * 100:+.1f} points after costs. Unproven. Do your own research. 18+.\n"
+            f"<{SITE}/#m-{snap['mid']}>")
+
+
+def upgrade_row(play, snap, now):
+    """The note's edge_alerts row (rule "upgrade:<situation>"): an annotation of the play, never a second play."""
+    return dict(row(play, snap, now), rule=f"{UPGRADE}:{play['rule']}")
 
 
 def _cents(x):

@@ -9,7 +9,7 @@ lands in it, so a source file, a data dump, a .env or a .git folder can never
 be served:
 
   1. every file matches ALLOWED: the page, status.json, images under img/, and
-     the lazy JSON shards under pairs/, h2h/, vd/, rt/, notes/, ctx/ and sim/;
+     the lazy JSON shards under pairs/, h2h/, vd/, rt/, plays/, notes/, ctx/ and sim/;
   2. no path part starts with a dot (.git, .env, .DS_Store);
   3. no file looks like a credential (secret_scan.PATTERNS), and none holds the
      literal value of a secret env var present at build time (DATABASE_URL on
@@ -25,6 +25,11 @@ be served:
      a mapped market; keys "k", "ev", "n", none of them a GATED_KEYS name), read
      from market_map through db/queries.py, not edge/, so both rules stand
      unchanged and still catch a price or token that leaks into public/.
+     One stated exception (Jack, 2026-11-10; CLAUDE.md): the Stats page's
+     plays record (plays/, build_viewer.plays_file) gives each posted play
+     the one price it was posted at in Discord and, pre-match, its close:
+     a record of what was said, a few a day, sharded by month, never a
+     book, depth, token or price series (no GATED_KEYS name in it);
      Gated data (beta, later paid) is still served only by an api/ endpoint
      behind _beta.check, never in the page or a lazy file, because every
      published file is public by URL;
@@ -81,7 +86,7 @@ ALLOWED = [re.compile(p + r"\Z") for p in (
     r"h2h/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",   # head-to-head meetings, per team (build_viewer h2h_shards)
     r"vd/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # finished matches' veto chances, per tournament (build_viewer vd_shards)
     r"rt/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # round tendencies, per team (build_viewer rt_shards)
-    r"rec/[0-9a-f]{12}/ledger\.json",           # the ledger's record for the Stats page (build_viewer record_file)
+    r"plays/[0-9a-f]{12}/(?:summary|[0-9]{4}m[0-9]{2})\.json",   # the graded plays record (build_viewer plays_file)
     r"notes/[0-9a-f]{12}/(?:core|[0-9]{4}q[1-4])\.json",   # notes snapshot: core + quarter shards
     r"ctx/[A-Za-z0-9._/-]+\.json",       # context export (context/context_export.py)
     r"sim/[A-Za-z0-9._/-]+\.json",       # simulator shards (viewer/sim_build.py)

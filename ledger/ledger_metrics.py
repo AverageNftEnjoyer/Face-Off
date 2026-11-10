@@ -195,9 +195,12 @@ def market_rows(es, prices, recs):
                 continue
             row = {"tier": ref.get("tier"), "p": p, "close": close, "y": w == ref["team_a"],
                    "call_source": "series" if kind == "series" else "direct" if call else "derived"}
-            an = x.get("anchor_a")
+            # the anchor on the close's scale: both sides' prices while the call stood, normalised by the same
+            # _pair (a market with one side's anchor only has no CLV row)
+            aa, ab = (x.get("anchor_b"), x.get("anchor_a")) if flip else (x.get("anchor_a"), x.get("anchor_b"))
+            an = _pair(aa, ab)
             if an is not None and LC.origin(e) in CLV_ORIGINS and 0.0 < an < 1.0:
-                row["anchor"] = 1.0 - an if flip else an
+                row["anchor"] = an
             out[kind].append(row)
     return out
 
@@ -274,7 +277,8 @@ MARKET_RULE = ("Polymarket's closing price (each side's last traded / mid point 
                "the direct publish-time raw flat pre-veto call, while older rows are labelled derived and use the "
                "flat per-map chance of the recorded series call. vs_close: on the side the call rates above the "
                "close, won minus that price. clv: on the side the call rates above the price while it stood "
-               "(the first point from 15 minutes before its publish time to 1 hour before the start; live and "
+               "(each side's first point from 15 minutes before its publish time to 1 hour before the start, history "
+               "else book mid, the pair normalised like the close; live and "
                "published calls only), the closing price minus that price; beat_share = the close moved to the call. "
                "Favourite / underdog: the market's, at that price.")
 

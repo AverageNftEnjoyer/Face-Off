@@ -10,6 +10,7 @@ python checks/header_trust.py > /dev/null
 [ -f viewer/data-bundle.json ] || python viewer/build_bundle.py viewer/data-bundle.json
 tmp="$(mktemp -d)"
 python viewer/build_viewer.py "$tmp/index.html" > /dev/null
+python checks/sim_check.py viewer/data-bundle.json > /dev/null   # the simulator agrees with its closed form
 python checks/page_smoke.py "$tmp/index.html"
 python context/context_export.py "$tmp" > /dev/null
 python viewer/sim_build.py "$tmp" --check > /dev/null

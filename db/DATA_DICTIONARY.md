@@ -9,8 +9,7 @@ The database is the record for every data file: `data_files` (migration 0004) ho
 file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/database/data-in-neon.md`).
 `series` / `maps` are the same results as rows, written after each refresh
 (`db/pgsync.py`) or by the backfill (`db/backfill.py`). The prediction ledger
-(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4), its
-challenger outputs (`simulation_results`, migration 0015), and the context
+(`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the context
 store (`context_records`, `context_meta`, migration 0003) are records of
 their own (the ledger's head is published as a checkpoint file). All SQL lives in `db/queries.py`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
@@ -216,19 +215,18 @@ the hashed text.
 
 ### simulation_results
 
-The Monte Carlo BO3 challenger's immutable outputs (migration 0015), beside
-but not inside the prediction ledger. One row is anchored to the exact
-champion entry that supplied its point-in-time state. Growth is per simulated
-champion state / supplied price / seed (normally one row per published match);
-it is unbounded and read by indexed match or prediction id.
+**Unused (empty).** Created by migration 0015 for the first Monte Carlo BO3 challenger, which was
+removed on 2026-11-10 (owner decision; the simulator that replaced it, `model/sim.py`, stores
+nothing: docs/architecture/simulator.md). The migration was applied in Neon on 2026-11-10 before
+the removal, so the file stays (applied migrations are immutable) and the table exists with 0 rows.
+No code reads or writes it. Dropping it would take a new migration; that is the owner's call.
 
 - **PK**: `simulation_id`; the insert trigger validates `anchor_entry_hash`
-  against `prediction_ledger.entry_hash` (not an SQL FK, because an FK changes
-  the ledger's established TRUNCATE refusal before its append-only trigger runs)
+  against `prediction_ledger.entry_hash`
 - **Indexes**: UNIQUE `(champion_prediction_id, model_version, engine_input_hash, inputs_hash, seed)`; `(match_key, model_version, recorded_at DESC)`; `(champion_prediction_id, recorded_at DESC)`
-- **Write rule**: insert only. The anchor trigger requires an entry row with the same prediction and match. The prediction-ledger refusal trigger rejects UPDATE, DELETE and TRUNCATE. `faceoff_ledger_writer` has SELECT and INSERT only.
-- **Written by**: `ledger/sim_record.py` through `queries.simulation_result_insert`
-- **Read by**: `ledger/sim_record.py` through `queries.simulation_latest`
+- **Write rule**: insert only (triggers reject UPDATE, DELETE and TRUNCATE); `faceoff_ledger_writer` has SELECT and INSERT only.
+- **Written by**: nothing (was `ledger/sim_record.py`, removed)
+- **Read by**: nothing
 
 | column | type | meaning |
 |---|---|---|
@@ -530,6 +528,7 @@ here, the refit settles them by `match_key` (not built yet).
 | `model_lo` | double precision | Its range, low. |
 | `model_hi` | double precision | Its range, high. |
 | `table_version` | text NOT NULL | `engine/ev_table.json`'s version (`none` when it could not be read). |
+| `rules_version` | text | Migration 0016: `live_ev.rules_version` (table version + thresholds hash); NULL on rows before it. |
 | `estimate` | double precision | Our estimate; null: none at this moment. |
 | `low` | double precision | Low end of its range; null on the market-right estimate. |
 | `high` | double precision | High end. |
@@ -547,15 +546,17 @@ The Live Edge alert log (plan section 3: every alert and its outcome is logged; 
 Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: the situation since 2026-11-04 (`pre`,
 `dog_won_m1`, `after_m1`, `map2`, `decider`, `decider_dip`, `map1_dip`), with `model_prob` our estimate and `gap` the points after
 costs; `result`: a results post (side the winner, `model_prob` the published chance for the winner, `market_price` its
-price before the start, 0.5 when unknown); older rows: `model`, `A` or `B`.
+price before the start, 0.5 when unknown); `upgrade:<situation>`: the one "upgraded to green" note on a play first posted
+amber (an annotation, never a second play); older rows: `model`, `A` or `B`. Graded by `ledger/plays_record.py` (one play per
+match, market and side), which leaves `outcome` unfilled: the grade is computed, not written back.
 
 - **PK**: `alert_id` (identity)
 - **Indexes**: `edge_alerts_match` (`match_key`); unique (`match_key`, `market_kind`, `side`, `rule`, `alert_at`)
 - **Upsert rule**: insert an alert; later only `outcome` and `outcome_at` are filled.
 - **Checks**: probabilities between 0 and 1; `outcome` and `outcome_at` set together.
 - **Growth**: per alert raised (a few a day, at most 12 an hour).
-- **Written by**: nothing yet (the engine)
-- **Read by**: nothing yet
+- **Written by**: the live engine (`engine/live_engine.py alert_pass`, `results_pass`)
+- **Read by**: `engine/live_engine.py` (what was raised), `ledger/plays_record.py` (`queries.plays_inputs`), `ledger/ev_refit.py`
 
 | column | type | meaning |
 |---|---|---|
@@ -570,6 +571,7 @@ price before the start, 0.5 when unknown); older rows: `model`, `A` or `B`.
 | `rule` | text NOT NULL | The rule and version that raised it. |
 | `outcome` | text | `won`, `lost` or `void`, filled after the match. |
 | `outcome_at` | timestamptz | When the outcome was filled. |
+| `rules_version` | text | Migration 0016: `live_ev.rules_version` in force when it posted (table version + thresholds hash); NULL before. |
 
 ### schema_migrations
 

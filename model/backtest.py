@@ -95,14 +95,46 @@ POOL_SIZE = 7
 # expected in those maps (0.5 + mean(won - expected)), so a team's strength is
 # not counted again through its map rates. "maps_raw" (plain 90-day win rates)
 # feeds only the shown-not-counted map-depth row.
-# Lower-tier results are context/reference data only. The rated history and
-# every engine input are built exclusively from data/matches.json (S/A).
-# The dormant lower-tier Elo path remains available for explicit research and
-# the separate free matchup simulator, but its production weight is zero.
-# Amendments 2 and 3 of ADR-001 previously enabled a 0.25 lower-tier Elo
-# weight. Amendment 4 supersedes them: the measured gain did not override the
-# rated-plane boundary. Keep the old path testable, but production stays zero.
-LOWER_TIER_ELO_WEIGHT = 0.0
+# Lower-tier results (data/matches_lower.json: B-tier main events, closed
+# qualifiers, untracked S/A events) as rating DATA. They never become events,
+# fixtures or predictions; they only move series Elo, by K x best-of weight x
+# LOWER_TIER_ELO_WEIGHT. 30-day form, last-5, maps, h2h, volatility, veto
+# evidence and the prior-series counts that gate eval rows (and the newcomer
+# offset) stay S/A-only. Day order: features for day D see only series (S/A
+# and lower) dated < D; day D is folded in S/A first, then lower.
+# Evidence: lower_tier_check, removed 2026-10-13, in git history (pre-registered 2026-10-08;
+# data/lower_tier_report.json). Ship rule set with the owner: ON only if, on
+# the primary rows, the chosen variant's log loss <= base (point estimate),
+# its calibration passes L3 and it is not worse than base on either half of
+# the window (L2). Re-run 2026-10-13 (2,404 S/A + 8,961 lower series, 581
+# primary rows): elo_0.25 log loss 0.6140 vs base 0.6160 (-0.0020, CI
+# [-0.0092, +0.0054]), L3 pass, but the second half is worse (0.6255 vs
+# 0.6247), so L2 fails and the setting is OFF. Candidate when re-tested:
+# 0.25 (best Elo-only variant in both runs; full weight was worse in both).
+# Re-run 2026-10-22 (2,431 S/A + 9,010 lower series, 603 primary rows): elo_0.25
+# 0.6146 vs base 0.6166 (-0.0020, CI [-0.0090, +0.0054]), L3 pass, second half
+# worse again (0.6341 vs 0.6323): L2 fails, stays OFF. On the 47 rows where a team
+# had no S/A series in the 90 days before: 0.5439 vs 0.5664 (CI [-0.057, +0.010]).
+# 0 = off: lower-tier series are still shown on team pages, never rated.
+# ON since 2026-10-22, by the owner's decision, in mode "stale" (below): a lower-tier
+# series moves the Elo of a team with no S/A series in the LOWER_STALE_DAYS before it,
+# at this weight, and leaves an active team's Elo alone. Evidence (2026-10-22, 603
+# primary rows; designed after the stale-row result above, so not pre-registered):
+# log loss 0.6143 vs base 0.6166 (CI -0.0077..+0.0032), better on both halves
+# (0.5975 vs 0.6014, 0.6317 vs 0.6323: L2 passes), stale rows 0.5513 vs 0.5664; the
+# favourite-view ECE 0.0386 vs 0.0298 misses L3's +0.005, waived by the owner (the
+# Stage 2 calibration layer refits the published probability daily). Why: teams that
+# play mostly B-tier events (Eternal Fire: last S/A series 2025-03-29) kept an Elo
+# from a former roster. ADR-001 amendment 2.
+# Mode "elo" (every team) since 2026-10-29, by the owner's decision (ADR-001 amendment 3):
+# A-tier teams have less S/A data, and on every S/A series since 2026-02-01 (870, any
+# best-of, no history filter; shipped engine, raw p) every-team 0.25 scored log loss
+# 0.6132 vs stale 0.6162 vs none 0.6197 (CI vs stale -0.0080..+0.0017); A-tier 232 rows
+# 0.6595 / 0.6613 / 0.6723; rows with a team under 5 S/A series 112 rows 0.5972 / 0.6071
+# / 0.6079; Stake Ranked 61 rows 0.7147 / 0.7042 / 0.7286. On the pre-registered BO3 5+
+# history rows (639) it tied stale (0.6178 vs 0.6174) and missed L2 (second half 0.6357
+# vs 0.6336); its favourite-view ECE was better (0.0308 vs 0.0477).
+LOWER_TIER_ELO_WEIGHT = 0.25
 LOWER_TIER_CANDIDATE_WEIGHT = 0.25   # the value a re-test would switch on; leakage_check tests it
 # "elo": every lower-tier series moves Elo; "linked": only series where at
 # least one team already has an S/A series (lower_tier_check option b).

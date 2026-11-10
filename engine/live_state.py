@@ -679,7 +679,7 @@ class State:
                 "fee_rate": d.get("rate"), "spread": q["spread"], "ask_depth_usd": q["ask_depth_usd"],
                 "baseline": case.get("baseline"), "pre_close": _of(side, close),
                 "model_prob": model and model[0], "model_lo": model and model[1], "model_hi": model and model[2],
-                "table_version": rates.get("table_version") or "none", "estimate": b["estimate"], "low": b["low"], "high": b["high"],
+                "table_version": rates.get("table_version") or "none", "rules_version": rates.get("rules_version"), "estimate": b["estimate"], "low": b["low"], "high": b["high"],
                 "limit_central": d.get("limit_central"), "limit_strict": d.get("limit_strict"), "limit_hold": hold,
                 "rating": b["rating"], "quality": bool(b.get("quality")), "posted": (m.key, side, rates["sit"]) in raised})
         return len(sides)

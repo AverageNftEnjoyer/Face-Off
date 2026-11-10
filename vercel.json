@@ -147,7 +147,7 @@
       ]
     },
     {
-      "source": "/rec/(.*)",
+      "source": "/plays/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

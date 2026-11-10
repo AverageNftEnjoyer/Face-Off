@@ -1,0 +1,51 @@
+# The props odds forward log (edge/props_oddslog.py) as a one-shot systemd job on the Lightsail instance, started
+# once a day by faceoff-oddslog.timer. Its own unit: it shares no process, port or state with faceoff-live (the
+# engine). Installed by engine/deploy/oddslog-install.sh to /etc/systemd/system/.
+# Secrets from /etc/faceoff/engine.env (root:root, mode 600; read by systemd before it drops to the faceoff user):
+# ODDSPAPI_KEY (sent only to api.oddspapi.io) and DATABASE_URL (the writer role; this job only reads data_files and
+# prediction_ledger). Its files live in /var/lib/faceoff-oddslog (StateDirectory, mode 700): never under the app,
+# never in data/, never on the site.
+[Unit]
+Description=Faceoff props odds forward log (OddsPapi: Stake, Pinnacle, bet365 for S/A matches; once a day)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=faceoff
+Group=faceoff
+WorkingDirectory=/opt/faceoff/app
+EnvironmentFile=/etc/faceoff/engine.env
+Environment=FACEOFF_ODDS_DIR=/var/lib/faceoff-oddslog
+StateDirectory=faceoff-oddslog
+StateDirectoryMode=0700
+# -I: ignore PYTHON* variables and the user site; -B: no .pyc writes (the app is read-only)
+ExecStart=/opt/faceoff/venv/bin/python -I -B /opt/faceoff/app/edge/props_oddslog.py run
+TimeoutStartSec=45min
+Nice=10
+IOSchedulingClass=idle
+
+# Hardening as the engine's unit: only the state directory is writable
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+MemoryMax=250M
+TasksMax=50

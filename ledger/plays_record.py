@@ -53,7 +53,7 @@ SCHEMA = 1
 NOT_PLAYS = {"result"}                    # the engine's results posts (live_alerts.result_row)
 UPGRADE = "upgrade"                       # rule prefix of an "upgraded to green" note (live_alerts.upgrade_row)
 LEGACY_RULES = {"model", "A", "B"}        # the 2026-11-03 rules, paused 2026-11-04 (ev-program-2026-11-04.md)
-LEGACY_VERSION = "2026-11-03 rules"
+LEGACY_VERSION = "2026-11-03"
 SETTLE_HI, SETTLE_LO = .98, .02           # a resolved token trades at ~.9995 / ~.0005
 WINDOWS = (("all", None), ("90d", 90), ("30d", 30))
 EVENTS_MAX = 60                           # events kept in the summary, newest first (each ~1 KB)
@@ -174,7 +174,8 @@ def grade(inp, events=None):
             "mid": o.get("id") or mkt.get("match_id"), "ev": o.get("ev") or mkt.get("event_slug"),
             "evn": o.get("name") or _event_name(mkt.get("event_slug")), "tl": o.get("tl"),
             "team": team, "opp": opp, "bo": mkt.get("best_of"), "sit": a["rule"],
-            "rules": mo["table_version"] if mo else LEGACY_VERSION if legacy else "unknown",
+            "rules": (a.get("rules_version") or (mo or {}).get("rules_version") or (mo or {}).get("table_version")
+                      or (LEGACY_VERSION if legacy else "unknown")),
             "rating": rating, "phase": phase, "dog": None if ref is None else ref < .5,
             "px": _r(price), "est": _r(a["model_prob"]), "res": res, "how": how,
             "omp": None if res not in (WON, LOST) else _r((res == WON) - price),
@@ -192,7 +193,7 @@ def _runs(ps):
     """Longest losing run and the worst drawdown of the cumulative return ($1 a play), in time order."""
     worst = cur = 0
     peak = cum = 0.0
-    dd, frm, to, top_at = 0.0, None, None, None
+    dd, frm, to, top_at = 0.0, None, None, ps[0]["at"] if ps else None   # a fall from the start runs from the first play
     for p in ps:
         if p["res"] == LOST:
             cur += 1
@@ -318,7 +319,8 @@ MOMENT_FEATURES = ("moment", "sit", "rung", "focus", "dog", "bo", "mid", "bid", 
 
 def training(inp, events=None):
     """One row per play and per ev_moments row: every input the rating used, the outcome and outcome minus price,
-    versioned by the rules in force (`rules_version`: the table_version; plays of the paused rules: LEGACY_VERSION).
+    versioned by the rules in force (`rules_version`, migration 0016, else the table_version for rows logged before it;
+    plays of the paused rules: LEGACY_VERSION).
     Plays carry their entry moment's features when the engine logged one."""
     plays, _ = grade(inp, events)
     ours = our_results(events)
@@ -343,7 +345,7 @@ def training(inp, events=None):
         price = net_price(x.get("ask"), x.get("fee_rate"))
         start, at = _dt(mkt.get("start")), _dt(x["observed_at"])
         o = None if w is None else int(w == x["side"])
-        out.append({"kind": "moment", "rules_version": x["table_version"], "match_key": x["match_key"],
+        out.append({"kind": "moment", "rules_version": x.get("rules_version") or x["table_version"], "match_key": x["match_key"],
                     "market_kind": "series", "side": x["side"], "at": x["observed_at"], "start": mkt.get("start"),
                     "mins_from_start": None if start is None else round((at - start).total_seconds() / 60),
                     "phase": "pre" if start is None or at < start else "live",

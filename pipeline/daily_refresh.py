@@ -557,6 +557,8 @@ def main(argv=None):
     # finds are added and the lower file rebuilt here, so the context store below gets them today
     if os.environ.get("FACEOFF_LOWER_SWEEP") == "1":
         soft_step("B-tier coverage audit", refresh_lower_coverage)
+        # the rating rules' learning loop, report only (ledger/ev_refit.py): a few seconds, Neon read-only
+        soft_step("ev rules refit", refresh_ev_rules)
     # derived files the site reads that no other step rewrites: without these the
     # Stats page's backtest / track-record boxes and the notes' squad tenure stay at
     # the day someone last ran them by hand (2026-10-19: frozen since 10-07 / 10-08)
@@ -694,6 +696,19 @@ def refresh_context():
     import context_ingest
     import context_quality
     print(context_quality.summary(context_ingest.run()))
+
+
+def refresh_ev_rules():
+    """The live engine's rating rules refit (ledger/ev_refit.py), evening run only: grades the logged moments and plays
+    (read-only), and either reports "not enough plays" or fits a candidate and runs the walk-forward gate. Writes only
+    data/ev_rules_report.json (published by this run's datasync push); never applies a version (that is by hand, with
+    the engine's deploy). Seconds, no request outside Neon; skipped without DATABASE_URL."""
+    import pgconn
+    if not pgconn.configured():
+        print("ev rules refit: no DATABASE_URL, skipped")
+        return
+    import ev_refit
+    ev_refit.main([])
 
 
 def refresh_lower_coverage():

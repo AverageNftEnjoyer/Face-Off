@@ -63,7 +63,8 @@ METHODS (price(match, method=...)):
 
 ODDS MATH (shared with edge/props_sheet.py): american_to_prob, decimal_to_prob, prob_to_decimal,
 prob_to_american, overround, devig (proportional, power, shin), ev (per unit staked),
-kelly (fraction of bank), limit_decimal (worst price that still clears a required edge).
+kelly (fraction of bank), limit_decimal (worst price that still clears a required edge), limit_vs_book
+(worst price at which p still beats a book's no-vig chance by a gap, at the book's margin).
 """
 import math
 import os
@@ -72,11 +73,12 @@ from statistics import NormalDist
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+import predictor as _PR  # noqa: E402  (the shared match-day shock: nodes and the score split, A1)
 
 # Fitted 2026-11-09 by MLE on 987 S/A BO3 scorelines, 2024-01-01 .. 2025-09-30 (today's model,
 # point-in-time inputs, calibration in force); see the research doc. Not a model change: props only.
 SIGMA = 0.8
-N_NODES = 41                      # quantile nodes for the shared shock (fixed, deterministic)
+N_NODES = _PR.SHOCK_NODES         # quantile nodes for the shared shock (fixed, deterministic; predictor's)
 BO_LINES = {3: (2.5,), 5: (3.5, 4.5)}
 BO_HCAPS = {3: (1.5,), 5: (1.5, 2.5)}
 _EPS = 1e-12
@@ -99,9 +101,12 @@ _NODE_CACHE = {}
 
 
 def _nodes(sigma, n=N_NODES):
-    """Equal-weight quantile nodes of N(0, sigma^2): [(z, w)]; [(0, 1)] when sigma is 0."""
+    """Equal-weight quantile nodes of N(0, sigma^2): [(z, w)]; [(0, 1)] when sigma is 0. The nodes are
+    predictor._shock_nodes (one copy of the shock, the one the site's score split uses)."""
     if sigma <= 0:
         return [(0.0, 1.0)]
+    if n == _PR.SHOCK_NODES:
+        return [(z, 1.0 / n) for z in _PR._shock_nodes(sigma)]
     key = (round(sigma, 9), n)
     if key not in _NODE_CACHE:
         nd = NormalDist(0.0, sigma)
@@ -273,10 +278,17 @@ def price(match, method="flat", sigma=None, maps=True):
         return out
     c = _solve_shift(base, target, sigma)
     logits = [L + c for L in base]
-    end, played, won = _mixture(logits, sigma)
-    tot = sum(end.values()) or 1.0
-    end = {k: v / tot for k, v in end.items()}
+    end, played, won = _mixture(logits, sigma)      # played / won per map slot at the solved level
     need = (bo + 1) // 2
+    # the score split is predictor.correlated_scorelines itself (the published distribution's math, A1):
+    # A's wins by margin, then B's; each side exactly the target
+    # (sigma 0 keeps the plain walk at the solved level: correlated_scorelines does not shift then)
+    if sigma > 0:
+        sl = _PR.correlated_scorelines([_sg(L) for L in base], target, sigma)
+        end = dict(zip([(need, j) for j in range(need)] + [(i, need) for i in range(need - 1, -1, -1)], sl))
+    else:
+        tot = sum(end.values()) or 1.0
+        end = {k: v / tot for k, v in end.items()}
     order = sorted(end, key=lambda k: (-(k[0] - k[1]), -k[0]))
     out["score"] = {_score_key(*k): end[k] for k in order}
     n_maps = {}
@@ -428,6 +440,12 @@ def limit_decimal(p, edge_needed):
 
 def limit_american(p, edge_needed):
     return decimal_to_american(limit_decimal(p, edge_needed))
+
+
+# limit_vs_book: the worst decimal price at which chance p still beats a book's proportional no-vig chance by `gap`
+# at the book's margin, 1 / ((p - gap) x (1 + margin)); one implementation, model/price_rules.py's
+# (docs/research/props-stake-backtest-2026-11-10.md, "The plays")
+from price_rules import limit_vs_book  # noqa: E402,F401
 
 
 if __name__ == "__main__":   # a quick look: python edge/props_series.py 0.62 [bo]

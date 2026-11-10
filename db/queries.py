@@ -36,7 +36,7 @@ PRED_COLS = PRED_KEY + PRED_PICK + PRED_ACTUAL
 PRED_REQUIRED = ("series_id", "model_version", "source", "date", "team_a", "team_b", "predicted_prob")
 PMS_COLS = ("series_id", "map_number", "player", "team", "kills", "deaths")
 TABLES = ("series", "maps", "player_map_stats", "predictions", "schema_migrations",
-          "prediction_ledger", "simulation_results", "ledger_audit_steps",
+          "prediction_ledger", "ledger_audit_steps",
           "context_records", "context_meta", "data_files",
           "market_map", "market_prices", "edge_alerts")
 LEDGER_WRITER = "faceoff_ledger_writer"    # INSERT / SELECT only (migration 0002)
@@ -598,100 +598,6 @@ def ledger_guards(conn=None):
                 "one_transition": bool(r and r[0])}
 
 
-SIM_RESULT_COLS = ("simulation_id", "anchor_entry_hash", "champion_prediction_id", "match_key",
-                   "model_version", "engine_input_hash", "inputs_hash", "seed", "sims_run",
-                   "generated_at", "pricing_hash", "result")
-
-
-def simulation_anchor(prediction_id, conn=None):
-    """The immutable champion entry a simulation may attach to, or None.
-
-    SQL: one prediction_ledger entry by prediction_id. The entry_hash is the
-    FK anchor; state_snapshot supplies the exact point-in-time engine input.
-    """
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute("SELECT entry_hash, prediction_id, match_key, input_hash, state_snapshot, match_ref "
-                    "FROM prediction_ledger WHERE kind = 'entry' "
-                    "AND coalesce(line::jsonb ->> 'entry_kind', '') <> 'shadow' AND prediction_id = %s",
-                    (str(prediction_id),))
-        row = cur.fetchone()
-    if row is None:
-        return None
-    keys = ("entry_hash", "prediction_id", "match_key", "input_hash", "state_snapshot", "match_ref")
-    return dict(zip(keys, row))
-
-
-def simulation_latest(match_key, model_version, conn=None):
-    """Newest stored simulation for a match/model, or None.
-
-    Growth is one row per distinct champion state, price and seed. This lookup
-    uses simulation_results_match_recorded and reads one row.
-    """
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute("SELECT simulation_id, champion_prediction_id, engine_input_hash, inputs_hash, seed, "
-                    "pricing_hash, result, generated_at, recorded_at FROM simulation_results "
-                    "WHERE match_key = %s AND model_version = %s ORDER BY recorded_at DESC LIMIT 1",
-                    (str(match_key), str(model_version)))
-        row = cur.fetchone()
-    if row is None:
-        return None
-    keys = ("simulation_id", "champion_prediction_id", "engine_input_hash", "inputs_hash", "seed",
-            "pricing_hash", "result", "generated_at", "recorded_at")
-    out = dict(zip(keys, row))
-    for key in ("generated_at", "recorded_at"):
-        out[key] = _iso(out[key])
-    return out
-
-
-def simulation_result_insert(row, conn=None):
-    """Append one validated simulation result; return inserted / unchanged.
-
-    recorded_at is intentionally absent from SIM_RESULT_COLS and comes from
-    the database default. The ledger writer role has SELECT/INSERT only, and
-    migration 0015's triggers reject every rewrite.
-    """
-    missing = [key for key in SIM_RESULT_COLS if row.get(key) is None]
-    unknown = [key for key in row if key not in SIM_RESULT_COLS]
-    if missing or unknown:
-        raise ValueError(f"simulation result: missing {missing}, unknown {unknown}")
-    result = row["result"]
-    if not isinstance(result, dict):
-        raise ValueError("simulation result.result must be an object")
-    params = []
-    for key in SIM_RESULT_COLS:
-        value = row[key]
-        if key == "result":
-            value = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False)
-        elif key == "seed":
-            value = str(value)
-        params.append(value)
-    placeholders = ", ".join("%s::jsonb" if key == "result" else "%s" for key in SIM_RESULT_COLS)
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute(f"SET LOCAL ROLE {LEDGER_WRITER}")
-        cur.execute(f"INSERT INTO simulation_results ({_cols(SIM_RESULT_COLS)}) "
-                    f"VALUES ({placeholders}) ON CONFLICT DO NOTHING RETURNING simulation_id",
-                    tuple(params))
-        inserted = cur.fetchone()
-    return "inserted" if inserted else "unchanged"
-
-
-def simulation_guards(conn=None):
-    """Append-only trigger and writer privileges of simulation_results."""
-    names = ("simulation_results_anchor", "simulation_results_no_rewrite",
-             "simulation_results_no_truncate")
-    with _session(conn) as c, c.cursor() as cur:
-        cur.execute("SELECT tgname, tgenabled <> 'D' FROM pg_trigger "
-                    "WHERE tgrelid = 'simulation_results'::regclass AND NOT tgisinternal")
-        triggers = dict(cur.fetchall())
-        privileges = {}
-        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
-            cur.execute("SELECT has_table_privilege(%s, 'simulation_results', %s)",
-                        (LEDGER_WRITER, privilege))
-            privileges[privilege] = cur.fetchone()[0]
-    return {"triggers": {name: triggers.get(name, False) for name in names},
-            "writer": privileges}
-
-
 def ledger_write_audit_steps(rows, conn=None):
     """Replace the audit's comparisons (derived from the ledger, rebuilt whole).
 
@@ -1033,39 +939,44 @@ LEDGER_ANCHOR_MIN_GAP_MIN = 60    # ... and at least this long before the start,
 def ledger_market_prices(calls, kinds=LEDGER_MARKET_KINDS, conn=None):
     """The Polymarket prices the ledger's closing-line metrics read (ledger_metrics.market), for
     `calls` = [(match_key, published_at or None)], one per match. -> {(match_key, kind): {team_a,
-    team_b, start, close_a, close_b, close_at, anchor_a, anchor_at}} for every mapped market of
-    those matches. Read only; nothing is stored.
+    team_b, start, close_a, close_b, close_at, anchor_a, anchor_b, anchor_at}} for every mapped
+    market of those matches. Read only; nothing is stored.
       close   each side's last 'history' point (5-minute, traded / mid) before the scheduled start
               (Polymarket's, else Faceoff's): the closing price, as market_history.load_cache reads it;
-      anchor  side a's first point (a 'history' price, else a 'book' mid) from LEDGER_ANCHOR_LEAD_MIN
-              before the call's publish time to LEDGER_ANCHOR_MIN_GAP_MIN before the start: the
-              market while the call stood. None for a call with no publish time (a reconstruction).
-    Every lookup probes market_prices by its key (match_key, market_kind, side, source,
-    observed_at); never a table scan. Grows per scored match (<= 3 rows each), read once a refresh.
+      anchor  each side's first point from LEDGER_ANCHOR_LEAD_MIN before the call's publish time to
+              LEDGER_ANCHOR_MIN_GAP_MIN before the start: its 'history' price, else its 'book' mid (the
+              market while the call stood). None for a call with no publish time (a reconstruction).
+              Both sides are returned so the reader normalises the anchor exactly as the close.
+    Every lookup is one LIMIT-1 range scan of market_prices' key (match_key, market_kind, side,
+    source, observed_at), the source fixed in each; never a table scan. Grows per scored match
+    (<= 3 rows each), read once a refresh.
 
     SQL: WITH q AS (unnest(keys, pubs)) SELECT m.match_key, m.market_kind, m.team_a, m.team_b, start,
-    close a, close b, anchor FROM q JOIN market_map m (mapped, kind in kinds) LEFT JOIN LATERAL
-    (last history point before start, per side) LEFT JOIN LATERAL (first point in the anchor window)."""
+    close a, close b, anchor a, anchor b FROM q JOIN market_map m (mapped, kind in kinds) LEFT JOIN
+    LATERAL (last history point before start, per side) LEFT JOIN LATERAL (first history point in the
+    anchor window, per side) LEFT JOIN LATERAL (first book point in the anchor window, per side)."""
     calls = list(calls)
     if not calls:
         return {}
     start = "COALESCE(m.pm_start, m.match_start)"
-    close = ("LEFT JOIN LATERAL (SELECT p.price, p.observed_at FROM market_prices p WHERE p.match_key = m.match_key "
-             "AND p.market_kind = m.market_kind AND p.side = '{s}' AND p.source = 'history' "
+    key = "p.match_key = m.match_key AND p.market_kind = m.market_kind AND p.side = '{s}' AND p.source = '{src}' "
+    close = ("LEFT JOIN LATERAL (SELECT p.price, p.observed_at FROM market_prices p WHERE " + key +
              f"AND p.observed_at < {start} ORDER BY p.observed_at DESC LIMIT 1) c{{s}} ON TRUE ")
+    window = ("q.pub IS NOT NULL AND p.observed_at >= q.pub - make_interval(mins => %(lead)s) "
+              f"AND p.observed_at <= {start} - make_interval(mins => %(gap)s) ")
+    hist = ("LEFT JOIN LATERAL (SELECT p.price, p.observed_at FROM market_prices p WHERE " + key + "AND " + window +
+            "AND p.price IS NOT NULL ORDER BY p.observed_at LIMIT 1) h{s} ON TRUE ")
+    book = ("LEFT JOIN LATERAL (SELECT (p.best_bid + p.best_ask) / 2 AS price, p.observed_at FROM market_prices p "
+            "WHERE " + key + "AND " + window + "AND p.best_bid IS NOT NULL AND p.best_ask IS NOT NULL "
+            "ORDER BY p.observed_at LIMIT 1) k{s} ON TRUE ")
+    joins = "".join(close.format(s=sd, src="history") + hist.format(s=sd, src="history") + book.format(s=sd, src="book")
+                    for sd in ("a", "b"))
     sql = ("WITH q AS (SELECT * FROM unnest(%(keys)s::text[], %(pubs)s::timestamptz[]) AS t(match_key, pub)) "
            f"SELECT m.match_key, m.market_kind, m.team_a, m.team_b, {start}, ca.price, cb.price, ca.observed_at, "
-           "an.price, an.observed_at FROM q JOIN market_map m ON m.match_key = q.match_key AND m.status = 'mapped' "
-           "AND m.market_kind = ANY(%(kinds)s) "
-           + close.format(s="a") + close.format(s="b") +
-           "LEFT JOIN LATERAL (SELECT COALESCE(p.price, (p.best_bid + p.best_ask) / 2) AS price, p.observed_at "
-           "FROM market_prices p WHERE q.pub IS NOT NULL AND p.match_key = m.match_key "
-           "AND p.market_kind = m.market_kind AND p.side = 'a' "
-           "AND p.observed_at >= q.pub - make_interval(mins => %(lead)s) "
-           f"AND p.observed_at <= {start} - make_interval(mins => %(gap)s) "
-           "AND (p.price IS NOT NULL OR (p.best_bid IS NOT NULL AND p.best_ask IS NOT NULL)) "
-           "ORDER BY (p.source = 'history') DESC, p.observed_at LIMIT 1) an ON TRUE")
-    keys = ("team_a", "team_b", "start", "close_a", "close_b", "close_at", "anchor_a", "anchor_at")
+           "COALESCE(ha.price, ka.price), COALESCE(hb.price, kb.price), COALESCE(ha.observed_at, ka.observed_at) "
+           "FROM q JOIN market_map m ON m.match_key = q.match_key AND m.status = 'mapped' "
+           "AND m.market_kind = ANY(%(kinds)s) " + joins)
+    keys = ("team_a", "team_b", "start", "close_a", "close_b", "close_at", "anchor_a", "anchor_b", "anchor_at")
     with _session(conn) as c, c.cursor() as cur:
         cur.execute(sql, {"keys": [k for k, _ in calls], "pubs": [p for _, p in calls], "kinds": list(kinds),
                           "lead": LEDGER_ANCHOR_LEAD_MIN, "gap": LEDGER_ANCHOR_MIN_GAP_MIN})
@@ -1110,30 +1021,51 @@ EV_MOMENT_COLS = ("match_key", "moment", "observed_at", "side", "focus", "sit", 
                   "quality", "posted")
 
 
+RULES_COL = "rules_version"   # migration 0016; written and read only once it exists, so the engine can ship either side of it
+_HAS_COL = set()
+
+
+def _has_column(cur, table, col):
+    """Whether `table` has `col` in this schema. A yes is remembered; a no is asked again next time (a migration may
+    land while the engine runs). One catalog read, only on the engine's database cycle or an alert."""
+    if (table, col) in _HAS_COL:
+        return True
+    cur.execute("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
+                "AND table_name = %s AND column_name = %s", (table, col))
+    if cur.fetchone() is None:
+        return False
+    _HAS_COL.add((table, col))
+    return True
+
+
 def ev_moments_insert(rows, conn=None):
     """Insert ev_moments rows (dicts keyed by EV_MOMENT_COLS). A moment already stored for that match and side is
     skipped, so a restart repeats nothing. Insert-only. -> rows inserted.
 
     SQL: INSERT INTO ev_moments (<cols>) VALUES (...), ... ON CONFLICT DO NOTHING."""
-    cols = ", ".join(EV_MOMENT_COLS)
-    one = "(" + ", ".join(["%s"] * len(EV_MOMENT_COLS)) + ")"
     rows = list(rows)
     inserted = 0
     with _session(conn) as c, c.cursor() as cur:
+        names = EV_MOMENT_COLS + ((RULES_COL,) if rows and _has_column(cur, "ev_moments", RULES_COL) else ())
+        cols = ", ".join(names)
+        one = "(" + ", ".join(["%s"] * len(names)) + ")"
         for i in range(0, len(rows), MARKET_PRICE_BATCH):
             chunk = rows[i:i + MARKET_PRICE_BATCH]
             cur.execute(f"INSERT INTO ev_moments ({cols}) VALUES {', '.join([one] * len(chunk))} ON CONFLICT DO NOTHING",
-                        [r.get(k) for r in chunk for k in EV_MOMENT_COLS])
+                        [r.get(k) for r in chunk for k in names])
             inserted += cur.rowcount
     return inserted
 
 
 def edge_alert_insert(row, conn=None):
-    """Log one raised alert (migration 0006). Later only outcome / outcome_at are filled."""
+    """Log one raised alert (migration 0006; `rules_version` once migration 0016 is in). Later only outcome / outcome_at
+    are filled."""
     with _session(conn) as c, c.cursor() as cur:
-        cur.execute("INSERT INTO edge_alerts (alert_at, match_key, market_kind, side, model_prob, market_price, gap, rule) "
-                    "VALUES (%(alert_at)s, %(match_key)s, %(market_kind)s, %(side)s, %(model_prob)s, %(market_price)s, "
-                    "%(gap)s, %(rule)s) ON CONFLICT DO NOTHING", row)
+        rv = RULES_COL in row and _has_column(cur, "edge_alerts", RULES_COL)
+        cur.execute("INSERT INTO edge_alerts (alert_at, match_key, market_kind, side, model_prob, market_price, gap, rule"
+                    + (", rules_version" if rv else "") + ") VALUES (%(alert_at)s, %(match_key)s, %(market_kind)s, "
+                    "%(side)s, %(model_prob)s, %(market_price)s, %(gap)s, %(rule)s" + (", %(rules_version)s" if rv else "")
+                    + ") ON CONFLICT DO NOTHING", row)
 
 
 def edge_alerts_raised(days=30, conn=None):
@@ -1183,10 +1115,11 @@ def plays_inputs(conn=None):
             "AND p.market_kind = m.market_kind AND p.side = s.side AND p.source = '{src}' AND p.{v} IS NOT NULL {cond} "
             "ORDER BY p.observed_at DESC LIMIT 1) {name} ON TRUE ")
     with _session(conn) as c, c.cursor() as cur:
-        cur.execute(f"SELECT {', '.join(PLAY_ALERT_COLS)} FROM edge_alerts ORDER BY alert_at, alert_id")
-        alerts = [dict(zip(PLAY_ALERT_COLS, r)) for r in cur.fetchall()]
-        cur.execute(f"SELECT {mcols} FROM ev_moments ORDER BY observed_at, moment_id")
-        moments = [dict(zip(EV_MOMENT_COLS, r)) for r in cur.fetchall()]
+        rv = {t: RULES_COL if _has_column(cur, t, RULES_COL) else f"NULL AS {RULES_COL}" for t in ("edge_alerts", "ev_moments")}
+        cur.execute(f"SELECT {', '.join(PLAY_ALERT_COLS)}, {rv['edge_alerts']} FROM edge_alerts ORDER BY alert_at, alert_id")
+        alerts = [dict(zip(PLAY_ALERT_COLS + (RULES_COL,), r)) for r in cur.fetchall()]
+        cur.execute(f"SELECT {mcols}, {rv['ev_moments']} FROM ev_moments ORDER BY observed_at, moment_id")
+        moments = [dict(zip(EV_MOMENT_COLS + (RULES_COL,), r)) for r in cur.fetchall()]
         keys = sorted({(a["match_key"], a["market_kind"]) for a in alerts} | {(x["match_key"], "series") for x in moments})
         markets, prices = [], []
         if keys:

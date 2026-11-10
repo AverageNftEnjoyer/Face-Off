@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 """
-sim_build.py -- the matchup simulator's S/A-rated odds, never a prediction.
+sim_build.py -- the matchup simulator's odds: every tier, never a prediction.
 
-The simulator may show lower-tier results as labelled context, but every
-number it computes uses only S/A series from data/matches.json. The page shows
-no pick, and a pair with a real upcoming match shows that match's official
-call instead.
+The simulator (any two teams, picked by the visitor) shows what the engine
+says with all of our data: S/A series plus B-tier and qualifier series
+(data/matches_lower.json). The official plane stays S/A only: published
+picks, the prediction ledger, rankings and stats never read these files
+(checks/context_wall.py, ADR-001 amendment 1). The page shows no pick for a
+simulation, only odds, and a pair with a real upcoming match shows that
+match's official call instead.
 
-HISTORY: the same S/A-only rated history as the champion, dated strictly
-before the site's day (the bundle's as_of).
+HISTORY: backtest.History with all_tier on and lower_w = SIM_LOWER_W: a
+lower-tier series moves Elo at that weight (the best variant of the
+2026-10-13 / 2026-10-22 re-tests) and counts as games (form, maps, h2h,
+volatility) and veto evidence; the map pool stays the S/A one. Everything
+dated before the site's day (the bundle's as_of).
 
 TEAMS: every team in the site's matchup grid (DATA.teams[t].cmp), plus any
-team with at least SIM_MIN_SERIES rated S/A series in the last SIM_DAYS.
+team with at least SIM_MIN_SERIES series (all tiers) in the last SIM_DAYS.
 
   OUT_DIR/sim/index.json         {v, asof, w, teams: [{n, s, elo, site, f}]}
                                  f = last five series of every tier, newest
@@ -45,7 +51,7 @@ import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
 import events as E  # noqa: E402
 import predictor as pr  # noqa: E402
 
-SIM_LOWER_W = 0.0
+SIM_LOWER_W = 0.25
 SIM_DAYS = 180
 SIM_MIN_SERIES = 20
 SIM_CHECK_TEAMS = 3
@@ -59,14 +65,14 @@ _CAL = CAL.IDENTITY   # the calibration version in force, as the page's own call
 
 def history(as_of):
     h = bt.History()
-    h.lower_w = SIM_LOWER_W
+    h.lower_w, h.lower_mode, h.all_tier = SIM_LOWER_W, "elo", True   # every series moves both sides
     return bt.Replay(bt.load_matches(), bt.read_lower(), history=h).until(as_of)
 
 
-def team_list(site_teams, top, as_of):
-    """Site matchup teams plus rated-plane regulars: [(name, on_site)]."""
+def team_list(site_teams, top, lower, as_of):
+    """Site matchup teams plus the regulars of every tier: [(name, on_site)]."""
     since = (as_of - timedelta(days=SIM_DAYS)).isoformat()
-    n = Counter(t for m in top if since <= m["date"] < as_of.isoformat()
+    n = Counter(t for m in top + lower if since <= m["date"] < as_of.isoformat()
                 for t in (m["team_a"], m["team_b"]))
     site = {t for t, r in site_teams.items() if r.get("cmp")}
     extra = {t for t, k in n.items() if k >= SIM_MIN_SERIES}
@@ -110,7 +116,7 @@ def build(out_dir, check=False):
     bv.VMAPS[:] = bundle["data"]["vmaps"]
     top, lower = bt.load_matches(), bt.read_lower()
     _H = history(_ASOF)
-    _TEAMS = [(t, s) for t, s in team_list(bundle["data"]["teams"], top, _ASOF) if _H.games.get(t)]
+    _TEAMS = [(t, s) for t, s in team_list(bundle["data"]["teams"], top, lower, _ASOF) if _H.games.get(t)]
     todo = [t for t, _ in _TEAMS][:SIM_CHECK_TEAMS] if check else [t for t, _ in _TEAMS]
     d = os.path.join(out_dir, "sim", "teams")
     os.makedirs(d, exist_ok=True)
@@ -153,7 +159,7 @@ def main(argv=None):
     if len(args) != 1:
         raise SystemExit(__doc__.strip().splitlines()[-2])
     n, files, pairs = build(args[0], check="--check" in argv)
-    print(f"simulator: {n} teams, {files} team files, {pairs} matchups (S/A-rated; lower weight {SIM_LOWER_W})"
+    print(f"simulator: {n} teams, {files} team files, {pairs} matchups (all tiers, lower weight {SIM_LOWER_W})"
           + (" [check]" if "--check" in argv else ""))
     return 0
 

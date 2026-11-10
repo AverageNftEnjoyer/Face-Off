@@ -2,6 +2,9 @@
 
 Date: 2026-11-09. Decision: ADR-001 amendment 4.
 
+**Reversed 2026-11-10 (ADR-001 amendment 5, owner's decision):** the 0.25 lower-tier Elo
+weight is back. This page is kept as the measured cost of weight zero.
+
 ## Decision
 
 `data/matches.json` (S/A series) is again the sole input to champion Elo, the

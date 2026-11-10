@@ -223,6 +223,10 @@ The report covers scored entries, backfilled ones included, in three windows
 by match date, up to the report's day: last 30 days, last 90 days, and all
 time.
 
+The report is data only: the site does not show it (the Stats page's Ledger tab,
+which read a slimmed copy `rec/<v>/ledger.json`, was removed on 2026-11-10 by the
+owner's decision). The refresh still writes it and `ledger/ledger_cc.py` still reads it.
+
 - **origins:** `n_live`, `n_published`, `n_reconstructed`, the window's
   entries by origin.
 
@@ -258,9 +262,10 @@ time.
   - `vs_close`: on the side the call rates above the close, won minus that
     price (points), its total and its worst fall in units, by tier and market
     favourite / underdog;
-  - `clv`: on the side the call rates above the price while it stood (side
-    a's first point from 15 minutes before `published_at` to 1 hour before the
-    start; live and published entries only, a reconstruction has no publish
+  - `clv`: on the side the call rates above the price while it stood (each
+    side's first point from 15 minutes before `published_at` to 1 hour before
+    the start, its history price else its book mid, the pair normalised like
+    the close; live and published entries only, a reconstruction has no publish
     time), the closing price minus that price, in points; `beat_share` = the
     close moved to the call; by tier and market favourite / underdog at that
     price.

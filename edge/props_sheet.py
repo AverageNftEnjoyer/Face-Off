@@ -44,7 +44,13 @@ THE NUMBERS (per outcome)
   outcome of the market is pasted.  no-vig   implied scaled to sum to 1 (proportional); with one side pasted, the
   raw implied stands in.  edge   model - no-vig.  EV/$1   model x decimal - 1.
   limit     the worst price at which EV/$1 still clears the market type's safety margin: decimal (1 + margin) / model.
-  rating    green: the offered price is at or better than the limit. amber: EV > 0 but inside the margin. red: EV <= 0.
+  rating    Green (key green): the offered price is at or better than the limit. Monitor (amber): EV > 0 but inside the
+            margin. Pass (red): EV <= 0. The log and --json keep the keys; "word" is the shown label.
+  stake backtest   each market's one-line verdict from docs/research/props-stake-backtest-2026-11-10.md (ratings
+            unchanged). The one spot that held, BO3 under 2.5 maps (SPOT_UNDER25): its limit is 1 / ((p - 0.06) x 1.082),
+            p = props_series' 2-0-either-way chance, Stake's margin 8.2%; at or above it the under is the spot, rated
+            Monitor, never Green until the forward log (edge/props_oddslog.py) supports it; the close-match condition
+            (book favourite under 60%, Stake's default 1.85 / 1.85) is shown as context, with the correlation note.
   stake     the engine's stake guide (engine/live_ev.stake), as a share of a bank: green 1/4 Kelly at the midpoint of
             the model and its low end (model / (1 + margin)), capped at 1%; amber the smallest of 1/8 Kelly, 0.5% and a
             loss budget; red 0; under +2 points 0. A guide, not advice.
@@ -91,25 +97,34 @@ BUNDLE_PATH = os.path.join(paths.VIEWER, "data-bundle.json")
 ALIASES_PATH = os.path.join(paths.DATA, "team_aliases.json")
 LOG_PATH = os.path.join(paths.ROOT, ".claude", "props", "props_log.jsonl")
 
-# --- the safety margins: EV per $1 a line must clear for green, by market type --------------------------------------
-# Wider where the model is less tested or the outcome noisier. None of these is fitted; each is a starting guess to be
-# replaced by what the log's settled lines show (outcome minus price by type). Multiplied by RELIABILITY below.
-SAFETY = {
-    "winner":         .03,   # series winner: the published model, walk-forward tested and scored by the ledger
-    "map_winner":     .05,   # one map: veto + map ratings; tested less than the series and noisier
-    "total_maps":     .05,   # from the scoreline (map chances treated as the model links them); not scored on its own
-    "map_handicap":   .05,   # series +/-1.5 maps: same scoreline as total maps
-    "correct_score":  .08,   # one cell of the scoreline: small chances, small errors cost a lot of EV
-    "round_handicap": .08,   # round margins: newer model, untested against results
-    "total_rounds":   .08,   # round totals: newer model, untested; overtime makes the tails fat
-    "reg_1x2":        .10,   # regulation draw (12-12): a rare outcome the model has never been scored on
-    "pistol":         .10,   # pistol rounds: close to a coin flip, the model knows little beyond team strength
-    "winner_total":   .12,   # map winner & total rounds: a joint outcome, two untested pieces multiplied
-}
-DEFAULT_SAFETY = .10
+# --- the safety margins and the rating rule: model/price_rules.py (SAFETY, DEFAULT_SAFETY, RELIABILITY, safety_for,
+# rate, ev_per_dollar), one implementation shared with the simulator (model/sim.py card); imported back here.
+from price_rules import SAFETY, DEFAULT_SAFETY, RELIABILITY, ev_per_dollar, safety_for, rate  # noqa: E402,F401
 BIG_EDGE = .10   # model minus no-vig at or past this: the row is marked "check" (rating unchanged; nothing is dropped)
-# The match's reliability letter (prediction "reliability": H / M / L, from data depth): thinner data, wider margin.
-RELIABILITY = {"H": 1.0, "M": 1.25, "L": 1.5}
+
+# The words a reader sees for the internal ratings (owner, 2026-11-10; the site's MK_WORD and engine/live_alerts.WORD
+# say the same): green stays Green, amber is Monitor, red is Pass. Keys in the log and --json stay green/amber/red.
+WORD = {"green": "Green", "amber": "Monitor", "red": "Pass"}
+
+# --- the Stake backtest (docs/research/props-stake-backtest-2026-11-10.md) ------------------------------------------
+# The spot rule (STAKE_MARGIN, SPOT_UNDER25, its limit and its amber / Monitor cap) is model/price_rules.py's, shared
+# with the simulator's card (model/sim.py); imported back here.
+from price_rules import STAKE_MARGIN, SPOT_UNDER25, spot_limit, is_spot_market, spot_rating  # noqa: E402,F401
+# One line per market type: what the Stake backtest found (same doc). Ratings are unchanged by these notes.
+STAKE_VERDICT = {
+    "winner":         "failed in holdout: Stake's close beat us at every gap (-6 to -13%)",
+    "map_winner":     "failed in holdout (-6% at a 2-point gap, -2% at 8)",
+    "total_maps":     "BO3 under 2.5 is the one spot that held (see below); the over and BO5 lines: untested alone",
+    "map_handicap":   "failed in holdout (-11 to -14%); favourite -1.5 is the under 2.5 bet again",
+    "correct_score":  "watch: +13% [-18, +47] on 80 plays, holdout mixed; Stake's margin here is ~18%",
+    "round_handicap": "watch: underdog + rounds at Stake's OPEN only (holdout +12% [-5, +33], 8 fixtures); "
+                      "nothing held at the close",
+    "total_rounds":   "failed in holdout (-1 to -3%)",
+    "reg_1x2":        "untested (Stake's overtime market: no edge, -4%)",
+    "pistol":         "untested: no round results to settle on",
+    "winner_total":   "untested",
+}
+
 
 KIND_LABEL = {"winner": "Series winner", "map_winner": "Map winner", "total_maps": "Total maps",
               "map_handicap": "Map handicap", "correct_score": "Correct score", "round_handicap": "Round handicap",
@@ -148,10 +163,6 @@ def fmt_american(d):
         return "  n/a"
     a = round(a)
     return f"+{a}" if a > 0 else str(a)
-
-
-def ev_per_dollar(p, d):
-    return p * d - 1
 
 
 def devig(implied):
@@ -757,19 +768,6 @@ def _price(tok):
     raise ValueError(f"not a price: {tok}")
 
 
-# --- rating ------------------------------------------------------------------------------------------------------------
-def safety_for(kind, match):
-    return SAFETY.get(kind, DEFAULT_SAFETY) * RELIABILITY.get((match.get("reliability") or "M")[:1], 1.25)
-
-
-def rate(p, d, margin):
-    """(EV/$1, limit decimal, word, low end)."""
-    ev = ev_per_dollar(p, d)
-    lim = (1 + margin) / p if p > 0 else None
-    word = "green" if lim and d >= lim - 1e-9 else "amber" if ev > 0 else "red"
-    return ev, lim, word, p / (1 + margin)
-
-
 def evaluate(match, bundle, parsed, book):
     """Rows for one parsed line: each selection with the book's and the model's numbers."""
     kind, mp = parsed["kind"], parsed["map"]
@@ -798,8 +796,25 @@ def evaluate(match, bundle, parsed, book):
                 ev, lim, word, low = rate(p, d, m)
                 r.update(model=p, edge=p - q, ev=ev, limit_decimal=lim, limit=fmt_american(lim), rating=word,
                          stake=stake_share(word, d, p, low), fav=q >= .5)
+                if is_spot_market(kind, L, match["best_of"]):
+                    _apply_spot(r, o, p, d, low, probs)
+            r["word"] = WORD.get(r["rating"], r["rating"])
             rows.append(r)
     return rows
+
+
+def _apply_spot(r, o, p, d, low, probs, rule=SPOT_UNDER25):
+    """The BO3 under 2.5 rule on one total-maps row (price_rules.spot_rating): the under's limit is the spot's, at or
+    above it the row is the spot and rated amber (Monitor), never green; below it the usual rating, capped at amber.
+    The over keeps its rating; both rows carry the spot's numbers for context."""
+    x = spot_rating(o, r["rating"], d, probs, rule)
+    lim = x["spot_limit"]
+    r.update(spot_p=x["spot_p"], spot_limit=lim, spot_limit_american=fmt_american(lim) if lim else None, spot=x["spot"])
+    if o != rule["outcome"]:
+        return
+    r["limit_decimal"], r["limit"] = lim, fmt_american(lim) if lim else "  n/a"
+    r["rating"] = x["rating"]
+    r["stake"] = stake_share(r["rating"], d, p, low)
 
 
 # --- correlation -------------------------------------------------------------------------------------------------------
@@ -921,12 +936,67 @@ def fair_prices(match, bundle, book, show_all=False):
     missing = [KIND_LABEL[k] for k in KIND_LABEL if k not in have]
     if missing:
         print("  no model: " + ", ".join(missing))
+    sp = keys.get(market_key(SPOT_UNDER25["kind"], 0, SPOT_UNDER25["line"]))
+    if bo == SPOT_UNDER25["best_of"] and sp and sp[0].get("under") is not None:
+        lim = spot_limit(sp[0]["under"])
+        print(f"  {SPOT_UNDER25['label']}: our 2-0 either way {sp[0]['under'] * 100:.1f}% -> take the under at "
+              + (f"{lim:.2f} ({fmt_american(lim).strip()}) or better" if lim else "no price (chance under the gap)"))
+
+
+# --- the Stake spot ----------------------------------------------------------------------------------------------------
+def close_context(match, rows, rule=SPOT_UNDER25):
+    """The close-match condition as context: (text, close?). The book's own winner line when one was pasted (its
+    no-vig favourite under rule["close_fav"]), else the book's totals line at its default price for close matches
+    (Stake posts 1.85 / 1.85), else the model's favourite."""
+    win = [r for r in rows if r["kind"] == "winner" and r.get("novig_full")]
+    if win:
+        fav = max(r["novig"] for r in win)
+        return (f"book's favourite {fav * 100:.0f}% no-vig "
+                + ("(< 60%: a close match, the cell that returned +15.6% [+3.5, +27.2] on 179 plays)"
+                   if fav < rule["close_fav"] else "(60%+: not the close-match cell)"), fav < rule["close_fav"])
+    tot = [r for r in rows if is_spot_market(r["kind"], r["line"], match["best_of"], rule)]
+    if len(tot) == 2 and all(abs(r["decimal"] - rule["default_price"]) <= 0.05 for r in tot):
+        return ("no winner line pasted; the totals line sits at Stake's close-match default "
+                f"{rule['default_price']:.2f} / {rule['default_price']:.2f}: likely a close match", True)
+    pa = match.get("p_a")
+    if pa is None:
+        return "no winner line pasted: paste the book's winner line to check the close-match cell", None
+    fav = max(pa, 1 - pa)
+    return (f"no winner line pasted; the model's favourite is {fav * 100:.0f}% "
+            + ("(under 60%)" if fav < rule["close_fav"] else "(60%+: probably not the close-match cell)"),
+            fav < rule["close_fav"])
+
+
+def print_spot(match, rows, rule=SPOT_UNDER25):
+    """The BO3 under 2.5 block: the rule, the limit, whether the pasted price is the spot, the close-match context and
+    the correlation note."""
+    under = [r for r in rows if is_spot_market(r["kind"], r["line"], match["best_of"], rule)
+             and r["outcome"] == rule["outcome"] and r.get("model") is not None]
+    if not under:
+        return
+    r = under[0]
+    print(f"\n{rule['label']}")
+    lim = r.get("spot_limit")
+    print(f"  rule: our 2-0 either way {r['spot_p'] * 100:.1f}% must beat Stake's no-vig by {rule['gap'] * 100:.0f} "
+          f"points at Stake's {rule['margin'] * 100:.1f}% margin -> limit "
+          + (f"{lim:.2f} ({fmt_american(lim).strip()})" if lim else "none (our chance is under the gap)"))
+    if r.get("spot"):
+        print(f"  price {r['decimal']:.2f} is at or above the limit: THE SPOT, rated {WORD[rule['rating']]} "
+              f"(never {WORD['green']} until the forward log supports it); EV at this price {r['ev'] * 100:+.1f}% on "
+              "our chance")
+    else:
+        print(f"  price {r['decimal']:.2f} is below the limit: not the spot (rated {r['word']} on the usual rule, "
+              f"capped at {WORD['amber']})")
+    text, _close = close_context(match, rows, rule)
+    print(f"  close match: {text}")
+    print("  correlation: under 2.5, the favourite -1.5 and the favourite 2-0 are the same bet (a sweep). "
+          "Stake at most one of them; never stack.")
 
 
 def print_rows(match, rows, parsed_lines, errors):
     print("\nBOOK LINES   (no-vig: the book's chance with its margin removed; limit: the worst price worth taking)")
     hdr = (f"  {'pick':<34} {'price':>6} {'impl':>6} {'margin':>6} {'no-vig':>6} {'model':>6} {'edge':>7} "
-           f"{'EV/$1':>7} {'limit':>6}  {'rating':<6} {'stake':>6}")
+           f"{'EV/$1':>7} {'limit':>6}  {'rating':<7} {'stake':>6}")
     print(hdr)
     last = None
     for r in rows:
@@ -934,6 +1004,8 @@ def print_rows(match, rows, parsed_lines, errors):
             last = r["text"]
             print(f"  -- {KIND_LABEL[r['kind']]}{' map ' + str(r['map']) if r['map'] else ''}: {last}"
                   + (f"   [safety {r['safety'] * 100:.1f}%, model: {r['source']}]" if r.get("source") else ""))
+            if STAKE_VERDICT.get(r["kind"]):
+                print(f"     stake backtest: {STAKE_VERDICT[r['kind']]}")
             for w in r.get("warn") or []:
                 print(f"     ! {w}")
         mg = "" if r["margin"] is None else f"{r['margin'] * 100:5.1f}%"
@@ -944,8 +1016,8 @@ def print_rows(match, rows, parsed_lines, errors):
             continue
         st = f"{r['stake'] * 100:.2f}%" if r.get("stake") else "0"
         print(f"  {r['pick']:<34} {r['american']:>6} {_pct(r['implied'])} {mg:>6} {nv:>6} {_pct(r['model'])} "
-              f"{_pct(r['edge'], True)} {r['ev']:+7.3f} {r['limit']:>6}  {r['rating']:<6} {st:>6}"
-              + ("  check" if abs(r["edge"]) >= BIG_EDGE else ""))
+              f"{_pct(r['edge'], True)} {r['ev']:+7.3f} {r['limit']:>6}  {r['word']:<7} {st:>6}"
+              + ("  SPOT" if r.get("spot") else "") + ("  check" if abs(r["edge"]) >= BIG_EDGE else ""))
     for e in errors:
         print(f"  !! could not read: {e}")
     if any(r.get("edge") is not None and abs(r["edge"]) >= BIG_EDGE for r in rows):
@@ -962,12 +1034,13 @@ def print_rows(match, rows, parsed_lines, errors):
             print(f"  on {name[s]}: " + "; ".join(r["pick"] + (" (loosely: a close map)" if r["kind"] in (
                 "total_rounds", "reg_1x2") and r["outcome"] in ("over", "under", "draw") else "") for r in g)
                   + (f"   -> stake the group at most {big * 100:.2f}% in all" if big else "   -> no stake in the guide"))
+    print_spot(match, rows)
     rated = [r for r in rows if r.get("model") is not None]
     if rated:
         c = {w: sum(r["rating"] == w for r in rated) for w in ("green", "amber", "red")}
         dog = [r for r in rated if not r["fav"] and r["ev"] > 0]
-        print(f"\nsummary: {c['green']} green, {c['amber']} amber, {c['red']} red; positive EV on underdogs: "
-              f"{len(dog)}, on favourites: {sum(1 for r in rated if r['fav'] and r['ev'] > 0)}")
+        print(f"\nsummary: {c['green']} {WORD['green']}, {c['amber']} {WORD['amber']}, {c['red']} {WORD['red']}; "
+              f"positive EV on underdogs: {len(dog)}, on favourites: {sum(1 for r in rated if r['fav'] and r['ev'] > 0)}")
     print("Gaps in markets, do your own research. Untested model, a guide only; the stake is a share of a bank.")
 
 

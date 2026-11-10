@@ -20,6 +20,7 @@ serves the result, so the page and the alerts cannot disagree. Reads one table, 
 Growth: the table is one row per situation, fixed; a rating is computed per match and side, from memory, never stored
 except at the fixed moments of ev_moments (live_state). Stdlib only.
 """
+import hashlib
 import json
 import math
 import os
@@ -51,6 +52,31 @@ def load_table(path=None):
         return t if isinstance(t, dict) and isinstance(t.get("sits"), dict) and t.get("table_version") else None
     except (OSError, ValueError):
         return None
+
+
+def bar(t):
+    """The +points bar an amber needs to post (the table's `min_points`, written by a refit; else MIN_POINTS)."""
+    try:
+        return float(t["min_points"]) if t and t.get("min_points") is not None else MIN_POINTS
+    except (TypeError, ValueError):
+        return MIN_POINTS
+
+
+def thresholds(t):
+    """Every threshold that decides a rating or a post, as the rules version hashes them."""
+    t = t or {}
+    return {"z": t.get("z", Z), "min_ask": t.get("min_ask", MIN_ASK), "max_ask": t.get("max_ask", MAX_ASK),
+            "fee_rate": t.get("fee_rate", FEE_RATE), "min_points": bar(t), "max_spread": MAX_SPREAD,
+            "min_depth": MIN_DEPTH}
+
+
+def rules_version(t):
+    """The rules in force: '<table_version>+<8 hex of the thresholds>' (ev_moments / edge_alerts.rules_version, the
+    plays record's splits, ledger/ev_refit.py). None without a table."""
+    if not t or not t.get("table_version"):
+        return None
+    h = hashlib.sha256(json.dumps(thresholds(t), sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:8]
+    return f"{t['table_version']}+{h}"
 
 
 def logit(p):
@@ -186,7 +212,7 @@ def stake(word, net, est, low):
     quarter Kelly at the midpoint of the estimate and the low end, at most GREEN_CAP (owner: green is earned on price);
     amber the smallest of an eighth Kelly, AMBER_CAP and the stake whose expected loss at the low end is LOSS_BUDGET.
     Under MIN_STAKE: 0. The research's day caps (3% amber, 8% in all) span matches, so the page states them instead."""
-    if word not in ("green", "amber") or est - net < MIN_POINTS or net >= 1:
+    if word not in ("green", "amber") or est - net < MIN_POINTS or net >= 1:   # the stake guide keeps the owner's bar
         return 0.0
     if word == "green":
         s = min(.25 * ((est + low) / 2 - net) / (1 - net), GREEN_CAP)
@@ -269,7 +295,7 @@ def _rate_side(t, sit, label, r, side, q):
 
 def _all_red(t, sit, label, focus, reason):
     return {"sit": sit, "label": label, "focus": focus, "table_version": t.get("table_version") if t else None,
-            "a": _block("red", reason), "b": _block("red", reason), "detail": {"a": {}, "b": {}}}
+            "rules_version": rules_version(t), "a": _block("red", reason), "b": _block("red", reason), "detail": {"a": {}, "b": {}}}
 
 
 def _rate(t, state, bo, closed, qa, qb, focus, case, call):
@@ -296,7 +322,8 @@ def _rate(t, state, bo, closed, qa, qb, focus, case, call):
         r = {"B": case.get("baseline"), "dog": bool(case.get("dog"))}
     if sit is not None and sit not in t["sits"]:
         sit = None
-    out = {"sit": sit or "market", "label": label, "focus": focus, "table_version": t["table_version"], "detail": {}}
+    out = {"sit": sit or "market", "label": label, "focus": focus, "table_version": t["table_version"],
+           "rules_version": rules_version(t), "detail": {}}
     for me, q in (("a", qa), ("b", qb)):
         role = "focus" if me == focus else "other"
         out[me], out["detail"][me] = _rate_side(t, sit, label, r, role, q)

@@ -23,6 +23,7 @@ and list them here.
 - [plan.md](live-edge/plan.md): the master plan, sub-prompts A to K
 - [a-beta-gating.md](live-edge/a-beta-gating.md): A, beta keys and the `#beta` page (done, live)
 - [b-market-mapping.md](live-edge/b-market-mapping.md): B, Polymarket markets mapped to Faceoff matches (done, merged)
+- [plays-record.md](live-edge/plays-record.md): the graded plays record (Stats > Plays), its training rows and the rules learning-loop design
 - [c-market-recording.md](live-edge/c-market-recording.md): C, every mapped market's books and closing window recorded in Neon (built, awaiting push)
 - [d-engine.md](live-edge/d-engine.md): D/E, the always-on live engine on AWS Lightsail (design, request budget, Neon cost, deploy steps)
 - [g-market-tab.md](live-edge/g-market-tab.md): G (amended 2026-11-02), the public Market tab on a matchup
@@ -36,6 +37,7 @@ and list them here.
 - [props-series-maps-2026-11-09.md](research/props-series-maps-2026-11-09.md): series and map sub-markets (totals, handicaps, exact score, map winners) priced from the model and backtested; maps in a series are not independent (2-0s ~5 pts more common), the one amber case; team-strength markets red
 - [props-rounds-2026-11-09.md](research/props-rounds-2026-11-09.md): round-level sub-markets per map (totals, round handicaps, OT, regulation 1x2, first half, winner & total, series rounds) from the empirical score distribution at the map chance; walk-forward on 3,975 S/A maps: totals are base rates, team tendencies add nothing, the first half is far less one-sided than the map (only green: the map underdog's half, at a price); real clash.gg prices unknown
 - [props-round-data-sources-2026-11-09.md](research/props-round-data-sources-2026-11-09.md): round-by-round CS2 sources for pistol / round props (Liquipedia, PandaScore, GRID, ESL ProDB, bo3.gg, demos, Valve and others), with terms, a sample match and a modelling estimate; research only, two emails for Jack
+- [props-stake-backtest-2026-11-10.md](research/props-stake-backtest-2026-11-10.md): series, map and round props backtested against Stake's real closing prices (OddsPapi history, 636 S/A fixtures, rounds only from 2026-10-09): Stake is as sharp as Pinnacle on winners and handicaps (model red); BO3 under 2.5 maps beats Stake in both periods (amber, +13% at a 6-pt gap, holdout CI includes zero); pistols untestable
 - [engine-overhaul-2026-10-14.md](research/engine-overhaul-2026-10-14.md): 14 candidates tested against Elo-only; none passed (closed)
 - [stage4-preflight-2026-10-25.md](research/stage4-preflight-2026-10-25.md): Stage 4 forward features, stopped at preflight (closed)
 - [top-tier-sharpening-2026-10-26.md](research/top-tier-sharpening-2026-10-26.md): sharpening Elo for top-20 pairs, pre-registered; failed (closed)
@@ -48,8 +50,7 @@ and list them here.
 - [map-markets-and-lower-tiers-2026-10-26.md](research/map-markets-and-lower-tiers-2026-10-26.md): map 1 markets add ~79 S/A comparisons a month and the market wins there too; no lower-tier calls exist to compare (ADR-001)
 - [rotobot-gap-plan-2026-11-09.md](research/rotobot-gap-plan-2026-11-09.md): the RotoBot research checked item by item against Faceoff: what exists, what is missing, the plan (P1 correlated maps in the published series scores, CLV in the ledger, publish the record; P2 a round-level simulator, sim cards, rating uncertainty, veto) and the owner's decisions
 - [rotobot-model-research-2026-11-09.md](research/rotobot-model-research-2026-11-09.md): RotoBot (NFL sims) dissected and mapped to CS2: model vs de-vigged fair price, closed form plus a Monte Carlo cross-check that must agree, per-map Bayesian shrinkage, the veto, calibration and CLV; with the three calculators at their default inputs (converted from the owner's HTML)
-- [sim-validation-2026-11-09.md](research/sim-validation-2026-11-09.md): BO3 challenger gate review; coverage waterfall, veto ablation, and the shadow total-20 gate's paired validation
-- [rated-plane-correction-2026-11-09.md](research/rated-plane-correction-2026-11-09.md): impact and validation of restoring S/A-only Elo under ADR-001 amendment 4
+- [rated-plane-correction-2026-11-09.md](research/rated-plane-correction-2026-11-09.md): impact and validation of restoring S/A-only Elo under ADR-001 amendment 4 (reversed 2026-11-10 by amendment 5: B-tier back at 1/4)
 - [market-situational-mispricing-2026-11-02.md](research/market-situational-mispricing-2026-11-02.md): where Polymarket's CS2 closing price misses, by stage, finals / third place, team, price band, best-of, volume, tier and region (10,956 settled series, market-only, discovery / holdout split); stage, teams and best-of show nothing; favourites at 0.80-0.90 win ~3.4 points over price in both halves; own-volume slices are biased (upsets draw volume); forward tests S1 and S2 pre-registered 2026-11-02, fixed by SHA-256; region and Swiss records blocked pending Liquipedia / Neon
 
 **Architecture** (`architecture/`)
@@ -63,8 +64,7 @@ and list them here.
 - [adr-l5-recalibration.md](architecture/adr-l5-recalibration.md): rolling recalibration (Stage 2)
 - [adr-l6-champion-challenger.md](architecture/adr-l6-champion-challenger.md): champion / challenger (Stage 3)
 - [prediction-ledger.md](architecture/prediction-ledger.md): the ledger contract (Stage 1)
-- [sim-challenger.md](architecture/sim-challenger.md): rated-plane BO3 Monte Carlo challenger, output contract, append-only result store, validation and deferred refresh wiring
-- [sim-result.schema.json](architecture/sim-result.schema.json): formal JSON Schema for eligible and insufficient-data simulation outputs
+- [simulator.md](architecture/simulator.md): the match simulator (rotobot plan A2): one 10,000-run Monte Carlo of the published call, every market from one run, the closed-form cross-check, the C1 card numbers and the typical series; what replaced the removed BO3 challenger and why
 - [context-plane-design.md](architecture/context-plane-design.md): context plane design
 - [context-site-contract.md](architecture/context-site-contract.md): context data for the site
 - [verification.md](architecture/verification.md): context plane verification (V1 to V4)

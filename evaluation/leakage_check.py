@@ -576,8 +576,7 @@ def main(argv=None):
     print(f"veto_dist: {len(v_fail)} differing distributions on {len(test_days)} days; exclusion canary "
           f"changed a mask on {excl_caught} days")
 
-    # 7. lower-tier candidate path: switch on its research weight, then
-    # scramble / truncate from day D on
+    # 7. lower-tier series (Elo data): scramble / truncate them from day D on
     w_low = bt.LOWER_TIER_ELO_WEIGHT or bt.LOWER_TIER_CANDIDATE_WEIGHT
     low_all = bt.read_lower()
     l_fail, l_days, l_sees, l_caught = check_lower(matches, low_all, test_days, w_low)

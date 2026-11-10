@@ -49,6 +49,7 @@ import events as E  # noqa: E402
 import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
 import notes_data as ND  # noqa: E402  (the page's copy of the matchup notes)
 import predictor as pr  # noqa: E402
+import sim as SIM  # noqa: E402  (the published score split: sim.published_split, one engine with the simulator)
 import ledger_contract as LC  # noqa: E402  (match_key: the identity market_map is keyed by)
 import lineup_features as LF  # noqa: E402  (data/lineups.json reader)
 import roster_flags as RF  # noqa: E402
@@ -437,8 +438,11 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
 
     `cal` is the calibration version in force (model/calibration.py): the
     series win chances (p, pf) and their bands are its map of the engine's raw
-    values, and each side's scorelines are rescaled to that side's mapped
-    chance. Per-map chances stay raw. The identity map changes nothing.
+    values, and the scorelines are re-solved at the mapped chance on the point
+    veto's maps with the shared match-day shock (sim.published_split, the
+    simulator's and props pricer's math; owner 2026-11-10), so the page's split
+    and a simulated card always match. Per-map chances stay raw. The identity
+    map changes nothing.
     """
     s = r["series_probs_exact"]
     fac = {f["factor"]: f["marginal_pp"] for f in r["factor_breakdown"]}
@@ -447,7 +451,14 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
     p, s, s5 = r["p_a_exact"], [s["p_2_0"], s["p_2_1"], s["p_1_2"], s["p_0_2"]], None
     if bo == 5:
         s5 = [r["series_probs_bo5_exact"][k] for k in pr.BO5_KEYS]
-    if not cal["identity"]:
+    if not cal["identity"] and SIM.split_resolves(r):
+        # one engine (owner, 2026-11-10): the score split is re-solved at the published (calibrated) chance on the
+        # point veto's maps with the shared shock, the simulator's and the props pricer's own math (sim.published_split)
+        s = SIM.published_split(r["map_probs_exact"], m(p))
+        if s5:
+            s5 = SIM.published_split((v5 or {}).get("map_probs_exact") or [r["map_prob_bo5_exact"]] * 5,
+                                     m(r["p_a_bo5_exact"]))
+    elif not cal["identity"]:
         s = _rescale(s[:2], p, m(p)) + _rescale(s[2:], 1 - p, 1 - m(p))
         if s5:
             p5 = r["p_a_bo5_exact"]
@@ -1400,44 +1411,6 @@ def vd_shards(data, out_dir):
     return st
 
 
-REC_DIR = "rec"   # the prediction ledger's record for the Stats page's Ledger tab, next to the page
-LEDGER_METRICS = LC.METRICS_PATH   # data/ledger_metrics.json
-REC_KEEP = ("model", "calibration", "origins", "live", "runs", "market")
-REC_MAX_NAMES = 50   # coverage lists (series with no entry) kept by name, newest first; the count is always whole
-
-
-def record_file(data, out_dir, path=None):
-    """The ledger's metrics report (data/ledger_metrics.json, ledger/ledger_metrics.py) as one lazy file
-    rec/<v>/ledger.json for the Stats page's Ledger tab (template recLedger), which only that tab reads,
-    after a click. DATA.recix = {"v"}; null when the report is missing or unreadable (the tab then shows
-    its no-data state). Kept: as_of, the versions, status, coverage (names capped at REC_MAX_NAMES), and
-    per window model, calibration, origins, live, runs, market; the champion / challenger section and the
-    baseline's details stay in the repo. Growth: fixed (three windows x fixed buckets and market kinds);
-    only the coverage name lists could grow, and they are capped. ~10-50 KB. Changes no value."""
-    try:
-        with open(path or LEDGER_METRICS, encoding="utf-8") as f:
-            doc = json.load(f)
-        wins = doc["windows"]
-    except (OSError, ValueError, KeyError, TypeError):
-        print("ledger record: no readable ledger_metrics.json, the Stats page's Ledger tab shows its no-data state")
-        data["recix"] = None
-        return None
-    cov = dict(doc.get("coverage") or {})
-    for k in ("defects", "unscored"):
-        if isinstance(cov.get(k), list):
-            cov[k + "_n"], cov[k] = len(cov[k]), sorted(cov[k], reverse=True)[:REC_MAX_NAMES]
-    if isinstance(cov.get("backfill"), dict):
-        bf = dict(cov["backfill"])
-        bf["gaps_n"], bf["gaps"] = len(bf.get("gaps") or []), sorted(bf.get("gaps") or [], reverse=True)[:REC_MAX_NAMES]
-        cov["backfill"] = bf
-    out = {"as_of": doc.get("as_of"), "schema": doc.get("schema"), "metrics_version": doc.get("metrics_version", 1),
-           "entries": doc.get("entries"), "status": doc.get("status"), "coverage": cov,
-           "windows": {n: {k: w[k] for k in REC_KEEP if k in w} for n, w in wins.items()}}
-    st = lazy_files(out_dir, REC_DIR, {"ledger": round_floats(out, 6)})
-    data["recix"] = {"v": st["version"]}
-    return st
-
-
 RT_DIR = "rt"     # round tendencies (model/round_tendencies.py), one file per team, next to the page
 
 
@@ -1475,6 +1448,39 @@ def live_origin(local):
 
 
 PM_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,119}")
+
+
+PLAYS_DIR = "plays"   # the graded plays record for the Stats page's Plays tab (ledger/plays_record.py), next to the page
+
+
+def plays_file(data, out_dir):
+    """The live engine's plays record (edge_alerts + ev_moments graded by ledger/plays_record.py, read with the build's
+    read-only DATABASE_URL) as lazy files plays/<v>/summary.json (whole-period windows, splits, events capped, the
+    every-moment view: fixed size but for the capped event list, ~5-30 KB) and plays/<v>/<YYYY>m<MM>.json (that
+    month's plays, newest first, ~400 bytes a play), read only by the Plays tab after a click. DATA.playix = {"v",
+    "m": [month files, newest first]} (one short name a month); null without a database, with
+    FACEOFF_MARKET_INDEX=off, or when Neon cannot be reached (the tab then shows its no-data state). Each play carries
+    the one price it was posted at (the Discord post's own price after the fee) and, pre-match, the close it is
+    measured against: no book, no depth, no token, no price series. Changes no value."""
+    if (os.environ.get("FACEOFF_MARKET_INDEX") or "").lower() == "off":
+        data["playix"] = None
+        return None
+    import pgconn
+    import plays_record as PR
+    if not pgconn.configured():
+        data["playix"] = None
+        return None
+    try:
+        inp = PR.read_inputs()
+    except Exception as e:  # noqa: BLE001  (a missing table, a sleeping or unreachable Neon: no record this build)
+        print(f"plays record: not read ({pgconn.redact(f'{type(e).__name__}: {e}')[:300]}); the Plays tab shows its no-data state")
+        data["playix"] = None
+        return None
+    summary, months = PR.record(inp, data["events"])
+    st = lazy_files(out_dir, PLAYS_DIR, {"summary": round_floats(summary, 5), **months})
+    data["playix"] = {"v": st["version"], "m": [m["m"] for m in summary["months"]]}
+    st["plays"] = summary["windows"]["all"]["n"]
+    return st
 
 
 def market_rows():
@@ -1622,13 +1628,14 @@ def main(out_path):
     h2st = h2h_shards(data, out_dir)    # after pair_shards: Home's example matchups read DATA.h2h
     vdst = vd_shards(data, out_dir)
     rtst = rt_shards(data, out_dir)
-    recst = record_file(data, out_dir)
     # correlated maps (predictor.correlated_scorelines): the shared shock's fixed quantile nodes, so the page's one
     # fallback that builds scorelines from per-map chances (template corrScorelines: a BO5 view from map_p5) splits
     # the score as the engine does. Fixed size (SHOCK_NODES numbers); [] while series_sigma is absent / 0
     data["sn"] = [round(z, 6) for z in pr._shock_nodes(pr.CONFIG["series_sigma"])] if pr.CONFIG.get("series_sigma") else []
-    if recst:
-        print(f"ledger record in {REC_DIR}/{recst['version']}/: {recst['bytes'] // 1024} KB")
+    plst = plays_file(data, out_dir)
+    if plst:
+        print(f"plays record in {PLAYS_DIR}/{plst['version']}/: {plst['plays']} plays, {plst['files']} files, "
+              f"{plst['bytes'] // 1024} KB, largest {plst['largest'] // 1024} KB")
     local = os.path.basename(out_dir) != "public"
     live = live_origin(local)
     data["mkt"] = market_index(events, market_rows(), live)
