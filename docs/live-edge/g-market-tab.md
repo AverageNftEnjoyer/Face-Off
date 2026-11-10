@@ -43,30 +43,38 @@ A simulated pair (no scheduled match) never has it. A match drops out of the ind
 Owner decision (Jack, 2026-11-03): charts and plays, little text, like Polymarket's own page. Ratings replaced the plays' model EV and
 past-return cases on 2026-11-04.
 
-- **The ticket** (compact since 2026-11-09): one line per team, in team colours: its best ask with its fee, its move over
-  the chosen range, "Model x% · Market y%" (the rating's estimate, else the page's chance before the start; the market's
-  mid), and the rating word with points and EV, then one short line: why, the range, the "up to" price and stake guide.
-  Map markets show "Series only" for the rating. On desktop the whole tab fits the panel without scrolling; the chart
+- **The ticket** (redone 2026-11-10, Jack: less text, easier to read): a plain table, one row per team with a bar in its
+  chart colour: Price (its best ask with its fee), Change over the chosen range, Our chance (the rating's estimate, else
+  the page's chance before the start) with its range under it, and Rating (the word and points, then one short line:
+  the reason on a Pass; EV, the "up to" price and the stake guide on Green and Monitor). Map markets show "Series only".
+  The market's mid is not shown (it read as a second price). Header tooltips say what Price and each rating mean. Phones:
+  name, price and change, then Our chance and Rating with small labels. On desktop the tab fits the panel; the chart
   takes the height left.
-- **Series / Map n, and 1H / 6H / 1D / All**, on one row with the stats and a small inline early-price / not-updating note.
-- **The chart**: both teams' market price, right-hand axis, dotted grid, a live dot at the end of each line. The model's
-  chance is a thin dashed line, up to the start only. Scrub with the pointer, a
-  finger or the arrow keys.
-  The axis zooms to the data with padding, each line's last price is marked on it, and the model line is labelled
-  with its team.
-- **Stats**: volume, spread, updated (stale marked), on the selector row.
-- **Plays on other matches**, beside the chart: from the engine's board, green first, then amber at +2 points or more;
-  starting within 24 h, or in play; five at most (four on desktop); a row opens that match on this tab. Series market only.
-- **Two short lines**: estimates, not proven, limits untested, do your own research, the stake guide's day caps; attribution, the
-  event link, restrictions, 18+, help.
+- **Toolbar** over the chart: Series / Map n on the left, 1H / 6H / 1D / All on the right (6H when the match is in play).
+- **The chart**: both teams' market price on a faint solid grid, right-hand axis with each line's last price as a tag in
+  its colour, a live dot at the end of each line. Our chance is a thin dashed line, up to the start only, at the same
+  number the ticket shows. Scrub with the pointer, a finger or the arrow keys.
+- **Map results** (2026-11-10): on the series chart, a blip on the winner's line where each map ended, tagged "Map 1 ·
+  FUT". The end and the winner come from that map's own winner market (`/v1/h` of `map<n>`, fetched while the tab is
+  open once the match has started), by the engine's rule (`live_state._trigger`: two points in a row at 95 cents or
+  more, from 15 minutes after the start); the page's map list adds the map's name and score. Hovering it shows each
+  team's series price ten minutes before and five after. Nothing else is marked: the engine has no score feed and no
+  trades, so a move inside a map or before the start has no cause we can show.
+- **Status line** under the chart: the situation, volume, spread, updated (stale marked), and "Prices: Polymarket"
+  (no link; the tab links to no market site).
+- **Plays on other matches**, beside the chart: from the engine's board, green first, then amber (Monitor) at +2 points or
+  more; starting within 24 h, or in play; five at most (four on desktop); a row opens that match on this tab. Series
+  market only.
+- No small print in the tab (removed 2026-11-10, Jack): the Terms carry the caveats, restrictions, 18+ and help line.
 
 **Ratings (owner decision 2026-11-04; rules, numbers and caveats in `docs/research/ev-program-2026-11-04.md`).** The engine works them out
-(`engine/live_ev.py`, `engine/ev_table.json`) and the tab only shows them, so the page and the alerts cannot disagree. Every match gets one:
+(`engine/live_ev.py`, `engine/ev_table.json`) and the tab only shows them, so the page and the alerts cannot disagree. Every match gets one. The engine's values stay `green` / `amber` / `red`; readers see Green, Monitor (since
+2026-11-10, Jack) and Pass, on the page and in Discord:
 
 | Word | Means | The tab shows |
 |---|---|---|
 | **Green** | the ask with its fee is at or under the low end of the range (still unproven) | estimate, range, points, EV, "up to X at this moment", stake guide |
-| **Amber** | at or under the estimate only: the range includes a loss | the same |
+| **Monitor** (engine: amber) | at or under the estimate only: the range includes a loss | the same |
 | **Pass** (red) | neither, or above 90 cents or under 15 cents, or a one-sided or stale book | the reason, and the estimate when there is one |
 
 No estimate (a BO1 or BO5 once started, a one-sided book, an engine without ratings) says so; a match is never blank. A started BO3 in no

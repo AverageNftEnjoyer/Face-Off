@@ -3513,7 +3513,6 @@ a.pl-team:hover { background: var(--raise); }
 .tmg .ho-h > .seg { display: inline-flex; margin-left: auto; flex: none; background: rgba(4, 12, 16, .5); }
 .tmg .ho-h > .seg button { padding: .2rem .7rem; }
 .tmg .empty { font-size: .84rem; }
-.tm-note { margin: 0; font-size: .72rem; color: var(--dim); line-height: 1.35; }
 .tm-scroll { min-height: 0; overflow-y: auto; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 /* the long lists keep their scrollbar out of sight until the pointer is over the panel; its room is
    always kept, so the rows never shift when it appears */
@@ -3588,10 +3587,10 @@ a.pl-team:hover { background: var(--raise); }
 /* match history: every series of both planes */
 .tm-hr { display: grid; grid-template-columns: 3rem 1.6rem minmax(7rem, 1.2fr) 3.6rem minmax(0, 1.5fr); align-items: center; gap: .7rem;
   padding: .5rem .2rem; border-top: 1px solid var(--line); font-size: .84rem; }
-/* W / L: a quiet tinted label, the colour carries it */
-.tm-res { display: grid; place-items: center; width: 1.6rem; height: 1.3rem; border-radius: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
-.tm-res.W { color: var(--win); background: color-mix(in srgb, var(--win) 13%, transparent); }
-.tm-res.L { color: var(--loss); background: color-mix(in srgb, var(--loss) 13%, transparent); }
+/* W / L: the letter alone, the colour carries it */
+.tm-res { text-align: center; font-size: .8rem; font-weight: 700; }
+.tm-res.W { color: var(--win); }
+.tm-res.L { color: var(--loss); }
 .tm-hd { display: grid; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; font-size: .8rem; }
 .tm-hd small { font-size: .66rem; color: var(--dim); font-weight: 500; }
 .tm-ho { display: flex; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; }
@@ -3617,21 +3616,17 @@ a.pl-team:hover { background: var(--raise); }
 .tm-mt .tc-mth { width: 2.4rem; height: 1.3rem; }
 /* the table fills its panel: the rows share the height */
 .tm-maps .tm-scroll > .tm-mt { height: 100%; }
-/* the Rounds view: the expected value rides small and grey after each number; the flagged lean in the accent */
+/* the Rounds view: numbers only, green better than the map odds give, red worse */
 .tm-maps .tm-rt > .tm-mt { height: auto; }
-.tm-rt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .45rem; }
-.tm-ex { margin-left: .3rem; font-size: .7rem; font-weight: 500; color: var(--dim); }
-.tm-mt .tm-rta td { border-bottom-color: var(--line); }
-.tm-mt td.tm-lean { color: var(--acc); font-weight: 700; }
-.tm-rts { margin: 0; padding: 0 .45rem; list-style: none; display: grid; gap: .3rem; font-size: .78rem; line-height: 1.45; color: var(--text); white-space: normal; }
-.tm-rt .tm-note { padding: 0 .45rem .2rem; white-space: normal; }
+.tm-rt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.tm-mt .tm-rta td { border-bottom-color: var(--line); font-weight: 600; }
+.tm-mt td.up { color: var(--win); font-weight: 600; } .tm-mt td.dn { color: var(--loss); font-weight: 600; }
+.tm-rt .tc-mth { display: none; }
 @media (max-width: 560px) {
-  .tm-rt .tc-mth { display: none; }
   .tm-rt .tm-mt { font-size: .74rem; }
   .tm-rt .tm-mt th { letter-spacing: .02em; font-size: .6rem; }
-  .tm-rt .tm-mt th, .tm-rt .tm-mt td { padding-left: .22rem; padding-right: .22rem; }
-  .tm-rt .tm-ex { font-size: .64rem; }
-  .tm-rt .tm-ex { margin-left: .18rem; }
+  .tm-rt .tm-mt th, .tm-rt .tm-mt td { padding-left: .16rem; padding-right: .16rem; }
+  .tm-rt .tm-mt td:first-child { padding-left: .3rem; }
 }
 .tm-wr { display: grid; grid-template-columns: minmax(3rem, 1fr) 3rem; align-items: center; gap: .5rem; }
 .tm-wr b { text-align: right; font-weight: 600; }
@@ -3951,24 +3946,33 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
    height that is left (desktop: the tab never scrolls inside the panel), other matches beside it */
 .mk-tab { container-type: inline-size; display: grid; gap: .7rem; align-content: start; min-width: 0; }
 .mk-tk { display: grid; min-width: 0; font-variant-numeric: tabular-nums; }
-.mk-th, .mk-tr { display: grid; grid-template-columns: minmax(6.5rem, 1.1fr) 4.6rem 5.2rem minmax(11.5rem, 1.5fr) minmax(10rem, 1.4fr); column-gap: 1rem; align-items: baseline; min-width: 0; }
-.mk-th { font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); padding-bottom: .3rem; }
-.mk-th span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: .74rem; }
-.mk-th span:nth-child(2) { text-align: right; }
-.mk-tr { padding: .4rem 0; border-top: 1px solid var(--line); row-gap: .1rem; }
-.mk-tr .n { display: flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 600; min-width: 0; align-self: center; }
+/* the ticket: a plain table, numbers right-aligned in their own columns, the colour word in the rating */
+.mk-th, .mk-tr { display: grid; grid-template-columns: minmax(7rem, 1.2fr) 5rem 5.4rem minmax(9rem, 1fr) minmax(12rem, 2fr); column-gap: 1.4rem; align-items: center; min-width: 0; }
+.mk-th { font-size: .66rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); padding-bottom: .35rem; }
+.mk-th span:nth-child(2), .mk-th span:nth-child(3), .mk-tr .px, .mk-tr .mv { text-align: right; }
+.mk-th span:nth-child(4) { padding-left: 1rem; }
+.mk-th span:last-child { padding-left: .4rem; }
+.mk-tr { padding: .55rem 0; border-top: 1px solid var(--line); }
+.mk-tr .n { display: flex; align-items: center; gap: .5rem; font-size: .92rem; font-weight: 600; min-width: 0; }
 .mk-tr .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk-tr .px { font-stretch: 75%; font-weight: 800; font-size: 1.45rem; line-height: 1.1; text-align: right; white-space: nowrap; }
+.mk-tr .px { font-stretch: 75%; font-weight: 800; font-size: 1.4rem; line-height: 1; white-space: nowrap; }
 .mk-tr.a .px { color: var(--ct); } .mk-tr.b .px { color: var(--t); }
-.mk-tr .ch { font-size: .8rem; font-weight: 600; white-space: nowrap; }
-.mk-tr .ch i { font-style: normal; color: var(--dim); font-weight: 500; font-size: .72rem; }
-.mk-tr .cmp, .mk-tr .rt { font-size: .82rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.mk-tr .cmp b { color: var(--text); font-weight: 600; } .mk-tr .cmp i { font-style: normal; padding: 0 .2rem; }
-.mk-tr .rt b { font-stretch: 75%; font-weight: 800; font-size: .98rem; } .mk-tr .rt span { color: var(--text); font-weight: 600; } .mk-tr .rt i { font-style: normal; }
-.mk-tr .why { grid-column: 2 / -1; margin: 0; font-size: .74rem; line-height: 1.35; color: var(--dim); }
-.mk-tr .why b { color: var(--text); font-weight: 600; }
+.mk-tr .mv { font-size: .84rem; font-weight: 600; white-space: nowrap; color: var(--dim); }
+.mk-tr .v { display: grid; gap: .1rem; padding-left: 1rem; white-space: nowrap; }
+.mk-tr .v b { font-size: 1rem; font-weight: 700; }
+.mk-tr .v small { font-size: .72rem; color: var(--dim); }
+.mk-tr .rt { display: grid; gap: .1rem; min-width: 0; padding-left: .4rem; font-size: .84rem; }
+.mk-tr .rt > span { white-space: nowrap; font-weight: 600; }
+.mk-tr .rt b { font-stretch: 75%; font-weight: 800; font-size: 1rem; }
+.mk-tr .rt small { font-size: .72rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-tr .rt .na { color: var(--dim); font-weight: 500; }
 .mk-ch.up { color: var(--win); } .mk-ch.dn { color: var(--loss); } .mk-ch.flat { color: var(--dim); }
-.mk-bar { display: flex; align-items: center; gap: .5rem 1.6rem; flex-wrap: wrap; }
+.mk-tr .sw { flex: none; width: 3px; height: 1.15rem; border-radius: 2px; background: var(--ct); }
+.mk-tr.b .sw { background: var(--t); }
+/* one toolbar over the chart: which market on the left, the time range on the right */
+.mk-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.6rem; flex-wrap: wrap; margin-top: .3rem; }
+.mk-rng { gap: .8rem; }
+.mk-rng .mk-opt { font-size: .76rem; }
 .mk-opts { display: flex; gap: .95rem; }
 .mk-opt { all: unset; cursor: pointer; color: var(--dim); font-size: .82rem; font-weight: 600; padding: .15rem 0; border-bottom: 2px solid transparent; }
 .mk-opt:hover { color: #fff; }
@@ -3977,10 +3981,22 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .mk-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; min-width: 0; min-height: 0; }
 .mk-main.side { grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); }
 .mk-chart { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; grid-template-rows: 15rem 1.3rem; min-width: 0; min-height: 0; }
-.mk-area { position: relative; touch-action: pan-y; cursor: crosshair; min-width: 0; }
+/* the plot: a solid grid on the panel, like a trading chart */
+.mk-area { position: relative; touch-action: pan-y; cursor: crosshair; min-width: 0; border-bottom: 1px solid var(--line); }
 .mk-area:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.mk-area svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.mk-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mk-area svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+.mk-grid { stroke: var(--line); stroke-width: 1; opacity: .6; vector-effect: non-scaling-stroke; }
+/* a map result: a blip on the winner's line with a small tag over it; larger while the pointer is on it */
+.mk-blip { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; transition: transform .12s; }
+.mk-blip.a { background: var(--ct); } .mk-blip.b { background: var(--t); }
+.mk-blip.on { transform: scale(1.35); }
+.mk-bl { position: absolute; transform: translate(-50%, -150%); padding: .05rem .3rem; background: var(--bg); font-size: .68rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.mk-bl.a { color: var(--ct); } .mk-bl.b { color: var(--t); }
+.mk-tip .mv { margin: 0; display: grid; gap: .1rem; font-weight: 700; }
+.mk-tip .mv > span { display: flex; justify-content: space-between; gap: .9rem; font-weight: 600; }
+.mk-tip .mv > span span { font-weight: 500; color: var(--dim); margin-right: auto; }
+.mk-tip .mv em { font-style: normal; font-weight: 700; min-width: 3.2rem; text-align: right; } .mk-tip .mv em.dn { color: var(--loss); } .mk-tip .mv em.up { color: var(--win); }
+.mk-tip .mv small { color: var(--dim); font-weight: 500; font-size: .7rem; }
 .mk-line { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .mk-line.a { stroke: var(--ct); } .mk-line.b { stroke: var(--t); }
 .mk-model { fill: none; stroke-width: 1.25; stroke-dasharray: 6 5; opacity: .75; vector-effect: non-scaling-stroke; }
@@ -3996,8 +4012,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .mk-mlab.a { color: var(--ct); } .mk-mlab.b { color: var(--t); }
 .mk-y { position: relative; }
 .mk-y span { position: absolute; left: .55rem; transform: translateY(-50%); font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mk-y span.last { font-weight: 700; }
-.mk-y span.last.a { color: var(--ct); } .mk-y span.last.b { color: var(--t); }
+.mk-y span.last { left: 0; font-weight: 700; color: #071012; padding: .08rem .3rem; border-radius: 2px; }
+.mk-y span.last.a { background: var(--ct); } .mk-y span.last.b { background: var(--t); }
 .mk-x { position: relative; }
 .mk-x span { position: absolute; top: .3rem; transform: translateX(-50%); font-size: .72rem; color: var(--dim); white-space: nowrap; }
 .mk-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--dim); pointer-events: none; }
@@ -4007,7 +4023,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .mk-tip b { display: flex; justify-content: space-between; gap: .9rem; font-weight: 700; } .mk-tip b span { font-weight: 500; color: var(--dim); }
 .mk-tip i { font-style: normal; color: var(--dim); display: block; }
 .mk-none { grid-column: 1 / -1; grid-row: 1 / -1; align-self: center; text-align: center; color: var(--dim); font-size: .85rem; }
-.mk-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.1rem; margin-left: auto; font-size: .78rem; color: var(--dim); }
+.mk-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.2rem; font-size: .74rem; color: var(--dim); }
+.mk-stats .src { margin-left: auto; }
 .mk-stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mk-stats .st { color: var(--amber); }
 .mk-plays { display: grid; align-content: start; min-width: 0; min-height: 0; overflow: hidden; }
@@ -4023,9 +4040,6 @@ a.mk-play:hover .n span { text-decoration: underline; }
 @media (min-width: 1101px) { .mk-full .mk-play:nth-of-type(n+5) { display: none; } }   /* four fit beside the chart at any desktop width */
 .mk-green { color: var(--win); } .mk-amber { color: var(--amber); } .mk-red { color: var(--loss); }
 .mk-note { font-size: .74rem; color: var(--amber); }
-.mk-foot { display: grid; gap: .1rem; font-size: .68rem; line-height: 1.35; color: var(--dim); }
-.mk-foot p { margin: 0; } .mk-foot a { color: var(--text); } .mk-foot a:hover { text-decoration: underline; }
-.mk-foot .nw { white-space: nowrap; }
 /* desktop: the tab is the panel's height; the chart flexes to what the ticket, the bar and the small print leave */
 @media (min-width: 1101px) {
   .ho > .ho-body:has(> .mk-full) { overflow: hidden; }
@@ -4033,19 +4047,20 @@ a.mk-play:hover .n span { text-decoration: underline; }
   .mk-full .mk-main { grid-template-rows: minmax(0, 1fr); }
   .mk-full .mk-chart { grid-template-rows: minmax(0, 1fr) 1.3rem; }
 }
-/* narrower: the other matches go under the chart; phones: each team's line stacks (name, price and move; chances; rating; why) */
-@container (max-width: 1000px) { .mk-main.side { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.1rem; } }
-@container (max-width: 780px) {
-  .mk-th { display: none; }
-  .mk-tr { grid-template-columns: minmax(0, 1fr) auto auto minmax(9rem, auto); grid-template-areas: "n px ch rt" "cmp cmp cmp cmp" "why why why why"; column-gap: .8rem; }
-  .mk-tr .n { grid-area: n; } .mk-tr .px { grid-area: px; } .mk-tr .ch { grid-area: ch; } .mk-tr .cmp { grid-area: cmp; } .mk-tr .rt { grid-area: rt; text-align: right; } .mk-tr .why { grid-area: why; }
-  .mk-tr .ch { min-width: 4.4rem; }
+/* narrower: tighter columns; phones: each team is a name, price and move line over three labelled figures and the rating */
+@container (max-width: 1000px) {
+  .mk-main.side { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.1rem; }
+  .mk-th, .mk-tr { grid-template-columns: minmax(6rem, 1.1fr) 4.6rem 4.8rem minmax(8rem, 1fr) minmax(10rem, 1.8fr); column-gap: 1rem; }
 }
-@container (max-width: 560px) {
+@container (max-width: 700px) {
   .mk-main.side { grid-template-columns: minmax(0, 1fr); }
-  .mk-tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n px ch" "cmp cmp cmp" "rt rt rt" "why why why"; column-gap: .7rem; }
-  .mk-tr .rt { text-align: left; }
-  .mk-tr .ch { text-align: right; }
+  .mk-th { display: none; }
+  .mk-tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto; grid-template-areas: "n n px mv" "v rt rt rt"; row-gap: .6rem; column-gap: .9rem; padding: .7rem 0; align-items: start; }
+  .mk-tr .n { grid-area: n; align-self: center; } .mk-tr .px { grid-area: px; align-self: center; }
+  .mk-tr .mv { grid-area: mv; align-self: center; }
+  .mk-tr .v { grid-area: v; padding-left: 0; } .mk-tr .rt { grid-area: rt; padding-left: 0; }
+  .mk-tr .v::before, .mk-tr .rt::before { content: attr(data-l); font-size: .62rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+  .mk-tr .rt small { white-space: normal; }
   .mk-chart { grid-template-rows: 14rem 1.3rem; }
   .mk-stats { margin-left: 0; }
 }
@@ -4233,7 +4248,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 9, 2026 · Last updated November 9, 2026</p>
+      <p class="tos-eff">Effective November 10, 2026 · Last updated November 10, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4256,10 +4271,10 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
-      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them), a chart of the market's price over time and its volume, and a Model Comparison for each team in the match's series market. A Model Comparison is: a rating of green, amber or red (red is shown as "Pass" with the reason); our estimate of the team's chance with a range around it; points, which are our estimate minus the price including the taker fee; an expected value (EV) figure, which is our estimate divided by that price, minus one; and, on green or amber only, a price labelled "up to" that holds at that moment only and is, and a stake guide shown only as a share of a bank (none on red, up to 0.5% on amber, up to 1% on green). Our servers work all of this out from the market's live prices and a table fitted to past prices. Green means the price including the fee is at or below the low end of our range, amber that it is at or below our estimate only, and red anything else; any price above 90 cents or under 15 cents is red. Before a match starts, the estimate may use our model's published chance. Once a match has started, it comes from the market's price and the situation we read from the prices, such as which team appears to have won a map, and that reading can be wrong. Where we have no estimate for a situation we use the market's own price, and best-of-one and best-of-five matches have no estimate once they have started.</p>
+      <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them), a chart of the market's price over time and its volume, and a Model Comparison for each team in the match's series market. A Model Comparison is: a rating of "Green", "Monitor" or "Pass" (a Pass is shown with the reason); our estimate of the team's chance with a range around it; points, which are our estimate minus the price including the taker fee; an expected value (EV) figure, which is our estimate divided by that price, minus one; and, on Green or Monitor only, a price labelled "up to" that holds at that moment only and is, and a stake guide shown only as a share of a bank (none on Pass, up to 0.5% on Monitor, up to 1% on Green). Our servers work all of this out from the market's live prices and a table fitted to past prices. Green means the price including the fee is at or below the low end of our range, Monitor that it is at or below our estimate only, and Pass anything else; any price above 90 cents or under 15 cents is a Pass. Before a match starts, the estimate may use our model's published chance. Once a match has started, it comes from the market's price and the situation we read from the prices, such as which team appears to have won a map, and that reading can be wrong. Where we have no estimate for a situation we use the market's own price, and best-of-one and best-of-five matches have no estimate once they have started.</p>
       <p>The Service does not accept, place, route, broker, match or settle any wager, trade or order. It has no trade or order buttons and no affiliate links, and it does not pre-fill or start an order anywhere. It does not hold, receive or move anyone's money. Where the Service links to a market's own page, it does so only to name the source of the Market Data, not to send you there to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
       <p>Market Data and Model Comparisons are meant for adults. Do not use them if you are under 18, or under the minimum legal age for wagering or for trading on prediction markets where you are located, whichever is higher.</p>
-      <p>A Model Comparison, including any rating, estimate, range, points, EV figure, play, "up to" price, stake guide, difference, gap or alert, is information for review. Every estimate is unproven. That includes green: our test of it on past matches has a range that includes a loss at many prices, and it has not yet been tested on new matches. "Up to" prices have not been tested at all. On past matches the market's last price before the start was, on average, more accurate than our model, so a positive figure does not mean a price is wrong. The stake guide is a rule of thumb that takes no account of you or your circumstances; it is not a recommendation of any amount. We may post green ratings, and amber ratings of at least 2 points after costs, as alerts to a Discord channel: an alert is the same information, is posted once for each match, team and situation and not repeated if the rating later changes, may arrive late or not at all, and the price may have moved by the time you read it. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between an estimate and a market price can come from an error in our model, table or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models or estimates performed in the past describes the past only. Do your own research.</p>
+      <p>A Model Comparison, including any rating, estimate, range, points, EV figure, play, "up to" price, stake guide, difference, gap or alert, is information for review. Every estimate is unproven. That includes green: our test of it on past matches has a range that includes a loss at many prices, and it has not yet been tested on new matches. "Up to" prices have not been tested at all. On past matches the market's last price before the start was, on average, more accurate than our model, so a positive figure does not mean a price is wrong. The stake guide is a rule of thumb that takes no account of you or your circumstances; it is not a recommendation of any amount. We may post Green ratings, and Monitor ratings of at least 2 points after costs, as alerts to a Discord channel: an alert is the same information, is posted once for each match, team and situation and not repeated if the rating later changes, may arrive late or not at all, and the price may have moved by the time you read it. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between an estimate and a market price can come from an error in our model, table or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models or estimates performed in the past describes the past only. Do your own research.</p>
       <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, to trade on any prediction market or exchange, or to take part in any contest, whether or not that decision was based on the Content.</p>
       <p>Wagering and prediction markets are restricted or prohibited in many places, may be limited by age, and their legal status is disputed and changing, including between U.S. federal and state authorities. A market whose prices the Service shows may not be available to you where you are: at the time of writing, Polymarket's own documentation lists the United States, the United Kingdom and many other countries among the places where its international platform does not accept new positions. You are responsible for knowing and complying with the laws and age limits that apply to you and with the market's own terms, and you must not use the Service, or any Content, where doing so would break them.</p>
       <p>If gambling is causing harm to you or someone you know, free and confidential help is available at 1-800-GAMBLER (U.S.) and ncpgambling.org.</p>
@@ -4410,7 +4425,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 7, 2026 · Last updated November 7, 2026</p>
+      <p class="tos-eff">Effective November 10, 2026 · Last updated November 10, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4455,7 +4470,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
 
       <h3>4. Features that connect you to third parties</h3>
       <p><b>Alerts.</b> If you turn on alerts, browser notifications are delivered by your browser and operating system. Discord alerts are sent from your browser to the webhook address you provide. Discord's policies apply to anything delivered there.</p>
-      <p><b>Links.</b> The Service links to other websites, such as match and player pages and, in the Market tab, the market's own event page on Polymarket. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
+      <p><b>Links.</b> The Service links to other websites, such as match and player pages. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
 
       <h3>5. How we use information</h3>
       <p>We use the limited information described above to:</p>
@@ -4551,7 +4566,6 @@ const EXT_HOSTS = {
   hltv: ["hltv.org", "www.hltv.org"],
   liquipedia: ["liquipedia.net"],
   src: ["hltv.org", "liquipedia.net", "dust2.us", "dexerto.com"],
-  pm: ["polymarket.com"],   // the Market tab's source link (an event page only: never an order)
 };
 function extHref(u, kind) {
   let x; try { x = new URL(String(u ?? "")); } catch (e) { return ""; }
@@ -6333,7 +6347,7 @@ function mktTick() {
 }
 function mktWatch(v) {
   MKT.view = v;
-  if (MKT.ui.k !== v.ent.k) MKT.ui = { k: v.ent.k, kind: "series", range: "1d", hover: null };
+  if (MKT.ui.k !== v.ent.k) MKT.ui = { k: v.ent.k, kind: "series", range: isLive(v.m) ? "6h" : "1d", hover: null };   // in play: the match fills the chart
   // opening the tab asks again unless the last answer is fresh
   if (MKT.got[v.ent.k] && Date.now() - (MKT.at[v.ent.k] || 0) >= MKT_LIVE_MS) mktLoad(v.ent.k, true);
   if (!MKT.timer) MKT.timer = setInterval(mktTick, 1000);   // a 5 s timer would miss a 5 s refresh by a hair and wait 10
@@ -6346,35 +6360,61 @@ const mkPct = e => `${e >= 0 ? "+" : "−"}${Math.abs(e * 100).toFixed(1)}%`;
 const mkClock = (t, span) => new Date(t * 1000).toLocaleString([], span > 172800 ? { month: "short", day: "numeric" } : { hour: "numeric", minute: "2-digit" });
 const mkStamp = t => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const MK_RANGES = [["1h", "1H", 3600], ["6h", "6H", 21600], ["1d", "1D", 86400], ["all", "All", Infinity]];
-const MK_WORD = { green: "Green", amber: "Amber", red: "Pass" };
+const MK_WORD = { green: "Green", amber: "Monitor", red: "Pass" };   // the engine's amber is shown as Monitor (Discord too)
 const mkPts = x => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}`;
 const mkShare = x => `${(x * 100).toFixed(1).replace(/\.0$/, "")}`;
-/* one team's line of the ticket: the ask with its fee, its move over the chosen range, the model's chance beside the
-   market's (the mid), and the rating. `r` is the series rating (engine), `rated` false on a map market (ratings are the
-   series market's only); `model` the page's chance when the engine has no estimate. The second line says why. */
+/* one team's row of the ticket: what it costs (the ask with its fee) and its move over the chosen range, our chance
+   with its range under it, and the rating with one short line under it (the reason on a pass; EV, the "up to"
+   price and the stake guide on green and amber). `r` is the series rating (engine), `rated` false on a map market
+   (ratings are the series market's only); `model` the page's chance when the engine has no estimate. */
 function mkRow(t, c, q, move, r, model, rated, closed) {
-  const mid = q.best_bid != null && q.best_ask != null ? (q.best_bid + q.best_ask) / 2 : null;
   const est = r && r.estimate != null ? r.estimate : model;
   const word = r && MK_WORD[r.rating] ? r.rating : "red";
-  const pts = r && r.points != null ? ` <span title="points after costs">${mkPts(r.points)} pts</span>` : "";
-  const rate = !rated ? `<span class="rt"><i>Series only</i></span>`
-    : `<span class="rt"><b class="mk-${word}">${MK_WORD[word]}</b>${pts}${r && word !== "red" && r.ev != null ? ` <span>· EV ${mkPct(r.ev)}</span>` : ""}</span>`;
-  const range = r && r.low != null ? ` Range <b>${mkShare(r.low)}–${mkShare(r.high)}%</b>.` : "";
-  const why = !rated ? "" : !r ? "No estimate right now."
-    : word === "red" ? `${esc(r.reason || "No estimate right now")}.${range}`
-    : `${esc(r.reason)}.${range}${r.limit_now != null ? ` Up to <b>${mkCents(r.limit_now)}</b> at this moment.` : ""} ${r.stake ? `Stake guide <b>${mkShare(r.stake)}%</b> of a bank.` : "Stake guide: none at this size."}`;
-  return `<div class="mk-tr ${c}"><span class="n">${logo(t, "sm")}<span>${esc(shortName(t))}</span></span>
-    <b class="px">${closed ? "Closed" : mkCents(q.ask_net)}</b>${move}
-    <span class="cmp">${est == null ? "" : `Model <b>${mkShare(est)}%</b> <i>·</i> `}Market <b>${mid == null ? "–" : `${mkShare(mid)}%`}</b></span>
-    ${rate}${why ? `<p class="why">${why}</p>` : ""}</div>`;
+  const sub = !rated || !r ? "" : word === "red" ? r.reason || "No estimate right now"
+    : [r.ev != null ? `EV ${mkPct(r.ev)}` : "", r.limit_now != null ? `up to ${mkCents(r.limit_now)} now` : "",
+       r.stake ? `stake ${mkShare(r.stake)}% of a bank` : "no stake at this size"].filter(Boolean).join(" · ");
+  const rate = !rated ? `<span class="na">Series only</span>` : !r ? `<span class="na">No estimate right now</span>`
+    : `<b class="mk-${word}">${MK_WORD[word]}</b>${r.points != null ? ` <span title="Points after costs">${mkPts(r.points)} pts</span>` : ""}`;
+  return `<div class="mk-tr ${c}"><span class="n"><i class="sw" aria-hidden="true"></i>${logo(t, "sm")}<span>${esc(shortName(t))}</span></span>
+    <b class="px">${closed ? "Closed" : mkCents(q.ask_net)}</b><span class="mv">${move || "–"}</span>
+    <span class="v" data-l="Our chance"><b>${est == null ? "–" : `${mkShare(est)}%`}</b>${r && r.low != null ? `<small>range ${mkShare(r.low)}–${mkShare(r.high)}%</small>` : ""}</span>
+    <span class="rt" data-l="Rating"><span>${rate}</span>${sub ? `<small title="${esc(sub)}">${esc(sub)}</small>` : ""}</span></div>`;
 }
 function mkPlayRow(r) {
   const inner = `${logo(r.team, "sm")}<span class="n"><span>${esc(shortName(r.team))} vs ${esc(shortName(r.opp))}</span><small title="${esc(r.why)}">${esc(r.why)}</small></span><span class="p">${mkCents(r.net)}</span><b class="e mk-${r.rating}">${MK_WORD[r.rating]} ${mkPts(r.points)}</b>`;
   return `<a class="mk-play" href="#m-${esc(r.id)}" data-mkgo="${esc(r.id)}">${inner}</a>`;
 }
 
+/* what the match did, read from its map-winner markets (the engine has no score feed, and needs none: a map's market
+   settles the moment the map ends). For each map that has ended: when, and who won (the engine's own rule,
+   live_state._trigger: two points in a row at 95 cents or more, from 15 minutes after the start). The page's own map
+   list adds the map's name and score once the refresh has it. */
+function mkMapEnds(s, key, flip, m) {
+  const start = Date.parse(s.start) / 1000, out = [];
+  if (!(Date.now() / 1000 > start + 900)) return out;
+  for (const k of s.markets) {
+    const n = /^map(\d)$/.exec(k.kind);
+    const raw = n && mktHist(key, k.kind);
+    if (!raw) continue;
+    const h = raw.map(r => [r[0], flip ? 1 - r[1] : r[1]]);
+    let end = null, won = 0;
+    for (let i = 1; i < h.length && !end; i++) {
+      if (h[i - 1][0] < start + 900) continue;
+      if (h[i - 1][1] >= .95 && h[i][1] >= .95) { end = h[i - 1][0]; won = 1; }
+      else if (h[i - 1][1] <= .05 && h[i][1] <= .05) { end = h[i - 1][0]; won = 2; }
+    }
+    if (!end && k.closed && h.length && (h[h.length - 1][1] >= .95 || h[h.length - 1][1] <= .05)) { end = h[h.length - 1][0]; won = h[h.length - 1][1] >= .95 ? 1 : 2; }
+    if (!end) continue;
+    const mp = (m.maps || [])[+n[1] - 1], seen = mp && mp.w === won ? mp : null;
+    out.push({ k: +n[1], end, won, name: seen && seen.map ? seen.map : "", score: seen && seen.s1 != null ? (won === 1 ? `${seen.s1}-${seen.s2}` : `${seen.s2}-${seen.s1}`) : "" });
+  }
+  return out.sort((u, w) => u.k - w.k);
+}
+// the nearest point's price on a line at time t
+const mkAt = (h, t) => { let j = 0; h.forEach((x, i) => { if (Math.abs(x[0] - t) < Math.abs(h[j][0] - t)) j = i; }); return h[j][1]; };
 /* the chart: both teams' market price, the model's chance dashed for the team it favours against the price and
-   only up to the start. A stretched 1000 x 300 box; every label is HTML, so nothing distorts. */
+   only up to the start, and a blip on the winner's line where each map ended. A stretched 1000 x 300 box; every
+   label is HTML, so nothing distorts. */
 function mkChart(a, b, o) {
   if (a === undefined) return `<div class="mk-chart"><p class="mk-none">Loading price history…</p></div>`;
   const now = Date.now() / 1000, span = (MK_RANGES.find(r => r[0] === MKT.ui.range) || MK_RANGES[2])[2];
@@ -6402,16 +6442,28 @@ function mkChart(a, b, o) {
   let ya = Y(last("a")[1]), yb = Y(last("b")[1]);
   if (Math.abs(ya - yb) < .08) { const m = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = m + s * .04; yb = m - s * .04; }
   const tags = [["a", ya], ["b", yb]], near = v => tags.some(g => Math.abs(Y(v) - g[1]) < .07);
-  const mName = o.names[o.modelSide === "b" ? 1 : 0], mBelow = yM < 30;
-  MKT.plot = { a: pa, b: pb, X, Y, names: o.names };
+  // the label sits above the dashed line, or below it at the top edge or when a price line starts just above it
+  const yStart = [pa, pb].map(p => Y(p[0][1]) * 300);
+  const mName = o.names[o.modelSide === "b" ? 1 : 0], mBelow = yM < 30 || yStart.some(y => y < yM && yM - y < 30);
+  // each ended map: a blip where its winner's line landed (its highest point within five minutes of the map's end),
+  // with each team's series price ten minutes before and five after
+  const blips = (o.run || []).filter(r => r.end >= t0 && r.end <= t1).map(r => {
+    const c = r.won === 1 ? "a" : "b", p = c === "a" ? pa : pb;
+    const at = p.filter(q => Math.abs(q[0] - r.end) <= 300).reduce((u, q) => q[1] > u[1] ? q : u, [r.end, mkAt(p, r.end)]);
+    return { ...r, c, x: X(at[0]) * 100, y: Y(at[1]) * 100,
+      was: [mkAt(pa, r.end - 600), mkAt(pb, r.end - 600)], now: [mkAt(pa, r.end + 300), mkAt(pb, r.end + 300)] };
+  });
+  const edge = x => x > 90 ? ";transform:translate(-100%,-150%)" : x < 10 ? ";transform:translate(0,-150%)" : "";
+  MKT.plot = { a: pa, b: pb, X, Y, names: o.names, blips };
   return `<div class="mk-chart">
-    <div class="mk-area" tabindex="0" data-mkf="plot" role="img" aria-label="${esc(o.names[0])} from ${mkCents(pa[0][1])} to ${mkCents(last("a")[1])}, ${esc(o.names[1])} from ${mkCents(pb[0][1])} to ${mkCents(last("b")[1])}. Use the left and right arrow keys to read it.">
+    <div class="mk-area" tabindex="0" data-mkf="plot" role="img" aria-label="${esc(o.names[0])} from ${mkCents(pa[0][1])} to ${mkCents(last("a")[1])}, ${esc(o.names[1])} from ${mkCents(pb[0][1])} to ${mkCents(last("b")[1])}${blips.map(r => `; map ${r.k} won by ${esc(o.names[r.won - 1])}`).join("")}. Use the left and right arrow keys to read it.">
       <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
         ${ticks.map(v => `<line class="mk-grid" x1="0" x2="1000" y1="${(Y(v) * 300).toFixed(1)}" y2="${(Y(v) * 300).toFixed(1)}"/>`).join("")}
+        ${xs.map(t => `<line class="mk-grid" x1="${(X(t) * 1000).toFixed(1)}" x2="${(X(t) * 1000).toFixed(1)}" y1="0" y2="300"/>`).join("")}
         ${hasStart && o.start < t1 ? `<line class="mk-kick" x1="${(X(o.start) * 1000).toFixed(1)}" x2="${(X(o.start) * 1000).toFixed(1)}" y1="0" y2="300"/>` : ""}
         ${showModel ? `<line class="mk-model ${o.modelSide}" x1="0" x2="${xM.toFixed(1)}" y1="${yM.toFixed(1)}" y2="${yM.toFixed(1)}"/>` : ""}
         <path class="mk-line a" d="${path(pa)}"/><path class="mk-line b" d="${path(pb)}"/>
-      </svg>${showModel ? `<span class="mk-mlab ${o.modelSide}${mBelow ? " below" : ""}" style="top:${(yM / 3).toFixed(1)}%">Model · ${esc(mName)} ${(o.model * 100).toFixed(1)}%</span>` : ""}${end("a")}${end("b")}<div id="mkHov"></div></div>
+      </svg>${blips.map((r, k) => `<div class="mk-blip ${r.c}" data-bl="${k}" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%"></div><span class="mk-bl ${r.c}" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%${edge(r.x)}">Map ${r.k} · ${esc(o.names[r.won - 1])}</span>`).join("")}${showModel ? `<span class="mk-mlab ${o.modelSide}${mBelow ? " below" : ""}" style="top:${(yM / 3).toFixed(1)}%">Our chance · ${esc(mName)} ${(o.model * 100).toFixed(1)}%</span>` : ""}${end("a")}${end("b")}<div id="mkHov"></div></div>
     <div class="mk-y">${ticks.filter(v => !near(v)).map(v => `<span style="top:${(Y(v) * 100).toFixed(1)}%">${Math.round(v * 100)}¢</span>`).join("")}${tags.map(g => `<span class="last ${g[0]}" style="top:${(g[1] * 100).toFixed(1)}%">${mkCents(last(g[0])[1])}</span>`).join("")}</div>
     <div class="mk-x">${xs.map(t => `<span style="left:${(X(t) * 100).toFixed(1)}%">${esc(mkClock(t, t1 - t0))}</span>`).join("")}</div>
   </div>`;
@@ -6421,13 +6473,22 @@ function mkHover(f) {
   const box = document.getElementById("mkHov"), pl = MKT.plot;
   MKT.ui.hover = f;
   if (!box) return;
-  if (f == null || !pl) { box.innerHTML = ""; return; }
+  const dots = document.querySelectorAll("#mkBody .mk-blip");
+  if (f == null || !pl) { box.innerHTML = ""; dots.forEach(d => d.classList.remove("on")); return; }
   const t = pl.a[0][0] + f * (pl.a[pl.a.length - 1][0] - pl.a[0][0]);
   let j = 0;
   pl.a.forEach((x, i) => { if (Math.abs(x[0] - t) < Math.abs(pl.a[j][0] - t)) j = i; });
-  const x = pl.X(pl.a[j][0]) * 100, dot = (p, c) => `<div class="mk-dot ${c}" style="left:${x.toFixed(2)}%;top:${(pl.Y(p[j][1]) * 100).toFixed(2)}%"></div>`;
-  box.innerHTML = `<div class="mk-cross" style="left:${x.toFixed(2)}%"></div>${dot(pl.a, "a")}${dot(pl.b, "b")}
-    <div class="mk-tip" style="${x > 58 ? `right:${(100 - x + 1.5).toFixed(2)}%` : `left:${(x + 1.5).toFixed(2)}%`}"><b><span>${esc(pl.names[0])}</span>${mkCents(pl.a[j][1])}</b><b><span>${esc(pl.names[1])}</span>${mkCents(pl.b[j][1])}</b><i>${esc(mkStamp(pl.a[j][0]))}</i></div>`;
+  // near a map's blip: who won it, and how each team's series price moved around it
+  const slack = (pl.a[pl.a.length - 1][0] - pl.a[0][0]) * .02;
+  const hit = pl.blips.findIndex(r => Math.abs(t - r.end) <= slack), r = pl.blips[hit];
+  dots.forEach(d => d.classList.toggle("on", +d.dataset.bl === hit));
+  const row = (i, n) => { const d = r.now[i] - r.was[i]; return `<span><span>${esc(n)}</span>${mkCents(r.was[i])} → ${mkCents(r.now[i])} <em class="${d < 0 ? "dn" : "up"}">${mkPts(d)}¢</em></span>`; };
+  const x = r ? r.x : pl.X(pl.a[j][0]) * 100;
+  const dot = (p, c) => `<div class="mk-dot ${c}" style="left:${x.toFixed(2)}%;top:${(pl.Y(p[j][1]) * 100).toFixed(2)}%"></div>`;
+  const tip = r ? `<p class="mv">${esc(pl.names[r.won - 1])} won map ${r.k}${r.name ? `, ${esc(r.name)}` : ""}${r.score ? ` ${esc(r.score)}` : ""}${row(0, pl.names[0])}${row(1, pl.names[1])}<small>Series price around ${esc(mkClock(r.end, 0))}</small></p>`
+    : `<b><span>${esc(pl.names[0])}</span>${mkCents(pl.a[j][1])}</b><b><span>${esc(pl.names[1])}</span>${mkCents(pl.b[j][1])}</b><i>${esc(mkStamp(pl.a[j][0]))}</i>`;
+  box.innerHTML = `<div class="mk-cross" style="left:${x.toFixed(2)}%"></div>${r ? "" : dot(pl.a, "a") + dot(pl.b, "b")}
+    <div class="mk-tip" style="${x > 58 ? `right:${(100 - x + 1.5).toFixed(2)}%` : `left:${(x + 1.5).toFixed(2)}%`}">${tip}</div>`;
 }
 document.addEventListener("pointermove", e => {
   const a = e.target.closest && e.target.closest(".mk-area");
@@ -6469,13 +6530,8 @@ function mkOther(key) {
 }
 function mkTab(v) {
   const { m, ent } = v, s = mktSnap(ent.k), a = m.t1, b = m.t2;
-  const slug = [ent.ev, s && s.pm_event].find(x => typeof x === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(x));
-  const src = slug ? extHref(`https://polymarket.com/event/${slug}`, "pm") : "";   // the event page, never an order
-  const foot = `<div class="mk-foot">
-    <p>Ratings are estimates from past prices, none proven, and limits are untested and hold only at this moment. Green: the low end of the range clears the price with its fee, still unproven. Amber: only the estimate does. Pass: neither. The stake guide is only a guide, as a share of a bank, at most 3% a day on amber and 8% in all. Do your own research.</p>
-    <p>Prices from Polymarket; Faceoff is not affiliated.${src ? ` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">Polymarket event</a>.` : ""} Its international platform takes no new positions from the US, the UK and other countries. 18+. Help: <span class="nw">1-800-GAMBLER</span>, <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer">ncpgambling.org</a>.</p></div>`;
-  if (s === undefined) return `<section class="mk-tab" id="mkBody"><p class="empty">Loading market prices…</p>${foot}</section>`;
-  if (!s || !s.markets.length) return `<section class="mk-tab" id="mkBody"><p class="empty">Market prices aren't available for this match yet.</p>${foot}</section>`;
+  if (s === undefined) return `<section class="mk-tab" id="mkBody"><p class="empty">Loading market prices…</p></section>`;
+  if (!s || !s.markets.length) return `<section class="mk-tab" id="mkBody"><p class="empty">Market prices aren't available for this match yet.</p></section>`;
   const ui = MKT.ui, x = s.markets.find(k => k.kind === ui.kind) || s.markets[0];
   // the engine names its sides by Faceoff team (market_map team_a / team_b); turn them to this page's order
   const flip = s.a === b && s.b === a, same = s.a === a && s.b === b;
@@ -6495,7 +6551,7 @@ function mkTab(v) {
     if (!h || h.length < 2) return "";
     const first = h.find(r => r[0] >= Date.now() / 1000 - range[2]) || h[0], d = h[h.length - 1][1] - first[1];
     const c = Math.abs(d) < .0005 ? "flat" : d > 0 ? "up" : "dn";
-    return `<span class="ch mk-ch ${c}">${c === "up" ? "+" : c === "dn" ? "−" : ""}${(Math.abs(d) * 100).toFixed(1)}¢ <i>${range[1]}</i></span>`;
+    return `<span class="mk-ch ${c}">${c === "up" ? "+" : c === "dn" ? "−" : ""}${(Math.abs(d) * 100).toFixed(1)}¢</span>`;
   };
   const elapsed = (Date.now() - (MKT.at[ent.k] || Date.now())) / 1000;
   const ages = [qa.age_s, qb.age_s].filter(t => t != null).map(t => t + elapsed), age = ages.length ? Math.max(...ages) : null;
@@ -6505,10 +6561,13 @@ function mkTab(v) {
   const sit = s.sit && s.sit.label ? `${esc(s.sit.label)}${s.table_version ? "" : ". No estimates right now"}` : sm ? "" : "No series market, no estimate";
   // the dashed line belongs to the team with more points after costs
   const modelSide = ra && rb && (rb.points || -9) > (ra.points || -9) ? "b" : "a";
-  const chart = mkChart(ha, hb, { live, start, model: pa == null ? null : modelSide === "a" ? pa : 1 - pa, modelSide, names: [shortName(a), shortName(b)] });
+  // the dashed line is the same chance the ticket shows for that team: the engine's estimate, else the page's
+  const mr = modelSide === "a" ? ra : rb, mEst = mr && mr.estimate != null ? mr.estimate : modelSide === "a" ? pa : 1 - pa;
+  const run = x.kind === "series" ? mkMapEnds(s, ent.k, flip, m) : [];
+  const chart = mkChart(ha, hb, { live, start, model: pa == null ? null : mEst, modelSide, names: [shortName(a), shortName(b)], run });
   // the ticket: one line per team; the page's own chance stands in for the model until the start when the engine has no estimate
   const isSeries = x.kind === "series", mFor = c => pa == null || live ? null : c === "a" ? pa : 1 - pa;
-  const ticket = `<div class="mk-tk"><div class="mk-th"><span>${sit || "Polymarket"}</span><span>Ask + fee</span><span>Move</span><span>Chance</span><span>Rating</span></div>
+  const ticket = `<div class="mk-tk"><div class="mk-th" aria-hidden="true"><span></span><span title="What one share costs now, fee included. It pays $1 if the team wins.">Price</span><span>Change ${range[1]}</span><span title="Our chance the team wins; the range is where we think the real chance falls">Our chance</span><span title="Green: even the low end of our range is above the price (still unproven). Monitor: our chance is above the price, but the range includes a loss. Pass: our chance is not above the price.">Rating</span></div>
     ${mkRow(a, "a", qa, change(ha), isSeries ? ra : null, mFor("a"), isSeries && !!sm, x.closed)}${mkRow(b, "b", qb, change(hb), isSeries ? rb : null, mFor("b"), isSeries && !!sm, x.closed)}</div>`;
   const early = !live && start - Date.now() / 1000 > 86400 ? `<span class="mk-note" title="These markets stay thin until hours before the match.">Early price, thin market</span>` : "";
   const down = s.poll_failing ? `<span class="mk-note">Not updating, last prices shown</span>` : "";
@@ -6517,10 +6576,9 @@ function mkTab(v) {
   const other = mkOther(ent.k);
   return `<section class="mk-tab mk-full" id="mkBody">
     ${ticket}
-    <div class="mk-bar"><div class="mk-opts">${tabs}</div><div class="mk-opts">${ranges}</div>
-      <div class="mk-stats">${down}${early}<span><b>${mkUsd(x.volume)}</b> vol</span><span><b>${mkCents(qa.spread)}</b> spread</span><span${stale ? ` class="st"` : ""}>${x.closed ? "Closed" : `Updated <b${stale ? ` class="st"` : ""}>${mkAgo(age)}</b>${stale ? ", stale" : ""}`}</span></div></div>
+    <div class="mk-bar"><div class="mk-opts">${tabs}</div><div class="mk-opts mk-rng">${ranges}</div></div>
     <div class="mk-main${other ? " side" : ""}">${chart}${other}</div>
-    ${foot}</section>`;
+    <div class="mk-stats">${down}${early}${sit ? `<span>${sit}</span>` : ""}<span><b>${mkUsd(x.volume)}</b> volume</span><span><b>${mkCents(qa.spread)}</b> spread</span><span${stale ? ` class="st"` : ""}>${x.closed ? "Closed" : `Updated <b${stale ? ` class="st"` : ""}>${mkAgo(age)}</b>${stale ? ", stale" : ""}`}</span><span class="src">Prices: Polymarket</span></div></section>`;
 }
 
 /* ---------------- fresh data ----------------
@@ -8627,30 +8685,30 @@ function tmMaps(n, cx) {
       <td class="n${r.p < 3 ? " few" : ""}">${r.p ? `${r.w}-${r.p - r.w}` : `<span class="dim">-</span>`}</td><td class="n${r.p < 3 ? " few" : ""}"${r.p && r.p < 3 ? ` title="Fewer than 3 maps"` : ""}>${pct(r.w, r.p)}</td>
       <td class="n" title="${esc(r.v[1] ? `${r.m}: right in ${r.v[0]} of ${r.v[1]} series` : `${r.m}: no simulated veto on record`)}">${pct(r.v[0], r.v[1])}</td></tr>`).join("")}</tbody></table></div></section>`;
 }
-/* the Maps panel's Rounds view (rt/ file, model/round_tendencies.py): per map and over all maps, rounds a map,
-   over 21.5, wins by 6+ and losses by 6+, each beside its expected value from the team's own map odds (the
-   small grey number). Only the all-maps leans are ever flagged: one map's gap did not carry forward in the
-   walk-forward once the odds were counted, so the map rows are history. */
+/* the Maps panel's Rounds view (rt/ file, model/round_tendencies.py): per map and over all maps (S/A, last 12
+   months), the numbers only. Leans and their words belong to the notes and The Read (rtPart), never here (Jack,
+   2026-11-10). Colour is the team's side of the result against what its own map odds give: green better, red
+   worse, white when the gap is inside one standard error or the sample is under 5. Rounds and over 21.5 are
+   neither good nor bad, so they stay white. */
 function tmRounds(n) {
   const R = rtOf(n);
   if (R === undefined) return linesSk("Loading round tendencies…", 4);
   if (!R || !R.all) return `<p class="empty">No round data for this team.</p>`;
-  const fl = R.flags || [], ex = v => `<small class="tm-ex">${v}</small>`, dash = `<span class="dim">-</span>`;
-  const share = (k, t, e) => t ? `${k}/${t}${ex(Math.round(e))}` : dash;
-  const row = (label, x, all) => `<tr${all ? ` class="tm-rta"` : ""}><td>${label}</td>
-    <td class="n${x.n < 3 ? " few" : ""}" title="${esc(`${plural(x.n, "map")}: ${x.rounds} rounds a map, about ${x.rounds_exp} expected`)}">${x.rounds.toFixed(1)}${ex(x.rounds_exp.toFixed(1))}</td>
-    <td class="n${x.n < 3 ? " few" : ""}${all && fl.includes("over") ? " tm-lean" : ""}" title="${esc(`Over 21.5 on ${x.over} of ${plural(x.n, "map")}, about ${x.over_exp} expected`)}">${Math.round(x.over / x.n * 100)}%${ex(`${Math.round(x.over_exp / x.n * 100)}%`)}</td>
-    <td class="n${x.wins < 3 ? " few" : ""}" title="${esc(`Won by 6 or more in ${x.big_wins} of ${plural(x.wins, "won map")}, about ${x.big_wins_exp} expected`)}">${share(x.big_wins, x.wins, x.big_wins_exp)}</td>
-    <td class="n${x.losses < 3 ? " few" : ""}" title="${esc(`Lost by 6 or more in ${x.big_losses} of ${plural(x.losses, "lost map")}, about ${x.big_losses_exp} expected`)}">${share(x.big_losses, x.losses, x.big_losses_exp)}</td></tr>`;
+  const dash = `<span class="dim">-</span>`;
+  // k of t seen against e expected; up: more is good for the team
+  const tone = (k, t, e, up) => { if (t < 5) return ""; const p = e / t, se = Math.sqrt(t * p * (1 - p)) || 1, d = (k - e) / se;
+    return d >= 1 ? (up ? " up" : " dn") : d <= -1 ? (up ? " dn" : " up") : ""; };
+  const share = (k, t, e, up, what) => t ? `<td class="n${t < 3 ? " few" : ""}${tone(k, t, e, up)}" title="${esc(`${what} ${k} of ${t}, about ${Math.round(e)} expected from the map odds`)}">${Math.round(k / t * 100)}%</td>` : `<td class="n">${dash}</td>`;
+  const row = (label, x, all) => `<tr${all ? ` class="tm-rta"` : ""}><td>${label}</td><td class="n${x.n < 3 ? " few" : ""}">${x.n}</td>
+    <td class="n${x.n < 3 ? " few" : ""}" title="${esc(`${x.rounds} rounds a map, about ${x.rounds_exp} expected from the map odds`)}">${x.rounds.toFixed(1)}</td>
+    <td class="n${x.n < 3 ? " few" : ""}" title="${esc(`Over 21.5 on ${x.over} of ${plural(x.n, "map")}, about ${Math.round(x.over_exp)} expected from the map odds`)}">${Math.round(x.over / x.n * 100)}%</td>
+    ${share(x.big_wins, x.wins, x.big_wins_exp, true, "Won by 6 or more in")}${share(x.big_losses, x.losses, x.big_losses_exp, false, "Lost by 6 or more in")}</tr>`;
   const maps = Object.entries(R.maps || {}).sort((p, q) => q[1].n - p[1].n || (p[0] < q[0] ? -1 : 1));
-  const mapCell = (m, x) => `<span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b><small class="tm-ex">${x.n}</small></span>`;
-  return `<div class="tm-scroll tm-rt"><table class="tm-mt"><thead><tr><th>Map</th><th class="n" title="Rounds a map (small: expected from the map odds)">Rounds</th>
-    <th class="n" title="Maps over 21.5 rounds (small: expected from the map odds)">Over 21.5</th><th class="n" title="Wins by 6 or more rounds, of all wins (small: expected)">Won by 6+</th>
-    <th class="n" title="Losses by 6 or more rounds, of all losses (small: expected)">Lost by 6+</th></tr></thead><tbody>
-    ${row(`<b>All maps</b><small class="tm-ex">${R.all.n}</small>`, R.all, true)}${maps.map(([m, x]) => row(mapCell(m, x), x, false)).join("")}</tbody></table>
-    ${(R.s || []).length ? `<ul class="tm-rts">${R.s.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
-    <p class="tm-note">S/A maps in the data, last 12 months (map count beside each map). Small grey numbers: what the team's own map odds alone give.
-    Only a lean over all maps is flagged; one map's gap has not carried forward once the odds are counted. Gaps in markets, do your own research.</p></div>`;
+  const mapCell = m => `<span class="tc-mp"><span class="tc-mth" style="${mapBg(m)}"></span><b>${esc(m)}</b></span>`;
+  return `<div class="tm-scroll tm-rt"><table class="tm-mt"><thead><tr><th>Map</th><th class="n">Maps</th><th class="n" title="Rounds a map">Rounds</th>
+    <th class="n" title="Share of maps over 21.5 rounds">Over 21.5</th><th class="n" title="Share of wins by 6 or more rounds. Green: more than the map odds give, red: fewer">Won 6+</th>
+    <th class="n" title="Share of losses by 6 or more rounds. Green: fewer than the map odds give, red: more">Lost 6+</th></tr></thead><tbody>
+    ${row(`<b>All maps</b>`, R.all, true)}${maps.map(([m, x]) => row(mapCell(m), x, false)).join("")}</tbody></table></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-tmm]");
@@ -8856,9 +8914,13 @@ function timeChart(calls) {
   g += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line2)"/>`;
   // axis labels: days for short ranges, months for long ones, never closer than 56 units
   const long = r === "all" || r === "90", tickKey = d => long ? d.slice(0, 7) : d;
-  let lastK = "", lastX = -1e9;
-  pts.forEach((p, k) => { const tk = tickKey(p.c.day); if (tk !== lastK) { lastK = tk; if (x(k) - lastX < 56 || x(k) > W - R - 24) return; lastX = x(k);
-    g += `<text x="${x(k)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--dim)">${long ? MONTHS[+tk.slice(5, 7) - 1] : fmtDay(tk)}</text>`; } });
+  // placed newest first, so the current month (often a few days at the right edge) always gets its label
+  const ticks = [];
+  let lastK = "";
+  pts.forEach((p, k) => { const tk = tickKey(p.c.day); if (tk !== lastK) { lastK = tk; ticks.push([Math.min(x(k), W - R - 14), tk]); } });
+  let nextX = 1e9;
+  for (const [tx, tk] of ticks.reverse()) { if (nextX - tx < 56) continue; nextX = tx;
+    g += `<text x="${tx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--dim)">${long ? MONTHS[+tk.slice(5, 7) - 1] : fmtDay(tk)}</text>`; }
   // the 50% line (a coin flip) and the season's share right, both faint
   g += `<line x1="${L}" x2="${W - R}" y1="${y(.5)}" y2="${y(.5)}" stroke="var(--loss)" stroke-opacity=".4"/>`;
   g += `<line x1="${L}" x2="${W - R}" y1="${y(all)}" y2="${y(all)}" stroke="var(--dim)" stroke-opacity=".7" stroke-dasharray="5 5"/>`;

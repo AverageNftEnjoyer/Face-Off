@@ -32,6 +32,7 @@ MAX_PER_HOUR = 12
 RESULTS = (os.environ.get("FACEOFF_ALERT_RESULTS") or "on").strip().lower() != "off"   # results posts
 RESULTS_PER_HOUR = 30
 CIRCLE = {"green": "\U0001F7E2", "amber": "\U0001F7E1"}
+WORD = {"green": "Green", "amber": "Monitor"}   # the word readers see; the site says the same (template MK_WORD)
 
 
 def read_calls(opener=None):
@@ -84,7 +85,7 @@ def message(play, snap, now):
     word = b["rating"]
     tail = "low end clears costs" if word == "green" else "range includes a loss"
     share = f" Stake guide {b['stake'] * 100:.1f}% of a bank." if b["stake"] else ""
-    return (f"{CIRCLE[word]} {word.capitalize()}: {play['team']} at {_cents(b['net'])}. "
+    return (f"{CIRCLE[word]} {WORD[word]}: {play['team']} at {_cents(b['net'])}. "
             f"Our estimate {_pct(b['estimate'])}% ({_pct(b['low'])}-{_pct(b['high'])}), "
             f"{b['points'] * 100:+.1f} points after costs (EV {b['ev'] * 100:+.1f}%), {tail}. "
             f"Worth paying up to {_cents(b['limit_now'])} at this moment (limits untested).{share} "
