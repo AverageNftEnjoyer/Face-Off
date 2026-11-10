@@ -2271,51 +2271,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
    team table runs full width over the two lists and the box takes its own height */
 @media (min-width: 1500px) { .rec-t3 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); } .rec-t3 > #rec-teams { grid-column: auto; } }
 @media (max-width: 1499px) { .rec-tab.rec-t3 { height: auto !important; } }
-/* plain record tables (the Plays tab): rows, numbers right-aligned, a dim note under them */
-.lg-t { width: 100%; font-size: var(--s-1); }
-.recpg .lg-t th, .recpg .lg-t td { padding: .26rem .35rem; }
-.recpg .lg-t th:first-child { padding-left: 0; }
-.recpg .lg-t td:last-child, .recpg .lg-t th:last-child { padding-right: 0; }
-.lg-t thead th { vertical-align: bottom; font-weight: 600; color: var(--dim); font-size: .74rem; }
-.lg-m { font-size: .8rem; }
-.recpg .lg-m th, .recpg .lg-m td { padding-top: .18rem; padding-bottom: .18rem; }
-@media (max-width: 760px) { .lg-m { font-size: .72rem; } .lg-m .cl { display: block; color: var(--dim); } }
-/* three Stats tabs on a narrow phone: a little less side padding so all three fit the strip */
-@media (max-width: 420px) { .rec-box .ho-tl a { padding: 0 .65rem; } }
-.lg-t th[scope="row"] { font-weight: 600; text-align: left; color: var(--text); }
-.lg-t td.n, .lg-t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lg-t th .ev { display: block; font-weight: 400; font-size: .7rem; color: var(--dim); }
-.lg-t td .ev { display: block; font-size: .7rem; color: var(--dim); }
-.lg-t tr.sub th { font-weight: 400; color: var(--dim); padding-left: .8rem; }
-.lg-t .win { color: var(--win); }
-.lg-t .loss { color: var(--loss); }
-.lg-note { margin: .3rem 0 0; font-size: .72rem; color: var(--dim); line-height: 1.35; }
-/* Plays tab: heading row, then the record | splits | every moment, then every play full width. The box takes its
-   own height at every width (no inner scroll); the list pages by month. */
-.rec-tab.rec-t5 { height: auto !important; }
-.rec-t5 > .pl-head, .rec-t5 > .pl-plays { grid-column: 1 / -1; }
-.rec-t5 > .pl-head h2, .rec-t5 > .pl-plays h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
-.rec-t5 > .pl-head h2 .seg { margin-left: auto; }
-.rec-t5 .pl-ev { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--s-1); font-weight: 600; color: var(--dim); }
-.recpg .rec-t5 .lg-trust { margin: 0; max-width: none; font-size: .78rem; color: var(--dim); line-height: 1.45; }
-.rec-t5 .tablewrap { flex: none; }
-.rec-t5 .pl-plays .ho-pg { margin-left: auto; }
-.pl-list td { vertical-align: top; }
-.pl-list .ev { display: block; font-size: .7rem; color: var(--dim); }
-.pl-list td.dt { white-space: nowrap; }
-.pl-r { font-weight: 700; font-size: .78rem; color: var(--dim); }
-.pl-r.green { color: var(--win); }
-.pl-r.amber { color: var(--amber); }
-.rec-t5 .lg-m .cl { color: var(--dim); }
-@media (min-width: 761px) { .rec-t5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1101px) { .rec-t5 { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1fr); } }
-@media (min-width: 761px) and (max-width: 1100px) { .rec-t5 > .pl-mom { grid-column: 1 / -1; } }
-.pl-list td .pl-ph { display: none; }
-@media (max-width: 760px) { .pl-list { font-size: .74rem; } .pl-list td .pl-evn { display: none; } .pl-list td .pl-ph { display: block; }
-  .rec-t5 .lg-t td.n, .rec-t5 .lg-t th.n, .pl-list td.dt { white-space: normal; }
-  .pl-spl .lg-m td:nth-child(3) { white-space: nowrap; }
-  .pl-list th:nth-child(3), .pl-list td:nth-child(3), .pl-list th:nth-child(4), .pl-list td:nth-child(4), .pl-list th:nth-child(5), .pl-list td:nth-child(5) { display: none; }
-  .pl-spl .lg-m th:nth-child(6), .pl-spl .lg-m td:nth-child(6) { display: none; } }
 /* Best calls: one compact line a call (pick over opponent, rating gap, model chance, series score) */
 .bcl { display: grid; gap: 0; }
 .bcl .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) 2.4rem 3.4rem 2.4rem; gap: .5rem; align-items: center; padding: .38rem 0;
@@ -2457,19 +2412,10 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
   .recpg .rec-tab .lb .row .v { grid-column: 5; grid-row: 1; }
 }
 /* Every call: the team box and a Filters button, like Every team's Team and Sort; the rest opens in a popup */
-#rec-log .filters.rlf { display: grid; grid-template-columns: auto minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; align-items: end; }
-/* the call type (All / Prior / Live) and its column: Live carries a yellow bolt, Prior plain text */
-#rec-log .kseg { align-self: end; justify-self: start; }
-#rec-log .kseg button { min-height: 1.9rem; }
-.kd { display: inline-flex; align-items: center; gap: .25rem; color: var(--text); font-size: .8rem; white-space: nowrap; }
-.kd .ico { width: .95rem; height: .95rem; color: var(--amber); fill: color-mix(in srgb, var(--amber) 30%, transparent); }
-#rec-log .log .kd-m { display: none; }
-@media (max-width: 640px) {
-  #rec-log .filters.rlf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  #rec-log .kseg { grid-column: 1 / -1; justify-self: start; }
-  #rec-log .log tbody td.kd-c { display: none; }
-  #rec-log .log .kd-m { display: inline-flex; margin-left: .45rem; }
-}
+#rec-log .filters.rlf { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; }
+/* a live call: a yellow bolt after its date */
+#rec-log .log .kd { display: inline-flex; vertical-align: -.15em; margin-left: .25rem; }
+#rec-log .log .kd .ico { width: .95rem; height: .95rem; color: var(--amber); fill: color-mix(in srgb, var(--amber) 30%, transparent); }
 #rec-log .rfwrap { position: relative; display: grid; gap: .2rem; font-size: .78rem; color: var(--dim); min-width: 0; }
 #rec-log .rfdd { display: flex; }
 #rec-log .rf-btn { min-height: 1.9rem; padding-block: .15rem; font-size: .82rem; }
@@ -2485,7 +2431,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 .recpg .board .bstat { display: grid; gap: .1rem; }
 .recpg .board .first .bstat:first-child .num { font-size: clamp(3.4rem, 6.6vw, 5.6rem); }
 .recpg .board .first .bstat.second .num { font-size: clamp(2.2rem, 3.8vw, 3.3rem); color: var(--acc); }
-.recpg .board .first .bstat.second .num.loss { color: var(--loss); }   /* Live: outcome minus price below zero */
 .recpg .board .first .lbl { font-size: .82rem; color: var(--text); opacity: .8; }
 
 /* fresh-data bar */
@@ -3272,7 +3217,7 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .rk .ho-p:not(.pl-hd) { grid-template-columns: minmax(0, 1fr); }
 .rk-hd p { overflow-wrap: anywhere; }
 .rk-hd { padding-top: 1.2rem; }
-.rk-p { min-width: 0; }
+.rk-p { min-width: 0; align-content: start; }
 .rk-tb { font-size: .86rem; font-variant-numeric: tabular-nums; }
 .rk-tb td { padding: .38rem .5rem; vertical-align: middle; white-space: nowrap; }
 .rk-tb th { padding: .38rem .5rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -3295,7 +3240,8 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .plink { color: inherit; }
 .plink:hover { text-decoration: underline; text-underline-offset: 2px; }
 .rk-bar { width: 60%; min-width: 8rem; }
-.rk-more { justify-self: start; }
+.rk-p .ho-pg { align-items: center; }
+.rk-cnt { font-size: .78rem; color: var(--dim); white-space: nowrap; margin-right: .3rem; }
 /* phone: the table becomes a card list */
 .rk-ls { display: none; list-style: none; margin: 0; padding: 0; }
 @media (max-width: 640px) {
@@ -3315,7 +3261,6 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
   .rk-c-e b { font-size: 1.05rem; font-weight: 700; }
   .rk-c-e > span { font-size: .72rem; white-space: nowrap; }
   a.rk-c:hover .rk-c-n { text-decoration: underline; text-underline-offset: 2px; }
-  .rk-more { justify-self: stretch; }
 }
 /* player page */
 .pl-hd { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; }
@@ -4308,7 +4253,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p>The Service is an analytics site. It provides statistics, ratings and model estimates about Counter-Strike 2 matches. For matches we have matched to a Polymarket market, a match's "Market" tab also shows every visitor Market Data (the market's best prices, including its taker fee, the spread, the amount offered near the best price, and when we last received them), a chart of the market's price over time and its volume, and a Model Comparison for each team in the match's series market. A Model Comparison is: a rating of "Green", "Monitor" or "Pass" (a Pass is shown with the reason); our estimate of the team's chance with a range around it; points, which are our estimate minus the price including the taker fee; an expected value (EV) figure, which is our estimate divided by that price, minus one; and, on Green or Monitor only, a price labelled "up to" that holds at that moment only and is, and a stake guide shown only as a share of a bank (none on Pass, up to 0.5% on Monitor, up to 1% on Green). Our servers work all of this out from the market's live prices and a table fitted to past prices. Green means the price including the fee is at or below the low end of our range, Monitor that it is at or below our estimate only, and Pass anything else; any price above 90 cents or under 15 cents is a Pass. Before a match starts, the estimate may use our model's published chance. Once a match has started, it comes from the market's price and the situation we read from the prices, such as which team appears to have won a map, and that reading can be wrong. Where we have no estimate for a situation we use the market's own price, and best-of-one and best-of-five matches have no estimate once they have started.</p>
       <p>The Service does not accept, place, route, broker, match or settle any wager, trade or order. It has no trade or order buttons and no affiliate links, and it does not pre-fill or start an order anywhere. It does not hold, receive or move anyone's money. Where the Service links to a market's own page, it does so only to name the source of the Market Data, not to send you there to trade or wager. It has no account with, and is not affiliated with, endorsed by or paid by, any prediction market, exchange, sportsbook or other gambling or trading operator.</p>
       <p>Market Data and Model Comparisons are meant for adults. Do not use them if you are under 18, or under the minimum legal age for wagering or for trading on prediction markets where you are located, whichever is higher.</p>
-      <p>A Model Comparison, including any rating, estimate, range, points, EV figure, play, "up to" price, stake guide, difference, gap or alert, is information for review. Every estimate is unproven. That includes green: our test of it on past matches has a range that includes a loss at many prices, and it has not yet been tested on new matches. "Up to" prices have not been tested at all. On past matches the market's last price before the start was, on average, more accurate than our model, so a positive figure does not mean a price is wrong. The stake guide is a rule of thumb that takes no account of you or your circumstances; it is not a recommendation of any amount. We may post Green ratings, and Monitor ratings of at least 2 points after costs, as alerts to a Discord channel: an alert is the same information, is posted once for each match, team and market and not repeated if the rating later changes (when one first posted as Monitor later rates Green, we may post one short note saying so), may arrive late or not at all, and the price may have moved by the time you read it. The Stats page keeps a graded record of every alert posted (its price after costs and how its market settled); it describes the past and says nothing about any future result. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between an estimate and a market price can come from an error in our model, table or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models or estimates performed in the past describes the past only. Do your own research.</p>
+      <p>A Model Comparison, including any rating, estimate, range, points, EV figure, play, "up to" price, stake guide, difference, gap or alert, is information for review. Every estimate is unproven. That includes green: our test of it on past matches has a range that includes a loss at many prices, and it has not yet been tested on new matches. "Up to" prices have not been tested at all. On past matches the market's last price before the start was, on average, more accurate than our model, so a positive figure does not mean a price is wrong. The stake guide is a rule of thumb that takes no account of you or your circumstances; it is not a recommendation of any amount. We may post Green ratings, and Monitor ratings of at least 2 points after costs, as alerts to a Discord channel: an alert is the same information, is posted once for each match, team and market and not repeated if the rating later changes (when one first posted as Monitor later rates Green, we may post one short note saying so), may arrive late or not at all, and the price may have moved by the time you read it. The Stats page's call log lists the alerts posted under our current rules, graded (its price after costs and how its market settled); it describes the past and says nothing about any future result. A Model Comparison is not advice, a recommendation, a tip or a signal to trade or wager, and it is not a statement that any outcome, price or profit is likely. A difference between an estimate and a market price can come from an error in our model, table or data; from Market Data that is stale, thin, mis-matched or unavailable to you; from fees; or from information the market has and we do not. Any statistic about how our models or estimates performed in the past describes the past only. Do your own research.</p>
       <p>What you do with the information on the Service is your own decision and your own responsibility. To the fullest extent permitted by law, Faceoff is not liable for any loss, damage, cost or other consequence that results from how you use or rely on the Content, including any decision to wager, to trade on any prediction market or exchange, or to take part in any contest, whether or not that decision was based on the Content.</p>
       <p>Wagering and prediction markets are restricted or prohibited in many places, may be limited by age, and their legal status is disputed and changing, including between U.S. federal and state authorities. A market whose prices the Service shows may not be available to you where you are: at the time of writing, Polymarket's own documentation lists the United States, the United Kingdom and many other countries among the places where its international platform does not accept new positions. You are responsible for knowing and complying with the laws and age limits that apply to you and with the market's own terms, and you must not use the Service, or any Content, where doing so would break them.</p>
       <p>If gambling is causing harm to you or someone you know, free and confidential help is available at 1-800-GAMBLER (U.S.) and ncpgambling.org.</p>
@@ -4994,7 +4939,7 @@ function lazyFile(url) {
     LAZY.got[url] = j && typeof j === "object" ? j : null; delete LAZY.wait[url];
     // the matchup tabs that read these files (Home, a match page, a tournament's Matchup tab)
     if (/^#?(home|compare)?$|^#[em]-/.test(location.hash) && ["h2h", "analytics", "veto"].includes(desk.tab)) rerender();
-    else if (/^#record(\.\w+)?$/.test(location.hash)) rerender();   // the Stats page: the live calls (headline numbers, Calls tab) and the Plays tab
+    else if (/^#record(\.\w+)?$/.test(location.hash)) rerender();   // the Stats page: the live calls (Calls tab)
   });
   return undefined;
 }
@@ -8892,7 +8837,7 @@ const acc2 = (h, n) => n ? (h / n * 100).toFixed(2) : "-";
 const pcc = s => { const v = parseFloat(s); return isNaN(v) ? "" : v > 60 ? "pc-hi" : v > 50 ? "pc-mid" : "pc-lo"; };
 /* numeric ISO dates on this page: days are already "YYYY-MM-DD"; trim any time part */
 const isoDate = s => String(s || "").slice(0, 10) || "-";
-const rec = { ev: "", team: "", res: "", exact: "", bo: "", band: "", from: "", to: "", limit: TRACK.page, tsort: "n", tlimit: TRACK.page };
+const rec = { kind: "", ev: "", team: "", res: "", exact: "", bo: "", band: "", from: "", to: "", limit: TRACK.page, tsort: "n", tlimit: TRACK.page };
 
 /* Proper scores of a set of calls, on team a's stated chance for the format
    played (the same Brier and log loss as backtest.py), next to the Elo-only
@@ -9015,7 +8960,7 @@ function filteredCalls(calls) {
     && (!rec.from || c.day >= rec.from) && (!rec.to || c.day <= rec.to)
     && (!rec.res || (rec.res === "hit") === c.hit) && (!rec.exact || (rec.exact === "hit") === c.exact)).reverse();
 }
-const FILTER_KEYS = ["ev", "team", "bo", "band", "from", "to", "res", "exact"];
+const FILTER_KEYS = ["kind", "ev", "team", "bo", "band", "from", "to", "res", "exact"];
 
 // every call in the current filter as CSV: the raw numbers anyone can re-score
 function callsCsv(list) {
@@ -9044,7 +8989,7 @@ function liveCalls() {
     if (f === undefined) { wait = true; continue; }
     if (!Array.isArray(f)) continue;
     for (const p of f) {
-      if (p.res !== "won" && p.res !== "lost") continue;
+      if ((p.res !== "won" && p.res !== "lost") || !p.rating) continue;   // plays of the earlier, paused rules are not shown
       const m = MATCH[p.mid], hit = p.res === "won";
       const fin = m && m.finished && m.w1 !== m.w2;
       const a = m && m.t1 ? m.t1 : p.team, b = m && m.t2 ? m.t2 : p.opp;
@@ -9060,7 +9005,7 @@ function liveCalls() {
   return { list: out, state: out.length ? "ok" : wait ? "loading" : "none" };
 }
 const callTime = c => Date.parse(c.when) || Date.parse(`${c.day}T12:00:00Z`) || 0;
-const callKind = c => c.live ? `<span class="kd live">${LIVE_I}Live</span>` : `<span class="kd">Prior</span>`;
+const callKind = c => c.live ? `<span class="kd" title="Live call" aria-label="Live call">${LIVE_I}</span>` : "";
 const callMkt = c => c.live && c.mk && c.mk !== "series" ? `Map ${c.mk.slice(3)}` : `Bo${c.bo}`;
 const callPickNote = c => c.live ? `${(c.px * 100).toFixed(1)}¢ · ${c.rating ? MK_WORD[c.rating] || c.rating : "Earlier rule"}` : null;
 
@@ -9116,10 +9061,6 @@ function teamTable(calls) {
   </section>`;
 }
 
-/* ---- Stats: number formats shared by the Plays tab and the live calls ---- */
-const lgPct = x => x == null ? "–" : `${(x * 100).toFixed(1)}%`;
-const lgNum = (x, d = 4) => x == null ? "–" : x.toFixed(d);
-const lgDay = d => d ? `${fmtDay(d)} ${d.slice(0, 4)}` : "–";
 function viewRecord(sub = "", tabOnly = false) {
   const calls = callLog();
   if (!calls.length) return `<div class="recpg">${pageHead("Stats")}<section class="panel"><h2>Stats</h2><p class="empty">No finished matches with a model call in this snapshot yet. Calls appear here as soon as results come in.</p></section></div>`;
@@ -9129,18 +9070,11 @@ function viewRecord(sub = "", tabOnly = false) {
   while (k >= 0 && calls[k].hit === lastHit) { run++; k--; }
   const evs = [...new Map(calls.map(c => [c.e.slug, c.e])).values()].sort((p, q) => q.start.localeCompare(p.start));
   const fmts = [...new Set(calls.map(c => c.bo))].sort((p, q) => p - q);
-  const tab = sub === "teams" || sub === "plays" ? sub : "calls";
-  // the call type (All / Prior / Live): the log and the headline numbers follow it; live calls load with this tab
-  const kind = rec.kind || "", lv = liveCalls();   // the headline numbers above every Stats tab count them too
+  const tab = sub === "teams" ? sub : "calls";
+  // the call type (Filters > Type: All / Prior / Live) picks the log's rows; live calls load with the Calls tab
+  const kind = rec.kind, lv = tab === "calls" ? liveCalls() : { list: [], state: "none" };
   const merge = xs => xs.sort((x, y) => callTime(y) - callTime(x));
   const list = kind === "live" ? merge(filteredCalls(lv.list)) : kind === "prior" ? filteredCalls(calls) : merge([...filteredCalls(calls), ...filteredCalls(lv.list)]);
-  const board = kind === "live" ? lv.list : kind === "prior" ? calls : [...calls, ...lv.list].sort((x, y) => callTime(x) - callTime(y));
-  const bn = board.length, bh = board.filter(c => c.hit).length, bprior = board.filter(c => !c.live);
-  let bk = bn - 1, brun = 0;
-  const bLast = bn ? board[bk].hit : false;
-  while (bk >= 0 && board[bk].hit === bLast) { brun++; bk--; }
-  const omps = board.filter(c => c.live && c.omp != null), ompAvg = omps.length ? omps.reduce((s2, c) => s2 + c.omp, 0) / omps.length : null;
-  const kindSeg = `<div class="seg kseg" role="group" aria-label="Call type">${[["", "All"], ["prior", "Prior"], ["live", "Live"]].map(([v, l]) => `<button type="button" data-rkind="${v}" aria-pressed="${kind === v}">${l}</button>`).join("")}</div>`;
   const ex = calls.filter(c => c.exact).length;
   const all = scoreCalls(calls), ls = scoreCalls(list);
   const fav = calls.filter(c => c.pickElo != null && c.pickElo >= c.oppElo), dog = calls.filter(c => c.pickElo != null && c.pickElo < c.oppElo);
@@ -9152,27 +9086,27 @@ function viewRecord(sub = "", tabOnly = false) {
   const eloPct = c => c.qPick == null ? "" : `<span class="elo"> · Elo ${(c.qPick * 100).toFixed(1)}%</span>`;
   // two tabs under the headline numbers, one fixed-height box (as the home page's tabs): the calls, the
   // season and the tournaments; the teams (every team, the most consistent, the best calls)
-  const tabs = [["calls", "Calls", HI.bars], ["teams", "Teams & best calls", MC_I.trophy], ["plays", "Plays", MC_I.target]];
+  const tabs = [["calls", "Calls", HI.bars], ["teams", "Teams & best calls", MC_I.trophy]];
   const tours = `<h2>By tournament <span class="dim">${evs.length ? `${(rec.evOff || 0) + 1}–${Math.min((rec.evOff || 0) + TRACK.evPage, evs.length)} of ${evs.length}` : "none"}</span>${evs.length > TRACK.evPage ? `<span class="ho-pg" role="group" aria-label="Page through the tournaments"><button type="button" data-evpg="-1" aria-label="More recent tournaments"${(rec.evOff || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-evpg="1" aria-label="Older tournaments"${(rec.evOff || 0) + TRACK.evPage >= evs.length ? " disabled" : ""}>${HI.next}</button></span>` : ""}</h2><div class="tablewrap"><table><thead><tr><th>Tournament</th><th class="n">Calls</th><th class="n">Right</th><th class="n">Share</th></tr></thead><tbody>
         ${evs.slice(rec.evOff || 0, (rec.evOff || 0) + TRACK.evPage).map(e => { const cs = calls.filter(c => c.e.slug === e.slug), h = cs.filter(c => c.hit).length; return `<tr><td><a href="#e-${e.slug}">${esc(e.name)}</a></td><td class="n">${cs.length}</td><td class="n">${h}</td><td class="n ${pcc(acc2(h, cs.length))}">${acc2(h, cs.length)}%</td></tr>`; }).join("")}
       </tbody></table></div>`;
-  const body = tab === "plays" ? plPlaysTab() : tab === "teams" ? `<div class="rec-tab rec-t3">
+  const body = tab === "teams" ? `<div class="rec-tab rec-t3">
     ${teamTable(calls)}
     ${leaderboard(calls)}
     ${bestCalls(calls)}
   </div>` : `<div class="rec-tab rec-t2 rec-calls">
     <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.logPage, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.logPage >= list.length ? " disabled" : ""}>${HI.next}</button></span></h2>
-    <div class="filters rlf">${kindSeg}<label>Team<input type="search" data-rq="team" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"></label><div class="rfwrap"><span class="rflab" id="rfLab">Filters</span><span class="rfdd"><button type="button" class="rf-btn" data-rfopen="1" aria-haspopup="dialog" aria-expanded="${!!rec.fOpen}" aria-labelledby="rfLab rfVal"><span id="rfVal">${nOn ? `${nOn} on` : "All"}</span>${DD_CHEV}</button></span>${rec.fOpen ? `<div class="rfpop" role="dialog" aria-label="Filters"><div class="filters">${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button><button type="button" class="btn" data-rfopen="1">Done</button></div></div></div>` : ""}</div></div>
-    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th>Series</th><th><span class="sr-only">Verdict</span></th><th class="kd-h">Type</th></tr></thead><tbody>
+    <div class="filters rlf"><label>Team<input type="search" data-rq="team" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"></label><div class="rfwrap"><span class="rflab" id="rfLab">Filters</span><span class="rfdd"><button type="button" class="rf-btn" data-rfopen="1" aria-haspopup="dialog" aria-expanded="${!!rec.fOpen}" aria-labelledby="rfLab rfVal"><span id="rfVal">${nOn ? `${nOn} on` : "All"}</span>${DD_CHEV}</button></span>${rec.fOpen ? `<div class="rfpop" role="dialog" aria-label="Filters"><div class="filters">${sel("kind", "Type", [["prior", "Prior"], ["live", "Live"]])}${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button><button type="button" class="btn" data-rfopen="1">Done</button></div></div></div>` : ""}</div></div>
+    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th>Series</th><th><span class="sr-only">Verdict</span></th></tr></thead><tbody>
       ${(rec.off >= list.length ? (rec.off = 0, list) : list).slice(rec.off || 0, (rec.off || 0) + TRACK.logPage).map(c => `<tr>
-        <td class="dt">${isoDate(c.day)}<span class="ev bo-m">${callMkt(c).toUpperCase()}</span><span class="ev evd">${esc(c.e.name)}</span><span class="kd-m">${callKind(c)}</span></td>
+        <td class="dt">${isoDate(c.day)}${callKind(c)}<span class="ev bo-m">${callMkt(c).toUpperCase()}</span><span class="ev evd">${esc(c.e.name)}</span></td>
         <td class="xw"><a href="#e-${c.e.slug}">${esc(c.e.name)}</a><span class="ev">${esc(c.stage || "")}</span></td>
         <td><a href="#m-${c.id}" style="display:grid;gap:.15rem">${tl(c.a)}${tl(c.b)}</a></td>
         <td><a href="#m-${c.id}"><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span></a><span class="ev">${c.live ? callPickNote(c) : `${c.predTeam === c.pick ? "" : `${esc(c.predTeam)} `}${c.predScore} · ${c.pickShown}%${eloPct(c)}`}</span></td>
         <td>${c.live ? esc(PL_SIT[c.sit] || c.sit || "") : `${esc(c.predTeam)} ${c.predScore}`}${c.exact ? ` <span class="chip hit" title="The exact score also happened">exact</span>` : ""}</td>
         <td>${esc(c.w)} ${c.score}</td>
         <td class="bo">${callMkt(c)}</td>
-        <td>${verdict(c.hit, c.pickShown / 100)}</td><td class="kd-c">${callKind(c)}</td></tr>`).join("") || `<tr><td colspan="9" class="empty">${kind === "live" && lv.state === "loading" ? "Loading the live calls…" : kind === "live" ? "No graded live calls yet." : "No calls match these filters. Clear one to see more."}</td></tr>`}
+        <td>${verdict(c.hit, c.pickShown / 100)}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">${kind === "live" && lv.state === "loading" ? "Loading the live calls…" : kind === "live" ? "No graded live calls yet." : "No calls match these filters. Clear one to see more."}</td></tr>`}
     </tbody></table></div>
   </section>
     <section class="panel rec-season" id="rec-tours"><h2>Through the season</h2>${timeChart(calls)}
@@ -9182,12 +9116,11 @@ function viewRecord(sub = "", tabOnly = false) {
   return `<div class="recpg">
   ${pageHead("Stats")}
   <section class="board" aria-label="Headline numbers">
-    <div class="first"><div class="bstat"><span class="lbl">Winners called right${kind === "live" ? " (live)" : ""}</span><span class="num cond ${bn ? pcc(acc2(bh, bn)) : ""}">${bn ? bigPct(acc2(bh, bn)) : "–"}</span></div>
-      ${kind === "live" ? `<div class="bstat second"><span class="lbl">Outcome minus price</span><span class="num cond ${ompAvg == null ? "" : ompAvg >= 0 ? "win" : "loss"}">${ompAvg == null ? "–" : plPts(ompAvg)}</span></div>`
-        : `<div class="bstat second"><span class="lbl">Scores predicted accurately</span><span class="num cond">${bigPct(acc2(bprior.filter(c => c.exact).length, bprior.length))}</span></div>`}</div>
-    <div><span class="lbl">${kind === "live" ? "Live calls" : kind === "prior" ? "Matches tracked" : "Calls tracked"}</span><span class="num cond">${bn}</span><span class="lbl">${kind === "live" ? (lv.state === "loading" ? "loading the live calls…" : `${bh} right, ${bn - bh} wrong, graded at the price posted`) : kind === "prior" ? "finished matches the model called" : `${bprior.length} prior, ${bn - bprior.length} live`}</span></div>
-    <div><span class="lbl">Current run</span><span class="num cond ${bn ? bLast ? "win" : "loss" : ""}">${bn ? brun : "–"}</span><span class="lbl">${bn ? `${bLast ? "right" : "wrong"} in a row. The last ${Math.min(TRACK.streak, bn)} calls, oldest first:` : "no calls yet"}</span>
-      <span class="streak">${board.slice(-TRACK.streak).map(c => `<i class="${c.hit ? "h" : "m"}" title="${esc(`${c.live ? "Live: " : ""}${c.a} vs ${c.b}: ${c.hit ? "right" : "wrong"}`)}"></i>`).join("")}</span></div>
+    <div class="first"><div class="bstat"><span class="lbl">Winners called right</span><span class="num cond ${pcc(acc2(hits, n))}">${bigPct(acc2(hits, n))}</span></div>
+      <div class="bstat second"><span class="lbl">Scores predicted accurately</span><span class="num cond">${bigPct(acc2(ex, n))}</span></div></div>
+    <div><span class="lbl">Matches tracked</span><span class="num cond">${n}</span><span class="lbl">finished matches the model called</span></div>
+    <div><span class="lbl">Current run</span><span class="num cond ${lastHit ? "win" : "loss"}">${run}</span><span class="lbl">${lastHit ? "right" : "wrong"} in a row. The last ${Math.min(TRACK.streak, n)} calls, oldest first:</span>
+      <span class="streak">${calls.slice(-TRACK.streak).map(c => `<i class="${c.hit ? "h" : "m"}" title="${esc(`${c.a} vs ${c.b}: ${c.hit ? "right" : "wrong"}`)}"></i>`).join("")}</span></div>
   </section>
   <div class="rec-box">
     <div class="ho-tabs"><nav class="ho-tl" aria-label="Stats sections">${tabs.map(([k, l, ic]) => `<a href="#record${k === "calls" ? "" : "." + k}"${k === tab ? ` aria-current="page"` : ""}>${ic}${l}</a>`).join("")}</nav></div>
@@ -9196,79 +9129,9 @@ function viewRecord(sub = "", tabOnly = false) {
 </div>`;
 }
 
-/* ---- Stats > Plays: the graded record of the live engine's posted plays (ledger/plays_record.py, build_viewer
-   plays_file: plays/<v>/summary.json + one file a month, fetched when this tab opens). One play per match, market and
-   side: the first post is the entry; a later post on the same side is a note on it. Whole stated periods only (all
-   time, 90 / 30 days, one event): never a best stretch. ---- */
-const PLAY_WINS = [["all", "All time"], ["90d", "90 days"], ["30d", "30 days"]];
-const plState = { w: "all", ev: "", mo: 0 };
-// -> the file, null (no record in this build, or it failed) or undefined (on its way)
-function plFile(name) { const ix = DATA.playix; return ix ? lazyFile(`plays/${ix.v}/${name}.json`) : null; }
-const plC = x => x == null ? "–" : `${(x * 100).toFixed(1)}¢`;
-const plPts = x => x == null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)} pts`;
-const plRet = x => x == null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}%`;
-const plU = x => x == null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
-const plCls = x => x == null ? "" : x >= 0 ? "win" : "loss";
-const plWhen = iso => { const d = new Date(iso); return isNaN(d) ? "–" : `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+// the live engine's situations, as the call log names them
 const PL_SIT = { pre: "Pre-match", model: "Pre-match (earlier rule)", B: "Map 2 dip (earlier rule)", A: "Won map 1 (earlier rule)",
   dog_won_m1: "Underdog won map 1", after_m1: "After map 1", map2: "Map 2 dip", decider: "Decider", decider_dip: "Decider dip", map1_dip: "Map 1 dip" };
-const plRate = r => r ? `<span class="pl-r ${r}">${MK_WORD[r] || r}</span>` : `<span class="pl-r">Earlier rule</span>`;
-function plPlaysTab() {
-  const sum = plFile("summary"), wrap = s => `<div class="rec-tab rec-t5">${s}</div>`;
-  if (sum === undefined) return wrap(`<section class="panel pl-head"><h2>Plays record</h2><p class="empty">Loading the plays record…</p></section>`);
-  if (!sum || !sum.windows) return wrap(`<section class="panel pl-head"><h2>Plays record</h2><p class="empty">The plays record isn't in this build. The other tabs still show every call.</p></section>`);
-  const evs = sum.events || [], ev = plState.ev && evs.find(e => e.slug === plState.ev);
-  const w = ev || sum.windows[plState.w] || sum.windows.all;
-  const period = ev ? esc(ev.name) : `${w.since ? lgDay(w.since) : sum.first ? lgDay(sum.first.slice(0, 10)) : "–"} – ${lgDay(sum.as_of)}`;
-  const seg = `<div class="seg" role="group" aria-label="Period">${PLAY_WINS.map(([k, l]) => `<button type="button" data-pw="${k}" aria-pressed="${!ev && k === plState.w}">${l}</button>`).join("")}</div>`;
-  const evSel = evs.length ? `<label class="pl-ev">Event<select data-pev="1"><option value="">Any</option>${evs.map(e => `<option value="${esc(e.slug)}" ${ev && ev.slug === e.slug ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>` : "";
-  const head = `<section class="panel pl-head"><h2>Plays record <span class="dim">${period}, ${w.n} ${w.n === 1 ? "play" : "plays"}</span>${seg}${evSel}</h2>
-    <p class="lg-trust">Every play the live engine posted, graded once its market settled. One play per match, market and side: the first post is the entry, at the price it named after Polymarket's fee; a later post on the same side is a note on that play, not a new one${sum.folded ? ` (${sum.folded} so far)` : ""}. Return assumes $1 at each entry price. Settlement is Polymarket's, checked against our own results. Plays before 4 Nov 2026 came from earlier rules, since paused, and are counted apart. Gaps in markets, do your own research: a record of past plays, not advice.</p></section>`;
-  const row = (l, v, cls = "") => `<tr><th scope="row">${l}</th><td class="n ${cls}">${v}</td></tr>`;
-  const record = `<section class="panel pl-rec"><h2>The full record</h2><div class="tablewrap"><table class="lg-t"><tbody>
-    ${row("Plays", `${w.n}${w.open ? ` · ${w.open} open` : ""}${w.check ? ` · ${w.check} to check` : ""}`)}
-    ${row("Won – lost", `${w.won} – ${w.lost}`)}
-    ${row("Hit rate", lgPct(w.hit))}
-    ${row("Return per $1 staked", plRet(w.ret), plCls(w.ret))}
-    ${row("Units won or lost", plU(w.units), plCls(w.units))}
-    ${row("Average price", plC(w.avg_px))}
-    ${row("Outcome minus price", plPts(w.omp), plCls(w.omp))}
-    ${row("Closing-line value", w.clv_n ? `${plPts(w.clv)} · ${w.clv_n} pre-match` : "–", plCls(w.clv))}
-    ${row("Longest losing run", w.losing_run != null ? `${w.losing_run} in a row` : "–", "loss")}
-    ${row("Worst drawdown", w.drawdown ? `${plU(-w.drawdown)} units` : "–", "loss")}
-    ${w.drawdown ? `<tr><td colspan="2" class="n dim">${plWhen(w.dd_from)} – ${plWhen(w.dd_to)}</td></tr>` : ""}
-  </tbody></table></div><p class="lg-note">Outcome minus price: 1 for a win, 0 for a loss, minus the price paid, averaged. Closing-line value: pre-match plays only, the side's last price before the start minus the price paid.</p></section>`;
-  const SPL = [["rating", [["green", "Green"], ["amber", "Monitor"], ["earlier", "Earlier rule"]]], ["phase", [["pre", "Pre-match"], ["live", "In play"]]], ["side", [["fav", "Favourite"], ["dog", "Underdog"], ["unknown", "No pre-match price"]]]];
-  const sp = w.splits || {}, srow = (l, s) => `<tr><th scope="row">${l}</th><td class="n">${s.n}</td><td class="n">${s.won}–${s.lost}</td><td class="n ${plCls(s.ret)}">${plRet(s.ret)}</td><td class="n ${plCls(s.omp)}">${plPts(s.omp)}</td><td class="n">${plC(s.avg_px)}</td></tr>`;
-  const splits = `<section class="panel pl-spl"><h2>Splits</h2><div class="tablewrap"><table class="lg-t lg-m"><thead><tr><th></th><th class="n">Plays</th><th class="n">W–L</th><th class="n">Per $1</th><th class="n">Outcome − price</th><th class="n">Avg price</th></tr></thead><tbody>
-    ${SPL.map(([k, vals]) => vals.filter(([v]) => sp[k] && sp[k][v]).map(([v, l]) => srow(l, sp[k][v])).join("")).join("")}
-    ${Object.entries(sp.rules || {}).map(([v, s]) => srow(`Rules of ${esc(v)}`, s)).join("")}
-  </tbody></table></div><p class="lg-note">Favourite or underdog by the side's price before the start. Small samples: a split of a few plays says little.</p></section>`;
-  const mv = sum.moments || {}, br = mv.by_rating || {}, vs = mv.vs_market;
-  const mrow = (l, a) => `<tr><th scope="row">${l}</th><td class="n">${a.rows}<span class="cl"> · ${a.matches} m</span></td><td class="n">${lgPct(a.hit)}</td><td class="n ${plCls(a.omp)}">${plPts(a.omp)}</td><td class="n ${plCls(a.ret)}">${plRet(a.ret)}</td></tr>`;
-  const moments = `<section class="panel pl-mom"><h2>Every moment <span class="dim">rated, posted or not</span></h2>${mv.rows ? `<div class="tablewrap"><table class="lg-t lg-m"><thead><tr><th>Rating</th><th class="n">Moments</th><th class="n">Won</th><th class="n">Outcome − price</th><th class="n">Per $1</th></tr></thead><tbody>
-    ${["green", "amber", "red"].filter(r => br[r]).map(r => mrow(MK_WORD[r], br[r].all)).join("")}
-  </tbody></table></div>${vs ? `<p class="lg-note">Estimate against the market's own price on the same ${vs.n} moments (${vs.matches} matches), Brier score, lower is better: ours ${lgNum(vs.brier_est)}, market ${lgNum(vs.brier_mid)}.</p>` : ""}
-  <p class="lg-note">All time. The engine rates every match at fixed moments (6 h, 1 h and 5 min before the start, each in-play situation) whether or not it posts; each is graded at the ask after the fee. Moments of one match move together, so this is not ${mv.rows} separate results.</p>` : `<p class="empty">No rated moments yet.</p>`}</section>`;
-  // the list: one month a file, newest first; filtered by the period or event chosen above
-  const months = (DATA.playix && DATA.playix.m) || [], mi = Math.min(plState.mo, Math.max(0, months.length - 1)), mo = months[mi];
-  const ps = mo ? plFile(mo) : [];
-  const cut = !ev && w.since ? w.since : "";
-  const shown = Array.isArray(ps) ? ps.filter(p => (ev ? p.ev === ev.slug : !cut || p.at.slice(0, 10) >= cut)) : [];
-  const mname = mo ? `${MONTHS[+mo.slice(5) - 1]} ${mo.slice(0, 4)}` : "";
-  const pager = months.length > 1 ? `<span class="ho-pg" role="group" aria-label="Page through the months"><button type="button" data-pmo="-1" aria-label="Newer month"${mi <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-pmo="1" aria-label="Older month"${mi >= months.length - 1 ? " disabled" : ""}>${HI.next}</button></span>` : "";
-  const note = p => (p.notes || []).map(x => `then ${x.rating || "posted"} at ${plC(x.px)} ${esc(PL_SIT[x.sit] || x.sit)}${x.change ? ` (${x.change})` : ""}`).join("; ");
-  const res = p => p.res === "won" ? `<span class="win">Won</span>` : p.res === "lost" ? `<span class="loss">Lost</span>` : p.res === "check" ? `<span class="dim">To check</span>` : `<span class="dim">Open</span>`;
-  const body = ps === undefined ? `<p class="empty">Loading ${mname}…</p>` : ps === null ? `<p class="empty">This month's plays aren't available right now.</p>` : `<div class="tablewrap"><table class="lg-t pl-list"><thead><tr><th>Posted</th><th>Match</th><th>Side</th><th>Situation</th><th>Rating</th><th class="n">Price</th><th>Result</th><th class="n">Outcome − price</th></tr></thead><tbody>
-    ${shown.map(p => `<tr id="play-${esc(p.id)}"><td class="dt"><a href="#m-${esc(p.mid)}" title="Open the match">${plWhen(p.at)}</a><span class="ev">${p.phase === "pre" ? "Pre-match" : "In play"}</span></td>
-      <td><a href="#m-${esc(p.mid)}">${esc(p.team)} vs ${esc(p.opp)}</a><span class="ev pl-evn">${esc(p.evn || "")}${p.bo ? ` · BO${p.bo}` : ""}</span><span class="ev pl-ph">${esc(PL_SIT[p.sit] || p.sit)} · ${p.rating ? MK_WORD[p.rating] || p.rating : "Earlier rule"}${p.notes && p.notes.length ? ` · ${note(p)}` : ""}</span></td>
-      <td>${esc(p.team)}${p.dog != null ? `<span class="ev">${p.dog ? "Underdog" : "Favourite"}</span>` : ""}</td>
-      <td>${esc(PL_SIT[p.sit] || p.sit)}${p.notes && p.notes.length ? `<span class="ev">${note(p)}</span>` : ""}</td>
-      <td>${plRate(p.rating)}</td><td class="n">${plC(p.px)}</td><td>${res(p)}</td><td class="n ${plCls(p.omp)}">${plPts(p.omp)}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">No plays ${ev ? "at this event" : "in this period"} in ${mname}.</td></tr>`}
-  </tbody></table></div>`;
-  const list = `<section class="panel pl-plays"><h2>Every play <span class="dim">${mname}${Array.isArray(ps) ? `, ${shown.length} of ${ps.length}` : ""}</span>${pager}</h2>${months.length ? body : `<p class="empty">No plays posted yet.</p>`}</section>`;
-  return wrap(`${head}${record}${splits}${moments}${list}`);
-}
 
 /* ================= FE-A: #matches (Match Center: Live / Upcoming / Results) and #simulate (pick'em) ================= */
 // Match Center state: filters in MX.f (localStorage "fo.mx"), spoiler-free setting "fo.spoil" (also read by
@@ -9831,7 +9694,8 @@ function plink(id, cls = "") {
   if (!k) return `<span class="${cls}">${esc(id)}</span>`;
   return `<a class="plink ${cls}" ${pext(id)} title="${esc(id)} on HLTV">${esc(id)}</a>`;
 }
-const rkUi = { all: false };
+// the ranking pages through its teams; page = rows that fit above the footer (rkFit, desktop) or 15 cards (phones)
+const rkUi = { off: 0, page: 15 };
 const rkEloRank = () => Object.fromEntries(((DATA.stats || {}).elo_rank || []).map(r => [r[0], r[2]]));
 const rkMove = (now, then) => then == null ? `<span class="rk-mv new" title="Not ranked 30 days ago">NEW</span>`
   : then > now ? `<span class="rk-mv up" title="Up from #${then} 30 days ago">▲${then - now}</span>`
@@ -9850,7 +9714,8 @@ function rkHead() {
 function rkElo() {
   const S = DATA.stats || {}, rows = S.elo_rank || [];
   if (!rows.length) return `<section class="ho-p"><p class="empty">No Elo ranking in this build.</p></section>`;
-  const shown = rkUi.all ? rows : rows.slice(0, 30);
+  const pg = rkUi.page, off = rkUi.off = Math.min(rkUi.off, Math.max(0, Math.floor((rows.length - 1) / pg) * pg));
+  const shown = rows.slice(off, off + pg);
   const body = shown.map(([t, elo, now, then]) => {
     const st = (S.teams || {})[t] || {}, tm = T[t] || {};
     let f = `<span class="dim">-</span>`;
@@ -9870,10 +9735,10 @@ function rkElo() {
       <span class="rk-c-e"><b>${elo}</b>${fm}</span>`;
     return `<li>${T[t] ? `<a class="rk-c" href="#t-${T[t].slug}">${inner}</a>` : `<span class="rk-c">${inner}</span>`}</li>`;
   }).join("");
-  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Faceoff Elo</h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div></div>
+  const pager = rows.length > pg ? `<span class="ho-pg" role="group" aria-label="Page through the teams"><span class="rk-cnt">${off + 1}–${Math.min(off + pg, rows.length)} of ${rows.length}</span><button type="button" data-rkpg="-1" aria-label="Higher-ranked teams"${off <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-rkpg="1" aria-label="Lower-ranked teams"${off + pg >= rows.length ? " disabled" : ""}>${HI.next}</button></span>` : "";
+  return `<section class="ho-p rk-p"><div class="ho-h">${HI.bars}<div><h2>Faceoff Elo</h2><p>Movement is against the ranking 30 days ago. Form is the last 30 days; the line is the last year of Elo.</p></div>${pager}</div>
     <div class="tablewrap"><table class="rk-tb"><thead><tr><th class="n">#</th><th></th><th>Team</th><th class="n">Elo</th><th class="n">30-day form</th><th>Last year</th><th class="n">Streak</th><th class="n">Peak</th><th>Lineup</th></tr></thead><tbody>${body}</tbody></table></div>
-    <ol class="rk-ls">${list}</ol>
-    ${rows.length > 30 ? `<button type="button" class="btn rk-more" data-rkall="1">${rkUi.all ? "Show top 30" : `Show all ${rows.length}`}</button>` : ""}</section>`;
+    <ol class="rk-ls">${list}</ol></section>`;
 }
 function viewRankings() {
   return `<div class="rk">${rkHead()}${rkElo()}</div>`;
@@ -10095,7 +9960,7 @@ function route() {
   const cu = v.querySelector("#hoCards");
   if (cu) { cu.scrollLeft = homeUi.cuScroll; hoPagerSync(cu); }
   applyPair(v);
-  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); v.querySelectorAll("[data-more]").forEach(moreFill); });
+  h2Page = 0; hoFitRes(); anPaginate(); h2Fit(); requestAnimationFrame(() => { hoFitRes(); anPaginate(); h2Fit(); mxFit(); tmFit(); recFit(); rkFit(); v.querySelectorAll("[data-more]").forEach(moreFill); });
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   animateBars(v, bars);
   return h;
@@ -10287,10 +10152,30 @@ function recFit(depth = 0) {
 }
 let recFitT = 0;
 addEventListener("resize", () => { clearTimeout(recFitT); recFitT = setTimeout(recFit, 150); });
+// Rankings: as many rows a page as fit between the table's first row and the site footer (desktop), so the panel
+// ends at the screen's foot like Stats; phones page 15 cards. Re-renders only when the page size changes.
+function rkFit() {
+  const p = document.querySelector(".rk-p");
+  if (!p) return;
+  const rows = p.querySelectorAll(".rk-tb tbody tr");
+  let n = 15;
+  if (matchMedia("(max-width: 760px)").matches) p.style.minHeight = "";
+  else if (rows.length > 1) {
+    const top = rows[0].getBoundingClientRect().top, rh = (rows[rows.length - 1].getBoundingClientRect().bottom - top) / rows.length;
+    const foot = ($("#siteFoot") || {}).offsetHeight || 0, pad = parseFloat(getComputedStyle($("#view")).paddingBottom) || 0;
+    const avail = innerHeight - (top + scrollY) - foot - pad - (parseFloat(getComputedStyle(p).paddingBottom) || 0) - 2;
+    n = Math.max(8, Math.min(40, Math.floor(avail / rh)));
+    p.style.minHeight = `${Math.max(0, innerHeight - (p.getBoundingClientRect().top + scrollY) - foot - pad - 2)}px`;   // the panel reaches the footer's gap, as Stats' box
+  }
+  if (n === rkUi.page) return;
+  rkUi.off = Math.floor(rkUi.off / n) * n; rkUi.page = n; rerender();
+}
+let rkFitT = 0;
+addEventListener("resize", () => { clearTimeout(rkFitT); rkFitT = setTimeout(rkFit, 150); });
 let mxFitT = 0;
 addEventListener("resize", () => { clearTimeout(mxFitT); mxFitT = setTimeout(mxFit, 150); });
 // rows measure taller before the web font arrives: fit again once it has
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hoFitRes(); anPaginate(); h2Fit(); rkFit(); });
 // the first visit to Stats or Matches built the call tables (both cached for the visit) inside the click:
 // build them once the browser is idle after first paint instead (no fetch, same values)
 (window.requestIdleCallback || (f => setTimeout(f, 2000)))(() => { callLog(); mxRecord(); }, { timeout: 5000 });
@@ -10412,9 +10297,8 @@ document.addEventListener("click", e => {
     if (FAVS.has(slug)) FAVS.delete(slug); else FAVS.add(slug);
     saveFavs(); rerender(); return;
   }
-  if (e.target.closest("[data-rkall]")) {   // rankings: show all rows
-    rkUi.all = !rkUi.all; rerender(); return;
-  }
+  const rkp = e.target.closest("[data-rkpg]");
+  if (rkp && !rkp.disabled) { rkUi.off = Math.max(0, rkUi.off + +rkp.dataset.rkpg * rkUi.page); rerender(); return; }
   const tzp = e.target.closest("[data-tzpg]");
   if (tzp) { tzPage += +tzp.dataset.tzpg; tzRefreshList(); return; }
   const tzs = e.target.closest("[data-tzsel]");
@@ -10563,12 +10447,6 @@ document.addEventListener("click", e => {
   }
   const rg = e.target.closest("[data-range]");
   if (rg) { rec.range = rg.dataset.range; rerender(); return; }
-  const rk = e.target.closest("[data-rkind]");
-  if (rk) { rec.kind = rk.dataset.rkind; rec.off = 0; rerender(); return; }
-  const pw = e.target.closest("[data-pw]");
-  if (pw) { plState.w = pw.dataset.pw; plState.ev = ""; plState.mo = 0; rerender(); return; }
-  const pmo = e.target.closest("[data-pmo]");
-  if (pmo) { plState.mo = Math.max(0, plState.mo + +pmo.dataset.pmo); rerender(); return; }
   const ep = e.target.closest("[data-epick]");
   if (ep) {
     const s = evPick[ep.dataset.ev] = evPick[ep.dataset.ev] || {}, t = ep.dataset.epick;
@@ -10615,10 +10493,6 @@ document.addEventListener("keydown", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset && t.dataset.rf) { rec[t.dataset.rf] = t.value; rec.limit = TRACK.page; rec.off = 0; rerender(); }
-  if (t.dataset && t.dataset.pev) {   // Stats > Plays: one event's record; the list opens on the month of its last play
-    const s = plFile("summary"), ev = s && (s.events || []).find(x => x.slug === t.value), ms = (DATA.playix && DATA.playix.m) || [];
-    plState.ev = t.value; plState.mo = ev ? Math.max(0, ms.indexOf(`${ev.last.slice(0, 4)}m${ev.last.slice(5, 7)}`)) : 0; rerender();
-  }
   if (t.dataset && t.dataset.tier) { tierOn[t.dataset.tier] = t.checked; saveTiers(); rerender(); const b = $(`[data-tier="${t.dataset.tier}"]`); if (b) b.focus({ preventScroll: true }); }
 });
 // Escape closes the Every call Filters popup (an open drop-down inside it closes first: it stops the key)

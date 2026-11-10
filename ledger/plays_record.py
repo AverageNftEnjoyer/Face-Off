@@ -26,9 +26,9 @@ every match's ratings at fixed moments to ev_moments, posted or not. Nothing gra
 
 Stats are for whole stated periods only (all time, 90 / 30 days, one event): never a best stretch.
 
-Growth: plays grow per alert (a few a day), moments ~750 rows a month. The page gets plays/<v>/summary.json (fixed
-windows and splits, events capped at EVENTS_MAX: ~5-30 KB) and one plays/<v>/<YYYY>m<MM>.json per month (~400 bytes
-a play: a few KB a month today, ~40 KB at 10x), fetched only when the Plays tab opens; DATA.playix names the months.
+Growth: plays grow per alert (a few a day), moments ~750 rows a month. The page gets one plays/<v>/<YYYY>m<MM>.json
+per month (~400 bytes a play: a few KB a month today, ~40 KB at 10x), fetched when the Stats page's Calls tab opens;
+DATA.playix names the months. The summary (windows and splits, events capped at EVENTS_MAX) is dev only: this CLI.
 
 Training rows (`training`) carry every feature the rating used plus the outcome, per play and per moment, versioned by
 the rules in force; they are never published (`--training PATH`, refused under data/ or public/).

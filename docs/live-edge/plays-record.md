@@ -21,19 +21,20 @@ Owner: Jack. Code: `ledger/plays_record.py` (the grader), `db/queries.py plays_i
 
 ## On the site
 
-- **Stats > Calls** (2026-11-10): every settled play is a **Live** row of the call log (yellow bolt; same columns as the
-  pre-match **Prior** calls: date, match, the backed side with its posted price and Green / Monitor rating, market,
-  hit / miss). The All / Prior / Live switch filters the log and the headline numbers (Live: share right, outcome minus
-  price, current run). Template `liveCalls`, reading the month files when the Stats page opens.
-- **Stats > Plays**: the full record (periods, splits, drawdown, every moment).
+- **Stats > Calls** (2026-11-10): every settled play of the current rules (one with a rating) is a row of the call
+  log, marked by a yellow bolt after its date (same columns as the pre-match calls: date, match, the backed side with
+  its posted price and Green / Monitor rating, market, hit / miss). Filters > Type (All / Prior / Live) picks the rows;
+  the headline numbers count the pre-match calls only. Template `liveCalls`, reading the month files when the tab opens.
+- The full record (periods, splits, drawdown, every moment) is dev only: `python ledger/plays_record.py`. The Stats
+  page's Plays tab was removed (owner, 2026-11-10).
 
 ## Where it runs (no Actions minutes)
 
 In the Vercel site build, with the build's read-only login (the same path as `market_index`): one read of
-`edge_alerts`, `ev_moments`, `market_map` and key-probed `market_prices` rows, then `plays/<v>/summary.json` and one
+`edge_alerts`, `ev_moments`, `market_map` and key-probed `market_prices` rows, then one
 `plays/<v>/<YYYY>m<MM>.json` per month beside the page (content-hashed folder, immutable cache, `DATA.playix`
-index, fetched only when the Plays tab opens). The build runs after every refresh's deploy hook, so the record
-follows the data with no new workflow step and no engine change. Without a database the tab shows its no-data state.
+index, fetched when the Calls tab opens). The build runs after every refresh's deploy hook, so the record
+follows the data with no new workflow step and no engine change. Without a database the log shows only the prior calls.
 
 Public content: each play's posted price and, pre-match, its close; no book, depth, token or price series
 (`checks/public_files.py` names this exception). Training rows are never published.

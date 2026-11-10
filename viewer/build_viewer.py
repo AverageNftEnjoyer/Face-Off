@@ -1450,18 +1450,18 @@ def live_origin(local):
 PM_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,119}")
 
 
-PLAYS_DIR = "plays"   # the graded plays record for the Stats page's Plays tab (ledger/plays_record.py), next to the page
+PLAYS_DIR = "plays"   # the graded live calls for the Stats page's call log (ledger/plays_record.py), next to the page
 
 
 def plays_file(data, out_dir):
-    """The live engine's plays record (edge_alerts + ev_moments graded by ledger/plays_record.py, read with the build's
-    read-only DATABASE_URL) as lazy files plays/<v>/summary.json (whole-period windows, splits, events capped, the
-    every-moment view: fixed size but for the capped event list, ~5-30 KB) and plays/<v>/<YYYY>m<MM>.json (that
-    month's plays, newest first, ~400 bytes a play), read only by the Plays tab after a click. DATA.playix = {"v",
-    "m": [month files, newest first]} (one short name a month); null without a database, with
-    FACEOFF_MARKET_INDEX=off, or when Neon cannot be reached (the tab then shows its no-data state). Each play carries
-    the one price it was posted at (the Discord post's own price after the fee) and, pre-match, the close it is
-    measured against: no book, no depth, no token, no price series. Changes no value."""
+    """The live engine's graded plays (edge_alerts graded by ledger/plays_record.py, read with the build's read-only
+    DATABASE_URL) as lazy files plays/<v>/<YYYY>m<MM>.json (that month's plays, newest first, ~400 bytes a play),
+    read by the Stats page's Calls tab when it opens. The record's summary (windows, splits, moments) is not
+    published: dev only, `python ledger/plays_record.py`. DATA.playix = {"v", "m": [month files, newest first]}
+    (one short name a month); null without a database, with FACEOFF_MARKET_INDEX=off, or when Neon cannot be reached
+    (the log then shows only the prior calls). Each play carries the one price it was posted at (the Discord post's
+    own price after the fee) and, pre-match, the close it is measured against: no book, no depth, no token, no price
+    series. Changes no value."""
     if (os.environ.get("FACEOFF_MARKET_INDEX") or "").lower() == "off":
         data["playix"] = None
         return None
@@ -1473,11 +1473,11 @@ def plays_file(data, out_dir):
     try:
         inp = PR.read_inputs()
     except Exception as e:  # noqa: BLE001  (a missing table, a sleeping or unreachable Neon: no record this build)
-        print(f"plays record: not read ({pgconn.redact(f'{type(e).__name__}: {e}')[:300]}); the Plays tab shows its no-data state")
+        print(f"plays record: not read ({pgconn.redact(f'{type(e).__name__}: {e}')[:300]}); the call log shows only the prior calls")
         data["playix"] = None
         return None
     summary, months = PR.record(inp, data["events"])
-    st = lazy_files(out_dir, PLAYS_DIR, {"summary": round_floats(summary, 5), **months})
+    st = lazy_files(out_dir, PLAYS_DIR, months)
     data["playix"] = {"v": st["version"], "m": [m["m"] for m in summary["months"]]}
     st["plays"] = summary["windows"]["all"]["n"]
     return st
