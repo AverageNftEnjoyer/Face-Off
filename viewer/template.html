@@ -2558,8 +2558,6 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
   text-transform: uppercase; letter-spacing: .02em; color: var(--dim); }
 .fx-h3 span { color: var(--text); }
 .fx-why-h { font-weight: 600; font-size: 1rem; color: var(--text); }
-.fx-unc { margin: 0; }
-.fx-unc b { color: var(--text); }
 .fx-why { font-size: .88rem; line-height: 1.6; color: var(--text); }
 .fx-src { font-size: .76rem; color: var(--dim); }
 .fx-ev { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); display: grid; gap: .3rem; }
@@ -5942,7 +5940,7 @@ function hoStand(top) {
       <span class="form5" role="img" aria-label="${esc(`last five: ${last.map(x => x.won ? "won" : "lost").join(", ") || "no results"}`)}">${last.slice().reverse().map(x => `<i class="${x.won ? "W" : "L"}"></i>`).join("")}</span></a>`;
   }).join("");
   return `<section class="ho-st ho-p" aria-labelledby="hoStT">
-    <header class="ho-h">${HI.bars}<div><h2 id="hoStT">Elo rankings <small>Form, last 5</small></h2></div></header>
+    <header class="ho-h">${HI.bars}<div><h2 id="hoStT">Elo rankings</h2></div></header>
     <div class="ho-tbl"><div class="ho-tr hd" aria-hidden="true"><span>#</span><span>Team</span><span title="Series won and lost, last 10">W-L 10</span><span></span></div>${rows}</div>
   </section>`;
 }
@@ -6787,7 +6785,7 @@ function evAbout(e, attrs = "") {
 // the field by our Elo rank, in the home page's standings rows
 function evSeeds(e) {
   const s = eloSeeds(e);
-  return s.length ? hoStand(s).replace("Elo rankings <small>Form, last 5</small>", `Top teams <small>by Elo rank</small>`)
+  return s.length ? hoStand(s).replace(">Elo rankings</h2>", `>Top teams <small>by Elo rank</small></h2>`)
     : `<section class="ho-st ho-p"><header class="ho-h">${HI.bars}<div><h2>Top teams</h2></div></header><p class="empty">Teams to be announced.</p></section>`;
 }
 
@@ -8019,19 +8017,12 @@ function whyPart(pred, a, b, mid, bo = 3, sheet = null, played = false) {
   }
   return `<div class="fx-part"><h3 class="fx-h3">${played ? "The model's read before the match" : "Why the model picks"} <span>${esc(shortName(m.fav))}</span></h3>${body}</div>`;
 }
-// the model's uncertainty, at the top of the read: half the width of its likely range, and the range itself
-function uncPart(pred, a, b, bo) {
-  if (!pred) return "";
-  const F = pFor(pred, bo);
-  return `<p class="fx-src fx-unc">Uncertainty: <b>±${((F.band[1] - F.band[0]) * 50).toFixed(1)}%</b> · likely range for ${esc(shortName(a))} ${pct(F.band[0], 1)} to ${pct(F.band[1], 1)}</p>`;
-}
 // the story panel: recap (finished matches) + the model's read, one card, divided by hairlines
 function storyPanel(w, a, b, sheet, at) {
   if (!w) return "";
   const played = !!(w.m && w.m.finished) && !w.pre;   // w.pre: the read exactly as before the match
   const parts = (played ? recapPart(w.m, w.pred, a, b) : "") + whyPart(w.pred, a, b, w.mid, w.bo, sheet, played);
   return `<section class="ho-p fx-story">${fxHead(played ? "Match story" : "The Read", played ? "What happened, and what the model expected" : "Why the model leans the way it does", HI.spark)}
-    ${played ? "" : uncPart(w.pred, a, b, w.bo)}
     ${parts}${w.rt && !played ? rtPart(w.pred, a, b, w.bo) : ""}<p class="fx-src fx-foot">${at ? `${at} · ` : ""}Everything beyond the model's counted factors is context only and not part of the win chance.</p></section>`;
 }
 /* Notes are generated on request: a panel renders as a slot (skeleton), the observer below
