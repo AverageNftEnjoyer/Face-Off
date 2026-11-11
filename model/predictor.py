@@ -525,7 +525,7 @@ def correlated_scorelines(p_maps, p_series, sigma):
     base = [logit(min(max(p, 1e-12), 1 - 1e-12)) for p in p_maps]
 
     def win(c):
-        return sum(_series_win([sigmoid(L + c + z) for L in base]) for z in zs) / len(zs)
+        return _mixed_win(base, c, zs)
     t = min(max(p_series, 1e-9), 1 - 1e-9)
     lo, hi = -40.0, 40.0
     for _ in range(200):
@@ -551,6 +551,76 @@ def correlated_scorelines(p_maps, p_series, sigma):
     if not 0.0 < wa < 1.0:
         return out
     return [x * p_series / wa if i < need else x * (1.0 - p_series) / (1.0 - wa) for i, x in enumerate(out)]
+
+
+def _mixed_win(base, c, zs):
+    """sum(_series_win([sigmoid(L + c + z) for L in base]) for z in zs) / len(zs), bit for bit: the bisection in
+    correlated_scorelines calls it ~43 times a series (41 nodes each), which made it the site build's largest cost
+    (2026-11-11: ~2 of the bundle's ~5 minutes). Same floating-point operations in the same order, with sigmoid and,
+    _series_win's convolution written out (each new cell is the lower cell times p plus its own times 1 - p, in that
+    order, as _series_win adds them; a BO3 and a BO5 unrolled): L + c + z is (L + c) + z, so L + c is formed once per call;
+    0.0 + x and 1.0 * x are exact."""
+    exp = math.exp
+    lc = [L + c for L in base]
+    vals = []
+    if len(lc) == 3:
+        a0, a1, a2 = lc
+        for z in zs:
+            x = a0 + z
+            if x >= 0:
+                p0 = 1.0 / (1.0 + exp(-x))
+            else:
+                e = exp(x)
+                p0 = e / (1.0 + e)
+            x = a1 + z
+            if x >= 0:
+                p1 = 1.0 / (1.0 + exp(-x))
+            else:
+                e = exp(x)
+                p1 = e / (1.0 + e)
+            x = a2 + z
+            if x >= 0:
+                p2 = 1.0 / (1.0 + exp(-x))
+            else:
+                e = exp(x)
+                p2 = e / (1.0 + e)
+            d0, d1 = 1.0 - p0, p0
+            e0 = d0 * (1.0 - p1)
+            e1 = d0 * p1 + d1 * (1.0 - p1)
+            e2 = d1 * p1
+            vals.append(sum((e1 * p2 + e2 * (1.0 - p2), e2 * p2)))
+    elif len(lc) == 5:
+        for z in zs:
+            ps = []
+            for a in lc:
+                x = a + z
+                if x >= 0:
+                    ps.append(1.0 / (1.0 + exp(-x)))
+                else:
+                    e = exp(x)
+                    ps.append(e / (1.0 + e))
+            p0, p1, p2, p3, p4 = ps
+            q1, q2, q3, q4 = 1.0 - p1, 1.0 - p2, 1.0 - p3, 1.0 - p4
+            d0, d1 = 1.0 - p0, p0
+            e0, e1, e2 = d0 * q1, d0 * p1 + d1 * q1, d1 * p1
+            f0, f1, f2, f3 = e0 * q2, e0 * p2 + e1 * q2, e1 * p2 + e2 * q2, e2 * p2
+            g2, g3, g4 = f1 * p3 + f2 * q3, f2 * p3 + f3 * q3, f3 * p3
+            vals.append(sum((g2 * p4 + g3 * q4, g3 * p4 + g4 * q4, g4 * p4)))
+    else:
+        need = (len(lc) + 1) // 2
+        for z in zs:
+            dist = [1.0]
+            for a in lc:
+                x = a + z
+                if x >= 0:
+                    p = 1.0 / (1.0 + exp(-x))
+                else:
+                    e = exp(x)
+                    p = e / (1.0 + e)
+                q = 1.0 - p
+                dist = [dist[0] * q] + [dist[j - 1] * p + dist[j] * q for j in range(1, len(dist))] + [dist[-1] * p]
+            vals.append(sum(dist[need:]))
+    return sum(vals) / len(zs)
 
 
 def flat_map_prob(p_series, n_maps):

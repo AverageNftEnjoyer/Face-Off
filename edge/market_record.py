@@ -21,6 +21,13 @@ ONE PASS (no loop of its own; the daily and live refresh workflows run it):
      .discover, the same events the bundle is built from) and only adds rows or fills unmapped
      ones (keep_mapped), so a match whose teams were decided, or a map-3 market Polymarket
      listed, since the last daily run is still recorded.
+  2b. Starts: Polymarket's current gameStartTime (Gamma /markets, open and closed: 2 requests per 100 markets) for
+     every mapped market whose start is within the next BOOK_AHEAD hours or the last HISTORY_BACK; a start that moved
+     (by at most MAX_START_MOVE hours) is written to market_map.pm_start (queries.market_map_set_starts). The mapping
+     reads the event listing's start once and a started event drops out of the listing, so before this a moved start
+     was never corrected (27 of 140 mapped markets, 2026-11-02..11) and the plays record's CLV and pre / live phase,
+     the ledger's closing line and the price windows below read the wrong start. The engine follows the moved start
+     in memory (live_state.State.set_gamma); this makes it the record. A Gamma failure here skips only this step.
   3. Books: one CLOB /books snapshot of both sides of every mapped market whose scheduled start
      is within the next BOOK_AHEAD hours or the last BOOK_BACK (pre-match and in play) ->
      market_prices, source `book`. When a market is in play (start to start + BOOK_BACK), the
@@ -109,6 +116,7 @@ INPLAY_FIDELITY = 1           # ...and after it (in play)
 IN_PLAY_SNAPS = 3             # book snapshots a pass takes while a market is in play...
 SNAP_GAP = 60                 # ...this many seconds apart (2 extra requests, ~2 min of runner)
 MAX_HISTORY_MARKETS = 40      # price windows filled per pass (4 requests each)
+MAX_START_MOVE = 12           # hours: a gameStartTime further than this from the stored start is not trusted
 TABLES = ("market_map", "market_prices", "market_record_runs")
 COLUMNS = {"market_prices": ("fidelity",)}          # migration 0007
 
@@ -251,12 +259,46 @@ def _map(bundle, events, now, conn, s):
     return rows
 
 
-def run_pass(bundle, events, conn, now, wait=True):
+def moved_starts(targets, gamma):
+    """[(match_key, market_kind, pm_market_id, start)] for each target whose Polymarket gameStartTime (`gamma`:
+    polymarket.market_status) differs from its stored start by more than a minute and at most MAX_START_MOVE hours."""
+    out = []
+    for t in targets:
+        g = gamma.get(str(t["pm_market_id"])) or {}
+        new = MM._ts(g.get("game_start"))
+        old = t["start"] if isinstance(t["start"], datetime) else MM._ts(t["start"])
+        if new is None or old is None:
+            continue
+        new = new.astimezone(timezone.utc)
+        if 60 < abs((new - old).total_seconds()) <= MAX_START_MOVE * 3600:
+            out.append((t["match_key"], t["market_kind"], t["pm_market_id"], new))
+    return out
+
+
+def _starts(conn, rows, now, s, back=HISTORY_BACK):
+    """Step 2b: follow Polymarket's moved game starts (module docstring). conn None = dry run (counted, not written)."""
+    targets = (queries.market_book_targets(BOOK_AHEAD, back, conn) if conn is not None
+               else _memory_targets(rows, now, back, BOOK_AHEAD))
+    if conn is not None:
+        conn.commit()
+    ids = [t["pm_market_id"] for t in targets]
+    if not ids:
+        return
+    gamma = PM.market_status(ids, closed=False)
+    gamma.update(PM.market_status(ids, closed=True))
+    moved = moved_starts(targets, gamma)
+    s["starts_moved"] = len(moved)
+    if conn is not None and moved:
+        s["starts_written"] = queries.market_map_set_starts(moved, conn)
+        conn.commit()
+
+
+def run_pass(bundle, events, conn, now, wait=True, starts_back=HISTORY_BACK):
     """One pass (steps 2 to 4). conn None = dry run. -> summary dict. Stops at the first
     Polymarket or database failure, keeping what was written before it."""
     s = {"map_rows": None, "map_mapped": None, "map_written": None, "book_markets": 0, "in_play_markets": 0,
          "book_snapshots": 0, "book_rows": 0, "book_new": 0, "hist_markets": 0, "hist_rows": 0, "hist_new": 0,
-         "map_source": None, "error": None}
+         "map_source": None, "error": None, "starts_moved": 0, "starts_written": 0}
     rows = None
     map_error = None
     try:
@@ -264,6 +306,11 @@ def run_pass(bundle, events, conn, now, wait=True):
             rows = _map(bundle, events, now, conn, s)
         except PM.PolymarketError as e:     # Gamma down: the books and windows still use the stored mapping
             map_error = f"mapping skipped: Polymarket Gamma unreachable ({e}); the stored mapping was used"
+        if map_error is None:
+            try:
+                _starts(conn, rows, now, s, starts_back)
+            except PM.PolymarketError as e:  # the books and windows still run, on the stored starts
+                map_error = f"starts not checked: Polymarket Gamma unreachable ({e})"
         targets = (queries.market_book_targets(BOOK_AHEAD, BOOK_BACK, conn) if conn is not None
                    else _memory_targets(rows, now, BOOK_BACK, BOOK_AHEAD))
         if conn is not None:
@@ -320,7 +367,9 @@ def summary(s, dry_run):
         m = (f"{s['map_rows']} rows from {src}, {s['map_mapped']} mapped: {ins} inserted, {upd} updated, "
              f"{s['map_rows'] - ins - upd} unchanged or kept")
     new = lambda k: "" if dry_run else f", {s[k]} new"  # noqa: E731
-    return (f"mapping {m}; books: {s['book_markets']} markets ({s['in_play_markets']} in play), "
+    st = (f"starts: {s.get('starts_moved', 0)} moved" +
+          ("" if dry_run else f", {s.get('starts_written', 0)} written"))
+    return (f"mapping {m}; {st}; books: {s['book_markets']} markets ({s['in_play_markets']} in play), "
             f"{s['book_snapshots']} snapshots, {s['book_rows']} rows ({verb}{new('book_new')}); "
             f"price windows: {s['hist_markets']} markets, {s['hist_rows']} points ({verb}{new('hist_new')}); "
             f"Polymarket requests {s.get('requests', PM.REQUESTS[0])}")
@@ -352,6 +401,9 @@ def main(argv=None):
                     help="the live refresh: gate on the window around a match, map from the working copy")
     ap.add_argument("--force", action="store_true", help="skip the local gate (no match due)")
     ap.add_argument("--no-wait", action="store_true", help="one book snapshot only (no in-play repeats)")
+    ap.add_argument("--starts-back", type=int, default=HISTORY_BACK, metavar="HOURS",
+                    help=f"step 2b: follow moved starts of markets that started this recently (default {HISTORY_BACK}; "
+                         "once by hand with --force to correct older rows, e.g. 336 for two weeks)")
     a = ap.parse_args(argv)
     now = datetime.now(timezone.utc)
     mode = "live" if a.live else ("daily" if _gh() else "manual")
@@ -403,7 +455,7 @@ def main(argv=None):
             conn.close()
             return rc
     try:
-        s = run_pass(bundle, events, conn, now, wait=not (a.dry_run and a.no_wait))
+        s = run_pass(bundle, events, conn, now, wait=not (a.dry_run and a.no_wait), starts_back=a.starts_back)
         s["due_matches"] = n_due
         line = summary(s, a.dry_run)
         _say(line)

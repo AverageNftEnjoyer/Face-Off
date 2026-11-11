@@ -931,6 +931,28 @@ def market_history_due(hours_back=48, before_hours=6, after_hours=1, limit=40, c
         return [dict(zip(_MAPPED_KEYS, r)) for r in cur.fetchall()]
 
 
+def market_map_set_starts(rows, conn=None):
+    """Set pm_start on mapped rows to Polymarket's current gameStartTime (edge/market_record.py step 2b). The mapping
+    writes pm_start from the event listing once, and a started event drops out of the listing, so a start Polymarket
+    moved later (27 of 140 mapped markets, 2026-11-02..11: -15 to +135 min) stayed wrong in market_map, and every
+    reader of COALESCE(pm_start, match_start) (the plays record's CLV, close and pre / live phase, the ledger's
+    closing line, the price windows) used it. `rows`: [(match_key, market_kind, pm_market_id, start)]; the row must
+    still be mapped to that same Polymarket market. content_hash is left as it is: it is the mapping plan's own hash,
+    and a later plan that lists the moved start writes the same value. Grows with nothing (an update of existing rows).
+    -> rows changed.
+
+    SQL: UPDATE market_map SET pm_start = %s, updated_at = now() WHERE match_key = %s AND market_kind = %s
+    AND status = 'mapped' AND pm_market_id = %s AND pm_start IS DISTINCT FROM %s."""
+    changed = 0
+    with _session(conn) as c, c.cursor() as cur:
+        for key, kind, mid, start in rows:
+            cur.execute("UPDATE market_map SET pm_start = %s, updated_at = now() WHERE match_key = %s "
+                        "AND market_kind = %s AND status = 'mapped' AND pm_market_id = %s "
+                        "AND pm_start IS DISTINCT FROM %s", (start, key, kind, mid, start))
+            changed += max(cur.rowcount, 0)
+    return changed
+
+
 LEDGER_MARKET_KINDS = ("series", "map1", "map2")
 LEDGER_ANCHOR_LEAD_MIN = 15       # the price "when the call went up": from this long before its publish time
 LEDGER_ANCHOR_MIN_GAP_MIN = 60    # ... and at least this long before the start, so the price can still move
