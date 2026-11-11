@@ -92,7 +92,9 @@ square of the team count.
   back to the site come from the environment, and CORS origins are fixed, never
   echoed. `checks/header_trust.py` enforces it (ARCHITECTURE.md, `api/`).
 - Gated data (beta, later paid) is served only by an `api/` endpoint behind
-  `_beta.check` (later the session), `no-store`, never from a client-sent flag
+  `_beta.check` (later the session), `no-store` (the one exception: the odds-log summary is served by
+  the engine's `/v1/oddslog` behind the same check and relayed by `api/oddslog_api.py`, because Vercel
+  functions cannot reach the box's files), never from a client-sent flag
   or id, and never in the page or a lazy file. Prices, plans and entitlements
   are decided on the server. `checks/public_files.py` enforces the page side.
 - Market prices are public (Jack, 2026-11-02) but never inlined or written as a

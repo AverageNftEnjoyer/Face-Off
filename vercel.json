@@ -171,6 +171,10 @@
       "excludeFiles": "{data/**,public/**,tests/**,docs/**,.claude/**,.github/**}",
       "maxDuration": 10
     },
+    "api/oddslog_api.py": {
+      "excludeFiles": "{data/**,public/**,tests/**,docs/**,viewer/**,.claude/**,.github/**}",
+      "maxDuration": 10
+    },
     "api/edge_api.py": {
       "excludeFiles": "{data/**,public/**,tests/**,docs/**,viewer/**,.claude/**,.github/**}",
       "maxDuration": 10

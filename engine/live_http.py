@@ -13,6 +13,9 @@ automatic HTTPS for live.faceoffcs.com, reverse proxy to this port).
   GET /v1/h/<key>/<kind>  one market's chart points (live_state HIST_MAX at most)
   GET /v1/board           every held match's series prices and best rating, for the tab's list of other matches
   GET /v1/matches         the held matches (keys, teams, start, state, kinds), at most MAX_MATCHES
+  GET /v1/oddslog         GATED (beta key in Authorization, api/_beta.py; private, no-store): the props odds log's aggregate
+                          summary.json from the same box (edge/props_oddslog.py). Called by api/oddslog_api.py (Vercel), which
+                          forwards the visitor's key; no CORS header allows Authorization, so a browser cannot call it here
   GET /health             200 while the poller is alive, else 503; counts only (no-store)
   GET /                   what this is
 
@@ -22,6 +25,8 @@ Rules (CLAUDE.md, the same as api/: checks/header_trust.py checks engine/ too):
     overwrites any value a client sent with the address it accepted the connection from:
     header_up in engine/deploy/Caddyfile), and only to pick a rate-limit bucket; a wrong value
     could only spread one caller over more buckets, and the global cap still bounds the total;
+  * the one gated route (/v1/oddslog) trusts only the beta key in Authorization (_beta.check, fails closed with no
+    FACEOFF_BETA_KEYS in the environment), answers private, no-store, and serves aggregates only;
   * Access-Control-Allow-Origin is fixed: FACEOFF_SITE_ORIGIN (default https://faceoffcs.com),
     never echoed; no credentials, no cookies;
   * bounded: GET / HEAD / OPTIONS only, no request body read, a 10 s socket timeout, at most
@@ -45,6 +50,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
+import _beta  # noqa: E402  (api/_beta.py: the beta-key gate)
+
 SITE_ORIGIN = os.environ.get("FACEOFF_SITE_ORIGIN", "https://faceoffcs.com")
 PROXY = os.environ.get("FACEOFF_PROXY", "")             # "caddy": the client IP comes from our Caddy
 MAX_CONNS = 64
@@ -54,6 +61,9 @@ RATE_PER_S, BURST = 1.0, 20    # per caller: the tab asks once per 5 s from T-15
 GLOBAL_PER_S, GLOBAL_BURST = 200.0, 400
 MAX_BUCKETS = 20_000
 BUCKET_IDLE_S = 120
+ODDS_DIR = os.environ.get("FACEOFF_ODDS_DIR") or "/var/lib/faceoff-oddslog"   # the odds logger's store (same box)
+ODDS_TTL_S = 30
+_odds = {"at": 0.0, "doc": None}
 KEY = re.compile(r"^/v1/m/([0-9a-f]{16})$")
 HIST = re.compile(r"^/v1/h/([0-9a-f]{16})/(series|map[1-9])$")
 
@@ -97,6 +107,23 @@ class Limiter:
                     return False             # the table is full: refuse rather than grow
                 b = self.buckets[who] = Bucket(BURST, now)
             return b.take(RATE_PER_S, BURST, now)
+
+
+def oddslog_summary(now=None):
+    """The odds logger's summary.json (aggregates only, ~10 KB), re-read at most every ODDS_TTL_S; None when it is
+    missing, unreadable, over MAX_BODY or not the expected shape (the page then says there is no summary yet)."""
+    now = time.monotonic() if now is None else now
+    if _odds["doc"] is None or now - _odds["at"] > ODDS_TTL_S:
+        doc = None
+        try:
+            with open(os.path.join(ODDS_DIR, "summary.json"), "rb") as f:
+                raw = f.read(MAX_BODY + 1)
+            doc = json.loads(raw) if len(raw) <= MAX_BODY else None
+        except (OSError, ValueError):
+            doc = None
+        _odds["doc"] = doc if isinstance(doc, dict) and doc.get("v") == 1 else None
+        _odds["at"] = now
+    return _odds["doc"]
 
 
 def _ip(text):
@@ -164,6 +191,10 @@ class Handler(BaseHTTPRequestHandler):
             if pts is None:
                 return self._send(404, {"ok": False, "error": "no market held"}, "public, max-age=60")
             return self._send(200, {"v": 1, "points": pts}, "public, max-age=60")
+        if path == "/v1/oddslog":
+            if _beta.check(self.headers) is None:
+                return self._send(401, {"ok": False, "error": "beta key required"}, "private, no-store")
+            return self._send(200, {"ok": True, "summary": oddslog_summary()}, "private, no-store")
         if path == "/v1/board":
             return self._send(200, {"v": 1, "matches": state.board(now)}, "public, max-age=10")
         if path == "/v1/matches":

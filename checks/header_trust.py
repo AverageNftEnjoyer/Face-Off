@@ -60,7 +60,11 @@ code that would open either door appears:
      literal send_header names, no hard-coded secret), and the engine sends
      X-Frame-Options DENY, a CSP with frame-ancestors 'none' and nosniff on its
      responses (its own copy of rule 7: vercel.json does not cover it). Its
-     data is public (owner decision 2026-11-02), so it is not gated.
+     data is public (owner decision 2026-11-02), so it is not gated, with one
+     exception: /v1/oddslog (the props odds log's aggregate summary, private to
+     beta testers) checks _beta.check and answers no-store; only
+     api/oddslog_api.py calls it (no CORS header lets a browser send
+     Authorization to the engine).
 
 A new allowed header (e.g. x-vercel-forwarded-for for a per-IP limit, set by
 Vercel and not by the client) goes in ALLOWED_HEADERS with its reason.
@@ -95,6 +99,7 @@ API_FILES = {                       # rule 8: everything api/ may hold, besides 
     "_beta.py",                     # the beta-key gate (a helper: Vercel serves no _*.py)
     "edge_api.py",                  # GET /api/edge_api, gated
     "notes_api.py",                 # GET /api/notes_api, public
+    "oddslog_api.py",               # GET /api/oddslog_api, gated (relays the engine's /v1/oddslog)
     "requirements.txt",             # keeps the root requirements out of the functions
 }
 API_HELPER = re.compile(r"^_[a-z0-9_]+\.py$")

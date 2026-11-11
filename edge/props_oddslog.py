@@ -41,9 +41,18 @@ ONE RUN (`run`)
      map's winner by name).
 
 REPORT (`report`): the forward record of the spot (plays at or above the limit: W-L, return per $1 at Stake's close,
-90% CI bootstrapping whole fixtures, by month, the close-match cell where Stake's favourite is under 60%, and progress
-towards ~150 plays), and the same for every other market logged with a model chance. Runs anywhere the store is
+90% CI bootstrapping whole fixtures, by month, the close-match cell where Stake's favourite is under 60%, and the
+evidence so far: the backtest and the forward plays as one running total with its interval, how many more plays the
+interval needs to exclude zero at the observed return, and a label (weak / building / strong) read off that interval,
+never a fixed play count), and the same for every other market logged with a model chance. Runs anywhere the store is
 (on the box, or on a copy).
+
+SUMMARY (`summary`, and at the end of every `run`): summary.json in the store, AGGREGATES ONLY (per market: rows, plays,
+W-L, return, interval; the spot by month with its running record and the combined evidence line; the last plays; the
+logger's health). The live engine serves it to a beta key at GET /v1/oddslog and api/oddslog_api.py relays that to the
+site's #beta page (the Odds log panel); nothing here reaches the page, a lazy file, data/ or Neon. Growth: one file,
+overwritten each run, ~10 KB (the series is capped at SERIES_POINTS points, the last-plays list at LAST_PLAYS rows, and
+the market table is one row per market family, ~15), so it does not grow with time or matches.
 
 OTHER COMMANDS: `budget` (the account's count and our counter; unmetered), `catalogue --from FILE` (the market
 catalogue, trimmed to the kept types, into the store; or `--fetch`: one metered /v4/markets call).
@@ -54,6 +63,7 @@ STORAGE (FACEOFF_ODDS_DIR; default .claude/props/forward/, git-ignored; on the b
   raw/<YYYY-MM>/<fixture>.json.gz the historical-odds response (~40-300 KB a match), kept so the fixes can be re-run
   log/<YYYY-MM>.jsonl.gz      fx / px rows, appended (one gzip member a run), sharded by the match's month
   results.jsonl               one res row per settled match
+  summary.json                the aggregate summary above, rewritten at the end of each run
   markets17.json              the market catalogue (kept types only)
   Growth: per S/A match (~3 to 5 a day): ~250-300 px rows (~6-7 KB gzip, measured) + the raw file (~40-300 KB);
   about 0.2-1.5 MB a day, 0.1-0.5 GB a year on the box's disk (20 GB); the log ~1 MB a month; every file sharded by
@@ -68,6 +78,7 @@ before it names a file. Stdlib (+ psycopg through db/pgconn for the Neon reads).
 USAGE (repo root)
   python edge/props_oddslog.py run [--dry-run --fixtures-file F --hist-dir D --now ISO] [--store DIR]
   python edge/props_oddslog.py report [--store DIR] [--since YYYY-MM-DD]
+  python edge/props_oddslog.py summary [--store DIR] [--print]   rebuild summary.json (--print: show it, write nothing)
   python edge/props_oddslog.py budget
   python edge/props_oddslog.py catalogue --from .claude/props/oddspapi/markets17.json
 """
@@ -849,6 +860,7 @@ def run(store, now=None, dry=False, fixtures_file=None, hist_dir=None, data_dir=
     state["last_run"] = {"at": iso(now), "report": dict(rep), "stop": stop, "dry": dry}
     if not dry or fixtures_file:
         save_state(store, state)
+        write_summary(store, now)
     month = now.strftime("%Y-%m")
     print(f"oddslog {iso(now)}: {dict(rep)}; metered this month {state.get('metered', {}).get(month, 0)}/"
           f"{MONTHLY_CAP}" + (f"; stopped: {stop}" if stop else ""))
@@ -935,8 +947,199 @@ def _fmt(rec):
             f"return per $1 {rec['roi'] * 100:+.1f}%{ci}")
 
 
+Z90 = 1.645                          # the 90% interval used everywhere on this page and in the backtest doc
+SERIES_POINTS = 120                  # running-record points kept in summary.json (thinned by stride)
+LAST_PLAYS = 15                      # the most recent spot plays listed in summary.json
+MIN_CLUSTER_N = 30                   # under this many forward plays the spread is borrowed from the backtest
+# the backtest the forward log is testing (docs/research/props-stake-backtest-2026-11-10.md, "Plays at a gap", total maps
+# T=6, BO3 under 2.5). Fractions per $1; the interval is the doc's 90% bootstrap; se is read back from it.
+BACKTEST = {"doc": "props-stake-backtest-2026-11-10", "date": "2026-11-10", "n": 352, "fixtures": 338, "roi": 0.132,
+            "lo": 0.043, "hi": 0.217, "holdout_roi": 0.08, "holdout_lo": -0.071, "holdout_hi": 0.235,
+            "se": (0.217 - 0.043) / (2 * Z90), "rating": "Monitor"}
+# the doc's rating of every market at Stake (its "Limits and colours" table); anything not listed is Pass
+VERDICT = {"total_maps": "Pass (other lines; the BO3 under 2.5 spot is Monitor)",
+           "rounds_hcap": "Pass (an underdog's opening round handicap is Monitor, small; prices only so far)",
+           "map_hcap": "Pass", "winner": "Pass", "map_winner": "Pass", "correct_score": "Pass", "win_margin": "Pass",
+           "rounds_total": "Pass", "series_rounds": "Pass", "team_total": "Pass", "overtime": "Pass", "pistol": "Pass"}
+
+
+def cluster_se(by_fx, roi):
+    """Standard error of a mean return per $1 when plays within a fixture move together: sqrt(sum over fixtures of
+    (profit_f - roi x plays_f)^2 x G/(G-1)) / N. by_fx: [(profit sum, plays)]. None under 2 fixtures."""
+    g, n = len(by_fx), sum(x[1] for x in by_fx)
+    if g < 2 or not n:
+        return None
+    return math.sqrt(sum((p - roi * k) ** 2 for p, k in by_fx) * g / (g - 1)) / n
+
+
+def forward_se(n, se, bt=BACKTEST):
+    """The forward spread to use: the measured one from MIN_CLUSTER_N plays, else the backtest's per-play spread over
+    sqrt(n) (a handful of plays says nothing about the spread). None with no plays."""
+    if n >= MIN_CLUSTER_N and se:
+        return se
+    return bt["se"] * math.sqrt(bt["n"] / n) if n else None
+
+
+def combine(n, roi, se, bt=BACKTEST):
+    """The backtest and the forward plays as one running total: {n, roi, se, lo, hi, fwd_weight}. The two samples are
+    independent, so the SE of their combined sum adds in quadrature; fwd_weight is the forward share of the
+    information (inverse variance)."""
+    b_n, b_roi, b_se = bt["n"], bt["roi"], bt["se"]
+    f_se = forward_se(n, se, bt)
+    if not n or f_se is None:
+        N, r, sd, w = b_n, b_roi, b_se, 0.0
+    else:
+        N = b_n + n
+        r = (b_n * b_roi + n * roi) / N
+        sd = math.sqrt((b_n * b_se) ** 2 + (n * f_se) ** 2) / N
+        w = (1 / f_se ** 2) / (1 / f_se ** 2 + 1 / b_se ** 2)
+    return {"n": N, "roi": r, "se": sd, "lo": r - Z90 * sd, "hi": r + Z90 * sd, "fwd_weight": w}
+
+
+def plays_to_clear(n, roi, se):
+    """How many MORE plays until a 90% interval around `roi` (SE `se` at n plays, falling as 1/sqrt(n)) excludes zero if
+    the return stays where it is: 0 when it already does, None when the return is at or under zero or unknown."""
+    if roi is None or se is None or n <= 0 or roi <= 0:
+        return None
+    return max(0, math.ceil(n * (Z90 * se / roi) ** 2 - n))
+
+
+def evidence_label(c):
+    """weak / building / strong / against, read off the combined interval and how much of it the forward plays carry:
+    the interval holds zero -> weak; it clears zero but the backtest (its rule was picked in-sample) still carries most
+    of the information -> building; it clears zero and the forward plays carry half or more -> strong; entirely under
+    zero -> against. No play count is a threshold."""
+    if c["hi"] < 0:
+        return "against"
+    if c["lo"] <= 0:
+        return "weak"
+    return "strong" if c["fwd_weight"] >= 0.5 else "building"
+
+
+def _spot_plays(fx, px, res):
+    """The spot's plays at or above the limit, oldest first: dicts with fid, start, won (1 / 0 / None), price, lim."""
+    out = []
+    for r in px:
+        if r.get("rule") != "under25" or not r.get("at"):
+            continue
+        f = fx[r["fid"]]
+        out.append({"fid": r["fid"], "start": f.get("start") or "", "won": won(r, f, res.get(f["match_id"])),
+                    "price": r["st"]["c"], "lim": r.get("lim"), "a": f["a"], "b": f["b"]})
+    out.sort(key=lambda x: (x["start"], x["fid"]))
+    return out
+
+
+def _running(plays):
+    """[(settled plays, roi, se)] after each settled play (oldest first), thinned to SERIES_POINTS."""
+    by, pts = collections.OrderedDict(), []
+    for k, p in enumerate((p for p in plays if p["won"] is not None), 1):
+        v = by.setdefault(p["fid"], [0.0, 0])
+        v[0] += p["price"] * p["won"] - 1
+        v[1] += 1
+        roi = sum(x[0] for x in by.values()) / k
+        pts.append((k, roi, cluster_se([tuple(x) for x in by.values()], roi)))
+    if len(pts) > SERIES_POINTS:
+        step = len(pts) / SERIES_POINTS
+        pts = [pts[int(i * step)] for i in range(SERIES_POINTS - 1)] + [pts[-1]]
+    return pts
+
+
+def _rec_out(rec):
+    if not rec:
+        return None
+    return {"n": rec["n"], "w": rec["w"], "l": rec["l"], "roi": _r(rec["roi"]), "lo": _r(rec["lo"]),
+            "hi": _r(rec["hi"]), "fixtures": rec["fixtures"], "price": _r(rec["price"], 3)}
+
+
+def summary(store, now=None):
+    """The aggregate summary of the forward log (SUMMARY in the docstring); pure over the store's files."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    fx, px = load_log(store)
+    res = {r["match_id"]: r for r in _results(store)}
+    state = load_state(store)
+
+    def outcome(r):
+        return won(r, fx[r["fid"]], res.get(fx[r["fid"]]["match_id"]))
+    plays = _spot_plays(fx, px, res)
+    settled = [p for p in plays if p["won"] is not None]
+    rec = record([(p["fid"], p["won"], p["price"]) for p in settled])
+    by = collections.defaultdict(lambda: [0.0, 0])
+    for p in settled:
+        by[p["fid"]][0] += p["price"] * p["won"] - 1
+        by[p["fid"]][1] += 1
+    n = rec["n"] if rec else 0
+    roi = rec["roi"] if rec else None
+    f_se = forward_se(n, cluster_se([tuple(v) for v in by.values()], roi) if rec else None)
+    comb = combine(n, roi, f_se)
+    months = []
+    for m in sorted({p["start"][:7] for p in settled}):
+        months.append(dict(_rec_out(record([(p["fid"], p["won"], p["price"]) for p in settled
+                                            if p["start"][:7] == m])), m=m))
+    spot_rows = [r for r in px if r.get("rule") == "under25"]
+    every = record([(r["fid"], outcome(r), r["st"]["c"]) for r in spot_rows])
+    rate = None                                                   # plays a day, once a week of them exists
+    if settled:
+        days = max(1.0, (now - ts(settled[0]["start"])).total_seconds() / 86400)
+        rate = n / days if days >= 7 else None
+    sigma = BACKTEST["se"] * math.sqrt(BACKTEST["n"])             # per-play spread of a return, from the backtest
+    need_ref = math.ceil((Z90 * sigma / BACKTEST["holdout_roi"]) ** 2)
+    need_fwd = plays_to_clear(n, roi, f_se) if n >= MIN_CLUSTER_N else None   # too few plays to say
+    series = []
+    for k, r, s in _running(plays):
+        c = combine(k, r, s)
+        series.append({"n": c["n"], "roi": _r(c["roi"]), "lo": _r(c["lo"]), "hi": _r(c["hi"])})
+    fams = collections.defaultdict(list)
+    for r in px:
+        if r.get("rule") != "under25":
+            fams[r["fam"]].append(r)
+    markets = []
+    for fam in sorted(fams):
+        rows = fams[fam]
+        rr = record([(r["fid"], outcome(r), r["st"]["c"]) for r in rows if r.get("at")])
+        markets.append({"fam": fam, "label": FAM_LABEL.get(fam, fam), "rows": len(rows),
+                        "priced_only": all(r.get("p") is None for r in rows), "plays": _rec_out(rr),
+                        "verdict": VERDICT.get(fam, "Pass")})
+    month = now.strftime("%Y-%m")
+    last = state.get("last_run") or {}
+    return {
+        "v": 1, "at": iso(now),
+        "backtest": dict(BACKTEST, se=_r(BACKTEST["se"])),
+        "spot": {"label": "BO3 under 2.5 maps at Stake", "rating": BACKTEST["rating"], "logged": len(spot_rows),
+                 "plays": len(plays), "open": len(plays) - len(settled), "record": _rec_out(rec), "se": _r(f_se),
+                 "months": months, "every": _rec_out(every), "per_day": _r(rate, 3), "series": series,
+                 "last": [{"d": p["start"][:10], "m": f"{p['a']} vs {p['b']}", "price": p["price"], "lim": p["lim"],
+                           "res": {1: "won", 0: "lost", None: "open"}[p["won"]]} for p in plays[-LAST_PLAYS:]][::-1]},
+        "combined": {"n": comb["n"], "roi": _r(comb["roi"]), "lo": _r(comb["lo"]), "hi": _r(comb["hi"]),
+                     "fwd_weight": _r(comb["fwd_weight"], 3), "label": evidence_label(comb),
+                     "more_plays": plays_to_clear(comb["n"], comb["roi"], comb["se"]), "forward_more_plays": need_fwd,
+                     "reference_plays": need_ref, "reference_roi": BACKTEST["holdout_roi"],
+                     "reference_days": _r(need_ref / rate, 1) if rate else None,
+                     "forward_days": _r(need_fwd / rate, 1) if rate and need_fwd is not None else None},
+        "markets": markets,
+        "health": {"last_run": last.get("at"), "last_report": last.get("report"), "stop": last.get("stop"),
+                   "matches": len(fx), "settled": sum(1 for f in fx.values() if f["match_id"] in res),
+                   "first_match": min((f.get("start") or "" for f in fx.values()), default="")[:10] or None,
+                   "month": month, "metered": (state.get("metered") or {}).get(month, 0), "cap": MONTHLY_CAP},
+    }
+
+
+def write_summary(store, now=None):
+    """Rebuild summary.json in the store (atomic). Never raises: a failure is one log line and the run stands."""
+    try:
+        doc = summary(store, now)
+        _write_json(_p(store, "summary.json"), doc)
+        print(f"oddslog summary: {os.path.getsize(_p(store, 'summary.json'))} bytes, spot plays "
+              f"{doc['spot']['plays']}, evidence {doc['combined']['label']}")
+        return doc
+    except Exception as e:  # noqa: BLE001
+        print(f"oddslog summary: skipped ({type(e).__name__})", file=sys.stderr)
+        return None
+
+
 FAM_LABEL = {"winner": "Series winner", "map_winner": "Map winner", "total_maps": "Total maps (over 2.5, BO5)",
-             "map_hcap": "Map handicap", "correct_score": "Correct score", "win_margin": "Winning margin"}
+             "map_hcap": "Map handicap", "correct_score": "Correct score", "win_margin": "Winning margin",
+             "pistol": "Pistol round winner", "rounds_hcap": "Round handicap", "rounds_total": "Round totals",
+             "series_rounds": "Series total rounds", "team_total": "Round team totals", "overtime": "Overtime"}
 
 
 def report(store, since=None, out=sys.stdout):
@@ -962,9 +1165,18 @@ def report(store, since=None, out=sys.stdout):
         by_m[(fx[r["fid"]].get("start") or "")[:7]].append(r)
     for mth in sorted(by_m):
         print(f"    {mth}            {_fmt(record(trip(by_m[mth])))}", file=out)
-    n = allr["n"] if allr else 0
-    print(f"  progress: {n} of ~150 settled plays the backtest said would let the CI clear zero at the holdout's "
-          "+8%. Judge by outcome minus price, not CLV against Pinnacle (it also under-prices sweeps).", file=out)
+    sm = summary(store)
+    c, sp = sm["combined"], sm["spot"]
+    print(f"  evidence so far: {c['label']}. Backtest {BACKTEST['n']} plays {BACKTEST['roi'] * 100:+.1f}% + forward "
+          f"{(allr or {}).get('n', 0)} plays = {c['n']} plays {c['roi'] * 100:+.1f}% "
+          f"[{c['lo'] * 100:+.1f}, {c['hi'] * 100:+.1f}] (forward plays carry {c['fwd_weight'] * 100:.0f}% of it)", file=out)
+    print("  plays still needed for the interval to exclude zero at the return seen: combined "
+          + ("none" if c["more_plays"] == 0 else "unknown" if c["more_plays"] is None else f"~{c['more_plays']}")
+          + "; forward plays alone "
+          + ("too early to say" if c["forward_more_plays"] is None else f"~{c['forward_more_plays']}")
+          + f"; at the backtest holdout's {BACKTEST['holdout_roi'] * 100:+.0f}%, ~{c['reference_plays']} forward plays"
+          + (f" (~{c['reference_days']:.0f} days at {sp['per_day']:.2f} a day)" if c["reference_days"] else "")
+          + ". Judge by outcome minus price, not CLV against Pinnacle (it also under-prices sweeps).", file=out)
     print("\nOTHER MARKETS (plays at or above each rule's limit; the backtest rates all of these Pass at Stake)", file=out)
     fams = collections.defaultdict(list)
     for r in px:
@@ -1001,6 +1213,9 @@ def main(argv=None):
     p.add_argument("--since")
     b = sub.add_parser("budget", help="the plan's request count (unmetered) and our counter")
     b.add_argument("--store", default=STORE)
+    sm = sub.add_parser("summary", help="rebuild summary.json (aggregates only) for the beta Odds log page")
+    sm.add_argument("--store", default=STORE)
+    sm.add_argument("--print", action="store_true", dest="show", help="print it, write nothing")
     c = sub.add_parser("catalogue", help="the market catalogue into the store")
     c.add_argument("--store", default=STORE)
     c.add_argument("--from", dest="src", help="a saved /v4/markets JSON list")
@@ -1020,6 +1235,12 @@ def main(argv=None):
             return 0 if not stop or "monthly cap" in stop or "dry run" in stop else 1
         if a.cmd == "report":
             report(a.store, a.since)
+            return 0
+        if a.cmd == "summary":
+            if a.show:
+                print(json.dumps(summary(a.store), indent=1))
+            else:
+                write_summary(a.store)
             return 0
         if a.cmd == "budget":
             st = load_state(a.store)

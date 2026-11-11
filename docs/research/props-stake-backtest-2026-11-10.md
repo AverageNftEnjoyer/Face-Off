@@ -218,7 +218,9 @@ Judge it by outcome minus price.
 2. **For each play the sheet rates: the price we saw and when**, alongside Stake's open, T-60 and close,
    our p and the rule's limit. That record is what can turn amber into green.
 3. **The under 2.5 spot.** Log every S/A BO3 where Stake's under is at or above the limit, rated or not:
-   about 150 more held-out plays would give a CI that clears zero at the edge seen in holdout (+8%).
+   no play count is a gate. The beta Odds log page shows the backtest and the forward plays as one running
+   total with its interval, how many more plays that interval needs to exclude zero at the return seen
+   (about 417 forward plays alone if the return is the holdout's +8%), and a weak / building / strong label.
    Track the close-match cell (Stake favourite under 60%) separately.
 4. **Round markets.** Keep collecting: OddsPapi's history only goes back to 2026-10-09. Rerun this test
    when there are 300+ fixtures. Record whether the veto was public when Stake's round lines moved
