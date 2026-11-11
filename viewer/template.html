@@ -6635,7 +6635,7 @@ function undoToast(msg, undo) {
   });
   for (const x of [d, pv]) if (x) x.addEventListener("click", e => { if (e.target === x) x.close(); });
   // the acceptance (clickwrap): shown on every visit until "Agree" for this version of the Terms
-  const TOS_VERSION = "2026-11-09", bar = $("#tosBar");
+  const TOS_VERSION = "2026-11-10", bar = $("#tosBar");
   // kept per device: localStorage, with a one-year cookie as the fallback when storage is blocked
   const cookie = () => (document.cookie.match(/(?:^|; )faceoff_tos=([^;]*)/) || [])[1] || null;
   let seen = null;

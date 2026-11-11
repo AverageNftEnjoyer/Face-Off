@@ -1,7 +1,7 @@
 # The plays record and the rules learning loop (2026-11-10)
 
 Owner: Jack. Code: `ledger/plays_record.py` (the grader), `db/queries.py plays_inputs` (its one read),
-`viewer/build_viewer.py plays_file` (the lazy files), template `plPlaysTab` (Stats > Plays). Engine side:
+`viewer/build_viewer.py plays_file` (the lazy files), template `liveCalls` (the Stats Calls log). Engine side:
 `engine/live_alerts.py` / `engine/live_engine.py alert_pass` (one play per match, market and side).
 
 ## What is graded
