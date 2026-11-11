@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-09",
+ "fetched_for": "2026-11-12",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4384,6 +4384,67 @@
    "logo_path": "data/raw/media/teams/the-mongolz.png",
    "logo_dark_path": "data/raw/media/teams/the-mongolz.png"
   },
+  "The One": {
+   "page": "The One",
+   "logo": "1win Team 2024 allmode.png",
+   "logo_dark": "1win Team 2024 allmode.png",
+   "location": "Russia",
+   "region": "cis",
+   "roster": [
+    {
+     "id": "nafany",
+     "name": "Vladislav Gorshkov",
+     "flag": "ru",
+     "igl": true,
+     "role": "",
+     "joined": "2026-08-01"
+    },
+    {
+     "id": "Ax1Le",
+     "name": "Sergey Rykhtorov",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-01"
+    },
+    {
+     "id": "ArtFr0st",
+     "name": "Artem Kharitonov",
+     "flag": "ru",
+     "igl": false,
+     "role": "Loan",
+     "joined": "2026-08-01"
+    },
+    {
+     "id": "fame",
+     "name": "Petr Bolyshev",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-01"
+    },
+    {
+     "id": "BELCHONOKK",
+     "name": "Andrey Yasinskiy",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-08-01"
+    },
+    {
+     "id": "groove",
+     "name": "Konstantin Pikiner",
+     "flag": "ru",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-08-01"
+    }
+   ],
+   "icon": "1win Team 2024 allmode.png",
+   "icon_dark": "1win Team 2024 allmode.png",
+   "logo_path": "data/raw/media/teams/the-one.png",
+   "logo_dark_path": "data/raw/media/teams/the-one.png"
+  },
   "UNiTY esports": {
    "page": "UNiTY esports",
    "logo": "UNiTY esports allmode.png",
@@ -4846,11 +4907,6 @@
    "path": "data/raw/media/teams/bayankhongor.png",
    "dark_path": "data/raw/media/teams/bayankhongor.png"
   },
-  "Beyman Esports": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/beyman-esports.jpg",
-   "dark_path": "data/raw/media/teams/beyman-esports.jpg"
-  },
   "Black Phoenix": {
    "file": "Black Phoenix 2026 allmode.png",
    "path": "data/raw/media/teams/black-phoenix.png",
@@ -4910,6 +4966,21 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/desempregueidos-light.png",
    "dark_path": "data/raw/media/teams/desempregueidos-dark.png"
+  },
+  "DINERO": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/dinero-light.png",
+   "dark_path": "data/raw/media/teams/dinero-dark.png"
+  },
+  "DNK": {
+   "file": "DNK 2026 allmode.png",
+   "path": "data/raw/media/teams/dnk.png",
+   "dark_path": "data/raw/media/teams/dnk.png"
+  },
+  "DONSTU Esports": {
+   "file": "Donstu Esports darkmode.png",
+   "path": "data/raw/media/teams/donstu-esports-light.png",
+   "dark_path": "data/raw/media/teams/donstu-esports-dark.png"
   },
   "DashSkins": {
    "file": "DashSkins darkmode.png",
@@ -4996,6 +5067,11 @@
    "path": "data/raw/media/teams/fengda-gaming.png",
    "dark_path": "data/raw/media/teams/fengda-gaming.png"
   },
+  "Fire Flux Esports": {
+   "file": "Fire Flux Esports allmode.png",
+   "path": "data/raw/media/teams/fire-flux-esports.png",
+   "dark_path": "data/raw/media/teams/fire-flux-esports.png"
+  },
   "Flamengo Esports": {
    "file": "Flamengo Esports 2022 allmode.png",
    "path": "data/raw/media/teams/flamengo-esports.png",
@@ -5031,6 +5107,11 @@
    "path": "data/raw/media/teams/game-hunters.png",
    "dark_path": "data/raw/media/teams/game-hunters.png"
   },
+  "Gatorian": {
+   "file": "Gatorian darkmode.png",
+   "path": "data/raw/media/teams/gatorian-light.png",
+   "dark_path": "data/raw/media/teams/gatorian-dark.png"
+  },
   "GenOne": {
    "file": "GenOne darkmode.png",
    "path": "data/raw/media/teams/genone-light.png",
@@ -5055,11 +5136,6 @@
    "file": "Gremio Esports allmode.png",
    "path": "data/raw/media/teams/gremio-esports.png",
    "dark_path": "data/raw/media/teams/gremio-esports.png"
-  },
-  "HAVU": {
-   "file": "HAVU 2025 allmode.png",
-   "path": "data/raw/media/teams/havu.png",
-   "dark_path": "data/raw/media/teams/havu.png"
   },
   "HYPERSPIRIT": {
    "file": "HyperSpirit 2024 allmode.png",
@@ -5086,6 +5162,11 @@
    "path": "data/raw/media/teams/housebets.png",
    "dark_path": "data/raw/media/teams/housebets.png"
   },
+  "IC Academy": {
+   "file": "Inner Circle 2025 allmode.png",
+   "path": "data/raw/media/teams/ic-academy.png",
+   "dark_path": "data/raw/media/teams/ic-academy.png"
+  },
   "ILLYRIANS": {
    "file": "ILLYRIANS 2023 allmode.png",
    "path": "data/raw/media/teams/illyrians.png",
@@ -5110,11 +5191,6 @@
    "file": "Insiders Esport darkmode.png",
    "path": "data/raw/media/teams/insiders-esport-light.png",
    "dark_path": "data/raw/media/teams/insiders-esport-dark.png"
-  },
-  "Iowa Stormboar": {
-   "file": "Iowa Stormboar allmode.png",
-   "path": "data/raw/media/teams/iowa-stormboar.png",
-   "dark_path": "data/raw/media/teams/iowa-stormboar.png"
   },
   "Isurus": {
    "file": "Isurus 2025 allmode.png",
@@ -5231,11 +5307,6 @@
    "path": "data/raw/media/teams/marsborne.png",
    "dark_path": "data/raw/media/teams/marsborne.png"
   },
-  "Matrix (Ukrainian team)": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/matrix-ukrainian-team.jpg",
-   "dark_path": "data/raw/media/teams/matrix-ukrainian-team.jpg"
-  },
   "Metanoia Wolves": {
    "file": "Metanoia Wolves allmode.png",
    "path": "data/raw/media/teams/metanoia-wolves.png",
@@ -5316,15 +5387,20 @@
    "path": "data/raw/media/teams/outfit-49-light.png",
    "dark_path": "data/raw/media/teams/outfit-49-dark.png"
   },
-  "Oxuji Esports": {
-   "file": "Oxuji allmode.png",
-   "path": "data/raw/media/teams/oxuji-esports.png",
-   "dark_path": "data/raw/media/teams/oxuji-esports.png"
+  "POLteam RED": {
+   "file": "POLteam darkmode.png",
+   "path": "data/raw/media/teams/polteam-red-light.png",
+   "dark_path": "data/raw/media/teams/polteam-red-dark.png"
   },
   "PRIVATE": {
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/private.png",
    "dark_path": "data/raw/media/teams/private.png"
+  },
+  "PURE": {
+   "file": "PURE allmode.png",
+   "path": "data/raw/media/teams/pure.png",
+   "dark_path": "data/raw/media/teams/pure.png"
   },
   "Party Astronauts": {
    "file": "Party Astronauts 2020 lightmode.png",
@@ -5356,11 +5432,6 @@
    "path": "data/raw/media/teams/procyon-team.png",
    "dark_path": "data/raw/media/teams/procyon-team.png"
   },
-  "QUAZAR": {
-   "file": "QUAZAR.GG allmode.png",
-   "path": "data/raw/media/teams/quazar.png",
-   "dark_path": "data/raw/media/teams/quazar.png"
-  },
   "QWENTRY": {
    "file": "Hesta darkmode.png",
    "path": "data/raw/media/teams/qwentry-light.png",
@@ -5370,6 +5441,11 @@
    "file": "RAVENS (Japanese team) allmode.png",
    "path": "data/raw/media/teams/ravens-japanese-team.png",
    "dark_path": "data/raw/media/teams/ravens-japanese-team.png"
+  },
+  "RBLS Gaming": {
+   "file": "Rebels Gaming 2021 allmode.png",
+   "path": "data/raw/media/teams/rbls-gaming.png",
+   "dark_path": "data/raw/media/teams/rbls-gaming.png"
   },
   "RED Canids Academy": {
    "file": "Red Canids allmode.png",
@@ -5390,11 +5466,6 @@
    "file": "Reign Above allmode.png",
    "path": "data/raw/media/teams/reign-above.png",
    "dark_path": "data/raw/media/teams/reign-above.png"
-  },
-  "Rune Eaters Esports": {
-   "file": "Rune Eaters Esports darkmode.png",
-   "path": "data/raw/media/teams/rune-eaters-esports-light.png",
-   "dark_path": "data/raw/media/teams/rune-eaters-esports-dark.png"
   },
   "SPARTA Esports": {
    "file": "SPARTA (Russian team) allmode.png",
@@ -5441,6 +5512,11 @@
    "path": "data/raw/media/teams/team-next-level.png",
    "dark_path": "data/raw/media/teams/team-next-level.png"
   },
+  "TTG Esports": {
+   "file": "TTG Esports darkmode.png",
+   "path": "data/raw/media/teams/ttg-esports-light.png",
+   "dark_path": "data/raw/media/teams/ttg-esports-dark.png"
+  },
   "Tactical Chaos": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/tactical-chaos-light.png",
@@ -5471,6 +5547,11 @@
    "path": "data/raw/media/teams/team-spirit-academy-light.png",
    "dark_path": "data/raw/media/teams/team-spirit-academy-dark.png"
   },
+  "Team Spirit Academy Black": {
+   "file": "Team Spirit Academy 2021 darkmode.png",
+   "path": "data/raw/media/teams/team-spirit-academy-black-light.png",
+   "dark_path": "data/raw/media/teams/team-spirit-academy-black-dark.png"
+  },
   "Team Unitronic": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/team-unitronic-light.png",
@@ -5491,6 +5572,11 @@
    "path": "data/raw/media/teams/the-audacity.png",
    "dark_path": "data/raw/media/teams/the-audacity.png"
   },
+  "The Golden Horde": {
+   "file": "The Golden Horde allmode.png",
+   "path": "data/raw/media/teams/the-golden-horde.png",
+   "dark_path": "data/raw/media/teams/the-golden-horde.png"
+  },
   "The MongolZ Academy": {
    "file": "The MongolZ 2024 03 allmode.png",
    "path": "data/raw/media/teams/the-mongolz-academy.png",
@@ -5501,10 +5587,10 @@
    "path": "data/raw/media/teams/time-waves-light.png",
    "dark_path": "data/raw/media/teams/time-waves-dark.png"
   },
-  "Tricked Esport": {
-   "file": "Tricked Esport 2025 allmode.png",
-   "path": "data/raw/media/teams/tricked-esport.png",
-   "dark_path": "data/raw/media/teams/tricked-esport.png"
+  "TrafficPills Esports": {
+   "file": "TrafficPills Esports darkmode.png",
+   "path": "data/raw/media/teams/trafficpills-esports-light.png",
+   "dark_path": "data/raw/media/teams/trafficpills-esports-dark.png"
   },
   "Turma do Pagode": {
    "file": "Turma_do_Pagode_allmode.png",
@@ -5551,10 +5637,10 @@
    "path": "data/raw/media/teams/winners-american-team-light.png",
    "dark_path": "data/raw/media/teams/winners-american-team-dark.png"
   },
-  "WOPA Esport": {
-   "file": "WOPA Esport 2026 darkmode.png",
-   "path": "data/raw/media/teams/wopa-esport-light.png",
-   "dark_path": "data/raw/media/teams/wopa-esport-dark.png"
+  "WRAITH PCIFIC": {
+   "file": "WRAITH PCIFIC allmode.png",
+   "path": "data/raw/media/teams/wraith-pcific.png",
+   "dark_path": "data/raw/media/teams/wraith-pcific.png"
   },
   "WW TEAM": {
    "file": "WW Team (Russian team) 2024 allmode.png",
@@ -5566,6 +5652,11 @@
    "path": "data/raw/media/teams/walczaki-light.png",
    "dark_path": "data/raw/media/teams/walczaki-dark.png"
   },
+  "WhiteBIT Academy": {
+   "file": "WhiteBit Academy allmode.png",
+   "path": "data/raw/media/teams/whitebit-academy.png",
+   "dark_path": "data/raw/media/teams/whitebit-academy.png"
+  },
   "WhiteBIT Team": {
    "file": "WBT allmode.png",
    "path": "data/raw/media/teams/whitebit-team.png",
@@ -5575,6 +5666,11 @@
    "file": "Without a Roof darkmode.png",
    "path": "data/raw/media/teams/without-a-roof-light.png",
    "dark_path": "data/raw/media/teams/without-a-roof-dark.png"
+  },
+  "X-CITY": {
+   "file": "X-CITY 2026 allmode.png",
+   "path": "data/raw/media/teams/x-city.png",
+   "dark_path": "data/raw/media/teams/x-city.png"
   },
   "Xept": {
    "file": "Xept allmode.png",
@@ -5590,6 +5686,11 @@
    "file": "Yawara Esports darkmode.png",
    "path": "data/raw/media/teams/yawara-e-sports-light.png",
    "dark_path": "data/raw/media/teams/yawara-e-sports-dark.png"
+  },
+  "Younglings": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/younglings-light.png",
+   "dark_path": "data/raw/media/teams/younglings-dark.png"
   },
   "Zero Tenacity": {
    "file": "Zero Tenacity 2025 darkmode.png",
@@ -5616,10 +5717,10 @@
    "path": "data/raw/media/teams/cswalkers.jpg",
    "dark_path": "data/raw/media/teams/cswalkers.jpg"
   },
-  "eLITenergy": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/elitenergy-light.png",
-   "dark_path": "data/raw/media/teams/elitenergy-dark.png"
+  "eSuba": {
+   "file": "ESuba 2021 darkmode.png",
+   "path": "data/raw/media/teams/esuba-light.png",
+   "dark_path": "data/raw/media/teams/esuba-dark.png"
   },
   "ex-6666 Esports": {
    "file": "Counter-Strike 2 default darkmode.png",
