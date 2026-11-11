@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""llm_freetier.py -- Groq's free plan as an LLM transport with notes_fetch.LiveLLM's interface.
+"""llm_freetier.py -- Groq's free plan as the notes' LLM transport (llm_common's interface).
 
     llm = GroqLLM(key, timeout=180)
-    resp = llm(unit_key, body)             # body: an OpenAI Responses-API request body
-    data, usage = notes_fetch.parse_response(resp)
+    resp = llm(unit_key, body)             # body: a Responses-API-shaped request body
+    data, usage = llm_common.parse_response(resp)
 
-GroqLLM takes the same Responses-API body notes_fetch / notes_summarize build (model,
+GroqLLM takes the Responses-API-shaped body notes_summarize builds (model,
 instructions, input, max_output_tokens, store, optional reasoning, and text.format =
 {"type": "json_schema", "name", "schema", "strict": true}), translates it to Groq's
 OpenAI-compatible chat completions, and returns a dict shaped like a Responses-API response:
 `status` ("completed" / "incomplete" / "failed"), `incomplete_details`, `usage` (input_tokens,
 output_tokens), and `output` (one "message" holding an "output_text" or a "refusal"). The body's
-`model` is OpenAI's and is ignored: Groq uses its own model (default below, or the env override).
+`model` is ignored: Groq uses its own model (default below, or the env override).
 
 Key (never in the URL, never logged; every error text goes through _redact):
   GROQ_API_KEY    Groq: sign up at https://console.groq.com, then API Keys -> Create (no card,
@@ -28,23 +28,19 @@ page is the record (https://console.groq.com/settings/limits):
   8,000 tokens/minute, 200,000 tokens/day. The 8k tokens/minute counts the prompt plus the
   requested max tokens, so one large call can be refused (HTTP 413) outright.
 
-Errors: HTTP 429 and 5xx are retried with notes_fetch.LLM_BACKOFF, honouring Retry-After, capped
-at notes_fetch.MAX_RETRY_AFTER; network errors are retried the same way. A daily quota (or a 429
-asking to wait longer than MAX_RETRY_AFTER) raises QuotaExhausted (a notes_fetch.QuotaError, so a
+Errors: HTTP 429 and 5xx are retried with llm_common.LLM_BACKOFF, honouring Retry-After, capped
+at llm_common.MAX_RETRY_AFTER; network errors are retried the same way. A daily quota (or a 429
+asking to wait longer than MAX_RETRY_AFTER) raises QuotaExhausted (an llm_common.QuotaError, so a
 FetchError) at once: the caller stops calling for the run. A refused key (401 / 403) raises
 QuotaExhausted too, since every further call would fail the same way. 400 / 401 / 403 / 404 / 413
 are never retried, except that a 400 naming an optional knob (reasoning_effort, or a json_schema
-response_format) is asked again once without it, as LiveLLM does.
+response_format) is asked again once without it.
 
 What the Responses body loses in translation: `store`, `max_tool_calls`; a `web_search` tool is
-refused (FetchError): Groq does not run tools together with structured output, and a fact fetch
-without search would invent. reasoning.effort -> reasoning_effort (gpt-oss: low / medium / high;
-others: not sent).
+refused (FetchError): Groq does not run tools together with structured output. reasoning.effort
+-> reasoning_effort (gpt-oss: low / medium / high; others: not sent).
 
-Imports notes_fetch for FetchError, redact, the backoff constants and the User-Agent. When
-notes_fetch runs as a script, import this module only after notes_fetch has defined those (e.g.
-inside main()): this module then uses that same __main__ module, so `except FetchError` there
-also catches QuotaExhausted.
+Imports llm_common for FetchError / QuotaError, redact, the backoff constants and the User-Agent.
 
 All HTTP goes through collectors/netsafe.py to one fixed host (docs/security/14-ssrf.md).
 Stdlib only.
@@ -59,27 +55,14 @@ import urllib.error
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import netsafe  # noqa: E402
+import llm_common as _lc  # noqa: E402
+
+FetchError = _lc.FetchError
 
 
-def _notes_fetch():
-    """notes_fetch as the caller sees it: the running script itself when notes_fetch is __main__
-    (a second import would make a second FetchError class that its `except` does not catch)."""
-    main = sys.modules.get("__main__")
-    if os.path.basename(getattr(main, "__file__", "") or "") == "notes_fetch.py":
-        if not hasattr(main, "FetchError"):
-            raise ImportError("import llm_freetier after notes_fetch defines FetchError (e.g. inside main())")
-        return main
-    import notes_fetch
-    return notes_fetch
-
-
-_nf = _notes_fetch()
-FetchError = _nf.FetchError
-
-
-class QuotaExhausted(getattr(_nf, "QuotaError", FetchError)):
+class QuotaExhausted(_lc.QuotaError):
     """Groq will refuse every further call this run: its daily quota is used up, or the key is
-    refused (401 / 403). A notes_fetch.QuotaError (itself a FetchError) where notes_fetch defines one."""
+    refused (401 / 403). An llm_common.QuotaError (itself a FetchError)."""
 
 
 GROQ_HOST = "api.groq.com"
@@ -92,15 +75,15 @@ GROQ_SCHEMA_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8
 # while the key's project / account has no billing attached (see the docstring).
 PRICES = {GROQ_DEFAULT_MODEL: (0.0, 0.0), "openai/gpt-oss-20b": (0.0, 0.0), "qwen/qwen3.8-27b": (0.0, 0.0)}
 
-API_MAX_BYTES = _nf.API_MAX_BYTES
+API_MAX_BYTES = _lc.API_MAX_BYTES
 RETRY_CODES = (429, 500, 502, 503, 504)
 _MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/\-]{0,79}$")
 _KEYLIKE = re.compile(r"gsk_[A-Za-z0-9]{12,}")
 
 
 def _redact(text, key=None):
-    """notes_fetch.redact, plus anything shaped like a Groq key."""
-    return _KEYLIKE.sub("[redacted]", _nf.redact(text, key))
+    """llm_common.redact, plus anything shaped like a Groq key."""
+    return _KEYLIKE.sub("[redacted]", _lc.redact(text, key))
 
 
 def _model(env, default):
@@ -132,7 +115,7 @@ def _input_text(inp):
 
 
 def _response(text=None, refusal=None, status="completed", reason=None, inp=0, out=0, searches=0, model=None):
-    """A Responses-API-shaped dict that notes_fetch.parse_response reads."""
+    """A Responses-API-shaped dict that llm_common.parse_response reads."""
     content = [{"type": "refusal", "refusal": refusal}] if refusal else [{"type": "output_text", "text": text or ""}]
     r = {"object": "response", "model": model, "status": status,
          "usage": {"input_tokens": int(inp or 0), "output_tokens": int(out or 0)},
@@ -206,7 +189,7 @@ class _FreeTierLLM:
 
     def _send(self, payload, ctx):
         used = set()
-        backoffs = iter(list(_nf.LLM_BACKOFF) + [None])
+        backoffs = iter(list(_lc.LLM_BACKOFF) + [None])
         while True:
             data = json.dumps(payload).encode("utf-8")
             try:
@@ -235,9 +218,9 @@ class _FreeTierLLM:
                 if e.code not in RETRY_CODES or backoff is None:
                     raise self._fail(f"HTTP {e.code}: {msg[:200]}")
                 wait = self._wait(e, err)
-                if e.code == 429 and wait is not None and wait > _nf.MAX_RETRY_AFTER:
+                if e.code == 429 and wait is not None and wait > _lc.MAX_RETRY_AFTER:
                     raise self._fail(f"quota exhausted (HTTP 429, retry in {int(wait)} s): {msg[:160]}", QuotaExhausted)
-                time.sleep(min(_nf.MAX_RETRY_AFTER, max(backoff, wait or 0)))
+                time.sleep(min(_lc.MAX_RETRY_AFTER, max(backoff, wait or 0)))
             except netsafe.NetRefused as e:
                 raise self._fail(f"refused: {e}")
             except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -265,7 +248,7 @@ class GroqLLM(_FreeTierLLM):
         return GROQ_URL
 
     def _headers(self):
-        return {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "User-Agent": _nf.UA}
+        return {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "User-Agent": _lc.UA}
 
     def _request(self, body):
         if _wants_search(body):

@@ -46,6 +46,7 @@ import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
 import champion as CH  # noqa: E402  (the champion's predictor config, ADR-L6)
 import event_art as EA  # noqa: E402  (generated per-tournament key art)
 import events as E  # noqa: E402
+import major_data as MJ  # noqa: E402  (the Major section's stage files, docs/major/data-contract.md)
 import map_record as MR  # noqa: E402  (map records with provenance: counted vs reference, display only)
 import notes_data as ND  # noqa: E402  (the page's copy of the matchup notes)
 import predictor as pr  # noqa: E402
@@ -1024,6 +1025,11 @@ def build_data():
     rflags = roster_flag_data(all_matches, events, teams, players, as_of)
     rfresh = roster_freshness_data(as_of)
 
+    # the Major section (docs/major/data-contract.md): each Major stage's records, rounds, published calls,
+    # pair grid and Swiss simulation, read from what was just published; moved to major/<v>/ by major_shards
+    major = MJ.build(events, epairs, teams, rflags, as_of.isoformat(),
+                     newcomer=lambda t: h_now.newcomer_prior(t, as_of))
+
     # records, map/side stats, Elo history, lineup eras, player histories (counting only)
     stats = SB.build(events, teams, all_matches, LF.load(), trace, as_of, players=players,
                      lower_by_team=E.lower_days(lower_all))
@@ -1102,6 +1108,8 @@ def build_data():
         # the page labels every map number with its basis. Display only, never a model input.
         "maplog": MR.build(all_matches, lower_all, teams),
         "mapcfg": [MR.WINDOW_DAYS, MR.LOW_COVERAGE, MR.MIN_COUNTED],
+        # the Major section's stage and event objects; never inlined (build_viewer.major_shards -> DATA.major index)
+        "major": major,
     }
     info = {
         "assets": assets, "names": names, "events": events, "teams": teams,
@@ -1411,6 +1419,22 @@ def vd_shards(data, out_dir):
     return st
 
 
+MAJOR_DIR = "major"   # the Major section's event and stage files (major_data.py), next to the page
+
+
+def major_shards(data, out_dir):
+    """Move the Major section (data["major"], major_data.build) out of the page: the #major view reads it
+    only after the visitor opens it. major/<v>/<event slug>.event.json and <event slug>.<stage key>.json
+    (contract 3.1 / 3.2); DATA.major = {"v", "e": [{"s": event slug, "k": [[stage key, status]], "now"}]}
+    (contract 2), which the page builds every URL from. Growth: per Major in the window (2-3), one event
+    file and one per stage (4), each bounded by a stage's 16 teams and 33 series (~15-25 KB before the
+    simulation, which is fixed size); the index ~150 bytes an event. -> lazy_files' stats."""
+    files, idx = MJ.files_and_index(data.pop("major", None) or {})
+    st = lazy_files(out_dir, MAJOR_DIR, files)
+    data["major"] = {"v": st["version"], "e": idx}
+    return st
+
+
 RT_DIR = "rt"     # round tendencies (model/round_tendencies.py), one file per team, next to the page
 
 
@@ -1628,6 +1652,9 @@ def main(out_path):
     h2st = h2h_shards(data, out_dir)    # after pair_shards: Home's example matchups read DATA.h2h
     vdst = vd_shards(data, out_dir)
     rtst = rt_shards(data, out_dir)
+    mjst = major_shards(data, out_dir)
+    print(f"major section in {MAJOR_DIR}/{mjst['version']}/: {mjst['files']} files, {mjst['bytes'] // 1024} KB, "
+          f"largest {mjst['largest'] // 1024} KB; index {len(json.dumps(data['major'], separators=(',', ':')))} bytes")
     # correlated maps (predictor.correlated_scorelines): the shared shock's fixed quantile nodes, so the page's one
     # fallback that builds scorelines from per-map chances (template corrScorelines: a BO5 view from map_p5) splits
     # the score as the engine does. Fixed size (SHOCK_NODES numbers); [] while series_sigma is absent / 0

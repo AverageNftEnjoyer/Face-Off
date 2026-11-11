@@ -9,7 +9,7 @@ lands in it, so a source file, a data dump, a .env or a .git folder can never
 be served:
 
   1. every file matches ALLOWED: the page, status.json, images under img/, and
-     the lazy JSON shards under pairs/, h2h/, vd/, rt/, plays/, notes/, ctx/ and sim/;
+     the lazy JSON shards under pairs/, h2h/, vd/, rt/, plays/, major/, notes/, ctx/ and sim/;
   2. no path part starts with a dot (.git, .env, .DS_Store);
   3. no file looks like a credential (secret_scan.PATTERNS), and none holds the
      literal value of a secret env var present at build time (DATABASE_URL on
@@ -87,6 +87,7 @@ ALLOWED = [re.compile(p + r"\Z") for p in (
     r"vd/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # finished matches' veto chances, per tournament (build_viewer vd_shards)
     r"rt/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # round tendencies, per team (build_viewer rt_shards)
     r"plays/[0-9a-f]{12}/[0-9]{4}m[0-9]{2}\.json",   # the graded live calls, one file a month (build_viewer plays_file)
+    r"major/[0-9a-f]{12}/[a-z0-9-]+\.[a-z0-9-]+\.json",   # the Major section, per event and stage (build_viewer major_shards)
     r"notes/[0-9a-f]{12}/(?:core|[0-9]{4}q[1-4])\.json",   # notes snapshot: core + quarter shards
     r"ctx/[A-Za-z0-9._/-]+\.json",       # context export (context/context_export.py)
     r"sim/[A-Za-z0-9._/-]+\.json",       # simulator shards (viewer/sim_build.py)

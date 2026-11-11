@@ -1,5 +1,5 @@
 """collectors/notes_summarize.py on a SYNTHETIC bundle (made-up teams, no network):
-the grounding check, rewrite-on-change caching, the monthly budget, the key policy."""
+the grounding check and the key policy."""
 import json
 import os
 import shutil
@@ -59,7 +59,7 @@ class Base(unittest.TestCase):
 
     def run_(self, llm, env=None, now=NOW, extra=()):
         return S.main(["--bundle", self.b, "--out", self.out, "--log", self.log, *extra], now=now, llm=llm,
-                      env={"FACEOFF_LLM_PROVIDER": "openai", **(env or {"OPENAI_API_KEY": "sk-test"})})
+                      env=env or {"GROQ_API_KEY": "gsk_test"})
 
     def store(self):
         with open(self.out, encoding="utf-8") as f:
@@ -82,22 +82,12 @@ class GroundingTest(Base):
             self.assertIn("numbers not in the input", f.read())
 
 
-class CacheBudgetKeyTest(Base):
-
-    def test_budget_stops_calls(self):
-        calls = []
-
-        def llm(k, body):
-            calls.append(k)
-            return answer(GOOD)(k, body)
-        self.assertEqual(self.run_(llm, env={"OPENAI_API_KEY": "sk-test", "FACEOFF_SUMMARY_BUDGET_USD": "0.0001"}), 0)
-        self.assertEqual(calls, [])
-
+class KeyTest(Base):
 
     def test_key_never_logged(self):
         def boom(k, body):
-            raise S.NFX.FetchError("OpenAI HTTP 401: Incorrect API key provided: sk-test-SECRET", {})
-        self.run_(boom, env={"OPENAI_API_KEY": "sk-test-SECRET"})
+            raise S.LC.FetchError("Groq HTTP 401: Invalid API Key: gsk_test-SECRET", {})
+        self.run_(boom, env={"GROQ_API_KEY": "gsk_test-SECRET"})
         with open(self.log, encoding="utf-8") as f:
             self.assertNotIn("SECRET", f.read())
 

@@ -1,0 +1,2501 @@
+{
+ "as_of": "2026-11-12",
+ "end": "2026-06-05",
+ "ev": "intel-extreme-masters-cologne-major-2026",
+ "fmt": [
+  [
+   1,
+   "16 Team Swiss System: June 2nd - 5th, 2026"
+  ],
+  [
+   2,
+   "Rounds 2 to 5 are seeded using the Buchholz system & teams' initial seeds"
+  ],
+  [
+   2,
+   "Elimination and Advancement matches are Bo3"
+  ],
+  [
+   2,
+   "All other matches are Bo1"
+  ],
+  [
+   1,
+   "Top 8 Teams proceed to Stage 2"
+  ],
+  [
+   1,
+   "Bottom 8 Teams are eliminated"
+  ]
+ ],
+ "grid": {
+  "p1": [
+   [
+    null,
+    0.5772,
+    0.6578,
+    0.4982,
+    0.6291,
+    0.6311,
+    0.5636,
+    0.6592,
+    0.7013,
+    0.6133,
+    0.5846,
+    0.5,
+    0.6413,
+    0.5604,
+    0.6403,
+    0.6768
+   ],
+   [
+    0.4228,
+    null,
+    0.5958,
+    0.4246,
+    0.5662,
+    0.5596,
+    0.4861,
+    0.5934,
+    0.6377,
+    0.543,
+    0.5132,
+    0.5,
+    0.5755,
+    0.4807,
+    0.5743,
+    0.6086
+   ],
+   [
+    0.3422,
+    0.4042,
+    null,
+    0.3513,
+    0.4876,
+    0.4804,
+    0.4089,
+    0.5059,
+    0.5694,
+    0.4564,
+    0.4249,
+    0.5,
+    0.4802,
+    0.3957,
+    0.4845,
+    0.5324
+   ],
+   [
+    0.5018,
+    0.5754,
+    0.6487,
+    null,
+    0.6298,
+    0.63,
+    0.5605,
+    0.657,
+    0.7005,
+    0.6124,
+    0.5833,
+    0.5,
+    0.6323,
+    0.5587,
+    0.6386,
+    0.6678
+   ],
+   [
+    0.3709,
+    0.4338,
+    0.5124,
+    0.3702,
+    null,
+    0.4904,
+    0.4276,
+    0.521,
+    0.5749,
+    0.4742,
+    0.4437,
+    0.5,
+    0.4989,
+    0.4222,
+    0.5081,
+    0.5408
+   ],
+   [
+    0.3689,
+    0.4404,
+    0.5196,
+    0.37,
+    0.5096,
+    null,
+    0.4282,
+    0.5299,
+    0.5893,
+    0.4774,
+    0.4495,
+    0.5,
+    0.4976,
+    0.4213,
+    0.5098,
+    0.552
+   ],
+   [
+    0.4364,
+    0.5139,
+    0.5911,
+    0.4395,
+    0.5724,
+    0.5718,
+    null,
+    0.6001,
+    0.6526,
+    0.5517,
+    0.5216,
+    0.5,
+    0.5739,
+    0.4954,
+    0.5824,
+    0.621
+   ],
+   [
+    0.3408,
+    0.4066,
+    0.4941,
+    0.343,
+    0.479,
+    0.4701,
+    0.3999,
+    null,
+    0.5573,
+    0.448,
+    0.42,
+    0.5,
+    0.4756,
+    0.3935,
+    0.4815,
+    0.5221
+   ],
+   [
+    0.2987,
+    0.3623,
+    0.4306,
+    0.2995,
+    0.4251,
+    0.4107,
+    0.3474,
+    0.4427,
+    null,
+    0.3964,
+    0.3662,
+    0.5,
+    0.4172,
+    0.3379,
+    0.4229,
+    0.4636
+   ],
+   [
+    0.3867,
+    0.457,
+    0.5436,
+    0.3876,
+    0.5258,
+    0.5226,
+    0.4483,
+    0.552,
+    0.6036,
+    null,
+    0.4704,
+    0.5,
+    0.5243,
+    0.4385,
+    0.5326,
+    0.578
+   ],
+   [
+    0.4154,
+    0.4868,
+    0.5751,
+    0.4167,
+    0.5563,
+    0.5505,
+    0.4784,
+    0.58,
+    0.6338,
+    0.5296,
+    null,
+    0.5,
+    0.5577,
+    0.473,
+    0.5615,
+    0.6015
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    null,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.3587,
+    0.4245,
+    0.5198,
+    0.3677,
+    0.5011,
+    0.5024,
+    0.4261,
+    0.5244,
+    0.5828,
+    0.4757,
+    0.4423,
+    0.5,
+    null,
+    0.4104,
+    0.504,
+    0.5537
+   ],
+   [
+    0.4396,
+    0.5193,
+    0.6043,
+    0.4413,
+    0.5778,
+    0.5787,
+    0.5046,
+    0.6065,
+    0.6621,
+    0.5615,
+    0.527,
+    0.5,
+    0.5896,
+    null,
+    0.5914,
+    0.6278
+   ],
+   [
+    0.3597,
+    0.4257,
+    0.5155,
+    0.3614,
+    0.4919,
+    0.4902,
+    0.4176,
+    0.5185,
+    0.5771,
+    0.4674,
+    0.4385,
+    0.5,
+    0.496,
+    0.4086,
+    null,
+    0.541
+   ],
+   [
+    0.3232,
+    0.3914,
+    0.4676,
+    0.3322,
+    0.4592,
+    0.448,
+    0.379,
+    0.4779,
+    0.5364,
+    0.422,
+    0.3985,
+    0.5,
+    0.4463,
+    0.3722,
+    0.459,
+    null
+   ]
+  ],
+  "p3": [
+   [
+    null,
+    0.615,
+    0.7296,
+    0.4973,
+    0.6898,
+    0.6926,
+    0.595,
+    0.7316,
+    0.787,
+    0.6674,
+    0.6258,
+    0.5,
+    0.7069,
+    0.5902,
+    0.7054,
+    0.7551
+   ],
+   [
+    0.385,
+    null,
+    0.6421,
+    0.3876,
+    0.5988,
+    0.589,
+    0.4792,
+    0.6386,
+    0.7018,
+    0.5644,
+    0.5197,
+    0.5,
+    0.6125,
+    0.4711,
+    0.6107,
+    0.6605
+   ],
+   [
+    0.2704,
+    0.3579,
+    null,
+    0.2828,
+    0.4814,
+    0.4706,
+    0.3647,
+    0.5088,
+    0.6035,
+    0.4347,
+    0.388,
+    0.5,
+    0.4704,
+    0.3455,
+    0.4767,
+    0.5486
+   ],
+   [
+    0.5027,
+    0.6124,
+    0.7172,
+    null,
+    0.6908,
+    0.6911,
+    0.5903,
+    0.7285,
+    0.7859,
+    0.666,
+    0.6239,
+    0.5,
+    0.6943,
+    0.5876,
+    0.7032,
+    0.7432
+   ],
+   [
+    0.3102,
+    0.4012,
+    0.5186,
+    0.3092,
+    null,
+    0.4856,
+    0.392,
+    0.5315,
+    0.6116,
+    0.4613,
+    0.4159,
+    0.5,
+    0.4983,
+    0.3841,
+    0.5122,
+    0.5611
+   ],
+   [
+    0.3074,
+    0.411,
+    0.5294,
+    0.3089,
+    0.5144,
+    null,
+    0.3929,
+    0.5448,
+    0.6327,
+    0.4661,
+    0.4245,
+    0.5,
+    0.4964,
+    0.3828,
+    0.5147,
+    0.5778
+   ],
+   [
+    0.405,
+    0.5208,
+    0.6353,
+    0.4097,
+    0.608,
+    0.6071,
+    null,
+    0.6483,
+    0.7225,
+    0.5773,
+    0.5324,
+    0.5,
+    0.6101,
+    0.4931,
+    0.6227,
+    0.6784
+   ],
+   [
+    0.2684,
+    0.3614,
+    0.4912,
+    0.2715,
+    0.4685,
+    0.4552,
+    0.3517,
+    null,
+    0.5856,
+    0.4223,
+    0.3809,
+    0.5,
+    0.4635,
+    0.3423,
+    0.4722,
+    0.5332
+   ],
+   [
+    0.213,
+    0.2982,
+    0.3965,
+    0.2141,
+    0.3884,
+    0.3673,
+    0.2775,
+    0.4144,
+    null,
+    0.3466,
+    0.3036,
+    0.5,
+    0.3768,
+    0.2646,
+    0.3852,
+    0.4455
+   ],
+   [
+    0.3326,
+    0.4356,
+    0.5653,
+    0.334,
+    0.5387,
+    0.5339,
+    0.4227,
+    0.5777,
+    0.6534,
+    null,
+    0.4557,
+    0.5,
+    0.5364,
+    0.4082,
+    0.5488,
+    0.6161
+   ],
+   [
+    0.3742,
+    0.4803,
+    0.612,
+    0.3761,
+    0.5841,
+    0.5755,
+    0.4676,
+    0.6191,
+    0.6964,
+    0.5443,
+    null,
+    0.5,
+    0.5862,
+    0.4595,
+    0.5919,
+    0.6504
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    null,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.2931,
+    0.3875,
+    0.5296,
+    0.3057,
+    0.5017,
+    0.5036,
+    0.3899,
+    0.5365,
+    0.6232,
+    0.4636,
+    0.4138,
+    0.5,
+    null,
+    0.3668,
+    0.506,
+    0.5803
+   ],
+   [
+    0.4098,
+    0.5289,
+    0.6545,
+    0.4124,
+    0.6159,
+    0.6172,
+    0.5069,
+    0.6577,
+    0.7354,
+    0.5918,
+    0.5405,
+    0.5,
+    0.6332,
+    null,
+    0.6358,
+    0.688
+   ],
+   [
+    0.2946,
+    0.3893,
+    0.5233,
+    0.2968,
+    0.4878,
+    0.4853,
+    0.3773,
+    0.5278,
+    0.6148,
+    0.4512,
+    0.4081,
+    0.5,
+    0.494,
+    0.3642,
+    null,
+    0.5614
+   ],
+   [
+    0.2449,
+    0.3395,
+    0.4514,
+    0.2568,
+    0.4389,
+    0.4222,
+    0.3216,
+    0.4668,
+    0.5545,
+    0.3839,
+    0.3496,
+    0.5,
+    0.4197,
+    0.312,
+    0.4386,
+    null
+   ]
+  ],
+  "t": [
+   "GamerLegion",
+   "B8",
+   "HEROIC",
+   "BetBoom Team",
+   "BIG",
+   "M80",
+   "MIBR",
+   "SINNERS Esports",
+   "NRG",
+   "TYLOO",
+   "DENDELE CS",
+   "Gaimin Gladiators",
+   "Team Liquid",
+   "Lynn Vision Gaming",
+   "THUNDERdOWNUNDER",
+   "FlyQuest"
+  ]
+ },
+ "k": "stage-1",
+ "kind": "swiss",
+ "name": "Stage 1",
+ "rounds": [
+  {
+   "m": [
+    {
+     "b": [
+      0.325,
+      0.526
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-1",
+     "maps": [
+      [
+       "Inferno",
+       13,
+       8
+      ]
+     ],
+     "p": 0.421278,
+     "pool": "0-0",
+     "t1": "M80",
+     "t2": "Lynn Vision Gaming",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T12:30:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.429,
+      0.614
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-2",
+     "maps": [
+      [
+       "Ancient",
+       14,
+       16
+      ]
+     ],
+     "p": 0.522123,
+     "pool": "0-0",
+     "t1": "SINNERS Esports",
+     "t2": "FlyQuest",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T12:30:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.47,
+      0.684
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-3",
+     "maps": [
+      [
+       "Inferno",
+       6,
+       13
+      ]
+     ],
+     "p": 0.582433,
+     "pool": "0-0",
+     "t1": "MIBR",
+     "t2": "THUNDERdOWNUNDER",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T13:45:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.452,
+      0.63
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-4",
+     "maps": [
+      [
+       "Mirage",
+       13,
+       6
+      ]
+     ],
+     "p": 0.543022,
+     "pool": "0-0",
+     "t1": "B8",
+     "t2": "TYLOO",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T14:00:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.327,
+      0.532
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-5",
+     "maps": [
+      [
+       "Nuke",
+       10,
+       13
+      ]
+     ],
+     "p": 0.424853,
+     "pool": "0-0",
+     "t1": "HEROIC",
+     "t2": "DENDELE CS",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T14:50:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.585,
+      0.792
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-6",
+     "maps": [
+      [
+       "Inferno",
+       13,
+       10
+      ]
+     ],
+     "p": 0.701296,
+     "pool": "0-0",
+     "t1": "GamerLegion",
+     "t2": "NRG",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T15:05:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.57,
+      0.773
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-7",
+     "maps": [
+      [
+       "Dust2",
+       13,
+       4
+      ]
+     ],
+     "p": 0.682268,
+     "pool": "0-0",
+     "t1": "BetBoom Team",
+     "t2": "Gaimin Gladiators",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T16:00:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.4,
+      0.597
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-8",
+     "maps": [
+      [
+       "Nuke",
+       10,
+       13
+      ]
+     ],
+     "p": 0.498889,
+     "pool": "0-0",
+     "t1": "BIG",
+     "t2": "Team Liquid",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T16:25:00+02:00",
+     "win": 2
+    }
+   ],
+   "r": 1
+  },
+  {
+   "m": [
+    {
+     "b": [
+      0.472,
+      0.668
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-10",
+     "maps": [
+      [
+       "Dust2",
+       13,
+       11
+      ]
+     ],
+     "p": 0.574263,
+     "pool": "1-0",
+     "t1": "B8",
+     "t2": "THUNDERdOWNUNDER",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T17:35:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.341,
+      0.565
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-13",
+     "maps": [
+      [
+       "Mirage",
+       13,
+       6
+      ]
+     ],
+     "p": 0.449544,
+     "pool": "1-0",
+     "t1": "M80",
+     "t2": "DENDELE CS",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T19:45:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.564,
+      0.768
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-14",
+     "maps": [
+      [
+       "Inferno",
+       13,
+       11
+      ]
+     ],
+     "p": 0.676798,
+     "pool": "1-0",
+     "t1": "GamerLegion",
+     "t2": "FlyQuest",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T20:10:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.537,
+      0.715
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-16",
+     "maps": [
+      [
+       "Dust2",
+       13,
+       9
+      ]
+     ],
+     "p": 0.632344,
+     "pool": "1-0",
+     "t1": "BetBoom Team",
+     "t2": "Team Liquid",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T21:30:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.31,
+      0.492
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-9",
+     "maps": [
+      [
+       "Dust2",
+       11,
+       13
+      ]
+     ],
+     "p": 0.395666,
+     "pool": "0-1",
+     "t1": "HEROIC",
+     "t2": "Lynn Vision Gaming",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T17:30:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.45,
+      0.647
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-11",
+     "maps": [
+      [
+       "Nuke",
+       16,
+       14
+      ]
+     ],
+     "p": 0.551666,
+     "pool": "0-1",
+     "t1": "MIBR",
+     "t2": "TYLOO",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T18:45:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.455,
+      0.653
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-12",
+     "maps": [
+      [
+       "Nuke",
+       6,
+       13
+      ]
+     ],
+     "p": 0.557299,
+     "pool": "0-1",
+     "t1": "SINNERS Esports",
+     "t2": "NRG",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-02T18:45:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.448,
+      0.667
+     ],
+     "bo": 1,
+     "day": "2026-06-02",
+     "fin": true,
+     "id": "intel-extreme-masters-co-15",
+     "maps": [
+      [
+       "Nuke",
+       13,
+       1
+      ]
+     ],
+     "p": 0.561748,
+     "pool": "0-1",
+     "t1": "BIG",
+     "t2": "Gaimin Gladiators",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-02T20:50:00+02:00",
+     "win": 1
+    }
+   ],
+   "r": 2
+  },
+  {
+   "m": [
+    {
+     "b": [
+      0.319,
+      0.668
+     ],
+     "bo": 3,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-22",
+     "maps": [
+      [
+       "Nuke",
+       2,
+       13
+      ],
+      [
+       "Ancient",
+       8,
+       13
+      ]
+     ],
+     "p": 0.4927779363414155,
+     "pool": "2-0",
+     "s": [
+      0.24634605097137258,
+      0.2464318853700429,
+      0.22077984682319213,
+      0.2864422168353923
+     ],
+     "t1": "GamerLegion",
+     "t2": "BetBoom Team",
+     "w1": 0,
+     "w2": 2,
+     "when": "2026-06-03T16:50:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.3,
+      0.573
+     ],
+     "bo": 3,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-23",
+     "maps": [
+      [
+       "Ancient",
+       11,
+       13
+      ],
+      [
+       "Inferno",
+       20,
+       22
+      ]
+     ],
+     "p": 0.43122554505074784,
+     "pool": "2-0",
+     "s": [
+      0.24398723866918934,
+      0.1872383063815585,
+      0.2591742795985432,
+      0.30960017535070883
+     ],
+     "t1": "M80",
+     "t2": "B8",
+     "w1": 0,
+     "w2": 2,
+     "when": "2026-06-03T19:00:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.38,
+      0.551
+     ],
+     "bo": 1,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-17",
+     "maps": [
+      [
+       "Mirage",
+       13,
+       10
+      ]
+     ],
+     "p": 0.464416,
+     "pool": "1-1",
+     "t1": "NRG",
+     "t2": "FlyQuest",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-03T14:30:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.381,
+      0.575
+     ],
+     "bo": 1,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-18",
+     "maps": [
+      [
+       "Overpass",
+       5,
+       13
+      ]
+     ],
+     "p": 0.476595,
+     "pool": "1-1",
+     "t1": "DENDELE CS",
+     "t2": "Lynn Vision Gaming",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-03T14:30:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.393,
+      0.604
+     ],
+     "bo": 1,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-19",
+     "maps": [
+      [
+       "Inferno",
+       7,
+       13
+      ]
+     ],
+     "p": 0.498391,
+     "pool": "1-1",
+     "t1": "THUNDERdOWNUNDER",
+     "t2": "BIG",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-03T15:35:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.352,
+      0.529
+     ],
+     "bo": 1,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-20",
+     "maps": [
+      [
+       "Mirage",
+       10,
+       13
+      ]
+     ],
+     "p": 0.437786,
+     "pool": "1-1",
+     "t1": "Team Liquid",
+     "t2": "MIBR",
+     "w1": 0,
+     "w2": 1,
+     "when": "2026-06-03T15:40:00+02:00",
+     "win": 2
+    },
+    {
+     "b": [
+      0.354,
+      0.707
+     ],
+     "bo": 3,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-21",
+     "maps": [
+      [
+       "Ancient",
+       16,
+       14
+      ],
+      [
+       "Inferno",
+       13,
+       10
+      ]
+     ],
+     "p": 0.5352527525269425,
+     "pool": "0-2",
+     "s": [
+      0.3194828285829923,
+      0.21576992394395014,
+      0.22607078938583378,
+      0.23867645808722382
+     ],
+     "t1": "TYLOO",
+     "t2": "SINNERS Esports",
+     "w1": 2,
+     "w2": 0,
+     "when": "2026-06-03T16:40:00+02:00",
+     "win": 1
+    },
+    {
+     "b": [
+      0.296,
+      0.669
+     ],
+     "bo": 3,
+     "day": "2026-06-03",
+     "fin": true,
+     "id": "intel-extreme-masters-co-24",
+     "maps": [
+      [
+       "Dust2",
+       5,
+       13
+      ],
+      [
+       "Inferno",
+       6,
+       13
+      ]
+     ],
+     "p": 0.4790149155325399,
+     "pool": "0-2",
+     "s": [
+      0.2515811378493404,
+      0.2274337776831995,
+      0.21003628063072424,
+      0.31094880383673595
+     ],
+     "t1": "Gaimin Gladiators",
+     "t2": "HEROIC",
+     "w1": 0,
+     "w2": 2,
+     "when": "2026-06-03T19:00:00+02:00",
+     "win": 2
+    }
+   ],
+   "r": 3
+  },
+  {
+   "m": [
+    {
+     "b": [
+      0.51,
+      0.799
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-27",
+     "maps": [
+      [
+       "Overpass",
+       16,
+       14
+      ]
+     ],
+     "p": 0.6710624362842799,
+     "pool": "2-1",
+     "s": [
+      0.4446602038091036,
+      0.22640223247517618,
+      0.17785410166686566,
+      0.15108346204885437
+     ],
+     "t1": "GamerLegion",
+     "t2": "BIG",
+     "w1": 1,
+     "w2": 0,
+     "when": "2026-06-04T16:30:00+02:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.369,
+      0.652
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-28",
+     "maps": [],
+     "p": 0.5107835544075137,
+     "pool": "2-1",
+     "s": [
+      0.2951203865472082,
+      0.21566316786030548,
+      0.23836567207224194,
+      0.2508507735202443
+     ],
+     "t1": "Lynn Vision Gaming",
+     "t2": "MIBR",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-06-04T17:05:00+02:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.485,
+      0.738
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-29",
+     "maps": [],
+     "p": 0.6197997683950853,
+     "pool": "2-1",
+     "s": [
+      0.36827801854877784,
+      0.2515217498463075,
+      0.17699740200956238,
+      0.20320282959535227
+     ],
+     "t1": "M80",
+     "t2": "NRG",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-06-04T19:00:00+02:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.415,
+      0.682
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-25",
+     "maps": [],
+     "p": 0.5528287009920934,
+     "pool": "1-2",
+     "s": [
+      0.3148044518522344,
+      0.238024249139859,
+      0.20881340377625346,
+      0.23835789523165307
+     ],
+     "t1": "THUNDERdOWNUNDER",
+     "t2": "FlyQuest",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-06-04T14:00:00+02:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.336,
+      0.611
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-26",
+     "maps": [],
+     "p": 0.47106737455001324,
+     "pool": "1-2",
+     "s": [
+      0.2596793635648803,
+      0.21138801098513293,
+      0.23635835822564977,
+      0.2925742672243371
+     ],
+     "t1": "TYLOO",
+     "t2": "DENDELE CS",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-06-04T14:00:00+02:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.388,
+      0.654
+     ],
+     "bo": 3,
+     "day": "2026-06-04",
+     "fin": false,
+     "id": "intel-extreme-masters-co-30",
+     "maps": [],
+     "p": 0.5229530503638102,
+     "pool": "1-2",
+     "s": [
+      0.2855200939423778,
+      0.23743295642143245,
+      0.2117325908196214,
+      0.26531435881656845
+     ],
+     "t1": "Team Liquid",
+     "t2": "HEROIC",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-06-04T19:00:00+02:00",
+     "win": null
+    }
+   ],
+   "r": 4
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": "2026-06-05",
+     "fin": false,
+     "id": "intel-extreme-masters-co-31",
+     "maps": [],
+     "pool": "2-2",
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": "2026-06-05",
+     "fin": false,
+     "id": "intel-extreme-masters-co-32",
+     "maps": [],
+     "pool": "2-2",
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": "2026-06-05",
+     "fin": false,
+     "id": "intel-extreme-masters-co-33",
+     "maps": [],
+     "pool": "2-2",
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 5
+  }
+ ],
+ "rules": {
+  "adv": 8,
+  "bo": {
+   "0-0": 1,
+   "0-1": 1,
+   "0-2": 3,
+   "1-0": 1,
+   "1-1": 1,
+   "1-2": 3,
+   "2-0": 3,
+   "2-1": 3,
+   "2-2": 3
+  },
+  "losses": 3,
+  "rounds": 5,
+  "tb": [
+   "matchdiff",
+   "buchholz",
+   "manual"
+  ],
+  "wins": 3
+ },
+ "sim": {
+  "v": 1,
+  "kind": "swiss",
+  "n": 20000,
+  "first_round": 4,
+  "teams": {
+   "GamerLegion": {
+    "seed": 1,
+    "adv": 0.8933,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.6918,
+     "3-2": 0.2014,
+     "2-3": 0.1067,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.8933,
+    "l": 1.4148
+   },
+   "B8": {
+    "seed": 2,
+    "adv": 1.0,
+    "rec": {
+     "3-0": 1.0,
+     "3-1": 0.0,
+     "3-2": 0.0,
+     "2-3": 0.0,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 3.0,
+    "l": 0.0
+   },
+   "HEROIC": {
+    "seed": 3,
+    "adv": 0.2147,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.2147,
+     "2-3": 0.2523,
+     "1-3": 0.5331,
+     "0-3": 0.0
+    },
+    "w": 1.6816,
+    "l": 2.7854
+   },
+   "BetBoom Team": {
+    "seed": 4,
+    "adv": 1.0,
+    "rec": {
+     "3-0": 1.0,
+     "3-1": 0.0,
+     "3-2": 0.0,
+     "2-3": 0.0,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 3.0,
+    "l": 0.0
+   },
+   "BIG": {
+    "seed": 5,
+    "adv": 0.6179,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.3081,
+     "3-2": 0.3098,
+     "2-3": 0.3821,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.6179,
+    "l": 2.0739
+   },
+   "M80": {
+    "seed": 6,
+    "adv": 0.816,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.6359,
+     "3-2": 0.1801,
+     "2-3": 0.184,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.816,
+    "l": 1.5481
+   },
+   "MIBR": {
+    "seed": 7,
+    "adv": 0.8016,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.495,
+     "3-2": 0.3067,
+     "2-3": 0.1983,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.8016,
+    "l": 1.7034
+   },
+   "SINNERS Esports": {
+    "seed": 8,
+    "adv": 0.0,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.0,
+     "2-3": 0.0,
+     "1-3": 0.0,
+     "0-3": 1.0
+    },
+    "w": 0.0,
+    "l": 3.0
+   },
+   "NRG": {
+    "seed": 9,
+    "adv": 0.589,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.3641,
+     "3-2": 0.2249,
+     "2-3": 0.411,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.589,
+    "l": 2.0469
+   },
+   "TYLOO": {
+    "seed": 10,
+    "adv": 0.2493,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.2493,
+     "2-3": 0.2057,
+     "1-3": 0.5449,
+     "0-3": 0.0
+    },
+    "w": 1.7045,
+    "l": 2.7506
+   },
+   "DENDELE CS": {
+    "seed": 11,
+    "adv": 0.3037,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.3037,
+     "2-3": 0.2412,
+     "1-3": 0.4551,
+     "0-3": 0.0
+    },
+    "w": 1.8486,
+    "l": 2.6963
+   },
+   "Gaimin Gladiators": {
+    "seed": 12,
+    "adv": 0.0,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.0,
+     "2-3": 0.0,
+     "1-3": 0.0,
+     "0-3": 1.0
+    },
+    "w": 0.0,
+    "l": 3.0
+   },
+   "Team Liquid": {
+    "seed": 13,
+    "adv": 0.2757,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.2757,
+     "2-3": 0.2574,
+     "1-3": 0.4669,
+     "0-3": 0.0
+    },
+    "w": 1.8087,
+    "l": 2.7243
+   },
+   "Lynn Vision Gaming": {
+    "seed": 14,
+    "adv": 0.8062,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.505,
+     "3-2": 0.3011,
+     "2-3": 0.1938,
+     "1-3": 0.0,
+     "0-3": 0.0
+    },
+    "w": 2.8062,
+    "l": 1.6888
+   },
+   "THUNDERdOWNUNDER": {
+    "seed": 15,
+    "adv": 0.2638,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.2638,
+     "2-3": 0.2947,
+     "1-3": 0.4415,
+     "0-3": 0.0
+    },
+    "w": 1.8223,
+    "l": 2.7362
+   },
+   "FlyQuest": {
+    "seed": 16,
+    "adv": 0.1689,
+    "rec": {
+     "3-0": 0.0,
+     "3-1": 0.0,
+     "3-2": 0.1689,
+     "2-3": 0.2727,
+     "1-3": 0.5585,
+     "0-3": 0.0
+    },
+    "w": 1.6103,
+    "l": 2.8312
+   }
+  },
+  "rounds": {
+   "4": {
+    "GamerLegion": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.6918,
+     "opp": [
+      [
+       "BIG",
+       1.0
+      ]
+     ]
+    },
+    "HEROIC": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.4669,
+     "opp": [
+      [
+       "Team Liquid",
+       1.0
+      ]
+     ]
+    },
+    "BIG": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.3081,
+     "opp": [
+      [
+       "GamerLegion",
+       1.0
+      ]
+     ]
+    },
+    "M80": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.6359,
+     "opp": [
+      [
+       "NRG",
+       1.0
+      ]
+     ]
+    },
+    "MIBR": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.495,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       1.0
+      ]
+     ]
+    },
+    "NRG": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.3641,
+     "opp": [
+      [
+       "M80",
+       1.0
+      ]
+     ]
+    },
+    "TYLOO": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.4551,
+     "opp": [
+      [
+       "DENDELE CS",
+       1.0
+      ]
+     ]
+    },
+    "DENDELE CS": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.5449,
+     "opp": [
+      [
+       "TYLOO",
+       1.0
+      ]
+     ]
+    },
+    "Team Liquid": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.5331,
+     "opp": [
+      [
+       "HEROIC",
+       1.0
+      ]
+     ]
+    },
+    "Lynn Vision Gaming": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.505,
+     "opp": [
+      [
+       "MIBR",
+       1.0
+      ]
+     ]
+    },
+    "THUNDERdOWNUNDER": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.5585,
+     "opp": [
+      [
+       "FlyQuest",
+       1.0
+      ]
+     ]
+    },
+    "FlyQuest": {
+     "play": 1.0,
+     "bo3": 1.0,
+     "win": 0.4415,
+     "opp": [
+      [
+       "THUNDERdOWNUNDER",
+       1.0
+      ]
+     ]
+    }
+   },
+   "5": {
+    "GamerLegion": {
+     "play": 0.3081,
+     "bo3": 1.0,
+     "win": 0.6537,
+     "opp": [
+      [
+       "HEROIC",
+       0.0771
+      ],
+      [
+       "DENDELE CS",
+       0.0742
+      ],
+      [
+       "MIBR",
+       0.0657
+      ],
+      [
+       "TYLOO",
+       0.0508
+      ]
+     ]
+    },
+    "HEROIC": {
+     "play": 0.4669,
+     "bo3": 1.0,
+     "win": 0.4597,
+     "opp": [
+      [
+       "THUNDERdOWNUNDER",
+       0.1595
+      ],
+      [
+       "M80",
+       0.1011
+      ],
+      [
+       "GamerLegion",
+       0.0771
+      ],
+      [
+       "NRG",
+       0.0585
+      ]
+     ]
+    },
+    "BIG": {
+     "play": 0.6918,
+     "bo3": 1.0,
+     "win": 0.4477,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.1991
+      ],
+      [
+       "M80",
+       0.1569
+      ],
+      [
+       "MIBR",
+       0.1268
+      ],
+      [
+       "NRG",
+       0.094
+      ]
+     ]
+    },
+    "M80": {
+     "play": 0.3641,
+     "bo3": 1.0,
+     "win": 0.4946,
+     "opp": [
+      [
+       "BIG",
+       0.1569
+      ],
+      [
+       "HEROIC",
+       0.1011
+      ],
+      [
+       "MIBR",
+       0.0402
+      ],
+      [
+       "TYLOO",
+       0.0345
+      ]
+     ]
+    },
+    "MIBR": {
+     "play": 0.505,
+     "bo3": 1.0,
+     "win": 0.6073,
+     "opp": [
+      [
+       "BIG",
+       0.1268
+      ],
+      [
+       "DENDELE CS",
+       0.0941
+      ],
+      [
+       "NRG",
+       0.0802
+      ],
+      [
+       "FlyQuest",
+       0.0662
+      ]
+     ]
+    },
+    "NRG": {
+     "play": 0.6359,
+     "bo3": 1.0,
+     "win": 0.3537,
+     "opp": [
+      [
+       "Team Liquid",
+       0.1242
+      ],
+      [
+       "BIG",
+       0.094
+      ],
+      [
+       "DENDELE CS",
+       0.084
+      ],
+      [
+       "TYLOO",
+       0.0811
+      ]
+     ]
+    },
+    "TYLOO": {
+     "play": 0.4551,
+     "bo3": 1.0,
+     "win": 0.5479,
+     "opp": [
+      [
+       "NRG",
+       0.0811
+      ],
+      [
+       "Team Liquid",
+       0.0751
+      ],
+      [
+       "FlyQuest",
+       0.0652
+      ],
+      [
+       "THUNDERdOWNUNDER",
+       0.0612
+      ]
+     ]
+    },
+    "DENDELE CS": {
+     "play": 0.5449,
+     "bo3": 1.0,
+     "win": 0.5573,
+     "opp": [
+      [
+       "THUNDERdOWNUNDER",
+       0.0947
+      ],
+      [
+       "MIBR",
+       0.0941
+      ],
+      [
+       "NRG",
+       0.084
+      ],
+      [
+       "Team Liquid",
+       0.0838
+      ]
+     ]
+    },
+    "Team Liquid": {
+     "play": 0.5331,
+     "bo3": 1.0,
+     "win": 0.5171,
+     "opp": [
+      [
+       "FlyQuest",
+       0.1466
+      ],
+      [
+       "NRG",
+       0.1242
+      ],
+      [
+       "DENDELE CS",
+       0.0838
+      ],
+      [
+       "TYLOO",
+       0.0751
+      ]
+     ]
+    },
+    "Lynn Vision Gaming": {
+     "play": 0.495,
+     "bo3": 1.0,
+     "win": 0.6083,
+     "opp": [
+      [
+       "BIG",
+       0.1991
+      ],
+      [
+       "THUNDERdOWNUNDER",
+       0.0899
+      ],
+      [
+       "FlyQuest",
+       0.0543
+      ],
+      [
+       "Team Liquid",
+       0.0456
+      ]
+     ]
+    },
+    "THUNDERdOWNUNDER": {
+     "play": 0.5585,
+     "bo3": 1.0,
+     "win": 0.4723,
+     "opp": [
+      [
+       "HEROIC",
+       0.1595
+      ],
+      [
+       "DENDELE CS",
+       0.0947
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0899
+      ],
+      [
+       "NRG",
+       0.078
+      ]
+     ]
+    },
+    "FlyQuest": {
+     "play": 0.4415,
+     "bo3": 1.0,
+     "win": 0.3824,
+     "opp": [
+      [
+       "Team Liquid",
+       0.1466
+      ],
+      [
+       "MIBR",
+       0.0662
+      ],
+      [
+       "TYLOO",
+       0.0652
+      ],
+      [
+       "DENDELE CS",
+       0.0562
+      ]
+     ]
+    }
+   }
+  },
+  "pickem": {
+   "slots": [
+    {
+     "key": "30",
+     "n": 2,
+     "hits": [
+      "3-0"
+     ]
+    },
+    {
+     "key": "adv",
+     "n": 6,
+     "hits": [
+      "3-1",
+      "3-2"
+     ]
+    },
+    {
+     "key": "03",
+     "n": 2,
+     "hits": [
+      "0-3"
+     ]
+    }
+   ],
+   "k": 5,
+   "best_ev": {
+    "30": [
+     "B8",
+     "BetBoom Team"
+    ],
+    "adv": [
+     "GamerLegion",
+     "BIG",
+     "M80",
+     "MIBR",
+     "NRG",
+     "Lynn Vision Gaming"
+    ],
+    "03": [
+     "SINNERS Esports",
+     "Gaimin Gladiators"
+    ],
+    "ev": 8.524,
+    "p5": 1.0
+   },
+   "best_p5": {
+    "30": [
+     "B8",
+     "BetBoom Team"
+    ],
+    "adv": [
+     "GamerLegion",
+     "BIG",
+     "M80",
+     "MIBR",
+     "NRG",
+     "Lynn Vision Gaming"
+    ],
+    "03": [
+     "SINNERS Esports",
+     "Gaimin Gladiators"
+    ],
+    "ev": 8.524,
+    "p5": 1.0,
+    "p5_search": 1.0
+   }
+  },
+  "sample": {
+   "k": 5000,
+   "bits": 2,
+   "classes": [
+    "3-0",
+    "3-1/3-2",
+    "2-3/1-3",
+    "0-3"
+   ],
+   "order": [
+    "GamerLegion",
+    "B8",
+    "HEROIC",
+    "BetBoom Team",
+    "BIG",
+    "M80",
+    "MIBR",
+    "SINNERS Esports",
+    "NRG",
+    "TYLOO",
+    "DENDELE CS",
+    "Gaimin Gladiators",
+    "Team Liquid",
+    "Lynn Vision Gaming",
+    "THUNDERdOWNUNDER",
+    "FlyQuest"
+   ],
+   "enc": "IdXlqiHW6pUh1umWIdnlpiHW6Zkh2emWIdXmqSLV6WYh1uWpItXmZiHl5aYh2emWIeXppRLl6WYR1ummIdXaahHV2qoh5emlIdbZpiHV6ZoR1tqmIdnpaSHW6ZYh2elmIdXamiHW2qUh1tpmEdbmpiHV6WoR5tmmEeXaphHV6moh2eWmEdrlpiHV6mYh1eqWEtnZpiLV5qUR2ulmIdbmpSHW6aUh2emWEdbmpiHV6Zoh1dqaIeXaZiLZ5WYh1uqVIdnpliHW5Zoh1emmEdnpmiHW6ZYh1tmmIdbqlSHW6WYh1uqVIdblpiHW5akh1epmIdblphHW2qYh1tqWIdnpZhHW2qYh1tqWIdXZqiHV5qYh1eqWEtXppiHV5qYh1uWmEdbpphHl6aYh1emmIdXpaiHV6pkh5dqlIenlZiHZ6ZYR5emmIdbpmSHl2qUh1tmmIeXppSHl2aYh1uWmIeblZiLV5aYR1dqqIdbpliLV2aYh2uWWItXapRHZ6Woh5dmmIdnlpiHa5aUR6dmmIdbaZiHW6aUh1uaWIdbpZiHV6qUh1emmIdblahHV6aoS5eZmIenZpRLV5qYh1eamIenlZiHV6qUh5dqlEeXmpiHW6ZYR2emmIdbppRHV6moR1tqmItXpZiHW2Zoh2elmIdbaliHm2WYh1epmEeXpphHa2aYh2dmaIdXqpSHV6akh1uqVEdbapiHZ5aYh1tqWEeXmpiHW5pkS1dqmIeXmliHV5aoR1emqIdbqlSHl6mUh2eWmIeXlpiHZ5Woh5dpmIdXppiHV5qYi1dqlIdnlpiHm5WYi1emWItXZpiHV2aoh1dqaIeXZpiHW6aUh1dpqItXpliHm2ZYh1umlEdbmpiHV6pkh1ulmIdbppSHW2aYh1emaIdrlliHV5aoR1epqIdbqlSLV6ZYR1tqmEdXpqiHZ6Wkh1empEdrZphHV5qoh1uaWEdrlpiHW6aUh1eapItXlpiHW6ZYh1eqZIdblmiHZ6WkR2emaIdnZpiHV2aoh5emWIdbmliHZ6aUS2eWmEdrlpiHV5poR2emmEdrpliHV6Zoh1uWmIdXpaiHl6aUh1eaaEebpZiHV2qkh1tqWIdXqZiHl2qUi1emWItXmZiHV5aoh2emZIdXpmiHZ6ZYh1umWItXapSHV6Woh1eqlIdXppiHV6qUR1tqmItXmpSHl5pYh1umlIdnlphHV6moh5eWmEdXqpiHZ6Wkh1eqlEeXppiHV2qYh1eamEtnpZiHW2pYi1dmmIdbaliHV6akh5emlIdXpphHV6qYh1emmIdbalhHW6mYh6dlmIdXaaiHV6qUh1eZqIdbaliHW6pUh1uWmIdXppiHV2qYh2elmIeXppSHV6aYi2dmZIdnlpiHV2qkR6dmmIdbZpiHW6pUh2eWpIeXppSHl5pYh1umWItXqlRHW2qYh2emWIdblpiHV6aYh5elmItXmpRHV5qoh1uWmIdXqpSHW6WYh2elmIdnplhHl5qYh1eamItXmpSHV2moh1emaIeXmZhHW2qYh2eWmIdXmpiLV2aYi1dmmIdXmqSHZ5Zoh1eqWIdbpZiHV6mYR1upmIeblZiHV6mYh1uWmEdXaqhHp5aYi1eqVIeXlpiHm2aUh1eamItnZmSHW6aUR2emmIdbapSHV6mYi2dmWIdXpmiHV6aYh1dpqIebZZiLV5pkh5ealEtXmpiLV6ZYh1eqWItXapSLl2aUR1ummIdXqpSHV2moh1empEdXpqhLV2qYh1elqIdXpaiHW6WYi1dmmIdnpmSLZ2WYh1eqZIdnppRHa5aYR1eqmIdXqmSHV6Zoh5emWIdbppSHW2qUh5eaWEdnpahHV6qYS1dqmEdXqaiHZ6aUi1dqlIdXmphHa6ZYh1emaIdbZpiHZ6WYh1uaWIdXpaiHW5aYR1epqIdnZpiHW6ZYh2emlIdXqpSHV6aYR1dqqIdblphLZ2aYh1uqVIdbppSHV5qkh1tmmIdbppSHZ6ZYR5ulmIdblphHV5qoR1tqmEdbaphHW6aYh1eqZIeXZpiHV6ZoR1tqmIdXmaiHV5qkh1uWmIdnlaiHV6Woh1umWEdrlaiHW5aYi1dpmIdbqlRHa6ZYh1ulmIdnpZiHW5aYh1uqVIeXaZiHl2qUh1emmIdbpZiHW2aYh5dqlIdXamiHV6aYR2emmIdnpaSHW5aYh1epmIdbpZhLV2qYh6eWlItXaliHm2WYh1emmEdbapiLV2aYR1tqmIdbaliHm2WYh2uWlIdnpZiLV2mYh5tlmIdXamiHZ5aYh1umWIdXmaiHV5qYh1umWIdXmpiHW6Zkh5eqVIdbpZiLl5WYR1eqmIdnpliHZ2Woh1uWmEtnZmhHV6aoh1umWIdnpliHl2qUh5eaWIebZliHZ6ZYh5eplItnlliHl6ZYh1ulmItXaliHW6ZYh1umWEenZpiHa5aUh1dmqItnlpRHl5qYh1tmmIdblahHV6aoh1tqlEdXpqiHW2pYh1eqWEtXppiHW6WkR1epqIdbZphHa5aYi2dmlIdbZpiHl2aYh1uWmIdrlpSHV6mYR2dmqIdbppSHV5poi1dqlIdbpZiHV2qkR2emmIdbppRHa6ZYh1eamItXlphHZ6aYh1eqlEtXpphLZ2ZoR1tqmIdbaliHW2Zoh1umlIdXqZiLV6ZYh1tmmIdblmiHV2poR5eamEdXpqiHW6pUh1tmmEdXmqiHV6mYR2tmmIeXZphHW5qYh1dqaIdblpiHV6mYR1uamEdbpphHa5aYh2eWpIeblZhHa5aYh1uWaIdblpiHZ6ZYR2emaIeXppSHW2aYh1dmqIdXZqiHZ6aUh1eqlIebZZiHV6pYh1eqZIdbppSHZ2aYh2emlEdbmpiHp5WYh1umlIdbpliHV6aYh5eqVIdbppSHm2aUh1tpmIdbppSHW6ZYh1tmmIdbqlSHV6Zoh1emmIdXpqSHm2WYh1uWmEdbmpiHV6qUR2emmIdbppSHV5moh5eaWIdnpliHW5Woh5eqVIeXapSLV5pYh1eaaIebZZiHl6WYS1dmqIdXmpiLZ5ZYh1uWpIdbppSHW6pUh5eWmEebZphHW2qYh2dmmItXZpiHl6ZYh1uqVIdXmaiLV2WoR1upmIdnpliHV6mYh1dqmIdXppiHp2ZYR1eqmEdXaqiHW2aYh1umWIdbpmRHa5aYi1eqVIeXmliHV6pkh1tqWEdXqpiHp2WYR2dmqEdbmpiHZ6Zki1dmpEeXmpiHV6qUh2emlIdbZphHW2qYR2umWItXqlSHV5aoh2emWIdXmphHV6aoh1empItXapSHW6ZYh1uaWIdXqpSLZ5WYh1uaZIdblpiHW6WYh5eWmIdbppSHW5aYR1upmIdbaliHV6aYh5eWmIdXpphHa5ZoR6emWIdnlpiHW2aYh1uWmIdXqpSLZ5WYh1eqWIdbmpSHW2mYh1epmIdXqliHV2moh2uWlIdbmpSHl6pUS6eVmIdnpliHZ5Woh1emmEdXqpiHV6pYh1uWmIdrllhHa6ZYh1tmmIdXqlhHW2qYR5eamIdXqpRHZ6aYh1uWpItXlmiHW5aYh1eamIdXmqSHW2pYR5eamIenlZiHW6aUR2umWIebZZiHV6mYR2tmmIdbZpiHl2qUh1emmIdbmliHV6Zoh1uWmIdbpliHW6pUh5emWIeXlpiHZ6aUh1uWmIdbapRLZ2aYh1eqWEdXaqiHW5pkR1eqmIeXpZhHV6qYR2umWIenZlhLZ2aYh1eqlIdbZpiHa5aUh1emmEuXpliHW2aYh1eqZIenZliHV2aoR1tqmIdbpliHZ6ZYh1eqWEdrZpiHW5qUh1emmEdXaqiHW6ZYh1uWpItXapRHV5qoh1emmIdbZpiHV6qUh1ulmIdbaZiHW5Zoh1eqWIdXmphHW6mYh1tqlIdXqpSHW5aYh1umlIdbpZiHV6Zoh1uaWEdXaqiHV6pYS2eWmEdbmpiHV6pYR2tmmIdXmpiHV6aYh5eqVIdXpaiLV2aYR1upmIebZZhHZ6aYi1dqlEdbaphHV6qYh5ullIeXZpiHW6ZYi1eqVIdbaZhHW6mYh1uWpIdnpliHV6mYh1eqZEdXqpiHW6WYh1ulmEdnppiHW5pYh1umlIdbapSHW6ZYh5tmWItXlmiHW2mYh5eaWIdbpliHZ5Zoh2dlqIeXpliHV6qUR5uWmEenZpiHV6qUh5tlmIdblphHV6aoh1uqVIdblphHV5qoh1dqaIdbppSHV6Woh1ulmIdbmmRHZ6aYh5dmmIdbmliHV6pki1emWIeXqlSHl2qUh1umlIdbalhHV5qoh1uqVIdnpZiHZ6WYi2eWlIdXqpSLV2aYR5eamIdnppSHl6ZYh1dpqIdrllhLV5qYh1eqlEdbppiHV6ZoR1dqqItXapRHW6aYR1ummIeXpliHl2mYh2dmmIdnlpiHW6pUR1tqmIdbppSHV6pkR1upmIdblpiHl5pYh1uWaIeXmpSHW2Woh1dqmIdbppSHZ5aYh1empIdnpmSHV2poh1tmmIdXpmiHV5qkh1eapIdbppSHW5pYh1eqZIdblphHW2qYh1eamIdbmmSLZ5ZYh2emlItXpliHV6qUR2emaItXZpiHW2mYh1empIdbZaiHm2ZYi2dmZIdbZpiHW2aYS2dmaIdbmlhHW2qYh1eqlIdbmpRHW6mYi1eZmIdbZpiHl6WYh1tmmEdnppiHl2mYi1eaZEdXqpiHW5pki5eWlIdXqZiHl2mYh1epmIeXapSHl6ZYR1eqmIdnppSHW6ZYh1uWmIdbmliHW6aUh1uaZIdnppSHW5aYS2emWEdbmpiHW6aUh1umWIdbpliHV2aoh1uqVIdbpZiHV6pkh1umlIdbpliHW6WYh1uWpEdXpqiHW6pUR1tqmIdnZpiHV5moh1tlqIdnpliHW5aYh2emWIenZpSHm2ZYh1eqZIdnlpiHW5Zoh1eqlEdbapiHW6aUh1ulmIdbpliHp6WUh1umWIeXmZiHV6Woh1uWmIeXlpiHW2pYR2uWmEenZpiHW2pYh1uWpIeXppSHm2WYh1tqWEtXqZiHm2WYh1ulmIenlliHV6mYi1dqWIdbplhHZ6WoR1tqmIenlZiHW5aYh1elqIdbmpSHa5ZYi1eWaIenZpSHW2pYh5eWmEdbapiHp2ZYS2dmmIdbaliHW5aYh1uWmIdbaliHV2moR5dqmIdnppSLV6aUh1emmIdXmqRHl6aYR2emaIdbqlSHW6aUh2emWIdbpliHV6qUh6dmWIdXpmiHW6WYh5emlItXpliHW6ZYh1tqWEtXapiHW5aYh5tmWIdbZpiHZ5aYh2emlEdbapiHl2qUR1dqqEuXlpiHW6aUh1umlIdblpiHl6ZYh1umlIdXlqiHV2poh5dqlIeXZphHW6mYh1emmIdblpiHW2aYh1umWEdnppiHW5aYh1uWpIeXqlRHV6aoh1tpmIdbaliHW6aUR1tqmEdXqpiHZ2Woh1eqlIdnpliHV2aoh6dlmEeXapiHV6qUR5ulmIdXlqiLV2akh2elmIdbplhLV6pYR2dmqIebZpRHV6aoh1dqaIdXZqhHm2aYh1umWIdnlqRHW6aYh2elmEdXqpiLV2aYh1umlEtXmphHZ2aoh1empIdblpiHW2aYh1uaZEdrlpiHZ6ZYi1ealIdXlqiHZ6aUh1tmaEeXqZiHW5aYh1dqpIdbpZiHW2mYS2dmmIdbppSLV2aYh1eqlIdXqpSHV6qUh1ualIdbplhHl6aYS1emmIdbaliHl6ZYh1uaWEdXpqiHm2WYS1eamEdXqphHa5aYR1eaqIdbaliHV6Zoi1eWmIdXZqhHW6aYh1epmEeXmpiHW6WYh1tqWIdXqZiHW6pUh1tqWIdbppSHV6mYh5tmlIdXqliHW6ZYh5dmmIdbapSHl6aUi1dqlEdbppiHW6WYh1uaWIdnZpiHV2aoR1emqIdXqliHl2aYi1eaZItXapSHl2mYh1tmmEuXZpiHW6aUR1tqmEenlpiHW5pYh1tqlIdXaaiHW2qUh1uWmIdbplhHW2qYh1uaWEdrpZhHa5aYh1eaaEdnpaiHV5qYR1eaqEdbmphLV2qYh1uaWItXpliHW2Zoh2dmmIdnlpiHV6qUh5eaWEeXppiHV6pYR1tqmItXqlRHW2qYh1umZIdXqliLV2qUR1uamIdXpmiHW2qUh1dqpEdbapiHW6ZYh5eqVEtXqZiLV5aYh1umWIdnpliHW2aYh1tmmIdnlpiLV5pYR1eqmIdbpliHW2aYh5emlIdblaiHW6aUh1ulmIdXpphHZ2aoh1dqmIdXqpSHV6aYi1dqlItXmpSHV5qYi1dmmIdnpliHl6aUh1umWIdXapiHZ2aYh1uqVIdXmpiHW2aYS2eWaEtXaaiHW2pYh2eWmIeXpliHl2qUR1ummIeXppSHW2Woh1uaWIdblpiHV2moh5dmmIdbpZiHV6aYh1umlIdnZmiLV5qUh1tqWIdXqpSHl6WYh5eaWIdXqpSLV2aYh1emmIdXmqRLV5qYR5eamIenllhHV5qoh2emWEdrlpiHl6pUh1uWmIdXpaiHW5aYh5emWEdrlpiHV2qkh1uqVItXppSHV6qUh2emlIdbpZiHW5qUi1dqlIdXmpiHW2aYh1tpmIdrlpRHW6mYh1uqVEdrZpiHV6pYR2emaIdXqpSLV2qUh5dmmIdnlpiHl6ZYS1emmIdnpliHW2qUh1emmIdXppiHW6aUh1epmIdbplhHl6mYh1umWIeXpZhHp5aYh1tmaIdXqliHZ6aUi2dmWIenZliHV2poh1epmIdXqpSHV6mYh2eWmEdnpaiHW2aYh5eZmIdnpZiHV5qkh1tmmEdnppiHW2aYh1ulmIdbqlSHV6mYi1dmpIdbplhLZ2Woh1tqlIdXqpRHZ6aYR2ulmIeXlpiHl6pUh1tqWIdXmphHW6mYh1umlEeXpphHV2qoh1eapIeXmZiHW2aYh1umWIdXZqiHV5qYR5eamIdbaZiHm6WUh1uWmIebZliHm2ZYh2emlIdXmpiHl6aUh1umlIdnppSHW5aYh6eWWIdXqliHW5aYh1uWmItXZpiHp2ZYh2uWlIdXqZhHW2qYR5tmmIdnppSHV6pYh2eWaIeXapRHl5qYi1dpmIdXqpSHV2qYh2dlqIeXpliHW6pUh1epmIenZlhHV2qoh1tpmIdXamiHV2aoh5eWmIdXmaiHV6mYh5dqlIdnlpiHW6pUh2dlqEdnpmiHW5qUh2emlEdXmqiHW5aYh5emlIeXZpiHW6ZYh1eqWIdbZpiHl6WYR5ulmIdbZphHW5qYh2dmmIdXqmSHV6aYh5dmmIdbZpiHW6aUh1tqWEdbpphLV5aoh5uVmIdnpliHV6qUh2elmIeXZpiHl2aYh1tmmIdXmqRHa2aYi2dmlEtXmpiHZ6ZYR1uamIeXpZiHW6aUh1tpmIdbppSHl6ZYh1umlIeXpZhHW6aYR1tqmIdbppSHV6Woh5eplIdXpmiHZ5aYh5tmlIdrlliHZ6ZYh5emlIdbppSHV6aYh1eqlEeXppiLV5mYh2emlIdbppRHW5qYh1umlIdnlmhHp5aYh1uWmIdnpZiHW6pUh2emlIdXmpiHV5qkh5emWIdnlqRLV2qYR1upmIdblpiHp2ZYh1ulmIdbmliHW5aYh1uWpIdbZphHW5qYh5tmWEdnppiHl6WYR5tmmIeXpliHW5aYh5ealIebZliHW5pYh2emlIebZliHW5qUh5emlIenlZiHW5aYR1upmEeXqZiHZ6aUR1tqmIdXaqSHW2aYh1eqWItXppSHV6akh1eqlIdXqliHp2ZYh1emmIdbZpiHW6aUh1umWEdbqZiHW6ZYh2elpIdbpZhHa5aYh5dmmIdbapSHV2aoh5tlmIeXlpiHl2qUh1eamIdXqZiHl5aYh1ualEdnppiHW5pYh1eamIeXpliHl6aUh1emmIdbpliHZ6aUh2eWpEdbaphHV6qYh1eqlIdblpiLV2aYS1emmIebZliHV6pYS1emmIeXplhHa5aYR1eqmEdbqZhHW2qYh1epmIdXpahHZ6aYh5dqlIdXqpSHV6qUh1ulmEeXapiHW5pYh1eqlIdnlpiHW2aYh1elqIdbppRHW6aYh1tmmIdbaliHZ6WYh1tqWEdXmqiHV6Woh5eaWIdbpZiLV2aYi5dmWIdXpphLV2qYh1umZIdbppSLl5aUi1dpmEdnZqiHW2qUi1dmmIdXqliHV6pYh1ulmIdXqZhHW5qYh2elpIdXmpiHV2aoh1umWIdXqpSHm2ZYR1tqmIdbaliHV6pYh6eVmIdXqZiHV6qUh1emaEenZphLl2aYh5tmWIdnpmSHV6qUh1umlIdnlpiHm2aUR1tqmIdXqZiHV6Zoh1uVqIdXpmiHW6ZYh2uWWEdrlpiHV6aYh5emWIebZZiHV6mYh1uWmEdnppiHV6qUh1emmEdXqpiHW2aYh1ualIeXppRHZ6aYR1uamIebZZiHZ6WYh1ulmIdXqpSHW2mYS1emmIdrlpSHW6ZYh1tmaIdXmpiHV6qUi2dmlIdbZphHZ6Woh5tlmIdnplhHW6aYh2emWIdbppSHW5aYh5dqlIdXamhHl6mYh1elqIdbqlSHa5ZYh1eamIdbqlSHW6pUh5emWIdnppSHV6Woh2emlIeXmlhHm2aYh1uWmIdbqlSLZ2ZYh1elqIdbpZhHW5qYR1eqmIdbppSHW2mYh1eqZIdbppRHl2qYh1ulpIdbpliHZ6aUh6dlmIdXZqhHV5qoh1umlEeXmpiHW5pYh1umlIeXpliHW2aYR5eamIdXpaiHW2aYh5dpmIdbZpiHZ5aYR1ummEdbmpiHV2aoR2umWIdbmlhHV2qoR6dmmIeXpZiHZ6aUh1tqWIdnppSHZ6aUR1uamIdbppSHV2aoR5eamIdnpmSHl6pUh1umlIeXaZiHm6WUh1eqWIdbpliHm5WYh5tlmEdrlpiHV6mYh1eZqIdbpZiHl2aYh2emWIdXpahHW5qYR2uWmIdXqpSHW5akh1umWEdnpmiHW6WYh1empIeXqlSHm2aUh2dlqIdXpaiHV6aYi1dmmIeXlpiLV2aYR2uVqIdblpiHl5pYh5eaWIdnlphHV6qYh1uaWIdbppSHW6aUh1umWEdrlpiHV6qUh1tpmEdbapiHV6qUR1emqIeXpZiHZ2aYh1umWIeXqlRHm6WYR1uamIdbapSHW6ZYh5eaWEdbapiHW6aUh1uWmIdXaqSLV2qUh1tmmIdXamiHl6ZYh2dlqEdbmpiHW5pki1dmmIdXpphHa2aYh5emlEdnppiHW2mYS2dmmItXapSHW2pYh1emmIdbmlhLV5qYh2eWmIdXppiHV6aYS5dmmEebZphHV6qYh1eqZIdXqliHZ2aYR5eamIdbpZiHW5pYh2emWEtXapiLV6ZYh6eWlIdrlliHl2qUh1empIeXZpiHV6ZoS2dmmIdXppiLV6ZYR1ummIeXapSHm2WYh2emlIdXpqSHW6pUh1ulmIdnpmSHl6aUh1elqIebZlhHW5qYR1dqqIdXlqiHl2aYh1uWmIdbaliHV6akh1uWmIdbpZiHl6ZYh1umWEdrpliHl5aYh5dqlIeXmliHW2mYh2emlIdnpliHV6aYh1eaaIdnZpiLl5aUh1uaWIdXpahHV5qoh1emmIdXqliHl2qUi1dqlIdXpaiHl6ZYh2eWmItXpliHl6aUR1uamIeXZpiHW6pUh1uqVIdbppSHW2qUh5eWmEeXppiHV6Zoh1epmIdbpliHW6Zkh1eqlIdXmmiHZ5akh1eqWIdbplhLl5aYR1epqItXmZhHW6mYS1dpqItXqlSHV6aYi1dqWIeXlpiHZ6ZYR1eqmIeXmZiHl6mUh2eWmIdXZqiHl6ZYh1eqlIdbqlSHW2qUh1eqlIdbppSHZ6WYR1tqmIdblpiHV6pkh1tqWIdbpZhHW2qYR6emWEdrlpiHW2aYh1uWmIdrlpSHW2qUR2emaIdblphHW5qYh1uWmIdXamhHW2qYh1dmqIdXZqiHm6WUh1uVqEdrplhHW6aYh1eqlIdbppSHZ6ZYh1tmmItXlpiHV6qUR5epmIdblqSHW5aYR1tqmIeXZpiHV6Woh5ullIeXapSHW2Zoh1umlIebZZiHV6pkh1umWIeXZpiHW6aUh2uWlIdXqpSHl2qUh1uWmIdnppSHW5aYh1dqaIdXZqiHV2qkR6dmmIenZpSHW5Zoh5ullIeXpliHW2aYR1tqmEdXqaiHV6qUR6emWEeblphHV6moh5eqVIdXppiHm6WUh1emaItXapSHW6pUh5dqlIdXpaiHp6WUh5ealIdbpliHV6pYh5eWmIenlliHV6qUh5eaWIeXapRHW6aYi1ealIdnpmSHl2aYh1dqpEtXmahHZ6aYh1umlEdbapiHZ5Woh5uVmIeXapRHV6qYi1eqVEdrplhHV6qYh2dmmIdXqliHZ6WYh1emmIdbpliHV5poh2eWmIdbmlhHp2aYh1eamIeXlpiHW6WYh5eqVIeXlphHV6moh5uVmEdXmqiHZ6Wkh2dmaIdbppSLV5aYh1eamIdXqliHZ5aYh2emZEdbapiHW6ZYh5emWEdnppiHV5poh2dmmItXapSHV6mYh1epmIebZliHW2aYi1eZmIdbapSHa5aUh1uqVEebZpiHW2Woh1uWmIdbmpSHl2qUh1emmItXapRHp2aYh1uaZIdblpiHW2pYR1tqmItXmpRHW2qYi2eWlEtXmpiHW5pYR1uamIdbaliHV2poh1uWmItXpliHl6pUh5dpmIdnpaSHm2aUh1uWmIeXapSHW2qUh1dqaIenZpSHl5aYh1epmIdbmliHV5qYh1dmqEdbmpiHW2pYi1dpmIdnppSHZ6Zkh5uVmIdXqmSHZ6aUi1eZmIdblmhHW2qYR2elqEdbapiHV6qUi2eWlIdbZpiHl6ZYh1umWIdbaZiHV2qYh1emaIdbmliHW6aUh1tqlIdbppSHW5Zoh1umlIdbalhHV6qYh1eqlEebZphHa6ZYh1uWmEdXqaiHW5aYh1eamIeXZpiHZ2Zoi1dmmEdXaqiLV2qUh6dmWIdnZpiHV6qUh1emmIdXppiHW6aUh1eqlEeXqZiHW6pUh5eWmIdXmpiHZ6aUh1umWIdXqliHV6pkR5eamIdblphLZ6WYh1uaWEenpliHZ6ZYh6eVmItnlZiHl2aYh1emaIdXamhHV6qYi1dmmEeXqZiHW5aYR5tmmIdbmmSHV5qYh5eqVItXZpiHW2mYh1umWEdXpqiHV5qYi1elmEdXmqhHW5qYh1eqWIdnZpiHV5qkh1emmIdXqpSLV5aYi1dpmIdnpmSHl2mYi1dqWIdbmliHZ5aYh1umWIdXmphHV6qYh1uWmIdnpmSHZ5aYh1ualIuXllhHm5aYR1tqmIdbpliHl6pUi1dmmIdXqpSHZ5aYR1tqmIdbaZiHZ6ZYh5dqWIdbpliLV2qUh5dpmIdbZpiHZ6WYS1eqWEeXmphHW2qYh1eapEdbppiHV5qYh1uWmIdXapiHW6aUh1elqIdXqpSHp5aUh1uWpIdnpZiHl6WYh2emWItXaZiHl6pUR1tqmIenZpSLV6ZYh1umlIdnppSHV6Woh1uqVIdnlpiHV6qUh1emmEdXaqhHV2qoS1dqmIdnpZiHZ6Wkh1elqIeXqlRHV6qYR1tqmEeblpiHW2qUR1tqmIdnlphHW5qYh1tqWIdXppiHV6qUh1tqWEdXmqhLZ5Woh1uaZIdXlqiHW6aUh1umZEdbppiHW6ZYh1eamIdXamiHW6Wkh2uWlEdXqpiHZ5Zoh1uqVIdblaiHW2qUh1tqlIdbplhHW5qYh1dqaEdbqZiHV5qYR1upmIdbmpSHV5qYR1tqmIdXamiHW6pUh1tmmIebZliHV6qUh5dmmIebZliHV6aYh1uqVIeXpliHW5aYh1dmqIdbppSHV6Woh5eaWIdnpmRHl5qYh1umlIdbmpSHW6pUh1umlIdXaqSHl6aUh5ullItXaZiHV6qUh5elmIdXpahHW6aYi1dlqIenZlhHV5qoh5emWIdnpZiLV5pkh1eqZIeXmliHV5qYh1dqaIdbqlRHV6aoR5tmmEdXqphHV6qYh1epmIeXppSLV2aYh1ulmItXapSHW2aYh1tqWIdbpZiLV5qUh1elqEeblpiHW2mYh5tmlEdbapiHW2pYh1eqWItXpZiHW6ZYh1uWmIdXmpiHV6aYh2eWpEeXppiHW5aYh1elqIdbaZiHW2aYh1umlIdXaqSHW2pYh1emmIdnlpiHW2aYh1elqIeXmlhHW2qYh1ulmIdbZpiHl6ZYS2emWIdrlliHW6ZYR1ummIenZliHV6mYh1umWIdXmqRHm5aYh1tmmIdbZphHW5qYh1eqlItXZphLl2pYh1tmmItXpZiLZ2WYh5elmIdnpZhHa6ZYh1eamEdbapiHp5aUR5emmIdXaqSHV2qkh1tqlIdblpiHW6WYh1umlItXmZiHW6pUh1elqEdnpaiHV2aoh1emmIebZZiHW2mYh5eqVIdblqSHV2poh5emlEdbapiHW6pUh1dmqIdbqlSHV6mYh1eqlEdrpliHV6pYR2emmItnlpSHl6aUh1epmIdXmmiLV5mYh5eWmEdrlpiHW6pUh1umlIdblpiHV6akh5dpmIdXqZiLV6ZYh1emmIdXpqSHV2aoh5dmmItnZZhLV6aYh2emZIdbpZiHW6ZYh2emlIeXaZiLV2aYh5dmmEdbaphHV6aoh1uWaIeXlpiLV2aYh1ulmEdrZpiHW5aYi1dmmIdXmpiLV6pUS1emmIdbpliHW2qUR1uamIdbmliHV6mYh2emlEdbaphHV2qoh5emlIdbpliHW6ZYh5dmmIdnZaiHV2poh1uWaEenZpiHW5pYh1uqVIdbpliHl6ZYh1umlEdnppiHV5moh2dmaIdbaliLV5qUh1ulmEtXppiHV6aYh1eqlIeXZpiHV6mYh1eqZEdXqaiHl6ZYh1emaIeXapRHV5qoh1umlEdXqpiHW5pYh1dqpIdblphHZ6aYh1tmmEdbaphHW5qYh5eplIenZlhHZ6aYS1dqmIdnpmRLl6WYh1emmIdnppSHV6aYh1emaIenpZSHm2aUh1uWaIeXlphLV2qYh2eWpIdXppiHV5qkh1ualIdbppSHW6ZYS2eWmIdbmliHV6aYh5emWIdXpphHV2qoh2eWmEdXqpiHZ6Zkh5eqVIdbpaSHl6pUh1eqlEdnppiHW2pYh1eWqItXmlhHW6aYh1tqWIdXppiHm5WYh1uqVItXZpiHW6aUh1uWmIdbpliHV5qYR1tqmIdbaliHW2aYh1emmEenZpiHW6aUh1eqZIdXamiHW5akh6dlmIeXmpSHV2poi1ealIebZZiHV6qUh1eqWIdnpliHV6qUh1eZqIdblaiHW6ZYh1tqlIdbZpiHW2pYh5emWEebZpiHm2WYh1uaWIeXppSHZ6WkR5dqmIdbZmiLV5qUR6dmmIeXaliHl2qUh1uWpEdXqpiLZ2WYh2eVqIebZZiHW2pYh5dmmIdnppRHW2qYR1ummIeXZphHV6aoh5eaWIdXmpiHV6mYh1tqlIdbqlSHV2aoh1eWqIdnppSHl6pUR2uWmIdbZpiHW6aUi1eWaIdXpaiHW5pYh1uWmIebZlhHZ2aoh1eqWItXmZiHl6ZYh1dqaIdXpmiHW5aYh1uWaIdXqpSHl6aUh1tmmEdbapiHW6pUh2dlqIdnlphHW2qYR1uamIdblpiHV6mYR2emaIdbZmiHV6aYh1uWmIdnpliHV6pkR1uamIdXqliHl5aYh2emlIebpZSHW5aYh1uaWEdrlphHV6qYh1umWIdXmaiHl6ZYh1uWmIdbZpiHV2aoi1emlItXapSHm2aUh1emaIdbpZiHl5pYh1tqWIdnlqRLV5aoh5dqlItXZpiHW5aYi1dlqIdblpiLV5qUh1uaWIdXqZhLV2qYR1dqqEdXaqiHW2qUh1uWmIuXlZiHV6qUh1uaWIeXapSLV2aYh5uVmEdrZphHm2aYh2emlIeXmliHV6mYR2umWIdbqlRHV6qYh1eqlItnplSHZ6aUh5emWIdblpiHW6pUh5dqlIebpZRHW2qYh5emWIeXpliHW5aYh2eVqIeXZpiHW5pYS1dqmItXZqSHV6Woh1eZqIdbZpiHm2aUh1uqVIdbpliHW6WYh2uWlIdbppSHW6aUh1eWqIdXqpSHl5aYR5tmmEdbaphHl5qYh1eamIdXaqSHW6WYh1ualIeXZpiHV2poh1eqZIdXpaiLV6ZYh1eqZEenpliHV6Zoh6dmWEdnpmiLZ5ZYh1tqlIdblphHV5qoi5dmlEdXmqiHa5ZYh1uWmIdbmliHW2pYh1emmIebZZhLV2qYh1tmmIdXqpRHm2aYh5dpmEdrplhHm2aYh1uWmIeXpZiHp2ZYh2elmIdXqmSLV5mYh1tqlEdbaphLl2aYR1eaqItXalhHl5qYh1uWmIdXZqiHp2WYR5eamIdnZpiHV6qUh1eqlEdbqZhHW6mYh2elmItXZmiHV6qUh1eqlIdXmphHl2qYh2emWIdblpiHZ6WYh1tqWItXmpRLV5moh1ulmIdbppSHV6qUh5eqVIdXmpiHZ6WYh1tmmItXZqSHl5qUh6dlmEeXppiHW6aUR1ummIdblpiLV6pUh1epmIdbqlSHW6ZYh1epmIdbppSHl6mUh1umWIeXppSHW6ZYh1dmqIdXpmiHZ6aUh1empIebZZiHV6qUh1uqVIdXamiHW5qUR2tmmIdXpmiHV6mYi1dmmIdbapSHV5aoR1emqIdbapSHW2aYh5eWmEdnpmiHZ6aUh5ealIeXpZiHW2pYh1tmmEtnpZiHW6WYh1eaaIenZliHl2pYh1eqWEdnppiHW6Zkh1uWmIeXpliHl5aYh1uWmEdbqZiLV6ZYh1eWqIdXpmiHV6Zoh2emWIdbpaSLV6ZYh1emmEeXppiHl6ZYh2emWItXlpiHW6pUh1eqlEdbmpiHl2qUh2eWmIdbmliHW2qUh1dqaIdblaiHV6pYR1uamIdXppiHl5aYS1emmIdblqSHl6ZYh5eWmIdnlphHW2qYh5dqWIeXZpiHW2qUi1dmmEdnppiHV6mYh1elqEdbapiHW6aUh5emlItnZlhHW2qYh1ualIdbmmSHV6Woi2emVItnlZiHl2qUh1tpmIdbaliHW2pYh1epmIeXqZRHl5qYh1uWmEdXqaiHW2mYh1dqpIdbppSHW2aYh1elqIdnZpiHm6WUh1uWaIdbppRHl2qYR1uamIdblpiHW5akh1uqVIdnppSHZ6aUh2elpIdXqpSHW6pUh1uWmIdXpmhHW6aYh1epmIeXlpiHV5qYh1uaWIdXppiHV5qYi5dmlIdXppiHZ2aYi2eWWIeXZpiHV6mYR6emWIeXlphHW5qYh1epmIdbppSHW6WYh1epmItXmliHW6ZYh1ulmIeXppSHW6pUh1umlIeXlpiHW2pYS2dmmIdbZphHW5qYh1uWmIdblpiHl6ZYh1uWmEdbmpiHW6WYR1tqmEdrZpiHW6ZYR1eqmEeXapiHZ6ZYi1dmmIdbpZiHl6mUR1ummEdnZqiHZ6aUh2eWmIeXZpiHV6pYh5dqlIdblpiHW5aYh1umWEdrpliHl6pUh1uWmIdXZqhHV6qYR5emmEdbmpiHV2aoh1uqVIdbpZiHV5aoh5emWIdrllhHV2qoh1uWmEdXmqiHV6pkh1uWaIdbqlRHW5qYh1uWpIdXqZhHW6aYh2emlEdnpmiHl5pYh2emlIdXpmiHV6pYS5eWmIeblZiHW2mYh5emlIdXqpSLV5qUh5emlIeXppRHV6qYR5tmmIdblpiHW6aUi1ealIdbmpSHW6pUh1umWEdbapiHW5akh1ulmIebpZSHZ5aYh1epmIdblpiHp5aUh5elmIdbmliHl6ZYh1eqWIdbmliHV6Woh1uWmIuXlpSHl6WYi1emlIdbaliHV5moi1emWIdXamiHW6pUR5dqmIdXppiHW5aYh1umlEuXaliHW5qUS1dqmIdrlpSHV6WoR1tqmEdbppiLV2qUh5tmWIdbaZiHV5poi2eWlIdXmqSHZ5akR1ummIdbppSHV6qUh1umlEenZphLZ2Woh1uqVIdbmliHV6aYR1upmEtXapiHW5pYh2eWmIdnppRLV2qYh1eqZIdXqmSHa5aUh1tmmIdbapSHV6pYh5dqWIdbpliLV6ZYh1eqlIdbppSHZ5aYh2eVqEdbaphHa5aYh1eZqEdbapiHV2aoh5eqVEdbapiLV5aYR1dqqIeXapRHW5qYh1umlEdnpaiHW5pYh1emaIdblmiHl5pYh2emlIdbpliHV2aoh1emmIdXmphLV2qYh2emlEdXqpiLV5Zoh1tpmEeXapiHV6Zoh1tqWIdXqZiHl2qUh1dmqIdXmaiHV6qUR1emqIebZpSHV6Woh1tqWEeXppiHV6Zoh1uWmIdbpliHV6qUh1umWIdXmqSHW2qUi1dmpIeXpZhLV6aYh1emmIdbqlSHW5aYh1umlIdXqliHl2aYh1uqVIeXppRHV2qoh1empEdbaphHW5qYh1tqlIenZliHW6WYh2emlEdXqpiHW6aUh5tmWIdnlqSHZ6WYh1tpmIdbppSHW6ZYh1tqWIdXmqSHW6WYh1umlIdXpahHW5qYh5elmIdXZqhHa5aYh2emlIdblaiHV6qUi1emlIdnpZhHW6aYh1umWEeXmpiHV6aYR1emqEdbqZhHm2aYh5dmmIdXqpSHW6aUh1epmIdXZqiLZ5aUh5emWIenlliHW2qUS1eamIdnppSHV6mYh1tqWIdblqRHW2qYh5dmmIenZpSHW5aYh1umlIdbmmSHV6mYh1eamIdXmaiHW2mYh5tmlIuXZpSHZ5aYh1emmEebZpiHW6aUh1tmmEebZpiHV6ZoS1dqmIdblaiHV6Woh1eWqIenlpSHW5aYh1umlIdXpaiLZ2WYh2eWmEdbmpiHW6WYR1tqmIdbaZhHV6moh1umWEdrpliHZ6Zkh1uWmEdXqpiHV5qkR1upmIdbmpSHl6pUR1tqmIenlliHW6ZYh1eqlIdbpZiHW2pYh2eWmItXmlhHW2qYh2elpIdbZpiLV2qUh1uWpItnlliLV2mYh1eqlIdbqlRHV2qoh1ulmIdbZpiHW2pYh5eWmIdXqpSHV6mYh5emWIdXpqRHl5qYh2eWmItXpZiHW6ZYR1tqmEdXaqiHW6WYi1eWaEdbmpiHl6ZYh2eWpIdXqliHl5mYh1eZqEdXqphLZ2aYh1elqIenlZiHZ6WYh1umlIdbpliHm2WYh1tmmIdXppiHZ5WoR1epqEdbmpiHZ5Zoh1eqWIdnppSHW2aYh5eWmIebZliHV6akh1dpqIdnpliHl6pUR5tmmIdXppiLV2qUh1emaIdblpiHV6aYh5emlIdbppSLV6aUS1dqmIeXmpSLV6WYh1tqWEeXqZiHW2aYR1tqmIdXqliHZ6aUh1tmmEdbqZiHW5akR1emqIdbapSHV6pYh1uWmIeXqlRHV6moh1umWIdXZqiHW2qUh2dmmIeXpliHl6aUi1dqlIdXpqSHm2aUR2dmqIdnpZiLV2qUS1eqWEtXmphHV2qoh1tmmEuXpliHl2mYh5emlIdnppSHV6qUh1tqWItnlpSHV5qYh1tpmIdXqpRHW2qYh1empIdXlqiLV5mYh1umWIdbppSHW2pYh1uWmEdXpqiHZ2aYh1tqWIdbapSHl2aYi2dmlIeXppSHl2mYh1eqlIdbZpiHW6pUh6dmlIdnppSHW5pkh1eamIdbpZhHp6ZYh2eWmIuXlpSLV6ZYh1emmIdXmpiHp2WYh1tmmIdblpiHV6qUh1eqlIdbppSLV5mYh1ualIdXqliHm2ZYR2uWaIdnpliHl2aYh1uaZIdXqpRHZ6aYh1tqlIdbpliHW6ZYh1uWpIdXqpSHV6Zoh5eqVIdbppSHW6ZYS1eamIdnppSHV5poh1tmmIdnZpiHV6WoR1ummIdbpZiHW6WYh1tmmIdbaZiHl6aUh1emmItXZpiHW2pYh5eqVIdXZqiLV5mYh5ealIdXpmiHV2qkh1epmIeXlphHW2qYh1tqWIdXpmiHl2aYh1umWIdnlqRHW5qYh1emaIdbaZiHZ6WYh1umlIdXmphHV6qYi1dqlEenZpiHW2aYh1empIeXZpiHV6mYh1dmqIdXqmRHW6aYS1dqmIdXpaiHW6aUh1eZqIdnlpiHW5pYh1eamIeXppRHW5qYR2emaIdXmahHm2aYh2dmaIdXpmiHW6ZYi5eVmIdbpliHm2ZYh1eZqIdbaliHZ6ZYR5eamItXpliHV5moR1emqIdbaliHZ6aUR5emmIenlliHV2moh1umWEenZpiLV6aUR2uWaEdnpphHW5qYh1dqmIdblaiHW5aYh5dqlIeXZpiHW2aYh2emWEebZphHl5qYh1epmIdbapSHV5aoh1eamItXlpiHW6WYh1elqIdXqpSHW2qUR2emmIdXqZiHW5akh5tlmIdbqlRHW6aYh1uqVIeXpliHW6ZYh5emWIeXpZiHW5Woh1eqWIdbZpiHV6aYR2uWmItXZphLV6aYh1tmmIenZliLV6ZYi1dmmIdbpZiHW2qUh5eaWIeXplhHW6mYh1emmIdnlqSHp2WYh1uWmIdXqZhHW2qYh1tqWEeblphHW5qYh1eqWIdblpiHZ6ZkR5dqmEebZpiHl6aUh2emlIdXqpSHW6aUh1eamIeXmpSHm2WYh2emlIdbaliHV6mYh5eqVEebZpiHW5pYh1tmmEeXmpiHV5qYh1tqWIeXpliHW6ZYR1tqmIdbppSHZ6Wkh1tqlIdbpliHW6aUh5ullIdXppiHW5akh2eWmIdXmqSHp2WYh2dmmEebZpiHW2mYh2emlIdnpliLV2aYi1eZmIdnZahHl5qYR5dqmIdbapRHW6aYh1umlIdXmaiLV2mYh1ualIeXmpSHV6Zoi2dmlEdXmqiHV6akh1uWmEdbapiLV2akh5emWIdblpiHW5aYh2emWIdXpmiHV6Woh1eWqIdbmlhHW2qYh1eqlIdbqlSHV5qYh2emZEtnlpiHZ6aUh1tqWIdXppiHW6aUh1tqlIdXmpiHW5Zoh5ullItXZphHV6qYh1uWmIeXapSHW2qUh1uWmIdXqpSHW2pYh5eZmIdnlpiHV6qUh5dqlEdbmpiHV2aoh2emWEtXmphLZ2aYh1eZqIeXmZhHp5aYh1uqVIdnpliHZ6ZYh1tqWIdblphHW2qYh2emlIdbaZiHl6pUi1dqlIeXqlRHV2qoR2emmIdbplhHV2qoh1uWmIdbZpiHW6ZYh1umWIdblpiHZ6ZYh1eamIdXqpSHV5qkh2eWmIdXpaiHV2qkh1tmmIdXmphHZ6Woh5eqVIdbmmSHm2WYh2eWmIdbppSHl5qUR2emmIdXppiHW6WYh1eaaEdrlmiHW6pUR2uWmEuXZpiLV5qUh1eapItXpZiHV6pYh1uWpEtXapiHZ6WYh2dmmIdbmmSHl2aYh5tlmIeXZpiHW6Wkh1ulmIdnlphHV5qoh1emmItXlpiHV6ZoS1eWqIdnZmiHV6qUh5tmWIdbapSHV6WoR1eaqIdbaliHp2ZYh5tlmEdXaqiHZ2aYS2elmIdbapSHp2ZYh1dqpEtXapiHZ5akh1ulmEdrpliHZ6aUR1eaqIdbpaRHW2qYi1dqWIdbpliHm6WUh1eqZEdbaphHa6ZYh5dqlIdXmqSHm6WUi1eZmIenZpSHa5aUh1dmqItXaliHl5aYh1eqlIeXapSHV6pYh2eWpIenlliLV5Zoh1uWmEeXaphHW6aYh1epmIdXqZiHV6qUR1uamIeXapRHW5qYh1eaaEdbapiHW6aUh5ullEdbmpiHV2qkh5emWIebZliLV6ZYh5dmmIdXpmiHW5aYh1umlIdXqpRHZ2aoR6elmIdXamhHV6moR2emmIdbaZhLV6pYh5eqVIdbpZiHW6pUh5tlmIdXppiHW5pYR1ummEdnZqiHW6ZYh2emZEenlpiHl6ZYh5emlIdXZqiHZ5aYh1umWEdbapiHW6WYR1ummIdbalhHZ2aoh5dmmIdbaZiHW2aYh5emWIenZpSHZ6ZYh1emaIdbqlSLZ2ZYh1tmmIdXmphHm6WYh1ulmEdrlpiHV6akh1uqVEeXmphLV5aoh2eWmIeXZpiLV2aYh1umWEdrlpiHZ6ZYh5ealIdbmliHW2aYh1dmqIdbppSHV6akh5eqVItXmpSHW2qUR1ummIdXqliHV5qYR1emqIeXaZiHW2aYh1dqaEdXmqiHW6ZYh1emaEdnZqiHV5aoh1ulmEdrZpiHW5pYR1ummIdXqpSHW2mYh1tqWIdXpaiHV6aYh1umlIdXaqSHW6aUh1ulmIdnpZhHm5aYh1emaIebZZiHV6mYh1emaIdbZpiHW6ZYh1umlEuXpZhHp2aYh1emmIdbmmSHl6pUh1tqWIeXmliHV5qYh1emaIdXppiHW2Zoh1umlIdbmliLV5qUh1umWIdXpmiHV6akR2emmItXaZiHW2mYR1ummEdXaqhHW2qYh5dqlIdrlliHV6Zoh1uVqIdbppSHV6aYh1eapIdbppSHZ6aUh2emZIenZliHW2mYh1umlIdXqZhHa6ZYh1eqWIdXlqiHV6mYh5eaWEtnpliLV5qUh1emmIenZpRHW5qYh5eWmIdXpmhHW2qYh1eWqIdbpliLl5WYh5tlmIdbZpiHV6WoR6dmmEdbppiHW5aYh1empIdnppRHV6qYh1emaIdnpliHl2mYh1eqZIdbpZhLV5aoh2uWlIdbmliLV6WYh1eqlIdXqpSHV6pYh2emlIdXpmhHW2qYR5uWmIdnlphHW5qYh1ualIdbppRHW2qYh5emlIdnpliHW6WYh1eqZIdnpZiHW5aYh1eamEenlpiHZ6ZYh1eqZIdnpZiHl6WYR1tqmIdrlpSHV6Zoh1emmIdXmpiHZ5aYR1dqqItXmZiHV6mYh2uWlIdnpliHV6aYh1uaWIdbZpiHZ5aYh1eamIdXppiHW2mYi1elmIdXaqSHV6qUh2eWmIdbmliHV6pkh1tqWIdXpmiHV6pYh1tqlEdrpliHm6WUh1eqZEdbapiHV6qUR2umWEdXqpiHp5aUh1tqlEeXqZiHV5qYR1dqqIdblpiHW5aYS1dmqEdbaphLV5qYh5eqVIdbppSHV5qYR2dmqIdrlliHZ5aYh1dmqIdnpZiLV6pUh1uWmEdbaphHW2qYh5dqlIdXppiHl2aYh1eqlIdbmliHW6aUh2eVqEtnlmiHl6ZYi1dmmIdblphHW6aYR5uWmIdXqmSHW5qUh1uWmEdnpmhLZ2aYR1tqmIenZliHW5qUR2uWmIdXmahHl6aYh2eWmIdXmqSHV2poh1eamIdbqlSHV6aYR1eaqIdnpliHW2aYh1ulmEdbaphHZ6aYS1elqIdnlqSHW6ZYh1eapIdbapSHV5poR1eqmEdXpqiHV6qUh1umZIdXqZiHW5aki1dqWEdbmphHl5qYh6ellIdbapSHV6aYh2eWpIdXaqSHW6aUR2umWIdbpliLV2qUh1umWIdXqliHW6ZYR5emmIeXapRHW2qYh1ulpIdXppiHW5aYh2uWWIdbpZiHW6aUh2uWWIdXpmiHV6aYR1tqmEtXpmiHl5aYR2emaIdblqSHZ6aUh1tqWIdXqZhLV5qYS1eWqIenZpSHV5qYh1eqWIdbpliHV5qYh1uWmIdXpqSHW2pYh1tqWIdbaZiHV6aYh1eamIdXpqSHV2poi1dqlIdXpqSHm2WYh1umlIdXpahHW6aYh1emmIdbpZiHl5pYi1dlqItnlliHm2aUR1uamEdXmqhHW6aYh1umlIdXqliHV6Zoh1eqlIebZliHp2aUh2dmmIdbZpiLV5aYh1umWIeXqlSHW5Woh1epmIdbmpSHW2aYh1uqVEdbapiHV6aYh1emmItnZmSLV5pkh1eqZIdbapSHV6aYR6emWIdXqmSHW6WYh6dmWItXZaiHW5pYh1uaWIebZlhLZ2aYh5tlmIdnppRHZ6ZoR5uWmEdnpaiHZ2aYh1tqlItXZqRHV6qYh1epmItXpZhHW2qYh1tmmIdnlphHW2qYR1tqmIdXaqRLV2qYh1emaEdXqphHV6qYi1ealIdXqlhHm2aYh1tqWIebZliHV6mYh1eqZIdXpqSLV5qUh5emlIdXqpSHW5aYh1ulmEdXpqiHW5qUh1eqWIdXamiLZ2ZYh5elmIebZliHm2ZYh2eWpIdXqliHZ2aYi1ealEdXpqiHm6WUS5elmIebZliLV5qUR2uWmIdXpphHW2qYi1eqVItXmpSHl6mUh1tmmIdXaqSHV6pYh5tmlIeXppSHW2aYh1eqZIdXppiHV2qYh1empIeblZhHl5qYh1umlEdbapiHl6aUR1tqmIdXppiHm2WYh6dmlIdbaliHV6aYh1emaIdblphHl6aYh1eqWIdnlqSLV2pYh2emWIdbplhLl6WYh2emlEeXppiHZ5aYh2emlEdbppiHW6aUh1tqlIdXapiHV6akR1tqmItXlmiHW2qUh2emWEenlpiHZ2aYh1dpqIeXqlSHW6ZYh1eapIebZliHW2pYh1eamIeXplhLV2qYR1uamIeXZpiHZ6aUh1tlqIeXapSHW5pYR6eWmIdnZpiHV6ZoS1emmIdXpqSHm6WUh1uWmIdblphHW2qYi1dmmIdbaliHW6aUR1eqmIdbmliHZ6aUh1eapEeXqZiHV6qUh1umWEeXpphHW6aYh1emmItXZqSHV2poS1dqmIdbpZiLV2aYh2dmmIeXmlhHW5qYh1dqpIdblpiHV6mYi1eqVIdXlqiHV5qYR1uamEdbapiHm2aUh1uaWIdXpphHV6qYh1eqlIeXapSHp2ZYh1emmIdXqliHZ6ZYi1dmmIdbqlRHa6WYh1emmEebZpiHW2pYR2uWaIdXqpSHW5aYR2umWEdbapiHZ5Woh6dmWIdbaliHV6pkh5tlmIdblpiLV2mYS1emmIdXpmhHW2qYh1umlItXpliHW2aYR6eWmIdXqZiHW2Zoh6dlmIdXaahHl6aYh1uWmIdXqpSHl5aYh1dqpIdXqpSLZ5ZYh1tmmEdXqahHZ6aYh1epmIdXppiHp6WUh1emaIdblphHm6WYi1dmmIdbpZiHZ6aUh1epmIdXmmiHV6ZoR1emqIdbpliHW6pUh1eqlEdXqaiHl6aUh2emZIeXppSHl6pUh2dmaIdbmpSHm2ZYh1eWqEtnZaiHV6pkR2emaIdXpphHa5Woh2dmmIdnplhHW6aYh5tlmEeXmphHV6qYh2dmmEdbmpiHV6mYh5elmItXmpSHV2poh2eWmItXZpiHV6qUi1elmIdbZpiHV2moR1eaqEtnlpiHV5aoh1uaWEdnpmiHV2poh1eapIeXZpiHW2qUh1epmIdbppSHp2WYh1umlEdbqZiHm2WYR1uamIdnpZiHl2aYR5epmEdrplhHV5qoh5dqlIdXppiHl2pYh2eWmIdbpliHV2poh1tqlEeXqZiHW2mYh5eqVIdbapSHW2mYh1tmmEdbaphHZ6aYh1tqlIeXqlSHW2aYh2eWmIdblphLZ6ZYh1empIdbppSHW5akh2elmIeXpliHW5Woi1eWmIdbpliHV6pYh1umlIebZZiHV6mYi1dmaItnlZiHm2WYh6dmlEenlphHl2qYh5elmIebZliHZ2aYh1tmmEdnpmiHl6WYh1uqVEdnpaiHm2ZYR5emmEdbppiHV6aYi1dqWIdbppSHV2qYh1eamIdXpmiHV6pYR1eqmEdnppiHl5qUR1ummIeXpZiHW5aYR1emqIdbppSLV2aYh1dqpIeXZpiHV6mYh1uWmIdXqpSHW5Woh1emmEdnppiHW6WYh1dqmIdXapiHW5aYh5dpmEdbaphHV6aoR5eamIdXaqSHV6qUR1epqIdbpZiHl6aUh2dmmIdXmphHl5qYR5dqmIeXpZiHW5pYh1uqVIdnpZhLV6pYh5emWIdbplhHZ2aoh5emWIdbpmSHZ2aYh1eZqIeXapSHV6mYh1epmIdblpiHW2aYh5elmIdbZpiHm2aUi2dlmItXmpSHV6Woh1uWmIeXppRHW2qYh5ealIdXqpRHa2aYh1dqaIdbppRHa2aYh1umlEdbppiHZ5aYR6dmmIeXapSHW2aYh1emmIdbppSHV5moh1ulmIdblmiHV5qYh5emlIdXqmSHl2mYh1dqpIdXpmiLV5qUh1umWIdnZpiHV6qUh5ullIdXqliHV2qkh1dmqIdXqpSHW2aYh2dmmIeXapSHV2qkh1dmqEdbpphHa6WYh1uWmIdXmphLV5aoh1umWEebZphHV5qoh2dmaIdXpmhHW5qYR1eqmIdXmpiHp5aUh5eplIdXppiHl6aUh1epmItXppSHW5aYh5tlmEdXaqiHV6Zoh1ulmIdXaqSHZ6aUh5eqVIdbppSHl6pUh1dqaIdXpmiHm2ZYh1umWIdXapiHW2pYh2emlIdXqpSLV2qUh5dqlIdXqliHV5qkh5emlIdbpZhHZ6aYR1dqqIdblpiHV6pkR1tqmIdbpZiLV6WYh1umlIeXqlSHl5pYh1emmIeXlpiHV2qkR5tmmIdnZpiHW2qUh2emlIdblqSHl2aYR1upmEdbqZhLV2qYi2dlmIdbqlSHV6qUR1eqmIdbmpSHV5qkR1tqmIdXpmhHa2aYh1uWmIdbplhLl5mYh5dmmIdXaqSHV6qUh2elmIdbppSHV2qkh1emmIdbaZiHW6WYh1tmmEdrlphHW6mYh1uWmItXapRHZ6Zoh5dpmIdXpqSHV6aYi1ealIdnppSHW6aUi2eWWIeXmZhHZ6aYh1uWmEtnlpiHl5pYh1uqVIdbmliHZ5akh1tqWIdnpZiHl2aYh1eWqIdblpiHl6ZYh6dmlIdXpaiHV5aoh1emaIdXppiHV6pYh2elmIdXpqRHZ6aYR1dqqIdnlpiHW2aYS1dpqIeXppSHl6mUh1umlEeXqZiHW6aUR2emmIdXqZhHl6aYR1ummEdrZphHW2qYR6dmmIdXZqiHV2qkh2emWEuXZpiHZ2Zoh2elmIdXlqiHW5aYi1dlqIdXqpSHW5aYh1uWmIdbpZhHW6mYh1emmIdblqSHW5pYS2eWmIdbpZiHV2qYh5tlmIeXppRHW2qYh1emmItnZpRLZ5Zoh1eWqIdbppSHZ6Wkh1dqmIeXZpiHp2ZYh1uWmIdXqmSHl2aYh1umlIdbZpiHV2aoh1uWmIdnpliHW6ZYR2emmItXqlSHl5aYh1dqmIdnppSHW5aYh1eqZIeXZphHW2qYR1ummIdbqlSHV2qkR1dqqIdXqmSHV6aYh1umWIdXqliHl2qUi2dlmItXapSHl5aYh2emlItXapSHW6aUh1eamEdXqpiHW6WYR2emmIdbppRLV6pYh1tqWItXpZhHW2qYh1tqlIdXpaiHV6akR2emmIeXaZhLZ2aYR1tqmEdXqpiHp5WYh1eamEdbqZiHW2pYR5tmmIdXmahHZ6aYh1eaaIdnppSHW2aYh1eqWEtXlqiHV5qYh2emWIdXqpSHl6ZYh1ulmIuXlZiHV6mYh1ualIdbpliHV6akh1uWmIdXpahHW5qYh1tpmEtXmpiLV2mYh6dmWIeXZpiLV6WYh1epmEdXmqiHV6qUh1umWEeXmpiHW2pYh2dmaIdnlpiHW2qUh2uWlIdblqSHV5qYi1emlIeXpliHa5ZYh1tmmIdXmaiLV2akR2emmEdbppiHV6pkh5dqlIdnZphHl5qYh1tqWIeXZpiHl6aUS1dqmIdnlphHl5qYR5tmmIuXZliHW6aUh1uaZIdXqpSHV2aoh2emWEdbmpiHV6pYR1uamIdXqpSHV2aoh1umlIdbppSHZ2Zoh1dmqIeXmliHa5ZYR1epqIdblpiHl2mYh1emaItnZaSLV2qUh1emaIdbpliHV2aoh5ealIdbZpiLV6WYh1tmmEdbmpiHW2pYh2emWIdnppRHV6moh1eqlEdrZpiHW5pkh1tqlIeXlpiHW6ZYi1dqlIdblaiHZ6WYh1eaaIdbpliHZ5aYh1umWIdbZpiHW2aYh1emmIdXqpSHV6qUR2uWmItXapSHZ5akh1ualEeXppiHV5qYh1uqVIdXqliHl6ZYR5tmmIdXmphHW2qYh1eapEtXqZiHW2qUh1eqWIdblpiHW2aYh1eqZIdXapiHV6qUh1ulmIdbpmSHZ5WoR1tqmIdbalhHV6aoh2elpIeXapSHW2aYh1uWpIdbZpiHV5poh1ulmIeXmpSHW5aYh1emaEdnppiHW6WYh5emWIdXppiHl6ZYh1elqIdXaphHW6aYh5eZmIebpZRLV6pYR1dqqEdXqpiHW5pYh1dqaIdnpaSHW5aYi1dqlIeXmZhHl6aYS2dmmIdnlpiHW5aYh1dqpEdXmqiHW6aUh1dqpEuXZpiHV6qUi5dmWIeXmpSHl6pUh5uVmIdXppiHV6pYh1tqWIdXpphHV5qoh1dmqEebZpiHV6qUh1tmmIdbppSHV6Zoh5eqVIdbpliHZ2aYh2emlIeXlpiHZ6ZYh5eaWIdblmiHW6pUh1tmmEdbapiHW6aUh5tmWIdnlpiHV5moR2dmqIdnlpiHW6pUh1dpqIdbpliHm5WYh1epmEtnZpiHZ2aYh5emlIdbqlSHm2aUi1ealIdXlqiHW5aY="
+  },
+  "pairing": {}
+ },
+ "start": "2026-06-02",
+ "status": "live",
+ "teams": [
+  {
+   "n": "GamerLegion",
+   "seed": 1,
+   "w": 2,
+   "l": 1,
+   "bh": 3,
+   "st": "alive",
+   "pos": 3,
+   "next": "intel-extreme-masters-co-27",
+   "elo": 1454,
+   "rank": 27,
+   "series": 132,
+   "nc": null
+  },
+  {
+   "n": "B8",
+   "seed": 2,
+   "w": 3,
+   "l": 0,
+   "bh": -1,
+   "st": "adv",
+   "pos": 1,
+   "next": null,
+   "elo": 1468,
+   "rank": 23,
+   "series": 97,
+   "nc": null
+  },
+  {
+   "n": "HEROIC",
+   "seed": 3,
+   "w": 1,
+   "l": 2,
+   "bh": -3,
+   "st": "alive",
+   "pos": 14,
+   "next": "intel-extreme-masters-co-30",
+   "elo": 1480,
+   "rank": 19,
+   "series": 142,
+   "nc": null
+  },
+  {
+   "n": "BetBoom Team",
+   "seed": 4,
+   "w": 3,
+   "l": 0,
+   "bh": -3,
+   "st": "adv",
+   "pos": 2,
+   "next": null,
+   "elo": 1642,
+   "rank": 8,
+   "series": 77,
+   "nc": null
+  },
+  {
+   "n": "BIG",
+   "seed": 5,
+   "w": 2,
+   "l": 1,
+   "bh": -5,
+   "st": "alive",
+   "pos": 8,
+   "next": "intel-extreme-masters-co-27",
+   "elo": 1410,
+   "rank": 44,
+   "series": 96,
+   "nc": null
+  },
+  {
+   "n": "M80",
+   "seed": 6,
+   "w": 2,
+   "l": 1,
+   "bh": 3,
+   "st": "alive",
+   "pos": 4,
+   "next": "intel-extreme-masters-co-29",
+   "elo": 1443,
+   "rank": 31,
+   "series": 85,
+   "nc": null
+  },
+  {
+   "n": "MIBR",
+   "seed": 7,
+   "w": 2,
+   "l": 1,
+   "bh": -3,
+   "st": "alive",
+   "pos": 6,
+   "next": "intel-extreme-masters-co-28",
+   "elo": 1488,
+   "rank": 18,
+   "series": 96,
+   "nc": null
+  },
+  {
+   "n": "SINNERS Esports",
+   "seed": 8,
+   "w": 0,
+   "l": 3,
+   "bh": -1,
+   "st": "out",
+   "pos": 16,
+   "next": null,
+   "elo": 1404,
+   "rank": 47,
+   "series": 13,
+   "nc": null
+  },
+  {
+   "n": "NRG",
+   "seed": 9,
+   "w": 2,
+   "l": 1,
+   "bh": -3,
+   "st": "alive",
+   "pos": 7,
+   "next": "intel-extreme-masters-co-29",
+   "elo": 1349,
+   "rank": 68,
+   "series": 45,
+   "nc": null
+  },
+  {
+   "n": "TYLOO",
+   "seed": 10,
+   "w": 1,
+   "l": 2,
+   "bh": 1,
+   "st": "alive",
+   "pos": 11,
+   "next": "intel-extreme-masters-co-26",
+   "elo": 1413,
+   "rank": 42,
+   "series": 75,
+   "nc": null
+  },
+  {
+   "n": "DENDELE CS",
+   "seed": 11,
+   "w": 1,
+   "l": 2,
+   "bh": 1,
+   "st": "alive",
+   "pos": 12,
+   "next": "intel-extreme-masters-co-26",
+   "elo": 1426,
+   "rank": 39,
+   "series": 17,
+   "nc": null
+  },
+  {
+   "n": "Gaimin Gladiators",
+   "seed": 12,
+   "w": 0,
+   "l": 3,
+   "bh": 3,
+   "st": "out",
+   "pos": 15,
+   "next": null,
+   "elo": null,
+   "rank": null,
+   "series": null,
+   "nc": null
+  },
+  {
+   "n": "Team Liquid",
+   "seed": 13,
+   "w": 1,
+   "l": 2,
+   "bh": 5,
+   "st": "alive",
+   "pos": 9,
+   "next": "intel-extreme-masters-co-30",
+   "elo": 1443,
+   "rank": 30,
+   "series": 139,
+   "nc": null
+  },
+  {
+   "n": "Lynn Vision Gaming",
+   "seed": 14,
+   "w": 2,
+   "l": 1,
+   "bh": -1,
+   "st": "alive",
+   "pos": 5,
+   "next": "intel-extreme-masters-co-28",
+   "elo": 1416,
+   "rank": 41,
+   "series": 60,
+   "nc": null
+  },
+  {
+   "n": "THUNDERdOWNUNDER",
+   "seed": 15,
+   "w": 1,
+   "l": 2,
+   "bh": 5,
+   "st": "alive",
+   "pos": 10,
+   "next": "intel-extreme-masters-co-25",
+   "elo": 1361,
+   "rank": null,
+   "series": 10,
+   "nc": null
+  },
+  {
+   "n": "FlyQuest",
+   "seed": 16,
+   "w": 1,
+   "l": 2,
+   "bh": -1,
+   "st": "alive",
+   "pos": 13,
+   "next": "intel-extreme-masters-co-25",
+   "elo": 1396,
+   "rank": 51,
+   "series": 71,
+   "nc": null
+  }
+ ],
+ "unrated": [
+  "Gaimin Gladiators"
+ ],
+ "v": 1
+}

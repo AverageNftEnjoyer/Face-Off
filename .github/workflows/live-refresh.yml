@@ -16,6 +16,11 @@
 # Neon is not woken by a quiet run: the data working copy comes from the Actions cache that
 # every refresh saves after it publishes, and the database is contacted only when this run
 # changed a file (or no cached copy exists).
+#
+# The Lightsail box can run this refresh instead (pipeline/box_refresh.py, every 3 min, 0 Actions
+# minutes; docs/major/tech.md 1.4). While the repository variable LIVE_ON_BOX is "true" the
+# scheduled runs end at once (the job is skipped: no billed minute) and "Run workflow" stays the
+# manual fallback; never start it by hand while the box timer runs unless the box is down.
 name: Live tournament refresh
 
 on:
@@ -39,6 +44,8 @@ concurrency:
 
 jobs:
   live:
+    # LIVE_ON_BOX: the box refresh has the schedule (validate.yml no longer starts this either)
+    if: ${{ github.event_name != 'schedule' || vars.LIVE_ON_BOX != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -164,7 +171,8 @@ jobs:
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Live Edge C (docs/live-edge/c-market-recording.md): order-book snapshots of mapped markets
-      # from 6 h before their start to 4 h after it (in play: 3 snapshots a minute apart), and price
+      # from 6 h before their start to 4 h after it (one snapshot a pass, --no-wait: the live engine
+      # records the in-play books every 5 s, and the two in-play repeats cost ~2 billed min), and price
       # windows not stored yet. --live: only when a tracked match starts within 6 h or started within
       # 4 h (from the working copy alone), so a quiet run still never wakes Neon; it maps from the
       # working copy's events (no bundle here) and only adds rows or fills unmapped ones, so a
@@ -181,7 +189,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           set -o pipefail
-          python edge/market_record.py --live 2>&1 | tee /tmp/steplog-market_record.txt
+          python edge/market_record.py --live --no-wait 2>&1 | tee /tmp/steplog-market_record.txt
 
       - name: Open an issue when the gates fail
         if: failure() && steps.gates.outcome == 'failure'

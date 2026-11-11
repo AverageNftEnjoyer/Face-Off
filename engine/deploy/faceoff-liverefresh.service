@@ -1,0 +1,64 @@
+# The live tournament refresh on the Lightsail instance (pipeline/box_refresh.py; docs/major/tech.md 1.4): the
+# steps of .github/workflows/live-refresh.yml at 0 Actions minutes, a one-shot started every 3 minutes by
+# faceoff-liverefresh.timer. Its own unit: it shares no process, port or state with faceoff-live (the engine) or
+# faceoff-oddslog. Installed by engine/deploy/refresh-install.sh to /etc/systemd/system/.
+# It runs from its own writable checkout, /var/lib/faceoff-refresh/app (a shallow clone of the engine's commit,
+# whose data/ is the working copy of Neon's data_files); the engine's /opt/faceoff/app stays read-only. Only
+# /var/lib/faceoff-refresh is writable (StateDirectory, mode 700).
+# Secrets from /etc/faceoff/refresh.env (root:root, mode 600; read by systemd before it drops to the faceoff user):
+# DATABASE_URL (the writer role, as GitHub's secret: data_files, series / maps, market_map / market_prices) and
+# VERCEL_DEPLOY_HOOK; FACEOFF_REFRESH_MODE=shadow (default: builds, never writes Neon or calls the hook) or live.
+# Outside a match window a run is one child process (~4 s) and one "idle" journal line: no Liquipedia, Neon or
+# Polymarket request.
+[Unit]
+Description=Faceoff live tournament refresh (Liquipedia live pages -> Neon -> Vercel deploy hook; every 3 min)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=faceoff
+Group=faceoff
+WorkingDirectory=/var/lib/faceoff-refresh/app
+EnvironmentFile=/etc/faceoff/refresh.env
+Environment=FACEOFF_REFRESH_STATE=/var/lib/faceoff-refresh/state
+StateDirectory=faceoff-refresh
+StateDirectoryMode=0700
+# -I: ignore PYTHON* variables and the user site; -B: no .pyc writes
+ExecStart=/opt/faceoff/venv/bin/python -I -B /var/lib/faceoff-refresh/app/pipeline/box_refresh.py
+# a run takes seconds to ~1 min; a stuck one is stopped before the next would start twice over
+TimeoutStartSec=9min
+# the engine comes first: lower CPU and I/O priority
+Nice=10
+CPUWeight=50
+IOSchedulingClass=idle
+
+# Memory, as a share of the box (a percentage, so the same unit fits the 512 MB plan and the 1 GB one).
+# A live run peaks at ~120 MB (the matches.json rebuild); the engine is capped at 300M on its own unit.
+# 1 GB plan (~950 MB): throttled from ~285 MB, stopped at ~380 MB. 512 MB plan (412 MB): ~125 / ~165 MB.
+MemoryHigh=30%
+MemoryMax=40%
+TasksMax=50
+
+# Hardening as the engine's unit: only the state directory is writable
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077

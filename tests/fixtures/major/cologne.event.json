@@ -1,0 +1,171 @@
+{
+ "as_of": "2026-11-12",
+ "ev": "intel-extreme-masters-cologne-major-2026",
+ "name": "Intel Extreme Masters Cologne Major 2026",
+ "pickem": {
+  "coin": {
+   "Bronze": 1,
+   "Diamond": 11,
+   "Gold": 8,
+   "Silver": 4
+  },
+  "playoffs": {
+   "challenges": {
+    "Grand final": 1,
+    "Quarterfinal": 2,
+    "Semifinal": 1
+   },
+   "picks": {
+    "Grand final": 1,
+    "Quarterfinal": 4,
+    "Semifinal": 2
+   }
+  },
+  "source": "Budapest 2025 / Cologne 2026 format (docs/major/spec.md section 2)",
+  "swiss": {
+   "challenge": 5,
+   "slots": [
+    {
+     "hit": [
+      "3-0"
+     ],
+     "k": "30",
+     "n": 2
+    },
+    {
+     "hit": [
+      "3-1",
+      "3-2"
+     ],
+     "k": "adv",
+     "n": 6
+    },
+    {
+     "hit": [
+      "0-3"
+     ],
+     "k": "03",
+     "n": 2
+    }
+   ]
+  },
+  "verified": false
+ },
+ "sim": null,
+ "stages": [
+  {
+   "end": "2026-06-05",
+   "k": "stage-1",
+   "kind": "swiss",
+   "known": 16,
+   "name": "Stage 1",
+   "start": "2026-06-02",
+   "status": "finished",
+   "teams": 16
+  },
+  {
+   "end": "2026-06-09",
+   "k": "stage-2",
+   "kind": "swiss",
+   "known": 16,
+   "name": "Stage 2",
+   "start": "2026-06-06",
+   "status": "finished",
+   "teams": 16
+  },
+  {
+   "end": "2026-06-15",
+   "k": "stage-3",
+   "kind": "swiss",
+   "known": 16,
+   "name": "Stage 3",
+   "start": "2026-06-11",
+   "status": "finished",
+   "teams": 16
+  },
+  {
+   "end": "2026-06-21",
+   "k": "playoffs",
+   "kind": "bracket",
+   "known": 8,
+   "name": "Playoffs",
+   "start": "2026-06-18",
+   "status": "finished",
+   "teams": 8
+  }
+ ],
+ "status": "finished",
+ "streams": [
+  {
+   "kick": "https://kick.com/ESLCS",
+   "lang": "usuk",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/ESLCS"
+  },
+  {
+   "lang": "ru",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/cs2_paragon_ru"
+  },
+  {
+   "lang": "ua",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/cs2_maincast"
+  },
+  {
+   "kick": "https://kick.com/pelaajatcom",
+   "lang": "fi",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/pelaajatcom"
+  },
+  {
+   "lang": "de",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/dachcs"
+  },
+  {
+   "lang": "fr",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/croissantstrike"
+  },
+  {
+   "kick": "https://kick.com/ygamessk",
+   "lang": "cz",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/ygamessk"
+  },
+  {
+   "kick": "https://kick.com/betboombrasil",
+   "lang": "br",
+   "title": "Primary",
+   "twitch": "https://www.twitch.tv/betboombrasil"
+  },
+  {
+   "kick": "https://kick.com/ESLCSb",
+   "lang": "usuk",
+   "title": "Secondary",
+   "twitch": "https://www.twitch.tv/ESLCSb"
+  },
+  {
+   "lang": "ru",
+   "title": "Secondary",
+   "twitch": "https://www.twitch.tv/cs2_paragon_ru3"
+  },
+  {
+   "lang": "ua",
+   "title": "Secondary",
+   "twitch": "https://www.twitch.tv/cs2_maincast2"
+  },
+  {
+   "lang": "de",
+   "title": "Secondary",
+   "twitch": "https://www.twitch.tv/dach_cs2"
+  },
+  {
+   "lang": "fr",
+   "title": "Secondary",
+   "twitch": "https://www.twitch.tv/croissantstrike2"
+  }
+ ],
+ "v": 1
+}

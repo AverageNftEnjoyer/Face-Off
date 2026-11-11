@@ -1,33 +1,28 @@
 #!/usr/bin/env python3
 """llm_provider.py -- which AI provider the notes jobs call, decided in one place.
 
-collectors/notes_fetch.py (web facts) and collectors/notes_summarize.py (match reads and
-recaps) both ask choose(env) for the provider and make(...) for its transport. Every
-transport has the same call: `llm(unit_key, body) -> Responses-API-shaped dict`
-(notes_fetch.parse_response reads it), raises notes_fetch.FetchError on a failed call and
-notes_fetch.QuotaError (llm_freetier.QuotaExhausted is one; notes_fetch.is_quota) when the
-provider will refuse every further call this run (out of credits, a daily cap, a bad or
-blocked key): the job then stops calling, records it and exits 0, and the page keeps its
-rule-written text.
+collectors/notes_summarize.py (match reads and recaps) asks choose(env) for the provider and
+make(...) for its transport. Every transport has the same call: `llm(unit_key, body) ->
+Responses-API-shaped dict` (llm_common.parse_response reads it), raises llm_common.FetchError on
+a failed call and llm_common.QuotaError (llm_freetier.QuotaExhausted is one) when the provider
+will refuse every further call this run (a daily cap, a bad or blocked key): the job then stops
+calling, records it and exits 0, and the page keeps its rule-written text.
 
-FACEOFF_LLM_PROVIDER = groq | openai. Unset or empty: groq (owner, 2026-11-09: OpenAI's
-credits are out). openai is used only when named explicitly.
+FACEOFF_LLM_PROVIDER = groq (the only provider: owner, 2026-11-11, "We don't use OpenAI
+anymore"). Unset or empty: groq; any other name is refused.
 
   groq    llm_freetier.GroqLLM(key, timeout), key GROQ_API_KEY, free plan, priced at $0 (the
           spend ledger still gets a row per call); no web search (Groq does not run tools with
-          structured output), so notes_fetch defers every team and exits 0. Its free-tier
-          limits (LIMITS, from console.groq.com/settings/limits as of 2026-11-09; they change
-          without notice): 30 requests/minute, 8,000 tokens/minute, where a request counts its
-          prompt plus the max tokens it asks for, so one request over 8,000 is refused outright
-          (HTTP 413); 1,000 requests and 200,000 tokens a day (a used-up day is QuotaExhausted).
-          notes_summarize therefore asks for at most MAX_OUTPUT tokens (fitted to the prompt,
-          see output_tokens), low reasoning, and paces its calls with Pacer.
-  openai  notes_fetch.LiveLLM, api.openai.com, key OPENAI_API_KEY, priced from
-          notes_fetch.PRICES; has web_search.
+          structured output). Without GROQ_API_KEY no call is made and the job exits 0. Its
+          free-tier limits (LIMITS, from console.groq.com/settings/limits as of 2026-11-09; they
+          change without notice): 30 requests/minute, 8,000 tokens/minute, where a request
+          counts its prompt plus the max tokens it asks for, so one request over 8,000 is
+          refused outright (HTTP 413); 1,000 requests and 200,000 tokens a day (a used-up day
+          is QuotaExhausted). notes_summarize therefore asks for at most MAX_OUTPUT tokens
+          (fitted to the prompt, see output_tokens), low reasoning, and paces its calls with Pacer.
 
-llm_freetier is imported only when groq is chosen, so a missing module is one clear error, not
-a crash of the OpenAI path. (GitHub Models was considered: it was retired on 2026-07-30.)
-Stdlib only.
+llm_freetier is imported only when a transport is made, so a missing module is one clear error.
+(GitHub Models was considered: it was retired on 2026-07-30.) Stdlib only.
 """
 import importlib
 import json
@@ -41,10 +36,9 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 ENV = "FACEOFF_LLM_PROVIDER"
 DEFAULT = "groq"
-# name -> key variable, web search, free (priced at $0), (module, class) of a free tier
+# name -> key variable, (module, class) of its transport
 PROVIDERS = {
-    "groq": {"key_env": "GROQ_API_KEY", "search": False, "free": True, "cls": ("llm_freetier", "GroqLLM")},
-    "openai": {"key_env": "OPENAI_API_KEY", "search": True, "free": False, "cls": None},
+    "groq": {"key_env": "GROQ_API_KEY", "cls": ("llm_freetier", "GroqLLM")},
 }
 # per-provider request limits the caller must respect (None: no pacing, the provider's 429s are enough)
 LIMITS = {
@@ -72,23 +66,13 @@ def key_env(name):
     return PROVIDERS[name]["key_env"]
 
 
-def can_search(name):
-    """True when the provider offers the web_search tool notes_fetch needs."""
-    return PROVIDERS[name]["search"]
-
-
-def is_free(name):
-    """True when its calls cost $0 (the spend ledger still records each one)."""
-    return PROVIDERS[name]["free"]
-
-
 def limits(name):
     return LIMITS.get(name)
 
 
 def default_model(name):
-    """The model id a free-tier transport uses (None for openai: its jobs keep their own defaults)."""
-    return getattr(_cls(name), "DEFAULT_MODEL", None) if PROVIDERS[name]["cls"] else None
+    """The model id the provider's transport uses by default."""
+    return getattr(_cls(name), "DEFAULT_MODEL", None)
 
 
 def _cls(name):
@@ -102,9 +86,6 @@ def _cls(name):
 
 def make(name, key, timeout=180):
     """The transport for provider `name`: callable(unit_key, body) -> Responses-shaped dict."""
-    if PROVIDERS[name]["cls"] is None:
-        import notes_fetch
-        return notes_fetch.LiveLLM(key, timeout)
     return _cls(name)(key, timeout)
 
 

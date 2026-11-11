@@ -227,6 +227,12 @@ duplicates).
 
 ## Notes facts (OpenAI web research): display context only
 
+**Retired 2026-11-11** (owner: "We don't use OpenAI anymore"; Groq, the only AI
+provider now, has no web search). `collectors/notes_fetch.py` is removed and
+`notes_facts.json` is frozen: a fact counts only within 14 days of when it was
+read (`notes_facts.FACT_MAX_AGE_DAYS`), so only past matches can show one. The
+AI summaries below run on Groq. What follows is the record as it was.
+
 Added 2026-10-14. `collectors/notes_fetch.py` writes `notes_facts.json`, the
 web facts behind the matchup notes (player form, stand-ins, roster rumours).
 They are shown beside a match with their source link and are **never** read

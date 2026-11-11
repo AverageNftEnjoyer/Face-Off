@@ -3,9 +3,14 @@
 notes_facts.py -- the web-fact schema of the matchup notes (fact schema v2,
 docs/site/notes-contracts.md section 1): validation, ids and point-in-time
 selection. v2 only adds optional fields and one news type, so every v1 fact
-(data/notes_facts.json before 2026-11-03) still validates with the same id. Stdlib only, no I/O: the fetcher (collectors/notes_fetch.py)
-validates on write, the rule engine (notes.py) validates again on read, and a
-fact that fails is dropped, never repaired.
+(data/notes_facts.json before 2026-11-03) still validates with the same id. Stdlib only, no I/O:
+the rule engine (notes.py) validates every fact on read, and a fact that fails is dropped, never
+repaired.
+
+The store is frozen: its fetcher (collectors/notes_fetch.py, an OpenAI web search) was retired on
+2026-11-11 (Groq only, and Groq has no web search), so no fact is written any more. A fact counts
+only within FACT_MAX_AGE_DAYS of when it was read, so the "latest" notes show none of the frozen
+facts, and a past match still sees what was known before it was played.
 
 Facts are display context only; nothing here is read by the predictor.
 """
@@ -18,11 +23,13 @@ FACT_SCHEMA = 2
 READ_SCHEMAS = (1, 2)     # stores this module reads (v1 facts are valid v2 facts)
 
 FORM_TTL_DAYS = 14        # a form observation counts this long after it was read
+# any web fact (form or news) counts at most this long after it was read: a stand-in's `until` or a
+# rumour's 90 days never keep an unchecked fact on the page (the store has had no writer since 2026-11-11)
+FACT_MAX_AGE_DAYS = FORM_TTL_DAYS
 RUMOR_TTL_DAYS = 90       # a roster rumor is shown this long after its date
 STAND_IN_LEAD_DAYS = 3    # a stand-in shows this many days before its date
 STAND_IN_DEFAULT_DAYS = 21  # a stand-in with no `until` applies this long
 ABSENCE_DEFAULT_DAYS = 14   # an absence with no `until` applies this long (also shown 3 days before)
-PRUNE_DAYS = 400          # observations older than this are dropped from the file
 RATING_RANGE = (0.3, 2.5)
 MAPS_RANGE = (0, 80)
 EVENT_MAPS_RANGE = (1, 40)  # maps one player played at one event (a full Major run is ~25)
@@ -226,15 +233,16 @@ def live_form(facts, cutoff):
 
 
 def live_news(facts, cutoff, types=RULE_NEWS_TYPES):
-    """News facts of `types` observed < cutoff and active on cutoff's day; one
-    per (type, team, player, date), the newest observation. The default is the
-    v1 types, so a reader written for v1 never meets an `absence`
-    (live_absences, or types=NEWS_TYPES, for those)."""
+    """News facts of `types` observed < cutoff, within FACT_MAX_AGE_DAYS of it,
+    and active on cutoff's day; one per (type, team, player, date), the newest
+    observation. The default is the v1 types, so a reader written for v1 never
+    meets an `absence` (live_absences, or types=NEWS_TYPES, for those)."""
     c = cutoff_of(cutoff)
     day = c.date()
     out = {}
     for f in facts:
-        if f["type"] not in types or not parse_ts(f["observed_at"]) < c:
+        t = parse_ts(f["observed_at"])
+        if f["type"] not in types or not (t < c and c - t <= timedelta(days=FACT_MAX_AGE_DAYS)):
             continue
         d = date.fromisoformat(f["date"])
         if f["type"] in ("stand_in", "absence"):
@@ -267,21 +275,3 @@ def clean(store, teams=None):
                 errs = [f"{kind_of(f)} fact in {key}"]
             (bad.append(((f or {}).get("id") if isinstance(f, dict) else None, errs)) if errs else out.append(f))
     return form, news, bad
-
-
-def merge(store, new_facts, now):
-    """Append valid new facts (no duplicate ids), prune observations older
-    than PRUNE_DAYS before `now`; returns the new store (sorted, stable)."""
-    store = {"fact_schema": FACT_SCHEMA, "updated_at": store.get("updated_at") if store else None,
-             "form": list((store or {}).get("form") or []), "news": list((store or {}).get("news") or [])}
-    seen = {f["id"] for k in ("form", "news") for f in store[k]}
-    for f in new_facts:
-        if f["id"] not in seen:
-            store[kind_of(f)].append(f)
-            seen.add(f["id"])
-    lo = cutoff_of(now) - timedelta(days=PRUNE_DAYS)
-    for k in ("form", "news"):
-        store[k] = sorted((f for f in store[k] if parse_ts(f["observed_at"]) >= lo),
-                          key=lambda f: (f["team"], f["player"], f["observed_at"], f["id"]))
-    store["updated_at"] = fmt_ts(cutoff_of(now))
-    return store

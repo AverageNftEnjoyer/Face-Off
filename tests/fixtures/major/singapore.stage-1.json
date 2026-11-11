@@ -1,0 +1,3538 @@
+{
+ "as_of": "2026-11-12",
+ "end": "2026-11-27",
+ "ev": "pgl-major-singapore-2026",
+ "fmt": [
+  [
+   1,
+   "16 Team Swiss System: November 24th - 27th, 2026"
+  ],
+  [
+   2,
+   "Rounds 2 to 5 are seeded using the Buchholz system & teams' initial seeds"
+  ],
+  [
+   2,
+   "Elimination and Advancement matches are Bo3"
+  ],
+  [
+   2,
+   "All other matches are Bo1"
+  ],
+  [
+   1,
+   "Top 8 Teams proceed to Stage 2"
+  ],
+  [
+   1,
+   "Bottom 8 Teams are eliminated"
+  ]
+ ],
+ "grid": {
+  "p1": [
+   [
+    null,
+    0.4223,
+    0.4852,
+    0.5134,
+    0.5164,
+    0.4304,
+    0.5725,
+    0.5268,
+    0.5216,
+    0.5498,
+    0.5199,
+    0.5918,
+    0.6092,
+    0.5774,
+    0.5997,
+    0.557
+   ],
+   [
+    0.5777,
+    null,
+    0.5577,
+    0.5866,
+    0.6024,
+    0.4944,
+    0.6383,
+    0.5896,
+    0.5902,
+    0.6153,
+    0.5851,
+    0.652,
+    0.6725,
+    0.64,
+    0.6596,
+    0.6259
+   ],
+   [
+    0.5148,
+    0.4423,
+    null,
+    0.5172,
+    0.532,
+    0.4418,
+    0.581,
+    0.5353,
+    0.5392,
+    0.5522,
+    0.529,
+    0.5996,
+    0.6226,
+    0.5859,
+    0.6076,
+    0.5617
+   ],
+   [
+    0.4866,
+    0.4134,
+    0.4828,
+    null,
+    0.5145,
+    0.4214,
+    0.5615,
+    0.521,
+    0.5192,
+    0.5393,
+    0.5093,
+    0.5813,
+    0.607,
+    0.5663,
+    0.5887,
+    0.5512
+   ],
+   [
+    0.4836,
+    0.3976,
+    0.468,
+    0.4855,
+    null,
+    0.4039,
+    0.5434,
+    0.5061,
+    0.508,
+    0.5217,
+    0.4908,
+    0.5643,
+    0.5875,
+    0.5428,
+    0.5713,
+    0.5293
+   ],
+   [
+    0.5696,
+    0.5056,
+    0.5582,
+    0.5786,
+    0.5961,
+    null,
+    0.6257,
+    0.5994,
+    0.5879,
+    0.6119,
+    0.5777,
+    0.6406,
+    0.6618,
+    0.63,
+    0.649,
+    0.6128
+   ],
+   [
+    0.4275,
+    0.3617,
+    0.419,
+    0.4385,
+    0.4566,
+    0.3743,
+    null,
+    0.4548,
+    0.4568,
+    0.4753,
+    0.4482,
+    0.5229,
+    0.5454,
+    0.5044,
+    0.5282,
+    0.4861
+   ],
+   [
+    0.4732,
+    0.4104,
+    0.4647,
+    0.479,
+    0.4939,
+    0.4006,
+    0.5452,
+    null,
+    0.5025,
+    0.5124,
+    0.4929,
+    0.5658,
+    0.5888,
+    0.5532,
+    0.5727,
+    0.5312
+   ],
+   [
+    0.4784,
+    0.4098,
+    0.4608,
+    0.4808,
+    0.492,
+    0.4121,
+    0.5432,
+    0.4975,
+    null,
+    0.5226,
+    0.486,
+    0.5642,
+    0.5875,
+    0.548,
+    0.5712,
+    0.5332
+   ],
+   [
+    0.4502,
+    0.3847,
+    0.4478,
+    0.4607,
+    0.4783,
+    0.3881,
+    0.5247,
+    0.4876,
+    0.4774,
+    null,
+    0.4726,
+    0.5465,
+    0.5694,
+    0.5293,
+    0.5527,
+    0.506
+   ],
+   [
+    0.4801,
+    0.4149,
+    0.471,
+    0.4907,
+    0.5092,
+    0.4223,
+    0.5518,
+    0.5071,
+    0.514,
+    0.5274,
+    null,
+    0.572,
+    0.5948,
+    0.5511,
+    0.579,
+    0.538
+   ],
+   [
+    0.4082,
+    0.348,
+    0.4004,
+    0.4187,
+    0.4357,
+    0.3594,
+    0.4771,
+    0.4342,
+    0.4358,
+    0.4535,
+    0.428,
+    null,
+    0.5213,
+    0.481,
+    0.5041,
+    0.4638
+   ],
+   [
+    0.3908,
+    0.3275,
+    0.3774,
+    0.393,
+    0.4125,
+    0.3382,
+    0.4546,
+    0.4112,
+    0.4125,
+    0.4306,
+    0.4052,
+    0.4787,
+    null,
+    0.4582,
+    0.4821,
+    0.441
+   ],
+   [
+    0.4226,
+    0.36,
+    0.4141,
+    0.4337,
+    0.4572,
+    0.37,
+    0.4956,
+    0.4468,
+    0.452,
+    0.4707,
+    0.4489,
+    0.519,
+    0.5418,
+    null,
+    0.5242,
+    0.4815
+   ],
+   [
+    0.4003,
+    0.3404,
+    0.3924,
+    0.4113,
+    0.4287,
+    0.351,
+    0.4718,
+    0.4273,
+    0.4288,
+    0.4473,
+    0.421,
+    0.4959,
+    0.5179,
+    0.4758,
+    null,
+    0.458
+   ],
+   [
+    0.443,
+    0.3741,
+    0.4383,
+    0.4488,
+    0.4707,
+    0.3872,
+    0.5139,
+    0.4688,
+    0.4668,
+    0.494,
+    0.462,
+    0.5362,
+    0.559,
+    0.5185,
+    0.542,
+    null
+   ]
+  ],
+  "p3": [
+   [
+    null,
+    0.3843,
+    0.4777,
+    0.5201,
+    0.5247,
+    0.3962,
+    0.6081,
+    0.5402,
+    0.5324,
+    0.5744,
+    0.5299,
+    0.6363,
+    0.6615,
+    0.6153,
+    0.6477,
+    0.5852
+   ],
+   [
+    0.6157,
+    null,
+    0.5862,
+    0.6287,
+    0.6516,
+    0.4915,
+    0.7027,
+    0.6331,
+    0.6339,
+    0.6702,
+    0.6265,
+    0.7216,
+    0.7494,
+    0.7051,
+    0.732,
+    0.6852
+   ],
+   [
+    0.5223,
+    0.4138,
+    null,
+    0.5258,
+    0.5479,
+    0.413,
+    0.6206,
+    0.5528,
+    0.5587,
+    0.5781,
+    0.5435,
+    0.6476,
+    0.6806,
+    0.6277,
+    0.6592,
+    0.5921
+   ],
+   [
+    0.4799,
+    0.3713,
+    0.4742,
+    null,
+    0.5217,
+    0.3829,
+    0.5919,
+    0.5316,
+    0.5288,
+    0.5588,
+    0.514,
+    0.621,
+    0.6583,
+    0.599,
+    0.6318,
+    0.5766
+   ],
+   [
+    0.4753,
+    0.3484,
+    0.4521,
+    0.4783,
+    null,
+    0.3575,
+    0.5649,
+    0.5092,
+    0.512,
+    0.5326,
+    0.4862,
+    0.596,
+    0.6301,
+    0.5641,
+    0.6062,
+    0.5439
+   ],
+   [
+    0.6038,
+    0.5085,
+    0.587,
+    0.6171,
+    0.6425,
+    null,
+    0.685,
+    0.6474,
+    0.6307,
+    0.6654,
+    0.6158,
+    0.7059,
+    0.7351,
+    0.6911,
+    0.7176,
+    0.6666
+   ],
+   [
+    0.3919,
+    0.2973,
+    0.3794,
+    0.4081,
+    0.4351,
+    0.315,
+    null,
+    0.4324,
+    0.4353,
+    0.463,
+    0.4226,
+    0.5344,
+    0.568,
+    0.5066,
+    0.5422,
+    0.4792
+   ],
+   [
+    0.4598,
+    0.3669,
+    0.4472,
+    0.4684,
+    0.4908,
+    0.3526,
+    0.5676,
+    null,
+    0.5037,
+    0.5186,
+    0.4894,
+    0.5982,
+    0.6319,
+    0.5796,
+    0.6084,
+    0.5468
+   ],
+   [
+    0.4676,
+    0.3661,
+    0.4413,
+    0.4712,
+    0.488,
+    0.3693,
+    0.5647,
+    0.4963,
+    null,
+    0.5339,
+    0.4791,
+    0.5959,
+    0.6301,
+    0.5718,
+    0.6061,
+    0.5497
+   ],
+   [
+    0.4256,
+    0.3298,
+    0.4219,
+    0.4412,
+    0.4674,
+    0.3346,
+    0.537,
+    0.4814,
+    0.4661,
+    null,
+    0.4589,
+    0.5696,
+    0.6035,
+    0.5439,
+    0.5788,
+    0.5091
+   ],
+   [
+    0.4701,
+    0.3735,
+    0.4565,
+    0.486,
+    0.5138,
+    0.3842,
+    0.5774,
+    0.5106,
+    0.5209,
+    0.5411,
+    null,
+    0.6073,
+    0.6407,
+    0.5765,
+    0.6176,
+    0.5568
+   ],
+   [
+    0.3637,
+    0.2784,
+    0.3524,
+    0.379,
+    0.404,
+    0.2941,
+    0.4656,
+    0.4018,
+    0.4041,
+    0.4304,
+    0.3927,
+    null,
+    0.5319,
+    0.4715,
+    0.5062,
+    0.4458
+   ],
+   [
+    0.3385,
+    0.2506,
+    0.3194,
+    0.3417,
+    0.3699,
+    0.2649,
+    0.432,
+    0.3681,
+    0.3699,
+    0.3965,
+    0.3593,
+    0.4681,
+    null,
+    0.4375,
+    0.4731,
+    0.4119
+   ],
+   [
+    0.3847,
+    0.2949,
+    0.3723,
+    0.401,
+    0.4359,
+    0.3089,
+    0.4934,
+    0.4204,
+    0.4282,
+    0.4561,
+    0.4235,
+    0.5285,
+    0.5625,
+    null,
+    0.5362,
+    0.4723
+   ],
+   [
+    0.3523,
+    0.268,
+    0.3408,
+    0.3682,
+    0.3938,
+    0.2824,
+    0.4578,
+    0.3916,
+    0.3939,
+    0.4212,
+    0.3824,
+    0.4938,
+    0.5269,
+    0.4638,
+    null,
+    0.4371
+   ],
+   [
+    0.4148,
+    0.3148,
+    0.4079,
+    0.4234,
+    0.4561,
+    0.3334,
+    0.5208,
+    0.4532,
+    0.4503,
+    0.4909,
+    0.4432,
+    0.5542,
+    0.5881,
+    0.5277,
+    0.5629,
+    null
+   ]
+  ],
+  "t": [
+   "Ninjas in Pyjamas",
+   "PARIVISION",
+   "HEROIC",
+   "FaZe Clan",
+   "Team Liquid",
+   "Eternal Fire",
+   "100 Thieves",
+   "9z Team",
+   "M80",
+   "DENDELE CS",
+   "Imperial Esports",
+   "Wildcard",
+   "BC.Game Esports",
+   "FlyQuest",
+   "Chinggis Warriors",
+   "Lynn Vision Gaming"
+  ]
+ },
+ "k": "stage-1",
+ "kind": "swiss",
+ "name": "Stage 1",
+ "rounds": [
+  {
+   "m": [
+    {
+     "b": [
+      0.409,
+      0.644
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-1",
+     "maps": [],
+     "p": 0.529028,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "HEROIC",
+     "t2": "Imperial Esports",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T12:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.416,
+      0.642
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-2",
+     "maps": [],
+     "p": 0.531226,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "9z Team",
+     "t2": "Lynn Vision Gaming",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T12:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.427,
+      0.614
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-3",
+     "maps": [],
+     "p": 0.521618,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Ninjas in Pyjamas",
+     "t2": "M80",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T13:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.423,
+      0.63
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-4",
+     "maps": [],
+     "p": 0.52819,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "100 Thieves",
+     "t2": "Chinggis Warriors",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T13:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.516,
+      0.704
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-5",
+     "maps": [],
+     "p": 0.615313,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "PARIVISION",
+     "t2": "DENDELE CS",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T14:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.474,
+      0.69
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-6",
+     "maps": [],
+     "p": 0.587524,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Team Liquid",
+     "t2": "BC.Game Esports",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T14:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.44,
+      0.707
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-7",
+     "maps": [],
+     "p": 0.581282,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "FaZe Clan",
+     "t2": "Wildcard",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T15:00:00+08:00",
+     "win": null
+    },
+    {
+     "b": [
+      0.489,
+      0.747
+     ],
+     "bo": 1,
+     "day": "2026-11-24",
+     "fin": false,
+     "id": "pgl-major-singapore-2026-8",
+     "maps": [],
+     "p": 0.630033,
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Eternal Fire",
+     "t2": "FlyQuest",
+     "w1": 0,
+     "w2": 0,
+     "when": "2026-11-24T15:00:00+08:00",
+     "win": null
+    }
+   ],
+   "r": 1
+  },
+  {
+   "m": [
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-17",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-18",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-19",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-20",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-21",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-22",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-23",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-24",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 2
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-25",
+     "maps": [],
+     "pool": "2-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-26",
+     "maps": [],
+     "pool": "2-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-27",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-28",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-29",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-30",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-31",
+     "maps": [],
+     "pool": "0-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-32",
+     "maps": [],
+     "pool": "0-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 3
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-33",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-34",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-35",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-36",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-37",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-38",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 4
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-39",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-40",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-41",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 5
+  }
+ ],
+ "rules": {
+  "adv": 8,
+  "bo": {
+   "0-0": 1,
+   "0-1": 1,
+   "0-2": 3,
+   "1-0": 1,
+   "1-1": 1,
+   "1-2": 3,
+   "2-0": 3,
+   "2-1": 3,
+   "2-2": 3
+  },
+  "losses": 3,
+  "rounds": 5,
+  "tb": [
+   "matchscore",
+   "buchholz"
+  ],
+  "wins": 3
+ },
+ "sim": {
+  "first_round": 1,
+  "kind": "swiss",
+  "n": 20000,
+  "pairing": {},
+  "pickem": {
+   "best_ev": {
+    "03": [
+     "BC.Game Esports",
+     "FlyQuest"
+    ],
+    "30": [
+     "PARIVISION",
+     "Team Liquid"
+    ],
+    "adv": [
+     "Ninjas in Pyjamas",
+     "HEROIC",
+     "FaZe Clan",
+     "Eternal Fire",
+     "M80",
+     "Imperial Esports"
+    ],
+    "ev": 3.3901,
+    "p5": 0.2037
+   },
+   "best_p5": {
+    "03": [
+     "BC.Game Esports",
+     "FlyQuest"
+    ],
+    "30": [
+     "PARIVISION",
+     "Eternal Fire"
+    ],
+    "adv": [
+     "Ninjas in Pyjamas",
+     "HEROIC",
+     "FaZe Clan",
+     "9z Team",
+     "M80",
+     "Imperial Esports"
+    ],
+    "ev": 3.3785,
+    "p5": 0.2109,
+    "p5_search": 0.2095
+   },
+   "k": 5,
+   "slots": [
+    {
+     "hits": [
+      "3-0"
+     ],
+     "key": "30",
+     "n": 2
+    },
+    {
+     "hits": [
+      "3-1",
+      "3-2"
+     ],
+     "key": "adv",
+     "n": 6
+    },
+    {
+     "hits": [
+      "0-3"
+     ],
+     "key": "03",
+     "n": 2
+    }
+   ]
+  },
+  "rounds": {
+   "1": {
+    "100 Thieves": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Chinggis Warriors",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5273
+    },
+    "9z Team": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5317
+    },
+    "BC.Game Esports": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Team Liquid",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4146
+    },
+    "Chinggis Warriors": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "100 Thieves",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4727
+    },
+    "DENDELE CS": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "PARIVISION",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.3847
+    },
+    "Eternal Fire": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "FlyQuest",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6253
+    },
+    "FaZe Clan": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Wildcard",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5796
+    },
+    "FlyQuest": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Eternal Fire",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.3746
+    },
+    "HEROIC": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Imperial Esports",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5283
+    },
+    "Imperial Esports": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "HEROIC",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4717
+    },
+    "Lynn Vision Gaming": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "9z Team",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4682
+    },
+    "M80": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4831
+    },
+    "Ninjas in Pyjamas": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "M80",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5169
+    },
+    "PARIVISION": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "DENDELE CS",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6152
+    },
+    "Team Liquid": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "BC.Game Esports",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5854
+    },
+    "Wildcard": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "FaZe Clan",
+       1.0
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4204
+    }
+   },
+   "2": {
+    "100 Thieves": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Eternal Fire",
+       0.161
+      ],
+      [
+       "9z Team",
+       0.1449
+      ],
+      [
+       "Wildcard",
+       0.0924
+      ],
+      [
+       "BC.Game Esports",
+       0.0905
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4593
+    },
+    "9z Team": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "100 Thieves",
+       0.1449
+      ],
+      [
+       "M80",
+       0.1434
+      ],
+      [
+       "FaZe Clan",
+       0.0805
+      ],
+      [
+       "Team Liquid",
+       0.0805
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5038
+    },
+    "BC.Game Esports": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "HEROIC",
+       0.1469
+      ],
+      [
+       "FaZe Clan",
+       0.1459
+      ],
+      [
+       "PARIVISION",
+       0.1197
+      ],
+      [
+       "Eternal Fire",
+       0.1114
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.3976
+    },
+    "Chinggis Warriors": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.2487
+      ],
+      [
+       "PARIVISION",
+       0.2472
+      ],
+      [
+       "HEROIC",
+       0.1805
+      ],
+      [
+       "FaZe Clan",
+       0.1235
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.3893
+    },
+    "DENDELE CS": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Imperial Esports",
+       0.1618
+      ],
+      [
+       "M80",
+       0.1533
+      ],
+      [
+       "Eternal Fire",
+       0.0886
+      ],
+      [
+       "100 Thieves",
+       0.0876
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4802
+    },
+    "Eternal Fire": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "100 Thieves",
+       0.161
+      ],
+      [
+       "Team Liquid",
+       0.1434
+      ],
+      [
+       "BC.Game Esports",
+       0.1114
+      ],
+      [
+       "Wildcard",
+       0.1055
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6072
+    },
+    "FaZe Clan": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "FlyQuest",
+       0.1463
+      ],
+      [
+       "BC.Game Esports",
+       0.1459
+      ],
+      [
+       "Chinggis Warriors",
+       0.1235
+      ],
+      [
+       "Imperial Esports",
+       0.1177
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5488
+    },
+    "FlyQuest": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "HEROIC",
+       0.1827
+      ],
+      [
+       "PARIVISION",
+       0.1787
+      ],
+      [
+       "FaZe Clan",
+       0.1463
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.1213
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4281
+    },
+    "HEROIC": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "FlyQuest",
+       0.1827
+      ],
+      [
+       "Chinggis Warriors",
+       0.1805
+      ],
+      [
+       "BC.Game Esports",
+       0.1469
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.1278
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5848
+    },
+    "Imperial Esports": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "DENDELE CS",
+       0.1618
+      ],
+      [
+       "Wildcard",
+       0.131
+      ],
+      [
+       "FaZe Clan",
+       0.1177
+      ],
+      [
+       "Team Liquid",
+       0.11
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5062
+    },
+    "Lynn Vision Gaming": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.4955
+      ],
+      [
+       "PARIVISION",
+       0.2425
+      ],
+      [
+       "HEROIC",
+       0.1278
+      ],
+      [
+       "FaZe Clan",
+       0.0622
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4254
+    },
+    "M80": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "DENDELE CS",
+       0.1533
+      ],
+      [
+       "9z Team",
+       0.1434
+      ],
+      [
+       "Team Liquid",
+       0.08
+      ],
+      [
+       "Wildcard",
+       0.0795
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5159
+    },
+    "Ninjas in Pyjamas": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.4955
+      ],
+      [
+       "Chinggis Warriors",
+       0.2487
+      ],
+      [
+       "FlyQuest",
+       0.1213
+      ],
+      [
+       "BC.Game Esports",
+       0.0641
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5739
+    },
+    "PARIVISION": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Chinggis Warriors",
+       0.2472
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.2425
+      ],
+      [
+       "FlyQuest",
+       0.1787
+      ],
+      [
+       "BC.Game Esports",
+       0.1197
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6423
+    },
+    "Team Liquid": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Wildcard",
+       0.1459
+      ],
+      [
+       "Eternal Fire",
+       0.1434
+      ],
+      [
+       "FlyQuest",
+       0.1105
+      ],
+      [
+       "Imperial Esports",
+       0.11
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5084
+    },
+    "Wildcard": {
+     "bo3": 0.0,
+     "opp": [
+      [
+       "Team Liquid",
+       0.1459
+      ],
+      [
+       "Imperial Esports",
+       0.131
+      ],
+      [
+       "HEROIC",
+       0.1138
+      ],
+      [
+       "Eternal Fire",
+       0.1055
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4286
+    }
+   },
+   "3": {
+    "100 Thieves": {
+     "bo3": 0.4781,
+     "opp": [
+      [
+       "DENDELE CS",
+       0.0833
+      ],
+      [
+       "M80",
+       0.08
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0765
+      ],
+      [
+       "PARIVISION",
+       0.0748
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4486
+    },
+    "9z Team": {
+     "bo3": 0.4872,
+     "opp": [
+      [
+       "M80",
+       0.079
+      ],
+      [
+       "DENDELE CS",
+       0.0784
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0781
+      ],
+      [
+       "Eternal Fire",
+       0.0746
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4944
+    },
+    "BC.Game Esports": {
+     "bo3": 0.5066,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0944
+      ],
+      [
+       "Wildcard",
+       0.0915
+      ],
+      [
+       "Imperial Esports",
+       0.0772
+      ],
+      [
+       "PARIVISION",
+       0.0761
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.3916
+    },
+    "Chinggis Warriors": {
+     "bo3": 0.5,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0846
+      ],
+      [
+       "FaZe Clan",
+       0.0827
+      ],
+      [
+       "DENDELE CS",
+       0.0817
+      ],
+      [
+       "Team Liquid",
+       0.0799
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4115
+    },
+    "DENDELE CS": {
+     "bo3": 0.4931,
+     "opp": [
+      [
+       "100 Thieves",
+       0.0833
+      ],
+      [
+       "Chinggis Warriors",
+       0.0817
+      ],
+      [
+       "9z Team",
+       0.0784
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.078
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4972
+    },
+    "Eternal Fire": {
+     "bo3": 0.5203,
+     "opp": [
+      [
+       "HEROIC",
+       0.0817
+      ],
+      [
+       "PARIVISION",
+       0.0788
+      ],
+      [
+       "Imperial Esports",
+       0.0762
+      ],
+      [
+       "FaZe Clan",
+       0.076
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6152
+    },
+    "FaZe Clan": {
+     "bo3": 0.494,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0929
+      ],
+      [
+       "Team Liquid",
+       0.0898
+      ],
+      [
+       "Chinggis Warriors",
+       0.0827
+      ],
+      [
+       "Eternal Fire",
+       0.076
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.526
+    },
+    "FlyQuest": {
+     "bo3": 0.5073,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0897
+      ],
+      [
+       "Imperial Esports",
+       0.0774
+      ],
+      [
+       "Wildcard",
+       0.0732
+      ],
+      [
+       "Team Liquid",
+       0.0728
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4506
+    },
+    "HEROIC": {
+     "bo3": 0.4949,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0927
+      ],
+      [
+       "Eternal Fire",
+       0.0817
+      ],
+      [
+       "Chinggis Warriors",
+       0.0771
+      ],
+      [
+       "BC.Game Esports",
+       0.0731
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5525
+    },
+    "Imperial Esports": {
+     "bo3": 0.4898,
+     "opp": [
+      [
+       "PARIVISION",
+       0.0778
+      ],
+      [
+       "FlyQuest",
+       0.0774
+      ],
+      [
+       "BC.Game Esports",
+       0.0772
+      ],
+      [
+       "Eternal Fire",
+       0.0762
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.523
+    },
+    "Lynn Vision Gaming": {
+     "bo3": 0.5007,
+     "opp": [
+      [
+       "FaZe Clan",
+       0.0929
+      ],
+      [
+       "HEROIC",
+       0.0927
+      ],
+      [
+       "Team Liquid",
+       0.0821
+      ],
+      [
+       "PARIVISION",
+       0.0785
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4648
+    },
+    "M80": {
+     "bo3": 0.4864,
+     "opp": [
+      [
+       "100 Thieves",
+       0.08
+      ],
+      [
+       "9z Team",
+       0.079
+      ],
+      [
+       "Chinggis Warriors",
+       0.0741
+      ],
+      [
+       "Imperial Esports",
+       0.0728
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5155
+    },
+    "Ninjas in Pyjamas": {
+     "bo3": 0.5014,
+     "opp": [
+      [
+       "BC.Game Esports",
+       0.0944
+      ],
+      [
+       "FlyQuest",
+       0.0897
+      ],
+      [
+       "Wildcard",
+       0.0864
+      ],
+      [
+       "Chinggis Warriors",
+       0.0846
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5505
+    },
+    "PARIVISION": {
+     "bo3": 0.5368,
+     "opp": [
+      [
+       "Eternal Fire",
+       0.0788
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0785
+      ],
+      [
+       "Imperial Esports",
+       0.0778
+      ],
+      [
+       "Wildcard",
+       0.0778
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.6279
+    },
+    "Team Liquid": {
+     "bo3": 0.4994,
+     "opp": [
+      [
+       "FaZe Clan",
+       0.0898
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0821
+      ],
+      [
+       "Chinggis Warriors",
+       0.0799
+      ],
+      [
+       "FlyQuest",
+       0.0728
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.5028
+    },
+    "Wildcard": {
+     "bo3": 0.5039,
+     "opp": [
+      [
+       "BC.Game Esports",
+       0.0915
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0864
+      ],
+      [
+       "PARIVISION",
+       0.0778
+      ],
+      [
+       "FlyQuest",
+       0.0732
+      ]
+     ],
+     "play": 1.0,
+     "win": 0.4281
+    }
+   },
+   "4": {
+    "100 Thieves": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.059
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0585
+      ],
+      [
+       "Team Liquid",
+       0.0583
+      ],
+      [
+       "Imperial Esports",
+       0.058
+      ]
+     ],
+     "play": 0.7682,
+     "win": 0.433
+    },
+    "9z Team": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Chinggis Warriors",
+       0.0573
+      ],
+      [
+       "Team Liquid",
+       0.057
+      ],
+      [
+       "FlyQuest",
+       0.0566
+      ],
+      [
+       "M80",
+       0.0565
+      ]
+     ],
+     "play": 0.7644,
+     "win": 0.507
+    },
+    "BC.Game Esports": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Chinggis Warriors",
+       0.0612
+      ],
+      [
+       "FlyQuest",
+       0.0607
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0602
+      ],
+      [
+       "9z Team",
+       0.0547
+      ]
+     ],
+     "play": 0.7317,
+     "win": 0.3886
+    },
+    "Chinggis Warriors": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "BC.Game Esports",
+       0.0612
+      ],
+      [
+       "FlyQuest",
+       0.0606
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0583
+      ],
+      [
+       "9z Team",
+       0.0573
+      ]
+     ],
+     "play": 0.7447,
+     "win": 0.4039
+    },
+    "DENDELE CS": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0592
+      ],
+      [
+       "Wildcard",
+       0.0572
+      ],
+      [
+       "100 Thieves",
+       0.0559
+      ],
+      [
+       "9z Team",
+       0.055
+      ]
+     ],
+     "play": 0.7603,
+     "win": 0.4842
+    },
+    "Eternal Fire": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "FaZe Clan",
+       0.058
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.056
+      ],
+      [
+       "HEROIC",
+       0.054
+      ],
+      [
+       "M80",
+       0.0525
+      ]
+     ],
+     "play": 0.7174,
+     "win": 0.6337
+    },
+    "FaZe Clan": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "HEROIC",
+       0.0625
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0599
+      ],
+      [
+       "M80",
+       0.058
+      ],
+      [
+       "Eternal Fire",
+       0.058
+      ]
+     ],
+     "play": 0.7614,
+     "win": 0.5246
+    },
+    "FlyQuest": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "BC.Game Esports",
+       0.0607
+      ],
+      [
+       "Chinggis Warriors",
+       0.0606
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0602
+      ],
+      [
+       "9z Team",
+       0.0566
+      ]
+     ],
+     "play": 0.7454,
+     "win": 0.4532
+    },
+    "HEROIC": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "FaZe Clan",
+       0.0625
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0614
+      ],
+      [
+       "Team Liquid",
+       0.0577
+      ],
+      [
+       "PARIVISION",
+       0.0563
+      ]
+     ],
+     "play": 0.7593,
+     "win": 0.5642
+    },
+    "Imperial Esports": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0619
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0597
+      ],
+      [
+       "M80",
+       0.0597
+      ],
+      [
+       "100 Thieves",
+       0.058
+      ]
+     ],
+     "play": 0.7638,
+     "win": 0.5267
+    },
+    "Lynn Vision Gaming": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Imperial Esports",
+       0.0619
+      ],
+      [
+       "BC.Game Esports",
+       0.0602
+      ],
+      [
+       "FlyQuest",
+       0.0602
+      ],
+      [
+       "DENDELE CS",
+       0.0592
+      ]
+     ],
+     "play": 0.7567,
+     "win": 0.47
+    },
+    "M80": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Imperial Esports",
+       0.0597
+      ],
+      [
+       "FaZe Clan",
+       0.058
+      ],
+      [
+       "PARIVISION",
+       0.0569
+      ],
+      [
+       "9z Team",
+       0.0565
+      ]
+     ],
+     "play": 0.7653,
+     "win": 0.51
+    },
+    "Ninjas in Pyjamas": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "HEROIC",
+       0.0614
+      ],
+      [
+       "FaZe Clan",
+       0.0599
+      ],
+      [
+       "Team Liquid",
+       0.0597
+      ],
+      [
+       "Imperial Esports",
+       0.0597
+      ]
+     ],
+     "play": 0.7561,
+     "win": 0.5478
+    },
+    "PARIVISION": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.057
+      ],
+      [
+       "M80",
+       0.0569
+      ],
+      [
+       "FaZe Clan",
+       0.0566
+      ],
+      [
+       "HEROIC",
+       0.0563
+      ]
+     ],
+     "play": 0.7023,
+     "win": 0.656
+    },
+    "Team Liquid": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0597
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0584
+      ],
+      [
+       "100 Thieves",
+       0.0583
+      ],
+      [
+       "HEROIC",
+       0.0577
+      ]
+     ],
+     "play": 0.7591,
+     "win": 0.5008
+    },
+    "Wildcard": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.058
+      ],
+      [
+       "DENDELE CS",
+       0.0572
+      ],
+      [
+       "Chinggis Warriors",
+       0.0568
+      ],
+      [
+       "M80",
+       0.0559
+      ]
+     ],
+     "play": 0.7438,
+     "win": 0.4074
+    }
+   },
+   "5": {
+    "100 Thieves": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0312
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0307
+      ],
+      [
+       "Team Liquid",
+       0.0301
+      ],
+      [
+       "HEROIC",
+       0.03
+      ]
+     ],
+     "play": 0.3916,
+     "win": 0.4298
+    },
+    "9z Team": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Chinggis Warriors",
+       0.0299
+      ],
+      [
+       "FlyQuest",
+       0.0292
+      ],
+      [
+       "DENDELE CS",
+       0.0284
+      ],
+      [
+       "Imperial Esports",
+       0.0283
+      ]
+     ],
+     "play": 0.385,
+     "win": 0.5023
+    },
+    "BC.Game Esports": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0295
+      ],
+      [
+       "Imperial Esports",
+       0.0287
+      ],
+      [
+       "9z Team",
+       0.0278
+      ],
+      [
+       "FlyQuest",
+       0.0266
+      ]
+     ],
+     "play": 0.3559,
+     "win": 0.3722
+    },
+    "Chinggis Warriors": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "9z Team",
+       0.0299
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0296
+      ],
+      [
+       "DENDELE CS",
+       0.029
+      ],
+      [
+       "Imperial Esports",
+       0.0287
+      ]
+     ],
+     "play": 0.3685,
+     "win": 0.4035
+    },
+    "DENDELE CS": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0317
+      ],
+      [
+       "FaZe Clan",
+       0.0306
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0292
+      ],
+      [
+       "Chinggis Warriors",
+       0.029
+      ]
+     ],
+     "play": 0.3854,
+     "win": 0.4844
+    },
+    "Eternal Fire": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0284
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0275
+      ],
+      [
+       "FaZe Clan",
+       0.0253
+      ],
+      [
+       "Team Liquid",
+       0.0253
+      ]
+     ],
+     "play": 0.3472,
+     "win": 0.6432
+    },
+    "FaZe Clan": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "HEROIC",
+       0.0307
+      ],
+      [
+       "DENDELE CS",
+       0.0306
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.03
+      ],
+      [
+       "Imperial Esports",
+       0.0294
+      ]
+     ],
+     "play": 0.3861,
+     "win": 0.5301
+    },
+    "FlyQuest": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Imperial Esports",
+       0.0296
+      ],
+      [
+       "9z Team",
+       0.0292
+      ],
+      [
+       "100 Thieves",
+       0.0284
+      ],
+      [
+       "Chinggis Warriors",
+       0.0279
+      ]
+     ],
+     "play": 0.37,
+     "win": 0.4453
+    },
+    "HEROIC": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Team Liquid",
+       0.0308
+      ],
+      [
+       "FaZe Clan",
+       0.0307
+      ],
+      [
+       "100 Thieves",
+       0.03
+      ],
+      [
+       "M80",
+       0.0293
+      ]
+     ],
+     "play": 0.377,
+     "win": 0.5611
+    },
+    "Imperial Esports": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "M80",
+       0.0311
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.0301
+      ],
+      [
+       "FlyQuest",
+       0.0296
+      ],
+      [
+       "FaZe Clan",
+       0.0294
+      ]
+     ],
+     "play": 0.392,
+     "win": 0.5288
+    },
+    "Lynn Vision Gaming": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "M80",
+       0.0321
+      ],
+      [
+       "DENDELE CS",
+       0.0317
+      ],
+      [
+       "Wildcard",
+       0.0312
+      ],
+      [
+       "100 Thieves",
+       0.0307
+      ]
+     ],
+     "play": 0.3856,
+     "win": 0.4833
+    },
+    "M80": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0321
+      ],
+      [
+       "Imperial Esports",
+       0.0311
+      ],
+      [
+       "HEROIC",
+       0.0293
+      ],
+      [
+       "Team Liquid",
+       0.0291
+      ]
+     ],
+     "play": 0.3876,
+     "win": 0.5079
+    },
+    "Ninjas in Pyjamas": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Team Liquid",
+       0.0318
+      ],
+      [
+       "100 Thieves",
+       0.0312
+      ],
+      [
+       "FaZe Clan",
+       0.03
+      ],
+      [
+       "DENDELE CS",
+       0.0292
+      ]
+     ],
+     "play": 0.38,
+     "win": 0.5575
+    },
+    "PARIVISION": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "9z Team",
+       0.0272
+      ],
+      [
+       "FaZe Clan",
+       0.027
+      ],
+      [
+       "100 Thieves",
+       0.0262
+      ],
+      [
+       "Team Liquid",
+       0.0256
+      ]
+     ],
+     "play": 0.3296,
+     "win": 0.6565
+    },
+    "Team Liquid": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Ninjas in Pyjamas",
+       0.0318
+      ],
+      [
+       "HEROIC",
+       0.0308
+      ],
+      [
+       "100 Thieves",
+       0.0301
+      ],
+      [
+       "Lynn Vision Gaming",
+       0.03
+      ]
+     ],
+     "play": 0.3902,
+     "win": 0.5024
+    },
+    "Wildcard": {
+     "bo3": 1.0,
+     "opp": [
+      [
+       "Lynn Vision Gaming",
+       0.0312
+      ],
+      [
+       "Ninjas in Pyjamas",
+       0.0288
+      ],
+      [
+       "Chinggis Warriors",
+       0.0286
+      ],
+      [
+       "M80",
+       0.0284
+      ]
+     ],
+     "play": 0.3683,
+     "win": 0.411
+    }
+   }
+  },
+  "sample": {
+   "bits": 2,
+   "classes": [
+    "3-0",
+    "3-1/3-2",
+    "2-3/1-3",
+    "0-3"
+   ],
+   "enc": "XiKW5VUquY1hYa2bNpbKVmaZrTGlp3SJBaWaftBpnmmRonVrtmVjJqYWXrSbJkWnWuLZFnbkmYlmKcXaSRbmm+VJJrmiZcaXVmhr0rcGWaZjYXmmZeCpW+XgWaYTWapbbC1mademJSY5WZrJlaW7BmQlZq8kZZ6epSdUuttiUalRJmn6GlVrslY4Vq5qEmW9RUvapqG1rRaFmtcmculJmSaln5FFhp6eMWlWq5RS25plqQrdNGpXpmYRqd5eZkpywWaZp0VipeuEZaZvoZF+pfppRWJKmPZWlx4ZaleluCZRutoZl6YZnLUGl2qmGYX5peFZLkWmak9ilo1niWeaHRWqW+FWEuW6lR2K2qnBmXmCe2lWZYq0duVSqh2Y5lJnhbVpKybnhZmDVp2aaSXW4rK2GZWV5hmORaStbhaFpa9dZ2iKJVLZuonVpLaKlV2yhWSZ60KmXXqmXatBpIbWtVXmykqFJdpuZZJKn5rmGxVtiTaZciVeplVqOocVod5qQmbpZ0JlutYYnbWmUWG6a1JSrp1BVruaRhXqayph1nlRqJ2bZJ2XokZa6sWgfpWlEZueZlFiae4tYtmWafmYYSZVniuVHqHpFqbmHRmFna5UuSemFtmmS2WTnGpEppduKTblWmKlvZEpm0mdhG+ZZoVktuYVlseqFNq1almidHqSpUn5QZp5uWWlMq00a5aWVpC1q3qh2YXRlYqbWRLqbaqlFT1Tpal4UometaRkm5c2YpnZUypelloWZ7Kg15ZmlNKWuYeluFaVpKx5UuWXKpUqGfbipFVrUtNmarFFmepmtsWGkFVqrxKV25pR4l6pBpWlr2aUynYWpJbtRWKZ7uJlieVhVYruZKVueGCW6eVQaV6rVcZqo2El6tl14ZkqXpZTqGXSpi1VJOrmaSb2hXlQp6mZoRnepGJetTepaRmZe5ZCSWZ9ollwWqvltBmmWWeajBei2ZZfqJViVpGHrpF1qKcZtpyWkVKtnoNZumVYpTaeVpSSr1elqEvRmqeFSV2jamWQl6thUu2pkVqPWoWJXm5SZqY3lcelKpWrXCbh6VkpZlCqXypW+JWRZYva8WUaahWHq2nehGalReJulhi1W6Zhms2WViKlvVJhnrYJV3mqlqRHp0ak2elpmEXrQWnqdpY5kpfRqklbZqSUn1LReaqCdtlaFntZolUkpvpVgep6WMlrWmJlxrbQV6ppGaGe1mUhp3pR5oW6iHVa2oXlUqumeZSTorWcVtmpWkOVZLcqmSRZr262VgbaEpm1ohWdrY5bJpWSWNp2oqfUWV64oWUmpeZHkdHZqvVpIml2imeRtWUtqNYmReoRq+WllUSq+UYarnWlp5dgWWok55lhl47GpGdmYlNanlmeknIVYeuaBaWul7VYGmtRZei6pOFWayRXrZqhZi9lUOXpqVhJepspkteZopmVc7GRnZqhmNuVtZLaGR50makR1ppuZZXrCs1mZkpmIVb6Y1KVq2XpKTllY4a5WWDpp3ZpYk5mQl65lSSt5mBl5tpRlKp7cJVrmmphaR8elWobRGbrlja0WmaQVqp3ZFJp7lLhma2BlemnknZm2FQnrlqR6FuWZWJNrmkpj5WUVzqplbGi1lIm2XqaRWh+JXKp1lCm5pdkXsamlmFovaWFhueWdIWuhkV5q0dZeKpfpaClGXlGq0RmqbdZSpO2ge6ZZRRra1omVlLumGGaX2VGofpZlLHqQmV+qVa0pGuRRm65oUWl61mZw2podNqlUlqGt5JVrayJl3pkonFtWmFYXqtlSTm6patG1FEm2puEZaetJpl05qWwnpVlt4RqwtaWZlmkhn4V4aeaZsKVuVGiW55pJeG2kaWeTgWW6Z5kZk26lmeLYVVCtquFsZatlZOpTm2jmGWboHaV+WYKlZVqJO2WJ1rkoWOldparl1BmY5RulFRqu0r2VJrRFaqeWRrieabtWUhC5tWm1Cp2ZuVoplNItllrJmWtcpK1tmHZJKtlpaOR2ZphteR6pJ0WWRm4mxZlqnwXYqW5VlKrjVmosWcjqtVZEabZa6ZRZs6iGV22h4adpVal5guFlTuaVoFturJXloZiZJ5bgV6m5ZmpxY1WCbW6kt5pSWLWVqy3loSWVKb6YZphFesFdZ6qEtptaVJrZG6iUWnn+mWhFoHlpW5yxmlmZaiVj5UaNeohaWnbWSTpa5lSGr2loWG9UmK5XhZ2pKdhhl26nmHFmpX6kRplqNU68UqVamkkttaVQrdqtJSanVKlGudlthaO2dmSiVFiWr5VqJ0rs0mZpWTkW2p2YK1mSZybWqJVSfoZheq1VqSaH3FilbpWoGeb1USmuhKWnbmWReSrYeZJpynkpnVGp2U6l2GsZk7WkmlKclqdqxRpdlhSfpqVhKpfZGRe6mnFK2Z7lYilWqKR1+lyWlgVYudqpa2ZMWFjma1BZbauUKll+tlxmhqZYF2rhKVea2XKRbp7ZQamZJqN5UKlpecnqWRnhkpZ9kKVmntqehGXRXKa5haxulnlmhl4YtmdSmJVqJ9EpdmupWuFxpy2oZWJVvGpZ+JGZkRlqvZidFraGSmWn6ZVgp/JmFbmpdqkTRGZp5uRpS1ulqFxblTlroYlSpd6YGVvqUnlbGpFaei5qQa1Z2YGWt4pZY55CWXaa3BrWaaFkrdmWJrTpZnRGatSRtaukLlZnhOl1moS1uWaodiVbhJWnm6XY4WmWX5KaHUhpm6JRZnrJHpqXWqWYU9la2xokpGZt0axpZsF6bWpVKGmvVii1dp2YGpbQWeareJhlpegp1leq7BVWlWJhutmFaj5qGNl5ZU5NapSWUr6lGKZvfFGpmZwZuaZlhWovdemFmhS5HmpbQmpW5FGnrkh2Z2plhLpnSln0lq2WIaXOiXmlVJmmTtmlNypkaZ5k5kSW9qYxlmtZ9ikaWHVqjZGpOV6RpepNmiW5Uu2rUpUp2aVLFak4ZuFppdsZvgmZUVhpu7lophdRaWifpWym0mbCZVreaXglpYRql+RaHnp52UkarWUk6YV5JmuJrSmV6VpxLmFWZ7KZWRo+lRxmuplh2q0kZaN5ta5FhqVyGpnkWidnhWW6J6VJYeuUbZLpkVSu5qE1paeoZl50pJVym6GVNpuIWWeeoGWbZ5YmOZboRbdptdYGpo6mFWb4qVKdceGmZY2kaWnhmaxbWZhoZ8llfmiVKnRuqtR1miZ4SWtaSkWexWXq6FCZXqbE2W2apZwadotnFZqpStRrQVqm2cSmWa3l6IZbVeRkqupUmNeLYXZpqVHYepJopvVSUW2ulU2eKpXpEprU7pJZprmxSVFleuKZMVmq3klypZl4ZkrqWTdKdWoYa1SFaa+RxptpsWFp6lgVtpuUZKW+mFVuKvSVq2YktpkdlMmpl5aYGW75YZhbmGh3Wol9aGprbWhJcJpp1ZVItq2msaVNmBpbl5VmLinx6VYqVpkactyNqVmUnUqbpCV6m2EpVuepXCZm1GnSrlRkpm+oGWl9pVsmOZG1qylhVJm+hVotmulqRe0WFObmhZRrpthomV7VC5nmpWhlo9lq4OVTZWitpGmlJ9lktS6gtWZa1XkmrIaqVS3m1bhoSFt2amF5Sl6klY5tnVniaim3JmREVbpupekaGcUaZr2ZXxmiomVsemhcZmnkWKZby12phbWpZgeEbW2pkVqreEk5aZtFmLpbXFhluqCVnnaUZaJ64FZerZZkLp2YRW6myJW6VsHbpZmSXo2mVVqEutkUp26kiWe2YXalTqRKp3lFqnRnl5mGk6RtYathWKZ+Ri25VqMZ1apZWSxq2lhuF4yWdqlxnZqJYSW5eZCZa1rGmGV7lm2BuaexWli0JZ5qVWg6W6QtdZqlFLZrtXIlqZtoOaVYpLZ2dlSF6ptIbVq2tUKWqlE3qWudmJFZNyaZpRjaeYpcZuZ5pEWm6UknZuMaVdqYqfUZhVTqbplJmLtZbdKhlKh3qXkHqZWkUbtqWpZlI9Rka2ukarV0nWp2CZpqclTEqmV7aklSZ+mjRblmQm1a5KRZp9JmXKbkeR5apk21YqXXagpNXGaplnGhqcVO5maVKLa2ZaGSbcYdmem9UmGqWUp25KWlLG2WrkbUqysWWWaGS1nSbbZoZZ16CmWpdshauTJZWTbaWJlhK22sYuWZZQda5q2hVo24lmFemEn2ZqU0pq1QmVra4Vaeh4hlal7kWNmtlbpoF6llaw2JYfmlmOrlYWUZJeulaKYX5lJrXJJJuVulja1aLZlGbJFk5puRqSV65h5kuWGRra1kaW7GWUbktqFJtnm0OVmqYZo5nVWomTtRaSp3mSVrayXjqSVIepldk2bGaZaJVLrZGRau1tyUpppYajXlpHYeumWYXilql0NBZnpemZoyZcUZrl6ZXOpmKpVBb6XkmSeWeeWKJdSxmo2KaWXGthmdpBZ5nqtVxSqVWOaOma15oFWlcirpSnKV0lheasloduZJmTWay7mklVWtoSesxqlWRZrcmb0poVphKpV3km1mtiWUoZvo6WGXedmJZJli5Z4wuZWZmZ1ngphuV0qC9llaspWnJaaU5mcmRpPZmWQ2tql5bZCdZbKGqRymV6VdskqbpbUYqZQ6V4SaWnehJZl7pyKZXaNVitaVsK6ZVSpYnsmlcatGlZeuGlGrXJFUqnup1GZLsFluakdiZWronuJVZBm+mVSdKmblGmTnpvYZlKh8lWak1J5akRm5epZgad6hZU26lkFtqsWpd0qlYHp6ZBbtZqhdYptkWWcqxanYuVZSi1roWUp53arhUZZZgueldKqHWVRj6olSalvldSmo2ua2RSkVeG6ZnaIW9JlWOoWruJVVjma2HZm2GISqZX5FrRZqxF5m6ZGd5SqUdKarZFJ5ukdxZqaJmWXi0SeqXZDllm6Ema3llGU6atRoZp+1ilJm8W2kmZKFWp7ZuGlLZvSWGmFkpl+UYaWvmfKlliG41ZaYXGraWE3qpVhpNbplVco6kZZuthkpkpfoRZat6l0Ua6UxaatqeVjJVlym4mJvlkWTZpjZiWm1TrWaJJ5pIV2ekJlq+U1kalrhlWY7pRuYrVFpjmt0aStWllm2sKGp3pUoaFWn0ppaxdDleamtEnWmtamaEdBlma+WDZap1MZmatqWOlTpGJl2xZWnLpadrgWYcatlpgVtrZGpp2NcGllulQ51qqqlUcbmKXVrJZY2GtnIWatFubWGmWyGZ6FsldqUkmeeobFtamBlbl6nJGVrrVKG5k5OlmZcWtKloXXqZhbJsaZGFap+Vi1k6lSJa3pdyZYptaodSZB2pZ6QWZe6pG26Uaxph2WZntUolcKWa5lskbaqdCldilS2rWRlbS6UntqUlJSmesWotltd4ZkqcGlXqmZSRa+FYWp+mrGdpGRlpyepWKF7dbkhpmN5mZkJnnkWlqilHdnWomTpSaR21tqWHKqU8WZlmFstpWSnnjmVaTKoYdlepZkk3p6RJpbkiWZfqVmDeYVesmaXFSmrrXoUmmRWp0uUmnYublUHqk0VZrqVopaN5c1SmopZfmYhZrReqW2hNlWCZn6amYXJ1mjlk5hpvVKagXmed5VGqImWKb1J1rkpWBn2WpW5Sk6lB6m2VdQqatayeUpWV3oogaVtmv1olhpnhFnph2oaV5id1qhlmSdo5YmVuxnm4YWoWKVt1qUid7RYraWdVCqm9lhSeploWucoFWvZlXRiq5Wkaj2J7GVqdWZGK5XYXoqFpluHqW2lQ5mga15daGoW7Z1hYpR+JqWdileYhS1p5qRZJp7pUnaLVcUqa6TnYlppbiUZ2GJaXsWoZenEZr5WpF2W4oVop3aFm5TppZImX6KRWpfp2lWg+6VGGliYVp+mLWJ5ZZhecoTZdpqkZF6nlacpSsVluotaFdKuQWm2dpSld4qFbKWrYKZXXrZUWjqWuZ0oUGm3lrWkY2plaSnOdmZgZsV4ZumKJbpdZW61hJeUKdqRbOlmi5lpRtnWcaoWhK1p2RFq5uUWGm7haaxdkKWdqdWmhJ+WhhudlKFn2rXpRipXuGYpZbStJZ5rWYGtRZq0lFSrnoGpel5l5BpelmiWzZiVkr5VpKYn5ClerVW4rJlZJNtpmVHrKlBX6maUaGa9si2VqVBml65mTWrhWWSaG+qsVVOB6aVtpWJ2nhhoadbFpa9SpJnSuVhdpSuGJbblpawpVultmYN1JNqliaRaX5hUtmrltToWr6ZQlmNSZZu0aJmXhWqmx1moUbehWY+lpF61KaGNlXqgmdZtkGluW5Z5hpsZEbm5lWhovYUqduWhRamt1JpSeuiRl25VtqKNQWale5kYWbuYaFbbspSbmVho1npluRqF4llanym1Rp4ZrRi1tWKRnpVg5nqKObVmTclWprWdaBqRpSZ652RqR6mFX6hW7JYluBZZuZWkuZOVWiSr2FUr2qWybZkQpW5emgWq3V3glmmVtiRqxaRna5ael6E0uaUZkqZlxvbhSVqZ2Thap2ReiYXZ4mpoWXKZ3bllCpRtG6mJRrZ5rZdkpJkp42lUnWLamFHmulzpJmWRmnpOVZiSbtCl12qURanrpVi9Gp14lqGWUSpr02JWqcUZa26hWOZeoViXnreoJWWnmOhlXYiaW2mNUbma5ZsFtVSiatSehbmZmVI+lbGli6SZZj5iZT2WmZYpNsqVYbeQZlp61pm6DWm1hpHnpyZUhpSpZ9ljobWmqWUfLeoFWZlkpLbZUhmu2ZxmcoWZYb6ZqNUrWbkVivGlxWqlGOdaiVRuq0mZs2WYhetpRGWae5SajnlNpGdpqG2bUmYlHZ6ZVKc6kehXaoLlnVqiGX1mvYmSpWWVIbrIaXZuZR1japnuZFKFOWZuqYlJb3oYZZnkidbZtVKmLaIfmWWVKyemQpp9ZlQppW7pabhR2aGJ22Zdkxq6aVg1mUthbpqiJV3kqVJn2FhbepjtUmmFZbKa1JYmn4WWs5moNVpp4ZWGr2K1XiWZoOZtbV2FirsaVmJFrLWlgpVtuZtKlGnQ2tpWpUlusZl5S0qVaLka2mUS3qWqQl3lbGKXlZWiuwZkq21BWqtW5NGbWpWh1OqaRJ7lkZ0qWtLZWhrltClnluh2SakllH6UqLWdrW2FGrZGYa2UmWa8plS7liVpfKS56pEWXYWS6aTUq2WlWaHLpoq1VNbZxqkRUrm5inlVKuFlLa5ZbbglmFS52oGmeltlxWSrloJnblGmXieaZdmOBml+YldaJmjUuZcpmbRbiYkleepl6WpB2ljhdplYp5sYWXmrF5muFKhYV6ehnqVhydSla5Va6OGFuaZk+ihXZaW15hoGWSbp2W0i5lZuUonFbyaWpMZmbaVrHGmaVag2w+VpaZOSbWmVukobXWZyqEFadnqZBdqblRiqd5VKqTnIVaWvuZmCVsTanplQ1qdpllydoqVRYurZWS2o7FFaeqRea5GVGibp14W5oZWEmremaMXZl12YqK5YlTmoeeJWVJcZuqRhZa+WKWFu5TpW4ZWJa3iVtZqLJPkWZqnZl4GF2bKWq5lhnRiWb0mFYrdpp+FppRFJqlvZbRai+VlgeqXGZajQZZ65pF1msph9RmqpUHtpkGm6eWVhp06ZlKYfpWGUu5GhrWbZlKbyeShpZeS0p5ZpXLGlolXJrmU9Jpm0WoeZhSlq15RlJ6uphGV+pa1mkNpp4Z0pZSWjxGnnmYZpsWeBemaW0ZK2W5Wsm1KUoXZula7CWZJWtpLdRJtqpFka+bQamtZomhVt2LdhaZBpnWuUqnFbuW2RoaGZZrNVpGtOqUWethGGaW7eRaR6q3RWkqa1h0pFpHWrtWVqgup1kcaYzZlpkWom2ehdYluVqFa7NlSRuqWrhWHSWiX5laRazqGcVbqXoeJWqHhlXpGYVruNlaWo2JLnaVNmLlmUWOa2quklFfJalHmVkRqu2WUYq+haXW4W6WMlhXil2qUXSqn1S2qYWYkntmLZ5SWaqVdjBUbluplSyl6FS7plphVJ6vblakJoVbktsaqV0bRqVtoaZJJfpW3qZDahXahgplZ+eE5aZZWhps5RSWtuq7lGWHFalOaZSXK5kzmpWZQ1qaeWoVrG5CVpfqFOaWbpdGmHkbGdaoRp1uaZFJeuqWlexgSdarlsWeUamW2uQZFtqSnmcWlOkc5maaWlkr0Vamix9UqSeZZprtQkuSWZ5JW7JaSYZ2eVK61pJFWzqlZEnuaZeCZtlJjnlpUpyemQXabalWguuWRZS6eUeatJmYkWetZK9aSn6pFRpZIWre1kZY61mRqY/UhmZpVop2OmYWxuZXSyWpUlnqj2aQ2ZlBaqX6bajJVViKV7tYqFeYaJll7saeJVpcRpm6ltuEZhYV5ukn0mWpRqFtuVCZbupU0aeqqNZxWpacVjlZgm+kk3apWpFF6eqaU5h2Z2mB2lSa6xWaQXmtEZ+qlWYlk7lGbOWpVZOqOtORaWqd0kpahU56ZKUWmexGWmetZSapzIZb5ZlJ6XGqV0pi5ljFZ6mWh2ieRhm5blTmxqWF1jqmEWdarhvVmYnSlh5rtBlpaUGman8cmlmmpNZHaUqZbTmSmdo1oVyXqaW1DppVJrnJWiJn2mulRS5aSZh8Vkapv0WGnpoZhuXak9YpWRqZhn9hypWljpGV6oNZZepeiXFo5SZrlKankV1cjWqZneqRGkpWk9llk4bqF0q1mpZbYsYViu5WfpZRKlmGNbmRmJ2u1dKkaUrZcaqVhYa8RZq9miNWWm6d0habWmhG5lFK16qVGZuwGVqbeZa2KR2KVazaYZdqTsFZpuSaRea1lqeSxUnJtppWQZq+Z4JaXkKVmt5b1mJjFJZprlTqXhlOlnJpJYqW3F4apWxnZ6hmr2ZQl2XaoUm9KSaXk2FlqYVetqBVpxq6h2mR2a1psYWYhlu1W6nJkVKKd6ZmI1meGWeTpYmfZYqJmHbVaseRpRaSm+VCluWuZ0JWupZGbbGJZaxvUemlipLKVbZUhn5qkpG2dV0iWq1Uq61JUsalrUmKe1lNipnakplb0bh2JadUmha6EtZ6ZoZTZp2pVYOtrYtUakXFa6uYVKelWGnayUehZqzaF5qVFoam3pndFqKQZmW9CWu5WlSKel86WZiUZJtatQ2dWqhdmuYbSdJWqW2IlrZlTmpyGZGrXxmFqWxa+YWZaoJnX1YiWtmZxpo1apZDt1pNkahl6eSZTluloRWLlulZh6GuRUpvaDqWVa1YFuq0KZZp3FpVqzqWRZj5UYlvqTpaUuV9kUqoZRtqt1tJlKmS2Y5mlReJrlKSflqHVmLlukcpWGSae1mklOdqBVrnaalBt2mak2LVWIWa+ZHklrmlCndpR5K1qD5lZqZYk2baK5dRmV55YKkfpkqVkoWetGdXqJqVaHthnlJibhJWmnxlj2WrnmhRatSZG2hGldq6oRXWrOWXKaWBqaddSGrV6daLVKoXoXlpFerJaFbrRppWltwpVYNq6WTWp6ORlSq2XkJabFm7pkQpZ2melNopXJZnpco1RuZqRZKXrScbWmnahqxVitm5FFpfqkV50oZqJppRflgpedlBu6pWalY7FlUYmu1aQvaaV6bhSIablbVI16paekdWKYPqVZmZhZi9hpK7VVjdqpGaUluN2YpK1UGbnatUmnKkVxp2qpnW4RjWhraVnWSypWQ5W6kRWq+YTqa2VG25UmkaRabt3YYaaUXKeaoXmaZxCZ62loF9WplSW4uYlVK7amXGZjoi1qVd6Ulo5aXRNqkZhqbdGFbm6FmLtaYWFqneiVLp1Z2KWjVGhrnlWpHpjoeWcpVYml+LVkYq2ZEmW7naViHq2WBWriRrVm9OpZFpaY3ZoYWPplqWRah8lpUrbZjnlko6VtJZapkH5lrRoW1SGqduXWGhrqt1FoVF6iWtpW4h5MWWprZXhtiZWsWrJp2ZgeZb6VoGVYO6WlZSku1k2asalQWa7I5atZYakWe0mSaVvmfJkWkVaGusRVqvmJaL5ZVat1iLFyWZqBmWlvhrKp1VmhGr1cGabWkp6bZFIWZnuZorXJZpZOS3WKRWruJFrlQVW7qYnNpmWVjemShF6rVphak2tYhW+pSbXhqUWcZbqJWSpe4SVr6VplHniZZitS5s1pJaNcmZaZNZJui3kaWklYtZ6mK5R5aWxpF4ktZpegqXtVovRZpZVGq+J6WGVOnJanUqZ+JUmZylSax2hltpVqibxRmbl6L6lglUUV66aULbWmpal5QvGdiVqRaa4bRVi1q6aGZWzNYXZqpHaSXqVp6Hh0maYZ6WUnTpyRqadRVSuq1eCpWsVWt6oUeKadpU2i5amUfpJZeWIuWG05mbJ2mFplomcl6a1yYVSY9ZqpgbV5pHUmm4VGqbbldeJqNahkW5CmVa+pRnp5HZQnmo5kVnqoWHdpnnZiRqUxpWulZS5jpmVKHslkedqVZi4tsGpZrVgnumV0SmaW+YVJtpmWSnjZuHZSl5Roq2lFOpbxWao2R1Y6paFYa7WnayWFpSWo9ZM1WaqanUJntatYpREZZq7ZrRJm96lhKVZpyacSTbplmVybhpWqX4Y1WBbqq9ihZVZg7aZQWqflmVhk+rSkVmrEtmmteTipWVS1Nqa1pJkbldukkoHp5mZViKXnlipcWtYU6l6RpWs6WZa1I6Bl56WqpHUZ1ekmSsmoZ1nFZLW6oekVmtWhpG7RGa6XnVmIatZuspRdbSUqtmhReq1Z4WooteFWia2xVqbFJWrBnWuZlRkmq+HabRmqBZu1WZplC9KVtnoqkTZ1iGm3WnFWapy9aVKiWloFbtRWLqnVJbHqnmWqDVKYZebW6eKFRF5uWqWgdlrU7SZqWFbrhbJNmml5mhWG1aGjWtiYZnb8WpJaZJSXq1mWkj21iUZ6la0iZ6JpbFneWGJrVyhpa2VpWIvpjGZ1lNl6Jp1loithpWXOicdlaobWJWuFSbam2lB2m6VIpl+Z3CZqaUZ7ZJyklWrVqcZOlSXkrrZlBqnkbSelqdnZGhkYvVqm5XZIvapWRJmjWYbFkWpu5pxtGk6l5ZJ2aBpduJmnYVFYtuptFWqTsVpo2kmmt0lpXRnKpGNnWqaF2a0kGa2XqdlnGJG6eYlYpeY2RulbWiSdZibemRSbptOlWLEtWaakaSb1lGybaamaFxnN5qRaWpE6XaCp1l2ljKlW6WZ1LilFoduVmC6XlXpqEuhp5V4WZWK+Caxla2xUplullSh7tKWmnFjZF5qtVKFrpTJuVpBpZunl6YUnpJ6ldJiltxmiWFeraVVijvWomcWacGZaxWmYvaWROatYq1F6YVidauYdS6ZR5p1qFYl0rqZepFOa2LGWZU6SZ6jpR5WtWGsWpidRbqPJVlqCWmVu2LRtmlYeaGtltYkelajXmhlodo5oZrXYRqS5eV5pI2WkXKVrllCmn6WRbmyUYWeq2WoO5UFpt5aZHWh6pZyXKkbp5RadoVK2iF9WpoSZtqXTkbaZpqFVjsRZ56mZaWkO2VCb6ZJdJnqWJG3ml2Khna1qEWbGaaFb2lRq055EpmtWVq6E/GWlahgZeepmWQab1akkp80VtqaGKXZp5YRpfqWUhbr1uRZotFjZapEltq2X6RmJrWlyJkWpZJ+KWjV2mWWCp+draElKaWVjyWR2ulSUarblXbomJ2iUp2CVa5nkFZeroZklb6G0rlZWWoXo3mlgmfa5JJlUSWfqkXkaqcW5Wp4WYaR+tJZOlpQmemtKaebVGWlaOxXhJmrrSGVpxK1aadmhei1RpbacmRGnpsZmtWyEZbtpsVyZpoWYqXtmdSrFibWZHpW1Ko2SWSl+ppWbSOlUqH5mpdMmUkWtq1mIdm2hWvSaUWteikGZtemd2ZCpoSlnpe0tmlSVGKWvqQ2lltloZOnlZK2G7MlmlnRpbqFRpTrlnblmQolqFuXhXq2SZGZuHahpdpTllgWu0K22aVWiek5WaHRrllG+qSZYWG+KbWa0SeRpWuFJan2GSZ+ZhXhbppVytKmVoqJd8U2ppmlsUrWgVXeqlWWrC5mmM2WpVKUviS1ma14dpKZWliO5blGWjYmJZb2GrRWa1JhWq+RdpeoadmbIWG46lVZnJG6l2bGYlJG6emXuWiFnqdRkmqFHm2l5m5EYZbUuhWZ6bJlpag9YtWkbkVq8Wph60ZmkJma11eGnhpRS6lutrVIWkaVtLpnpUobtRlpuNpWZKxZokfalaFpj2JlymcUqZbnW9oYWiZYn2YdsmlmGaHmW6GpTZ2FtFqn9GSlmhUlqeuRh6nl5lmYJ6cllYshlfZqlZCpe5HXmhpnaYRrVfGKmmShWtuJoWV7lXaqxCWn5ZhEmZ6nY6GdZpZUk+pUKlvpUauUehZ5oW7WSlG6lGvSpVlisp0KVudpolNl6Qlq7VaSVx5qE5aeZiGnWW4ypadZFlasbqYV+WJ16IlaknGeWtWkYtqcFeqlQ6VprWSxaW5rkcZpZWbCelVmgr5UZmqPVonYepiFW3phVu5KxZYpehpFa+Zh0lq2lZZvKPUqWJlGRvWqlteaCUhmeWujoV6VgbWnZmWelsKZWrTYQpXabqWFqF8mlF2uCVbrWmlxha6lpyxlR6FWq6ZWDW6WNOWa5nZgWhlhZq+CVtW6m16ZYFSW4a6VchbqQaa5bfWRmSpWtsmhl5HlKkapnlwYpZZvEpXbpmaGJXuUo5XmUuWWo1Vhqi8nZNam5KVLlpRae5iIWV26llBmu1aWxqNZmHayBZapfmU1TqrmZpkNVWayynCl2alkFetqZCaX5omcpdZJaek2tZJGnkYpnp2lcp5JUZXKulhlyrmRtOWmKlWXrOalNGmXVKGrJZasbUaJl+mkl2tkZUeaOlaiuR3RqUanVmKnHhRnmeqlJZm8SiV2m1bxZiqleCadUaNaeuYmHlZUKmbtsbGZpZGknaehpcaXtWuJlJG2Gl4TZpatVOOpZsmtmUZglubZRqWZO6URaa+2cYlm2Sk5ljWaYtZdYqJtV1LYqoVs1prZFpmsotVNprulSRalhoWfa6bEZY7alFblZ4pkVbbmoHkmm1gTVp2qUWbbqOVGuKXh4llmpnZMadplCm2ZbVKy0aipdRXYnmp1BqrWUUeqrYLVpaelaMVrKbXoZZSRpp/mcqRZJxWeamWh6HZVoKafaWJeS5ybplHJUaZrVKJl66m1xWJFmGb6sVRtqmhc2pZ6YZKXkSWeblpGk62StelGBaXpp9hWi2ZUclrqVjqV4mGnVi6JN5WpmdodJliTuWaVt1gqB1nqlrVGnSrgl1qZVinY5ihVlr5FOmWuFalvGtZhdopWpSS76aeVJKH2lZJB5p6WSpGln1GqWL3VYluKVubKFpCaZ9YJp9WaxbWaYl4mktYVSap+UaSta2UX4qaYx6VmZoFeehFa6Z5pUeJ6Fian2aUatbGVlSPqQqX5Zm1SS6YWheemcpabFlFjuqWhtVpjUaiVuxYm2Z4mUaW7YlGm2xqllT4GlZreRaabLdUNqlrUUpqttWFNqllifia0VlrimpbtFOV6haGT0mlmdSVKq2dZsKlBZqX65SdGapq3hFae2ZIZaGGXa2lC2bmSaWlPdW6CWlmkY3qaIZXeleyYWrWkGlthmO5lF6OlaVqwtWlrZClnWWLXKqdWuFgGlaZ+SGXauZaBVr5hlKnnlm41htagdmlSZrTaliVHrhol1muHjmWZSOaZbUbspaUplrlNlaKHtTRl2mpmJiV7s4llmVZhhu5OYaeZpXJLWptlmBtBZupetltJklRphusJ1eZqVLOlmhFWpruFpZxrGo5Wdmpx2oWXkOVqlaIrVyG7pVlFsp6ZacZpbBWjtWqalYvUtWIpZwaV2nrSbFma0J2WmqWZDbl0dmJqGea0mYSmt1mYkV26eZlCelElfqrVxqYmpFJmb6LVXSqUpNpt0pRlulZnKrR2KJZnuWGFm1agle4Rqd5ppRG3miXliZ4kaZZv+aURpoTZlbqYVk6n0SqV6WpuckVqVeDaGmWdLqFvRmmFpZK9kGWenmgWlbuWaJXjltaZsGGmTnZhttkaVYbaOoVrtKXFoaXmpXlJi8Ram2lTm2il1qiSdZnanUJluJknkmFa+WEtmdq16okVYkdeapF4uVo2pKXWGZLZnhLnWmbWV6iYhvWoVtQmmeYWUWqvGdHWqq2FhZtxpeSmlqh9RsdKmllW9GkqZSOWtnSJ5amlpkkfViRar6VhoW9G9amSJGVfqpQ3lqmZkRnrFnqnGbWhodnXhRqaFprWHoaW1axUJl6uUNpXqlKUWrsWZax6nGF6Wh7KWpVURrp6aplXLBSrdpZlt4ZKSlbo5aYmcbVFbainVuGJpxVuqHYGqXadquRNVlJY+ZoVeponFvpkWiJl7WZVpJujgtVWrlGyWukdaadKQlpb5qF1aaMVqkdrRae2mLp0WFqmVcjmiRmdnqYktZ2CV6W2RmTlq0KVfqaBdl5qcTWZqliXUq5UqUp+Fpqy1URnp6ZkFnuaYVymtlLF5mqlJeh5RZK2bha5hdqlYaF+GmfaFpwXmZpm+lYGmoUle1jl1qh0WpmjMlWablKlN5pUukepYNpblpZWcyqGUtWummT4lZSVnrJleImbpTSl2lFiba6ZLHZmvYmFpaYyVpcWlrlsGWHp5iY+mZWtm5ElGpbW0qJUbacVmpt4qJdjVlGqWeNQ2ltq5lZY6BLmlWtRpJ9qhFunabGZWJtdJdqKlRWriwdnlqkl5HamVOJZrpNeqWFhmcuZFqWUu1PhmqU5Y2aZd5SGmqGV3phFJqZ7Y5K5WYKWXaeakZNno1WsmZWErm1WJGrb1ZJqTkF16apRF65qkvFmaVSRar4hWdrpgWWa3mB56VqnwaVa5BlnqeZWMWoJuVmneZKZNpXkmLZSV6nKUrSZp3SSqWdElpa7xpKbWZBrm1lRJ6m5Ulr4llZiGvmR65klkbSnpZhVintEpbqXpNKVenVBq6mkWpGfm2XYYpmQ3mYmVah7XainUlEp6a1UZ65oBWtauXpnpCWRmil9wpWZaxKZl3qFZHarmfaVIpUk6uWkmbdSEm52ZuXJpZgWpdGuKXaG2ViLa5XipV1iRmxqZ2k2VspZko22lhl+iSZmhe1Sk1rmZ6dpgdixVqmRk2XqVpCqX2Ep6WeVKkWvGJaVu1HWirmotFdaVbmCbolzlamJRum1XxmRqmFjpemStJbWFemkrVnmiGem2kcWVNqeoZbhGZ6Elqt1gWWt2pFVqi+Ha6JV1qaUG9FZiuZxmZeKRvlZinbUimmUpN6WoiaddYFWua2hqW1TR5iluUZp2pzJ4ZWmTZGlq0Flm7pikZ+lWljo5RlWa6xlN2qYY5clmlEZ2q4V5JmrlQearYVxaumEZm+lmrXUJlYuSelGkvVq1lIqtZShln5SZtyplcrFalWiWj61dphoZehqF5FJeradhaht0oaZdqeGpHUHmaZbmNWRrqlRHumTWXippFGvmVJpxuniFa2WrUNZmpZE6W5WoOVuSqbZF/pYlhZSsdmpmm3IlWYSlnupYSdeXS0qaYeRbWrSyZZaZqShX1FWurKZyYdmYmGdm5xS5ZqQZlrtWSnZsnZTUqqfSlkpZhasW9akkrVEuZrZVmIueVlUqLthWs2apaVmPJDlnmkVYaunqeWxWOGdSWolpnS2NpKdZkkalu1aFsW6Ym5YtVXhuSpbolFrkoWteZtSbFoV4aa5GaF1rtKXFpomlG3p2FGattEmtqUFeaul41GVqrQlnanKVZymJmW1soObZZmyoV1ppZGuNZOVnKaSpdUrpeepFIGlWr02JdaakZSlu2HiZW6Wltksd6RFqlWqGx6lplC3XCbaWomXpHZ55kYpjGl1aoVYraeptpUHZCafaZGUbumGqZH11jZJamGh3Wpkla6NkFWau2Slhp+ZYWJ7aVatjBbmSl5RbSm65pRSnjWlyWpW2JS6haxWa6X5lIaqdJVLWhuG5Rdq6WSxlK1mZ2JGm5YJWetR0qZrYuJaV5WBebpjVOmauVngpWU1qawS2ZmtKVWk7kbS2WqFpLlnSFma9kKlatdUpcp6kWNptoV1uagpl9JpZmnaBycWqW1WZjS6ZCVarxo2tZZFlLmrJl2cqaGVGntl4uWYhZkae1WW6ygbatFaYecpmWqFtS1l5qUsHmHVqlbNqSkRVbq6pXSSbqRXm6RSG1eqV6JcmmQln5rBZZ5qVanGK4XmYnmGZlrchSb2lpUa56QRtelqVaviWGoZRreFZNmumLWxpVSumlMRpm+WIX6ZZlEaa+aWFZuyiNWmnal0oeVxoeWahtWhm3FoZ2ql0ZS6hGZfqV6Ui5kVluitCeW2ZkkXnaqkRlfqpaCdbVpY6XJ1YsapWeiRm0id6aWlVsJ6Upidm2YlfqQhZdnqKaFVu2U1ipu1lYeiQpaa15aZxObUk1qpRaWib6GSbZciWabX1KcmmZWXiLmFZpzppaGlH1Jn6Gla5YRrhlK1uWmVQ64FlqZ+YGbZrZBpZt7dlSqhZGydaoSlle6T5JqVhFWp67ZBqld9aIWpBZbprdB2qlmVYFqvRqaXNpFrLWaZFSunhaKfZWUWivZnYJlueRaSntbGiWahllyeklpnNkFpeq2YVK22xFZqeuZyRZpGhtpnd0pGpncmhaYmWaRvmlphNwZW9mpgeWlrJmXaY1Em26ZGYW65VSiqd6CWpV9lpi2cgnaeVsWpZNqlYdK2pFS6XhGlqZ9R6OlmZUSe6iZle6RZZIavElq9ZkeXpKZUlYrukaebJZIZXtpVoei5JXGXqhJZ2m6RcmqdUdJeqoVoqdcUlpreZO0pWmJx5qVWYekrqXYHmWaS7Ual5OWJRqL5lZWhmY+KoddWolSad5UzZmrBeqlWXKill5LRuWbUahdqRqUutSVinXpU4ma2xRZrqWayUWthVLariUVuthJWqndmZejkVGXi6uBlqXlCZ9ppkapF54OXWZpjJWWumYmY3SbUmpdRuFraU7FaamNhnalWGol+WKJ2nYWVqPmRo5WeltBam1ZzmKZWoltOdpVKK5h1ol5OabJZhemoVxW26aFQWmm7uWWF6JQla+ZBbmm2yVprGUoZ2doqetFlSRrlttaRJ5pYVPqakYbZm9k5VorUZpLmVrZIbnRmFrqgV62Wm5KVHrpFTamQna2lilcltrdaGGlrtZIWUfGqWmdkeKZilli9SZFqvVFy2pomNtaWDaZ5pRFm5mtOpnWJVpHOmpHJ2aati2UW5ikbVqSi1nV2yahWlYKV+pmDmeVuJ1pYFVniromUla9mEZ+mSiV55pGhnW5iJWX6VGrRupd0mKZSZ3imluFYbu0VKZqpJZfG2aUkmwaW7lao0Wmd4WlZ6IVGq7VFo3mpUOdapgaV5mtVqN6GlKZOl5hqdbRmgZl7JSXrZlXCqnk5kal2RrHaWhYZqW/aNmSZhmbYZ3arFZKxYl1qVWGiu2ah7UmlkZkvVqmJx5Jhm51mVfiKaWeJxkGZrbYtU1pqVSW46lGita3BmrWW5aWkTkVquF5uhcmlkVGpr1KyZWvCtllaRmS2a1Sna2hhZYtrUZKfmlBa6Z7FdqGag6dpVkXktmqQdtpaVHaKnkSWt6kWGabeFbnkapEvpWlRZumOJi2ldlJ6tKVRlnjq5WJUrsWSmXp5iWcmonl4lVBabukWUbqbmWRhu615mEYWZuFuqyGWXVphJa8lVq6xSWTqW2ZGxrYWmtxp6mV4ZOnJlWhlSKuXqdadJJlp6UMZXqS2Zab1ghaxm1r2kJaltlFbihGZnnpYYZtumFiafVFiemtZ5J4mFaZJ61xcqaalUq0eHqFZa5hWjXpXJkpu3WqhSdWqkS1SWHq5cmRlqyZZ0epBmeqd2ZFKp4Z6XFoZpodeUaFm7taYiWemhKX1RZLdqkceqWZtJkaeWHmrhdlSnphRJpvmlRul6NammxR4lYemUrJmnRpJpbfFYZtqpZnkybZhY5ZVqmTykZTZulmifYYYlWreRJqt5XWmoJ1CnZ2mmaYS9SWSnp2ZxbkpJJZ5tkWkaueZUKn5WCVb6h1WqJsWkbW6kdJprSnnmSVt6ZJYFi2uleaUJ5YlZJnuGWGafpJnFbqhrV1olTaY5thUatptJ0amklXoa2KV6FtltkTqhapc1tE2maZSJpbn4mpWR8VLaaZZakcutqTUaZZUaj6V0aKthZWSu2rRU6ml1shaaG0XaqVLV6iUxrWaBdalrhaWavRDZl5qV2LSalXmpiN4kleaKFbmZ2dyiZmUJZr5Y2Rtphae2WJxhtZqKVWa8mZhaN61lYJ6GpjlW5RiW+ZhJa3mVS4apzZtmmFYZNauOZqZNdVJbqJUY2auZaJrTVDmZau5W4hZoRn5aVaTnkobqOlVc2aGlpZYrR5q2UdoVhHq5pXSuRqXSpRrUZeauITaWnbJJlbaV6hdopaRbjlrZImXRuKlbYvlalFE5pa5VOG2mqQpXbaVVKi7ZyFprWJSbenFU2pqEbeZmkSVnqsneKVaYXZo5uSFrpVWhKXuEvaZllb2GobZxqWhmGmn0VClmm+tFoVrWaZYj5S3oaWgVtulpRnJtmSFqW/CZaZtVYiq1ym2TlaVNk6ayWZYm9lSZOpwplWuBpZb5maCu1VZYPmmVKzpWoVppNvGYrpVkbVmoyal50YVqmlzmaDZZ5XWbgqRYW6bYeJZnma0ha1iFnabuRbGliWl2G5lSaJ7lpShfmehkWu0Jl5muZNYZqlidlzWE1mqluiVk16ZkejhpS2lUmXYrrFXlipGptcplFNmupVawptluBea9WShapJ0XappYGW7NmLVqVJu6VLkmGdmxqUpl6L1pFYeZcpakSuXpeUmFeqYdYbmhdemSlGitdoyZp1mqSUvVmElma+msU1m0mdpSpUapPlrxZloeFWqk1Vims6jZGpd5p2kkcUlrlpk2l6GWJWejtpFmKdVKFu6xKWtlpWh3Sp4hZulYWtobSFlvmaoJnW1KFrpdYFpvlZCZpX6FpXarHxSlaqlIaWfmbYVjsYnWabGVrhakFXrqdVqcSplJjZudrCaWWFFuulWpYJ7oeFWp4eYuVY3YZpaYpNZemRxqp1GJbmnW+GJpeaaULWaaRl8p4FZa7SWanSkkn5ZIVa+lqmR+ZSaYNVrmWWK07FlKdoGZ7mlSGfqVkli9ZqkJW1ukObZZltl6EqWiXlyFaLZrVKWrWxlZ6LJYpddKuMmWlmmVSsnZpaB9kR6p1qxVm6JZJGlr1JmWy6dp6FkLWGlblkiXerQbqZlNWalspZx0qbq1RoWB5qdpUlmF6tQZq9m1aa5CbNlZKlR2sapqRid1hG3WqlhYa1uRliavaTlZrRtZtGoVjZmoxJ2plulpBntXgbaWlST2qYSpZlvRlOq1rVxWKqXbSkm2rEZZhaR6aemRNqd4uaWRXZ1qaCEqV2bthqZ0WtU5mKiReZ2XJmLZmkRmb5Uqsl5ULpVq9VxmiqVSbjpRsWqZ13ZoinGFnqlaSbZxmRpJa8ZZrFuJlKVuxTambl1tqgWJmXTmlJiWe6UaRerZeWGK1Yl6axVJob6Z6HpRpJUta4ppdkeUfSqZlJ2pxqVIZbr56ZpBWeFpidQaW5rmlfWImmCaX1qlULn8oValmyJ5aWh1Wi2FZGbrpWQpuemUZeLFGafalB6nalWrGWjZt2hoZWils0RZrpnglXeqSaxVauk6RaXXJVjqjmhaWcceaWmXGSaudFmRuqTWG1qoedYaWagVbsmZqTdV6ulYFRhnqtR5lq4k9mpSYaVOaeJdWKeYZhvpTSlrVpZHOpmU1JtqmBWnuZWsuWJgpWbW1C9apmKpXU2ltGWLhZl4m4mS1Xq9SWpaEVmpK+WZ6WMmRKXnuKWdJZkYlutVWqwp6FmdJ5WoWk+ViWY+mUpbY7qZVGsURma+iVruZGSlRnrUkatuYGpW15ROaWrV2OSahUtmepYJfapqaXSTXbIlmmlcKtWUkuluaKFnXmlYdotkGXa2pStV6JGJ5bm1FKZrkUWu5qaicWdVqYR7plms0kZpZtjFa2Gp0JWvamaRX2ipjemUVKoeWdJkmZ+ZSWfio2mcmVGvZoWhGXWrhXhpatF6aJtdKiXZuBlZaukpUbn2G0WppoVFvpSkWqfmGnFuYWin2XF2WoaV4mmct1hqFqJhZbeSZeeYk6ZqNVaZOYnppZ0TmhaRb5mclmOJVKZ+nYh1mppkca5kJludrSk1mlyJmZnkUeraZWhy1pHZSp6aBbXqSRlarfSa5RpkuadGaFjblYGlWm+UhbZruY2pWQkpeZ2EWmfpqVaBbthOpnlFa7mRpeulRKXWaS4VOFqpzaRbWqnNlKWkarFtaC2pdXnZJYmKWSZ3uZZLJbVIlbqae5VCiaidbWGXaG5Jmto1ZlS6eTSKV2pSLXmmaNlxWokWZbuV6GpSwWa6V5Qpfam5lSZjpX5khpCtmXpiKll1xWRmvpFdrGqnHSZmuYiVbZJUtarViF3qk15UqqYYWbncrmGVoWk55lDZm2mS9YqVkq15JmpxJeWUWac6qSRel6WlI2bVqaxbFqn5YTaqZFHk6Rlm1ZYKetQZpm+ia5RdjWSm5mRh3malonZOaXlkrGnJdGpyXGpWtTVomqRhrXmkaWG59oWGnbJVqhelyKWbSZZWzqKUpvV6MWlaWGWRq+GdqFnGmaF3oRudpateWSYlCuXaYFape2VIZrtZBqt2VWwp6bU2amSV6ZtClGmTpuRWZqzBandatSkdqZkoZm3UKV26lJJ2erqVXCpZHLlapWSqT3FhlbqSaidW8dhqVqZkXk6FWnoa9gml6VK5lFuKXHplqVUarOqiVR9aFjlrVWrhJ6GZLaXQZrWm2dhmK1Bmu5ZZ1ekKutqVZC0J5VqqSU5eXlGxapaRnY6pW3KUm2VoTrelShmlga12rWkR2rmbZRKo4VVulaEb2o+YlWaZB3pplWg26ZRomp9hmUqd0YqWl+k5HplJLl6VnolyZaZWYh7pHWyWmOonVllFqHrppbEtReo1pZl9poGRSXtqpIXadpJWSm7nZeJhuUWpawkVe6mZWaLsWkW+WJk2dGqtCZVq5hSWevWdaikWiaG3ZRTeqaBpb1agVruZYGeVnqW1Ipbh1TamlLmZK3aBWbaXIl2qYlR+mnSdqhWC1eVqlJkradqGFX6U5Umq1UmKb6ZrEZnaFaF+lHUaroTWlqbrnRFamSlc2pU5hmuWnhbSkfYmWqllWzKlkqV8qRl2rHHplhakZW4uQaX6lma6FZxFGalr5KS1dqZBp+lWlOa5KU2ZsmWU56JZpYUvrFilmdqZEr1pdCVriiV2p01o5ZmIqW2XZMlpW4kVan6k0Wpekam2RuRZta4da6WJJBW6mdhK61WKhW51mZg1eqVUkq7kni5Vqd6ZQmiVJnbRuZUumSZh+mbdYSakZSb2lK2TmbXphiWZ6JRbmtRqHmFlJrtZCWX6uFVhq4hZd5qknmV4iWhafmQltrlBbmpl6WWGPaZkcl6pfKRZkWk5epVYqtspGbRp5JltYuVZobjm2GRa2WhaTtSZOluVFoa62EtnaYm1GpbSRfmplWKheuZZRKvIeZWrVGY5qeqxSZ1c1iZapgV6WtQlZqvVFJq7ilSfWqVWKL2FreUapE7WmmZZ5uEaVKYfh41qmV3qFSmFqatcTVmpxpXZqykZRro2Y0llumW1qGHUKW2a5q10WLkpRulGrOZVpZUnivlWpoxoW8VqZaxeGlSGp1rpdWKJyY1lqeN5plYoeVaYxWS5m6g6XllE2m5liJmXlsZia12pkStl6RXJ6ZhFppvl8lmYl7oFqVhku2WUWWsrmpGeTaSFa52UmacelxGmnrIdVpqxqFmdpUbi5lZg9maagW2WyW20ZpjhdmmUhrnlnSlkuZK5GZnZWBq27xhlmknp5SZFaGZr9IXaaaykW1pnSJlblhUqbvkk1pamkl4eWkF1q5Embm5aiXY1ll5Cp62ptQZV4KWelW4pYuBWqV+iZXh6ZIrZ1laN5Sph0atlpF5nGqV2LRqVKpeS+itUZYOadZmWsZ6JRpWpcuKW7SVJmeSnelkSZ6UJZp7VGS+mlW2GqNCdm2pWgba5U1i5qUWmNlrNJWXqoUlueZlYY+aZZhrcuWVYqOFUqn5luLYVoSV3qlGauS1lYKlew+ZmaVRitZ6WE2npliSWb5JYnluhXodagmpnldmQWav1JGbpuWSitVQmtptC1m6VqaU5NZuodZGIqVm9QWlvWoZhpm95nRaYpVjFq4VqZ0rmXdKpEdluaKVuJTmKWelLSVKW3pFrhbapubVhJYWYn5Em1aumZFqT1YqXpNSpGnn6tZCVomNmWeFmWifVZki62wllauUopdeW2daoFGm7SbxZpYmVpkay61SaNlkVKqfmZdK5JJzZZqplE1umWCeW0Gm1a7bkhWahleY5kZlpLtZYJm7mYHZbpUhp55YsaZtshmWXnomnFmK5XVKmlBdugZmtnaVkm0uVkYuemKWjl0lFueaoXaJ1mlInXp2LFZqeTZWilGieuWhXp5hKl3YWpLWpHmFaJl+pbSZLa2UkZ6xVo1qpRHl6mbUxqZhbVq4QWWmr6al2XBUYWrrVYFqr5OiXlm5FhmbSWayW3GinZlm0Sab1bSYahZWuKdRuFmuVqSWLzVlqykGpWWvxaiVrReFlroaVqnHdSKrlRsnpWlhpah9UrmFayZo1rVHaamHVaicm0cl2apQZaubXGGbpmRY5bpcWUqrFpKW3nGhnpalGeF6YWFup9ZhqOWlx5kmVanpMiWkn2kVtq1KlylRulkFp7phpdS6mJX6RpzZpYZVp4KtWiaWxyWfWKajSWZ2YWSm25pV4SumVLhbGtuRaeeVCamYVLp5a1aCXhKpmV+0GdZqa2TSZk5rZGlCWfZqXqRljhil2rUZSuV6ZqFWyxql1K2WWehyV2o4WqY2daQRaedqRo1pa2XpG4mVtEua5WInlmamhR+pdYRuBpaZvV5KljZ1aslKYFWutidRbmoeNalakuWYeVRhrnpHZqYnFnekahZd5Kpie0ZplhSZu10a0qYR1ql6pmNcmWVm4JsXqJaXpsF2aWZWuC1mOZXKpWonU4Yle5m2FSW6lQmeuV1pkuLmNpZkWtqnBaXSJZ5nkmhexLaVmrlFmidpS5K1ktZulJeQpaemjtWR5mxZiSS16WlhJtmnhSWl67Yh2aVFFunqlGS2nlqVqxPSZY2mYkbWtiFnWepXaQ6phlHmmxtWqZMeZeUqFxXaqgal1tpyZaxmtuUYaZLxmWkmtsZlVKG3pjWaXGqVJq3kpNJZual22FJWYnobmZGnG2tWjFp2tZpgkOZabWWmnThUo9WqXLaaYSmVxa554lilibxlaWFjXapqlx5Sk3aWYpmgaX1RupoXJmbZtMGVmpuVmJ06qUlls4RW16qSVK7lk3kqZWlGN6YWZt5KFlGtrmZGpy0Ym6l1lhHatkKVtm5pYekbIZZb5lElpq9Zt6iUkZ2Ga1qmwtXR5ZkqZmSa01ZhbK5WoGlvZWn0ilWkmK8WoVnuUmbeJlTjqlaZhtm0UlK5bqSZHblhmGebUWLWuphF9mqgpbdlWGhWr1K2plxklGerlUayeqB1mZuZQZrtcbZqYaF4XmkUttaafZaKGUFZ7mphZac6lWCZ62dMpWqR4p5ZUGW7qaVthnJWLVuoUK6ltdOkZmbksmVmElWqt0VluKt2Roa5pJSWnzTpVqYWpvWGUrSXqYUrpdlqpVhzEVmqe0WHpeocpqZdwmWanVeKnWhQpZrelJSenqeblJRSY1qtlqNUuZCWW26ZbbBa5a0WoaVGHa6gdpnZhWbZsp5mlIcdhrWaFaGa58mpG1Zrl0kaFtdKmlGlqPlpHtaGZGL6VqdhxamzhVqlZKZxblLxWqZmYR65KPVaWhFmrtmRYtrWtlaRuJGhnblSluRuFWWrOlaQtp5nFpGrNNaWapZSlj4mp45VFpbqNZZm7CWVWmDuWZo5bFJyml6RZanLaUiZ9pmHmXhspVGrVVKOq6WF+iUlaWuxWhNqnYqxZZ1CZmn2WWJ4a+CmZV5JZvJmVCaueYVutlhRekmu1LKWpVpR2qxWZI7mVqJK9YZ16FplROa6JmbV4lm1yYpmVyOaxal0pmVmYs5wqWW2l2KknWFh9mpZhxp6JXXkqpZYunFaRYn6pRTWrgaa9WaVZCm7ImXuZUHltappNK1akVcpuon6lUYVo6WtSS5taVWotYtplYvGaFbJrWZkSm/QVWq6lyXUqlZqY8ZOcpaZlTlKm1JW2jqmlYHenoVZKyS3VqZNZraGhJmntUh21moTqdWmT1akaoGp1eYF5Zp6hYWt2lqVki9XkJarYfRmmqZkZ8ZkhZ6tqFinV2llbLKmdYxaEpuZ2WWyZJ5WKbbJJZSbbhZ5meIRp21qWYpTm2mZnGPHaaklRaab5BKZm+UGZWbrQZpbeullkrQmYZbtUuaYbZSh5a1YmdGrlF3hqjaVipcqhdZtKWRetoRpW7ktFeaaVWCubrbhmFZC2mZbVqIdrcZkrlZK0npZYpdOaUp2WNpVIrXqGZJpfnaUjmZVJOqnW5NKlqRUpu2UxpW6UWGeqyha1XpSNrWaGjXapRWa0raW4eZklFGmuyJp2dZmE5taYZY5nqKlVHuGmFa3ZvlFKlrelJJiZS+loTWWp2a3mgUFpln656VlClRm5ui7SmFWc5aJlgWrVrmylZ4Wkah1emgV5m6kcpnlpXOJmUGlqn0q1VasnRKlnujUVqllKenStJFZq6Gl9Fphka5eQlutpVYnqcZBpr1aWU2rYmKHWbYRdrmaVSrZjhzlmWpRS5bqRXmmi1WRiu4mS6W1haX2pEK2V6Zlk4atVdK6JhWWubKWhRa+d5qYFmSo21kh2m1mdYWGq4GV3pqB1alucYqelcXiVmqJa1HpKq3WVEUXtqpnehRqueFhWomdeWKbZakHGpG7ZVJF6q1bblhiLqHVmVZxqKcnpdiZ6aWBbVZmYO5lu4ZYWJaiXxmk2Zt1cqoWI6WZW5b2lCaldkrGZaSHrRKVq3mfWWEqGaVbOiTXWpqYVrLZpFqNW5Gph3lga6ldNa6FpYZpdGtgltXqleWJK1Z2m6BU6LVqlilhflCaaeditsZl5bZmQhZl6HpQqZm3XWqRypbWWLKVUJ6rmUaac6G5GWfU1hmqFqFenhZ0raamwVemUSZt6hialfnEaadmpLG5VlpJNmtUdoqbtJYW5hHlnapWZypsZmGR63W6SoWB1a1qYbldikcldqqUUZ7qkaWls9Eap6WZq9hUpaPhWTmVaKdmYFp+RSW2uqRUa61EpdtqFZibepJ5laOIVbrWaaGWT1VC6boZlrGbVKZS7pZBqX5nZJ2iKZaX5FGxnaqq4RWdnaXEmmrV0SpY5bGmmW2FsqdyWGl5oZG21hkql2WWmLxlglpvpWGhn+GkmbW1YtYm1iZhpzFrmlmkZ9pGsJWXmoR7mWloZY7ZVipc6YnhmW1Qqa1t4aRdatWTqGlXoFqnORmZp6RhnuX1ZSKamUmZO5lmwbaZFpeLVWCrekHmdaoVpN5qRmN6pYJdqeXZkKW2iNtmZZYkr1aSZbWsYXukmZVgna5mJkenYVKafqFUrWthnqyVpWTKXpZgbW6RWHratBptlgnllatVKmOexpVuJnZaSGtKZNZ6cZGapxcppl6ZoUl+QZ+mpaGUWrdmeIadWtiGZ1vYmSZRpjulhaKdZ6bhuFUWuWbJUKnemViGpneWReh6EW6XapqXhF5RlpzqSdWpKxpSlfp5kFeqUWnJq2aDtWlxolpbcWeqYacqVWMlJu2WlSKa9ZfEplojpW1aWmYJe+LlmSUVYu2aUGmae9RkW6pS4Zdqh6Flp0Rna6ZX2amgWyGZnptjlGmFYZ7mWNWqSwaptXm3magVR2S2mlFmqj2l5ZgeEZWtq5RinbmVpwWuyV5paFalJO6SZc2mkaPWWmRqYW9FK61mdYZOmlCm7WlrkRluxWWao5GbpxlZiJW+ZeBqdmJR3mpQZp3qJbFpaxk6adlritlRJVqH2lVqgfqR5mSnUhXaq0qV2saZBannQmfalptGmXhnRspaYZlPmpW4uUmWYJneqWZFy5PhZplUaY6eanInWQZqWl+idUmnWWDqdlbh2GpmEXm6dbmEqVZgpfqQVtar5GStZrlKRXpNLlmpJUattqln1gZZVvIqZuhSl1O0mpZSZajt0ZatSrImWVtqVJ7JFXOmaiVlynq1oUWu5LFpWoZltYuZWuDlZS2tpMlha1oWG66VVqTlsoalnhdVGqPa5qaDVdlkqHlaYpH2ZtKZJ1lj5KZic6Vm5bSUqWIllucltlsmTabklhSvVqnQrpZlaQWW+hmhnm2GepRbliHZ2uGXaKWbZh0ap6eUUmZy1miZYe2YS6YdlpmkNXqUkm25kZy6lamQlXtRcqdqYVvlolJoZeuq1ZEtoZXsaV+VpKIo5WtlVCWb6hUm2qdWFp+iFJmbtkXWmLqE9qZWpdaJbFbloieWth2J1WQumpoV7KVBpZ62UUWqryLlpleniY1lFqTZbkaadTqnZJhbtR6JpYalrxWFdqWjYWGa7VdbEqpDlral4ZZuGUpflGo=",
+   "k": 5000,
+   "order": [
+    "Ninjas in Pyjamas",
+    "PARIVISION",
+    "HEROIC",
+    "FaZe Clan",
+    "Team Liquid",
+    "Eternal Fire",
+    "100 Thieves",
+    "9z Team",
+    "M80",
+    "DENDELE CS",
+    "Imperial Esports",
+    "Wildcard",
+    "BC.Game Esports",
+    "FlyQuest",
+    "Chinggis Warriors",
+    "Lynn Vision Gaming"
+   ]
+  },
+  "teams": {
+   "100 Thieves": {
+    "adv": 0.4237,
+    "l": 2.2235,
+    "rec": {
+     "0-3": 0.1344,
+     "1-3": 0.2186,
+     "2-3": 0.2233,
+     "3-0": 0.0974,
+     "3-1": 0.158,
+     "3-2": 0.1683
+    },
+    "seed": 7,
+    "w": 1.9362
+   },
+   "9z Team": {
+    "adv": 0.5149,
+    "l": 2.0385,
+    "rec": {
+     "0-3": 0.1105,
+     "1-3": 0.183,
+     "2-3": 0.1916,
+     "3-0": 0.125,
+     "3-1": 0.1965,
+     "3-2": 0.1934
+    },
+    "seed": 8,
+    "w": 2.1109
+   },
+   "BC.Game Esports": {
+    "adv": 0.3059,
+    "l": 2.467,
+    "rec": {
+     "0-3": 0.2146,
+     "1-3": 0.2561,
+     "2-3": 0.2235,
+     "3-0": 0.0537,
+     "3-1": 0.1197,
+     "3-2": 0.1325
+    },
+    "seed": 13,
+    "w": 1.6205
+   },
+   "Chinggis Warriors": {
+    "adv": 0.3447,
+    "l": 2.3902,
+    "rec": {
+     "0-3": 0.1862,
+     "1-3": 0.2492,
+     "2-3": 0.2198,
+     "3-0": 0.0692,
+     "3-1": 0.1268,
+     "3-2": 0.1487
+    },
+    "seed": 15,
+    "w": 1.723
+   },
+   "DENDELE CS": {
+    "adv": 0.436,
+    "l": 2.2287,
+    "rec": {
+     "0-3": 0.1537,
+     "1-3": 0.2116,
+     "2-3": 0.1987,
+     "3-0": 0.0859,
+     "3-1": 0.1633,
+     "3-2": 0.1867
+    },
+    "seed": 10,
+    "w": 1.917
+   },
+   "Eternal Fire": {
+    "adv": 0.7253,
+    "l": 1.5389,
+    "rec": {
+     "0-3": 0.0488,
+     "1-3": 0.1021,
+     "2-3": 0.1239,
+     "3-0": 0.2339,
+     "3-1": 0.2681,
+     "3-2": 0.2233
+    },
+    "seed": 6,
+    "w": 2.5257
+   },
+   "FaZe Clan": {
+    "adv": 0.5789,
+    "l": 1.889,
+    "rec": {
+     "0-3": 0.0809,
+     "1-3": 0.1588,
+     "2-3": 0.1815,
+     "3-0": 0.1578,
+     "3-1": 0.2165,
+     "3-2": 0.2047
+    },
+    "seed": 4,
+    "w": 2.2585
+   },
+   "FlyQuest": {
+    "adv": 0.3699,
+    "l": 2.3594,
+    "rec": {
+     "0-3": 0.189,
+     "1-3": 0.2359,
+     "2-3": 0.2052,
+     "3-0": 0.0656,
+     "3-1": 0.1395,
+     "3-2": 0.1648
+    },
+    "seed": 14,
+    "w": 1.7559
+   },
+   "HEROIC": {
+    "adv": 0.6093,
+    "l": 1.8307,
+    "rec": {
+     "0-3": 0.0784,
+     "1-3": 0.1469,
+     "2-3": 0.1655,
+     "3-0": 0.1623,
+     "3-1": 0.2355,
+     "3-2": 0.2115
+    },
+    "seed": 3,
+    "w": 2.3056
+   },
+   "Imperial Esports": {
+    "adv": 0.5205,
+    "l": 2.0454,
+    "rec": {
+     "0-3": 0.1154,
+     "1-3": 0.1794,
+     "2-3": 0.1847,
+     "3-0": 0.1208,
+     "3-1": 0.1925,
+     "3-2": 0.2072
+    },
+    "seed": 11,
+    "w": 2.1104
+   },
+   "Lynn Vision Gaming": {
+    "adv": 0.4286,
+    "l": 2.2418,
+    "rec": {
+     "0-3": 0.1562,
+     "1-3": 0.216,
+     "2-3": 0.1993,
+     "3-0": 0.0872,
+     "3-1": 0.1551,
+     "3-2": 0.1863
+    },
+    "seed": 16,
+    "w": 1.9004
+   },
+   "M80": {
+    "adv": 0.5127,
+    "l": 2.0513,
+    "rec": {
+     "0-3": 0.1145,
+     "1-3": 0.182,
+     "2-3": 0.1908,
+     "3-0": 0.1202,
+     "3-1": 0.1956,
+     "3-2": 0.1969
+    },
+    "seed": 9,
+    "w": 2.1016
+   },
+   "Ninjas in Pyjamas": {
+    "adv": 0.5939,
+    "l": 1.8687,
+    "rec": {
+     "0-3": 0.0885,
+     "1-3": 0.1494,
+     "2-3": 0.1681,
+     "3-0": 0.1553,
+     "3-1": 0.2267,
+     "3-2": 0.2119
+    },
+    "seed": 1,
+    "w": 2.2675
+   },
+   "PARIVISION": {
+    "adv": 0.7474,
+    "l": 1.4694,
+    "rec": {
+     "0-3": 0.0457,
+     "1-3": 0.0936,
+     "2-3": 0.1133,
+     "3-0": 0.2521,
+     "3-1": 0.2789,
+     "3-2": 0.2164
+    },
+    "seed": 2,
+    "w": 2.5625
+   },
+   "Team Liquid": {
+    "adv": 0.5378,
+    "l": 1.9766,
+    "rec": {
+     "0-3": 0.097,
+     "1-3": 0.1711,
+     "2-3": 0.1941,
+     "3-0": 0.1439,
+     "3-1": 0.1979,
+     "3-2": 0.1961
+    },
+    "seed": 5,
+    "w": 2.1728
+   },
+   "Wildcard": {
+    "adv": 0.3504,
+    "l": 2.3807,
+    "rec": {
+     "0-3": 0.1863,
+     "1-3": 0.2464,
+     "2-3": 0.2169,
+     "3-0": 0.0699,
+     "3-1": 0.1291,
+     "3-2": 0.1514
+    },
+    "seed": 12,
+    "w": 1.7314
+   }
+  },
+  "v": 1
+ },
+ "start": "2026-11-24",
+ "status": "upcoming",
+ "teams": [
+  {
+   "bh": 0,
+   "elo": 1471,
+   "l": 0,
+   "n": "Ninjas in Pyjamas",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-3",
+   "pos": 1,
+   "rank": 21,
+   "seed": 1,
+   "series": 96,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1538,
+   "l": 0,
+   "n": "PARIVISION",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-5",
+   "pos": 2,
+   "rank": 14,
+   "seed": 2,
+   "series": 86,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1480,
+   "l": 0,
+   "n": "HEROIC",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-1",
+   "pos": 3,
+   "rank": 19,
+   "seed": 3,
+   "series": 142,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1465,
+   "l": 0,
+   "n": "FaZe Clan",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-7",
+   "pos": 4,
+   "rank": 25,
+   "seed": 4,
+   "series": 214,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1443,
+   "l": 0,
+   "n": "Team Liquid",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-6",
+   "pos": 5,
+   "rank": 30,
+   "seed": 5,
+   "series": 139,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1530,
+   "l": 0,
+   "n": "Eternal Fire",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-8",
+   "pos": 6,
+   "rank": 15,
+   "seed": 6,
+   "series": 67,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1441,
+   "l": 0,
+   "n": "100 Thieves",
+   "nc": 2,
+   "next": "pgl-major-singapore-2026-4",
+   "pos": 7,
+   "rank": 33,
+   "seed": 7,
+   "series": 2,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1469,
+   "l": 0,
+   "n": "9z Team",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-2",
+   "pos": 8,
+   "rank": 22,
+   "rf": [
+    "Stand-in: history"
+   ],
+   "seed": 8,
+   "series": 70,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1443,
+   "l": 0,
+   "n": "M80",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-3",
+   "pos": 9,
+   "rank": 31,
+   "seed": 9,
+   "series": 85,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1426,
+   "l": 0,
+   "n": "DENDELE CS",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-5",
+   "pos": 10,
+   "rank": 39,
+   "seed": 10,
+   "series": 17,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1452,
+   "l": 0,
+   "n": "Imperial Esports",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-1",
+   "pos": 11,
+   "rank": 28,
+   "seed": 11,
+   "series": 49,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1380,
+   "l": 0,
+   "n": "Wildcard",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-7",
+   "pos": 12,
+   "rank": 55,
+   "seed": 12,
+   "series": 39,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1358,
+   "l": 0,
+   "n": "BC.Game Esports",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-6",
+   "pos": 13,
+   "rank": 66,
+   "seed": 13,
+   "series": 15,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1396,
+   "l": 0,
+   "n": "FlyQuest",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-8",
+   "pos": 14,
+   "rank": 51,
+   "seed": 14,
+   "series": 71,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1373,
+   "l": 0,
+   "n": "Chinggis Warriors",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-4",
+   "pos": 15,
+   "rank": 61,
+   "seed": 15,
+   "series": 8,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1416,
+   "l": 0,
+   "n": "Lynn Vision Gaming",
+   "nc": null,
+   "next": "pgl-major-singapore-2026-2",
+   "pos": 16,
+   "rank": 41,
+   "seed": 16,
+   "series": 60,
+   "st": "alive",
+   "w": 0
+  }
+ ],
+ "v": 1
+}

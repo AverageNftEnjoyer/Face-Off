@@ -11,6 +11,11 @@
 # The data comes from the Actions cache every refresh saves after it publishes to Neon
 # (db/datasync.py), so an hourly check never wakes the database; it pulls from Neon only
 # when no cached copy exists.
+#
+# While the repository variable LIVE_ON_BOX is "true" the live refresh runs on the Lightsail box
+# (pipeline/box_refresh.py), which publishes to Neon but never to the Actions cache: this check
+# then always pulls from Neon (reader login), never starts live-refresh.yml (the box would race
+# it), and gives a healable behind-check one box cycle (6 min) before it re-checks.
 name: Validate freshness
 
 on:
@@ -49,8 +54,8 @@ jobs:
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: data-
 
-      - name: Pull the data from Neon (no cached copy)
-        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+      - name: Pull the data from Neon (no cached copy, or the box publishes)
+        if: ${{ steps.cache.outputs.cache-matched-key == '' || vars.LIVE_ON_BOX == 'true' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}
         run: |
@@ -74,7 +79,7 @@ jobs:
 
       - name: Start the live refresh when the data is behind
         id: dispatch
-        if: steps.check.outputs.needs_refresh == 'true'
+        if: steps.check.outputs.needs_refresh == 'true' && vars.LIVE_ON_BOX != 'true'
         run: |
           echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           gh workflow run live-refresh.yml -f force=${{ steps.check.outputs.force_refresh || 'false' }}
@@ -111,6 +116,18 @@ jobs:
             exit 1
           fi
 
+      # LIVE_ON_BOX: the box refreshes every 3 min; wait one cycle (plus its publish), then take
+      # what it published from Neon and check again
+      - name: Give the box refresh one cycle
+        id: wait_box
+        if: steps.check.outcome == 'failure' && steps.check.outputs.hard != 'true' && vars.LIVE_ON_BOX == 'true'
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_READ || secrets.DATABASE_URL }}
+        run: |
+          sleep 360
+          python db/datasync.py pull --reset
+
       # the working copy that refresh saved after publishing (the newest cache)
       - name: Restore the data that refresh published
         if: steps.wait.outcome == 'success'
@@ -124,7 +141,7 @@ jobs:
 
       - name: Check again
         id: recheck
-        if: steps.wait.outcome == 'success'
+        if: steps.wait.outcome == 'success' || steps.wait_box.outcome == 'success'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -141,7 +158,7 @@ jobs:
       - name: Note a healed behind-check in the summary
         if: steps.check.outcome == 'failure' && steps.recheck.outcome == 'success'
         run: |
-          echo "Healed: the live refresh it started brought the data current." >> "$GITHUB_STEP_SUMMARY"
+          echo "Healed: the live refresh (Actions, or the box with LIVE_ON_BOX) brought the data current." >> "$GITHUB_STEP_SUMMARY"
 
       # One tracking issue for every red check (a comment per new failure), never one issue per run.
       - name: Record the failure in the tracking issue

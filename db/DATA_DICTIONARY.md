@@ -472,9 +472,9 @@ other's spend (the published JSONL logs could).
 - **Indexes**: `llm_spend_month` (`scope`, `mode`, `run_at`)
 - **Upsert rule**: insert-only (`queries.llm_spend_insert`), one row as each call returns.
 - **Checks**: `scope` in `notes_fetch` / `notes_summarize`; tokens, tool calls and `usd` not negative.
-- **Growth**: per OpenAI call: about 50 a day (~18k rows, ~2 MB a year).
-- **Written by**: `collectors/notes_fetch.py`, `collectors/notes_summarize.py` (`notes_fetch.SpendLedger`; only when the run's env has `DATABASE_URL` and it is live)
-- **Read by**: the same, one `SUM` over the current month per run (`queries.llm_spend_month`); the budget uses the higher of it and the JSONL log.
+- **Growth**: per AI call: a few to ~40 a day (Groq reads), ~15k rows, ~2 MB a year at most.
+- **Written by**: `collectors/notes_summarize.py` (`llm_common.SpendLedger`; only when the run's env has `DATABASE_URL` and it is live). `notes_fetch` rows are history: that fetcher was retired on 2026-11-11.
+- **Read by**: nothing since 2026-11-11 (the dollar budgets it fed were OpenAI's; Groq's free plan is $0 a call). A record of every call.
 
 | column | type | meaning |
 |---|---|---|
@@ -482,11 +482,11 @@ other's spend (the published JSONL logs could).
 | `scope` | text NOT NULL | Which budget: `notes_fetch` or `notes_summarize`. |
 | `mode` | text NOT NULL | `live` (a dry run never writes). |
 | `run_at` | timestamptz NOT NULL | The run's start; its calendar month (UTC) is the budget's. |
-| `model` | text NOT NULL | The OpenAI model priced (`notes_fetch.PRICES`). |
+| `model` | text NOT NULL | The model called: `groq/<model id>` since 2026-11-09; OpenAI model ids before. |
 | `input_tokens` | integer NOT NULL | Input tokens of the call. |
 | `output_tokens` | integer NOT NULL | Output tokens, reasoning included. |
-| `tool_calls` | integer NOT NULL | Web searches of the call (the fact fetcher). |
-| `usd` | numeric(12,6) NOT NULL | Estimated cost at list price. |
+| `tool_calls` | integer NOT NULL | Web searches of the call (the retired fact fetcher; 0 for a read). |
+| `usd` | numeric(12,6) NOT NULL | Estimated cost at list price ($0 on Groq's free plan). |
 | `workflow_run` | text | `GITHUB_RUN_ID` of the run, when there is one. |
 | `recorded_at` | timestamptz NOT NULL | When the row was written (default now()). |
 

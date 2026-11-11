@@ -90,7 +90,7 @@ flowchart LR
     SNAP --> API[api/notes_api.py<br/>Vercel function]
     PAGE --> SITE[Vercel CDN]
     API --> SITE
-    OAI[OpenAI API<br/>scheduled, capped] --> FACTS[(notes facts<br/>+ AI summaries)]
+    GROQ[Groq API<br/>scheduled, free plan] --> FACTS[(AI summaries)]
     FACTS --> SNAP
 ```
 
@@ -178,7 +178,7 @@ To see the Notes tab working on a local build, start the endpoint and open
 | `daily-refresh.yml` | Every 6 h, plus nightly | Pull from Neon → refresh from Liquipedia → data gates → bundle → tests → page build → publish to Neon → site rebuild → roster-review issue → freshness checks |
 | `live-refresh.yml` | Every 15 min while an event runs | Refresh running events only → gates → publish to Neon → site rebuild |
 | `validate.yml` | Every 30 min | Compares Liquipedia, the repository and the deployed site; restarts the live refresh if the site is behind |
-| `notes-facts.yml` | Daily | Player-form and roster facts via OpenAI web search, then AI "why" summaries for scheduled matches. Each has a hard monthly budget. |
+| `notes-facts.yml` | Daily | AI "why" reads for scheduled matches and recaps for finished ones, on Groq's free plan (the web-facts fetch was retired on 2026-11-11). |
 
 Every push to `main` triggers a Vercel rebuild. Failures are loud: a red gate or a failed
 fetch opens a GitHub issue rather than silently publishing stale or wrong data.
@@ -255,7 +255,7 @@ prediction-moving changes in one run is held for a roster-review issue, and
 
 - **[Liquipedia](https://liquipedia.net/counterstrike/)**: tournaments, results, rosters and stand-ins. Fetched through the MediaWiki API with rate limiting and caching, per Liquipedia's API terms; text content is CC BY-SA 3.0, with attribution.
 - **[Valve's public CS repository](https://github.com/ValveSoftware/counter-strike_regional_standings)**: per-match lineups and a second results source for cross-checking.
-- **OpenAI API**: player-form and roster facts (via web search, each with its source link), and the plain-English summaries. Scheduled jobs only, under hard monthly budgets.
+- **Groq API**: the plain-English match reads and recaps, written from our own data (no web search). Scheduled jobs only, on Groq's free plan.
 
 Details, terms and politeness rules: [`data/SOURCES.md`](data/SOURCES.md).
 

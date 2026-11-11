@@ -1,49 +1,30 @@
-# Web facts for the matchup notes (player form, stand-ins, roster rumours) for
-# the teams playing in the next 3 days: collectors/notes_fetch.py, ONE OpenAI
-# Responses API call (gpt-5-nano + web_search) per team. Display context only:
+# AI match reads and recaps for the matchup notes (collectors/notes_summarize.py), once a day:
+# a pre-match read for each scheduled match (the next 3 days) and a recap for each match that
+# finished recently, written from the model's own numbers (no web search, no tools), grounding
+# checked; the page shows its rule-written text wherever a read is missing. Display only:
 # nothing here feeds the model.
 #
-# Cost is bounded in the script: a team at most once per 24 h, at most
-# --max-calls (10) calls per run, and a hard monthly budget
-# (FACEOFF_NOTES_BUDGET_USD, default $1.00, summed from
-# data/notes_manifest_log.jsonl): when the next call could exceed it, calls stop
-# for the month and the run still exits 0. Estimates (constants in the script,
-# to verify against OpenAI's pricing page): ~$0.03-0.04 per call (almost all of
-# it the $0.01-per-search fee, up to 4 searches since fact schema v2), 5-8 teams
-# a day ~$0.16-0.34/day, ~$5-10/month uncapped, so the $1 budget binds after
-# about 3-6 days of the month.
-# data/notes_manifest.json reports calls, tokens, cost and the budget.
+# Provider (collectors/llm_provider.py): Groq only (owner, 2026-11-11: "We don't use OpenAI
+# anymore"). Its key is the secret GROQ_API_KEY (Groq free plan, $0 a call); without it the
+# step makes no call and exits 0. The reads are paced under Groq's 8,000 tokens a minute (at
+# most 2 minutes of waiting a run, the rest written next run).
 #
-# The key: Settings > Secrets and variables > Actions > "New repository
-# secret", name OPENAI_API_KEY. Never commit it or put it in a repository
-# *variable* (variables are plain text). Secrets are encrypted at rest, masked
-# in logs, and not passed to workflows run from forks. Only the fetch step
-# receives it, as an environment variable; the script sends it only in the
-# Authorization header to api.openai.com and scrubs it (and anything shaped
-# like an OpenAI key) from the published manifest, the log and issue text.
+# The web-facts fetch (collectors/notes_fetch.py: HLTV player form, stand-ins, roster rumours by
+# OpenAI web search) was retired on 2026-11-11: Groq has no web search, so the step had made no
+# call since the switch. data/notes_facts.json is frozen and old facts are not shown on the
+# "latest" notes (model/notes_facts.FACT_MAX_AGE_DAYS). This file keeps its name so its run
+# history stays in one place.
 #
-# Provider (collectors/llm_provider.py): groq, unless the repository variable
-# FACEOFF_LLM_PROVIDER says openai. Groq's key is the secret GROQ_API_KEY (Groq
-# free plan; summary steps only); without it the summaries make no call and
-# exit 0 (the site shows its rule-written text). Groq has no web search, so
-# under groq the facts step makes no call and defers every team (exit 0). The
-# summaries are paced under Groq's 8,000 tokens a minute (at most 2 minutes of
-# waiting a run, the rest written next run).
-#
-# Out of credits is not a red run: an OpenAI 429 insufficient_quota, a 401 / 403
-# or a free tier's daily cap stops the calls after the first refusal (no
-# backoff retries, so no Actions minutes burnt), prints one STOP line and a
-# ::warning::, records it (manifest `quota_stop`, the summary log line) and exits
-# 0; the page keeps its rule-written text.
-#
-# Loud by design (openai): a missing OPENAI_API_KEY secret, more than half the fetches
-# failing or an unwritable manifest turns the run red and opens an issue; a
-# silently dead fetcher is the thing to avoid.
-name: Notes facts
+# Out of quota is not a red run: a 401 / 403 or Groq's daily cap stops the calls after the first
+# refusal (no backoff retries, so no Actions minutes burnt), prints one STOP line and a
+# ::warning::, records it (the summary log line's `quota_stop`) and exits 0; the page keeps its
+# rule-written text. More than half of at least 3 calls failing, or red tests, turns the run red
+# and opens an issue.
+name: Notes reads
 
 on:
   schedule:
-    - cron: "47 6 * * *"     # once a day, 06:47 UTC (the 24 h TTL makes more runs pointless)
+    - cron: "47 6 * * *"     # once a day, 06:47 UTC (a read is rewritten at most once per 20 h)
   workflow_dispatch: {}
 
 permissions:
@@ -92,41 +73,21 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      # the scope (teams with a fixture in the next 3 days) comes from the bundle
+      # the reads' scope (scheduled and recently finished matches) comes from the bundle
       - name: Build the derived data bundle
         run: python viewer/build_bundle.py viewer/data-bundle.json
 
-      - name: Fetch notes facts
-        id: fetch
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq: no web search, every team deferred (exit 0)
-          FACEOFF_NOTES_MODEL: ${{ vars.FACEOFF_NOTES_MODEL }}   # optional repository variable; empty = default model
-          FACEOFF_NOTES_BUDGET_USD: ${{ vars.FACEOFF_NOTES_BUDGET_USD }}   # optional; empty = $1.00 a month
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
-        run: |
-          set -o pipefail
-          python collectors/notes_fetch.py --strict 2>&1 | tee /tmp/notes.txt
-
-      # Plain-English "why the model picks X" for scheduled matches, from the model's own
-      # numbers (no web search); grounding-checked; own budget, default $5.00 a month.
-      # Refresh the bundle's notes first so the new facts are in the notes it reads
-      # (--notes-only: the notes section alone, under a second, equal to a full rebuild's).
+      # Plain-English reads of the model's calls for scheduled matches, from the model's own
+      # numbers (no web search); grounding-checked.
       - name: Write AI summaries of the model's calls
         id: summarize
-        if: ${{ !cancelled() }}
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq (default) | openai
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # Groq free plan; unset = no call, exit 0
           FACEOFF_LLM_MAX_WAIT_S: "120"   # at most 2 min of pacing a run (~3 reads); the rest are written next run
-          FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}   # optional repository variable; empty = gpt-5-mini
-          FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}   # optional; empty = $10.00 a month
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call as an llm_spend row (refuses to run without)
         run: |
           set -o pipefail
-          python viewer/build_bundle.py --notes-only viewer/data-bundle.json
-          python collectors/notes_summarize.py 2>&1 | tee -a /tmp/notes.txt
+          python collectors/notes_summarize.py 2>&1 | tee /tmp/notes.txt
 
       - name: Tests
         id: tests
@@ -134,8 +95,8 @@ jobs:
 
       - name: Publish the notes to Neon
         id: push
-        # also after a red fetch (its good facts and the manifest are the record), never after red tests
-        if: ${{ !cancelled() && steps.fetch.outcome != 'skipped' && steps.tests.outcome != 'failure' }}
+        # also after a red summaries step (the reads it did write are the record), never after red tests
+        if: ${{ !cancelled() && steps.summarize.outcome != 'skipped' && steps.tests.outcome != 'failure' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -156,7 +117,7 @@ jobs:
 
       # Loud on failure: failure() is REQUIRED (a step with no status-check
       # function gets an implicit success() and is skipped after a failure).
-      - name: Open an issue when the notes fetch fails
+      - name: Open an issue when the notes run fails
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -165,24 +126,19 @@ jobs:
         run: |
           gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
           {
-            echo "The notes facts fetch failed (matchup notes may go stale; predictions are unaffected). Run: $RUN_URL"
+            echo "The notes run failed (AI reads may be missing; the page shows its rule-written text; predictions are unaffected). Run: $RUN_URL"
             echo
-            # four-backtick fences: text from the model or the web cannot close them early
-            # (docs/security/09-prompt-injection.md); the manifest carries no raw model answer
+            # four-backtick fences: text from the model cannot close them early
+            # (docs/security/09-prompt-injection.md); the log line carries no raw model answer
             echo '````'
-            tail -c 20000 /tmp/notes.txt 2>/dev/null || echo "(no fetch output: an earlier step failed)"
-            echo '````'
-            echo
-            echo '````json'
-            head -c 30000 data/notes_manifest.json 2>/dev/null || echo "{}"
-            echo
+            tail -c 20000 /tmp/notes.txt 2>/dev/null || echo "(no summaries output: an earlier step failed)"
             echo '````'
           } > /tmp/issue.md
           # one open issue at a time: the same failure repeats every run until fixed
-          existing=$(gh issue list --label data-pipeline --state open --search "Notes fetch failed in:title" --json number --jq '.[0].number // empty')
+          existing=$(gh issue list --label data-pipeline --state open --search "Notes run failed in:title" --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body-file /tmp/issue.md
           else
-            gh issue create --title "Notes fetch failed ($(date -u +%Y-%m-%d))" \
+            gh issue create --title "Notes run failed ($(date -u +%Y-%m-%d))" \
               --body-file /tmp/issue.md --label data-pipeline
           fi

@@ -1,7 +1,7 @@
 # Matchup notes: shared contracts (fact schema v2; note schema and tool v1)
 
 Three contracts every piece of the notes feature speaks: the fact schema (what
-the fetcher writes), the note schema (what the rule engine emits and the page
+the retired fetcher wrote), the note schema (what the rule engine emits and the page
 and tool read) and the tool interface. **A change to any field here bumps that
 contract's version and updates this file in the same change.**
 
@@ -12,9 +12,13 @@ by `model/predictor.py`, `model/backtest.py` or any weight fit.
 
 ## 1. Fact schema v2 (`data/notes_facts.json`)
 
-Written only by `collectors/notes_fetch.py`; validated by
-`model/notes_facts.py::validate_fact` on write **and** again on read (a fact
-that fails is dropped, never repaired).
+**Frozen since 2026-11-11.** It was written only by `collectors/notes_fetch.py`
+(one OpenAI web-search call per team), retired that day: the AI provider is
+Groq only, and Groq has no web search, so no fact is written any more. Facts
+are validated by `model/notes_facts.py::validate_fact` on read (a fact that
+fails is dropped, never repaired). Every fact also obeys the age cap below
+(`FACT_MAX_AGE_DAYS`), so the "latest" notes show none of the frozen facts and a
+past match still sees what was known before it was played.
 
 **v2 (2026-11-03)** adds only optional fields and one news type: the event-form
 block on a form fact (`event`, `rating_event`, `maps_event`, `event_url`), the
@@ -35,10 +39,14 @@ for more (`live_absences`, or `types=NEWS_TYPES`).
 ```
 
 `updated_at` is the time of the last fetch run that wrote the file (data, not
-a clock read by the engine). Facts are **appended**: a re-fetch adds a new
-observation, older observations stay so historical as-of queries can read what
-was known then. Exact duplicates (same `id`) are not re-added. Observations
-older than 400 days are pruned.
+a clock read by the engine). Facts were **appended**: a re-fetch added a new
+observation, older observations stayed so historical as-of queries can read what
+was known then.
+
+**Age cap (2026-11-11), every type**: a fact counts on cutoff C only when
+`observed_at < C` and `C − observed_at ≤ FACT_MAX_AGE_DAYS` (14 days, the form
+facts' own expiry). A web fact nobody re-checks never stays on the page past two
+weeks, whatever its `until` or the 90-day rumour window says.
 
 ### Common fields (both types)
 
@@ -91,7 +99,8 @@ is used.
 roster) misses a match or event. `player` is that player. News sources are
 `SOURCE_HOSTS["news"]` (HLTV, Liquipedia, dust2.us, Dexerto).
 
-Expiry on cutoff C (day = C's date): every type needs `observed_at < C`.
+Expiry on cutoff C (day = C's date): every type needs `observed_at < C` and the
+age cap above.
 `stand_in` is active while `date − 3 days ≤ day ≤ until` (no `until`: `date +
 21 days`); `absence` the same, with `date + 14 days` when there is no `until`.
 `roster_rumor` is shown while `day − date < 90 days`. A rumor is never
@@ -177,7 +186,9 @@ team. Team pages keep at most `CONFIG["max_team_notes"]`.
  "scope_teams": 18, "teams_with_no_facts": ["9z"], "facts_live": 64}
 ```
 
-Computed over the **scope teams** (teams with a fixture in the next 3 days: the fetcher's scope).
+Computed over the **scope teams** (teams with a fixture in the next 3 days: the retired fetcher's scope).
+Since the fetch was retired, `stale` is true on every new build; the page no longer shows this signal
+(tool output keeps it, unchanged).
 `oldest_fact_age_days` is the age of the oldest *newest* fact among scope
 teams that have any (null when none); `stale` = `oldest_fact_age_days > 7` or
 no fact run at all.

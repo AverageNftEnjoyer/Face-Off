@@ -37,7 +37,8 @@ INPUTS = {
     "inactive_teams.json": "manual: teams that stopped competing",
     "hltv_players.json": "manual: HLTV profile ids for player-name links, looked up by hand",
     "team_logos.json": "manual: hand-picked team logos (read by fetch_assets in refresh_assets)",
-    "notes_facts.json": "workflow: .github/workflows/notes-facts.yml",
+    "notes_facts.json": "frozen: no writer since the web-facts fetch was retired on 2026-11-11; "
+                        "notes_facts.FACT_MAX_AGE_DAYS keeps its old facts off the latest notes",
     "notes_summaries.json": "workflow: .github/workflows/notes-facts.yml",
     "veto_dist_cache.json": "build cache: rewritten by the site build itself",
     "assets.json": "refresh:refresh_assets",

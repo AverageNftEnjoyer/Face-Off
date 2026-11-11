@@ -174,22 +174,6 @@ jobs:
           set -o pipefail
           { python viewer/build_viewer.py public/index.html && python checks/page_smoke.py public/index.html && python context/context_export.py public && python viewer/sim_build.py public --check; } 2>&1 | tee /tmp/steplog-site.txt
 
-      # AI match reads (collectors/notes_summarize.py) for matches that have none yet: a matchup
-      # set since the notes workflow ran (a final whose teams were decided this afternoon) gets
-      # its read within hours. --missing-only: the notes workflow writes and refreshes the rest,
-      # so most runs make no call. Display only; never blocks the data (its own budget cap).
-      - name: Write AI reads for matches that have none
-        continue-on-error: true
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # no GROQ_API_KEY here: AI reads are written only by notes-facts.yml (Groq's pacing would spend Actions
-          # minutes on each of the four daily runs); this step makes no call and exits 0
-          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq (default) | openai (collectors/llm_provider.py)
-          FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
-          FACEOFF_SUMMARY_BUDGET_USD: ${{ vars.FACEOFF_SUMMARY_BUDGET_USD }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
-        run: python collectors/notes_summarize.py --missing-only --max-calls 8
-
       # The prediction ledger (docs/architecture/prediction-ledger.md): its store is the Postgres
       # table prediction_ledger (ADR-L4), so this step needs the DATABASE_URL secret and psycopg,
       # and fails without them (it never falls back to a file). Records the calls this bundle

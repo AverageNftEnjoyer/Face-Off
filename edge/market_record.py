@@ -33,6 +33,8 @@ ONE PASS (no loop of its own; the daily and live refresh workflows run it):
      market_prices, source `book`. When a market is in play (start to start + BOOK_BACK), the
      pass takes IN_PLAY_SNAPS - 1 more snapshots of the in-play markets, SNAP_GAP seconds apart:
      the in-play spread (at a map-2 dip, rule B) can only be measured from books seen live.
+     --no-wait (both live refreshes since 2026-11-11) takes the one snapshot only: the live
+     engine records every in-play book every 5 s (engine/live_engine.py).
   4. Price windows: for mapped markets whose window (WINDOW_BEFORE hours before the scheduled
      start to WINDOW_AFTER after it) ended within the last HISTORY_BACK hours and is not stored
      on both sides, /prices-history for both tokens -> source `history`: the pre-match part
@@ -86,7 +88,8 @@ USAGE (repo root):
                                           from this pass's own mapping)
   options: --bundle PATH (default viewer/data-bundle.json), --live (the live refresh: the
            narrower gate, mapping from the working copy), --force (skip the local gate),
-           --no-wait (dry run: one book snapshot, no in-play repeats)
+           --no-wait (one book snapshot, no in-play repeats: the live refreshes, since the
+           engine records in-play books every 5 s; saves ~2 billed minutes an in-play Actions run)
 Stdlib only (+ psycopg through db/queries.py).
 """
 import argparse
@@ -455,7 +458,7 @@ def main(argv=None):
             conn.close()
             return rc
     try:
-        s = run_pass(bundle, events, conn, now, wait=not (a.dry_run and a.no_wait), starts_back=a.starts_back)
+        s = run_pass(bundle, events, conn, now, wait=not a.no_wait, starts_back=a.starts_back)
         s["due_matches"] = n_due
         line = summary(s, a.dry_run)
         _say(line)

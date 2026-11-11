@@ -1,12 +1,11 @@
 # Matchup reads, by hand: press "Run workflow" and every scheduled matchup in the data gets its
-# pre-match read written at once (the daily refresh writes at most 8 and the notes workflow
-# covers only the next 3 days), for days with many matches or after the prompt changed.
+# pre-match read written at once (the notes workflow covers only the next 3 days), for days with
+# many matches or after the prompt changed.
 #
 # It pulls the data from Neon, builds the bundle, runs collectors/notes_summarize.py for the
-# chosen window under the same monthly spend cap as every other run (variable
-# FACEOFF_SUMMARY_BUDGET_USD, default $10; the "budget" input below raises it for this run only),
-# publishes the data/notes_* files back to Neon and starts a site rebuild. One read costs about
-# half a cent, so a window of 60 matches is well under a dollar.
+# chosen window on Groq's free plan (collectors/llm_provider.py: Groq only, $0 a read, bounded by
+# Groq's daily quota and the pacing under its 8,000 tokens a minute: about one read a minute),
+# publishes the data/notes_* files back to Neon and starts a site rebuild.
 name: Matchup reads
 
 on:
@@ -24,10 +23,6 @@ on:
         description: "Rewrite reads that already exist too (otherwise only missing or out-of-date ones)"
         type: boolean
         default: false
-      budget:
-        description: "Monthly spend cap in USD for this run (empty = the repository variable, default 10)"
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -76,15 +71,11 @@ jobs:
       - name: Write the reads
         id: reads
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FACEOFF_LLM_PROVIDER: ${{ vars.FACEOFF_LLM_PROVIDER || 'groq' }}   # groq (default) | openai (collectors/llm_provider.py)
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # Groq free plan; unset = no call, exit 0
-          FACEOFF_SUMMARY_MODEL: ${{ vars.FACEOFF_SUMMARY_MODEL }}
-          FACEOFF_SUMMARY_BUDGET_USD: ${{ inputs.budget || vars.FACEOFF_SUMMARY_BUDGET_USD }}
           DAYS: ${{ inputs.days }}
           MAX_CALLS: ${{ inputs.max_calls }}
           FORCE: ${{ inputs.force && '--force' || '' }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call's cost as an llm_spend row; the budget re-reads it (refuses to run without)
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call as an llm_spend row (refuses to run without)
         run: |
           set -o pipefail
           python collectors/notes_summarize.py --why-only --days "$DAYS" --max-calls "$MAX_CALLS" $FORCE 2>&1 | tee /tmp/reads.txt

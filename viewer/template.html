@@ -4140,6 +4140,247 @@ a.mk-play:hover .n span { text-decoration: underline; }
   white-space: normal; text-align: left; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .74rem; line-height: 1.45;
   padding: .55rem .7rem; color: var(--text); background: #0F222B; border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
 .tteam th[data-tip]:nth-child(-n+3):hover::after, .tteam th[data-tip]:nth-child(-n+3):focus-visible::after { right: auto; left: 0; }
+/* ===== MAJOR ===== */
+/* The Major page (#major): event card + the day's matches, stage timeline, section tabs, then the stage's
+   Swiss rounds beside its chances, the playoffs, or the Pick'Em simulator. Hover = colour or underline only. */
+.mjpg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.mjpg .pg-hd { order: -1; }
+.mjpg > *, .mj-box > *, .mj-top > *, .mj-body > *, .mj-stage > *, .mj-pk > *, .mj-ovw > * { grid-area: auto; }   /* the home panels carry grid-area names */
+.mj-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; align-items: stretch; }
+.mj-top .ho-evc { min-height: 0; }
+.mj-evl { margin-top: auto; font-size: .85rem; }
+.mj-evl a, .mj-tl a, .mj-tn, .mj-nr, .mj-mk, .mj-bt a { color: inherit; }
+.mj-evl a { display: inline-flex; align-items: center; gap: .35rem; }
+.mj-evl a .ico { width: .9rem; height: .9rem; }
+.mj-evl a:hover, .mj-tn:hover span, .mj-nr:hover b, .mj-bt a:hover span, .mj-ma:hover .nm, .mj-mk:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mj-evsel { min-width: 0; max-width: min(22rem, 58vw); }
+.mj-evsel .dd { display: block; max-width: 100%; min-width: 0; }
+.mj-evsel .dd-btn { width: 100%; max-width: 100%; min-width: 0; }
+.mj-evsel .dd-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mjpg .pg-hd { min-width: 0; gap: .75rem; }
+.mj-evsel select { font: inherit; font-size: .85rem; color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r); padding: .35rem 1.8rem .35rem .6rem; max-width: 18rem; }
+/* the day's matches: every one, live first */
+.mj-now { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+.mj-nl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; max-height: 15.5rem; overflow-y: auto; }
+.mj-nl li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.mj-nl li.live { box-shadow: inset 2px 0 0 var(--loss); padding-left: .5rem; }
+.mj-dt { display: grid; font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.mj-dt small { font-weight: 500; font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-nr { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; min-width: 0; }
+.mj-ns { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.mj-ns:last-child { flex-direction: row-reverse; text-align: right; }
+.mj-ns b { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-ns.lost b { color: var(--dim); font-weight: 500; }
+.mj-nsc { font-stretch: 62.5%; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.mj-nsc i, .mj-nvs i { font-style: normal; color: var(--dim); padding: 0 .1rem; }
+.mj-nvs { font-size: .78rem; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mj-vs { display: none; }
+.mj-mk { font-size: .72rem; color: var(--dim); }
+.mj-mk:hover { color: var(--text); }
+.mj-live { color: var(--loss); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+/* stage timeline */
+.mj-tl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+.mj-tl li + li { border-left: 1px solid var(--line); }
+.mj-tl a { display: grid; gap: .05rem; padding: .6rem .9rem; height: 100%; }
+.mj-tl b { font-stretch: 62.5%; font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .02em; }
+.mj-tl a > span:not(.mj-tls) { font-size: .82rem; }
+.mj-tl small { font-size: .74rem; color: var(--dim); }
+.mj-tls { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+.mj-tl li.on { box-shadow: inset 0 -2px 0 var(--acc); }
+.mj-tl li.on .mj-tls { color: var(--acc); }
+.mj-tl li.done b { color: var(--dim); }
+.mj-tl a:hover b { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.mj-dot { width: .4rem; height: .4rem; border-radius: 50%; background: var(--acc); margin-left: -.25rem; }
+/* a stage: rounds left, chances right */
+/* the section tabs and the tab's body are one box (the Stats page's pattern): flat sections, hairlines between */
+.mj-box { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.mj-box > .ho-tabs { border-radius: 8px 8px 0 0; border-bottom-color: var(--line); }
+.mj-body { min-width: 0; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; background: var(--panel); overflow: hidden; }
+.mj-stage, .mj-ovw, .mj-pk { gap: 1px !important; background: var(--line); align-items: stretch !important; }
+.mj-stage > *, .mj-ovw > *, .mj-pk > * { background: var(--panel); }
+.mj-stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(24rem, 1fr); gap: 1rem; align-items: start; }
+.mj-stage > *, .mj-ovw > *, .mj-pk > * { min-width: 0; }
+.mj-rch { display: none; gap: 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.mj-rch::-webkit-scrollbar { display: none; }
+.mj-rch button, .mj-rch a { border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--dim); font: inherit; font-size: .9rem; padding: .45rem .75rem; min-height: 40px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; }
+.mj-rch button:hover, .mj-rch a:hover { color: var(--text); }
+.mj-rch button[aria-pressed="true"], .mj-rch a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--acc); }
+.mj-pst { display: flex; }
+.mj-sw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; align-items: start; }
+.mj-col { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+.mj-col h3, .mj-g h4 { margin: 0; line-height: 1.2; }
+.mj-col h3 { font-stretch: 62.5%; font-weight: 800; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+.mj-g { display: grid; gap: .35rem; }
+.mj-g h4 { display: flex; align-items: baseline; gap: .45rem; font-size: .8rem; }
+.mj-g h4 small { color: var(--dim); font-weight: 500; font-size: .7rem; }
+.mj-rec { font-stretch: 62.5%; font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.mj-m { display: grid; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); min-width: 0; }
+.mj-m.live { border-color: color-mix(in srgb, var(--loss) 55%, var(--line)); }
+.mj-m.open { opacity: .7; }
+.mj-ma { display: grid; color: inherit; }
+.mj-t { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .4rem; padding: .28rem .45rem; font-size: .82rem; }
+.mj-t + .mj-t { border-top: 1px solid var(--line); }
+.mj-t .logo { width: 1.15rem; height: 1.15rem; font-size: .5rem; }
+.mj-t .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mj-t b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.mj-t em { font-style: normal; font-size: .74rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mj-t.won .nm, .mj-t.won b { color: var(--text); }
+.mj-t.lost .nm, .mj-t.lost b { color: var(--dim); font-weight: 500; }
+.mj-t.tbd .nm { color: var(--dim); font-weight: 400; font-style: italic; }
+.mj-f { display: flex; align-items: center; gap: .45rem; padding: .22rem .45rem; border-top: 1px solid var(--line); font-size: .68rem; color: var(--dim); min-width: 0; white-space: nowrap; overflow: hidden; }
+.mj-f > span:not(.mj-bo):not(.chip) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mj-f .mj-mk { margin-left: auto; flex: none; }
+.mj-f .chip { font-size: .62rem; padding: 0 .35rem; }
+.mj-bo { font-weight: 700; color: var(--text); opacity: .75; }
+/* teams by record */
+.mj-bk { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
+.mj-b { display: grid; gap: .25rem; align-content: start; padding: .4rem .55rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); border-left-width: 3px; }
+.mj-b.up { border-left-color: var(--win); }
+.mj-b.out { border-left-color: var(--loss); }
+.mj-bt { display: flex; flex-wrap: wrap; gap: .2rem .6rem; }
+.mj-bt a { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; }
+.mj-bt .logo { width: 1rem; height: 1rem; font-size: .45rem; }
+/* chances table */
+.mj-odds { display: grid; gap: .8rem; }
+.mj-tb th { font-size: .7rem; }
+.mj-tb td, .mj-tb th { padding: .38rem .4rem; }
+.mj-tb tr.mjout td { opacity: .55; }
+.mj-tb td.n { white-space: nowrap; }
+.mj-tn { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; font-weight: 600; white-space: nowrap; }
+.mj-tn .logo { width: 1.2rem; height: 1.2rem; font-size: .5rem; }
+.mj-wl { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mj-wl.up { color: var(--win); } .mj-wl.out { color: var(--loss); }
+.mj-pc { font-variant-numeric: tabular-nums; }
+.mj-pc.hi { color: var(--win); font-weight: 700; }
+.mj-sk { display: inline-block; width: 2.2rem; height: .6rem; border-radius: 3px; background: var(--raise); }
+.mj-note { font-size: .74rem; color: var(--dim); line-height: 1.45; }
+/* overview */
+.mj-ovw { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.mj-adv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; }
+.mj-adv li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 3rem; align-items: center; gap: .6rem; font-size: .85rem; }
+.mj-adv .mj-tn { overflow: hidden; }
+.mj-adv .mj-tn span { overflow: hidden; text-overflow: ellipsis; }
+.mj-adv b { text-align: right; font-variant-numeric: tabular-nums; }
+.mj-bar { height: .45rem; border-radius: 2px; background: var(--bg); overflow: hidden; }
+.mj-bar i { display: block; height: 100%; background: var(--acc); }
+/* overview: four sections, two by two; seeds before the stage starts */
+.mj-ovw > .evt > * + * { border-top: 1px solid var(--line); }
+.mj-adv.one { grid-template-columns: minmax(0, 1fr); }
+.mj-seeds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem 1rem; }
+.mj-seeds li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: center; font-size: .82rem; }
+.mj-seeds a { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; color: inherit; }
+.mj-seeds a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-seeds a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.mj-seeds .logo { width: 1rem; height: 1rem; font-size: .45rem; }
+/* Pick'Em */
+.mj-pk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: start; }
+.mj-pk .evs { display: grid; gap: .8rem; }
+.mj-sls { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: .7rem; }
+.mj-sl h4 { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .35rem; display: flex; gap: .4rem; align-items: baseline; }
+.mj-sl h4 small { color: var(--dim); font-weight: 500; }
+.mj-sl ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.mj-sl-adv ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mj-sl li { min-width: 0; }
+.mj-empty { border: 1px dashed var(--line2); border-radius: var(--r); padding: .32rem .5rem; font-size: .76rem; color: var(--dim); min-height: 2rem; display: flex; align-items: center; }
+.mj-pt { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .35rem; padding: .3rem .45rem; min-height: 2rem; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); color: var(--text); font: inherit; font-size: .8rem; cursor: pointer; text-align: left; }
+.mj-pt .logo { width: 1.05rem; height: 1.05rem; font-size: .45rem; }
+.mj-pt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mj-pt b { font-variant-numeric: tabular-nums; color: var(--acc); font-size: .76rem; }
+.mj-pt .ico { width: .8rem; height: .8rem; color: var(--dim); }
+.mj-pt:hover .ico { color: var(--text); }
+.mj-sum { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.mj-k { display: grid; gap: .1rem; padding: .6rem .8rem; }
+.mj-k + .mj-k { border-left: 1px solid var(--line); }
+.mj-k span { font-size: .76rem; color: var(--dim); }
+.mj-k b { font-stretch: 62.5%; font-weight: 800; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mj-k b i { font-style: normal; color: var(--dim); font-size: .55em; padding: 0 .15rem; }
+.mj-k small { font-size: .7rem; color: var(--dim); }
+.mj-k.acc b { color: var(--acc); }
+.mj-dist { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; height: 5.2rem; align-items: end; }
+.mj-dist span { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; align-items: end; text-align: center; }
+.mj-dist i { display: block; background: var(--line2); border-radius: 2px 2px 0 0; }
+.mj-dist span.ok i { background: var(--acc); }
+.mj-dist small { font-size: .66rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mj-lad { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem 1rem; font-size: .78rem; }
+.mj-lad li { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--line); padding: .2rem 0; color: var(--dim); }
+.mj-lad li b { color: var(--text); font-variant-numeric: tabular-nums; }
+.mj-lad li.key { grid-column: 1 / -1; color: var(--text); }
+.mj-lad li.key b { color: var(--acc); }
+.mj-coin { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.mj-coin div { display: grid; gap: .05rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.mj-coin small { font-size: .66rem; color: var(--dim); }
+.mj-coin span { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.mj-coin b { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.mj-sug { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; font-size: .85rem; }
+.mj-sug > span { color: var(--dim); }
+.mj-sug .lnk { color: var(--acc); }
+.mj-sug .lnk[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.mj-sug .lnk:hover { color: var(--text); }
+.mj-tl2 { list-style: none; margin: 0; padding: 0; display: grid; }
+.mj-tl2 > li { border-bottom: 1px solid var(--line); }
+.mj-tl2 > li.picked .mj-tx span { color: var(--acc); }
+.mj-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .32rem 0; }
+.mj-tx { display: flex; align-items: center; gap: .45rem; min-width: 0; background: none; border: 0; padding: .2rem 0; color: var(--text); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; text-align: left; }
+.mj-tx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-tx small { color: var(--dim); font-weight: 500; font-size: .74rem; }
+.mj-tx .logo { width: 1.25rem; height: 1.25rem; font-size: .5rem; }
+.mj-tx:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.mj-sbs { display: grid; grid-template-columns: repeat(3, 4.1rem); gap: .3rem; }
+.mj-sb { display: grid; justify-items: center; gap: 0; padding: .2rem .2rem; min-height: 40px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--dim); font: inherit; cursor: pointer; }
+.mj-sb span { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; }
+.mj-sb b { font-size: .84rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.mj-sb:hover span, .mj-sb:hover b { color: var(--acc); }
+.mj-sb.on { border-color: var(--acc); background: var(--acc-deep); }
+.mj-sb.on span, .mj-sb.on b { color: var(--acc); }
+.mj-why { display: grid; gap: .45rem; padding: .2rem 0 .7rem; font-size: .8rem; }
+.mj-wr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; }
+.mj-wr span { display: grid; text-align: center; padding: .2rem 0; border-radius: 4px; background: var(--bg); border-top: 2px solid var(--line2); }
+.mj-wr span.up { border-top-color: var(--win); } .mj-wr span.out { border-top-color: var(--loss); }
+.mj-wr small { font-size: .66rem; color: var(--dim); }
+.mj-wr b { font-variant-numeric: tabular-nums; font-size: .82rem; }
+.mj-path { margin: 0; padding: 0; list-style: none; display: grid; gap: .15rem; }
+.mj-path li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: .5rem; }
+.mj-pr { white-space: nowrap; }
+.mj-pr { color: var(--dim); }
+.mj-proj { color: var(--amber); }
+@media (max-width: 1250px) {
+  .mj-stage, .mj-pk { grid-template-columns: minmax(0, 1fr); }
+  .mj-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .mj-rch { display: flex; }
+  .mj-sw { grid-template-columns: minmax(0, 1fr); }
+  .mj-col { display: none; }
+  .mj-col.on { display: grid; }
+  .mj-col.on h3 { display: none; }
+  .mj-g { grid-template-columns: minmax(0, 1fr); }
+  .mj-col.on .mj-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-col.on .mj-g h4 { grid-column: 1 / -1; }
+  .mj-ovw { grid-template-columns: minmax(0, 1fr); }
+  .mj-seeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-nl { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  .mj-tl { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-tl li:nth-child(odd) { border-left: 0; }
+  .mj-tl li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .tabs a { padding: 0 .5rem; font-size: .88rem; }
+  .mj-xd { display: none; }
+  .mj-adv { grid-template-columns: minmax(0, 1fr); }
+  .mj-adv li { grid-template-columns: 7.5rem minmax(0, 1fr) 2.8rem; }
+  .mj-sls { grid-template-columns: 1fr 1fr; }
+  .mj-sl-adv { grid-column: 1 / -1; order: -1; }
+  .mj-sl-adv ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-lad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-sbs { grid-template-columns: repeat(3, 3.5rem); gap: .25rem; }
+  .mj-nl li { grid-template-columns: 4.4rem minmax(0, 1fr) auto; gap: .45rem; }
+  .mj-pp { display: none; } .mj-vs { display: inline; }
+  .mj-tb td, .mj-tb th { padding: .35rem .22rem; font-size: .76rem; }
+  .mj-tb .mj-tn span { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; }
+  .mj-k b { font-size: 1.8rem; }
+}
+@media (max-width: 420px) { .mj-col.on .mj-g { grid-template-columns: minmax(0, 1fr); } }
+/* ===== end MAJOR ===== */
 </style>
 
 <!-- Vercel Web Analytics. Plain HTML: the package is not installed. Auto page
@@ -4160,6 +4401,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <nav class="tabs" aria-label="Sections">
       <a href="#home" data-tab="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9v10.5h4.5v-6h3v6H18V9"/></svg>Home</a>
       <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
+      <a href="#major" data-tab="major"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/></svg>Major</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
       <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
       <a href="#record" data-tab="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V12M12 19.5V5M18.5 19.5v-9M3 19.5h18"/></svg>Stats</a>
@@ -4271,6 +4513,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p><b>Probabilities are not certainties.</b> A team shown at 70% is expected to lose about three times in ten. A favourite losing is a normal and expected outcome, not an error or a breach of these Terms. Past accuracy, backtests, track records, calibration tables and any other measure of past performance do not guarantee future results.</p>
       <p><b>The model changes.</b> We may change the model, its inputs, weights, calibration, data sources, methods or presentation at any time, without notice, including through automated processes. Published figures may be recalculated, revised, superseded or withdrawn. A figure you saw earlier may differ from one shown later for the same match.</p>
       <p><b>Simulations are not predictions.</b> The matchup simulator and any "what-if" figures are hypothetical. They may combine data from different tiers and periods. Where the Service labels a figure as a simulation, low confidence, thin data or similar, the figure is especially unreliable.</p>
+      <p><b>Major stage simulations and Pick'Em figures.</b> The Major page's stage and event chances, projected fields, each pick's chance to hit, expected correct picks, the chance of reaching a Pick'Em challenge and the sets the model scores highest are estimates from simulating the rest of the event with the model. They change as results come in and can be wrong. Pick'Em is Valve's game: we are not affiliated with Valve, the scoring rules we show may differ from the ones Valve publishes for an event, and only Valve's rules and records decide your picks, challenges and coin.</p>
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
@@ -4297,7 +4540,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p>Some text on the Service, such as match notes and summaries, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
 
       <h3>8. Features that run in your browser</h3>
-      <p>Favourites, preferences, alert settings, any passphrase, and any webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
+      <p>Favourites, preferences, alert settings, Major Pick'Em picks, any passphrase, and any webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
       <p>We cannot see or recover this data. If you lose it (for example, if you clear site data, forget your passphrase or change device), it is gone. Alerts and notifications are best-effort conveniences. They may be late, duplicated, missing or wrong, and you must not depend on them. You are solely responsible for any webhook or destination you configure, including a Discord server, and for anything delivered there.</p>
 
       <h3>9. Acceptable use</h3>
@@ -4465,6 +4708,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
         <li>your favourite teams, filters and matchup settings;</li>
         <li>whether you have accepted the Terms of Service (in browser storage and in one first-party cookie named <code>faceoff_tos</code>, kept for up to one year);</li>
         <li>settings for match alerts;</li>
+        <li>the picks you make in the Major page's Pick'Em simulator, in browser storage named <code>fo.major.pickem</code> (the teams you placed in each stage's slots). They are used only to show your set's chances on that page, are never sent to us, and "Clear picks" on that page removes a stage's picks;</li>
         <li>a Discord webhook address, if you choose to enter one. It is encrypted in your browser before it is stored, with a key kept on your device or, if you choose, a passphrase only you know;</li>
         <li>a Beta Key, if you enter one on the beta page, so that this device stays connected (browser storage named <code>faceoff.beta</code>). It is sent only with requests to our beta service, which checks it (and passes it to our own server that holds the odds log, which checks it too) and does not store it. "Forget this key" on the beta page removes it.</li>
       </ul>
@@ -7723,28 +7967,6 @@ const NX_OPEN = new Set();   // notes the visitor has opened, kept across re-ren
 const NX_SRC = { matches: "From results", lineups: "From lineups" };
 // a note's stable id (notes.py) when the bundle carries it; older bundles fall back to its text
 const nxKey = (ctx, n) => `${ctx}|${n.id || `${n.rule}|${n.team_scope}|${n.headline}`}`;
-// `ans` = the endpoint's answer: its freshness is computed at the asof it resolved, so a past
-// match says when its notes are from, not today's state
-function notesFresh(ans) {
-  const f = (ans && ans.freshness) || (NOTES && NOTES.freshness);
-  const at = ans && ans.asof_resolved && ans.asof_date !== "latest" ? String(ans.asof_resolved).slice(0, 10) : null;
-  if (at) return { cls: "none", text: `As known before ${fmtDate(at)}`,
-    title: "Notes for a past match use only results, lineups and facts dated before it was played", warn: "" };
-  if (!f) return { cls: "none", text: "No facts in this build", title: "This page build carries no notes data", warn: "" };
-  const up = f.facts_updated_at ? String(f.facts_updated_at).slice(0, 10) : null;
-  const day = up || f.as_of || NOTES.as_of;
-  if (!up) return { cls: "none", text: `Results & lineups as of ${fmtDate(day)} · no web facts yet`,
-    title: "Notes come from match results and lineups only; no player-form or news facts have been fetched yet", warn: "" };
-  const stale = !!f.stale || (f.oldest_fact_age_days != null && f.oldest_fact_age_days > (f.stale_after_days || 7));
-  const miss = (f.teams_with_no_facts || []).length;
-  return { cls: stale ? "stale" : "", text: `Facts as of ${fmtDate(day)}`,
-    title: `Web facts last fetched ${String(f.facts_updated_at).replace("T", " ").slice(0, 16)} UTC${f.oldest_fact_age_days != null ? ` · oldest ${f.oldest_fact_age_days}d old` : ""}${miss ? ` · ${miss} team${miss === 1 ? "" : "s"} playing soon with no web facts` : ""}`,
-    warn: stale ? "Some facts may be outdated" : "" };
-}
-function notesChip(ans) {
-  const r = notesFresh(ans);
-  return `<span class="nx-chip ${r.cls}" title="${esc(r.title)}"><span>${esc(r.text)}</span></span>`;
-}
 function noteItem(n, ctx) {
   const k = nxKey(ctx, n), open = NX_OPEN.has(k), rumor = n.kind === "rumor";
   const id = "nx" + Array.from(k).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
@@ -8307,10 +8529,12 @@ function nxRows(sh, restSub = "before this match") {
     rows.push(nxRow("Together", r.days_together == null ? "Not resolvable from the lineups" : `${r.at_least ? "At least " : ""}${r.days_together} days`,
       `${r.together_since ? `as this five since ${esc(fmtDate(r.together_since))}` : ""}${r.newest && r.newest.length && r.newest_since ? ` · newest: ${esc(r.newest.join(", "))} (${esc(fmtDate(r.newest_since))})` : ""}`));
   } else if (r) rows.push(nxRow("Five", "Unknown", esc(r.why || "")));
-  rows.push(nxRow("Player form", sh.players && sh.players.length
-    ? `<span class="fx-pf">${sh.players.map(p => { const u = extHref(p.source_url, "hltv"), t = `${esc(p.player)} ${p.rating_last30.toFixed(2)} <span class="fx-s">(${p.delta >= 0 ? "+" : ""}${p.delta.toFixed(2)})</span>`;
-      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span>${t}</span>`; }).join("")}</span>`
-    : "No HLTV form facts yet", sh.players && sh.players.length ? "rating, last 30 days (vs baseline) · HLTV" : ""));
+  // HLTV form facts (frozen since the web-facts fetch was retired on 2026-11-11): shown only when the
+  // sheet has one, i.e. a past match read within notes_facts.FACT_MAX_AGE_DAYS of it; no empty row
+  if (sh.players && sh.players.length) rows.push(nxRow("Player form",
+    `<span class="fx-pf">${sh.players.map(p => { const u = extHref(p.source_url, "hltv"), t = `${esc(p.player)} ${p.rating_last30.toFixed(2)} <span class="fx-s">(${p.delta >= 0 ? "+" : ""}${p.delta.toFixed(2)})</span>`;
+      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span>${t}</span>`; }).join("")}</span>`,
+    `rating, last 30 days (vs baseline) · HLTV, read ${esc(fmtDate(sh.players[0].observed_at))}`));
   return `<dl class="fx-dl">${rows.join("")}</dl>`;
 }
 function nxSheet(sh, side) {
@@ -10031,6 +10255,602 @@ function anBody(pred, a, b, o, bo, pool) {
 /* ================= end FE-C ================= */
 
 
+/* ===== MAJOR ===== */
+/* The Major page (#major, #major.stage1 .. #major.playoffs, #major.pickem): the Swiss stages, each team's
+   chances from the stage simulation, the playoffs bracket and the Pick'Em simulator.
+   First paint: nothing here fetches. The rounds, pairings, results and each match's own call come from the
+   event already in the page (EV); the simulation (stage odds, a sample of simulated stage outcomes for the
+   Pick'Em counts, the scoring rules) is one lazy file per stage, listed in DATA.major and read through mjSim
+   when the page opens. A missing or failed file shows the stage without odds, never a blank page.
+   Pick'Em picks live only in this browser: localStorage "fo.major.pickem" (try/catch; works without it). */
+const MJ = { ev: null, round: {}, pk: null, open: null, best: {}, got: {}, wait: {} };
+const MJ_KEY = "fo.major.pickem";
+const MJ_PICKS = (() => { try { const v = JSON.parse(localStorage.getItem(MJ_KEY) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } })();
+const mjSave = () => { try { if (Object.keys(MJ_PICKS).length) localStorage.setItem(MJ_KEY, JSON.stringify(MJ_PICKS)); else localStorage.removeItem(MJ_KEY); } catch (_) { /* not kept: picks last this visit */ } };
+const MJ_I = {
+  major: svgI(`<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/>`),
+  swiss: svgI(`<path d="M4 5h4v3H4zM4 11h4v3H4zM4 17h4v3H4zM10 8h4v3h-4zM10 14h4v3h-4zM16 11h4v3h-4zM8 6.5h2v3M8 12.5h2v3M14 9.5h2v3"/>`),
+  pick: svgI(`<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12.5l2.8 2.8L16.5 9"/>`),
+  live: svgI(`<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>`),
+};
+// the record groups a Swiss round is played in, by the stage label's suffix (Liquipedia: "Stage 1 Round 2 High")
+const MJ_GROUP = { "1": ["0-0"], "2 High": ["1-0"], "2 Low": ["0-1"], "3 High": ["2-0"], "3 Mid": ["1-1"], "3 Low": ["0-2"], "4 High": ["2-1"], "4 Low": ["1-2"], "5": ["2-2"] };
+// a Swiss stage's final records, best first (16 teams: 2, 3, 3 advance; 3, 3, 2 out)
+const MJ_FINAL = ["3-0", "3-1", "3-2", "2-3", "1-3", "0-3"];
+const mjPct = (x, d = 0) => x == null || !isFinite(x) ? "–" : x > 0 && x < .005 && !d ? "<1%" : x < 1 && x > .995 && !d ? ">99%" : `${(x * 100).toFixed(d)}%`;
+
+// The Major the page follows: of the Majors in the index (DATA.major.e; without it, Swiss events named a
+// Major) the live one, else the next to come, else the latest played. MJ.ev holds one the visitor picked.
+function mjMajors() {
+  const ix = ((DATA.major || {}).e || []).map(x => EV_BY[x.s]).filter(Boolean);
+  return (ix.length ? ix : EV.filter(e => e.swiss && /\bmajor\b/i.test(e.name))).sort((a, b) => b.start.localeCompare(a.start));
+}
+function mjEvent() {
+  const all = mjMajors();
+  if (MJ.ev && EV_BY[MJ.ev]) return EV_BY[MJ.ev];
+  const ix = ((DATA.major || {}).e || []).map(x => EV_BY[x.s]).filter(Boolean);
+  const pickOf = l => l.find(e => e.status === "live") || [...l].sort((a, b) => a.start.localeCompare(b.start)).find(e => e.status === "upcoming") || [...l].sort((a, b) => b.start.localeCompare(a.start))[0];
+  return pickOf(ix.length ? ix : all) || null;
+}
+
+// The event's matches split by stage: Swiss stages ({n, rounds: [{r, groups: [{rec, bo, list}]}], teams, rec})
+// and the playoffs. Records come from the finished matches in round order; Difficulty Score (Buchholz) is the
+// sum of each opponent's wins minus losses in the stage (Valve's rulebook).
+function mjStages(e) {
+  const out = [];
+  for (const m0 of e.matches) {
+    const s = String(m0.stage || "").match(/^Stage (\d+) Round (\d)(?: (High|Mid|Low))?$/i);
+    if (!s) continue;
+    const n = +s[1], r = +s[2], key = s[3] ? `${r} ${s[3][0].toUpperCase()}${s[3].slice(1).toLowerCase()}` : String(r);
+    let st = out.find(x => x.n === n);
+    if (!st) out.push(st = { n, list: [] });
+    st.list.push({ m: MATCH[m0.id] || Object.assign({}, m0, { ev: e.slug }), r, rec: (MJ_GROUP[key] || ["?"])[0] });
+  }
+  out.sort((a, b) => a.n - b.n);
+  for (const st of out) {
+    st.list.sort((a, b) => a.r - b.r || byTime(a.m, b.m));
+    const teams = [];
+    for (const x of st.list.filter(x => x.r === 1)) for (const t of [x.m.t1, x.m.t2]) if (isTeamSlot(t) && !teams.includes(t)) teams.push(t);
+    for (const x of st.list) for (const t of [x.m.t1, x.m.t2]) if (isTeamSlot(t) && !teams.includes(t)) teams.push(t);
+    const rec = Object.fromEntries(teams.map((t, i) => [t, { team: t, w: 0, l: 0, opp: [], seed: i + 1 }]));
+    for (const x of st.list) {
+      const m = x.m;
+      if (!m.finished || !rec[m.t1] || !rec[m.t2] || m.w1 === m.w2) continue;
+      const w = winnerOf(m), l = w === m.t1 ? m.t2 : m.t1;
+      rec[w].w++; rec[l].l++; rec[w].opp.push(l); rec[l].opp.push(w);
+    }
+    for (const r of Object.values(rec)) r.diff = r.opp.reduce((s, o) => s + rec[o].w - rec[o].l, 0);
+    st.teams = teams; st.rec = rec;
+    st.rounds = [1, 2, 3, 4, 5].map(r => {
+      const xs = st.list.filter(x => x.r === r), recs = [...new Set(xs.map(x => x.rec))];
+      recs.sort((a, b) => (+b[0] - +b[2]) - (+a[0] - +a[2]));
+      return { r, groups: recs.map(rc => { const list = xs.filter(x => x.rec === rc).map(x => x.m); return { rec: rc, list, bo: [...new Set(list.map(boOf))] }; }) };
+    });
+    st.done = teams.length >= 16 && Object.values(rec).every(r => r.w === 3 || r.l === 3);
+    st.started = st.list.some(x => x.m.finished || isLive(x.m));
+    const ds = st.list.map(x => localDay(x.m.when) || x.m.day).filter(Boolean).sort();
+    st.from = ds[0] || null; st.to = ds[ds.length - 1] || null;
+  }
+  return out;
+}
+// standings: W-L, then Difficulty Score, then the stage's seed (the order the build gives the teams in)
+const mjOrder = st => Object.values(st.rec).sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w || b.diff - a.diff || a.seed - b.seed);
+const mjRecTxt = r => `${r.w}-${r.l}`;
+// the stage in play: the first not done that has started, else the first not started, else the last
+function mjCurrent(stages, e) {
+  const po = e.matches.filter(m => m.kind === "playoffs");
+  if (stages.length && stages.every(s => s.done) && po.length) return "playoffs";
+  const s = stages.find(s => s.started && !s.done) || stages.find(s => !s.started) || stages[stages.length - 1];
+  return s ? `stage${s.n}` : "";
+}
+
+/* ---- the stage files (lazy, docs/major/data-contract.md): DATA.major = {v, e: [{s: event slug, k: [[stage
+   key, status]], now}]}; files major/<v>/<slug>.event.json and major/<v>/<slug>.<stage key>.json (stage keys
+   "stage-1" .. "stage-3", "playoffs"; the page's routes say "stage1"). The page builds a URL only from the
+   index. Each reader -> the file, null (not in the index, or it failed) or undefined (on its way). */
+const mjKey = k => k === "playoffs" ? k : k.replace(/^stage(\d)$/, "stage-$1");
+const mjIx = e => (((DATA.major || {}).e) || []).find(x => x.s === e.slug) || null;
+function mjFile(url) {
+  if (url in MJ.got) return MJ.got[url];
+  if (!MJ.wait[url]) MJ.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    MJ.got[url] = j && typeof j === "object" ? j : null; delete MJ.wait[url];
+    if (/^#major(\.|$)/.test(location.hash)) rerender();
+  });
+  return undefined;
+}
+function mjStageFile(e, stage) {
+  const ix = mjIx(e), k = mjKey(stage);
+  if (!ix || !DATA.major.v || !(ix.k || []).some(x => x[0] === k)) return null;
+  return mjFile(`major/${DATA.major.v}/${e.slug}.${k}.json`);
+}
+function mjEventFile(e) {
+  const ix = mjIx(e);
+  return ix && DATA.major.v ? mjFile(`major/${DATA.major.v}/${e.slug}.event.json`) : null;
+}
+// Valve's Pick'Em rules: the stage simulation's own (model/swiss.py stage_file: slots {key, n, hits}, threshold),
+// else the event file's (data-contract 5: slots {k, n, hit}, challenge), else the Budapest / Cologne format.
+// Either spelling becomes {k, n, hit, label}; the picks are stored under the same keys the file's sets use.
+const MJ_RULES0 = { slots: [{ key: "3-0", n: 2, hits: ["3-0"] }, { key: "adv", n: 6, hits: ["3-1", "3-2"] }, { key: "0-3", n: 2, hits: ["0-3"] }], threshold: 5 };
+const MJ_SLOTNAME = { "30": "3-0", "3-0": "3-0", adv: "Advances", "03": "0-3", "0-3": "0-3" };
+function mjRules(e, sim) {
+  const ef = mjEventFile(e), pk = ef && ef.pickem;
+  const src = sim && sim.pickem && Array.isArray(sim.pickem.slots) ? sim.pickem : pk && pk.swiss && Array.isArray(pk.swiss.slots) ? pk.swiss : MJ_RULES0;
+  const slots = src.slots.map(x => { const k = String(x.key || x.k), hit = x.hits || x.hit || []; return { k, n: +x.n || 0, hit, label: x.label || MJ_SLOTNAME[k] || k }; });
+  return { slots, need: +(src.threshold || src.challenge) || 5, coin: (pk && pk.coin) || null, verified: !!(pk && pk.verified), playoffs: (pk && pk.playoffs) || null };
+}
+// the stage's simulation as the page uses it: undefined while its file loads, null when there is none
+function mjSim(e, stage) {
+  const f = mjStageFile(e, stage);
+  if (f === undefined) return undefined;
+  if (!f || !f.sim) return null;
+  return mjNorm(e, f);
+}
+// the sample's classes (model/swiss.py CLASSES): 0 = 3-0, 1 = 3-1 or 3-2, 2 = 2-3 or 1-3, 3 = 0-3
+const MJ_CLASS = { "3-0": 0, "3-1": 1, "3-2": 1, "2-3": 2, "1-3": 2, "0-3": 3 };
+// The file as the page uses it (cached on it): per team the chance of each final record, the sample of
+// simulated finishes (one class per team per run), the Pick'Em rules, each team's rounds and the build's sets.
+// Takes the simulator's stage_file shape (teams [{team, rec: [6 in MJ_FINAL order], adv, po}], sample
+// {n, bits: 2, b64}, rounds {r: {team: {play, win, opp}}}) and the contract's ({team: {rec: {}, adv}}).
+function mjNorm(e, f) {
+  const sim = f.sim;
+  if (sim._n && sim._n.ready) return sim._n;   // re-read once the event file (the rules' coin levels) is in
+  const tl = Array.isArray(sim.teams) ? sim.teams : Object.entries(sim.teams || {}).map(([team, x]) => ({ team, ...x }));
+  const teams = tl.map(x => x.team).filter(Boolean);
+  const p = {}, po = {};
+  for (const x of tl) {
+    p[x.team] = Object.fromEntries(MJ_FINAL.map((k, i) => [k, +(Array.isArray(x.rec) ? x.rec[i] : (x.rec || {})[k]) || 0]));
+    if (Array.isArray(x.po)) po[x.team] = x.po;
+  }
+  const code = mjDecode(sim.sample || {}, teams.length);
+  const S = code ? code.length / teams.length : 0;
+  const pk = sim.pickem || {};
+  const set = b => b && (b.picks || b);
+  const best = { exp: set(pk.best_expected || pk.best_ev), coin: set(pk.best_threshold || pk.best_p5) };
+  return sim._n = { teams, recs: MJ_FINAL, p, po, S, code, rules: mjRules(e, sim), rounds: sim.rounds || {}, first: sim.first_round || 1,
+    as_of: f.as_of || null, runs: sim.n || S, best, file: f, ready: mjEventFile(e) !== undefined };
+}
+// the sample -> Uint8Array of classes, run-major (run j, team i at j * n + i), or null. 2 bits a team:
+// team t in byte t >> 2 of its run, bits 2 (t & 3) (swiss.pack_classes), base64.
+function mjDecode(sm, n) {
+  const b64 = sm.b64 || sm.enc;
+  if (!n || typeof b64 !== "string" || (sm.bits && sm.bits !== 2)) return null;
+  let raw;
+  try { raw = atob(b64); } catch (_) { return null; }
+  const nb = (n + 3) >> 2, runs = Math.floor(raw.length / nb);
+  if (!runs) return null;
+  const out = new Uint8Array(runs * n);
+  for (let j = 0; j < runs; j++) for (let t = 0; t < n; t++) out[j * n + t] = (raw.charCodeAt(j * nb + (t >> 2)) >> (2 * (t & 3))) & 3;
+  return out;
+}
+// a slot kind's hit chance for one team (the full simulation's marginals)
+const mjHitP = (sim, t, slot) => slot.hit.reduce((s, r) => s + ((sim.p[t] || {})[r] || 0), 0);
+
+/* ---- Pick'Em maths: everything in the browser from the sample of simulated stage outcomes ---- */
+// hits[slot][team index] = Uint8Array over runs: 1 when that team's simulated class counts for that slot
+function mjHits(sim) {
+  if (sim._h) return sim._h;
+  const n = sim.teams.length;
+  return sim._h = sim.rules.slots.map(sl => {
+    const ok = new Set(sl.hit.map(r => MJ_CLASS[r]));
+    return sim.teams.map((t, i) => {
+      const a = new Uint8Array(sim.S);
+      for (let j = 0; j < sim.S; j++) a[j] = ok.has(sim.code[j * n + i]) ? 1 : 0;
+      return a;
+    });
+  });
+}
+// a set of picks {slot k: [team, ...]} -> the distribution of correct picks over the runs, expected correct
+// (from the full simulation's marginals), and the chance of at least `need`
+function mjScore(sim, picks) {
+  const H = mjHits(sim), idx = t => sim.teams.indexOf(t);
+  const cnt = new Uint8Array(sim.S);
+  let exp = 0, total = 0;
+  sim.rules.slots.forEach((sl, s) => (picks[sl.k] || []).forEach(t => {
+    const i = idx(t); if (i < 0) return;
+    total++; exp += mjHitP(sim, t, sl);
+    const a = H[s][i]; for (let j = 0; j < sim.S; j++) cnt[j] += a[j];
+  }));
+  const max = sim.rules.slots.reduce((s, x) => s + x.n, 0), dist = new Array(max + 1).fill(0);
+  for (let j = 0; j < sim.S; j++) dist[cnt[j]]++;
+  const d = sim.S ? dist.map(x => x / sim.S) : dist;
+  const atLeast = k => d.slice(k).reduce((s, x) => s + x, 0);
+  return { exp, dist: d, atLeast, total, max, need: sim.rules.need || 5 };
+}
+// The model's sets. (a) most expected correct: every 3-0 pair x every 0-3 pair, the advance slots filled
+// with the best of the rest (exact: expectation adds up). (b) best chance of `need`+: start from (a) and
+// swap teams in and out (and between slots) while the counted chance over the runs goes up.
+function mjBestExp(sim) {
+  const sl = sim.rules.slots, T0 = sim.teams;
+  const pk = Object.fromEntries(sl.map(s => [s.k, []]));
+  // greedy over slots is not exact when slots compete for a team; the stage has three slot kinds, so try
+  // each order of filling them and keep the best total (3! = 6 orders, each a sort)
+  const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+  let best = null, bestV = -1;
+  for (const ord of perms(sl.map((_, i) => i))) {
+    const used = new Set(), out = Object.fromEntries(sl.map(s => [s.k, []]));
+    let v = 0;
+    for (const i of ord) {
+      const s = sl[i];
+      const c = T0.filter(t => !used.has(t)).sort((a, b) => mjHitP(sim, b, s) - mjHitP(sim, a, s)).slice(0, s.n);
+      c.forEach(t => { used.add(t); v += mjHitP(sim, t, s); });
+      out[s.k] = c;
+    }
+    if (v > bestV) { bestV = v; best = out; }
+  }
+  // then a local polish: swapping two picked teams between slots, or a pick for an unpicked team
+  return mjClimb(sim, best || pk, x => x.exp);
+}
+function mjBestCoin(sim) {
+  if (!sim.S) return null;
+  const need = sim.rules.need || 5;
+  return mjClimb(sim, mjBestExp(sim), x => x.atLeast(need) + x.exp * 1e-6);
+}
+// hill climb on a set of picks: moves are (pick -> unpicked team) and (swap two picks of different slots)
+function mjClimb(sim, start, val) {
+  const sl = sim.rules.slots;
+  let cur = Object.fromEntries(sl.map(s => [s.k, [...(start[s.k] || [])]])), cv = val(mjScore(sim, cur));
+  for (let it = 0; it < 40; it++) {
+    let bestM = null, bv = cv;
+    const picked = new Set(sl.flatMap(s => cur[s.k]));
+    const free = sim.teams.filter(t => !picked.has(t));
+    const tryM = next => { const v = val(mjScore(sim, next)); if (v > bv + 1e-12) { bv = v; bestM = next; } };
+    for (const s of sl) cur[s.k].forEach((t, i) => {
+      for (const f of free) { const nx = { ...cur, [s.k]: cur[s.k].map((x, j) => j === i ? f : x) }; tryM(nx); }
+      for (const s2 of sl) if (s2.k !== s.k) cur[s2.k].forEach((u, j) => {
+        const nx = { ...cur, [s.k]: cur[s.k].map((x, q) => q === i ? u : x), [s2.k]: cur[s2.k].map((x, q) => q === j ? t : x) };
+        tryM(nx);
+      });
+    });
+    if (!bestM) break;
+    cur = bestM; cv = bv;
+  }
+  return cur;
+}
+// the visitor's picks for one stage: {k: [team]}; a team in only one slot, slots capped at their size
+function mjPicks(e, stage, sim) {
+  const key = `${e.slug}|${stage}`, raw = MJ_PICKS[key] || {}, seen = new Set();
+  const out = {};
+  for (const s of sim.rules.slots) out[s.k] = (Array.isArray(raw[s.k]) ? raw[s.k] : []).filter(t => sim.teams.includes(t) && !seen.has(t) && seen.add(t)).slice(0, s.n);
+  return out;
+}
+function mjSetPicks(e, stage, picks) {
+  const key = `${e.slug}|${stage}`;
+  if (picks && Object.values(picks).some(a => a.length)) MJ_PICKS[key] = picks; else delete MJ_PICKS[key];
+  mjSave();
+}
+
+/* ---- rendering ---- */
+// one Swiss match: two team rows (score once played, else each side's model chance), then Bo, time or live state
+function mjMatch(m) {
+  const live = isLive(m), w = winnerOf(m), bo = boOf(m), both = isTeamSlot(m.t1) && isTeamSlot(m.t2);
+  const pred = both && m.pred ? decode(m.pred) : null, p = pred ? pFor(pred, bo).p : null;
+  const pp = p == null ? null : displayPercent([p, 1 - p], 0);
+  const row = (t, sc, i) => `<div class="mj-t${!isTeamSlot(t) ? " tbd" : w ? (t === w ? " won" : " lost") : ""}">${isTeamSlot(t) ? logo(t, "sm") : `<span class="logo sm logo-ph" aria-hidden="true"></span>`}<span class="nm">${esc(isTeamSlot(t) ? shortName(t) : "To be decided")}</span>${m.finished || live ? `<b>${sc}</b>` : pp ? `<em>${pp[i]}%</em>` : ""}</div>`;
+  const cur = live ? m.maps.find(x => !x.w) || m.maps[m.maps.length - 1] : null;
+  const day = localDay(m.when) || m.day;
+  const call = m.finished && both ? callOf(m) : null;
+  const foot = live ? `<span class="mj-live">Live</span>${cur ? `<span>${esc(cur.map || "")} ${cur.s1 ?? ""}-${cur.s2 ?? ""}</span>` : ""}`
+    : m.finished ? (call ? `<span title="${esc(`The model's pre-match pick: ${call.fav} at ${call.favPct}%`)}">Model ${esc(shortName(call.fav))} ${call.favPct}%</span>${verdict(call.hit, call.fp)}` : "")
+    : `<span>${esc(day ? `${wday(day)} ${fmtDay(day)}${m.when ? ` ${clock(m.when)}` : ""}` : "Time to be set")}</span>`;
+  const tip = pp ? `Model's pre-match chances: ${m.t1} ${pp[0]}%, ${m.t2} ${pp[1]}%` : "";
+  const mk = both && mktEntry(m) ? `<a class="mj-mk" href="#m-${m.id}" data-mkgo="${esc(m.id)}" title="Polymarket prices on the match's Market tab">Market</a>` : "";
+  const teams = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}`;
+  return `<div class="mj-m${live ? " live" : ""}${m.finished ? " done" : ""}${both ? "" : " open"}">${both ? `<a class="mj-ma" href="#m-${m.id}"${tip ? ` title="${esc(tip)}"` : ""}>${teams}</a>` : teams}<div class="mj-f"><span class="mj-bo">Bo${bo}</span>${foot}${mk}</div></div>`;
+}
+// the round shown on a phone: the one in play, else the last with a result, else round 1
+function mjRoundNow(st) {
+  const r = st.rounds.find(r => r.groups.some(g => g.list.some(m => !m.finished && isTeamSlot(m.t1) && isTeamSlot(m.t2))));
+  const last = [...st.rounds].reverse().find(r => r.groups.some(g => g.list.some(m => m.finished)));
+  return (r || last || st.rounds[0]).r;
+}
+function mjRounds(st, e) {
+  const key = `${e.slug}|${st.n}`, on = MJ.round[key] || mjRoundNow(st);
+  const chips = `<div class="mj-rch" role="group" aria-label="Round">${st.rounds.map(r => `<button type="button" data-mjround="${r.r}" data-mjkey="${key}" aria-pressed="${r.r === on}">Round ${r.r}</button>`).join("")}</div>`;
+  const cols = st.rounds.map(r => `<div class="mj-col${r.r === on ? " on" : ""}"><h3>Round ${r.r}</h3>${r.groups.map(g => `<div class="mj-g"><h4><span class="mj-rec">${g.rec}</span>${g.bo.length === 1 ? `<small>Bo${g.bo[0]}</small>` : ""}</h4>${g.list.map(mjMatch).join("")}</div>`).join("") || `<p class="empty">Not drawn yet.</p>`}</div>`).join("");
+  return evSec(MJ_I.swiss, "Rounds", "Swiss, three wins advance", `${chips}<div class="mj-sw">${cols}</div>`, "mj-rounds");
+}
+// teams by their current record: the six final buckets, and the records still in play
+function mjBuckets(st, sf) {
+  const rows = mjOrder(st), by = {};
+  if (!rows.length) return "";
+  const link = t => `<a href="${T[t] ? `#t-${T[t].slug}` : "#major"}" title="${esc(t)}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a>`;
+  // before the first result: the seeds (the stage file's, else the round 1 order)
+  if (!rows.some(r => r.w || r.l)) {
+    const seeds = sf && Array.isArray(sf.teams) && sf.teams.length && sf.teams.every(x => x.n) ? sf.teams.map(x => x.n) : st.teams;
+    return `<ol class="mj-seeds">${seeds.map((t, i) => `<li><span class="dim">${i + 1}</span>${link(t)}</li>`).join("")}</ol>`;
+  }
+  for (const r of rows) (by[mjRecTxt(r)] = by[mjRecTxt(r)] || []).push(r.team);
+  const keys = Object.keys(by).sort((a, b) => (+b[0] - +b[2]) - (+a[0] - +a[2]) || +b[0] - +a[0]);
+  const cls = k => +k[0] === 3 ? " up" : +k[2] === 3 ? " out" : "";
+  return `<div class="mj-bk" role="list" aria-label="Teams by record">${keys.map(k => `<div class="mj-b${cls(k)}" role="listitem"><span class="mj-rec">${k}</span><span class="mj-bt">${by[k].map(link).join("")}</span></div>`).join("")}</div>`;
+}
+// the probability table: per team its record, Difficulty Score and the simulation's chances
+function mjOdds(st, sim, e) {
+  const rows = mjOrder(st);
+  if (!rows.length) return evSec(HI.bars, "Chances", "", `<p class="empty">The teams for this stage are not set yet.</p>`, "mj-odds");
+  const wait = sim === undefined, have = !!sim;
+  const P = (t, rs) => have ? rs.reduce((s, r) => s + ((sim.p[t] || {})[r] || 0), 0) : null;
+  // once the stage has results the table follows the standings; before, the chance to advance
+  const list = have && !st.started ? [...rows].sort((a, b) => P(b.team, ["3-0", "3-1", "3-2"]) - P(a.team, ["3-0", "3-1", "3-2"]) || (b.w - b.l) - (a.w - a.l)) : rows;
+  const cell = (x, hi) => `<td class="n${x == null ? " dim" : ""}">${x == null ? (wait ? `<i class="mj-sk"></i>` : "–") : `<span class="mj-pc${hi && x >= .5 ? " hi" : ""}">${mjPct(x)}</span>`}</td>`;
+  const sub = have ? `${(sim.runs || 0).toLocaleString()} simulated stages${sim.as_of ? ` · ${esc(fmtDay(sim.as_of))}` : ""}` : wait ? "Loading the simulation…" : "No simulation for this stage";
+  const tbl = `<div class="tablewrap"><table class="mj-tb"><thead><tr><th>Team</th><th class="n">W-L</th><th class="n mj-xd" title="Difficulty Score: the sum of each opponent's wins minus losses in this stage">Diff.</th><th class="n" title="Chance to finish 3-0">3-0</th><th class="n" title="Chance to finish 3-1 or 3-2">3-1/3-2</th><th class="n" title="Chance to finish 0-3">0-3</th><th class="n" title="Chance to advance with any winning record">Advance</th></tr></thead><tbody>
+    ${list.map(r => {
+      const t = r.team, adv = P(t, ["3-0", "3-1", "3-2"]);
+      const st8 = r.w === 3 ? " up" : r.l === 3 ? " out" : "";
+      return `<tr class="${st8 ? `mj${st8.trim()}` : ""}"><td><a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a></td><td class="n mj-wl${st8}">${mjRecTxt(r)}</td><td class="n mj-xd dim">${r.diff > 0 ? "+" : ""}${r.diff}</td>${cell(P(t, ["3-0"]))}${cell(P(t, ["3-1", "3-2"]))}${cell(P(t, ["0-3"]))}${cell(adv, true)}</tr>`;
+    }).join("")}</tbody></table></div>`;
+  return evSec(HI.bars, "Chances", sub, `${st.started ? mjBuckets(st) : ""}${tbl}<p class="mj-note">From the model's simulation of the rest of the stage with Valve's pairing rules. Statistics, not advice: do your own research.</p>`, "mj-odds");
+}
+// Every Major match of the day in play (live first), else of the next match day, else the last day played:
+// the Major runs two series at a time, so the page lists them all rather than one "now playing" card
+function mjDay(e) {
+  const ms = evMs(e).filter(m => isTeamSlot(m.t1) && isTeamSlot(m.t2) && (m.when || m.day));
+  const dayOf = m => m.day || localDay(m.when);   // the event's match day (a Singapore day runs over midnight in the Americas)
+  const days = [...new Set(ms.map(dayOf))].sort();
+  const live = ms.filter(isLive);
+  const today = live.length ? dayOf(live[0]) : days.find(d => d >= DATA.as_of && ms.some(m => dayOf(m) === d && !m.finished)) || days[days.length - 1];
+  const list = ms.filter(m => dayOf(m) === today).sort((a, b) => (isLive(b) - isLive(a)) || byTime(a, b));
+  const head = live.length ? "Live and today" : today && today >= DATA.as_of ? "Next match day" : "Latest match day";
+  const row = m => {
+    const bo = boOf(m), pred = m.pred ? decode(m.pred) : null, p = pred ? pFor(pred, bo).p : null, lv = isLive(m), w = winnerOf(m);
+    const pp = p == null ? null : displayPercent([p, 1 - p], 0);
+    const cur = lv ? m.maps.find(x => !x.w) || m.maps[m.maps.length - 1] : null;
+    const side = (t, i) => `<span class="mj-ns${w ? (t === w ? " won" : " lost") : ""}">${logo(t, "sm")}<b>${esc(shortName(t))}</b></span>`;
+    const mid = lv || m.finished ? `<span class="mj-nsc">${m.w1}<i>-</i>${m.w2}</span>` : pp ? `<span class="mj-nvs"><span class="mj-pp">${pp[0]}<i>%</i> · ${pp[1]}<i>%</i></span><span class="mj-vs">vs</span></span>` : `<span class="mj-nvs">vs</span>`;
+    const st = m.stage.replace(/^Stage (\d+) Round (\d).*/, "S$1 R$2");
+    return `<li class="${lv ? "live" : ""}"><span class="mj-dt">${lv ? `<span class="mj-live">Live</span>` : esc(m.when ? clock(m.when) : "")}<small>${esc(st)} · Bo${bo}${cur ? ` · ${esc(cur.map || "")} ${cur.s1 ?? ""}-${cur.s2 ?? ""}` : ""}</small></span>
+      <a class="mj-nr" href="#m-${m.id}" title="${esc(matchName(m))}: match page">${side(m.t1, 0)}${mid}${side(m.t2, 1)}</a>${mktEntry(m) ? `<a class="mj-mk" href="#m-${m.id}" data-mkgo="${esc(m.id)}">Market</a>` : `<span></span>`}</li>`;
+  };
+  return `<section class="ho-p mj-now" aria-labelledby="mjNowT"><header class="ho-h">${live.length ? MJ_I.live : HI.clock}<div><h2 id="mjNowT">${head}${today ? ` <small>${esc(`${wday(today)} ${fmtDay(today)}`)}</small>` : ""}</h2></div><a class="ho-all" href="#e-${e.slug}.matches">Schedule${HI.arrow}</a></header>
+    ${list.length ? `<ul class="mj-nl">${list.map(row).join("")}</ul>` : `<p class="empty">No matches scheduled yet.</p>`}</section>`;
+}
+// stage dates from the event's format lines ("Stage 1: November 24th - 27th, 2026"), else from its matches
+function mjStageDates(e, label, st) {
+  const f = (e.format || []).find(([d, t]) => d === 1 && t.toLowerCase().startsWith(label.toLowerCase() + ":"));
+  if (f) return f[1].slice(label.length + 1).trim().replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/,\s*\d{4}$/, "");
+  return st && st.from ? `${fmtDay(st.from)}${st.to && st.to !== st.from ? ` – ${fmtDay(st.to)}` : ""}` : "";
+}
+function mjTimeline(e, stages, cur) {
+  const po = e.matches.filter(m => m.kind === "playoffs");
+  const items = stages.map(st => {
+    const k = `stage${st.n}`, adv = Object.values(st.rec).filter(r => r.w === 3).length;
+    const state = st.done ? "Done" : st.started ? "In play" : k === cur ? "Next" : "To come";
+    return [k, `Stage ${st.n}`, mjStageDates(e, `Stage ${st.n}`, st), st.done ? `${adv} advanced` : st.started ? `${Object.values(st.rec).filter(r => r.w < 3 && r.l < 3).length} teams still playing` : `${st.teams.length || 16} teams`, state];
+  });
+  if (po.length) {
+    const fin = finalOf(e), poStarted = po.some(m => m.finished || isLive(m));
+    items.push(["playoffs", "Playoffs", mjStageDates(e, "Playoffs", null), fin ? `${shortName(fin.w)} won` : "8 teams, single elimination", fin ? "Done" : poStarted ? "In play" : cur === "playoffs" ? "Next" : "To come"]);
+  }
+  return `<ol class="mj-tl">${items.map(([k, l, d, s, state]) => `<li class="${k === cur ? "on" : ""}${state === "Done" ? " done" : ""}"><a href="#major.${k}"><span class="mj-tls">${esc(state)}</span><b>${esc(l)}</b><span>${esc(d)}</span><small>${esc(s)}</small></a></li>`).join("")}</ol>`;
+}
+// the header: the event card, the stage timeline and the two matches on now (or next)
+function mjHead(e, stages, cur) {
+  const majors = mjMajors();
+  const pick = majors.length > 1 ? `<label class="mj-evsel"><span class="sr-only">Major</span><select id="mjEv">${majors.map(x => `<option value="${x.slug}"${x.slug === e.slug ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>` : "";
+  return `<div class="mj-top">
+    ${evCardHtml(e, `<p class="mj-evl"><a href="#e-${e.slug}">Tournament page${HI.arrow}</a></p>`, "h2")}
+    ${mjDay(e)}
+  </div>${pageHead("Major", pick)}`;
+}
+function mjStageView(e, st) {
+  const sim = mjSim(e, `stage${st.n}`);
+  // a stage not seeded yet: its projected field from the event simulation (who reaches it, who goes through)
+  if (st.teams.length < 16 && !sim) return `<div class="mj-stage">${mjRounds(st, e)}${mjProjected(e, st.n)}</div>`;
+  return `<div class="mj-stage">${mjRounds(st, e)}${mjOdds(st, sim, e)}</div>`;
+}
+// the event simulation (model/swiss.py simulate_event, the event file's "sim"): per team P(reach stage k)
+// "s<k>", P(advance from it) "a<k>", then "sf", "final", "win"; undefined while it loads, null when absent
+function mjEvSim(e) {
+  const f = mjEventFile(e);
+  if (f === undefined) return undefined;
+  return f && f.sim && f.sim.teams && typeof f.sim.teams === "object" ? f.sim : null;
+}
+const mjTLink = t => `<a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a>`;
+function mjProjected(e, n) {
+  const es = mjEvSim(e), s = `s${n}`, a = `a${n}`;
+  const rows = es ? Object.entries(es.teams).filter(([, x]) => (x[s] || 0) > 0).sort((p, q) => (q[1][s] - p[1][s]) || (q[1][a] - p[1][a])) : [];
+  const body = rows.length ? `<div class="tablewrap"><table class="mj-tb"><thead><tr><th>Team</th><th class="n" title="Chance to play in this stage">Reach</th><th class="n" title="Chance to advance from this stage">Advance</th></tr></thead><tbody>${rows.slice(0, 24).map(([t, x]) => `<tr><td>${mjTLink(t)}</td><td class="n">${x[s] >= .9995 ? `<span class="dim">Invited</span>` : mjPct(x[s])}</td><td class="n"><span class="mj-pc${x[a] >= .5 ? " hi" : ""}">${mjPct(x[a])}</span></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="empty">${es === undefined ? "Loading the simulation…" : "The field is set when the stage before it ends."}</p>`;
+  return evSec(HI.bars, "Chances", `<span class="mj-proj">Projected</span>${es ? ` · ${(es.n || 0).toLocaleString()} simulated Majors` : ""}`, `${body}<p class="mj-note">Projected: the eight invited teams and the teams most likely to come through the stage before. Statistics, not advice: do your own research.</p>`, "mj-odds");
+}
+function mjPlayoffs(e) {
+  const blocks = bracketBlocks(playoffCols(e));
+  const es = mjEvSim(e);
+  let odds = "";
+  // once the eight are seeded, the playoffs file's own simulation (swiss.simulate_playoffs), else the event's
+  const pf = mjStageFile(e, "playoffs"), ps = pf && pf.sim && Array.isArray(pf.sim.teams) ? pf.sim.teams : null;
+  const rows = ps ? ps.map(x => [x.team, { a3: 1, sf: x.sf, final: x.final, win: x.win }]).sort((a, b) => b[1].win - a[1].win)
+    : es ? Object.entries(es.teams).filter(([, x]) => (x.a3 || 0) > .0005 || (x.win || 0) > 0).sort((a, b) => b[1].win - a[1].win || b[1].final - a[1].final || (b[1].a3 || 0) - (a[1].a3 || 0)) : [];
+  if (rows.length) odds = evSec(HI.bars, "Chances", "reach each round, from the simulation", `<div class="tablewrap"><table class="mj-tb"><thead><tr><th>Team</th><th class="n">Playoffs</th><th class="n">Semifinal</th><th class="n">Final</th><th class="n">Champion</th></tr></thead><tbody>${rows.slice(0, 12).map(([t, x]) => `<tr><td>${mjTLink(t)}</td>${[x.a3, x.sf, x.final, x.win].map(v => `<td class="n">${mjPct(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="mj-note">Statistics, not advice: do your own research.</p>`, "mj-odds");
+  if (!blocks.length) return `<div class="mj-stage"><div class="evt">${evSec(TZI.bracket, "Playoffs", "", `<p class="empty">The bracket is drawn when Stage 3 ends: quarterfinals 1 v 8, 4 v 5, 2 v 7 and 3 v 6 by final Stage 3 seed.</p>`)}</div>${odds || `<div class="evt">${evSec(HI.bars, "Chances", "", `<p class="empty">${es === undefined ? "Loading the simulation…" : "No simulation of the playoffs yet."}</p>`)}</div>`}</div>`;
+  const br = blocks.map(([fam, cs]) => evSec(TZI.bracket, esc(fam), cs.some(c => c.list.some(m => !m.finished && !isLive(m) && m.t1 && m.t2 && m.pred)) ? "Percentages are the model's pre-match chances" : "", bracketHtml(cs, bracketMatch))).join("");
+  return `<div class="evt ev-br mj-po">${br}${odds}</div>`;
+}
+// Overview: the stage in play at a glance (its records and the top of its chances) and each stage's state
+function mjOverview(e, stages, cur) {
+  const st = stages.find(s => `stage${s.n}` === cur);
+  const sim = st ? mjSim(e, cur) : null, es = mjEvSim(e);
+  const bar = (t, x) => `<li>${mjTLink(t)}<span class="mj-bar"><i style="width:${(x * 100).toFixed(1)}%"></i></span><b>${mjPct(x)}</b></li>`;
+  const loading = x => `<p class="empty">${x === undefined ? "Loading the simulation…" : "The simulation appears here once the teams are set."}</p>`;
+  // the stage in play: each team's chance to advance
+  const adv = st ? (sim ? `<ol class="mj-adv">${[...st.teams].map(t => [t, MJ_FINAL.slice(0, 3).reduce((s, k) => s + ((sim.p[t] || {})[k] || 0), 0)]).sort((a, b) => b[1] - a[1]).map(([t, x]) => bar(t, x)).join("")}</ol>` : loading(sim)) : "";
+  // the champion: the top 8 of the event simulation
+  const ch = es ? Object.entries(es.teams).sort((a, b) => (b[1].win || 0) - (a[1].win || 0)).slice(0, 8) : [];
+  const champ = ch.length ? `<ol class="mj-adv one">${ch.map(([t, x]) => bar(t, x.win || 0)).join("")}</ol>` : loading(es);
+  // Pick'Em: the visitor's set for this stage, else the model's
+  let pk = loading(sim);
+  if (sim && sim.S) {
+    const mine = mjPicks(e, cur, sim), n = Object.values(mine).reduce((s, a) => s + a.length, 0);
+    const set = n ? mine : sim.best.coin || sim.best.exp || mjBestExp(sim);
+    const sc = mjScore(sim, Object.fromEntries(sim.rules.slots.map(sl => [sl.k, set[sl.k] || []])));
+    pk = `<div class="mj-sum"><div class="mj-k"><span>${n ? "Your set" : "The model's set"}: expected correct</span><b>${sc.exp.toFixed(2)}<i>/</i>${sc.max}</b><small>${n ? `${n} of ${sc.max} picks made` : `the set it scores highest for ${sc.need}+`}</small></div>
+      <div class="mj-k acc"><span>Chance of ${sc.need}+ correct</span><b>${mjPct(sc.atLeast(sc.need), 1)}</b><small>Stage ${st.n}'s Pick'Em challenge</small></div></div>`;
+  }
+  return `<div class="mj-ovw">
+    ${st ? evSec(HI.bars, `Stage ${st.n}: chance to advance`, sim ? "from the simulation" : "", adv, "mj-advs", `<a class="ho-all" href="#major.${cur}">Rounds${HI.arrow}</a>`) : mjPlayoffs(e)}
+    <div class="evt">
+      ${evSec(MJ_I.major, "Champion", es ? `${(es.n || 0).toLocaleString()} simulated Majors` : "", champ, "", `<a class="ho-all" href="#major.playoffs">Playoffs${HI.arrow}</a>`)}
+      ${st ? evSec(MJ_I.pick, "Pick'Em", `Stage ${st.n}`, pk, "", `<a class="ho-all" href="#major.pickem">Build a set${HI.arrow}</a>`) : ""}
+    </div>
+    ${st ? evSec(MJ_I.swiss, st.started ? "Records" : "Seeds", `Stage ${st.n}`, mjBuckets(st, mjStageFile(e, cur)) || `<p class="empty">No results yet.</p>`, "mj-recs") : ""}
+    ${mjPast(e)}
+  </div>`;
+}
+// the model's record on the Majors already played (the calls of each tournament's Model record tab), with
+// the Bo1s apart: that is where Swiss upsets happen
+function mjPast(e) {
+  const past = EV.filter(x => x.swiss && /\bmajor\b/i.test(x.name) && x.status === "finished" && x.slug !== e.slug).sort((a, b) => b.start.localeCompare(a.start)).slice(0, 6);
+  const rows = past.map(x => {
+    const cs = x.matches.map(callOf).filter(Boolean), b1 = x.matches.filter(m => boOf(m) === 1).map(callOf).filter(Boolean);
+    return cs.length ? [x, cs.filter(c => c.hit).length, cs.length, b1.filter(c => c.hit).length, b1.length] : null;
+  }).filter(Boolean);
+  if (!rows.length) return "";
+  const pc = (h, n) => n ? `${(h / n * 100).toFixed(1)}%` : "–";
+  return evSec(TZI.cup, "Past Majors", "the model's calls", `<div class="tablewrap"><table class="mj-tb"><thead><tr><th>Major</th><th class="n">Right</th><th class="n">Share</th><th class="n">Bo1 right</th></tr></thead><tbody>${rows.map(([x, h, n, h1, n1]) => `<tr><td><a href="#e-${x.slug}.model">${esc(shortEv(x.name))}</a></td><td class="n">${h}/${n}</td><td class="n">${pc(h, n)}</td><td class="n dim">${n1 ? `${h1}/${n1}` : "–"}</td></tr>`).join("")}</tbody></table></div><p class="mj-note">Each series' pre-match favourite against the result, as on the tournament's Model record tab.</p>`, "mj-past");
+}
+
+/* ---- Pick'Em ---- */
+// The coin: Valve counts challenges (activate the coin, submit each set, 5+ correct in each Swiss stage, the
+// playoff accuracy ones); the levels are the rules' "coin" (data-contract 5). Only this stage's challenge has
+// a chance yet: the later stages are simulated once their teams are known, so the page names what each level
+// needs and gives the one chance it has, never a made-up total.
+function mjCoin(rules, p, stage) {
+  const c = rules.coin;
+  if (!c) return "";
+  const lv = Object.entries(c).sort((a, b) => a[1] - b[1]);
+  const top = lv.length ? lv[lv.length - 1][1] : 0;
+  return `<div class="mj-coin" role="list" aria-label="Coin levels">${lv.map(([name, n]) => `<div role="listitem"><span>${esc(name)}</span><b>${n}</b><small>challenge${n === 1 ? "" : "s"}</small></div>`).join("")}</div>
+    <p class="mj-note">The coin counts challenges: activating it and submitting each set (5 of them) get to ${Math.min(5, top)}; each stage's ${rules.need}+ correct and the playoff picks add the rest${top ? `, and ${lv[lv.length - 1][0]} needs all ${top}` : ""}. ${p != null ? `This set's chance at Stage ${stage.slice(5)}'s challenge: <b>${mjPct(p, 1)}</b>. ` : ""}${rules.verified ? "" : "Valve has not published this Major's Pick'Em rules yet: these are the last Majors' rules."}</p>`;
+}
+function mjPickem(e, stages, cur, want) {
+  const swiss = stages.map(s => `stage${s.n}`);
+  const stage = swiss.includes(want) ? want : swiss.includes(cur) ? cur : swiss.find(k => !stages.find(s => `stage${s.n}` === k).done) || swiss[0];
+  const st = stages.find(s => `stage${s.n}` === stage);
+  const tabs = `<div class="mj-rch mj-pst" role="group" aria-label="Stage">${swiss.map(k => `<a href="#major.pickem.${k}"${k === stage ? ` aria-current="page"` : ""}>Stage ${k.slice(5)}</a>`).join("")}</div>`;
+  if (!st) return `<div class="evt">${evSec(MJ_I.pick, "Pick'Em", "", `<p class="empty">The Swiss stages are not drawn yet.</p>`)}</div>`;
+  const sim = mjSim(e, stage);
+  if (sim === undefined) return `<div class="evt mj-pk">${evSec(MJ_I.pick, "Pick'Em", "", `${tabs}${linesSk("Loading the simulation…", 6)}`)}</div>`;
+  if (!sim || !sim.teams.length) return `<div class="evt mj-pk">${evSec(MJ_I.pick, "Pick'Em", "", `${tabs}<p class="empty">No simulation for Stage ${stage.slice(5)} yet: it is built once its sixteen teams are known.</p>`)}</div>`;
+  const picks = mjPicks(e, stage, sim), sc = mjScore(sim, picks), need = sc.need;
+  const slotOf = t => (sim.rules.slots.find(s => picks[s.k].includes(t)) || {}).k || "";
+  // the slots: each pick with its hit chance; an empty place says what goes there
+  const slots = sim.rules.slots.map(s => `<div class="mj-sl mj-sl-${s.k}"><h4>${esc(s.label)} <small>${picks[s.k].length}/${s.n}</small></h4><ul>${Array.from({ length: s.n }, (_, i) => {
+    const t = picks[s.k][i];
+    return t ? `<li><button type="button" class="mj-pt" data-mjpick="${esc(t)}" data-mjslot="${s.k}" title="Remove ${esc(t)} from ${esc(s.label)}">${logo(t, "sm")}<span>${esc(shortName(t))}</span><b>${mjPct(mjHitP(sim, t, s))}</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>` : `<li class="mj-empty">Empty</li>`;
+  }).join("")}</ul></div>`).join("");
+  // the set: expected correct, the chance of the stage's Pick'Em point (need+), and the whole distribution
+  const full = sc.total === sc.max;
+  const dist = `<div class="mj-dist" role="img" aria-label="${esc(`Chance of each number of correct picks: ${sc.dist.map((x, k) => `${k}: ${mjPct(x)}`).join(", ")}`)}">${sc.dist.map((x, k) => `<span class="${k >= need ? "ok" : ""}" title="${k} correct: ${mjPct(x, 1)}"><i style="height:${Math.max(2, x / Math.max(...sc.dist, 1e-9) * 100).toFixed(1)}%"></i><small>${k}</small></span>`).join("")}</div>`;
+  const ladder = `<ul class="mj-lad">${Array.from({ length: sc.max - need + 1 }, (_, i) => need + i).filter(k => k <= sc.max).slice(0, 6).map(k => `<li${k === need ? ` class="key"` : ""}><span>${k}+ correct${k === need ? " (the stage's Pick'Em point)" : ""}</span><b>${mjPct(sc.atLeast(k), 1)}</b></li>`).join("")}</ul>`;
+  const sum = `<div class="mj-sum">
+    <div class="mj-k"><span>Expected correct</span><b>${sc.exp.toFixed(2)}<i>/</i>${sc.max}</b><small>${full ? "the sum of each pick's chance" : `${sc.total} of ${sc.max} picks made`}</small></div>
+    <div class="mj-k acc"><span>Chance of ${need}+ correct</span><b>${sim.S ? mjPct(sc.atLeast(need), 1) : "–"}</b><small>${sim.S ? `counted over ${sim.S.toLocaleString()} simulated stages` : "no sample in this file"}</small></div>
+  </div>${sim.S && sc.total ? dist + ladder : ""}${mjCoin(sim.rules, sim.S && full ? sc.atLeast(need) : null, stage)}`;
+  const best = MJ.best[`${e.slug}|${stage}`] || "";
+  const sug = `<div class="mj-sug" role="group" aria-label="The model's picks">
+    <span>Show the model's picks:</span>
+    <button type="button" class="lnk" data-mjbest="exp" aria-pressed="${best === "exp"}">Most expected correct</button>
+    ${sim.S ? `<button type="button" class="lnk" data-mjbest="coin" aria-pressed="${best === "coin"}">Best chance of ${need}+</button>` : ""}
+    ${sc.total ? `<button type="button" class="lnk" data-mjclear="1">Clear picks</button>` : ""}
+  </div>
+  <p class="mj-note">${best === "coin" ? `The set the model scores highest for ${need}+ correct; it can give up a little expected value for steadier picks. ` : best === "exp" ? "The set the model scores highest for expected correct picks. " : ""}These are statistics from the model's simulation, not advice: do your own research. Your picks are kept only in this browser.</p>`;
+  // every team: its chance for each slot, a button per slot, and its path on demand
+  const order = [...sim.teams].sort((a, b) => MJ_FINAL.slice(0, 3).reduce((s, k) => s + (sim.p[b][k] || 0), 0) - MJ_FINAL.slice(0, 3).reduce((s, k) => s + (sim.p[a][k] || 0), 0));
+  const teamRow = t => {
+    const on = slotOf(t), r = st.rec[t];
+    const btn = s => {
+      const full = !picks[s.k].includes(t) && picks[s.k].length >= s.n;
+      return `<button type="button" class="mj-sb${on === s.k ? " on" : ""}" data-mjpick="${esc(t)}" data-mjslot="${s.k}" aria-pressed="${on === s.k}"${full ? ` title="${esc(s.label)} is full: remove a pick first"` : ""}><span>${esc(s.label === "Advances" ? "Adv" : s.label)}</span><b>${mjPct(mjHitP(sim, t, s))}</b></button>`;
+    };
+    const open = MJ.open === t;
+    return `<li class="${on ? "picked" : ""}${open ? " open" : ""}"><div class="mj-tr">
+      <button type="button" class="mj-tx" data-mjopen="${esc(t)}" aria-expanded="${open}">${logo(t, "sm")}<span>${esc(shortName(t))}</span>${r && (r.w || r.l) ? `<small>${mjRecTxt(r)}</small>` : ""}</button>
+      <span class="mj-sbs">${sim.rules.slots.map(btn).join("")}</span></div>${open ? mjWhy(t, sim, st) : ""}</li>`;
+  };
+  return `<div class="mj-pk">
+    <section class="evs mj-pkl">${tabs}<header class="ho-h">${MJ_I.pick}<div><h2>Your picks <small>Stage ${stage.slice(5)}</small></h2></div></header>
+      ${sug}<div class="mj-sls">${slots}</div>${sum}</section>
+    <section class="evs mj-pkt"><header class="ho-h">${ICON.lineups}<div><h2>Teams <small>chance per pick</small></h2></div></header>
+      <p class="mj-note">Tap a chance to pick the team for that slot; tap a name for its path. A team goes in one slot only. 3-0 counts only a 3-0; Advances counts a 3-1 or 3-2; 0-3 counts only a 0-3.</p>
+      <ul class="mj-tl2">${order.map(teamRow).join("")}</ul></section>
+  </div>`;
+}
+// one team's path through the stage: its chance of each final record and, by round, who it most likely
+// meets and its chance to win there (from the simulation's path table, when the file has one)
+function mjWhy(t, sim, st) {
+  const p = sim.p[t] || {};
+  const recs = `<div class="mj-wr">${sim.recs.map(r => `<span class="${+r[0] === 3 ? "up" : "out"}"><small>${r}</small><b>${mjPct(p[r] || 0)}</b></span>`).join("")}</div>`;
+  // each round still to play (the file's rounds: {r: {team: {play, win, opp: [[team, share of runs]]}}}):
+  // the chance it plays it, its likeliest opponents when it does, its chance to win that match
+  const rs = Object.keys(sim.rounds).map(Number).sort((a, b) => a - b).map(r => [r, (sim.rounds[r] || {})[t]]).filter(([, x]) => x && x.play > 0);
+  const steps = rs.length ? `<ol class="mj-path">${rs.map(([r, x]) => `<li><span class="mj-pr">Round ${r}${x.play < .995 ? ` <small>${mjPct(x.play)}</small>` : ""}</span><span>${(x.opp || []).slice(0, 3).map(([o, q]) => `${esc(shortName(o))} <span class="dim">${mjPct(q / (x.play || 1))}</span>`).join(", ") || "-"}</span><b title="Chance to win that match">${mjPct(x.win)}</b></li>`).join("")}</ol><p class="mj-note">Each round still to play: the chance it gets there (when not certain), its likeliest opponents and its chance to win that match.</p>` : "";
+  const r = st.rec[t], played = r ? r.opp.map(o => `${esc(shortName(o))}`).join(", ") : "";
+  const lose = MJ_FINAL.slice(3).reduce((s, k) => s + (p[k] || 0), 0);
+  const top = [...MJ_FINAL].sort((a, b) => (p[b] || 0) - (p[a] || 0))[0];
+  const end = `${lose >= .5 ? `Out in ${mjPct(lose)} of runs` : `Through in ${mjPct(1 - lose)} of runs`}; the likeliest finish is ${top} (${mjPct(p[top] || 0)}).`;
+  return `<div class="mj-why">${recs}<p>${end}${played ? ` Played so far: ${played}.` : ""}</p>${steps}</div>`;
+}
+
+function viewMajor(rest) {
+  const e = mjEvent();
+  if (!e) return `<div class="mjpg">${pageHead("Major")}<section class="panel"><p class="empty">No Major in the data yet.</p></section></div>`;
+  const [sub0 = "", sub2 = ""] = String(rest || "").split(".");
+  const stages = mjStages(e), cur = mjCurrent(stages, e);
+  const keys = ["", ...stages.map(s => `stage${s.n}`), ...(e.matches.some(m => m.kind === "playoffs") ? ["playoffs"] : []), "pickem"];
+  const sub = keys.includes(sub0) ? sub0 : "";
+  const tabs = [["", "Overview", ICON.overview], ...stages.map(s => [`stage${s.n}`, `Stage ${s.n}`, MJ_I.swiss]), ...(keys.includes("playoffs") ? [["playoffs", "Playoffs", TZI.bracket]] : []), ["pickem", "Pick'Em", MJ_I.pick]];
+  const nav = `<div class="ho-tabs"><nav class="ho-tl" aria-label="Major sections">${tabs.map(([k, l, i]) => `<a href="#major${k ? "." + k : ""}"${k === sub ? ` aria-current="page"` : ""}>${i}${l}${k === cur && k ? `<span class="mj-dot" title="In play now"></span>` : ""}</a>`).join("")}</nav></div>`;
+  let body;
+  if (sub === "pickem") body = mjPickem(e, stages, cur, sub2);
+  else if (sub === "playoffs") body = mjPlayoffs(e);
+  else if (sub.startsWith("stage")) body = mjStageView(e, stages.find(s => `stage${s.n}` === sub));
+  else body = mjOverview(e, stages, cur);
+  return `<div class="mjpg">
+    ${mjHead(e, stages, cur)}
+    ${mjTimeline(e, stages, cur)}
+    <div class="mj-box">${nav}
+    <div class="mj-body">${body}</div></div>
+  </div>`;
+}
+// clicks: a round on a phone, a pick, a team's path, the model's sets, clearing
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("[data-mjround],[data-mjpick],[data-mjopen],[data-mjbest],[data-mjclear]");
+  if (!t || !/^#major(\.|$)/.test(location.hash)) return;
+  const e = mjEvent();
+  if (!e) return;
+  if (t.dataset.mjround) { MJ.round[t.dataset.mjkey] = +t.dataset.mjround; rerender(); return; }
+  if (t.dataset.mjopen) { MJ.open = MJ.open === t.dataset.mjopen ? null : t.dataset.mjopen; rerender(); return; }
+  const stages = mjStages(e), cur = mjCurrent(stages, e);
+  const want = (location.hash.split(".")[2] || "");
+  const swiss = stages.map(s => `stage${s.n}`);
+  const stage = swiss.includes(want) ? want : swiss.includes(cur) ? cur : swiss.find(k => !stages.find(s => `stage${s.n}` === k).done) || swiss[0];
+  const sim = mjSim(e, stage);
+  if (!sim) return;
+  const key = `${e.slug}|${stage}`;
+  if (t.dataset.mjclear) { mjSetPicks(e, stage, null); delete MJ.best[key]; rerender(); return; }
+  if (t.dataset.mjbest) {
+    // the build's sets when the file has them (computed on the full simulation), else the page's own search
+    const b = sim.best[t.dataset.mjbest];
+    const set = b && sim.rules.slots.every(sl => Array.isArray(b[sl.k])) ? Object.fromEntries(sim.rules.slots.map(sl => [sl.k, b[sl.k]])) : t.dataset.mjbest === "coin" ? mjBestCoin(sim) : mjBestExp(sim);
+    if (set) { mjSetPicks(e, stage, set); MJ.best[key] = t.dataset.mjbest; rerender(); }
+    return;
+  }
+  const team = t.dataset.mjpick, k = t.dataset.mjslot, picks = mjPicks(e, stage, sim), slot = sim.rules.slots.find(s => s.k === k);
+  if (!slot) return;
+  if (picks[k].includes(team)) picks[k] = picks[k].filter(x => x !== team);
+  else {
+    if (picks[k].length >= slot.n) return;   // full: the visitor removes one first
+    for (const s of sim.rules.slots) picks[s.k] = picks[s.k].filter(x => x !== team);
+    picks[k].push(team);
+  }
+  delete MJ.best[key];
+  mjSetPicks(e, stage, picks); rerender();
+});
+document.addEventListener("change", ev => {
+  if (ev.target && ev.target.id === "mjEv") { MJ.ev = ev.target.value; MJ.open = null; rerender(); }
+});
+/* ===== end MAJOR ===== */
 // The one page title every section page uses (Tournaments, Matches, Rankings, Simulate, Stats): same size,
 // same place, so nothing jumps when moving between tabs. `right` is optional content at the far end.
 const pageHead = (title, right = "", id = "") => `<header class="pg-hd"><h1${id ? ` id="${id}"` : ""}>${esc(title)}</h1>${right}</header>`;
@@ -10043,6 +10863,7 @@ function route() {
   let html, tab = "home";
   PAIR = null; MORE.clear();
   if (h === "" || h === "home" || h === "compare") { html = viewHome(); }
+  else if (h === "major" || h.startsWith("major.")) { html = viewMajor(h.slice(6)); tab = "major"; }
   else if (h === "events") { html = viewEvents(); tab = "events"; }
   else if (h === "teams") { html = viewTeams(); tab = "rankings"; }
   else if (h === "simulate") { html = viewSimulate(); tab = "simulate"; }
@@ -10057,7 +10878,7 @@ function route() {
   else if (h.startsWith("e-")) { const [slug, sub = ""] = h.slice(2).split("."); html = viewEvent(slug, sub); tab = "events"; }
   else html = viewHome();
   $("#view").classList.toggle("wide", !h || h === "home" || h === "compare");
-  const hubWide = tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-") || h === "user";
+  const hubWide = tab === "major" || tab === "matches" || tab === "simulate" || h.startsWith("rankings") || h.startsWith("p-") || h === "user";
   $("#view").classList.toggle("rwide", tab === "record" || hubWide);
   // the top bar follows the page width so its edges line up with the content
   document.body.dataset.w = (tab === "record" || hubWide || !h || h === "home" || h === "compare") ? "wide" : "";
@@ -10311,6 +11132,7 @@ function vaPage(h) {
   if (head === "events") path = "/events";
   else if (head === "teams" || head === "rankings") path = "/rankings";
   else if (head === "simulate") path = "/simulate";
+  else if (head === "major") path = "/major";
   else if (head === "record") path = "/stats";
   else if (head === "matches") path = "/matches";
   else if (head === "user") path = "/user";

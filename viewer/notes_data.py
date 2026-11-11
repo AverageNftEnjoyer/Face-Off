@@ -13,7 +13,8 @@ Inputs (all point-in-time filtered by the engine, never here):
   lineups   data/lineups.json (who played each series) + Liquipedia squads
             (data/event_lineups.json) for tenure.py
   overrides data/roster_overrides.json (the engine reads them only for the present)
-  facts     data/notes_facts.json (collectors/notes_fetch.py), cleaned again
+  facts     data/notes_facts.json, cleaned again (frozen: its web-search fetcher was retired on
+            2026-11-11; notes_facts.FACT_MAX_AGE_DAYS keeps old facts off the "latest" notes)
 
 Nothing is pre-rendered: the page asks api/notes_api.py for the notes it
 shows, and that endpoint runs notes.get_notes on this snapshot (written to

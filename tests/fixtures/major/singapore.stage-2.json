@@ -1,0 +1,1018 @@
+{
+ "as_of": "2026-11-12",
+ "end": "2026-12-01",
+ "ev": "pgl-major-singapore-2026",
+ "fmt": [
+  [
+   1,
+   "16 Team Swiss System: November 28th - December 1st, 2026"
+  ],
+  [
+   2,
+   "Rounds 2 to 5 are seeded using the Buchholz system & teams' initial seeds"
+  ],
+  [
+   2,
+   "Elimination and Advancement matches are Bo3"
+  ],
+  [
+   2,
+   "All other matches are Bo1"
+  ],
+  [
+   1,
+   "Top 8 Teams proceed to Stage 3"
+  ],
+  [
+   1,
+   "Bottom 8 Teams are eliminated"
+  ],
+  [
+   2,
+   "The initial match-ups are seeded using the below seeding:"
+  ],
+  [
+   3,
+   "Invited teams are seeded 1st–8th using their ranking on the Valve Global Standings."
+  ],
+  [
+   3,
+   "Teams from Stage 1 are seeded 9th–16th using their Swiss & Buchholz scores from Stage 1."
+  ]
+ ],
+ "grid": {
+  "p1": [
+   [
+    null,
+    0.5451,
+    0.5948,
+    0.6218,
+    0.4511,
+    0.6165,
+    0.5113,
+    0.6507
+   ],
+   [
+    0.4549,
+    null,
+    0.5521,
+    0.5729,
+    0.4081,
+    0.5686,
+    0.463,
+    0.6033
+   ],
+   [
+    0.4052,
+    0.4479,
+    null,
+    0.5313,
+    0.367,
+    0.524,
+    0.406,
+    0.5507
+   ],
+   [
+    0.3782,
+    0.4271,
+    0.4687,
+    null,
+    0.346,
+    0.4858,
+    0.3882,
+    0.5172
+   ],
+   [
+    0.5489,
+    0.5919,
+    0.633,
+    0.654,
+    null,
+    0.6618,
+    0.551,
+    0.6853
+   ],
+   [
+    0.3835,
+    0.4314,
+    0.476,
+    0.5142,
+    0.3382,
+    null,
+    0.39,
+    0.5379
+   ],
+   [
+    0.4887,
+    0.537,
+    0.594,
+    0.6118,
+    0.449,
+    0.61,
+    null,
+    0.6367
+   ],
+   [
+    0.3493,
+    0.3967,
+    0.4493,
+    0.4828,
+    0.3147,
+    0.4621,
+    0.3633,
+    null
+   ]
+  ],
+  "p3": [
+   [
+    null,
+    0.5675,
+    0.6406,
+    0.6795,
+    0.4269,
+    0.6719,
+    0.517,
+    0.7199
+   ],
+   [
+    0.4325,
+    null,
+    0.5779,
+    0.6087,
+    0.3635,
+    0.6023,
+    0.4446,
+    0.653
+   ],
+   [
+    0.3594,
+    0.4221,
+    null,
+    0.5468,
+    0.3048,
+    0.536,
+    0.3605,
+    0.5758
+   ],
+   [
+    0.3205,
+    0.3913,
+    0.4532,
+    null,
+    0.2756,
+    0.4787,
+    0.3348,
+    0.5257
+   ],
+   [
+    0.5731,
+    0.6365,
+    0.6952,
+    0.7244,
+    null,
+    0.7351,
+    0.5762,
+    0.7663
+   ],
+   [
+    0.3281,
+    0.3977,
+    0.464,
+    0.5213,
+    0.2649,
+    null,
+    0.3374,
+    0.5567
+   ],
+   [
+    0.483,
+    0.5554,
+    0.6395,
+    0.6652,
+    0.4238,
+    0.6626,
+    null,
+    0.7005
+   ],
+   [
+    0.2801,
+    0.347,
+    0.4242,
+    0.4743,
+    0.2337,
+    0.4433,
+    0.2995,
+    null
+   ]
+  ],
+  "t": [
+   "FUT Esports",
+   "Nemiga Gaming",
+   "G2 Esports",
+   "1w Team",
+   "Natus Vincere",
+   "Astralis",
+   "The MongolZ",
+   "MIBR"
+  ]
+ },
+ "k": "stage-2",
+ "kind": "swiss",
+ "name": "Stage 2",
+ "rounds": [
+  {
+   "m": [
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-42",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "FUT Esports",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-43",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Nemiga Gaming",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-44",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "G2 Esports",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-45",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "1w Team",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-46",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Natus Vincere",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-47",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "Astralis",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-48",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "The MongolZ",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-49",
+     "maps": [],
+     "pool": "0-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": "MIBR",
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 1
+  },
+  {
+   "m": [
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-50",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-51",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-52",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-53",
+     "maps": [],
+     "pool": "1-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-54",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-55",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-56",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-57",
+     "maps": [],
+     "pool": "0-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 2
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-58",
+     "maps": [],
+     "pool": "2-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-59",
+     "maps": [],
+     "pool": "2-0",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-60",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-61",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-62",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 1,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-63",
+     "maps": [],
+     "pool": "1-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-64",
+     "maps": [],
+     "pool": "0-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-65",
+     "maps": [],
+     "pool": "0-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 3
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-66",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-67",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-68",
+     "maps": [],
+     "pool": "2-1",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-69",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-70",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-71",
+     "maps": [],
+     "pool": "1-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 4
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-72",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-73",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-74",
+     "maps": [],
+     "pool": "2-2",
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": 5
+  }
+ ],
+ "rules": {
+  "adv": 8,
+  "bo": {
+   "0-0": 1,
+   "0-1": 1,
+   "0-2": 3,
+   "1-0": 1,
+   "1-1": 1,
+   "1-2": 3,
+   "2-0": 3,
+   "2-1": 3,
+   "2-2": 3
+  },
+  "losses": 3,
+  "rounds": 5,
+  "tb": [
+   "matchscore",
+   "buchholz"
+  ],
+  "wins": 3
+ },
+ "sim": null,
+ "start": "2026-11-28",
+ "status": "upcoming",
+ "teams": [
+  {
+   "bh": 0,
+   "elo": 1638,
+   "l": 0,
+   "n": "FUT Esports",
+   "nc": null,
+   "next": null,
+   "pos": 1,
+   "rank": 9,
+   "seed": 1,
+   "series": 56,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1583,
+   "l": 0,
+   "n": "Nemiga Gaming",
+   "nc": null,
+   "next": null,
+   "pos": 2,
+   "rank": 11,
+   "seed": 2,
+   "series": 32,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1549,
+   "l": 0,
+   "n": "G2 Esports",
+   "nc": null,
+   "next": null,
+   "pos": 3,
+   "rank": 12,
+   "seed": 3,
+   "series": 217,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1506,
+   "l": 0,
+   "n": "1w Team",
+   "nc": null,
+   "next": null,
+   "pos": 4,
+   "rank": 16,
+   "seed": 4,
+   "series": 5,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1678,
+   "l": 0,
+   "n": "Natus Vincere",
+   "nc": null,
+   "next": null,
+   "pos": 5,
+   "rank": 6,
+   "seed": 5,
+   "series": 203,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1542,
+   "l": 0,
+   "n": "Astralis",
+   "nc": null,
+   "next": null,
+   "pos": 6,
+   "rank": 13,
+   "rf": [
+    "Stand-in: Anlelele",
+    "2 new players since 2026-10-13: cmtry, siuhy; this five has played 3 series together"
+   ],
+   "seed": 6,
+   "series": 157,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1627,
+   "l": 0,
+   "n": "The MongolZ",
+   "nc": null,
+   "next": null,
+   "pos": 7,
+   "rank": 10,
+   "seed": 7,
+   "series": 191,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "bh": 0,
+   "elo": 1488,
+   "l": 0,
+   "n": "MIBR",
+   "nc": null,
+   "next": null,
+   "pos": 8,
+   "rank": 18,
+   "seed": 8,
+   "series": 96,
+   "st": "alive",
+   "w": 0
+  },
+  {
+   "n": null,
+   "seed": 9
+  },
+  {
+   "n": null,
+   "seed": 10
+  },
+  {
+   "n": null,
+   "seed": 11
+  },
+  {
+   "n": null,
+   "seed": 12
+  },
+  {
+   "n": null,
+   "seed": 13
+  },
+  {
+   "n": null,
+   "seed": 14
+  },
+  {
+   "n": null,
+   "seed": 15
+  },
+  {
+   "n": null,
+   "seed": 16
+  }
+ ],
+ "v": 1
+}

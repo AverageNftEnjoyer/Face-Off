@@ -31,8 +31,8 @@ FACEOFF_GENERATED_AT is pinned (acceptance: delete + rebuild = identical).
 --notes-only: recompute only the `notes` section (and notes-inputs.json) of an
 existing bundle from the current data/notes_facts.json, in well under a second
 instead of a full build. The notes are a function of the bundle's own data and
-fixtures plus the facts, so the result equals a full rebuild's notes; the notes
-workflow uses it after fetching new facts.
+fixtures plus the facts, so the result equals a full rebuild's notes (no workflow
+uses it since the web-facts fetch was retired on 2026-11-11).
 
 USAGE (repo root):  python viewer/build_bundle.py [OUT.json]
                     python viewer/build_bundle.py --notes-only [BUNDLE.json]

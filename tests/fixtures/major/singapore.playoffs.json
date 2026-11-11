@@ -1,0 +1,201 @@
+{
+ "as_of": "2026-11-12",
+ "end": "2026-12-13",
+ "ev": "pgl-major-singapore-2026",
+ "fmt": [
+  [
+   1,
+   "Single-Elimination bracket: December 10th - December 13th, 2026"
+  ],
+  [
+   2,
+   "Seeded using final Stage 3 standings"
+  ],
+  [
+   2,
+   "All matches (excl. Grand Final) are Bo3"
+  ],
+  [
+   2,
+   "The Grand Final is Bo5"
+  ]
+ ],
+ "grid": {
+  "p3": [],
+  "p5": [],
+  "t": []
+ },
+ "k": "playoffs",
+ "kind": "bracket",
+ "name": "Playoffs",
+ "rounds": [
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-9",
+     "maps": [],
+     "slot": 1,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-10",
+     "maps": [],
+     "slot": 2,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-11",
+     "maps": [],
+     "slot": 3,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-12",
+     "maps": [],
+     "slot": 4,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": "Quarterfinal"
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-13",
+     "maps": [],
+     "slot": 1,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    },
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-14",
+     "maps": [],
+     "slot": 2,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": "Semifinal"
+  },
+  {
+   "m": [
+    {
+     "bo": 3,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-16",
+     "maps": [],
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": "Third-place match"
+  },
+  {
+   "m": [
+    {
+     "bo": 5,
+     "day": null,
+     "fin": false,
+     "id": "pgl-major-singapore-2026-15",
+     "maps": [],
+     "slot": 1,
+     "stream": [
+      "https://www.twitch.tv/PGL",
+      "https://kick.com/PGL"
+     ],
+     "t1": null,
+     "t2": null,
+     "w1": 0,
+     "w2": 0,
+     "when": null,
+     "win": null
+    }
+   ],
+   "r": "Grand final"
+  }
+ ],
+ "sim": null,
+ "start": "2026-12-10",
+ "status": "upcoming",
+ "teams": [],
+ "v": 1
+}

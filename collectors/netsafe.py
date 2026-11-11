@@ -3,7 +3,7 @@
 netsafe.py -- server-side HTTP with a fixed list of hosts (docs/security/14-ssrf.md).
 
 A fetch whose URL comes from data (a Liquipedia `thumburl`) or that carries a secret (the
-GitHub token, the OpenAI key) goes through open(), which:
+GitHub token, the Groq key) goes through open(), which:
 
   * allows https only, to a host in the caller's `hosts` (exact names), with no user:password@;
   * cannot open file:, ftp:, data: or http: at all: the opener is built from HTTPSHandler alone,

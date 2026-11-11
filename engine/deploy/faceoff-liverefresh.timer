@@ -1,0 +1,14 @@
+# Starts faceoff-liverefresh.service every 3 minutes (pipeline/box_refresh.py). A run still going when the next is
+# due is not started twice (systemd never starts an activating one-shot again, and the script holds a flock).
+# Outside a match window a run ends in seconds. Installed by engine/deploy/refresh-install.sh.
+# Stop it (the Actions schedule takes over once LIVE_ON_BOX is unset): sudo systemctl stop faceoff-liverefresh.timer
+[Unit]
+Description=Faceoff live tournament refresh, every 3 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -261,7 +261,9 @@ def section_label(heads, pos):
     return " ".join(parts)
 
 
-def parse_matches(title, txt, alias, stage_prefix=""):
+def parse_matches(title, txt, alias, stage_prefix="", streams=None):
+    """`streams` (a list), when given, receives (match dict, [stream URL]) for every match that names
+    its own Twitch / Kick channel (match_streams); the match dicts themselves carry no extra key."""
     heads = headings(txt)
     brackets = [(m.start(), m.group(1)) for m in re.finditer(r"\{\{\s*Bracket\s*\|\s*Bracket/([^|\s}]+)", txt)]
     raw = []
@@ -296,6 +298,10 @@ def parse_matches(title, txt, alias, stage_prefix=""):
                     "rkey": key.group(1) if key else None, "mkey": key.group(2) if key else None,
                     "bracket": bkt[-1] if bkt else None,
                     "bo": bo, "finished": finished, "w1": w1, "w2": w2, "maps": maps})
+        if streams is not None:
+            st = match_streams(nm)
+            if st:
+                streams.append((raw[-1], st))
     # name bracket rounds: single-elimination brackets ("Bracket/8") count back from the final
     by_bracket = {}
     for m in raw:
@@ -322,6 +328,106 @@ def parse_matches(title, txt, alias, stage_prefix=""):
         for k in ("rkey", "mkey", "bracket", "sec"):
             m.pop(k)
     return raw
+
+
+# ------------------------------------------------------------------ streams
+# Stream channels come from Liquipedia wikitext, so a link is built only from a plain channel name on a
+# fixed host (docs/security/19): https://www.twitch.tv/<name>, https://kick.com/<name>. A value with a
+# space ("StarLadder CS") is a Liquipedia stream-page name, not a channel, and is dropped; so is YouTube,
+# whose names do not map to one URL. Both hosts are in VOD_HOSTS (checks/page_smoke.py checks "stream").
+_STREAM_URL = {"twitch": ("https://www.twitch.tv/", re.compile(r"[A-Za-z0-9_]{2,25}")),
+               "kick": ("https://kick.com/", re.compile(r"[A-Za-z0-9_-]{2,25}"))}
+
+
+def stream_url(kind, name):
+    """A Twitch / Kick channel name as its https URL, or None when it is not a plain channel name."""
+    base, rx = _STREAM_URL.get(kind, (None, None))
+    name = strip_markup(name or "").strip()
+    if not base or not rx.fullmatch(name):
+        return None
+    return safe_vod(base + name)
+
+
+def match_streams(nm):
+    """[stream URL] a {{Match}} names (twitch=, kick=, twitch2= ...), in a fixed order, deduplicated."""
+    out = []
+    for kind in _STREAM_URL:
+        for k in sorted(k for k in nm if re.fullmatch(kind + r"\d*", k)):
+            u = stream_url(kind, nm[k])
+            if u and u not in out:
+                out.append(u)
+    return out
+
+
+def event_streams(txt):
+    """[{"title", "lang", "twitch", "kick"}] from the {{Streams}} tables of an event page (one row per
+    language line with at least one channel)."""
+    out = []
+    for _, body in C.find_templates(txt or "", "Streams"):
+        _, nm = C.split_params(body)
+        title = strip_markup(nm.get("title", ""))[:40]
+        for i in sorted({int(k[4:]) for k in nm if re.fullmatch(r"lang\d+", k)}):
+            row = {k: u for k in _STREAM_URL if (u := stream_url(k, nm.get(f"{k}{i}", "")))}
+            if row:
+                lang = nm.get(f"lang{i}", "").strip().lower()
+                out.append({"title": title, "lang": lang if re.fullmatch(r"[a-z]{2,6}", lang) else ""} | row)
+    return out
+
+
+# ------------------------------------------------------------------ Swiss stages
+def parse_swiss(txt, alias):
+    """A Swiss stage's table from its page: {{SwissStandings}} (2026 pages: TeamOpponent rows with
+    tiebreaker=N, round1= .. roundN=, format=swiss3) or {{SwissTableLeague}} (2024-2025 pages: team<i>=,
+    temp_tie<i>=, rounds=). -> {"seeds": [team or None (not decided yet)] in seed order (1 first: the
+    highest tiebreaker), "tb": [tiebreaker names], "rounds": n, "wins": wins to advance (= losses to go
+    out)} or None when the page has no Swiss table."""
+    def team(code):
+        code = strip_markup(code or "").strip().lower()
+        return alias.get(code, code) if code and code not in ("tbd", "tba") else None
+
+    for _, body in C.find_templates(txt or "", "SwissStandings"):
+        pos, nm = C.split_params(body)
+        rows = []
+        for i, p in enumerate(pos):
+            if not re.search(r"\{\{\s*(TeamOpponent|TBDOpponent)", p):
+                continue
+            _, code, _ = C.parse_opponent(p)
+            tb = re.search(r"tiebreaker\s*=\s*(\d+)", p)
+            rows.append((-int(tb.group(1)) if tb else 0, i, team(code)))
+        rounds = len([k for k in nm if re.fullmatch(r"round\d+", k)])
+        fm = re.fullmatch(r"swiss(\d)", nm.get("format", "").strip().lower())
+        tbs = re.findall(r"\|\s*([a-z]+)", re.sub(r"^\s*\{\{\s*Json", "", nm.get("tiebreakers", "")))
+        return {"seeds": [t for _, _, t in sorted(rows)], "tb": tbs,
+                "rounds": rounds or 5, "wins": int(fm.group(1)) if fm else 3}
+    for _, body in C.find_templates(txt or "", "SwissTableLeague"):
+        _, nm = C.split_params(body)
+        rows = []
+        for k in nm:
+            m = re.fullmatch(r"team(\d+)", k)
+            if m:
+                i = int(m.group(1))
+                rows.append((-(C._int(nm.get(f"temp_tie{i}")) or 0), i, team(nm[k])))
+        rounds = C._int(nm.get("rounds")) or 5
+        tbs = [{"series": "matchscore"}.get(v, v) for v in
+               (nm.get(f"tiebreaker{i}", "").strip().lower() for i in range(1, 6)) if v]
+        return {"seeds": [t for _, _, t in sorted(rows)], "tb": tbs, "rounds": rounds, "wins": (rounds + 1) // 2}
+    return None
+
+
+def format_lines(block):
+    """[[depth, text]] from the bullet lines of a Format section."""
+    fmt_lines = []
+    for line in (block.splitlines() if block else []):
+        if not line.startswith("*") or "Explained" in line:
+            continue
+        depth = len(line) - len(line.lstrip("*"))
+        text = re.sub(r"\{\{Abbr/Bo(\d)\}\}", r"Bo\1", line.lstrip("* "))
+        text = strip_markup(text)
+        # ordinal superscripts and a comment opened on this line but closed on a later one
+        text = re.sub(r"</?sup>", "", re.sub(r"<!--.*$", "", text)).strip()
+        if text:
+            fmt_lines.append([depth, text])
+    return fmt_lines
 
 
 # ------------------------------------------------------------------ participants
@@ -417,7 +523,10 @@ def dedupe_match_ids(events):
     return events
 
 
-def discover(alias=None):
+def discover(alias=None, only=None):
+    """Every top-level tournament in the window, parsed. `only` (a set of top-level page titles)
+    parses just those, whatever their dates: a past Major for a back-test (model/swiss.py) or a
+    fixture (viewer/major_data.py --fixture)."""
     if alias is None:
         alias = C.cached_aliases()
         # a renamed team's other page name ("Inner Circle Esports") resolves to
@@ -432,14 +541,14 @@ def discover(alias=None):
             alias.setdefault(n.lower(), n)
     titles, texts = load_texts()
     owner = owners(titles, texts)
-    tops = [t for t in dict.fromkeys(titles) if owner[t] == t]
+    tops = [t for t in dict.fromkeys(titles) if owner[t] == t and (only is None or t in only)]
     events, seen = [], set()
     for t in tops:
         txt = texts.get(t, "")
         ib = infobox(txt, "Infobox league")
         name = strip_markup(ib.get("name", "")) or t
         sd, ed = ib.get("sdate", "")[:10], ib.get("edate", "")[:10]
-        if not sd or not ed or (name, sd) in seen or not in_window(sd, C.TODAY):
+        if not sd or not ed or (name, sd) in seen or (only is None and not in_window(sd, C.TODAY)):
             continue
         try:
             from datetime import date
@@ -448,12 +557,20 @@ def discover(alias=None):
         except ValueError:
             continue
         subs = [s for s in dict.fromkeys(titles) if s != t and owner[s] == t and texts.get(s)]
-        matches = parse_matches(t, txt, alias)
+        mstreams = []           # (match, [stream URL]): kept beside the matches, never on them
+        matches = parse_matches(t, txt, alias, streams=mstreams)
         parts = parse_participants(txt, alias)
+        stages = []             # one per stage subpage: its Swiss table, Format lines and matches
         for s in subs:
             sib = infobox(texts[s], "Infobox league")
             prefix = s[len(t) + 1:]
-            matches += parse_matches(s, texts[s], alias, stage_prefix=prefix)
+            sm = parse_matches(s, texts[s], alias, stage_prefix=prefix, streams=mstreams)
+            matches += sm
+            sfmt = re.search(r"^==\s*Format\s*==\s*\n(.*?)\n==", texts[s], re.S | re.M)
+            stages.append({"k": slug(prefix), "name": strip_markup(prefix), "title": s,
+                           "start": sib.get("sdate", "").strip()[:10], "end": sib.get("edate", "").strip()[:10],
+                           "swiss": parse_swiss(texts[s], alias), "fmt": format_lines(sfmt.group(1) if sfmt else ""),
+                           "_m": sm})
             for k, v in parse_participants(texts[s], alias).items():
                 parts.setdefault(k, v)
         named = {m["t1"] for m in matches if m["t1"]} | {m["t2"] for m in matches if m["t2"]}
@@ -461,17 +578,7 @@ def discover(alias=None):
             continue          # past page with no teams at all: an unfilled placeholder
         seen.add((name, sd))
         fmt = re.search(r"===\s*Format\s*===\n(.*?)\n==", txt, re.S)
-        fmt_lines = []
-        for line in (fmt.group(1).splitlines() if fmt else []):
-            if not line.startswith("*") or "Explained" in line:
-                continue
-            depth = len(line) - len(line.lstrip("*"))
-            text = re.sub(r"\{\{Abbr/Bo(\d)\}\}", r"Bo\1", line.lstrip("* "))
-            text = strip_markup(text)
-            # ordinal superscripts and a comment opened on this line but closed on a later one
-            text = re.sub(r"</?sup>", "", re.sub(r"<!--.*$", "", text)).strip()
-            if text:
-                fmt_lines.append([depth, text])
+        fmt_lines = format_lines(fmt.group(1) if fmt else "")
         prizes, place = [], 1
         for _, body in C.find_templates(txt, "Slot"):
             _, nm = C.split_params(body)
@@ -491,6 +598,9 @@ def discover(alias=None):
                 pool.append(C.MAP_NORMALIZE.get(mp.lower(), mp))
         for i, m in enumerate(sorted(matches, key=lambda m: (m["day"] or "9999", m["when"] or ""))):
             m["id"] = f"{slug(name)[:ID_PREFIX_LEN]}-{i + 1}"
+        for st in stages:
+            # the stage's matches by object, so dedupe_match_ids' renaming carries over (ids read after it)
+            st["matches"] = st.pop("_m")
         events.append({
             "title": t, "name": name, "slug": slug(name), "start": sd, "end": ed,
             "tier": ib.get("liquipediatier", "").strip(), "tl": tier_letter(ib.get("liquipediatier", "")),
@@ -502,8 +612,17 @@ def discover(alias=None):
             "swiss": "swiss" in (fmt.group(1).lower() if fmt else "") or "SwissTable" in txt,
             "format": fmt_lines, "prizes": prizes, "pool": pool,
             "participants": parts, "matches": sorted(matches, key=lambda m: m["id"]),
+            # Major section (viewer/major_data.py; never inlined whole: build_viewer copies named keys only)
+            "major": strip_markup(ib.get("publishertier", "")).strip().lower() == "major",
+            "stages": stages, "streams": event_streams(txt),
+            "match_streams": mstreams,
         })
     dedupe_match_ids(events)
+    for e in events:        # stage matches and stream channels by match id (plain data from here on)
+        e["stages"].sort(key=lambda st: (st["start"] or "9999", st["k"]))
+        for st in e["stages"]:
+            st["ids"] = [m["id"] for m in st.pop("matches")]
+        e["match_streams"] = {m["id"]: urls for m, urls in e["match_streams"]}
     # one spelling per team across events: participant lists written in other
     # letter case ("desi boyz", "Desi Boyz") take the match-data spelling, else
     # the first spelling in sorted order
