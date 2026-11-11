@@ -546,7 +546,9 @@ The Live Edge alert log (plan section 3: every alert and its outcome is logged; 
 Written by the engine when it posts a Discord alert (`engine/live_alerts.py`). `rule`: the situation since 2026-11-04 (`pre`,
 `dog_won_m1`, `after_m1`, `map2`, `decider`, `decider_dip`, `map1_dip`), with `model_prob` our estimate and `gap` the points after
 costs; `result`: a results post (side the winner, `model_prob` the published chance for the winner, `market_price` its
-price before the start, 0.5 when unknown); `upgrade:<situation>`: the one "upgraded to green" note on a play first posted
+price before the start, 0.5 when unknown; since 2026-11-11 written only once Polymarket's settlement and our own result
+agree); `correction`: the one correction of an earlier `result` post that named the other winner (same columns, side
+the confirmed winner); `upgrade:<situation>`: the one "upgraded to green" note on a play first posted
 amber (an annotation, never a second play); older rows: `model`, `A` or `B`. Graded by `ledger/plays_record.py` (one play per
 match, market and side), which leaves `outcome` unfilled: the grade is computed, not written back.
 

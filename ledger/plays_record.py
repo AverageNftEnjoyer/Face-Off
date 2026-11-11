@@ -12,9 +12,10 @@ every match's ratings at fixed moments to ev_moments, posted or not. Nothing gra
   * the price taken is edge_alerts.market_price: the ask after Polymarket's taker fee (live_alerts.row: the rating's
     `net`; the paused 2026-11-03 rules logged the same ask_net). Per $1 staked at that price a win returns
     1 / price - 1 and a loss -1; outcome minus price is (1 won, 0 lost) - price.
-  * the outcome is the market's settlement (the last 'history' point of the side's token at ~1 or ~0, else the last
-    book bid at ~1), cross-checked against the series result in our own data (the bundle's events, by match_key).
-    When both exist and disagree the play reads "check" and counts in no return. Neither: "open".
+  * the outcome is the CONFIRMED result only (owner, 2026-11-11): the market's settlement (the last 'history' point of
+    the side's token at ~1 or ~0, else the last book bid at ~1) AND the series result in our own data (the bundle's
+    events, by match_key), the same winner. One source alone (an in-play price at 99c, or our data before the market
+    has settled) leaves the play "open"; the two disagreeing read "check". Neither counts in any return.
   * CLV, pre-match plays only: the side's close (its last 'history' point before the scheduled start, no fee) minus
     the price paid after the fee. An in-play play has no close to beat: null.
   * flags: rating (green / amber; plays from the paused 2026-11-03 rules have none: "earlier rule"), phase (pre /
@@ -50,7 +51,7 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 import ledger_contract as LC  # noqa: E402
 
 SCHEMA = 1
-NOT_PLAYS = {"result"}                    # the engine's results posts (live_alerts.result_row)
+NOT_PLAYS = {"result", "correction"}      # the engine's results posts and their corrections (live_alerts.result_row)
 UPGRADE = "upgrade"                       # rule prefix of an "upgraded to green" note (live_alerts.upgrade_row)
 LEGACY_RULES = {"model", "A", "B"}        # the 2026-11-03 rules, paused 2026-11-04 (ev-program-2026-11-04.md)
 LEGACY_VERSION = "2026-11-03"
@@ -87,7 +88,8 @@ def our_results(events):
 
 
 def settle(market, px, ours):
-    """-> (winner side 'a' / 'b' or None, how: 'market', 'result', 'both', 'check' or None)."""
+    """-> (winner side 'a' / 'b' or None, how). A winner only when the market and our data agree (how 'both'); one
+    source alone gives no winner (how 'market' or 'result': open until the other agrees); 'check' when they disagree."""
     start = _dt(market.get("start"))
     mk = None
     for s in ("a", "b"):
@@ -104,7 +106,7 @@ def settle(market, px, ours):
     us = "a" if w and w == market.get("team_a") else "b" if w and w == market.get("team_b") else None
     if mk and us:
         return (mk, "both") if mk == us else (None, CHECK)
-    return (mk, "market") if mk else (us, "result") if us else (None, None)
+    return (None, "market") if mk else (None, "result") if us else (None, None)
 
 
 def _event_name(slug):

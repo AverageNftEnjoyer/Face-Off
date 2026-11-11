@@ -28,6 +28,7 @@ price window it fills (2 sides; 5-minute points before the start, 1-minute in pl
 
   cs2_events(since)         -> [event]: CS2 events whose markets end after `since`, by start
   books(token_ids)          -> {token_id: book}
+  market_status(ids)        -> {market id: volumes, gameStartTime, the settled winning token}: Gamma /markets
   price_history(token, a, b, fidelity) -> [(unix seconds, price)]: CLOB /prices-history, one
                             point per `fidelity` minutes (1 and 5 checked 2026-10-27: 240 points in
                             4 h at 1, 72 in 6 h at 5; the two grids do not share timestamps)
@@ -123,18 +124,63 @@ def books(token_ids):
     return out
 
 
-def market_volumes(market_ids):
-    """{Gamma market id: (total volume, 24 h volume)} in USDC, a request per 100 ids."""
+def _json_list(v):
+    """Gamma sends outcomes / outcomePrices / clobTokenIds as JSON strings: -> list, or [] when unusable."""
+    if isinstance(v, list):
+        return v
+    try:
+        got = json.loads(v) if isinstance(v, str) else []
+    except ValueError:
+        return []
+    return got if isinstance(got, list) else []
+
+
+def settled_token(m):
+    """The winning outcome token of a Gamma market that Polymarket has resolved, else None. Resolved means closed,
+    umaResolutionStatus "resolved" and one outcome priced exactly 1 (the other 0); a 50 / 50 resolution (a map that
+    was not played) has no winner. The token comes from clobTokenIds at the winning outcome's index, never from a
+    name, so a market whose outcomes are listed in another order than ours still reads right."""
+    if not m or not m.get("closed") or str(m.get("umaResolutionStatus") or "").lower() != "resolved":
+        return None
+    px, toks = _json_list(m.get("outcomePrices")), _json_list(m.get("clobTokenIds"))
+    try:
+        px = [float(x) for x in px]
+    except (TypeError, ValueError):
+        return None
+    if len(px) != 2 or len(toks) != 2 or sorted(px) != [0.0, 1.0]:
+        return None
+    return str(toks[px.index(1.0)])
+
+
+def market_status(market_ids, closed=False):
+    """{Gamma market id: {"volume", "volume_24h", "game_start", "settled_token", "void"}}, a request per 100 ids.
+    Gamma answers an id list with open markets only, or with closed ones only when asked (closed=True: checked
+    2026-11-11), so the live read (volumes, game start) asks for open markets and the results pass for closed ones; a
+    market missing from the answer is not in that state.
+    game_start is Polymarket's current gameStartTime (ISO; it can move after the mapping was written, and the book is
+    cleared at it); settled_token the winning token once resolved (settled_token), else None; void True when the
+    market resolved 50 / 50 (a map that was not played)."""
     ids = list(dict.fromkeys(str(i) for i in market_ids if i))
     out = {}
     for i in range(0, len(ids), 100):
-        q = [("limit", 100)] + [("id", x) for x in ids[i:i + 100]]
+        q = [("limit", 100), ("closed", "true" if closed else "false")] + [("id", x) for x in ids[i:i + 100]]
         got = _request(f"{GAMMA}/markets?{urllib.parse.urlencode(q)}")
         if not isinstance(got, list):
             raise PolymarketError("Gamma /markets: expected a list")
         for m in got:
-            out[str(m.get("id"))] = (m.get("volumeNum"), m.get("volume24hr"))
+            if not isinstance(m, dict):
+                continue
+            px = _json_list(m.get("outcomePrices"))
+            void = bool(m.get("closed")) and str(m.get("umaResolutionStatus") or "").lower() == "resolved" and                 [str(x) for x in px] == ["0.5", "0.5"]
+            out[str(m.get("id"))] = {"volume": m.get("volumeNum"), "volume_24h": m.get("volume24hr"),
+                                     "game_start": m.get("gameStartTime") or m.get("eventStartTime"),
+                                     "settled_token": settled_token(m), "void": void}
     return out
+
+
+def market_volumes(market_ids):
+    """{Gamma market id: (total volume, 24 h volume)} in USDC, a request per 100 ids (market_status)."""
+    return {k: (v["volume"], v["volume_24h"]) for k, v in market_status(market_ids).items()}
 
 
 def price_history(token_id, start_ts, end_ts, fidelity=5):

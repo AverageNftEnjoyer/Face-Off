@@ -10,9 +10,11 @@ Owner: Jack. Code: `ledger/plays_record.py` (the grader), `db/queries.py plays_i
   any later row on the same side (another situation, amber then green, an `upgrade:<situation>` note) is a note on
   that play. Results posts (`rule = 'result'`) are not plays. Plays logged by the paused 2026-11-03 rules (`model`,
   `B`) have no rating and count apart ("earlier rule", rules version `2026-11-03`).
-- **Outcome**: the market's settlement (the side's last `history` point at >= .98 or <= .02 after the start, else the
-  last book bid at >= .98), checked against our own series result (bundle events by `match_key`). A disagreement
-  reads "check" and counts in no return; neither: "open".
+- **Outcome**: the confirmed result only (owner, 2026-11-11): the market's settlement (the side's last `history` point
+  at >= .98 or <= .02 after the start, else the last book bid at >= .98) AND our own series result (bundle events by
+  `match_key`), the same winner. One source alone stays "open" (an in-play price at 99c is not a settlement; our data
+  before the market settled is not either), a disagreement reads "check"; neither counts in any return. Results posts
+  and their corrections (`rule` `result` / `correction`) are not plays.
 - **Return per $1** at the entry price: win 1 / price - 1, loss -1. **Outcome minus price**: (1 or 0) - price.
 - **CLV**, pre-match plays only: the side's last `history` price before the start minus the price paid after the fee.
 - **Flags**: rating, pre-match / in play, favourite / underdog (the side's close under 50c), event, tier, rules version.

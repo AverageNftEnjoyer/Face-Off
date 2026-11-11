@@ -1075,6 +1075,123 @@ def edge_alerts_raised(days=30, conn=None):
         return {tuple(r) for r in cur.fetchall()}
 
 
+# ---- results posts (engine/live_engine.py results_pass, in its database cycle; owner 2026-11-11). Read only ----
+RESULT_CAND_KEYS = ("match_key", "market_kind", "match_id", "event_slug", "team_a", "team_b", "best_of", "pm_market_id",
+                    "token_a", "token_b", "start")
+
+
+def results_candidates(hours_back=48, settle_min=20, conn=None):
+    """The matches whose result the engine may post: every mapped market (series and maps) of a match whose series
+    market's scheduled start is between `hours_back` hours and `settle_min` minutes ago. -> [{RESULT_CAND_KEYS}].
+    Growth: per mapped match in a 2-day window (~10 to 40 matches, ~4 rows each), never with history (index
+    market_map_mapped_start).
+
+    SQL: SELECT <cols> FROM market_map m WHERE status = 'mapped' AND match_key IN (SELECT match_key FROM market_map
+    WHERE market_kind = 'series' AND status = 'mapped' AND COALESCE(pm_start, match_start) BETWEEN now() - back AND
+    now() - settle)."""
+    start = "COALESCE({p}.pm_start, {p}.match_start)"
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute(f"SELECT m.match_key, m.market_kind, m.match_id, m.event_slug, m.team_a, m.team_b, m.best_of, "
+                    f"m.pm_market_id, m.token_a, m.token_b, {start.format(p='m')} FROM market_map m "
+                    f"WHERE m.status = 'mapped' AND m.match_key IN (SELECT s.match_key FROM market_map s "
+                    f"WHERE s.market_kind = 'series' AND s.status = 'mapped' AND {start.format(p='s')} BETWEEN "
+                    f"now() - make_interval(hours => %s) AND now() - make_interval(mins => %s)) "
+                    f"ORDER BY 11, 1, 2", (hours_back, settle_min))
+        return [dict(zip(RESULT_CAND_KEYS, r)) for r in cur.fetchall()]
+
+
+def our_series_result(team_a, team_b, start, conn=None):
+    """Our own result of a match (Neon `series` / `maps`, written from Liquipedia by every refresh's db/pgsync.py):
+    the series between the two teams dated within a day of `start`. -> {"winner", "maps": [map winners in play order],
+    "series_id"} or None (not in our data yet, or two such series: ambiguous, so nothing is confirmed). Probes the
+    series_team_a_date index; one row a match.
+
+    SQL: SELECT series_id, date, winner, (SELECT array_agg(winner ORDER BY map_number) FROM maps ...) FROM series WHERE
+    {team_a, team_b} = {a, b} AND date BETWEEN start::date - 1 AND start::date + 1."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT s.series_id, s.date, s.winner, (SELECT array_agg(x.winner ORDER BY x.map_number) FROM maps x "
+                    "WHERE x.series_id = s.series_id) FROM series s WHERE ((s.team_a = %s AND s.team_b = %s) OR "
+                    "(s.team_a = %s AND s.team_b = %s)) AND s.date BETWEEN (%s::timestamptz AT TIME ZONE 'UTC')::date - 1 "
+                    "AND (%s::timestamptz AT TIME ZONE 'UTC')::date + 1",
+                    (team_a, team_b, team_b, team_a, start, start))
+        rows = cur.fetchall()
+    if not rows:
+        return None
+    from datetime import timezone
+    day = start.astimezone(timezone.utc).date()
+    same = [r for r in rows if r[1] == day]
+    pick = same if same else rows
+    if len(pick) != 1:
+        return None
+    sid, _d, winner, maps = pick[0]
+    return {"series_id": sid, "winner": winner, "maps": list(maps or [])}
+
+
+def pre_start_rows(match_key, start, window_min=15, conn=None):
+    """The series market's last stored rows before `start`, per side: the engine's last 'book' row and the last
+    'history' (Polymarket chart) point, each within `window_min` minutes before it. -> {"a": {"book": (at, bid, ask) or
+    None, "chart": (at, price) or None}, "b": {...}}. Four primary-key probes.
+
+    SQL: VALUES (side, source) x 4 LEFT JOIN LATERAL (SELECT observed_at, best_bid, best_ask, price FROM market_prices
+    WHERE match_key = k AND market_kind = 'series' AND side = s AND source = src AND observed_at < start AND
+    observed_at >= start - window ORDER BY observed_at DESC LIMIT 1)."""
+    out = {"a": {"book": None, "chart": None}, "b": {"book": None, "chart": None}}
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT v.side, v.src, p.observed_at, p.best_bid, p.best_ask, p.price FROM (VALUES ('a', 'book'), "
+                    "('b', 'book'), ('a', 'history'), ('b', 'history')) AS v(side, src) LEFT JOIN LATERAL (SELECT "
+                    "observed_at, best_bid, best_ask, price FROM market_prices WHERE match_key = %s AND "
+                    "market_kind = 'series' AND side = v.side AND source = v.src AND observed_at < %s AND "
+                    "observed_at >= %s::timestamptz - make_interval(mins => %s) ORDER BY observed_at DESC LIMIT 1) p "
+                    "ON TRUE", (match_key, start, start, window_min))
+        for side, src, at, bid, ask, price in cur.fetchall():
+            if at is None:
+                continue
+            if src == "book":
+                out[side]["book"] = (at, bid, ask)
+            else:
+                out[side]["chart"] = (at, price)
+    return out
+
+
+def result_posts(match_key, conn=None):
+    """The results posts logged for one match: [(side, model_prob, rule)] (rules "result" / "correction"), oldest
+    first. Index edge_alerts_match."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT side, model_prob, rule FROM edge_alerts WHERE match_key = %s AND rule IN ('result', 'correction') "
+                    "ORDER BY alert_at", (match_key,))
+        return [tuple(r) for r in cur.fetchall()]
+
+
+def posts_audit_inputs(days=30, conn=None):
+    """What checks/engine_posts.py --db compares (read only): every edge_alerts row of the last `days` days with its
+    market's teams, start and fee schedule, the alert's own ev_moments row (moment 'alert_<situation>_<side>'), and the
+    side's stored 'book' rows from 3 minutes before to 3 minutes after it. -> {"alerts": [dict]}, each with "moment"
+    (dict or None) and "books" [(observed_at, best_bid, best_ask)]. Growth: per alert (a few a day); every lookup probes
+    an index (edge_alerts by time, ev_moments and market_prices by key)."""
+    out = []
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT a.alert_at, a.match_key, a.market_kind, a.side, a.model_prob, a.market_price, a.rule, m.team_a, "
+                    "m.team_b, COALESCE(m.pm_start, m.match_start), m.fee_schedule FROM edge_alerts a LEFT JOIN market_map m "
+                    "ON m.match_key = a.match_key AND m.market_kind = a.market_kind "
+                    "WHERE a.alert_at > now() - make_interval(days => %s) ORDER BY a.alert_at, a.alert_id", (days,))
+        keys = ("alert_at", "match_key", "market_kind", "side", "model_prob", "market_price", "rule", "team_a", "team_b",
+                "start", "fee_schedule")
+        rows = [dict(zip(keys, r)) for r in cur.fetchall()]
+        for a in rows:
+            sit = a["rule"].split(":", 1)[1] if a["rule"].startswith("upgrade:") else a["rule"]
+            cur.execute("SELECT observed_at, bid, ask, fee_rate, rating FROM ev_moments WHERE match_key = %s AND moment = %s "
+                        "AND side = %s LIMIT 1", (a["match_key"], f"alert_{sit}_{a['side']}", a["side"]))
+            mo = cur.fetchone()
+            a["moment"] = dict(zip(("observed_at", "bid", "ask", "fee_rate", "rating"), mo)) if mo else None
+            cur.execute("SELECT observed_at, best_bid, best_ask FROM market_prices WHERE match_key = %s AND market_kind = %s "
+                        "AND side = %s AND source = 'book' AND observed_at BETWEEN %s::timestamptz - interval '3 minutes' "
+                        "AND %s::timestamptz + interval '3 minutes' ORDER BY observed_at",
+                        (a["match_key"], a["market_kind"], a["side"], a["alert_at"], a["alert_at"]))
+            a["books"] = [tuple(r) for r in cur.fetchall()]
+            out.append(a)
+    return {"alerts": out}
+
+
 def market_site_index(hours_back=4, days_ahead=14, limit=ENGINE_TARGET_LIMIT, conn=None):
     """The site build's market index (viewer/build_viewer.py market_index): which upcoming or
     in-play matches have a mapped market, and of which kinds. Identity only: no token, no price.

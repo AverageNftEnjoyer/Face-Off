@@ -19,6 +19,9 @@ tab, kept fresh by this one process. It:
      (mkt-calls.json, read whether or not a webhook is set; no call means no model input);
   5. rate loop, every ALERT_PASS_S: queues the fixed ev_moments rows (written in the database cycle), and posts the
      alerts when a webhook is set (engine/live_alerts.py).
+  6. results posts, in the database cycle when a webhook is set (results_pass): a match's result only once Polymarket's
+     settlement and our own result (Neon series / maps) agree, and one correction of an earlier post that named the
+     other winner (engine/live_alerts.py confirm_result; docs/live-edge/g-market-tab.md).
 
 WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdlib has no
 websocket client, and a hand-written RFC 6455 client would need a raw TLS socket outside
@@ -40,7 +43,9 @@ fastest tier present, not by the number of markets:
   GET to our own site every 10 minutes.)
   chart history (CLOB /prices-history): at most 3 per market, once per run, SEED_PER_PASS markets
   per HIST_PASS_S (~36 markets: ~110 requests over 90 s after a restart);
-  volumes (Gamma /markets): 1 per 100 markets, every VOLUME_ACTIVE_S while a market is near, else hourly;
+  volumes and game starts (Gamma /markets, open markets): 1 per 100 markets, every VOLUME_ACTIVE_S while a
+  market is near, else hourly; results (Gamma /markets?closed=true): 1 per 100 markets of the unconfirmed matches of
+  the last 48 h, once a database cycle (results_pass);
   per match: its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the
   same time; per day of a tournament with matches over ~10 h: ~7,200 + ~150 + ~48 = ~7,400.
   After three failed requests in a row (each already retried 3 times) the poller backs off
@@ -98,6 +103,7 @@ SEED_PER_PASS = 6                # markets whose chart history is read per pass
 VOLUME_ACTIVE_S, VOLUME_IDLE_S = 600, 3600
 ALERT_PASS_S = 15
 CALLS_S = 600                    # how often the site's published calls are re-read
+CALLS_KEEP_S = (live_alerts.RESULT_HOLD_H + 24) * 3600   # a call is kept this long after it was last published
 POLL_DEAD_S = 180                        # /health is 503 when the poller has not run for this long
 MAX_RESTARTS = 5
 TABLES = ("market_map", "market_prices", "market_record_runs")
@@ -123,6 +129,9 @@ class Engine:
         self.entry_rating = {}          # (match_key, side) -> the rating its one play posted at (this process only)
         self.alert_times = []
         self.result_times = []
+        self.calls_seen = {}            # match_key -> (call, when read): a call stays after mkt-calls.json drops it
+        self.results_ok = set()         # match_keys whose (earlier) results post the confirmed result agrees with
+        self.result_why = {}            # match_key -> why its result is not posted yet (logged when it changes)
         self.stop = threading.Event()
         self.poll_beat = time.monotonic()
         self.db_wake = threading.Event()
@@ -169,6 +178,8 @@ class Engine:
                 self.state.counts["rows_written"] += s["written"]
             rows = []
             s["ev_rows"] = self._write_moments(conn)
+            if not final:
+                self._results(conn)
             self.state.db_ok_at, self.state.db_error = now_utc(), None
             self._heartbeat(conn, True, s, None)
             log(f"{'final cycle' if final else 'cycle'}: {s['markets']} markets mapped; {s['rows']} book rows, {s['written']} new; "
@@ -302,9 +313,9 @@ class Engine:
             if ids and time.monotonic() - volumes_at >= gap:
                 volumes_at = time.monotonic()
                 try:
-                    self.state.set_volumes(PM.market_volumes(ids))
+                    self.state.set_gamma(PM.market_status(ids))
                 except PM.PolymarketError as e:
-                    log(f"volumes not read ({str(e)[:120]})")
+                    log(f"volumes and game starts not read ({str(e)[:120]})")
             self.stop.wait(HIST_PASS_S)
 
     # ---- the published calls: the model's input to the pre-match estimate, webhook or not ----
@@ -313,9 +324,16 @@ class Engine:
             return
         self.calls_at = time.monotonic()
         try:
-            self.state.set_calls(live_alerts.read_calls())
+            got = live_alerts.read_calls()
         except Exception as e:  # noqa: BLE001  (the last calls stay; no call means no model input, not an error)
             log(f"published calls not read ({type(e).__name__})")
+            return
+        self.state.set_calls(got)
+        t = time.time()
+        for k, c in got.items():         # the results post names the call the page published before the match,
+            self.calls_seen[k] = (c, t)  # which mkt-calls.json drops once the match is over
+        for k in [k for k, (_c, at) in self.calls_seen.items() if t - at > CALLS_KEEP_S]:
+            del self.calls_seen[k]
 
     # ---- Discord alerts (live_alerts): only with a webhook, and never in a dry run ----
     def alert_pass(self, now):
@@ -346,22 +364,82 @@ class Engine:
                 self.state.alert_moment(key[0], key[1], key[2], now, self.raised)
                 log(f"alert {row['rule']} {key[0]} {key[1]}: {'posted' if ok else 'NOT posted'}")
 
-    def results_pass(self, now):
-        """One post per decided match (live_alerts.result_message), logged in edge_alerts first, like the alerts."""
+    def _results(self, conn):
+        """The results posts, inside the database cycle (no extra Neon wake-up). Never fails the cycle."""
+        if not (self.alert_hook and live_alerts.RESULTS) or self.dry_run:
+            return
+        try:
+            self.results_pass(conn, now_utc())
+        except (pgconn.DBError, PM.PolymarketError, OSError, ValueError, KeyError, TypeError) as e:
+            try:
+                conn.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+            log(f"results pass failed ({pgconn.redact(type(e).__name__)})")
+
+    def results_pass(self, conn, now):
+        """One post per match once its result is CONFIRMED by two sources (live_alerts.confirm_result: Polymarket's
+        settlement on Gamma and our own match data in Neon, same winner, same score when a score is stated); a match
+        not confirmed yet waits for the next cycle, up to RESULT_HOLD_H after its start. An earlier post (from the
+        pre-2026-11-11 rule) that named the other winner gets one correction (rule "correction"). Logged in edge_alerts
+        first, like the alerts. Requests: one Gamma /markets read per 100 markets of the unconfirmed matches, per cycle."""
         if self.raised is None:
-            self.raised = queries.edge_alerts_raised()
+            self.raised = queries.edge_alerts_raised(conn=conn)
         self.result_times = [t for t in self.result_times if time.time() - t < 3600]
-        calls = getattr(self.state, "calls", {}) or {}
-        for r in self.state.results(now):
-            key = (r["k"], r["side"], "result")
-            if key in self.raised or len(self.result_times) >= live_alerts.RESULTS_PER_HOUR:
+        cands = live_alerts.candidates(queries.results_candidates(hours_back=live_alerts.RESULT_HOLD_H, conn=conn))
+        conn.commit()
+        todo = [c for k, c in cands.items() if k not in self.results_ok and not live_alerts.posted_results(self.raised, k)[1]]
+        if not todo:
+            return
+        ids = [c["pm_market_id"] for c in todo] + [mm["pm_market_id"] for c in todo for mm in c["maps"].values()]
+        gamma = PM.market_status(ids, closed=True)     # settled markets only: an unsettled one is absent
+        for c in todo:
+            k = c["k"]
+            if len(self.result_times) >= live_alerts.RESULTS_PER_HOUR:
+                return
+            sides, _fixed = live_alerts.posted_results(self.raised, k)
+            g = gamma.get(str(c["pm_market_id"])) or {}
+            ours = None
+            if g.get("settled_token"):               # our data is read only once Polymarket has settled
+                ours = live_alerts.our_result(queries.our_series_result(c["team_a"], c["team_b"], c["start"], conn=conn),
+                                              c["team_a"], c["team_b"], c["bo"])
+                conn.commit()
+            got = live_alerts.confirm_result(c, gamma, ours)
+            if not got["ok"]:
+                if self.result_why.get(k) != got["why"]:
+                    self.result_why[k] = got["why"]
+                    log(f"result {k} not posted ({got['state']}): {got['why']}")
                 continue
-            text, hit = live_alerts.result_message(r, calls.get(r["k"]))
-            queries.edge_alert_insert(live_alerts.result_row(r, calls.get(r["k"]), now))
-            self.raised.add(key)
+            if sides and got["side"] in sides:       # the earlier post named the confirmed winner
+                self.results_ok.add(k)
+                continue
+            start = LS._aware(g.get("game_start")) or LS._aware(c["start"])
+            close, why = live_alerts.pre_start_price(queries.pre_start_rows(k, start, conn=conn), start)
+            conn.commit()
+            if close is None:
+                log(f"result {k}: no price line ({why})")
+            r = {"k": k, "mid": c["mid"], "event": c["event"], "a": c["team_a"], "b": c["team_b"], "side": got["side"],
+                 "winner": got["winner"], "loser": got["loser"], "score": got["score"], "close": close}
+            call = (self.calls_seen.get(k) or (None, 0))[0]
+            # no call held: the page had none if this process read the calls while the match was listed (it was up
+            # before the start); a correction falls back to the call the earlier post was logged with
+            if call is None and sides:
+                call = live_alerts.call_from_post(queries.result_posts(k, conn=conn), c)
+                conn.commit()
+            r["call_known"] = call is not None or (self.state.started is not None and self.state.started <= LS._aware(c["start"]))
+            if sides:
+                rule = live_alerts.CORRECTION
+                text, hit = live_alerts.correction_message(r, call, sorted(sides)[0])
+            else:
+                rule = "result"
+                text, hit = live_alerts.result_message(r, call)
+            queries.edge_alert_insert(live_alerts.result_row(r, call, now, rule), conn)
+            conn.commit()
+            self.raised.add((k, got["side"], rule))
+            self.results_ok.add(k)
             self.result_times.append(time.time())
             ok = live_alerts.send(self.alert_hook, text)
-            log(f"result {r['k']} {r['side']} hit={hit}: {'posted' if ok else 'NOT posted'}")
+            log(f"{rule} {k} {got['side']} hit={hit}: {'posted' if ok else 'NOT posted'}")
 
     def rate_pass(self, now):
         """One pass: the calls when due, the alerts when a webhook is set, the ev_moments rows. One failing never stops the others."""
@@ -371,11 +449,6 @@ class Engine:
                 self.alert_pass(now)
             except (pgconn.DBError, OSError, ValueError, KeyError, TypeError) as e:
                 log(f"alert pass failed ({pgconn.redact(type(e).__name__)})")
-            if live_alerts.RESULTS:
-                try:
-                    self.results_pass(now)
-                except (pgconn.DBError, OSError, ValueError, KeyError, TypeError) as e:
-                    log(f"results pass failed ({pgconn.redact(type(e).__name__)})")
         self.state.record_moments(now, self.raised or ())
 
     def rate_loop(self):

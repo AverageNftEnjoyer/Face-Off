@@ -89,25 +89,46 @@ The dashed model line stays on the chart up to the start, for the team with more
 
 **UI**: the tab bar's own flat underlines, no pills or hover boxes. Colour always comes with the word.
 
-## Results posts (owner decision 2026-11-07)
+## Results posts (owner decision 2026-11-07; confirmation rule 2026-11-11)
 
-When a mapped match's series market settles, the engine posts its result to the same Discord channel
-(`live_state.results`, `live_alerts.result_message`, the rate pass every 15 s):
+When a mapped match's result is **confirmed by two sources**, the engine posts it to the same Discord channel
+(`live_alerts.confirm_result`, `live_alerts.result_message`, `live_engine.results_pass` in the database cycle):
 
-    ✅ HIT | IEM Beijing 2026: The MongolZ 2-0 Natus Vincere
-    Faceoff called The MongolZ 2-0 (63.4% to win). Exact score.
-    Polymarket before the start: The MongolZ 58.0¢, Natus Vincere 42.0¢.
+    ✅ HIT | BLAST Rivals Fall 2026: Team Vitality 2-0 Team Falcons
+    Faceoff called Team Vitality 2-0 (65.5% to win). Exact score.
+    Polymarket before the start (mid, 04:12 UTC): Team Vitality 67.5¢, Team Falcons 32.5¢.
+    Confirmed by Polymarket's settlement and our match data.
 
-- **Settled**: one side's best bid at 99 cents or more on 3 polls in a row after the scheduled start (15 s while hot); after
-  a restart, a market whose book is gone and whose last chart price is 99 cents or more. Never before the start.
-- **Map score**: from Polymarket's map-winner markets (last price 95 cents or more); a BO3 at 1-1 after two maps is 2-1 (there is
-  no map 3 market); otherwise the post says "beat" without a score.
-- **Call**: the pick and predicted series score the page published, read from `mkt-calls.json` (`score`, from
-  `build_viewer.predicted_score`, the template's `scoreSet` + `predictedIdx` rule). HIT when the pick won, MISS when not, RESULT
-  when the site had no call. "Exact score" when the pick won with the predicted score.
-- **Price before the start**: each team's last chart price before the scheduled start (a traded or mid price).
+Why (2026-11-11): the old rule read a best bid at 99c on 3 polls (15 s) as the result and the map markets' last price
+(95c) as map winners. At 11:19 UTC MOUZ's series bid touched 99c with map 2 at 95.5c; G2 came back and won 2-1, but the
+post said "MOUZ 2-0". The same rule had posted Vitality vs Falcons 17 minutes before Polymarket settled it.
+
+- **Confirmed**: (1) Polymarket's settlement: the series market closed, `umaResolutionStatus` resolved, one outcome at 1
+  (Gamma `/markets?closed=true`; the winning token by its index in `clobTokenIds`, never by name, so the side cannot be
+  inverted); (2) our own result: Neon `series` (the two teams, dated within a day of the start; two such series =
+  ambiguous = not confirmed) written by every refresh's `db/pgsync.py`. Same winner, or nothing is posted. Never a live
+  price, never one source. Not confirmed yet: no post, a log line with the reason when it changes, tried again on the next
+  database cycle (10 min while matches are near, else hourly) for up to 48 h after the start. Our data lands with the next
+  refresh, so a post can come hours after the match.
+- **Map score**: stated only when Polymarket's SETTLED map markets and our maps give the same score. A mapped map market
+  not settled yet holds the post; resolved 50 / 50 is a map that was not played. A BO3 at 1-1 after two settled maps
+  with no map-3 market is 2-1 (the series settled). When the map markets cannot tell (not mapped) or our maps are
+  missing, the post says "beat" without a score; when the two scores differ, nothing is posted.
+- **Call**: the pick and predicted series score the page published, read from `mkt-calls.json` and kept by the engine for 3
+  days after the file stops listing the match (it drops a match once finished). After a restart that lost it, the post
+  says "Faceoff's call is on the match page." (never "no call"). HIT / MISS / RESULT and "Exact score" as before.
+- **Price before the start** (`live_alerts.pre_start_price`), the one rule: the start is Polymarket's current
+  `gameStartTime` (Polymarket clears the book there; it can move after the mapping was written), else the mapped start.
+  Each side's last book the engine stored (`market_prices` source `book`) within 15 min before it; each side's mid
+  (bid + ask) / 2; the two mids sum to 1 within 2 points; normalised (a = mid_a / (mid_a + mid_b), b = 1 - a); and
+  within 3 points of Polymarket's chart (`history`) for side a when it has a point in the same window. Any check failing:
+  "No checked Polymarket price before the start." instead of a number.
+- **Corrections**: when a later confirmed result names the other winner than an earlier `result` post (the pre-2026-11-11
+  rule), one `⚠️ CORRECTION` post names the earlier claim, the confirmed result and the call's real HIT / MISS (`edge_alerts`
+  rule `correction`). A post whose winner was right but whose score was wrong cannot be detected (old rows hold no score).
 - One post per match (`edge_alerts`, rule `result`, logged first); at most 30 an hour; `FACEOFF_ALERT_RESULTS=off` stops them.
-  Matches are followed to 6 hours after the scheduled start (`IN_PLAY`), so a late start or overtime still gets its post.
+- **Guard**: `python checks/engine_posts.py` replays four BLAST Rivals Fall 2026 matches' real rows and fails on any
+  difference; `--db` audits the recorded posts in Neon (read only).
 
 ## Discord alerts (Sub-prompt K; rules replaced 2026-11-04)
 
@@ -116,6 +137,10 @@ every 15 s, from memory, reading the snapshot's own rating:
 
 - **Posts** green, and amber at **+2 points or more after costs** on the central estimate. Old rules (model +5%, case B, past returns) are gone.
 - **The price must be real**: not stale, a spread of 3 cents or less, $500 offered within 2 cents; before the start, within 3 h of it.
+- **The price posted** is the best ask of the side you would buy plus Polymarket's taker fee (the rating's `net`), shown as
+  "at 15.6¢ (best ask 15.0¢ + 0.6¢ fee)" since 2026-11-11, so it reads higher than Polymarket's chart (a mid or last trade).
+  `edge_alerts.market_price` and the alert's own `ev_moments` row record the same book; `checks/engine_posts.py --db`
+  compares them with the stored books around the post.
 - **One post per match, team and situation, ever**: a rating that flips and flips back does not post again. 12 an hour at most. Logged in
   `edge_alerts` first, so a restart never repeats one (`rule` is the situation).
 - **Copy** leads with points and range, EV second; a circle and the colour word only on green or amber; "at this moment", limits untested,
