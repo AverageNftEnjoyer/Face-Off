@@ -4384,67 +4384,6 @@
    "logo_path": "data/raw/media/teams/the-mongolz.png",
    "logo_dark_path": "data/raw/media/teams/the-mongolz.png"
   },
-  "The One": {
-   "page": "The One",
-   "logo": "1win Team 2024 allmode.png",
-   "logo_dark": "1win Team 2024 allmode.png",
-   "location": "Russia",
-   "region": "cis",
-   "roster": [
-    {
-     "id": "nafany",
-     "name": "Vladislav Gorshkov",
-     "flag": "ru",
-     "igl": true,
-     "role": "",
-     "joined": "2026-08-01"
-    },
-    {
-     "id": "Ax1Le",
-     "name": "Sergey Rykhtorov",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-01"
-    },
-    {
-     "id": "ArtFr0st",
-     "name": "Artem Kharitonov",
-     "flag": "ru",
-     "igl": false,
-     "role": "Loan",
-     "joined": "2026-08-01"
-    },
-    {
-     "id": "fame",
-     "name": "Petr Bolyshev",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-01"
-    },
-    {
-     "id": "BELCHONOKK",
-     "name": "Andrey Yasinskiy",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-01"
-    },
-    {
-     "id": "groove",
-     "name": "Konstantin Pikiner",
-     "flag": "ru",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2026-08-01"
-    }
-   ],
-   "icon": "1win Team 2024 allmode.png",
-   "icon_dark": "1win Team 2024 allmode.png",
-   "logo_path": "data/raw/media/teams/the-one.png",
-   "logo_dark_path": "data/raw/media/teams/the-one.png"
-  },
   "UNiTY esports": {
    "page": "UNiTY esports",
    "logo": "UNiTY esports allmode.png",
