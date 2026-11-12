@@ -4148,6 +4148,29 @@ a.mk-play:hover .n span { text-decoration: underline; }
 .mjpg > *, .mj-box > *, .mj-top > *, .mj-body > *, .mj-stage > *, .mj-pk > *, .mj-ovw > * { grid-area: auto; }   /* the home panels carry grid-area names */
 .mj-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; align-items: stretch; }
 .mj-top .ho-evc { min-height: 0; }
+/* the Major's own header: the event's crest (Liquipedia logo, IMG.events) on a dark field in the crest's gold */
+.mj-hero { --mjg: #E4DDC9; --mjr: #E5492E; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem;
+  min-height: 15rem; padding: 1.6rem 1.8rem; border: 1px solid var(--line); border-radius: 8px;
+  background: repeating-linear-gradient(118deg, transparent 0 46px, color-mix(in srgb, var(--mjg) 5%, transparent) 46px 48px),
+    linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel); }
+.mj-hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--mjr); }
+.mj-hero-t { position: relative; display: grid; gap: .55rem; min-width: 0; }
+.mj-hero-l { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mjg); }
+.mj-hero-l.live { color: var(--loss); }
+.mj-hero h2 { margin: 0; font-family: var(--face); font-stretch: 75%; font-style: italic; font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.1rem, 3.4vw, 3.3rem); line-height: .92; letter-spacing: .005em; color: var(--mjr); }
+.mj-hero h2 span { display: block; color: var(--mjg); }
+.mj-hero-m { margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; font-size: .86rem; color: #C9CDD2; }
+.mj-hero-m b { color: #F3EEE4; font-weight: 600; }
+.mj-hero-k { margin: .35rem 0 0; font-size: .84rem; }
+.mj-hero-k a { color: var(--mjg); }
+.mj-hero-k a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mj-hero-k a .ico { margin-left: .35rem; vertical-align: -.12em; }
+.mj-pp b { font-weight: 500; color: var(--dim); }
+.mj-pp b.fav { font-weight: 700; color: var(--win); }
+.mj-crest { position: relative; display: block; width: clamp(15rem, 24vw, 24rem); height: auto; max-height: 13.5rem; object-fit: contain; }
+@media (max-width: 760px) { .mj-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 1.2rem 1.1rem; }
+  .mj-crest { position: absolute; right: -.6rem; bottom: -.8rem; height: 9.5rem; opacity: .22; } }
 .mj-evl { margin-top: auto; font-size: .85rem; }
 .mj-evl a, .mj-tl a, .mj-tn, .mj-nr, .mj-mk, .mj-bt a { color: inherit; }
 .mj-evl a { display: inline-flex; align-items: center; gap: .35rem; }
@@ -4380,6 +4403,264 @@ a.mk-play:hover .n span { text-decoration: underline; }
   .mj-k b { font-size: 1.8rem; }
 }
 @media (max-width: 420px) { .mj-col.on .mj-g { grid-template-columns: minmax(0, 1fr); } }
+/* ---- Pick'Em predictor: the stage as a bracket (left), the matchup's facts (right; below on narrow screens).
+   Win / loss tints are muted mixes of --win / --loss; hover only changes colour (or a logo's opacity). ---- */
+.mj-body { overflow: clip; }   /* clip, not hidden: the info panel can stick while the bracket scrolls */
+.mj-pe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--line); align-items: stretch; }
+@media (min-width: 1100px) { .mj-pe { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.mj-pe > * { background: var(--panel); min-width: 0; }
+.mj-pb { gap: .75rem; }
+.mj-ha { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem 1.2rem; font-size: .9rem; }
+.mj-btn { background: none; border: 0; padding: .15rem 0; font: inherit; color: var(--dim); cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.mj-btn:hover { color: var(--text); }
+.mj-btn:disabled { color: var(--dim); opacity: .38; cursor: default; }
+.mj-btn .ico { width: 1rem; height: 1rem; }
+@media (min-width: 1100px) { .mj-pb > .ho-h .mj-ha { flex: none; flex-wrap: nowrap; } .mj-pb > .ho-h h2 { white-space: nowrap; } .mj-pb > .ho-h > div { flex: none; } }
+.mj-pb > .ho-h .mj-lead { margin: 0 0 0 1rem; align-self: center; line-height: 1.2; min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-lead { margin: 0; font-size: .8rem; color: var(--dim); line-height: 1.45; }
+.mj-lead b { color: var(--text); font-weight: 600; }
+.mj-lead a { color: var(--acc); }
+.mj-lead a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mj-warn { color: var(--amber); }
+.mj-sx { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 13.5rem)); justify-content: space-evenly; column-gap: clamp(1.1rem, 2.4vw, 3rem); padding: .2rem .4rem .3rem 0; }
+.mj-ln { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+.mj-ln path { fill: none; stroke-width: 1.1; stroke-dasharray: 3 3; }
+.mj-ln .w { stroke: color-mix(in srgb, var(--win) 50%, transparent); }
+.mj-ln .l { stroke: color-mix(in srgb, var(--loss) 45%, transparent); }
+.mj-c { position: relative; z-index: 1; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .5rem; min-width: 0; }
+.mj-ch { display: none; }
+.mj-cc { display: flex; align-items: center; justify-content: center; gap: .1rem .4rem; flex-wrap: nowrap; white-space: nowrap; min-height: 1.9rem; font-size: .8rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+.mj-cc i { color: var(--line2); font-style: normal; }
+.mj-cc .ico { width: 1.05rem; height: 1.05rem; }
+.mj-cg { display: flex; flex-direction: column; justify-content: space-around; gap: .55rem; }
+/* every tab of the Major page is one height on wide screens, so switching tabs never jumps */
+@media (min-width: 1100px) {
+  .mj-body { --mjh: 640px; }
+  .mj-body > .mj-ovw, .mj-body > .mj-pe, .mj-body > .mj-stage, .mj-body > .evt { min-height: var(--mjh); }
+  .mj-ovw { grid-template-rows: minmax(0, 1fr) auto; }
+  .mj-ovw > .mj-advs, .mj-ovw > .evt > .evs:only-child { display: flex; flex-direction: column; }
+  .mj-ovw > .mj-advs > .mj-adv, .mj-ovw > .evt > .evs:only-child > .mj-adv { flex: 1; align-content: space-evenly; }
+}
+/* a record group: its matches */
+.mj-gb, .mj-rb { display: grid; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.mj-gb h4, .mj-rr h4 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .2rem .65rem; font-size: .86rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+.mj-gb h4 small, .mj-rr h4 small { color: var(--dim); font-weight: 700; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; }
+.mj-gb .mj-rec, .mj-rr .mj-rec { font-size: 1.25rem; }
+.mj-x { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 2.45rem; padding: 0 .25rem; outline-offset: -2px; }
+.mj-x + .mj-x { border-top: 1px solid var(--line); }
+.mj-x.sel { box-shadow: inset 2px 0 0 var(--acc); }
+.mj-x.live { box-shadow: inset 2px 0 0 var(--loss); }
+.mj-xv { font-size: .84rem; font-weight: 600; color: var(--dim); padding: .3rem .3rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.mj-x.real .mj-xv { color: var(--text); font-weight: 700; font-size: .95rem; }
+.mj-x.ph .mj-xv { cursor: default; opacity: .5; }
+.mj-xt { position: relative; display: flex; align-items: center; justify-content: center; gap: .4rem; min-width: 0; justify-self: center; background: none; border: 0; padding: .05rem .3rem; font: inherit; color: var(--text); cursor: pointer; }
+span.mj-xt { cursor: default; }
+.mj-xt .logo, .mj-q { width: 2.3rem; height: 2.3rem; flex: none; font-size: .7rem; }
+.mj-xn { display: none; min-width: 0; font-size: .9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.mj-xt .logo { opacity: .8; }
+button.mj-xt:hover .logo { opacity: 1; }
+button.mj-xt:hover .mj-xn { color: var(--acc); }
+.mj-xt.won .logo { opacity: 1; }
+.mj-xt.won::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -.1rem; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--win) 80%, transparent); }
+.mj-xt.lost .logo { opacity: .25; filter: grayscale(1); }
+.mj-xt.lost .mj-xn { color: var(--dim); font-weight: 500; }
+button.mj-xt.lost:hover .logo { opacity: .6; filter: none; }
+.mj-q { color: var(--line2); fill: color-mix(in srgb, var(--panel) 70%, var(--bg)); stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mj-q path + path { fill: none; stroke: var(--dim); stroke-width: 1.6; }
+.mj-xt.ph .mj-q, .mj-rt.ph .mj-q { opacity: .8; }
+/* the finished records: the same card as every group; only the record and its word carry the colour */
+.mj-rr + .mj-rr { border-top: 1px solid var(--line); }
+.mj-rb.up .mj-rec, .mj-rb.up h4 small { color: var(--win); }
+.mj-rb.out .mj-rec, .mj-rb.out h4 small { color: var(--loss); }
+.mj-rs { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .6rem; padding: .2rem .3rem; }
+.mj-rt { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
+.mj-rt .logo, .mj-rt .mj-q { width: 2.3rem; height: 2.3rem; font-size: .7rem; }
+/* the info panel */
+.mj-info { display: grid; align-content: start; }
+.mj-info > * + * { border-top: 1px solid var(--line); }
+.mj-in { display: grid; gap: .85rem; padding: .85rem .95rem 1rem; align-content: start; min-width: 0; }
+.mj-ih { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.mj-ih > div { display: grid; gap: .1rem; }
+.mj-ih b { font-stretch: 62.5%; font-weight: 800; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1.05; }
+.mj-ih small { font-size: .74rem; color: var(--dim); }
+.mj-ix .ico { width: 1.1rem; height: 1.1rem; }
+/* a matchup: the Pick'Em decision panel. Site palette only: hairlines, muted text, the accent for the favourite,
+   --win / --loss as text colour; no fills behind text */
+.mj-in.mx { gap: .65rem; padding: .7rem .85rem .8rem; }
+.mj-dh { display: grid; gap: .55rem; }
+.mj-dts { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .6rem; }
+.mj-dt { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.mj-dt.b { flex-direction: row-reverse; text-align: right; }
+.mj-dt .logo { width: 2.4rem; height: 2.4rem; flex: none; }
+.mj-dl { display: block; line-height: 0; }
+.mj-dt.lost .logo { opacity: .35; filter: grayscale(1); }
+.mj-dn { display: grid; gap: .1rem; min-width: 0; }
+.mj-dn a, .mj-dn > span { color: var(--text); font-stretch: 75%; font-weight: 800; font-size: 1.15rem; line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+.mj-dn a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mj-dn small { font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mj-dvs { font-size: .78rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mj-dvs i { font-style: normal; padding: 0 .1rem; }
+.mj-db { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; }
+.mj-db > b { font-stretch: 75%; font-weight: 700; font-size: 1.3rem; line-height: 1; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ct) 80%, #fff); }
+.mj-db > b:last-child { color: color-mix(in srgb, var(--t) 80%, #fff); }
+.mj-db > b.fav { font-weight: 900; }
+.mj-dbar { display: flex; height: 4px; gap: 2px; }
+.mj-dbar i { display: block; height: 100%; border-radius: 1px; background: var(--ct); }
+.mj-dbar i:last-child { flex: 1; background: var(--t); }
+.mj-dm { margin: 0; display: flex; align-items: center; gap: .35rem; font-size: .74rem; color: var(--dim); }
+.mj-dm b { color: var(--text); font-weight: 700; }
+.mj-dm .mj-ix { margin-left: auto; }
+.mj-dsk { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; padding: .35rem 0; border-block: 1px solid var(--line); font-size: .8rem; }
+.mj-dsk > span:first-child { font-size: .66rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); margin-right: .2rem; }
+.mj-dsk small { color: var(--dim); font-size: .72rem; }
+.mj-is { display: grid; gap: .3rem; }
+.mj-is h3 { margin: 0; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); display: flex; align-items: baseline; gap: .45rem; }
+.mj-is h3 small { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: .7rem; }
+/* Pick'Em impact: per team, Now | If wins | If loses */
+.mj-im { display: grid; font-variant-numeric: tabular-nums; }
+.mj-imt { padding: .25rem 0; border-top: 1px solid var(--line); }
+.mj-imn { display: flex; align-items: center; gap: .45rem; font-weight: 700; font-size: .84rem; margin-bottom: .1rem; }
+.mj-imn .logo { width: 1.25rem; height: 1.25rem; }
+.mj-ir2 { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 3.6rem); align-items: baseline; gap: .4rem; font-size: .74rem; color: var(--dim); }
+.mj-ir2 > :nth-child(n+2) { text-align: right; }
+.mj-ir2 b { font-weight: 600; }
+.mj-ir2.main { font-size: .84rem; color: var(--text); }
+.mj-ir2.main b { font-weight: 800; }
+.mj-ir2.main b.up { color: var(--win); } .mj-ir2.main b.dn { color: var(--loss); }
+.mj-ir2.hd { font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding-bottom: .2rem; }
+/* map battle */
+.mj-mp7 { list-style: none; margin: 0; padding: 0; display: grid; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mj-mp7 li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 3.9rem 3.9rem 2.9rem; align-items: center; gap: .5rem; min-height: 1.9rem; border-top: 1px solid var(--line); }
+.mj-mp7 li.hd .logo { width: 1.1rem; height: 1.1rem; vertical-align: middle; }
+.mj-mp7 li.hd { min-height: 0; border-top: 0; padding-bottom: .2rem; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+.mj-mp7 li > :nth-child(n+3) { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-mth { height: 1.5rem; border-radius: 3px; background: var(--raise) center / cover no-repeat; }
+.mj-mnm { display: grid; line-height: 1.15; font-weight: 600; min-width: 0; }
+.mj-mnm small { font-size: .64rem; font-weight: 600; color: var(--dim); }
+.mj-mp7 li.vk { box-shadow: inset 2px 0 0 var(--acc); }
+.mj-mp7 li.vk .mj-mnm small { color: var(--acc); }
+.mj-mr b { font-weight: 700; }
+.mj-mr small { margin-left: .25rem; font-size: .66rem; color: var(--dim); }
+.mj-mp b { font-weight: 800; color: var(--text); }
+/* form: opponent logo, W / L and score */
+.mj-frl { display: grid; gap: .35rem; }
+.mj-fr { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: .5rem; font-size: .76rem; }
+.mj-frn { display: flex; align-items: center; gap: .35rem; min-width: 0; font-weight: 700; }
+.mj-frn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-frn .logo { width: 1.1rem; height: 1.1rem; }
+.mj-frs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem .45rem; font-variant-numeric: tabular-nums; }
+.mj-frs > span { display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; }
+.mj-frs i { font-style: normal; font-weight: 800; }
+.mj-frs .w i { color: var(--win); } .mj-frs .l i { color: var(--loss); }
+.mj-frs .logo { width: 1rem; height: 1rem; }
+/* head-to-head */
+.mj-hl { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .76rem; }
+.mj-hl li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+.mj-hev { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-hl li > span:last-child { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mj-hl .logo { width: 1rem; height: 1rem; }
+.mj-hw { color: var(--win); font-weight: 600; }
+.mj-dcs { display: grid; gap: .25rem; font-size: .74rem; color: var(--dim); line-height: 1.4; }
+.mj-dcs p { margin: 0; }
+.mj-dcs b { color: var(--text); font-weight: 600; }
+.mj-dcs .rfi .ico { width: .8rem; height: .8rem; color: var(--amber); vertical-align: -.1em; margin-right: .3rem; }
+/* nothing picked: a slim how-to and the top chances */
+.mj-in0 { gap: .55rem; padding: .75rem .85rem .85rem; }
+.mj-in0 .mj-ih b { font-size: 1.05rem; }
+.mj-tc { list-style: none; margin: 0; padding: 0; display: grid; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mj-tc li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(2rem, 1fr) 2.9rem; align-items: center; gap: .6rem; min-height: 1.75rem; border-bottom: 1px solid var(--line); }
+.mj-tc.x3 li { grid-template-columns: minmax(0, 1.5fr) minmax(2rem, 1fr) 2.9rem 2.5rem 2.5rem; }
+.mj-tc li:last-child { border-bottom: 0; }
+.mj-tc li.hd { min-height: 0; padding-bottom: .25rem; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.mj-tc li > :nth-child(n+3) { text-align: right; white-space: nowrap; }
+.mj-tc .mj-tn { min-width: 0; font-weight: 600; }
+.mj-tc .mj-tn span { overflow: hidden; text-overflow: ellipsis; }
+.mj-tcb { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.mj-tcb i { display: block; height: 100%; background: color-mix(in srgb, var(--acc) 70%, var(--line2)); }
+.mj-tc b { font-weight: 700; }
+.mj-tc small { font-size: .74rem; color: var(--dim); }
+/* nothing picked: the 16 rows share whatever height the panel has left, so the last one is never cut */
+@media (min-width: 1100px) {
+  .mj-info:has(> .mj-in0) { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .mj-in0 + .mj-in0 { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .mj-in0 .mj-tc { grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+  .mj-in0 .mj-tc li:not(.hd) { min-height: 0; }
+}
+.mj-how { list-style: none; margin: 0; padding: 0; display: grid; font-size: .76rem; }
+.mj-how { counter-reset: h; gap: .3rem; color: var(--dim); line-height: 1.35; }
+.mj-how li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); counter-increment: h; }
+.mj-how li::before { content: counter(h); font-weight: 700; color: var(--acc); }
+.mj-how b { color: var(--text); font-weight: 600; }
+.mj-ilk { margin: 0; font-size: .84rem; }
+.mj-ilk a { color: var(--acc); display: inline-flex; align-items: center; gap: .3rem; }
+.mj-ilk a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mj-ilk .ico { width: .85rem; height: .85rem; }
+/* the phone's round switcher */
+.mj-rsw { display: none; align-items: center; justify-content: space-between; gap: .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: .2rem .3rem; }
+.mj-rsw > span { display: grid; justify-items: center; line-height: 1.15; }
+.mj-rsw b { font-stretch: 62.5%; font-weight: 800; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .03em; }
+.mj-rsw small { font-size: .72rem; color: var(--dim); }
+.mj-rsw .mj-btn { min-width: 44px; min-height: 40px; justify-content: center; }
+.mj-rsw .mj-btn .ico { width: 1.3rem; height: 1.3rem; }
+/* the playoffs: QF / SF / Grand final / champion */
+.mj-po2 { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .8fr); column-gap: 2.2rem; }
+.mj-poc { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .5rem; }
+.mj-poc h4 { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; display: flex; gap: .45rem; align-items: baseline; }
+.mj-poc h4 small { color: var(--dim); font-weight: 600; }
+.mj-pcg { display: flex; flex-direction: column; justify-content: space-around; gap: 1rem; min-height: 21rem; }
+.mj-pm { position: relative; display: grid; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); overflow: hidden; outline-offset: -2px; }
+.mj-pm.sel { box-shadow: inset 2px 0 0 var(--acc); }
+.mj-pt2 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .45rem; padding: .4rem .6rem; min-height: 2.4rem; background: none; border: 0; font: inherit; font-size: .84rem; color: var(--text); text-align: left; cursor: pointer; }
+span.mj-pt2 { cursor: default; }
+.mj-pt2 + .mj-pt2 { border-top: 1px solid var(--line); }
+.mj-pt2 span { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-pt2 small { font-size: .7rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mj-pt2 .mj-q { width: 1.15rem; height: 1.15rem; }
+.mj-pt2.ph span { color: var(--dim); font-weight: 400; font-style: italic; }
+button.mj-pt2:hover span { color: var(--acc); }
+.mj-pt2.won { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--win) 75%, transparent); background: color-mix(in srgb, var(--win) 6%, transparent); }
+.mj-pt2.lost .logo { opacity: .3; filter: grayscale(1); }
+.mj-pt2.lost span { color: var(--dim); font-weight: 500; }
+.mj-psc { position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dim); }
+.mj-pm.real .mj-pt2 small { display: none; }
+.mj-pcb { display: grid; justify-items: center; gap: .45rem; padding: 1rem .6rem; border: 1px solid color-mix(in srgb, var(--win) 34%, var(--line2)); border-radius: 6px; background: color-mix(in srgb, var(--win) 6%, var(--bg)); text-align: center; }
+.mj-pcb .logo, .mj-pcb .mj-q { width: 3rem; height: 3rem; }
+.mj-pcb b { font-stretch: 62.5%; font-weight: 800; font-size: 1.25rem; text-transform: uppercase; }
+.mj-pcb .dim { font-size: .8rem; }
+.mj-pch .mj-cc { visibility: hidden; }
+@media (min-width: 1100px) { .mj-info { contain: size; overflow: hidden; } }
+.mj-ilk { display: flex; justify-content: space-between; gap: 1rem; }
+.mj-more { background: none; border: 0; padding: 0; font: inherit; color: var(--acc); cursor: pointer; }
+.mj-more:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mj-dlg { width: min(34rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+.mj-dlg .sdlg-b { padding: 0; display: block; }
+.mj-dlg .mj-ix { display: none; }
+/* the panel's full chances table: beside the bracket, Difficulty and 3-1/3-2 make way (both are in the matchup view) */
+.mj-info .mj-tb td, .mj-info .mj-tb th { padding-left: .3rem; padding-right: .3rem; }
+@media (min-width: 1100px) and (max-width: 1699px) { .mj-info .mj-tb :is(th, td):is(:nth-child(3), :nth-child(5)) { display: none; } }
+@media (max-width: 1400px) { .mj-xt .logo, .mj-q, .mj-rt .logo, .mj-rt .mj-q { width: 2rem; height: 2rem; } .mj-xt { padding-inline: .2rem; } .mj-cc { gap: .1rem .3rem; font-size: .74rem; } .mj-cc i { display: none; } }
+@media (max-width: 760px) {
+  .mj-rsw { display: flex; }
+  .mj-sx { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .mj-ln { display: none; }
+  .mj-c { display: none; }
+  .mj-c.on { display: grid; }
+  .mj-xn { display: block; }
+  .mj-x { grid-template-columns: minmax(0, 1fr) 2.2rem minmax(0, 1fr); min-height: 2.6rem; }
+  .mj-x .mj-xt:first-child { justify-self: start; }
+  .mj-x .mj-xt:last-child { justify-self: end; flex-direction: row-reverse; }
+  .mj-xv { text-align: center; }
+  .mj-x .mj-xt { max-width: 100%; }
+  .mj-xt .logo, .mj-q, .mj-rt .logo, .mj-rt .mj-q { width: 1.9rem; height: 1.9rem; }
+  .mj-tc li, .mj-tc.x3 li { grid-template-columns: minmax(0, 1fr) 2.2rem 2.7rem 2.3rem 2.3rem; gap: .45rem; }
+  .mj-tc:not(.x3) li { grid-template-columns: minmax(0, 1fr) 3rem 2.7rem; }
+  .mj-ha { margin-left: 0; justify-content: flex-start; width: 100%; }
+  .mj-pb > .ho-h { flex-wrap: wrap; }
+  .mj-po2 { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .mj-po2 .mj-c { display: grid; }
+  .mj-pcg { min-height: 0; gap: .5rem; }
+  .mj-pch .mj-cc { display: none; }
+}
 /* ===== end MAJOR ===== */
 </style>
 
@@ -4493,7 +4774,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="tosT">Terms of Service</h2><button type="submit" class="hbtn" aria-label="Close the Terms of Service"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 11, 2026 · Last updated November 11, 2026</p>
+      <p class="tos-eff">Effective November 11, 2026 · Last updated November 12, 2026</p>
 
       <p class="tos-warn"><b>PLEASE READ CAREFULLY.</b> These Terms contain a <b>binding individual arbitration agreement, a class action waiver and a jury trial waiver</b> (Section 21), a <b>disclaimer of all warranties</b> (Section 17), and a <b>limitation of liability</b> (Section 18). Faceoff Analytics publishes statistical estimates for information and entertainment only, and you use everything on this site at your own risk.</p>
 
@@ -4513,7 +4794,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p><b>Probabilities are not certainties.</b> A team shown at 70% is expected to lose about three times in ten. A favourite losing is a normal and expected outcome, not an error or a breach of these Terms. Past accuracy, backtests, track records, calibration tables and any other measure of past performance do not guarantee future results.</p>
       <p><b>The model changes.</b> We may change the model, its inputs, weights, calibration, data sources, methods or presentation at any time, without notice, including through automated processes. Published figures may be recalculated, revised, superseded or withdrawn. A figure you saw earlier may differ from one shown later for the same match.</p>
       <p><b>Simulations are not predictions.</b> The matchup simulator and any "what-if" figures are hypothetical. They may combine data from different tiers and periods. Where the Service labels a figure as a simulation, low confidence, thin data or similar, the figure is especially unreliable.</p>
-      <p><b>Major stage simulations and Pick'Em figures.</b> The Major page's stage and event chances, projected fields, each pick's chance to hit, expected correct picks, the chance of reaching a Pick'Em challenge and the sets the model scores highest are estimates from simulating the rest of the event with the model. They change as results come in and can be wrong. Pick'Em is Valve's game: we are not affiliated with Valve, the scoring rules we show may differ from the ones Valve publishes for an event, and only Valve's rules and records decide your picks, challenges and coin.</p>
+      <p><b>Major stage simulations and Pick'Em figures.</b> The Major page's stage and event chances, projected fields, the Pick'Em predictor brackets (whose later pairings follow Valve's published Swiss rules from the winners you click), each pick's chance to hit, expected correct picks, the chance of reaching a Pick'Em challenge and the sets the model scores highest are estimates from simulating the rest of the event with the model. They change as results come in and can be wrong. Pick'Em is Valve's game: we are not affiliated with Valve, the scoring rules we show may differ from the ones Valve publishes for an event, and only Valve's rules and records decide your picks, challenges and coin.</p>
       <p><b>Not advice.</b> Nothing on the Service is betting, gambling, financial, investment, tax, legal or any other professional advice. We are not a tipster service, a licensed advisor, a fiduciary or a broker, and no advisory, fiduciary or professional relationship is created by your use of the Service. Consult a qualified professional before making any decision that matters to you.</p>
 
       <h3>5. Analytics only; Market Data and Model Comparisons; your use of the information</h3>
@@ -4540,7 +4821,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
       <p>Some text on the Service, such as match notes and summaries, is AI Output. AI Output can be wrong, incomplete, out of date, inconsistent with other Content, or entirely made up, even when it sounds confident. It is not reviewed by a person before you see it. Do not rely on AI Output for any decision. Verify anything important independently.</p>
 
       <h3>8. Features that run in your browser</h3>
-      <p>Favourites, preferences, alert settings, Major Pick'Em picks, any passphrase, and any webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
+      <p>Favourites, preferences, alert settings, Major Pick'Em picks and predictor brackets, any passphrase, and any webhook address you choose to enter are stored only in your own browser on your own device. Where the Service says so, secrets are encrypted there.</p>
       <p>We cannot see or recover this data. If you lose it (for example, if you clear site data, forget your passphrase or change device), it is gone. Alerts and notifications are best-effort conveniences. They may be late, duplicated, missing or wrong, and you must not depend on them. You are solely responsible for any webhook or destination you configure, including a Discord server, and for anything delivered there.</p>
 
       <h3>9. Acceptable use</h3>
@@ -4671,7 +4952,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <div class="sheet-grab" aria-hidden="true"></div>
     <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="sdlg-b tos-b" tabindex="0">
-      <p class="tos-eff">Effective November 11, 2026 · Last updated November 11, 2026</p>
+      <p class="tos-eff">Effective November 12, 2026 · Last updated November 12, 2026</p>
 
       <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
 
@@ -4709,6 +4990,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
         <li>whether you have accepted the Terms of Service (in browser storage and in one first-party cookie named <code>faceoff_tos</code>, kept for up to one year);</li>
         <li>settings for match alerts;</li>
         <li>the picks you make in the Major page's Pick'Em simulator, in browser storage named <code>fo.major.pickem</code> (the teams you placed in each stage's slots). They are used only to show your set's chances on that page, are never sent to us, and "Clear picks" on that page removes a stage's picks;</li>
+        <li>the winners you click in the Major page's Pick'Em predictor brackets, in browser storage named <code>fo.major.bracket</code> (for each stage and the playoffs, the team you picked in each match). They are used only to draw your bracket and the Pick'Em set it gives (which is also saved as your Pick'Em picks, above), are never sent to us, and "Reset" on that page removes them;</li>
         <li>a Discord webhook address, if you choose to enter one. It is encrypted in your browser before it is stored, with a key kept on your device or, if you choose, a passphrase only you know;</li>
         <li>a Beta Key, if you enter one on the beta page, so that this device stays connected (browser storage named <code>faceoff.beta</code>). It is sent only with requests to our beta service, which checks it (and passes it to our own server that holds the odds log, which checks it too) and does not store it. "Forget this key" on the beta page removes it.</li>
       </ul>
@@ -5151,7 +5433,7 @@ function pairFile(url, quiet) {
   if (!quiet) PAIRS.loud[url] = 1;
   if (!PAIRS.wait[url]) PAIRS.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     PAIRS.got[url] = j && typeof j === "object" ? j : null; delete PAIRS.wait[url];
-    if (PAIRS.loud[url] && /^#?(home|compare)?$|^#e-/.test(location.hash)) rerender();   // the pages that show a pair's call
+    if (PAIRS.loud[url] && /^#?(home|compare)?$|^#e-|^#major/.test(location.hash)) rerender();   // the pages that show a pair's call
   });
   return undefined;
 }
@@ -10255,14 +10537,14 @@ function anBody(pred, a, b, o, bo, pool) {
 
 
 /* ===== MAJOR ===== */
-/* The Major page (#major, #major.stage1 .. #major.playoffs, #major.pickem): the Swiss stages, each team's
+/* The Major page (#major, #major.stage1 .. #major.playoffs; a stage's Pick'Em sits under its bracket): the Swiss stages, each team's
    chances from the stage simulation, the playoffs bracket and the Pick'Em simulator.
    First paint: nothing here fetches. The rounds, pairings, results and each match's own call come from the
    event already in the page (EV); the simulation (stage odds, a sample of simulated stage outcomes for the
    Pick'Em counts, the scoring rules) is one lazy file per stage, listed in DATA.major and read through mjSim
    when the page opens. A missing or failed file shows the stage without odds, never a blank page.
    Pick'Em picks live only in this browser: localStorage "fo.major.pickem" (try/catch; works without it). */
-const MJ = { ev: null, round: {}, pk: null, open: null, best: {}, got: {}, wait: {} };
+const MJ = { ev: null, round: {}, pk: null, open: null, best: {}, got: {}, wait: {}, sel: {}, col: {}, mdl: {}, shown: null, iw: false };
 const MJ_KEY = "fo.major.pickem";
 const MJ_PICKS = (() => { try { const v = JSON.parse(localStorage.getItem(MJ_KEY) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } })();
 const mjSave = () => { try { if (Object.keys(MJ_PICKS).length) localStorage.setItem(MJ_KEY, JSON.stringify(MJ_PICKS)); else localStorage.removeItem(MJ_KEY); } catch (_) { /* not kept: picks last this visit */ } };
@@ -10371,6 +10653,7 @@ function mjEventFile(e) {
 // Either spelling becomes {k, n, hit, label}; the picks are stored under the same keys the file's sets use.
 const MJ_RULES0 = { slots: [{ key: "3-0", n: 2, hits: ["3-0"] }, { key: "adv", n: 6, hits: ["3-1", "3-2"] }, { key: "0-3", n: 2, hits: ["0-3"] }], threshold: 5 };
 const MJ_SLOTNAME = { "30": "3-0", "3-0": "3-0", adv: "Advances", "03": "0-3", "0-3": "0-3" };
+const MJ_SLOTALT = { "30": "3-0", "3-0": "30", "03": "0-3", "0-3": "03" };
 function mjRules(e, sim) {
   const ef = mjEventFile(e), pk = ef && ef.pickem;
   const src = sim && sim.pickem && Array.isArray(sim.pickem.slots) ? sim.pickem : pk && pk.swiss && Array.isArray(pk.swiss.slots) ? pk.swiss : MJ_RULES0;
@@ -10509,7 +10792,8 @@ function mjClimb(sim, start, val) {
 function mjPicks(e, stage, sim) {
   const key = `${e.slug}|${stage}`, raw = MJ_PICKS[key] || {}, seen = new Set();
   const out = {};
-  for (const s of sim.rules.slots) out[s.k] = (Array.isArray(raw[s.k]) ? raw[s.k] : []).filter(t => sim.teams.includes(t) && !seen.has(t) && seen.add(t)).slice(0, s.n);
+  // a slot's picks under either spelling of its key ("30" / "3-0"): the bracket writes the rules it has loaded
+  for (const s of sim.rules.slots) out[s.k] = (Array.isArray(raw[s.k]) ? raw[s.k] : Array.isArray(raw[MJ_SLOTALT[s.k]]) ? raw[MJ_SLOTALT[s.k]] : []).filter(t => sim.teams.includes(t) && !seen.has(t) && seen.add(t)).slice(0, s.n);
   return out;
 }
 function mjSetPicks(e, stage, picks) {
@@ -10596,8 +10880,8 @@ function mjDay(e) {
     const pp = p == null ? null : displayPercent([p, 1 - p], 0);
     const cur = lv ? m.maps.find(x => !x.w) || m.maps[m.maps.length - 1] : null;
     const side = (t, i) => `<span class="mj-ns${w ? (t === w ? " won" : " lost") : ""}">${logo(t, "sm")}<b>${esc(shortName(t))}</b></span>`;
-    const mid = lv || m.finished ? `<span class="mj-nsc">${m.w1}<i>-</i>${m.w2}</span>` : pp ? `<span class="mj-nvs"><span class="mj-pp">${pp[0]}<i>%</i> · ${pp[1]}<i>%</i></span><span class="mj-vs">vs</span></span>` : `<span class="mj-nvs">vs</span>`;
-    const st = m.stage.replace(/^Stage (\d+) Round (\d).*/, "S$1 R$2");
+    const mid = lv || m.finished ? `<span class="mj-nsc">${m.w1}<i>-</i>${m.w2}</span>` : pp ? `<span class="mj-nvs"><span class="mj-pp"><b class="${p > .5 ? "fav" : ""}">${pp[0]}%</b> · <b class="${p < .5 ? "fav" : ""}">${pp[1]}%</b></span><span class="mj-vs">vs</span></span>` : `<span class="mj-nvs">vs</span>`;
+    const st = m.stage.replace(/^Stage (\d+) Round \d.*/, "Stage $1");
     return `<li class="${lv ? "live" : ""}"><span class="mj-dt">${lv ? `<span class="mj-live">Live</span>` : esc(m.when ? clock(m.when) : "")}<small>${esc(st)} · Bo${bo}${cur ? ` · ${esc(cur.map || "")} ${cur.s1 ?? ""}-${cur.s2 ?? ""}` : ""}</small></span>
       <a class="mj-nr" href="#m-${m.id}" title="${esc(matchName(m))}: match page">${side(m.t1, 0)}${mid}${side(m.t2, 1)}</a>${mktEntry(m) ? `<a class="mj-mk" href="#m-${m.id}" data-mkgo="${esc(m.id)}">Market</a>` : `<span></span>`}</li>`;
   };
@@ -10623,16 +10907,32 @@ function mjTimeline(e, stages, cur) {
   }
   return `<ol class="mj-tl">${items.map(([k, l, d, s, state]) => `<li class="${k === cur ? "on" : ""}${state === "Done" ? " done" : ""}"><a href="#major.${k}"><span class="mj-tls">${esc(state)}</span><b>${esc(l)}</b><span>${esc(d)}</span><small>${esc(s)}</small></a></li>`).join("")}</ol>`;
 }
+// the Major's own header: its crest and gold, a large title (no tier badge), dates, place, prize, teams
+function mjHero(e) {
+  const n = evTeamCount(e), crest = (IMG.events || {})[e.slug], st = e.status;
+  const nm = String(e.name || ""), m = nm.match(/^(.*?Major)\s+(.+)$/i);
+  const title = m ? `${esc(m[1])}<span>${esc(m[2])}</span>` : esc(nm);
+  const meta = [[tzDates(e), ""], [tzPlace(e), ""], [prizeTxt(e), " prize pool"], [n ? String(n) : "", " teams"]].filter(x => x[0]);
+  return `<section class="mj-hero" aria-labelledby="mjT">
+    <div class="mj-hero-t"><span class="mj-hero-l${st === "live" ? " live" : ""}">${esc(evStatus(e))}</span>
+      <h2 id="mjT">${title}</h2>
+      <p class="mj-hero-m">${meta.map(([v, t]) => `<span>${t ? `<b>${esc(v)}</b>${esc(t)}` : esc(v)}</span>`).join("")}</p>
+      <p class="mj-hero-k"><a href="#e-${e.slug}">Tournament page${HI.arrow}</a></p></div>
+    ${crest ? `<img class="mj-crest" src="${crest}" alt="">` : ""}
+  </section>`;
+}
 // the header: the event card, the stage timeline and the two matches on now (or next)
 function mjHead(e, stages, cur) {
   const majors = mjMajors();
   const pick = majors.length > 1 ? `<label class="mj-evsel"><span class="sr-only">Major</span><select id="mjEv">${majors.map(x => `<option value="${x.slug}"${x.slug === e.slug ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>` : "";
   return `<div class="mj-top">
-    ${evCardHtml(e, `<p class="mj-evl"><a href="#e-${e.slug}">Tournament page${HI.arrow}</a></p>`, "h2")}
+    ${mjHero(e)}
     ${mjDay(e)}
   </div>${pageHead("Major", pick)}`;
 }
 function mjStageView(e, st) {
+  const pe = mjbStage(e, st);   // the Pick'Em predictor once the stage file is in (Pick'Em predictor section below)
+  if (pe) return pe;
   const sim = mjSim(e, `stage${st.n}`);
   // a stage not seeded yet: its projected field from the event simulation (who reaches it, who goes through)
   if (st.teams.length < 16 && !sim) return `<div class="mj-stage">${mjRounds(st, e)}${mjProjected(e, st.n)}</div>`;
@@ -10677,20 +10977,10 @@ function mjOverview(e, stages, cur) {
   // the champion: the top 8 of the event simulation
   const ch = es ? Object.entries(es.teams).sort((a, b) => (b[1].win || 0) - (a[1].win || 0)).slice(0, 8) : [];
   const champ = ch.length ? `<ol class="mj-adv one">${ch.map(([t, x]) => bar(t, x.win || 0)).join("")}</ol>` : loading(es);
-  // Pick'Em: the visitor's set for this stage, else the model's
-  let pk = loading(sim);
-  if (sim && sim.S) {
-    const mine = mjPicks(e, cur, sim), n = Object.values(mine).reduce((s, a) => s + a.length, 0);
-    const set = n ? mine : sim.best.coin || sim.best.exp || mjBestExp(sim);
-    const sc = mjScore(sim, Object.fromEntries(sim.rules.slots.map(sl => [sl.k, set[sl.k] || []])));
-    pk = `<div class="mj-sum"><div class="mj-k"><span>${n ? "Your set" : "The model's set"}: expected correct</span><b>${sc.exp.toFixed(2)}<i>/</i>${sc.max}</b><small>${n ? `${n} of ${sc.max} picks made` : `the set it scores highest for ${sc.need}+`}</small></div>
-      <div class="mj-k acc"><span>Chance of ${sc.need}+ correct</span><b>${mjPct(sc.atLeast(sc.need), 1)}</b><small>Stage ${st.n}'s Pick'Em challenge</small></div></div>`;
-  }
   return `<div class="mj-ovw">
     ${st ? evSec(HI.bars, `Stage ${st.n}: chance to advance`, sim ? "from the simulation" : "", adv, "mj-advs", `<a class="ho-all" href="#major.${cur}">Rounds${HI.arrow}</a>`) : mjPlayoffs(e)}
     <div class="evt">
       ${evSec(MJ_I.major, "Champion", es ? `${(es.n || 0).toLocaleString()} simulated Majors` : "", champ, "", `<a class="ho-all" href="#major.playoffs">Playoffs${HI.arrow}</a>`)}
-      ${st ? evSec(MJ_I.pick, "Pick'Em", `Stage ${st.n}`, pk, "", `<a class="ho-all" href="#major.pickem">Build a set${HI.arrow}</a>`) : ""}
     </div>
     ${st ? evSec(MJ_I.swiss, st.started ? "Records" : "Seeds", `Stage ${st.n}`, mjBuckets(st, mjStageFile(e, cur)) || `<p class="empty">No results yet.</p>`, "mj-recs") : ""}
     ${mjPast(e)}
@@ -10753,7 +11043,7 @@ function mjPickem(e, stages, cur, want) {
     ${sim.S ? `<button type="button" class="lnk" data-mjbest="coin" aria-pressed="${best === "coin"}">Best chance of ${need}+</button>` : ""}
     ${sc.total ? `<button type="button" class="lnk" data-mjclear="1">Clear picks</button>` : ""}
   </div>
-  <p class="mj-note">${best === "coin" ? `The set the model scores highest for ${need}+ correct; it can give up a little expected value for steadier picks. ` : best === "exp" ? "The set the model scores highest for expected correct picks. " : ""}These are statistics from the model's simulation, not advice: do your own research. Your picks are kept only in this browser.</p>`;
+  <p class="mj-note">${best === "coin" ? `The set the model scores highest for ${need}+ correct; it can give up a little expected value for steadier picks. ` : best === "exp" ? "The set the model scores highest for expected correct picks. " : ""}These are statistics from the model's simulation, not advice: do your own research. Your picks are kept only in this browser. Picking winners on the <a class="lnk" href="#major.${stage}">Stage ${stage.slice(5)} bracket</a> fills these slots with the set it gives.</p>`;
   // every team: its chance for each slot, a button per slot, and its path on demand
   const order = [...sim.teams].sort((a, b) => MJ_FINAL.slice(0, 3).reduce((s, k) => s + (sim.p[b][k] || 0), 0) - MJ_FINAL.slice(0, 3).reduce((s, k) => s + (sim.p[a][k] || 0), 0));
   const teamRow = t => {
@@ -10791,18 +11081,749 @@ function mjWhy(t, sim, st) {
   return `<div class="mj-why">${recs}<p>${end}${played ? ` Played so far: ${played}.` : ""}</p>${steps}</div>`;
 }
 
+/* ---- Pick'Em predictor: each stage as a bracket the visitor clicks through ----
+   A click on a logo picks that team; every later round is paired again with Valve's rules (the pairing below is a
+   port of model/swiss.py pair_group / _round_matches: W-L, then Difficulty Score, then initial seed; rounds 2-3
+   highest v lowest with no rematch, with backtracking; rounds 4-5 the rulebook's 15-row table). Played matches
+   lock to their result, so predicting starts from the real state. Stage 2 takes the visitor's Stage 1 qualifiers
+   as seeds 9-16 (final standing order) while the real seeds are not known, Stage 3 likewise from Stage 2, and the
+   playoffs (1v8, 4v5 | 2v7, 3v6) from Stage 3's final standing. A finished bracket is a Pick'Em set: every bracket
+   change writes it to the Pick'Em picks (MJ_PICKS, "fo.major.pickem"), the one store the Pick'Em tab reads.
+   Saved only in this browser: localStorage "fo.major.bracket" = {event slug: {stage key: {"<round>|<team>|<team>":
+   winner}}} (try/catch; works without it). Growth: per Major, at most 33 picks a Swiss stage and 7 in the
+   playoffs: fixed per event, never per day or per pair. Reads only the page's data and the Major's lazy files. */
+/* mj-pair:start */
+const MJ_P6 = [[[1, 6], [2, 5], [3, 4]], [[1, 6], [2, 4], [3, 5]], [[1, 5], [2, 6], [3, 4]], [[1, 5], [2, 4], [3, 6]],
+  [[1, 4], [2, 6], [3, 5]], [[1, 4], [2, 5], [3, 6]], [[1, 6], [2, 3], [4, 5]], [[1, 5], [2, 3], [4, 6]],
+  [[1, 3], [2, 6], [4, 5]], [[1, 3], [2, 5], [4, 6]], [[1, 4], [2, 3], [5, 6]], [[1, 3], [2, 4], [5, 6]],
+  [[1, 2], [3, 6], [4, 5]], [[1, 2], [3, 5], [4, 6]], [[1, 2], [3, 4], [5, 6]]];
+// teams are indices: index = initial seed - 1
+const mjpDiff = (t, w, l, opp) => opp[t].reduce((s, o) => s + w[o] - l[o], 0);
+const mjpOrder = (ts, w, l, opp) => [...ts].sort((a, b) => ((w[b] - l[b]) - (w[a] - l[a])) || (mjpDiff(b, w, l, opp) - mjpDiff(a, w, l, opp)) || a - b);
+// highest seed v the lowest available with no rematch; a choice that strands a later pair is undone
+function mjpGreedy(order, played) {
+  if (!order.length) return [];
+  const top = order[0], rest = order.slice(1);
+  for (let k = rest.length - 1; k >= 0; k--) {
+    if (played[top].has(rest[k])) continue;
+    const sub = mjpGreedy(rest.slice(0, k).concat(rest.slice(k + 1)), played);
+    if (sub) return [[top, rest[k]], ...sub];
+  }
+  return null;
+}
+function mjpGroup(order, r, played) {
+  const n = order.length, h = n >> 1;
+  if (r === 1) return Array.from({ length: h }, (_, k) => [order[k], order[k + h]]);
+  const at = row => row.map(([a, b]) => [order[a - 1], order[b - 1]]);
+  if (r >= 4 && n === 6) return at(MJ_P6.find(row => row.every(([a, b]) => !played[order[a - 1]].has(order[b - 1]))) || MJ_P6[0]);
+  return mjpGreedy(order, played) || Array.from({ length: h }, (_, k) => [order[k], order[n - 1 - k]]);
+}
+// Bo by the record both teams carry in (the stage file's table), or {default, decisive}
+function mjpBo(rules, r, wa, la, wb, lb) {
+  const b = rules.bo || {};
+  if (typeof b === "number") return b;
+  if (Object.keys(b).some(k => k.includes("-"))) return +(b[`${wa}-${la}`] || b[`${wb}-${lb}`] || 3);
+  const rr = (b.rounds || {})[r];
+  if (rr) return rr;
+  const W = rules.wins || 3, L = rules.losses || 3;
+  return wa === W - 1 || la === L - 1 || wb === W - 1 || lb === L - 1 ? (b.decisive ?? 3) : (b.default ?? 1);
+}
+// round r: the drawn pairs (fixed: [{a, b, bo}]) kept, the rest by the rules; a 6-team group with some pairs drawn
+// takes the top-most table row that holds them -> [{hi, lo, bo, fx}]
+function mjpRound(n, r, w, l, opp, played, fixed, rules) {
+  const W = rules.wins || 3, L = rules.losses || 3, alive = [];
+  for (let t = 0; t < n; t++) if (w[t] < W && l[t] < L) alive.push(t);
+  const live = new Set(alive), out = [], busy = new Set(), fp = new Set(), pk = (a, b) => a < b ? a * 64 + b : b * 64 + a;
+  for (const f of fixed) {
+    const { a, b } = f;
+    if (a === b || busy.has(a) || busy.has(b) || !live.has(a) || !live.has(b) || w[a] !== w[b] || l[a] !== l[b]) continue;
+    const [hi, lo] = mjpOrder([a, b], w, l, opp);
+    out.push({ hi, lo, bo: f.bo || mjpBo(rules, r, w[a], l[a], w[b], l[b]), fx: f });
+    busy.add(a); busy.add(b); fp.add(pk(a, b));
+  }
+  if (busy.size === alive.length) return out;
+  const groups = {};
+  for (const t of alive) (groups[`${w[t]}|${l[t]}`] = groups[`${w[t]}|${l[t]}`] || []).push(t);
+  const keys = Object.keys(groups).sort((x, y) => (+y.split("|")[0] - +x.split("|")[0]) || (+x.split("|")[1] - +y.split("|")[1]));
+  for (const key of keys) {
+    const g = mjpOrder(groups[key], w, l, opp), rest = g.filter(t => !busy.has(t));
+    if (!rest.length) continue;
+    let pairs = null;
+    if (r >= 4 && g.length === 6 && rest.length < 6) {
+      for (const row of MJ_P6) {
+        const ps = row.map(([x, y]) => [g[x - 1], g[y - 1]]), nw = ps.filter(p => !fp.has(pk(p[0], p[1])));
+        if (ps.every(p => fp.has(pk(p[0], p[1])) || (!busy.has(p[0]) && !busy.has(p[1]))) && nw.length * 2 === rest.length
+          && nw.every(p => !busy.has(p[0]) && !busy.has(p[1]) && !played[p[0]].has(p[1]))) { pairs = nw.map(p => mjpOrder(p, w, l, opp)); break; }
+      }
+    }
+    if (!pairs) {
+      if (rest.length % 2) continue;   // not a 16-team shape: the group is left unpaired
+      pairs = rest.length === g.length ? mjpGroup(rest, r, played)
+        : (mjpGreedy(rest, played) || Array.from({ length: rest.length >> 1 }, (_, k) => [rest[k], rest[rest.length - 1 - k]]));
+    }
+    for (const [hi, lo] of pairs) out.push({ hi, lo, bo: mjpBo(rules, r, w[hi], l[hi], w[lo], l[lo]), fx: null });
+  }
+  return out;
+}
+// the whole stage: fixed {round: [{a, b, win|null, bo}]} (the real draw and results), decide(r, hi, lo) -> the
+// winner's index or null. A round is paired only once the round before is decided in full.
+function mjpRun(n, rules, fixed, decide) {
+  const W = rules.wins || 3, L = rules.losses || 3, w = new Array(n).fill(0), l = new Array(n).fill(0);
+  const opp = Array.from({ length: n }, () => []), played = Array.from({ length: n }, () => new Set()), rounds = [];
+  let open = false;
+  for (let r = 1; r <= W + L - 1; r++) {
+    if (open) { rounds.push({ r, paired: false, done: false, ms: [] }); continue; }
+    const ms = mjpRound(n, r, w, l, opp, played, (fixed && fixed[r]) || [], rules).map(x => {
+      let win = x.fx && x.fx.win != null ? x.fx.win : decide(r, x.hi, x.lo, x.bo, x.fx);
+      if (win !== x.hi && win !== x.lo) win = null;
+      return Object.assign(x, { win, rec: `${w[x.hi]}-${l[x.hi]}`, dh: mjpDiff(x.hi, w, l, opp), dl: mjpDiff(x.lo, w, l, opp) });
+    });
+    open = ms.some(x => x.win == null);
+    for (const x of ms) {
+      if (x.win == null) continue;
+      const lo = x.win === x.hi ? x.lo : x.hi;
+      w[x.win]++; l[lo]++; opp[x.hi].push(x.lo); opp[x.lo].push(x.hi); played[x.hi].add(x.lo); played[x.lo].add(x.hi);
+    }
+    rounds.push({ r, paired: true, done: !open, ms });
+  }
+  return { w, l, opp, rounds, done: !open && w.every((x, i) => x >= W || l[i] >= L) };
+}
+/* mj-pair:end */
+
+const MJB_KEY = "fo.major.bracket";
+const MJB = (() => { try { const v = JSON.parse(localStorage.getItem(MJB_KEY) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } })();
+function mjbSave() {
+  try {
+    for (const s of Object.keys(MJB)) {
+      for (const k of Object.keys(MJB[s] || {})) if (!MJB[s][k] || !Object.keys(MJB[s][k]).length) delete MJB[s][k];
+      if (!MJB[s] || !Object.keys(MJB[s]).length) delete MJB[s];
+    }
+    if (Object.keys(MJB).length) localStorage.setItem(MJB_KEY, JSON.stringify(MJB)); else localStorage.removeItem(MJB_KEY);
+  } catch (_) { /* not kept: the bracket lasts this visit */ }
+}
+const mjbGet = (e, k) => { const v = (MJB[e.slug] || {})[k]; return v && typeof v === "object" ? v : {}; };
+const mjbPut = (e, k, p) => { (MJB[e.slug] = MJB[e.slug] || {})[k] = p; };
+const mjbPair = (a, b) => a < b ? `${a}|${b}` : `${b}|${a}`;
+const MJ_SWISS = ["stage1", "stage2", "stage3"];
+
+// One Swiss stage as the visitor's bracket: the stage file's seeds (the visitor's qualifiers from the stage before
+// where a seed is not known), its real draw and results, the visitor's picks. undefined while a file loads.
+function mjbModel(e, k) {
+  if (k === "playoffs") return mjbPo(e);
+  const sf = mjStageFile(e, k);
+  if (!sf) return sf;
+  if (sf.kind !== "swiss" || !Array.isArray(sf.teams) || sf.teams.length !== 16) return null;
+  const rules = Object.assign({ wins: 3, losses: 3, adv: 8 }, sf.rules || {});
+  const names = sf.teams.map(x => (x && x.n) || null), proj = names.map(() => false), n0 = +k.slice(5);
+  let wait = false, prevOpen = false;
+  if (n0 > 1 && names.some(x => !x)) {
+    const prev = mjbModel(e, `stage${n0 - 1}`);
+    if (prev === undefined) wait = true;
+    else if (prev && prev.done) {
+      const q = prev.final.slice(0, rules.adv).filter(t => !names.includes(t));
+      names.forEach((x, i) => { if (!x && q.length) { names[i] = q.shift(); proj[i] = true; } });
+    } else prevOpen = true;
+  }
+  const idx = {};
+  names.forEach((t, i) => { if (t) idx[t] = i; });
+  const fixed = {};
+  for (const R of sf.rounds || []) for (const m of R.m || []) {
+    if (!m.t1 || !m.t2 || !(m.t1 in idx) || !(m.t2 in idx)) continue;
+    const a = idx[m.t1], b = idx[m.t2], win = m.fin && (m.win === 1 || m.win === 2) ? (m.win === 1 ? a : b) : null;
+    (fixed[R.r] = fixed[R.r] || []).push({ a, b, win, bo: m.bo || null, m });
+  }
+  const P = mjbGet(e, k), used = new Set();
+  let mine = proj.some(Boolean);
+  const run = mjpRun(16, rules, fixed, (r, hi, lo) => {
+    if (!names[hi] || !names[lo]) return null;
+    const sk = `${r}|${mjbPair(names[hi], names[lo])}`, v = P[sk];
+    if (v !== names[hi] && v !== names[lo]) return null;
+    used.add(sk); mine = true;
+    return v === names[hi] ? hi : lo;
+  });
+  const W = rules.wins, L = rules.losses, all = [...Array(16).keys()];
+  const ord = mjpOrder(all, run.w, run.l, run.opp), fin = {}, byKey = {};
+  for (const i of ord) if (names[i] && (run.w[i] >= W || run.l[i] >= L)) (fin[`${run.w[i]}-${run.l[i]}`] = fin[`${run.w[i]}-${run.l[i]}`] || []).push(names[i]);
+  for (const R of run.rounds) for (const x of R.ms) {
+    x.r = R.r; x.a = names[x.hi]; x.b = names[x.lo];
+    x.sk = x.a && x.b ? `${R.r}|${mjbPair(x.a, x.b)}` : `${R.r}|#${x.hi}|#${x.lo}`;
+    x.key = `${k}|${x.sk}`; x.lock = !!(x.fx && x.fx.win != null);
+    byKey[x.key] = x;
+  }
+  const md = { k, n: n0, sf, rules, names, proj, wait, prevOpen, run, final: ord.map(i => names[i]), fin, byKey, used, mine,
+    done: run.done && names.every(Boolean), seedOf: t => names.indexOf(t) + 1,
+    recOf: t => { const i = names.indexOf(t); return i < 0 ? null : [run.w[i], run.l[i], mjpDiff(i, run.w, run.l, run.opp)]; } };
+  MJ.mdl[`${e.slug}|${k}`] = md;
+  return md;
+}
+// The playoffs as the visitor's bracket: the real quarter-finals once drawn, else the visitor's Stage 3 standing
+// (1v8, 4v5 | 2v7, 3v6); QF / SF Bo3 and the final Bo5 unless a real match says otherwise
+const MJ_PO_R = [["Quarterfinal", "q", 3], ["Semifinal", "s", 3], ["Grand final", "f", 5]];
+function mjbPo(e) {
+  const pf = mjStageFile(e, "playoffs");
+  if (pf === undefined) return undefined;
+  const s3 = mjbModel(e, "stage3");
+  const rs = (pf && pf.rounds) || [], ms = name => ((rs.find(x => x.r === name) || {}).m || []).slice().sort((a, b) => (a.slot || 0) - (b.slot || 0));
+  const qr = ms("Quarterfinal");
+  let qf = null, proj = false;
+  if (qr.length === 4 && qr.every(m => m.t1 && m.t2)) qf = qr.map(m => [m.t1, m.t2]);
+  else if (s3 && s3.done) { const s = s3.final; qf = [[s[0], s[7]], [s[3], s[4]], [s[1], s[6]], [s[2], s[5]]]; proj = s3.mine; }
+  const seeds = s3 && s3.done ? s3.final.slice(0, 8) : qf ? [qf[0][0], qf[2][0], qf[3][0], qf[1][0], qf[1][1], qf[3][1], qf[2][1], qf[0][1]] : [];
+  const P = mjbGet(e, "playoffs"), used = new Set(), byKey = {}, rounds = [];
+  let cur = qf || [[null, null], [null, null], [null, null], [null, null]], mine = proj;
+  for (const [name, c, bo0] of MJ_PO_R) {
+    const real = ms(name);
+    const list = cur.map(([a, b], i) => {
+      const m = a && b ? real.find(x => (x.t1 === a && x.t2 === b) || (x.t1 === b && x.t2 === a)) || null : null;
+      let win = m && m.fin && (m.win === 1 || m.win === 2) ? (m.win === 1 ? m.t1 : m.t2) : null;
+      const lock = !!win, sk = a && b ? `${c}${i}|${mjbPair(a, b)}` : `${c}${i}|?`;
+      if (!win && a && b && (P[sk] === a || P[sk] === b)) { win = P[sk]; used.add(sk); mine = true; }
+      const x = { r: name, c, i, a, b, bo: (m && m.bo) || bo0, win, lock, fx: m ? { m } : null, sk, key: `playoffs|${sk}` };
+      byKey[x.key] = x;
+      return x;
+    });
+    rounds.push({ name, c, list });
+    cur = [];
+    for (let i = 0; i + 1 < list.length; i += 2) cur.push([list[i].win, list[i + 1].win]);
+  }
+  const md = { k: "playoffs", pf, s3, qf, proj, rounds, champ: rounds[2].list[0].win, used, byKey, mine, seeds,
+    seedOf: t => seeds.indexOf(t) + 1, wait: !qf && s3 === undefined };
+  MJ.mdl[`${e.slug}|playoffs`] = md;
+  return md;
+}
+// after a change to stage k: drop the picks of k and every later stage that no longer exist, save, and write
+// each changed Swiss stage's Pick'Em set
+function mjbCommit(e, k) {
+  const order = [...MJ_SWISS, "playoffs"];
+  for (const s of order.slice(Math.max(0, order.indexOf(k)))) {
+    const before = JSON.stringify(mjbGet(e, s)), md = mjbModel(e, s);
+    if (!md) continue;
+    const keep = Object.fromEntries(Object.entries(mjbGet(e, s)).filter(([q]) => md.used.has(q)));
+    mjbPut(e, s, keep);
+    if (s !== "playoffs" && (s === k || JSON.stringify(keep) !== before)) mjbSync(e, s);
+  }
+  mjbSave();
+}
+// the Pick'Em set a bracket gives: each slot's teams from the finished records (3-0; 3-1 and 3-2; 0-3)
+function mjbSet(e, md) {
+  const sim = mjSim(e, md.k), rules = sim ? sim.rules : mjRules(e, null), picks = {};
+  for (const sl of rules.slots) picks[sl.k] = Object.entries(md.fin).filter(([r]) => sl.hit.includes(r)).flatMap(([, ts]) => ts).slice(0, sl.n);
+  return { picks, rules, sim };
+}
+function mjbSync(e, k) {
+  const md = mjbModel(e, k);
+  if (!md) return;
+  mjSetPicks(e, k, mjbSet(e, md).picks);
+  delete MJ.best[`${e.slug}|${k}`];
+}
+// P(a beats b) in a best-of-bo: the scheduled match's own call, else the stage file's grid, else the event's
+// matchup grid (lazy). undefined while its file loads, null with no call.
+function mjbProb(e, sf, a, b, bo, m) {
+  if (!a || !b) return null;
+  if (m && m.p != null && (m.bo || bo) === bo && (m.t1 === a || m.t1 === b)) return m.t1 === a ? m.p : 1 - m.p;
+  const g = sf && sf.grid, M = g && g[`p${bo}`], i = g && g.t ? g.t.indexOf(a) : -1, j = g && g.t ? g.t.indexOf(b) : -1;
+  if (i >= 0 && j >= 0 && M && M[i] && M[i][j] != null) return M[i][j];
+  const [x, y] = a < b ? [a, b] : [b, a], pred = matchupPred(e, x, y);
+  if (!pred) return pred;
+  const p = pFor(pred, bo).p;
+  return a === x ? p : 1 - p;
+}
+const mjbElo = (a, b) => 1 / (1 + Math.pow(10, (((T[b] || {}).elo || 1500) - ((T[a] || {}).elo || 1500)) / 400));
+// Reset (r and every later round), Higher seed or the model-weighted shuffle, for one round or the whole stage
+function mjbAct(e, k, act, r) {
+  const P = { ...mjbGet(e, k) };
+  if (k === "playoffs") {
+    const ci = ["q", "s", "f"], from = r === "all" ? 0 : ci.indexOf(r);
+    if (act === "reset") { for (const q of Object.keys(P)) if (ci.indexOf(q[0]) >= from) delete P[q]; mjbPut(e, k, P); }
+    else for (const c of r === "all" ? ci : [r]) {
+      mjbPut(e, k, P);
+      const md = mjbPo(e), R = md && md.rounds.find(x => x.c === c);
+      if (!R) break;
+      for (const x of R.list) if (!x.win && x.a && x.b) P[x.sk] = mjbChoose(e, md, x, act, md.pf);
+    }
+    mjbPut(e, k, P);
+  } else {
+    const from = r === "all" ? 1 : +r;
+    if (act === "reset") { for (const q of Object.keys(P)) if (+q.split("|")[0] >= from) delete P[q]; mjbPut(e, k, P); }
+    else for (let rr = from; rr <= (r === "all" ? 5 : from); rr++) {
+      mjbPut(e, k, P);
+      const md = mjbModel(e, k), R = md && md.run.rounds[rr - 1];
+      if (!R || !R.paired) break;
+      for (const x of R.ms) if (x.win == null && x.a && x.b) P[x.sk] = mjbChoose(e, md, x, act, md.sf);
+    }
+    mjbPut(e, k, P);
+  }
+  mjbCommit(e, k);
+  rerender();
+  requestAnimationFrame(mjbAfter);
+}
+function mjbChoose(e, md, x, act, sf) {
+  let hi = x.a, lo = x.b;   // a Swiss match lists the higher mid-stage seed first; a playoff match goes by seed
+  if (md.k === "playoffs" && (md.seedOf(x.b) || 99) < (md.seedOf(x.a) || 99)) [hi, lo] = [x.b, x.a];
+  if (act === "seed") return hi;
+  let p = mjbProb(e, sf, hi, lo, x.bo, x.fx && x.fx.m);
+  if (p == null) p = mjbElo(hi, lo);
+  return Math.random() < p ? hi : lo;
+}
+
+/* ---- rendering ---- */
+const MJ_Q = `<svg class="mj-q" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.6 2.9v5.6c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.7z"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.5M12 16.4v.2"/></svg>`;
+const MJ_SHUF = svgI(`<path d="M3 7h3.2c2 0 3.1 1 4.3 2.8l2.4 4.4c1.2 1.8 2.3 2.8 4.3 2.8H21M18.2 14.2L21 17l-2.8 2.8M3 17h3.2c1.3 0 2.2-.4 3-1.2M14 8.2c.8-.8 1.7-1.2 3-1.2H21M18.2 4.2L21 7l-2.8 2.8"/>`);
+const MJ_X = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+// the five columns: Swiss record groups (matches) and the finished records (team slots, green through, red out)
+const MJ_COLS = [[["0-0"]], [["1-0"], ["0-1"]], [["2-0"], ["1-1"], ["0-2"]], [["3-0", "up"], ["2-1"], ["1-2"], ["0-3", "out"]],
+  [["3-1", "up", "3-2"], ["2-2"], ["2-3", "out", "1-3"]]];
+const MJ_SIZE = { "0-0": 8, "1-0": 4, "0-1": 4, "2-0": 2, "1-1": 4, "0-2": 2, "2-1": 3, "1-2": 3, "2-2": 3, "3-0": 2, "0-3": 2, "3-1": 3, "3-2": 3, "2-3": 3, "1-3": 3 };
+const mjbTo = rec => { const [w, l] = rec.split("-").map(Number); return `${w + 1}-${l},${w}-${l + 1}`; };
+// one match: logo v logo (the name in the tooltip), the played score in place of "vs"
+function mjbX(md, x, sel) {
+  const real = x.fx && x.fx.m, done = x.lock && real;
+  const side = (t, i, o) => {
+    if (!t) return `<span class="mj-xt ph" title="To be decided">${MJ_Q}</span>`;
+    const st = x.win == null ? "" : x.win === i ? " won" : " lost", sd = md.seedOf(t), tip = `${t}${sd ? ` · seed ${sd}` : ""}${md.proj && md.proj[sd - 1] ? " (from your bracket)" : ""}`;
+    const body = `${logo(t)}<span class="mj-xn">${esc(shortName(t))}</span>`;
+    return x.lock || !o ? `<span class="mj-xt${st}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}">${body}</span>`
+      : `<button type="button" class="mj-xt${st}" data-mjw="${esc(t)}" aria-pressed="${x.win === i}" title="${esc(tip)}" aria-label="${esc(`Pick ${t} to beat ${o}`)}">${body}</button>`;
+  };
+  const sc = done ? (real.t1 === x.a ? `${real.w1}-${real.w2}` : `${real.w2}-${real.w1}`) : "vs";
+  const lv = real && !real.fin && (real.w1 || real.w2 || (real.maps || []).length) ? " live" : "";
+  const tab = x.lock || !x.a || !x.b ? ` tabindex="0"` : "";
+  return `<div class="mj-x${x.lock ? " real" : ""}${lv}${sel === x.key ? " sel" : ""}" data-mjx="${esc(x.key)}"${tab} aria-label="${esc(`${x.a || "To be decided"} v ${x.b || "To be decided"}${done ? `, played ${sc}` : ""}`)}">${side(x.a, x.hi, x.b)}<span class="mj-xv">${sc}</span>${side(x.b, x.lo, x.a)}</div>`;
+}
+const mjbSlot = t => t ? `<span class="mj-rt" title="${esc(t)}">${logo(t)}<span class="mj-xn">${esc(shortName(t))}</span></span>` : `<span class="mj-rt ph" title="To be decided">${MJ_Q}</span>`;
+function mjbCol(e, md, ci, sel, on) {
+  const r = ci + 1, R = md.run.rounds[ci], open = R && R.paired && R.ms.some(x => x.win == null && x.a && x.b);
+  const has = Object.keys(mjbGet(e, md.k)).some(q => +q.split("|")[0] >= r);
+  const groups = MJ_COLS[ci].map(([rec, kind, rec2]) => {
+    if (kind) {   // finished records: team slots
+      const row = rc => `<div class="mj-rr" data-mjid="${rc}"><h4><span class="mj-rec">${rc}</span><small>${kind === "up" ? "Advance" : "Out"}</small></h4><div class="mj-rs">${Array.from({ length: MJ_SIZE[rc] }, (_, i) => mjbSlot((md.fin[rc] || [])[i])).join("")}</div></div>`;
+      return `<div class="mj-rb ${kind}">${row(rec)}${rec2 ? row(rec2) : ""}</div>`;
+    }
+    const xs = R && R.paired ? R.ms.filter(x => x.rec === rec) : [];
+    const bo = xs.length ? xs[0].bo : mjpBo(md.rules, r, +rec[0], +rec[2], +rec[0], +rec[2]);
+    const ph = Array.from({ length: Math.max(0, MJ_SIZE[rec] - xs.length) }, () => `<div class="mj-x ph"><span class="mj-xt ph">${MJ_Q}</span><span class="mj-xv">vs</span><span class="mj-xt ph">${MJ_Q}</span></div>`).join("");
+    return `<div class="mj-gb" data-mjid="${rec}" data-mjto="${mjbTo(rec)}"><h4><span class="mj-rec">${rec}</span><small>Bo${bo}</small></h4>${xs.map(x => mjbX(md, x, sel)).join("")}${ph}</div>`;
+  }).join("");
+  const dis = open ? "" : " disabled";
+  const ctl = `<div class="mj-cc" role="group" aria-label="Round ${r}"><button type="button" class="mj-btn" data-mjact="reset" data-mjr="${r}"${has ? "" : " disabled"} title="Clear round ${r}'s picks and every pick after it">Reset</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="rand" data-mjr="${r}"${dis} title="Fill round ${r} at random, weighted by the model's chance for each match" aria-label="Shuffle round ${r}, weighted by the model">${MJ_SHUF}</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="seed" data-mjr="${r}"${dis} title="Pick the higher seed in each open match of round ${r}">Higher seed</button></div>`;
+  return `<div class="mj-c${on ? " on" : ""}" data-mjc="${ci}"><span class="mj-ch">Round ${r}</span>${ctl}<div class="mj-cg">${groups}</div></div>`;
+}
+// the round a phone shows first: the first with an open match, else the last paired
+function mjbColNow(md) {
+  const i = md.run.rounds.findIndex(R => R.paired && R.ms.some(x => x.win == null && x.a && x.b));
+  if (i >= 0) return i;
+  const j = md.run.rounds.map(R => R.paired).lastIndexOf(true);
+  return j < 0 ? 0 : j;
+}
+const MJ_COLNAME = ["0-0", "1-0 · 0-1", "2-0 · 1-1 · 0-2", "2-1 · 1-2", "2-2"];
+function mjbStage(e, st) {
+  const k = `stage${st.n}`, md = mjbModel(e, k);
+  if (md === undefined) return `<div class="mj-stage">${evSec(MJ_I.swiss, "Pick'Em predictor", `Stage ${st.n}`, linesSk("Loading the stage…", 8))}</div>`;
+  if (!md) return "";
+  const ck = `${e.slug}|${k}`, sel = MJ.sel[ck] && md.byKey[MJ.sel[ck]] ? MJ.sel[ck] : null;
+  if (!sel) MJ.sel[ck] = null;
+  const on = MJ.col[ck] != null ? MJ.col[ck] : mjbColNow(md);
+  const any = Object.keys(mjbGet(e, k)).length, open = md.run.rounds.some(R => R.paired && R.ms.some(x => x.win == null && x.a && x.b));
+  const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${open ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${open ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset stage</button></span>`;
+  const nproj = md.proj.filter(Boolean).length, unk = md.names.filter(x => !x).length;
+  const lead = unk ? `<p class="mj-lead mj-warn">Seeds 9-16 come from Stage ${st.n - 1}: ${md.wait ? "loading it…" : `finish your <a href="#major.stage${st.n - 1}">Stage ${st.n - 1} bracket</a> to seed them here.`}</p>`
+    : nproj ? `<p class="mj-lead">Seeds 9-16 are <b>your Stage ${st.n - 1} qualifiers</b>, by your final standing; the real ones replace them once they are known.</p>` : "";
+  const sw = `<div class="mj-rsw" role="group" aria-label="Round"><button type="button" class="mj-btn" data-mjcol="-1" aria-label="Previous round"${on ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>Round ${on + 1}</b><small>${MJ_COLNAME[on]}</small></span><button type="button" class="mj-btn" data-mjcol="1" aria-label="Next round"${on < 4 ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+  const cols = MJ_COLS.map((_, i) => mjbCol(e, md, i, sel, i === on)).join("");
+  const body = `${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
+  MJ.shown = sel;
+  requestAnimationFrame(mjbAfter);
+  return `<div class="mj-pe" data-mjk="${k}">${evSec(MJ_I.swiss, "Pick'Em predictor", `Stage ${st.n}`, body, "mj-pb", lead + acts)}
+    <aside class="mj-info" id="mjInfo" data-mjk="${k}" aria-live="polite">${mjInfoHtml(e, k, sel)}</aside></div>`;
+}
+
+/* ---- the info panel: a Pick'Em decision panel for the hovered, focused or last tapped matchup (the two teams and
+   the model's chance, what the match decides, each team's stage chances if it wins or loses, the map pool, form,
+   head-to-head, cautions); with none, a short how-to and every team's chance to advance ---- */
+function mjInfoHtml(e, k, key) {
+  MJ.iw = false;
+  const md = MJ.mdl[`${e.slug}|${k}`], x = key && md && md.byKey[key];
+  if (!x || !x.a || !x.b) return mjInfoDefault(e, k, md);
+  const real = x.fx && x.fx.m, mm = real && MATCH[real.id];
+  const A = real && (real.t1 === x.b) ? x.b : x.a, B = A === x.a ? x.b : x.a;   // the published call's order
+  const sf = k === "playoffs" ? md.pf : md.sf, bo = x.bo;
+  let pred = mm && mm.pred ? decode(mm.pred) : null;
+  if (!pred) { pred = matchupPred(e, A, B); if (pred === undefined) MJ.iw = true; }
+  let p = mjbProb(e, sf, A, B, bo, real), src = real && real.p != null && real.bo === bo ? "the match's published call" : "the event's matchup grid";
+  if (p === undefined) { MJ.iw = true; p = null; }
+  const when = real && real.when ? `${wday(localDay(real.when) || real.day)} ${fmtDay(localDay(real.when) || real.day)} ${clock(real.when)}` : "";
+  const sc = x.lock && real ? (A === real.t1 ? [real.w1, real.w2] : [real.w2, real.w1]) : null;
+  const state = sc ? `Played ${sc[0]}-${sc[1]}` : real && !real.fin && (real.w1 || real.w2) ? "Live" : real ? (when || "Drawn, time to be set") : "Projected pairing";
+  const where = k === "playoffs" ? x.r : `Round ${x.r} · ${x.rec} pool`;
+  const wn = k === "playoffs" ? x.win : x.win != null ? md.names[x.win] : null;
+  const pp = p == null ? null : displayPercent([p, 1 - p], 0);
+  // 1. the two teams, one split bar with the two chances at its ends
+  const tm = (t, c) => {
+    const tt = T[t] || {};
+    return `<div class="mj-dt ${c}${wn ? (wn === t ? " won" : " lost") : ""}">${T[t] ? `<a href="#t-${T[t].slug}" class="mj-dl" aria-label="${esc(t)} team page">${logo(t, "lg")}</a>` : logo(t, "lg")}
+      <span class="mj-dn">${T[t] ? `<a href="#t-${T[t].slug}" title="${esc(t)}">${esc(shortName(t))}</a>` : esc(shortName(t))}<small>${tt.rank ? `#${tt.rank}` : "Unranked"}${tt.elo ? ` · ${tt.elo} Elo` : ""}</small></span></div>`;
+  };
+  const fa = p != null && p >= .5;
+  const bar = pp ? `<div class="mj-db" role="img" aria-label="${esc(`Model: ${A} ${pp[0]}%, ${B} ${pp[1]}%`)}"><b class="${fa ? "fav" : ""}">${pp[0]}%</b><span class="mj-dbar"><i style="width:${(p * 100).toFixed(1)}%"></i><i></i></span><b class="${fa ? "" : "fav"}">${pp[1]}%</b></div>`
+    : `<p class="mj-note">${MJ.iw ? "Loading the model's chance…" : "No model call for this pair."}</p>`;
+  const head = `<header class="mj-dh"><div class="mj-dts">${tm(A, "a")}<span class="mj-dvs">${sc ? `${sc[0]}<i>-</i>${sc[1]}` : "vs"}</span>${tm(B, "b")}</div>${bar}
+    <p class="mj-dm"><b>Bo${bo}</b> · ${esc(where)} · ${esc(state)}<button type="button" class="mj-btn mj-ix" data-mjinfo="close" aria-label="Close: back to the stage's chances" title="Back to the stage's chances">${MJ_X}</button></p></header>`;
+  const tail = [mjInfoRf(e, A, B), mjInfoRt(pred, A, B, bo)].join("");
+  const [ca, cb] = pairColors(A, B);
+  return `<div class="mj-in mx" style="--ct:${ca};--t:${cb}">${head}${mjInfoStakes(md, k, x)}${k === "playoffs" ? mjInfoPoChance(e, md, A, B) : mjInfoImpact(e, md, x, A, B)}
+    ${mjInfoMaps(pred, A, B, bo)}${mjInfoForm(A, B)}${mjInfoH2h(A, B)}${tail ? `<div class="mj-dcs">${tail}</div>` : ""}
+    <p class="mj-ilk" title="Model chance from ${esc(src)}">${real && real.id ? `<a href="#m-${real.id}">Match page${HI.arrow}</a>` : `<span class="dim">Model chance from ${esc(src)}.</span>`}</p></div>`;
+}
+const mjInfoSec = (t, body) => body ? `<section class="mj-is"><h3>${t}</h3>${body}</section>` : "";
+// 2. what the match decides, in Swiss terms
+function mjInfoStakes(md, k, x) {
+  let s;
+  if (k === "playoffs") s = x.c === "f" ? "Winner is the champion" : `Winner → ${x.c === "q" ? "semifinal" : "grand final"} · Loser is out`;
+  else {
+    const W = md.rules.wins || 3, L = md.rules.losses || 3, [w, l] = x.rec.split("-").map(Number);
+    const nx = (a, b) => { const bo = mjpBo(md.rules, x.r + 1, a, b, a, b); return `${a}-${b} <small>(next Bo${bo})</small>`; };
+    const win = w + 1 >= W ? "<b>advances</b>" : `→ ${nx(w + 1, l)}`, lose = l + 1 >= L ? "<b>is eliminated</b>" : `→ ${nx(w, l + 1)}`;
+    s = w + 1 >= W && l + 1 >= L ? "Winner <b>advances</b>, loser <b>out</b>" : `Winner ${win} · Loser ${lose}`;
+  }
+  return `<p class="mj-dsk"><span>Stakes</span>${s}</p>`;
+}
+// 3. each team's stage chances if it wins and if it loses this match: the rest of the stage simulated in the page
+// from the bracket as it stands (real results, the visitor's picks up to this round), this match fixed both ways
+const mjRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const MJ_IMP = {};   // per bracket state and match: {a: [...], b: [...]}; cleared with the page
+function mjImpact(e, md, x) {
+  const names = md.names;
+  if (names.some(t => !t) || md.k === "playoffs") return null;
+  const P = mjbGet(e, md.k), keep = Object.fromEntries(Object.entries(P).filter(([q]) => +q.split("|")[0] <= x.r && q !== x.sk));
+  const ck = `${e.slug}|${md.k}|${x.sk}|${JSON.stringify(keep)}`;
+  if (MJ_IMP[ck]) return MJ_IMP[ck];
+  const fixed = {};
+  for (const R of md.run.rounds) for (const y of R.ms) if (y.fx) (fixed[R.r] = fixed[R.r] || []).push(y.fx);
+  // each pair's chance: the scheduled match's call, else the stage file's grid, else Elo (no fetch)
+  const g = md.sf && md.sf.grid, gi = g && g.t ? names.map(t => g.t.indexOf(t)) : names.map(() => -1), memo = {};
+  const prob = (i, j, bo, fx) => {
+    const m = fx && fx.m;
+    if (m && m.p != null && (m.bo || bo) === bo && (m.t1 === names[i] || m.t1 === names[j])) return m.t1 === names[i] ? m.p : 1 - m.p;
+    const q = `${i}|${j}|${bo}`;
+    if (q in memo) return memo[q];
+    const M = g && g[`p${bo}`], a = gi[i], b = gi[j];
+    return (memo[q] = a >= 0 && b >= 0 && M && M[a] && M[a][b] != null ? M[a][b] : mjbElo(names[i], names[j]));
+  };
+  const ia = names.indexOf(x.a), ib = names.indexOf(x.b), W = md.rules.wins || 3, L = md.rules.losses || 3, N = 2500;   // 2,500 runs each way: about 0.1 s
+  const run = force => {
+    const rnd = mjRng(ck.length * 7919 + (force === ia ? 1 : 2)), c = { [ia]: [0, 0, 0], [ib]: [0, 0, 0] };
+    for (let s = 0; s < N; s++) {
+      const res = mjpRun(16, md.rules, fixed, (r, hi, lo, bo, fx) => {
+        if (r === x.r && ((hi === ia && lo === ib) || (hi === ib && lo === ia))) return force;
+        if (r <= x.r) { const v = keep[`${r}|${mjbPair(names[hi], names[lo])}`]; if (v === names[hi]) return hi; if (v === names[lo]) return lo; }
+        return rnd() < prob(hi, lo, bo, fx) ? hi : lo;
+      });
+      for (const t of [ia, ib]) { const w = res.w[t], l = res.l[t]; if (w >= W) { c[t][0]++; if (!l) c[t][1]++; } else if (l >= L && !w) c[t][2]++; }
+    }
+    return c;
+  };
+  const t0 = performance.now(), ra = run(ia), rb = run(ib);
+  MJ.impMs = performance.now() - t0;
+  const f = v => v.map(n => n / N);
+  return (MJ_IMP[ck] = { [x.a]: { w: f(ra[ia]), l: f(rb[ia]) }, [x.b]: { w: f(rb[ib]), l: f(ra[ib]) } });
+}
+function mjInfoImpact(e, md, x, A, B) {
+  if (x.lock) return "";
+  const im = mjImpact(e, md, x);
+  if (!im) return "";
+  let p = mjbProb(e, md.sf, A, B, x.bo, x.fx && x.fx.m);
+  if (p == null) p = mjbElo(A, B);
+  const pt = { [A]: p, [B]: 1 - p };
+  const pc = v => `${Math.round(v * 100)}%`;
+  const team = t => {
+    const q = im[t], now = q.w.map((v, i) => pt[t] * v + (1 - pt[t]) * q.l[i]);
+    const line = (lab, i, cls) => `<div class="mj-ir2${cls}"><span>${lab}</span><b>${pc(now[i])}</b><b class="up">${pc(q.w[i])}</b><b class="dn">${pc(q.l[i])}</b></div>`;
+    return `<div class="mj-imt"><div class="mj-imn">${logo(t, "sm")}<span>${esc(shortName(t))}</span></div>${line("Advance", 0, " main")}${[now[1], q.w[1], q.l[1]].some(v => v > 0) ? line("3-0", 1, "") : ""}${[now[2], q.w[2], q.l[2]].some(v => v > 0) ? line("0-3", 2, "") : ""}</div>`;
+  };
+  return mjInfoSec(`Pick'Em impact <small>stage chances if it wins or loses</small>`, `<div class="mj-im"><div class="mj-ir2 hd"><span></span><span>Now</span><span>If wins</span><span>If loses</span></div>${team(A)}${team(B)}</div>`);
+}
+// the playoffs: each team's chance to reach the final and win (the playoff simulation, else the event's)
+function mjInfoPoChance(e, md, A, B) {
+  const ps = md.pf && md.pf.sim && Array.isArray(md.pf.sim.teams) ? md.pf.sim.teams : null, es = mjEvSim(e);
+  const g = t => { const r = ps && ps.find(x => x.team === t); if (r) return [r.final, r.win]; const q = es && es.teams[t]; return q ? [q.final, q.win] : null; };
+  const a = g(A), b = g(B);
+  if (!a && !b) return "";
+  const row = (t, v) => `<div class="mj-imt"><div class="mj-imn">${logo(t, "sm")}<span>${esc(shortName(t))}</span></div><div class="mj-ir2 main"><span>Final · Champion</span><b></b><b>${v ? mjPct(v[0]) : "–"}</b><b>${v ? mjPct(v[1]) : "–"}</b></div></div>`;
+  return mjInfoSec("Playoff chances", `<div class="mj-im">${row(A, a)}${row(B, b)}</div>`);
+}
+// 4. the three maps most likely played: a Bo3's two picks and the decider; a Bo1's three most likely (the veto's
+// pick / ban chances when the call has them, else the decider and the last two bans). Both teams' 90-day records,
+// the model's chance on the map for this pair
+function mjInfoMaps(pred, A, B, bo) {
+  const V = pred ? vetoFor(pred, bo) : null, steps = (V && V.veto) || [], likely = (V && V.maps) || [];
+  if (!steps.length) return "";
+  const chance = m => { const i = likely.indexOf(m); return i >= 0 && V.map_p && V.map_p[i] != null ? V.map_p[i] : pred.pool_p && pred.pool_p[m] != null ? pred.pool_p[m] : null; };
+  const who = s => shortName(s.side === "A" ? A : B);
+  let list;   // [map, tag, key]
+  if (bo === 1) {
+    const vd = vdFor(pred, 1);
+    if (vd) list = vd.rows.slice().sort((x, y) => y.played - x.played).slice(0, 3).map((r, i) => [r.map, `${i ? "" : "Most likely · "}${Math.round(r.played * 100)}% to be played`, !i]);
+    else {
+      const dec = steps.find(s => s.verb === "decider"), bans = steps.filter(s => s.verb === "bans").slice(-2).reverse();
+      list = [[dec.map, "Most likely · decider", true], ...bans.map(s => [s.map, `last ${who(s)} ban`, false])];
+    }
+  } else list = likely.slice(0, 3).map((m, i) => { const s = steps.find(v => v.map === m); return [m, s && s.verb === "picks" ? `Map ${i + 1} · ${who(s)} pick` : "Decider", false]; });
+  const rec = (t, m) => { const v = mapRec(pred, t, m); return v && v[1] ? `<b>${Math.round(v[0] * 100)}%</b><small>${v[1]}</small>` : `<span class="dim">–</span>`; };
+  const rows = list.map(([m, tx, top]) => { const q = chance(m);
+    return `<li class="${top ? "vk" : ""}"><span class="mj-mth" style="${mapBg(m)}" aria-hidden="true"></span><span class="mj-mnm">${esc(m)}<small>${esc(tx)}</small></span><span class="mj-mr">${rec(A, m)}</span><span class="mj-mr">${rec(B, m)}</span><span class="mj-mp">${q == null ? `<span class="dim">–</span>` : `<b>${Math.round(q * 100)}%</b>`}</span></li>`; }).join("");
+  return mjInfoSec(`Maps <small>${bo === 1 ? "most likely in a Bo1" : "simulated Bo3 veto"}</small>`, `<ul class="mj-mp7"><li class="hd"><span></span><span>Map</span><span title="${esc(A)}">${logo(A, "sm")}</span><span title="${esc(B)}">${logo(B, "sm")}</span><span title="${esc(`${A}'s chance on the map`)}">Model</span></li>${rows}</ul>`);
+}
+// 5. the last five series each: opponent logo, W / L and score, newest first
+function mjInfoForm(A, B) {
+  const row = t => {
+    const rs = formRows(t).slice(0, 5);
+    return `<div class="mj-fr"><span class="mj-frn">${logo(t, "sm")}<span>${esc(shortName(t))}</span></span><span class="mj-frs">${rs.map(r => `<span class="${r.won ? "w" : "l"}" title="${esc(`${r.won ? "Won" : "Lost"}${r.score ? ` ${r.score}` : ""} vs ${r.opp}, ${fmtDay(r.date)}${r.event ? ` · ${r.event}` : ""}`)}"><i>${r.won ? "W" : "L"}</i>${esc(r.score || "")}${logo(r.opp, "sm")}</span>`).join("") || `<span class="dim">No series yet</span>`}</span></div>`;
+  };
+  return mjInfoSec("Form <small>last 5, newest first</small>", `<div class="mj-frl">${row(A)}${row(B)}</div>`);
+}
+// 6. their meetings, up to three
+function mjInfoH2h(A, B) {
+  const h = h2hOf(A, B);
+  if (h === undefined) { MJ.iw = true; return mjInfoSec("Head-to-head", `<p class="mj-note">Loading…</p>`); }
+  if (!h || !h.length) return mjInfoSec("Head-to-head", `<p class="mj-note">${h === null ? "Not available right now." : "Never met in the data."}</p>`);
+  const wa = h.filter(r => r.winner === A).length, wb = h.filter(r => r.winner === B).length;
+  const sum = wa === wb ? `Level ${wa}-${wb}` : `${esc(shortName(wa > wb ? A : B))} leads ${Math.max(wa, wb)}-${Math.min(wa, wb)}`;
+  const won = r => { const m = /^(\d+)-(\d+)$/.exec(r.score || ""); if (!m) return "won"; const x = +m[1], y = +m[2]; return `won ${Math.max(x, y)}-${Math.min(x, y)}`; };
+  return mjInfoSec(`Head-to-head <small>${sum}</small>`, `<ul class="mj-hl">${h.slice(0, 3).map(r => `<li><span class="dim">${esc(fmtDay(r.date))}</span><span class="mj-hev" title="${esc(r.event || "")}">${esc(r.event ? shortEv(r.event) : "")}</span><span>${logo(r.winner, "sm")}<b>${esc(shortName(r.winner))}</b><span class="mj-hw">${won(r)}</span></span></li>`).join("")}</ul>`);
+}
+// 7. round tendencies, only when a team is flagged for leaning long or short against its map odds
+function mjInfoRt(pred, A, B, bo) {
+  if (!pred || !DATA.rtix) return "";
+  const a = rtOf(A), b = rtOf(B);
+  if (a === undefined || b === undefined) { MJ.iw = true; return ""; }
+  const fl = x => !!(x && (x.flags || []).includes("over"));   // rtLine's own flag: a lean on the round total
+  if (!fl(a) && !fl(b)) return "";
+  const line = rtLine(pred, A, B, bo, a, b);
+  return line ? `<p><b>Rounds</b> ${esc(line)}</p>` : "";
+}
+// roster cautions for this event (the stage files' lines: stand-ins, new players)
+function mjInfoRf(e, A, B) {
+  const ls = [];
+  for (const t of [A, B]) {
+    const seen = new Set();
+    for (const k of [...MJ_SWISS, "playoffs"]) {
+      const f = mjStageFile(e, k), r = f && Array.isArray(f.teams) ? f.teams.find(x => x && x.n === t) : null;
+      for (const s of (r && r.rf) || []) if (!seen.has(s)) { seen.add(s); ls.push(`${esc(shortName(t))}: ${esc(s)}`); }
+    }
+  }
+  return ls.length ? `<p><span class="rfi">${ICON.caution}</span>${ls.join(" · ")}</p>` : "";
+}
+// nothing picked: a short how-to, then every team's chance
+function mjInfoDefault(e, k, md) {
+  const po = k === "playoffs";
+  const how = `<div class="mj-in mj-in0"><header class="mj-ih"><div><b>Pick'Em predictor</b><small>${po ? "Playoffs" : `Stage ${k.slice(5)}`}</small></div></header>
+    <ul class="mj-how"><li><span><b>Click a logo</b> to pick the winner; click it again to undo.${po ? "" : " Later rounds pair again with Valve's rules."}</span></li>
+    <li><span><b>Hover or tap a match</b> (the "vs") to see both teams here: chance, maps, form.</span></li>
+    <li><span><b>Shuffle</b> picks at random, weighted by the model; <b>Higher seed</b> picks by seed.</span></li></ul></div>`;
+  return how + mjInfoTop(e, k);
+}
+function mjInfoTop(e, k) {
+  // every team: [name, main chance, 3-0, 0-3] (the last two only from a Swiss stage's own simulation)
+  let rows = [], lab = "", sub = "", wait = false, three = false;
+  if (k === "playoffs") {
+    const pf = mjStageFile(e, "playoffs"), ps = pf && pf.sim && Array.isArray(pf.sim.teams) ? pf.sim.teams : null, es = mjEvSim(e);
+    rows = ps ? ps.map(x => [x.team, x.win]) : es ? Object.entries(es.teams).filter(([, x]) => (x.a3 || 0) > .0005 || (x.win || 0) > 0).map(([t, x]) => [t, x.win || 0]) : [];
+    lab = "Chance to win the Major"; sub = ps ? "playoff simulation" : "event simulation"; wait = !ps && es === undefined;
+  } else {
+    const sim = mjSim(e, k), n = +k.slice(5), P = (t, rs) => rs.reduce((s, r) => s + (sim.p[t][r] || 0), 0);
+    if (sim) { rows = Object.keys(sim.p).map(t => [t, P(t, ["3-0", "3-1", "3-2"]), P(t, ["3-0"]), P(t, ["0-3"])]); three = true; lab = "Chance to advance"; sub = `${(sim.runs || 0).toLocaleString()} simulations`; }
+    else {
+      const es = mjEvSim(e);
+      if (es) { rows = Object.entries(es.teams).filter(([, x]) => (x[`s${n}`] || 0) > 0).map(([t, x]) => [t, x[`a${n}`] || 0]); lab = "Chance to advance"; sub = "projected"; }
+      wait = sim === undefined || es === undefined;
+    }
+  }
+  rows = rows.sort((a, b) => b[1] - a[1] || (b[2] || 0) - (a[2] || 0)).slice(0, 16);
+  const hd = `<li class="hd" aria-hidden="true"><span>Team</span><span></span><span>${k === "playoffs" ? "Win" : "Adv."}</span>${three ? "<span>3-0</span><span>0-3</span>" : ""}</li>`;
+  const body = rows.length ? `<ol class="mj-tc${three ? " x3" : ""}">${hd}${rows.map(([t, x, a, z]) => `<li>${mjTLink(t)}<span class="mj-tcb" aria-hidden="true"><i style="width:${(x * 100).toFixed(1)}%"></i></span><b>${mjPct(x)}</b>${three ? `<small>${mjPct(a)}</small><small>${mjPct(z)}</small>` : ""}</li>`).join("")}</ol>`
+    : `<p class="mj-note">${wait ? "Loading the simulation…" : "The chances appear once the stage's teams are set."}</p>`;
+  return `<div class="mj-in mj-in0"><header class="mj-ih"><div><b>Top chances</b>${lab ? `<small>${esc(`${lab} · ${sub}`)}</small>` : ""}</div></header>${body}</div>`;
+}
+function mjInfoPaint(e, k, key, tries = 0) {
+  const el = document.getElementById("mjInfo");
+  if (!el || el.dataset.mjk !== k) return;
+  MJ.shown = key || null;
+  el.innerHTML = mjInfoHtml(e, k, key);
+  mjInfoFit(el);
+  if (MJ.iw && tries < 15) setTimeout(() => { if (MJ.shown === (key || null)) mjInfoPaint(e, k, key, tries + 1); }, 400);
+}
+
+// the panel never scrolls: when a matchup's facts run past its height, the last sections step out (roster notes,
+// head-to-head, form, maps) and "All details" opens the whole panel in a popup
+function mjInfoFit(el) {
+  const box = el.querySelector(".mj-in.mx");
+  if (!box || el.scrollHeight <= el.clientHeight + 1 || getComputedStyle(el).overflow !== "hidden") return;
+  const lk = box.querySelector(".mj-ilk");
+  if (lk) lk.insertAdjacentHTML("beforeend", `<button type="button" class="mj-more" data-mjmore>All details${HI.arrow}</button>`);
+  const out = [...box.children].filter(c => c.matches(".mj-dcs, .mj-is")).reverse();
+  for (const c of out) { if (el.scrollHeight <= el.clientHeight + 1) break; c.style.display = "none"; }
+}
+function mjInfoMore() {
+  const e = mjEvent(), el = document.getElementById("mjInfo");
+  if (!e || !el) return;
+  let d = document.getElementById("mjDlg");
+  if (!d) {
+    document.body.insertAdjacentHTML("beforeend", `<dialog class="sdlg mj-dlg" id="mjDlg" aria-label="Matchup details"><header class="sdlg-h"><h2>Matchup</h2><button type="button" class="hbtn" data-mjdx aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="sdlg-b"></div></dialog>`);
+    d = document.getElementById("mjDlg");
+    d.addEventListener("click", ev => { if (ev.target === d || (ev.target.closest && ev.target.closest("[data-mjdx], a[href]"))) d.close(); });
+  }
+  d.querySelector(".sdlg-b").innerHTML = mjInfoHtml(e, el.dataset.mjk, MJ.shown);
+  d.showModal();
+}
+document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("[data-mjmore]")) mjInfoMore(); });
+addEventListener("hashchange", () => { const d = document.getElementById("mjDlg"); if (d && d.open) d.close(); });
+
+/* ---- the playoffs: QF / SF / Grand final, click the winner ---- */
+function mjPoOdds(e) {
+  const es = mjEvSim(e), pf = mjStageFile(e, "playoffs"), ps = pf && pf.sim && Array.isArray(pf.sim.teams) ? pf.sim.teams : null;
+  const rows = ps ? ps.map(x => [x.team, { a3: 1, sf: x.sf, final: x.final, win: x.win }]).sort((a, b) => b[1].win - a[1].win)
+    : es ? Object.entries(es.teams).filter(([, x]) => (x.a3 || 0) > .0005 || (x.win || 0) > 0).sort((a, b) => b[1].win - a[1].win || b[1].final - a[1].final || (b[1].a3 || 0) - (a[1].a3 || 0)) : [];
+  if (!rows.length) return evSec(HI.bars, "Chances", "", `<p class="empty">${es === undefined ? "Loading the simulation…" : "No simulation of the playoffs yet."}</p>`, "mj-odds");
+  return evSec(HI.bars, "Chances", "reach each round, from the simulation", `<div class="tablewrap"><table class="mj-tb"><thead><tr><th>Team</th><th class="n">Playoffs</th><th class="n">Semifinal</th><th class="n">Final</th><th class="n">Champion</th></tr></thead><tbody>${rows.slice(0, 12).map(([t, x]) => `<tr><td>${mjTLink(t)}</td>${[x.a3, x.sf, x.final, x.win].map(v => `<td class="n">${mjPct(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="mj-note">Statistics, not advice: do your own research.</p>`, "mj-odds");
+}
+function mjbPoView(e) {
+  const md = mjbPo(e);
+  if (md === undefined) return `<div class="mj-stage">${evSec(TZI.bracket, "Playoffs predictor", "", linesSk("Loading the bracket…", 6))}</div>`;
+  if (!md) return "";
+  const ck = `${e.slug}|playoffs`, sel = MJ.sel[ck] && md.byKey[MJ.sel[ck]] ? MJ.sel[ck] : null;
+  const any = Object.keys(mjbGet(e, "playoffs")).length;
+  const open = c => md.rounds.find(R => R.c === c).list.some(x => !x.win && x.a && x.b);
+  const team = (x, t, o) => {
+    if (!t) return `<span class="mj-pt2 ph">${MJ_Q}<span>To be decided</span></span>`;
+    const st = x.win ? (x.win === t ? " won" : " lost") : "", sd = md.seedOf(t);
+    const body = `${logo(t, "sm")}<span>${esc(shortName(t))}</span>${sd ? `<small>${sd}</small>` : ""}`;
+    return x.lock || !o ? `<span class="mj-pt2${st}" title="${esc(t)}">${body}</span>` : `<button type="button" class="mj-pt2${st}" data-mjw="${esc(t)}" aria-pressed="${x.win === t}" title="${esc(`${t}${sd ? ` · seed ${sd}` : ""}`)}" aria-label="${esc(`Pick ${t} to beat ${o}`)}">${body}</button>`;
+  };
+  const to = (c, i) => c === "q" ? `s${i >> 1}` : c === "s" ? "f0" : "ch";
+  const col = R => `<div class="mj-poc"><h4>${esc(R.name === "Grand final" ? "Grand final" : R.name + "s")} <small>Bo${R.list[0].bo}</small></h4><div class="mj-pcg">${R.list.map(x => {
+    const real = x.fx && x.fx.m, sc = x.lock && real ? `<span class="mj-psc">${real.t1 === x.a ? `${real.w1}-${real.w2}` : `${real.w2}-${real.w1}`}</span>` : "";
+    return `<div class="mj-pm${x.lock ? " real" : ""}${sel === x.key ? " sel" : ""}" data-mjid="${x.c}${x.i}" data-mjto="${to(x.c, x.i)}," data-mjx="${esc(x.key)}"${x.lock || !x.a || !x.b ? ` tabindex="0"` : ""}>${team(x, x.a, x.b)}${team(x, x.b, x.a)}${sc}</div>`;
+  }).join("")}</div></div>`;
+  const ch = md.champ;
+  const champ = `<div class="mj-poc mj-pch"><h4>Champion</h4><div class="mj-pcg"><div class="mj-pcb" data-mjid="ch">${ch ? `${logo(ch, "lg")}<b>${esc(shortName(ch))}</b>` : `${MJ_Q}<span class="dim">To be decided</span>`}</div></div></div>`;
+  const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${md.qf ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${md.qf ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset</button></span>`;
+  const ctl = c => `<div class="mj-cc" role="group"><button type="button" class="mj-btn" data-mjact="reset" data-mjr="${c}"${any ? "" : " disabled"}>Reset</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="rand" data-mjr="${c}"${open(c) ? "" : " disabled"} aria-label="Shuffle, weighted by the model">${MJ_SHUF}</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="seed" data-mjr="${c}"${open(c) ? "" : " disabled"}>Higher seed</button></div>`;
+  const lead = md.qf ? (md.proj ? `<p class="mj-lead">Seeded <b>1v8, 4v5 | 2v7, 3v6</b> from <b>your Stage 3 bracket</b>'s final standing; the real draw replaces it once Stage 3 ends.</p>` : `<p class="mj-lead">Click a team to send it through; the loser is dimmed. Played matches are locked.</p>`)
+    : `<p class="mj-lead mj-warn">The quarterfinals are 1v8, 4v5 | 2v7, 3v6 by final Stage 3 standing: ${md.wait ? "loading Stage 3…" : `finish your <a href="#major.stage3">Stage 3 bracket</a> to seed them.`}</p>`;
+  const cols = md.rounds.map(R => `<div class="mj-c on">${ctl(R.c)}${col(R)}</div>`).join("") + `<div class="mj-c on"><div class="mj-cc"></div>${champ}</div>`;
+  const body = `${lead}<div class="mj-sx mj-po2" data-mjk="playoffs"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>
+    <p class="mj-note">Playoff Pick'Em: 4 quarterfinal, 2 semifinal and 1 final pick. Statistics, not advice: do your own research. Kept only in this browser.</p>`;
+  MJ.shown = sel;
+  requestAnimationFrame(mjbAfter);
+  return `<div class="mj-pe" data-mjk="playoffs">${evSec(TZI.bracket, "Playoffs predictor", "", body, "mj-pb", acts)}
+    <aside class="mj-info" id="mjInfo" data-mjk="playoffs" aria-live="polite">${mjInfoHtml(e, "playoffs", sel)}</aside></div>`;
+}
+
+/* ---- after a draw: the dashed lines from each group to where its winners (green) and losers (red) go ---- */
+function mjbLinks() {
+  for (const box of document.querySelectorAll(".mj-sx")) {
+    const svg = box.querySelector(".mj-ln");
+    if (!svg || getComputedStyle(svg).display === "none") continue;
+    const R = box.getBoundingClientRect(), d = { w: "", l: "" }, f = v => v.toFixed(1);
+    for (const s of box.querySelectorAll("[data-mjto]")) {
+      const a = s.getBoundingClientRect();
+      if (!a.width) continue;
+      s.dataset.mjto.split(",").forEach((id, j) => {
+        const el = id && box.querySelector(`[data-mjid="${id}"]`), b = el && el.getBoundingClientRect();
+        if (!b || !b.width) return;
+        const y1 = a.top - R.top + a.height * (j ? .64 : .36), y2 = b.top - R.top + Math.min(b.height / 2, 30);
+        if (b.left >= a.right - 2) {   // the next column
+          const x1 = a.right - R.left, x2 = b.left - R.left, mx = x1 + (x2 - x1) / 2;
+          d[j ? "l" : "w"] += `M${f(x1)} ${f(y1)}H${f(mx)}V${f(y2)}H${f(x2)}`;
+        } else {   // the same column (2-2 to 3-2 / 2-3): round the right edge
+          const x1 = a.right - R.left, x2 = b.right - R.left, ex = Math.max(x1, x2) + 9;
+          d[j ? "l" : "w"] += `M${f(x1)} ${f(y1)}H${f(ex)}V${f(y2)}H${f(x2)}`;
+        }
+      });
+    }
+    svg.setAttribute("viewBox", `0 0 ${f(R.width)} ${f(R.height)}`);
+    svg.innerHTML = `<path class="w" d="${d.w}"/><path class="l" d="${d.l}"/>`;
+  }
+}
+function mjbAfter() {
+  mjbLinks();
+  const el = document.getElementById("mjInfo");
+  if (el && MJ.iw) { const e = mjEvent(), k = el.dataset.mjk; if (e) mjInfoPaint(e, k, MJ.sel[`${e.slug}|${k}`]); }
+}
+// a phone shows one round at a time: arrows (and a swipe) move between them without a redraw
+function mjbColGo(k, step) {
+  const e = mjEvent(), md = e && MJ.mdl[`${e.slug}|${k}`];
+  if (!md || k === "playoffs") return;
+  const ck = `${e.slug}|${k}`, cur = MJ.col[ck] != null ? MJ.col[ck] : mjbColNow(md), on = Math.min(4, Math.max(0, cur + step));
+  MJ.col[ck] = on;
+  document.querySelectorAll(`.mj-sx[data-mjk="${k}"] .mj-c`).forEach(c => c.classList.toggle("on", +c.dataset.mjc === on));
+  const sw = document.querySelector(".mj-rsw");
+  if (sw) {
+    sw.querySelector("span").innerHTML = `<b>Round ${on + 1}</b><small>${MJ_COLNAME[on]}</small>`;
+    sw.querySelector('[data-mjcol="-1"]').disabled = !on;
+    sw.querySelector('[data-mjcol="1"]').disabled = on >= 4;
+  }
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("[data-mjw],[data-mjact],[data-mjx],[data-mjcol],[data-mjinfo]");
+  if (!t || !/^#major(\.|$)/.test(location.hash)) return;
+  const pe = t.closest(".mj-pe"), k = pe && pe.dataset.mjk, e = mjEvent();
+  if (!k || !e) return;
+  const ck = `${e.slug}|${k}`;
+  if (t.dataset.mjcol) { mjbColGo(k, +t.dataset.mjcol); return; }
+  if (t.dataset.mjinfo) { MJ.sel[ck] = null; document.querySelectorAll(".mj-pe .sel").forEach(x => x.classList.remove("sel")); mjInfoPaint(e, k, null); return; }
+  if (t.dataset.mjact) { mjbAct(e, k, t.dataset.mjact, t.dataset.mjr); return; }
+  const xe = t.closest("[data-mjx]");
+  if (!xe) return;
+  MJ.sel[ck] = xe.dataset.mjx;
+  if (t.dataset.mjw) {
+    const md = MJ.mdl[ck], x = md && md.byKey[xe.dataset.mjx];
+    if (!x || x.lock) return;
+    const P = { ...mjbGet(e, k) };
+    if (P[x.sk] === t.dataset.mjw) delete P[x.sk]; else P[x.sk] = t.dataset.mjw;
+    mjbPut(e, k, P); mjbCommit(e, k);
+    rerender(); requestAnimationFrame(mjbAfter);
+    return;
+  }
+  document.querySelectorAll(".mj-pe .sel").forEach(x => x.classList.remove("sel"));
+  xe.classList.add("sel");
+  mjInfoPaint(e, k, MJ.sel[ck]);
+});
+// hover or keyboard focus previews a matchup; leaving the bracket goes back to the last one tapped
+function mjbHover(ev) {
+  if (!/^#major(\.|$)/.test(location.hash)) return;
+  const el = document.getElementById("mjInfo");
+  if (!el || !ev.target.closest) return;
+  const e = mjEvent(), k = el.dataset.mjk, ck = e && `${e.slug}|${k}`;
+  if (!e) return;
+  const x = ev.target.closest("[data-mjx]");
+  if (x && x.closest(".mj-pe")) { if (MJ.shown !== x.dataset.mjx) mjInfoPaint(e, k, x.dataset.mjx); return; }
+  if (ev.type === "mouseover" && !ev.target.closest(".mj-sx") && !ev.target.closest("#mjInfo") && MJ.shown !== (MJ.sel[ck] || null)) mjInfoPaint(e, k, MJ.sel[ck]);
+}
+document.addEventListener("mouseover", mjbHover, { passive: true });
+document.addEventListener("focusin", mjbHover);
+let MJ_TOUCH = null;
+document.addEventListener("touchstart", ev => { const s = ev.target.closest && ev.target.closest(".mj-sx"); MJ_TOUCH = s && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, s.dataset.mjk] : null; }, { passive: true });
+document.addEventListener("touchend", ev => {
+  if (!MJ_TOUCH || !ev.changedTouches.length) return;
+  const dx = ev.changedTouches[0].clientX - MJ_TOUCH[0], dy = ev.changedTouches[0].clientY - MJ_TOUCH[1], k = MJ_TOUCH[2];
+  MJ_TOUCH = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) mjbColGo(k, dx < 0 ? 1 : -1);
+}, { passive: true });
+let MJ_RZ = 0;
+window.addEventListener("resize", () => { cancelAnimationFrame(MJ_RZ); MJ_RZ = requestAnimationFrame(mjbLinks); });
+
 function viewMajor(rest) {
   const e = mjEvent();
   if (!e) return `<div class="mjpg">${pageHead("Major")}<section class="panel"><p class="empty">No Major in the data yet.</p></section></div>`;
   const [sub0 = "", sub2 = ""] = String(rest || "").split(".");
   const stages = mjStages(e), cur = mjCurrent(stages, e);
-  const keys = ["", ...stages.map(s => `stage${s.n}`), ...(e.matches.some(m => m.kind === "playoffs") ? ["playoffs"] : []), "pickem"];
+  const keys = ["", ...stages.map(s => `stage${s.n}`), ...(e.matches.some(m => m.kind === "playoffs") ? ["playoffs"] : [])];
   const sub = keys.includes(sub0) ? sub0 : "";
-  const tabs = [["", "Overview", ICON.overview], ...stages.map(s => [`stage${s.n}`, `Stage ${s.n}`, MJ_I.swiss]), ...(keys.includes("playoffs") ? [["playoffs", "Playoffs", TZI.bracket]] : []), ["pickem", "Pick'Em", MJ_I.pick]];
+  const tabs = [["", "Overview", ICON.overview], ...stages.map(s => [`stage${s.n}`, `Stage ${s.n}`, MJ_I.swiss]), ...(keys.includes("playoffs") ? [["playoffs", "Playoffs", TZI.bracket]] : [])];
   const nav = `<div class="ho-tabs"><nav class="ho-tl" aria-label="Major sections">${tabs.map(([k, l, i]) => `<a href="#major${k ? "." + k : ""}"${k === sub ? ` aria-current="page"` : ""}>${i}${l}${k === cur && k ? `<span class="mj-dot" title="In play now"></span>` : ""}</a>`).join("")}</nav></div>`;
   let body;
-  if (sub === "pickem") body = mjPickem(e, stages, cur, sub2);
-  else if (sub === "playoffs") body = mjPlayoffs(e);
+  if (sub === "playoffs") body = mjbPoView(e) || mjPlayoffs(e);
   else if (sub.startsWith("stage")) body = mjStageView(e, stages.find(s => `stage${s.n}` === sub));
   else body = mjOverview(e, stages, cur);
   return `<div class="mjpg">
@@ -10812,6 +11833,8 @@ function viewMajor(rest) {
     <div class="mj-body">${body}</div></div>
   </div>`;
 }
+// the Market link of a Major match: the link navigates; the match page opens on its Market tab (as from the tab)
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a.mj-mk[data-mkgo]"); if (a) MKT.next = a.dataset.mkgo; });
 // clicks: a round on a phone, a pick, a team's path, the model's sets, clearing
 document.addEventListener("click", ev => {
   const t = ev.target.closest && ev.target.closest("[data-mjround],[data-mjpick],[data-mjopen],[data-mjbest],[data-mjclear]");
