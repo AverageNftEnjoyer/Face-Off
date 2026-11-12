@@ -3474,8 +3474,8 @@
   },
   "SAW": {
    "page": "SAW",
-   "logo": "SAW 2021 full lightmode.png",
-   "logo_dark": "SAW 2021 full darkmode.png",
+   "logo": "SAW 2023 full lightmode.png",
+   "logo_dark": "SAW 2023 full darkmode.png",
    "location": "Portugal",
    "region": "eu",
    "roster": [
@@ -3520,8 +3520,8 @@
      "joined": "2026-07-03"
     }
    ],
-   "icon": "SAW 2021 full lightmode.png",
-   "icon_dark": "SAW 2021 full darkmode.png",
+   "icon": "SAW 2023 lightmode.png",
+   "icon_dark": "SAW 2023 darkmode.png",
    "logo_path": "data/raw/media/teams/saw-light.png",
    "logo_dark_path": "data/raw/media/teams/saw-dark.png"
   },
