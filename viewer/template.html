@@ -2437,7 +2437,7 @@ body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
 }
 /* Every call: the team box and a Filters button, like Every team's Team and Sort; the rest opens in a popup */
 #rec-log .filters.rlf { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; }
-/* a live call: a yellow bolt after its date */
+/* a live call: a yellow bolt after its price */
 #rec-log .log .kd { display: inline-flex; vertical-align: -.15em; margin-left: .25rem; }
 #rec-log .log .kd .ico { width: .95rem; height: .95rem; color: var(--amber); fill: color-mix(in srgb, var(--amber) 30%, transparent); }
 #rec-log .rfwrap { position: relative; display: grid; gap: .2rem; font-size: .78rem; color: var(--dim); min-width: 0; }
@@ -4401,7 +4401,7 @@ a.mk-play:hover .n span { text-decoration: underline; }
     <nav class="tabs" aria-label="Sections">
       <a href="#home" data-tab="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9v10.5h4.5v-6h3v6H18V9"/></svg>Home</a>
       <a href="#matches" data-tab="matches"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>Matches</a>
-      <a href="#major" data-tab="major"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/></svg>Major</a>
+      <a href="#major" data-tab="major"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/></svg>PGL Major Singapore</a>
       <a href="#events" data-tab="events"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Tournaments</a>
       <a href="#rankings" data-tab="rankings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V14h4.5v6.5M9.75 20.5V8h4.5v12.5M15.5 20.5v-9H20v9M3 20.5h18"/></svg>Rankings</a>
       <a href="#record" data-tab="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V12M12 19.5V5M18.5 19.5v-9M3 19.5h18"/></svg>Stats</a>
@@ -9346,7 +9346,7 @@ function liveCalls() {
 const callTime = c => Date.parse(c.when) || Date.parse(`${c.day}T12:00:00Z`) || 0;
 const callKind = c => c.live ? `<span class="kd" title="Live call" aria-label="Live call">${LIVE_I}</span>` : "";
 const callMkt = c => c.live && c.mk && c.mk !== "series" ? `Map ${c.mk.slice(3)}` : `Bo${c.bo}`;
-const callPickNote = c => c.live ? `${(c.px * 100).toFixed(1)}¢ · ${c.rating ? MK_WORD[c.rating] || c.rating : "Earlier rule"}` : null;
+const callPickNote = c => c.live ? `${(c.px * 100).toFixed(1)}¢${callKind(c)}` : null;
 
 // Call history: the latest calls at a glance; "Show more" grows it in place, "See every call" jumps to the filterable log
 /* one team in a call row: logo + name, bold when it won (call history and the call log) */
@@ -9436,9 +9436,9 @@ function viewRecord(sub = "", tabOnly = false) {
   </div>` : `<div class="rec-tab rec-t2 rec-calls">
     <section class="panel" id="rec-log"><h2>Every call <span class="dim">${list.length ? `${Math.min(rec.off || 0, list.length - 1) + 1}–${Math.min((rec.off || 0) + TRACK.logPage, list.length)} of ${list.length}` : "none"}, ${ls.h} right</span><span class="ho-pg" role="group" aria-label="Page through the calls"><button type="button" data-logpg="-1" aria-label="Newer calls"${(rec.off || 0) <= 0 ? " disabled" : ""}>${HI.prev}</button><button type="button" data-logpg="1" aria-label="Older calls"${(rec.off || 0) + TRACK.logPage >= list.length ? " disabled" : ""}>${HI.next}</button></span></h2>
     <div class="filters rlf"><label>Team<input type="search" data-rq="team" placeholder="Search teams" value="${esc(rec.team || "")}" autocomplete="off"></label><div class="rfwrap"><span class="rflab" id="rfLab">Filters</span><span class="rfdd"><button type="button" class="rf-btn" data-rfopen="1" aria-haspopup="dialog" aria-expanded="${!!rec.fOpen}" aria-labelledby="rfLab rfVal"><span id="rfVal">${nOn ? `${nOn} on` : "All"}</span>${DD_CHEV}</button></span>${rec.fOpen ? `<div class="rfpop" role="dialog" aria-label="Filters"><div class="filters">${sel("kind", "Type", [["prior", "Prior"], ["live", "Live"]])}${sel("ev", "Tournament", evs.map(e => [e.slug, e.name]))}${fmts.length > 1 ? sel("bo", "Format", fmts.map(b => [String(b), `Best of ${b}`])) : ""}${sel("band", "Model said", BUCKETS.map((b, i) => [String(i), b[2]]))}${dateIn("from", "From")}${dateIn("to", "To")}${sel("res", "Winner", [["hit", "Right"], ["miss", "Wrong"]])}${sel("exact", "Exact score", [["hit", "Right"], ["miss", "Wrong"]])}<div class="fcsv">${anyFilter ? `<button type="button" class="btn" data-rclear="1">Clear</button>` : ""}<button type="button" class="btn" data-csv="1"${ls.n ? "" : " disabled"}>${HI.dl || ""}Download CSV</button><button type="button" class="btn" data-rfopen="1">Done</button></div></div></div>` : ""}</div></div>
-    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th>Series</th><th><span class="sr-only">Verdict</span></th></tr></thead><tbody>
+    <div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th class="xw">Tournament</th><th>Match</th><th>Model's pick</th><th>Predicted</th><th>Result</th><th>Series</th><th>Prediction</th></tr></thead><tbody>
       ${(rec.off >= list.length ? (rec.off = 0, list) : list).slice(rec.off || 0, (rec.off || 0) + TRACK.logPage).map(c => `<tr>
-        <td class="dt">${isoDate(c.day)}${callKind(c)}<span class="ev bo-m">${callMkt(c).toUpperCase()}</span><span class="ev evd">${esc(c.e.name)}</span></td>
+        <td class="dt">${isoDate(c.day)}<span class="ev bo-m">${callMkt(c).toUpperCase()}</span><span class="ev evd">${esc(c.e.name)}</span></td>
         <td class="xw"><a href="#e-${c.e.slug}">${esc(c.e.name)}</a><span class="ev">${esc(c.stage || "")}</span></td>
         <td><a href="#m-${c.id}" style="display:grid;gap:.15rem">${tl(c.a)}${tl(c.b)}</a></td>
         <td><a href="#m-${c.id}"><span class="tl won">${logo(c.pick, "sm")}${esc(c.pick)}</span></a><span class="ev">${c.live ? callPickNote(c) : `${c.predTeam === c.pick ? "" : `${esc(c.predTeam)} `}${c.predScore} · ${c.pickShown}%${eloPct(c)}`}</span></td>
@@ -9455,8 +9455,7 @@ function viewRecord(sub = "", tabOnly = false) {
   return `<div class="recpg">
   ${pageHead("Stats")}
   <section class="board" aria-label="Headline numbers">
-    <div class="first"><div class="bstat"><span class="lbl">Winners called right</span><span class="num cond ${pcc(acc2(hits, n))}">${bigPct(acc2(hits, n))}</span></div>
-      <div class="bstat second"><span class="lbl">Scores predicted accurately</span><span class="num cond">${bigPct(acc2(ex, n))}</span></div></div>
+    <div class="first"><div class="bstat"><span class="lbl">Winners called right</span><span class="num cond ${pcc(acc2(hits, n))}">${bigPct(acc2(hits, n))}</span></div></div>
     <div><span class="lbl">Matches tracked</span><span class="num cond">${n}</span><span class="lbl">finished matches the model called</span></div>
     <div><span class="lbl">Current run</span><span class="num cond ${lastHit ? "win" : "loss"}">${run}</span><span class="lbl">${lastHit ? "right" : "wrong"} in a row. The last ${Math.min(TRACK.streak, n)} calls, oldest first:</span>
       <span class="streak">${calls.slice(-TRACK.streak).map(c => `<i class="${c.hit ? "h" : "m"}" title="${esc(`${c.a} vs ${c.b}: ${c.hit ? "right" : "wrong"}`)}"></i>`).join("")}</span></div>
