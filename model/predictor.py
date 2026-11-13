@@ -174,7 +174,7 @@ CONFIG = {
     # Per-map logit for A = map_scale * (relative edge A - relative edge B),
     # where a relative edge is the team's shrunk map rate minus its own
     # pool-wide average. A 10pp relative edge each way (20pp) ~= 1.2 logit.
-    "map_shape": 0.5,
+    "map_shape": 0.15,
     # Share of that veto gap kept in the per-map win chances. Separate from
     # w_veto, which only decides whether the veto moves the series winner.
     # _scoreline_maps then adds one constant to all map logits so they still
@@ -187,6 +187,15 @@ CONFIG = {
     # predicted score in ~14% of BO3s and scores slightly better than the old
     # setup on 661 held-out BO3s: scoreline log loss 1.3054 vs 1.3064, exact
     # score 37.4% vs 37.5%. The winner is unchanged.
+    # 0.15 (owner decision 2026-11-13, after "the favourite is favoured on every
+    # map"): scored on the played maps themselves, 0.5 over-spread them. Walk-
+    # forward, train 2023-10..2025-12, test 2025-12..2026-11 (999 S/A series,
+    # 2,248 maps): fitted 0.143; map log loss 0.6560 -> 0.6521 (paired CI on the
+    # difference [-0.0072, -0.0004]), Brier -0.0017; rolling folds agree; BO3
+    # scoreline log loss 1.2966 -> 1.2947 (sigma 0.8). A team's weak recent map
+    # mostly reverts: on the favourite's weakest pool map 0.5 said 56.9%, flat
+    # 62.5%, actual 61.4% (757 maps). An experience term (0-2 maps played on the
+    # map: ~2.5 points overrated) did not hold out of sample, so none is used.
     "series_sigma": 0.8,
     # Correlated maps (correlated_scorelines): a shared match-day logit shock N(0, sigma^2) on
     # every map of a series. Moves the score split only; every series win chance (p_a, BO1, BO5)
