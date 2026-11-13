@@ -191,6 +191,32 @@ jobs:
           set -o pipefail
           python edge/market_record.py --live --no-wait 2>&1 | tee /tmp/steplog-market_record.txt
 
+      # The live engine follows only mapped markets: a mapping that fails silently means no Discord
+      # alerts or results posts (2026-11-12/13: Gamma's 406 went unseen for 30 h). One open issue,
+      # commented on by every run that fails again.
+      - name: Open an issue when Polymarket recording fails
+        if: ${{ !cancelled() && steps.market_record.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create data-pipeline --color B60205 --description "Automated data pipeline alerts" 2>/dev/null || true
+          {
+            echo "Polymarket recording failed on a live refresh: new matches may not be mapped, so the engine cannot post their alerts or results. Run: $RUN_URL"
+            echo
+            echo '```'
+            tail -n 15 /tmp/steplog-market_record.txt 2>/dev/null
+            echo '```'
+          } > /tmp/issue.md
+          existing=$(gh issue list --label data-pipeline --state open --search "Polymarket recording failed in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Polymarket recording failed ($(date -u +%Y-%m-%d))" \
+              --body-file /tmp/issue.md --label data-pipeline
+          fi
+
       - name: Open an issue when the gates fail
         if: failure() && steps.gates.outcome == 'failure'
         env:

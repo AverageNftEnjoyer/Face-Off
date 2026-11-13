@@ -82,7 +82,7 @@ and serves every price marked stale.
 | nothing mapped near | **0** |
 | chart history (`/prices-history`) | at most 3 per market, once per run; ~110 over 90 s after a restart |
 | volumes and game starts (Gamma `/markets`, open markets) | 1 per 100 markets, every 10 min while a market is near, else hourly; a moved `gameStartTime` moves the market's start (`State.set_gamma`, 2026-11-11) |
-| results (Gamma `/markets?closed=true`) | 1 per 100 markets of the matches started 20 min to 48 h ago whose result is not posted and confirmed yet, once a database cycle (10 min near, else hourly); plus 1 to 4 indexed Neon reads a match, in the same connection (`live_alerts.confirm_result`, g-market-tab.md) |
+| results (Gamma `/markets?closed=true`) | 1 per 100 markets of the matches started 20 min to 48 h ago whose result is not posted yet, once a database cycle (10 min near, else hourly); plus 1 to 4 indexed Neon reads a match, in the same connection, and one a cycle for each posted match until our result is in (`live_alerts.settled_result`, `check_post`, g-market-tab.md) |
 | per match | its hot window (6 h 15 min) is ~4,500 polls, shared with every match live at the same time |
 | ratings, `ev_moments`, alerts | **0** more to Polymarket: computed from the polled books. `mkt-calls.json`: one small GET to our own site every 10 min, webhook or not |
 | a tournament day (matches over ~10 h) | ~7,200 + ~150 + ~48 = **~7,400** |

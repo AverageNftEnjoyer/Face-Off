@@ -8,9 +8,10 @@ On 2026-11-11 (BLAST Rivals Fall 2026) the engine posted "MOUZ 2-0 G2" (G2 won 2
 an in-play price at 04:29. This replays those matches' real stored rows (tests/fixtures/engine_posts.json, built from
 Neon and Polymarket's Gamma) through the code that now decides the posts, and fails on any difference:
 
-  * results: each match confirmed by Polymarket's settlement AND our own data, with the right winner and score;
-    the in-play 99c moment, an unsettled series, a missing map settlement, our data missing or disagreeing all
-    post nothing (live_alerts.confirm_result);
+  * results (2026-11-13 rule): each match posts on Polymarket's settlement with the right winner, alone or with our
+    data, and never a wrong score (an unsettled map market leaves the score out); the in-play 99c moment, an unsettled
+    series or our data naming the other winner post nothing (live_alerts.settled_result); once our data is in, a
+    right post passes and a wrong one gets the correction (live_alerts.check_post);
   * the price before the start: the documented rule at Polymarket's game start (live_alerts.pre_start_price), and the
     engine's start follows Polymarket's moved gameStartTime (live_state.State.set_gamma);
   * the correction of the wrong MOUZ vs G2 post (live_alerts.correction_message);
@@ -91,21 +92,31 @@ def replay(fx):
         gamma = m["gamma"]
         ours = LA.our_result(m["ours"], c["team_a"], c["team_b"], c["bo"])
         want = EXPECT[k]
-        got = LA.confirm_result(c, gamma, ours)
-        ok(got["ok"] and got["winner"] == want["winner"] and got["score"] == want["score"],
-           f"{k}: confirmed {got}, want {want['winner']} {want['score']}")
-        # each source alone, or a source disagreeing, posts nothing
+        got = LA.settled_result(c, gamma, ours)
+        ok(got["ok"] and got["checked"] and got["winner"] == want["winner"] and got["score"] == want["score"],
+           f"{k}: settled {got}, want {want['winner']} {want['score']}")
+        # Polymarket's settlement alone posts, with the right winner and never a wrong score
+        alone = LA.settled_result(c, gamma, None)
+        ok(alone["ok"] and not alone["checked"] and alone["winner"] == want["winner"]
+           and alone["score"] in (want["score"], None), f"{k}: on Polymarket's settlement alone {alone}")
         sid = str(c["pm_market_id"])
         unsettled = {i: g for i, g in gamma.items() if i != sid}      # the series market not closed yet: absent
-        ok(LA.confirm_result(c, unsettled, ours)["state"] == LA.WAIT, f"{k}: posts before Polymarket settled")
-        ok(LA.confirm_result(c, gamma, None)["state"] == LA.WAIT, f"{k}: posts without our data")
+        ok(LA.settled_result(c, unsettled, ours)["state"] == LA.WAIT, f"{k}: posts before Polymarket settled")
         loser = c["team_b"] if want["winner"] == c["team_a"] else c["team_a"]
-        ok(LA.confirm_result(c, gamma, {"winner": loser, "score": None})["state"] == LA.DISAGREE,
+        ok(LA.settled_result(c, gamma, {"winner": loser, "score": None})["state"] == LA.DISAGREE,
            f"{k}: posts when our data names the other winner")
         if c["maps"]:
             n = max(c["maps"])
             gap = {i: g for i, g in gamma.items() if i != str(c["maps"][n]["pm_market_id"])}
-            ok(LA.confirm_result(c, gap, ours)["state"] == LA.WAIT, f"{k}: posts with map {n} unsettled")
+            got_gap = LA.settled_result(c, gap, None)
+            ok(got_gap["ok"] and got_gap["score"] in (want["score"], None),
+               f"{k}: map {n} unsettled gives {got_gap}")
+        # the check once our data is in: the posted winner passes, the other winner gets the correction
+        ws = "a" if want["winner"] == c["team_a"] else "b"
+        ok(LA.check_post({ws}, ours, c["team_a"], c["team_b"]) == ("ok", ws), f"{k}: a right post fails the check")
+        ok(LA.check_post({"b" if ws == "a" else "a"}, ours, c["team_a"], c["team_b"]) == (LA.DISAGREE, ws),
+           f"{k}: a wrong post passes the check")
+        ok(LA.check_post({ws}, None, c["team_a"], c["team_b"])[0] == LA.WAIT, f"{k}: checked without our data")
         # the price before the start, at Polymarket's game start
         start = _dt(gamma[sid]["game_start"]) or c["start"]
         close, why = LA.pre_start_price(_pre(m), start)
@@ -137,8 +148,7 @@ def replay(fx):
     at_1120 = {str(c["maps"][1]["pm_market_id"]): m["gamma"][str(c["maps"][1]["pm_market_id"])]}
     spike = [b for b in m["in_play_books"] if b[0] == "series" and b[1] == "a" and b[3] is not None and b[3] >= .99]
     ok(bool(spike), "fixture: the 99c moment is missing")
-    ok(LA.confirm_result(c, at_1120, LA.our_result(m["ours"], c["team_a"], c["team_b"], 3))["state"] == LA.WAIT,
-       "MOUZ vs G2: a result at the in-play 99c moment")
+    ok(LA.settled_result(c, at_1120, None)["state"] == LA.WAIT, "MOUZ vs G2: a result at the in-play 99c moment")
 
     # Polymarket moved Vitality vs Falcons to 04:15; the engine's start (tier, pre / live, close, moments) follows
     k = "a4c5a809cc33363e"

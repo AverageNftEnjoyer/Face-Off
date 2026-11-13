@@ -89,7 +89,22 @@ The dashed model line stays on the chart up to the start, for the team with more
 
 **UI**: the tab bar's own flat underlines, no pills or hover boxes. Colour always comes with the word.
 
-## Results posts (owner decision 2026-11-07; confirmation rule 2026-11-11)
+## Results posts (owner decision 2026-11-07; confirmation rule 2026-11-11; settlement first 2026-11-13)
+
+**Since 2026-11-13** (owner: posts waited hours for our data, which lands only with a refresh): the engine posts as soon
+as Polymarket has **settled** the series market (`live_alerts.settled_result`), and checks the post against our own
+result once it is in (`live_alerts.check_post`):
+
+- Polymarket's settlement alone is enough to post (never a live price; the 99c rule stays gone). Our result, when it is
+  already in and names the other winner, holds the post (logged, retried each cycle).
+- Map score: from Polymarket's settled map markets, read from map 1 up to the first one not settled (a map 3 market
+  still open never holds a 2-0), else from our maps; when both give a score and they differ, no score.
+- The post's last line says which: "Confirmed by Polymarket's settlement and our match data." or "From Polymarket's
+  settlement; checked against our match data when it is in."
+- Once our result is in: the same winner closes the match; the other winner gets one `⚠️ CORRECTION` naming our
+  data's winner and score (`edge_alerts` rule `correction`). Checked each database cycle up to 48 h after the start.
+
+The rule below (2026-11-11) held every post until both sources agreed; it is kept for the record.
 
 When a mapped match's result is **confirmed by two sources**, the engine posts it to the same Discord channel
 (`live_alerts.confirm_result`, `live_alerts.result_message`, `live_engine.results_pass` in the database cycle):

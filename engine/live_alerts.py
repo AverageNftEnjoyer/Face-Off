@@ -16,8 +16,9 @@ The rating is the snapshot's own (engine/live_ev.py, on the server), the same on
   * the price in a post is the best ask of the side you would buy plus the taker fee the rating uses (the rating's
     `net`), with the ask and the fee shown apart; edge_alerts.market_price and the alert's ev_moments row record the
     same book (checks/engine_posts.py --db compares them with the stored books).
-  * results posts (confirm_result, below): only once Polymarket's settlement and our own match data agree; a wrong
-    earlier post gets one correction (correction_message).
+  * results posts (settled_result, below): as soon as Polymarket has settled the series market, held only while our
+    own match data names the other winner; once our data is in, a post naming the other winner gets one correction
+    (check_post, correction_message).
 Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
 channel. Stdlib only; the webhook URL is a secret and is never logged.
 """
@@ -143,12 +144,13 @@ def _score(x):
     return f"{x[0]}-{x[1]}" if x else None
 
 
-# ---- results posts (owner, 2026-11-11, after the MOUZ vs G2 post read an in-play 99c bid as the result) ----
-# A result is posted only when TWO sources agree: Polymarket's settlement (Gamma: the market closed and resolved, the
-# winning token, polymarket.settled_token) and our own match data (Neon `series` / `maps`, written by every refresh's
-# db/pgsync.py from Liquipedia). Same winner; the map score is stated only when both give one and they agree, and
-# Polymarket's comes only from SETTLED map markets (never a live price). Anything else posts nothing and is tried again
-# on the next database cycle, for up to RESULT_HOLD_H after the start.
+# ---- results posts (owner, 2026-11-11, after the MOUZ vs G2 post read an in-play 99c bid as the result; 2026-11-13,
+# after posts waited hours for our data) ----
+# A result is posted once Polymarket has SETTLED the series market (Gamma: closed and resolved, the winning token,
+# polymarket.settled_token), never from a live price. Our own match data (Neon `series` / `maps`, written by the
+# refreshes' db/pgsync.py from Liquipedia) holds the post only when it is already in and names the other winner. Map
+# scores come only from SETTLED map markets, else our data. Once our data is in, a post naming the other winner gets
+# one correction. Re-checked each database cycle for up to RESULT_HOLD_H after the start.
 RESULT_HOLD_H = 48
 CORRECTION = "correction"     # rule of a correction post's edge_alerts row
 WAIT, DISAGREE = "wait", "disagree"
@@ -174,7 +176,7 @@ def candidates(rows):
 
 
 def our_result(row, team_a, team_b, bo):
-    """Our match data (queries.our_series_result) as confirm_result reads it: {"winner", "score"}, score (winner's
+    """Our match data (queries.our_series_result) as settled_result and check_post read it: {"winner", "score"}, score (winner's
     maps, loser's maps) from the map winners when they settle the series, else None. None when the winner is neither
     team (a name we cannot match: nothing is confirmed)."""
     if not row or row.get("winner") not in (team_a, team_b):
@@ -211,11 +213,26 @@ def pm_score(bo, side, maps):
     return "none", None
 
 
-def confirm_result(c, gamma, ours):
-    """Is this match's result confirmed? c: a candidate (queries.results_candidates: k, bo, team_a, team_b, the series
-    market's pm_market_id / token_a / token_b, and maps {n: {pm_market_id, token_a, token_b}}); gamma: market_status
-    rows by market id; ours: our match data {"winner": team, "score": (winner's maps, loser's maps) or None} or None.
-    -> {"ok": True, "side", "winner", "loser", "score"} or {"ok": False, "state": WAIT / DISAGREE, "why"}."""
+def settled_score(bo, side, maps):
+    """pm_score on the map markets settled so far, from map 1 up to the first one not settled (or not mapped): a later
+    map market still open never holds the post, and a gap never yields a score. -> (winner's maps, loser's) or None."""
+    known = {}
+    for n in sorted(maps):
+        if maps[n] is None or n != len(known) + 1:
+            break
+        known[n] = maps[n]
+    state, ps = pm_score(bo, side, known)
+    return ps if state == "ok" else None
+
+
+def settled_result(c, gamma, ours):
+    """The result to post, as soon as Polymarket has settled the series market (owner, 2026-11-13: posts had waited
+    hours for our data). c: a candidate (queries.results_candidates: k, bo, team_a, team_b, the series market's
+    pm_market_id / token_a / token_b, and maps {n: {pm_market_id, token_a, token_b}}); gamma: market_status rows by
+    market id (settled markets only); ours: our match data {"winner", "score"} or None (not in yet).
+    Our data already in and naming the other winner holds the post. The score: Polymarket's settled map markets
+    (settled_score), else ours; when both give one and they differ, no score.
+    -> {"ok": True, "side", "winner", "loser", "score", "checked": our data agrees} or {"ok": False, "state", "why"}."""
     g = gamma.get(str(c["pm_market_id"])) or {}
     tok = g.get("settled_token")
     if tok is None:
@@ -224,25 +241,28 @@ def confirm_result(c, gamma, ours):
     if side is None:
         return {"ok": False, "state": DISAGREE, "why": "the settled token is neither mapped side"}
     winner, loser = (c["team_a"], c["team_b"]) if side == "a" else (c["team_b"], c["team_a"])
-    if not ours or not ours.get("winner"):
-        return {"ok": False, "state": WAIT, "why": "no result in our match data yet"}
-    if ours["winner"] != winner:
+    checked = bool(ours and ours.get("winner"))
+    if checked and ours["winner"] != winner:
         return {"ok": False, "state": DISAGREE, "why": f"Polymarket settled {winner}, our data has {ours['winner']}"}
     maps = {}
     for n, mm in (c.get("maps") or {}).items():
-        gm = gamma.get(str(mm["pm_market_id"]))
-        if gm is None:
-            return {"ok": False, "state": WAIT, "why": f"map {n} market not read"}
+        gm = gamma.get(str(mm["pm_market_id"])) or {}
         t = gm.get("settled_token")
         maps[int(n)] = ("void" if gm.get("void") else "a" if t == str(mm["token_a"]) else "b" if t == str(mm["token_b"])
                         else None)
-    state, ps = pm_score(c.get("bo") or 3, side, maps)
-    if state in (WAIT, DISAGREE):
-        return {"ok": False, "state": state, "why": f"map markets: {state}"}
-    os_ = tuple(ours["score"]) if ours.get("score") else None
-    if ps and os_ and ps != os_:
-        return {"ok": False, "state": DISAGREE, "why": f"score {_score(ps)} on Polymarket, {_score(os_)} in our data"}
-    return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": ps if ps and os_ else None}
+    ps = settled_score(c.get("bo") or 3, side, maps)
+    os_ = tuple(ours["score"]) if checked and ours.get("score") else None
+    score = None if ps and os_ and ps != os_ else ps or os_
+    return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": score, "checked": checked}
+
+
+def check_post(sides, ours, team_a, team_b):
+    """A posted result against our match data once it is in. sides: the sides earlier results posts named.
+    -> (state, side): ("wait", None) no data yet; ("ok", side) our data has the posted winner; (DISAGREE, our side)."""
+    if not ours or ours.get("winner") not in (team_a, team_b):
+        return WAIT, None
+    side = "a" if ours["winner"] == team_a else "b"
+    return ("ok" if side in sides else DISAGREE), side
 
 
 # "Before the start" (the documented rule, docs/live-edge/g-market-tab.md): the real start is Polymarket's current
@@ -312,22 +332,23 @@ def _price_line(r):
 
 
 def result_message(r, call):
-    """The results post, sent only once the result is confirmed (confirm_result): who won, the map score when both
-    sources give the same one, Faceoff's published call and whether it hit, and each team's Polymarket price before the
-    start (pre_start_price; the line says so when the price fails its checks). -> (text, hit) where hit is True, False
-    or None (no call). r: {k, mid, event, a, b, side, winner, loser, score, close}."""
+    """The results post, sent once Polymarket has settled the series market (settled_result): who won, the map score
+    (settled map markets, else our data), Faceoff's published call and whether it hit, and each team's Polymarket price
+    before the start (pre_start_price; the line says so when the price fails its checks). -> (text, hit) where hit is
+    True, False or None (no call). r: {k, mid, event, a, b, side, winner, loser, score, close, checked}."""
     w, l_ = r["winner"], r["loser"]
     score = _score(r["score"])
     head = f"{w} {score} {l_}" if score else f"{w} beat {l_}"
     line, mark, hit = _call_line(call, w, l_, score, r.get("call_known", True))
     ev = (call or {}).get("event") or _event_name(r["event"])
-    return (f"{mark} | {ev + ': ' if ev else ''}{head}\n{line}\n{_price_line(r)}\n"
-            f"Confirmed by Polymarket's settlement and our match data.\n<{SITE}/#m-{r['mid']}>", hit)
+    src = ("Confirmed by Polymarket's settlement and our match data." if r.get("checked") else
+           "From Polymarket's settlement; checked against our match data when it is in.")
+    return (f"{mark} | {ev + ': ' if ev else ''}{head}\n{line}\n{_price_line(r)}\n{src}\n<{SITE}/#m-{r['mid']}>", hit)
 
 
 def correction_message(r, call, posted_side):
-    """The correction when an earlier results post named the wrong winner (posted_side: that post's side). Posted once,
-    only after the true result is confirmed the same way as a results post."""
+    """The correction when our match data names the other winner than an earlier results post (posted_side: that
+    post's side). Posted once."""
     w, l_ = r["winner"], r["loser"]
     score = _score(r["score"])
     said = r["a"] if posted_side == "a" else r["b"]
@@ -336,7 +357,7 @@ def correction_message(r, call, posted_side):
     verdict = "" if hit is None else f" That call was a {'HIT' if hit else 'MISS'}."
     return (f"⚠️ CORRECTION | {ev + ': ' if ev else ''}{w} {score + ' ' if score else 'beat '}{l_}\n"
             f"Our earlier post on this match was wrong: it said {said} won. {w} won"
-            f"{' ' + score if score else ''}, confirmed by Polymarket's settlement and our match data.\n"
+            f"{' ' + score if score else ''}, by our match data.\n"
             f"{line.replace(' Exact score.', '')}{verdict}\n{_price_line(r)}\n<{SITE}/#m-{r['mid']}>", hit)
 
 
