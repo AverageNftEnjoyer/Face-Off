@@ -71,7 +71,8 @@ class PolymarketError(Exception):
 
 def _request(url, body=None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    headers = {"User-Agent": UA, "Accept": "application/json"}
+    # Gamma serves /events pages over 50 events gzip only (HTTP 406 "gzip_required" without it, since 2026-11-12)
+    headers = {"User-Agent": UA, "Accept": "application/json", "Accept-Encoding": "gzip"}
     if data is not None:
         headers["Content-Type"] = "application/json"
     last = None
@@ -82,7 +83,10 @@ def _request(url, body=None):
         try:
             # fixed hosts, no redirect to another host, body capped (docs/security/14)
             with netsafe.open(url, HOSTS, headers=headers, data=data, timeout=TIMEOUT, max_bytes=MAX_BYTES) as r:
-                return json.load(r)
+                raw = r.read()
+                if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+                    raw = netsafe.gunzip(raw, MAX_BYTES)
+                return json.loads(raw)
         except urllib.error.HTTPError as e:
             if e.code != 429 and e.code < 500:
                 raise PolymarketError(f"{url.split('?')[0]}: HTTP {e.code}") from None
