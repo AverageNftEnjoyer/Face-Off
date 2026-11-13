@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-13",
+ "fetched_for": "2026-11-14",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -5171,6 +5171,11 @@
    "path": "data/raw/media/teams/lfo-4.png",
    "dark_path": "data/raw/media/teams/lfo-4.png"
   },
+  "LUNTIKI": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/luntiki-light.png",
+   "dark_path": "data/raw/media/teams/luntiki-dark.png"
+  },
   "LaiShanHui": {
    "file": "Lai Shan Hui 2024 darkmode.png",
    "path": "data/raw/media/teams/laishanhui-light.png",
@@ -5730,6 +5735,11 @@
    "file": "Regain 2025 darkmode.png",
    "path": "data/raw/media/teams/regain-light.png",
    "dark_path": "data/raw/media/teams/regain-dark.png"
+  },
+  "y23": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/y23-light.png",
+   "dark_path": "data/raw/media/teams/y23-dark.png"
   },
   "z to forward": {
    "file": "Counter-Strike 2 default darkmode.png",
