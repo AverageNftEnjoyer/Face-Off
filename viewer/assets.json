@@ -4976,11 +4976,6 @@
    "path": "data/raw/media/teams/esport-academy-copenhagen.png",
    "dark_path": "data/raw/media/teams/esport-academy-copenhagen.png"
   },
-  "Esport Academy Copenhagen Extra": {
-   "file": "Esport Academy Copenhagen Extra allmode.png",
-   "path": "data/raw/media/teams/esport-academy-copenhagen-extra.png",
-   "dark_path": "data/raw/media/teams/esport-academy-copenhagen-extra.png"
-  },
   "FAVBET Team": {
    "file": "FAVBET Team allmode.png",
    "path": "data/raw/media/teams/favbet-team.png",
@@ -5575,6 +5570,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/winners-american-team-light.png",
    "dark_path": "data/raw/media/teams/winners-american-team-dark.png"
+  },
+  "WOPA Esport": {
+   "file": "WOPA Esport 2026 darkmode.png",
+   "path": "data/raw/media/teams/wopa-esport-light.png",
+   "dark_path": "data/raw/media/teams/wopa-esport-dark.png"
   },
   "WRAITH PCIFIC": {
    "file": "WRAITH PCIFIC allmode.png",
