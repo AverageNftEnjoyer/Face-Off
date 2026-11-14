@@ -215,6 +215,25 @@ contract using its explicitly labeled all-tier history. None of these publishing
 corrections changes the production predictor's series winner probabilities.
 The map-first alternative is research only after failing its diagnostic gate.
 
+### Major Pick'Em decision flow
+
+The Major's stage and playoff pages center the predictor. A matchup opens a
+complete decision dialog on click or keyboard activation; hover does not change
+the selection. The dialog reuses the existing lazy matchup data for probabilities,
+uncertainty, maps, scorelines, form, head-to-head and roster context. Explicit team
+choices use the existing browser-only bracket store and downstream pairing repair,
+then close the dialog and restore focus to the matchup. Played matches stay
+read-only. X or Escape dismisses without selecting a winner; stale lazy responses
+cannot reopen the dialog. No new API, storage key or model calculation is added.
+The user flow is specified in `docs/major/spec.md`.
+The dialog is a match intelligence ledger with a unified matchup header, a
+comparison matrix and native disclosures for map intelligence, scorelines,
+history, bracket impact and lineups. An independent forecast-and-pick column
+remains visible while the evidence scrolls. On mobile it sits above that scroll
+region. Disclosure, evidence scroll and focus survive lazy-data refreshes.
+The probability instrument shows the existing model point and uncertainty range;
+map rows retain historical sample sizes and separate model estimates.
+
 ## Module map
 
 Every code file, by folder. (Checked by `tests/test_architecture.py`.)
@@ -613,6 +632,10 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+
+- **2026-11-14**: Replaced the Major matchup popup presentation with a Trading Terminal match intelligence architecture after comparing terminal, editorial and broadcast studies. Unified matchup identity, a numerical comparison ledger, native evidence disclosures and a persistent forecast/pick column replace team selection cards and analysis tabs. The probability instrument uses the existing point/range; map evidence includes the remaining veto pool with hypothetical estimates labeled. Exact scores, history, rosters, sources, bracket impact and full-match navigation remain available. Existing calculations, pick storage, downstream repair and lazy-response guards are preserved.
+
+- **2026-11-14**: Major Pick'Em is a focused, centered predictor with compact stage context and no persistent matchup sidebar. Activating a Swiss or playoff matchup opens the full decision dialog; an explicit team choice saves through the existing bracket repair logic, closes automatically and restores focus. Hover does not select; played matches are read-only and unknown opponents cannot be picked. The popup includes uncertainty, actual-format scorelines, all five BO5 maps, form, head-to-head, roster and caution details; lazy updates are guarded against stale dialog state. BO5 browser score reconstruction now uses v4 latent map parameters rather than already integrated marginals. No new endpoint, browser storage key or data collection; model inputs and predictions remain unchanged.
 
 - **2026-11-13**: Map-probability contract corrected (bundle v4): published BO3/BO5 map chances now use the calibrated simulator's joint distribution, conditional on the map being reached; separate latent slots preserve simulation inputs, and named-map forced-play estimates stay within their selected format. Every call carries dated map-exposure evidence; persistent avoidance or missing outcomes on a hypothetical banned map shows insufficient evidence (Spirit–MOUZ Anubis), historical S/A and all-tier reference records stay separate, and the current-pair cutoff is fixed. Expanded fixtures and the price sheet now use their actual BO1/BO3/BO5 format. Existing winner probabilities are unchanged. New map-first research candidate and reproducible chronological evaluator failed their accuracy gate and are not enabled; results in `docs/research/map-strength-2026-11-13.md`.
 

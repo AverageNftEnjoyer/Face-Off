@@ -223,6 +223,50 @@ because it already has the model:
 
 ### 4.1 The Major page (`#major`, or the existing `#e-<slug>` tournament page with Major tabs)
 
+**Owner update, 2026-11-14: focused predictor and matchup decision dialog.**
+The Swiss and playoff predictors occupy the centered main panel. Detailed
+information appears only when a visitor explicitly opens a matchup; there is no
+hover-driven information sidebar. Each complete matchup is one keyboard-accessible
+target. Its dialog contains the two teams and explicit winner choices, the model
+chance and uncertainty, format and status, stakes, Pick'Em impact, map evidence,
+scoreline distribution, recent form, head-to-head, rosters and cautions. Details
+remain accessible in the scrollable dialog rather than being hidden to fit the
+bracket's height. BO5 shows all five selected maps with its own format's estimates.
+
+Choosing a team saves through the existing browser-only bracket logic, repairs
+dependent rounds and closes the dialog automatically. The user then opens the
+next matchup. Choosing an already selected winner keeps it selected; reopening
+allows a different choice. X or Escape dismisses without changing a pick; keyboard
+focus returns to the matchup after it is redrawn. Played matches are read-only and
+unknown opponents cannot be picked. Late lazy-data responses cannot reopen a
+dismissed dialog or replace a newer matchup. Existing storage and data endpoints
+remain the source of truth; this flow adds no account, server-side pick storage,
+or new browser storage key.
+
+**Match intelligence architecture, 2026-11-14.** Three composition studies were
+compared before implementation:
+
+| Direction | Composition | Assessment |
+| --- | --- | --- |
+| Trading Terminal | Shared evidence matrix, probability instrument and independent decision column; supporting evidence expands in place. | Selected: best for compact numerical comparison and repeated bracket decisions. |
+| Editorial Match Report | Single typographic report, narrative lead and evidence appendices; restrained light surface. | Strong reading experience, but prose and whitespace slow repeated decisions and consume popup height. |
+| Broadcast Intelligence Desk | Opposing team lanes around a central forecast and map runway; expandable team dossiers. | Immediate identities, but repeats team structures and spends more width on framing. |
+
+The selected architecture uses a single matchup header with tournament, date,
+format and status. Rank, Elo, last-five form and head-to-head align in a shared
+comparison matrix. Native disclosures expose map intelligence (open initially),
+series distribution, form and meetings, bracket/Pick'Em impact and lineups with
+source context. Map estimates remain distinct from historical records and sample
+sizes. The remaining veto pool expands separately, labeled hypothetical.
+
+The forecast column stays visible while evidence scrolls. It contains the favored
+team, both model probabilities, a probability-axis point and uncertainty interval,
+and compact explicit team choices with saved state. On phones it becomes a compact
+fixed region above the scrolling evidence, preserving access to the pick controls.
+No analysis tabs, giant selection cards, decorative gradients or nested dashboard
+panels are used. Disclosure state, evidence scroll and keyboard focus survive lazy
+updates. Reduced-motion preferences suppress nonessential transitions.
+
 - **Overview:**
   - the event card: dates, prize, map pool, a stage timeline with "now";
   - the stage in play and the next pair of parallel matches;
@@ -233,8 +277,9 @@ because it already has the model:
     Score and seed, and for each team P(3-0), P(3-1 or 3-2), P(0-3) and P(advance).
   - **Rounds:** the usual Swiss diagram, one column per round, one card per match. A
     future round shows its most likely pairings, marked as projected.
-  - **Match card:** opens the existing matchup view. It shows the win chance, Bo, the
-    simulated veto and likely maps, the score spread, the start time and the live state.
+  - **Match card:** opens the matchup decision dialog above. It shows the win chance,
+    Bo, simulated veto and likely maps, score spread, start time and live state;
+    the full match page remains available as a link from that dialog.
 - **Live:** up to **two live cards at once** (map, score) from the existing live refresh.
   This page shows no market price. Prices stay on the Market tab, which gets them from the
   engine.
