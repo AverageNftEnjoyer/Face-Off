@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-14",
+ "fetched_for": "2026-11-15",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -3488,14 +3488,6 @@
      "joined": "2026-07-03"
     },
     {
-     "id": "NOPEEj",
-     "name": "Filipe Dias",
-     "flag": "pt",
-     "igl": false,
-     "role": "",
-     "joined": "2026-07-03"
-    },
-    {
      "id": "MUTiRiS",
      "name": "Christopher Fernandes",
      "flag": "pt",
@@ -3518,6 +3510,14 @@
      "igl": false,
      "role": "",
      "joined": "2026-07-03"
+    },
+    {
+     "id": "Jayy2s",
+     "name": "Gonçalo Machado",
+     "flag": "pt",
+     "igl": false,
+     "role": "",
+     "joined": "2026-11-13"
     }
    ],
    "icon": "SAW 2023 lightmode.png",
@@ -5040,11 +5040,6 @@
    "file": "Game Hunters allmode.png",
    "path": "data/raw/media/teams/game-hunters.png",
    "dark_path": "data/raw/media/teams/game-hunters.png"
-  },
-  "Gatorian": {
-   "file": "Gatorian darkmode.png",
-   "path": "data/raw/media/teams/gatorian-light.png",
-   "dark_path": "data/raw/media/teams/gatorian-dark.png"
   },
   "GenOne": {
    "file": "GenOne darkmode.png",
