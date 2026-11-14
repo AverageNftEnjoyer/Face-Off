@@ -1,4 +1,4 @@
-# data-bundle.json schema (v2)
+# data-bundle.json schema (v4)
 
 `viewer/data-bundle.json` is the single versioned artifact every frontend surface
 renders from. It is produced by `python viewer/build_bundle.py` (which runs
@@ -20,7 +20,7 @@ must refuse to render a bundle whose `bundle_version` it does not understand.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `bundle_version` | int | Schema version. `3` for this document (the changes are listed under "v1 → v2" and "v2 → v3" below). |
+| `bundle_version` | int | Schema version. `4` for this document. See the version-change sections below. |
 | `generated_at` | string | UTC build timestamp, `YYYY-MM-DDTHH:MM:SSZ`. Pinned via `FACEOFF_GENERATED_AT` for byte-identical rebuilds. |
 | `data_through` | string | Last match date ingested, `YYYY-MM-DD`. The honest staleness label — the site header renders "data through {data_through}". |
 | `data_hash` | string | 12-hex sha1 of `data/matches.json` (same stamp the freshness check reads off the deployed page). |
@@ -227,6 +227,40 @@ template's `PAGE_BUNDLE_VERSION` must equal `build_viewer.SUPPORTED_BUNDLE_VERSI
 Removals only (the site ranks teams by its own Elo and reads no outside
 ranking): the envelope's standings date, `data.teams[]`'s outside-rank object,
 the matching `data` / `data.stats` tables. Nothing was added or renamed.
+
+## v3 → v4: map probabilities and their evidence
+
+Version 4 separates latent simulator parameters from published probabilities.
+Compact calls (event calls and lazy pair grids) carry:
+
+| Field | Meaning |
+|---|---|
+| `vp`, `p5` | Published BO3 / BO5 slot win probabilities, conditional on that slot being played. They include the series calibration and shared match-day shock. |
+| `ls`, `l5` | Raw latent BO3 / BO5 map parameters used to reconstruct the joint simulator. These are **not** the displayed probabilities. Readers must use these instead of feeding `vp` / `p5` back into the simulator. |
+| `pmf` | Per-format hypothetical forced-play probabilities: `{"1": {map_code: p}, "3": ..., "5": ...}`. Each format uses its own calibrated level and the same shock as its selected maps. These are not later-slot reach-conditioned probabilities. |
+| `pm` | BO3 forced-play pool probabilities, retained for named-map readers. |
+| `lp` | The old raw BO3-level pool parameters, retained for diagnostic baselines such as round-tendency notes. |
+| `dy` | Exclusive evidence cutoff, including current hypothetical pair calls. A 90-day record uses `[dy − 90 days, dy)`. |
+| `mev`, `me` | Evidence version `1`; `me.a` / `me.b` map codes to `[recorded_map_count, inferred_pool_opportunity_series, persistently_avoided]`. Counts use the model's own dated input. Avoidance is the existing veto exclusion test using the inferred active pool, not an observed ban. |
+| `mb` | Optional evidence basis. The free simulator uses `"All-tier official maps"`; official calls default to S/A official maps. |
+
+The expanded `fixtures[].prediction` uses the fixture's actual best-of for
+its series chance, interval, maps, map marginals, veto and scorelines.
+`map_slot_latent_a` preserves that format's simulation parameters;
+`map_probability_semantics` is `"conditional_on_map_played"`.
+
+The map spotlight never borrows another format's estimate. A hypothetical
+banned map with no recorded outcomes for either side, or persistent avoidance,
+shows insufficient evidence rather than an unsupported precise percentage.
+Selected-map estimates remain visible with their evidence limitations. Historical
+win rates and predictions are labeled separately; lower-tier reference records
+never replace the official historical rate in one view without changing another.
+
+The schema changes no official series winner probability. The map-first candidate
+is research/shadow only; its status is recorded in
+`docs/research/map-strength-2026-11-13.md`. Ledger schema-5 `map_calls` remain
+their explicitly stamped `flat_pre_veto` method; they are not retrospective
+named-map or reach-conditioned calls, and old ledger entries are never rewritten.
 
 ## Lower-tier results (v2, optional)
 

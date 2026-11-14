@@ -431,8 +431,10 @@ def _rescale(s, p, q):
 def compact(r, bo=3, cal=CAL.IDENTITY):
     """Engine output trimmed to what the page draws.
 
-    Probabilities stay at full precision, except the BO5 per-map chances
-    (p5, 5 decimals, page payload only). The page formats a set (the two
+    Published map probabilities are marginals of the same calibrated,
+    shared-shock distribution as the series score. ls / l5 retain latent
+    parameters for the simulator; vp / p5 condition on that slot being played.
+    The page formats a set (the two
     teams, a map, the four scorelines) with largest-remainder rounding so the
     labels add to 100.00. v1 / v5 are the BO1 / BO5 vetoes in veto_code form;
     the BO1 map chance is p, and the BO5 maps are v5's picks and decider.
@@ -442,23 +444,34 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
     values, and the scorelines are re-solved at the mapped chance on the point
     veto's maps with the shared match-day shock (sim.published_split, the
     simulator's and props pricer's math; owner 2026-11-10), so the page's split
-    and a simulated card always match. Per-map chances stay raw. The identity
-    map changes nothing.
+    and a simulated card always match. pmf holds a hypothetical forced-play
+    pool per format, aligned to that format's own selected map parameters.
     """
     s = r["series_probs_exact"]
     fac = {f["factor"]: f["marginal_pp"] for f in r["factor_breakdown"]}
     v5 = r.get("veto_bo5")
     m = lambda x: CAL.apply(cal, x)  # noqa: E731
     p, s, s5 = r["p_a_exact"], [s["p_2_0"], s["p_2_1"], s["p_1_2"], s["p_0_2"]], None
+    pool = r.get("pool_map_probs_exact") or {}
+    pub3 = SIM.published_maps(r["map_probs_exact"], m(p), pool=pool,
+                              anchor=(r["veto_maps"][0], 0))
+    maps1 = r["veto_bo1"]["maps"]
+    # BO1 has one played map. Keep its published chance exactly pf[0];
+    # hypothetical other maps retain their map-specific relative logits.
+    pub1 = SIM.published_maps([pool.get(maps1[0], r["p_a_bo1_exact"])],
+                              m(r["p_a_bo1_exact"]), pool=pool,
+                              anchor=(maps1[0], 0))
+    pub5 = None
+    if v5:
+        pub5 = SIM.published_maps(v5["map_probs_exact"], m(r["p_a_bo5_exact"]),
+                                  pool=pool, anchor=(v5["maps"][0], 0))
     if bo == 5:
         s5 = [r["series_probs_bo5_exact"][k] for k in pr.BO5_KEYS]
-    if not cal["identity"] and SIM.split_resolves(r):
-        # one engine (owner, 2026-11-10): the score split is re-solved at the published (calibrated) chance on the
-        # point veto's maps with the shared shock, the simulator's and the props pricer's own math (sim.published_split)
-        s = SIM.published_split(r["map_probs_exact"], m(p))
+    if r.get("veto_dist") is None:
+        s = pub3["score"]
         if s5:
-            s5 = SIM.published_split((v5 or {}).get("map_probs_exact") or [r["map_prob_bo5_exact"]] * 5,
-                                     m(r["p_a_bo5_exact"]))
+            s5 = pub5["score"] if pub5 else SIM.published_maps(
+                [r["map_prob_bo5_exact"]] * 5, m(r["p_a_bo5_exact"]))["score"]
     elif not cal["identity"]:
         s = _rescale(s[:2], p, m(p)) + _rescale(s[2:], 1 - p, 1 - m(p))
         if s5:
@@ -470,11 +483,15 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
         "b": band(r["confidence_interval"]),
         "r": r["reliability"][0],
         "s": s,
-        "vm": r["veto_maps"], "vp": r["map_probs_exact"],
-        # every pool map's chance (BO3 level), keyed by its DATA.vmaps code: a map no veto plays still gets
-        # one. Grows per call: ~7 maps x ~9 bytes, wherever the call is (inline calls, pair shards)
-        **({"pm": {_vcode(mp): round(q, 4) for mp, q in sorted(r["pool_map_probs_exact"].items())}}
-           if r.get("pool_map_probs_exact") else {}),
+        "vm": r["veto_maps"], "vp": pub3["map_p"], "ls": r["map_probs_exact"],
+        # Bounded per call (~7 maps x 3 formats); pair grids are lazy shards.
+        # lp preserves the raw diagnostic parameters; pm / pmf are published
+        # forced-play estimates, distinct from later-slot given-played odds.
+        **({"lp": {_vcode(mp): round(q, 4) for mp, q in sorted(pool.items())},
+            "pm": {_vcode(mp): round(q, 4) for mp, q in sorted(pub3["pool_p"].items())},
+            "pmf": {str(n): {_vcode(mp): round(q, 4) for mp, q in sorted(pub["pool_p"].items())}
+                    for n, pub in ((1, pub1), (3, pub3), (5, pub5)) if pub}}
+           if pool else {}),
         "v": [re.sub(r"^(A|B) (bans|picks) ", lambda m: m.group(1) + ("-" if m.group(2) == "bans" else "+"), x)
               .replace(" (permaban)", "").replace("decider: ", "D") for x in r["veto_log"]],
         "f": [round(fac.get(k, 0.0), 1) for k in FACTORS],
@@ -483,7 +500,7 @@ def compact(r, bo=3, cal=CAL.IDENTITY):
         # win chance and likely range by series length: [BO1, BO5] (p / b above are BO3)
         "pf": [round(m(r["p_a_bo1_exact"]), 6), round(m(r["p_a_bo5_exact"]), 6)],
         "bf": [band(r["confidence_interval_bo1"]), band(r["confidence_interval_bo5"])],
-        **({"v5": veto_code(v5["veto_log"]), "p5": [round(p, 5) for p in v5["map_probs_exact"]]} if v5 else {}),
+        **({"v5": veto_code(v5["veto_log"]), "p5": pub5["map_p"], "l5": v5["map_probs_exact"]} if v5 else {}),
         # best-of-five matches also carry the exact BO5 scorelines (3-0 .. 0-3)
         **({"s5": s5} if bo == 5 else {}),
     }
@@ -684,10 +701,11 @@ def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False, ke
     if keep is not None:
         keep["input"] = json.loads(json.dumps(inp))
     out = compact(pr.predict_match(inp), bo, CALIBRATION)
+    out.update(map_evidence(inp))
+    out["dy"] = day.isoformat()  # exclusive evidence cutoff, including hypothetical pair grids
     out["fx"] = evidence(h, inp, day)
     if recs:
         out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
-        out["dy"] = day.isoformat()     # the day those records are as of (the page's map provenance)
     VD_JOBS.append((out, inp))
     if elo:   # pre-match Elo of both teams, so the track record can tell favourite from underdog
         out["e"] = [round(bt.ELO_INIT + (inp[k] - 1.0) * bt.ELO_PER_RATING) for k in ("rating_a", "rating_b")]
@@ -699,6 +717,27 @@ def predict(h, a, b, day, title=None, bo=3, elo=False, pool=None, recs=False, ke
         out["ev"] = [form_ev_row(meta["form_ev_a"]), form_ev_row(meta["form_ev_b"])]
         out["g"] = form_guard(meta)
     return out
+
+
+def map_evidence(inp):
+    """Bounded evidence per call: 2 sides x pool maps; no I/O or model effect.
+
+    A zero count is missing map outcomes, never an observed zero win rate.
+    Avoidance uses recorded series with the map in the inferred active pool
+    and the existing veto exclusion test. It is a persistent-absence inference,
+    not evidence that an actual ban was observed.
+    """
+    pool = list(inp.get("map_pool") or pr.CONFIG["map_pool"])
+    sides = {}
+    for side in ("a", "b"):
+        ev = inp.get("veto_ev_" + side) or {}
+        avoided = pr._veto.exclusion_set(ev, pool, pr.CONFIG.get("veto_excl_alpha", 0.0))
+        maps = inp.get("maps_" + side) or {}
+        rows = ev.get("maps") or {}
+        sides[side] = {_vcode(mp): [int((maps.get(mp) or [0.5, 0])[1]),
+                                     int((rows.get(mp) or [0, 0, 0])[1]), mp in avoided]
+                       for mp in pool}
+    return {"mev": 1, "me": sides}
 
 
 def form_ev_row(e):
@@ -1119,7 +1158,7 @@ def build_data():
     return data, info
 
 
-SUPPORTED_BUNDLE_VERSION = 3
+SUPPORTED_BUNDLE_VERSION = 4
 BUNDLE_NAME = "data-bundle.json"
 
 

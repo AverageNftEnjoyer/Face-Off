@@ -118,7 +118,11 @@ def call_from_pred(match, vmaps=None, method="point"):
     bo = int(match.get("bo") or 3) if "pred" in match else 3
     pf = pred.get("pf") or [None, None]
     target = {1: pf[0], 3: pred.get("p"), 5: pf[1] if len(pf) > 1 else None}.get(bo)
-    shape = {3: pred.get("vp"), 5: pred.get("p5")}.get(bo)
+    # v4 separates latent map parameters from published, given-played marginals.
+    # Feeding the latter back into the simulator would apply the shock and
+    # reach conditioning twice. Older bundles only carry the latent vp / p5.
+    shape = {3: pred.get("ls", pred.get("vp")),
+             5: pred.get("l5", pred.get("p5"))}.get(bo)
     names = {3: pred.get("vm"), 5: pred.get("m5") or _veto_maps(pred.get("v5"), vmaps),
              1: _veto_maps(pred.get("v1"), vmaps)[-1:]}.get(bo)
     return _call(bo, target, shape, names, method, match.get("t1"), match.get("t2"), pred.get("r"))
@@ -168,7 +172,7 @@ def published_split(p_maps, p_published, sigma=None):
     exact(prepare(call_from_pred(match, method="point")))["score"] and a card always matches the page.
     The series winner is p_published exactly; only the split moves (vs the old rescale of the raw split)."""
     sigma = PR.CONFIG.get("series_sigma", 0.0) if sigma is None else sigma
-    return PR.correlated_scorelines(list(p_maps), p_published, sigma)
+    return published_maps(list(p_maps), p_published, sigma)["score"]
 
 
 # ---- the closed form --------------------------------------------------------------------------
@@ -179,8 +183,8 @@ def _nodes(bo, sigma):
 def _shift(slots, target, zs):
     """c with mean_z P(a wins | slots + c + z) = target: correlated_scorelines' own bisection."""
     if len(slots) == 1:
-        return _lg(target) if zs == [0.0] else _bisect(lambda c: sum(_sg(slots[0] + c + z) for z in zs) / len(zs), target)
-    return _bisect(lambda c: sum(PR._series_win([_sg(L + c + z) for L in slots]) for z in zs) / len(zs), target)
+        return _lg(target) - slots[0] if zs == [0.0] else _bisect(lambda c: sum(_sg(slots[0] + c + z) for z in zs) / len(zs), target)
+    return _bisect(lambda c: PR._mixed_win(slots, c, zs), target)
 
 
 def _bisect(win, target):
@@ -222,12 +226,8 @@ def _round_vec(model, p, name):
     return model.vec(p, name)[0]
 
 
-def prepare(call, sigma=None, round_model="default"):
-    """Everything both the sim and the closed form read: the map chances per shock node, each path's
-    chance, each slot's chance given it is played and its round-score distribution split by winner."""
-    sigma = PR.CONFIG.get("series_sigma", 0.0) if sigma is None else float(sigma)
-    if isinstance(round_model, str):
-        round_model = RD.default_model()
+def _winner_state(call, sigma):
+    """The finite winner paths shared by publication and the simulator; no round model or I/O."""
     bo, slots = call["bo"], call["slots"]
     zs = _nodes(bo, sigma)
     c = _shift(slots, call["target"], zs)
@@ -242,9 +242,58 @@ def prepare(call, sigma=None, round_model="default"):
                 q *= row[k] if w else 1.0 - row[k]
             tot += q
         pp[path] = tot / len(P)
+    # Match correlated_scorelines' final rounding correction to the target.
+    # The correction is normally below 1e-12, and applying it to paths keeps
+    # their marginals and scorelines part of the same joint distribution.
+    need = (bo + 1) // 2
+    wa = sum(v for pa, v in pp.items() if sum(pa) == need)
+    if 0.0 < wa < 1.0:
+        pp = {pa: v * (call["target"] / wa if sum(pa) == need
+                      else (1.0 - call["target"]) / (1.0 - wa)) for pa, v in pp.items()}
+    scores = [0.0] * (bo + 1)
+    for pa, v in pp.items():
+        i = len(pa) - need if sum(pa) == need else bo - (len(pa) - need)
+        scores[i] += v
     played = [sum(v for pa, v in pp.items() if len(pa) > k) for k in range(bo)]
     won = [sum(v for pa, v in pp.items() if len(pa) > k and pa[k]) for k in range(bo)]
     m = [won[k] / played[k] if played[k] > 1e-15 else _sg(slots[k] + c) for k in range(bo)]
+    return {"sigma": sigma, "shift": c, "nodes": zs, "P": P, "paths": pp,
+            "played": played, "won": won, "map_p": m, "score": scores}
+
+
+def published_maps(p_maps, p_published, sigma=None, pool=None, anchor=None):
+    """Published slot marginals and hypothetical forced-play named-map chances.
+
+    p_maps are the latent, pre-shock map parameters, not already integrated
+    marginals. One shift makes the shared-shock joint distribution reproduce
+    the published series chance. map_p conditions each slot on it being played;
+    pool_p instead asks about playing a named map regardless of series reach.
+    A pool supplied at another format's level is aligned by anchor=(map, slot),
+    preserving its relative map logits without borrowing another format's odds.
+    Pure and bounded: at most five slots and seven pool maps, no round model.
+    """
+    bo = len(p_maps)
+    if bo not in (1, 3, 5):
+        raise ValueError("published map chances require 1, 3 or 5 map parameters")
+    sigma = PR.CONFIG.get("series_sigma", 0.0) if sigma is None else float(sigma)
+    slots = [_lg(p) for p in p_maps]
+    out = _winner_state({"bo": bo, "slots": slots, "target": float(p_published)}, sigma)
+    offset = 0.0
+    if anchor is not None and pool and anchor[0] in pool:
+        offset = slots[anchor[1]] - _lg(pool[anchor[0]])
+    out["pool_p"] = {name: sum(_sg(_lg(p) + offset + out["shift"] + z) for z in out["nodes"]) / len(out["nodes"])
+                     for name, p in (pool or {}).items()}
+    return out
+
+
+def prepare(call, sigma=None, round_model="default"):
+    """Everything both the sim and the closed form read: the map chances per shock node, each path's
+    chance, each slot's chance given it is played and its round-score distribution split by winner."""
+    sigma = PR.CONFIG.get("series_sigma", 0.0) if sigma is None else float(sigma)
+    if isinstance(round_model, str):
+        round_model = RD.default_model()
+    out = _winner_state(call, sigma)
+    bo, m = call["bo"], out["map_p"]
     rounds = []                       # per slot: (keys a wins, probs | a wins, keys b wins, probs | b wins)
     for k in range(bo):
         F = _round_vec(round_model, m[k], call["round_names"][k])
@@ -252,9 +301,8 @@ def prepare(call, sigma=None, round_model="default"):
         kb = [(key, f) for key, f in zip(RD.FINAL_KEYS, F) if key[1] > key[0] and f > 0]
         sa, sb = sum(f for _, f in ka) or 1.0, sum(f for _, f in kb) or 1.0
         rounds.append(([x for x, _ in ka], [f / sa for _, f in ka], [x for x, _ in kb], [f / sb for _, f in kb]))
-    return {"call": call, "sigma": sigma, "shift": c, "nodes": zs, "P": P, "paths": pp, "played": played,
-            "won": won, "map_p": m, "rounds": rounds,
-            "round_model": "kernel" if round_model is not None else "race"}
+    return dict(out, call=call, rounds=rounds,
+                round_model="kernel" if round_model is not None else "race")
 
 
 def _dist_markets(bo, scores, played, won, per_map, s_tot, s_mar, lines=None):
@@ -315,10 +363,7 @@ def exact(prep, lines=None):
     at that slot's chance given played; series round totals convolve them along every winner path."""
     call = prep["call"]
     bo, need = call["bo"], (call["bo"] + 1) // 2
-    if bo == 1:
-        sl = [call["target"], 1.0 - call["target"]]
-    else:
-        sl = PR.correlated_scorelines([_sg(L) for L in call["slots"]], call["target"], prep["sigma"])
+    sl = prep["score"]
     keys = [(need, j) for j in range(need)] + [(i, need) for i in range(need - 1, -1, -1)]
     scores = dict(zip(keys, sl))
     per_map, cond = [], []

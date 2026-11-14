@@ -52,7 +52,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import build_viewer as bv  # noqa: E402
 import notes_data as ND  # noqa: E402
 
-BUNDLE_VERSION = 3
+BUNDLE_VERSION = 4
 RESULT_DAYS = 30       # results window: finished matches this recent
 RESULT_CAP = 150
 
@@ -72,24 +72,68 @@ def fixture_id(event_slug, day, t1, t2):
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
 
 
-def expand_pred(p):
-    """Readable prediction from the compact page form. s = [p_2_0, p_2_1,
-    p_1_2, p_0_2] from team A's perspective; v = coded veto steps."""
-    s = p["s"]
-    scoreline = {"2-0": s[0], "2-1": s[1], "1-2": s[2], "0-2": s[3]}
+def expand_pred(p, bo=3, vmaps=None):
+    """Readable prediction for the match's actual format, from team A's perspective.
+
+    Latent slot parameters are carried separately so a fixture-only consumer
+    never feeds the published, given-played marginals back into a simulation.
+    The default remains BO3 for callers that expand a hypothetical BO3 call.
+    """
+    vmaps = bv.VMAPS if vmaps is None else vmaps
+    pf, bf = p.get("pf") or [], p.get("bf") or []
+    if bo == 1:
+        probability = pf[0] if pf else bv.pr.flat_map_prob(p["p"], 3)
+        band = bf[0] if bf else [bv.pr.flat_map_prob(x, 3) for x in p["b"]]
+        scoreline = {"1-0": probability, "0-1": 1.0 - probability}
+        veto = decode_format_veto(p.get("v1"), vmaps)
+        map_probs, latent = [probability], [probability]
+    elif bo == 5:
+        probability = pf[1] if len(pf) > 1 else sum(bv.pr.series_scorelines(
+            [bv.pr.flat_map_prob(p["p"], 3)] * 5)[:3])
+        band = bf[1] if len(bf) > 1 else [sum(bv.pr.series_scorelines(
+            [bv.pr.flat_map_prob(x, 3)] * 5)[:3]) for x in p["b"]]
+        latent = list(p.get("l5") or p.get("p5") or [])
+        scores = p.get("s5")
+        if scores is None and latent:
+            scores = bv.SIM.published_split(latent, probability)
+        scoreline = dict(zip(("3-0", "3-1", "3-2", "2-3", "1-3", "0-3"), scores or []))
+        veto = decode_format_veto(p.get("v5"), vmaps)
+        map_probs = list(p.get("p5") or [])
+    else:
+        probability, band = p["p"], p["b"]
+        scoreline = dict(zip(("2-0", "2-1", "1-2", "0-2"), p["s"]))
+        veto = decode_veto(p["v"])
+        map_probs = list(p["vp"])
+        latent = list(p.get("ls") or p["vp"])
     return {
-        "win_prob_a": p["p"],
-        "ci_90": list(p["b"]),
+        "win_prob_a": probability,
+        "ci_90": list(band),
         "scoreline_probs": scoreline,
-        "modal_scoreline": max(scoreline, key=lambda k: scoreline[k]),
-        "veto": decode_veto(p["v"]),
-        "veto_maps": list(p["vm"]),
-        "map_win_prob_a": list(p["vp"]),
+        "modal_scoreline": max(scoreline, key=scoreline.get) if scoreline else None,
+        "veto": veto,
+        "veto_maps": [step["map"] for step in veto if step["action"] != "ban"],
+        "map_win_prob_a": map_probs,
+        # Per-slot marginals are display values, not independent simulation inputs.
+        "map_slot_latent_a": latent,
+        "map_probability_semantics": "conditional_on_map_played",
         "factors": {name: pp for name, pp in zip(bv.FACTORS, p["f"])},
         "warnings": list(p["w"]),
         "reliability": p["r"],
         "pre_match_elo": p.get("e"),
     }
+
+
+def decode_format_veto(code, vmaps):
+    """The indexed BO1 / BO5 veto -> the same readable steps as decode_veto."""
+    out = []
+    for i in range(0, len(code or "") - 1, 2):
+        kind, c = code[i:i + 2]
+        if c not in bv._VCODE or bv._VCODE.index(c) >= len(vmaps):
+            continue
+        out.append({"team": None if kind == "D" else "A" if kind in "aAx" else "B",
+                    "action": "decider" if kind == "D" else "pick" if kind in "AB" else "ban",
+                    "map": vmaps[bv._VCODE.index(c)]})
+    return out
 
 
 def decode_veto(steps):
@@ -136,7 +180,7 @@ def build_fixtures(events, data_through):
                 "event": e["name"], "event_slug": e["slug"],
                 "stage": m.get("stage"), "day": m.get("day"), "when": m.get("when"),
                 "best_of": m.get("bo"), "team_a": t1, "team_b": t2,
-                "prediction": expand_pred(m["pred"]),
+                "prediction": expand_pred(m["pred"], m.get("bo") or 3),
                 **roster_flags(m),
                 **roster_state(m),
             })

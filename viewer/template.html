@@ -1055,6 +1055,8 @@ footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35r
 .si-chance .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
 .si-none { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border: 1px dashed var(--line2); border-radius: 10px; color: var(--dim); font-size: .86rem; line-height: 1.4; }
 .si-none .ico { width: 1.3rem; height: 1.3rem; flex: none; color: var(--dim); }
+.si-read { display: grid; gap: .45rem; min-width: 0; }
+.si-read p { margin: 0; }
 .si-teams { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; min-height: 0; align-items: stretch; }
 .si-t { --side: var(--ct); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-content: start; gap: .45rem 1rem; padding: .85rem .95rem; border: 1px solid var(--line2); border-top: 3px solid var(--side); border-radius: 10px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--side) 14%, transparent), transparent 75%), rgba(255, 255, 255, .02); }
@@ -5070,7 +5072,7 @@ const META = /*__META__*/null;           // {bundle_version, generated_at, data_
 const NOTES = /*__NOTES__*/null;         // matchup notes, display only (docs/site/notes-contracts.md); null when the bundle has none
 // the bundle schema this page reads; build_viewer.py's drift check fails the build when it is not
 // the version the build writes (SUPPORTED_BUNDLE_VERSION)
-const PAGE_BUNDLE_VERSION = 3;
+const PAGE_BUNDLE_VERSION = 4;
 
 /* Bundle contract: refuse to render a bundle whose schema version we don't understand. */
 if (!META || META.bundle_version !== PAGE_BUNDLE_VERSION || !DATA || !FIXTURES || !RESULTS) {
@@ -5281,8 +5283,10 @@ function decode(c) {
     p: c.p, band: c.b, rel: c.r, score: { p_2_0: c.s[0], p_2_1: c.s[1], p_1_2: c.s[2], p_0_2: c.s[3] },
     score5: c.s5 ? { p_3_0: c.s5[0], p_3_1: c.s5[1], p_3_2: c.s5[2], p_2_3: c.s5[3], p_1_3: c.s5[4], p_0_3: c.s5[5] } : null,
     maps: c.vm, map_p: c.vp, warn: c.w,
-    // every pool map's chance (BO3 level) by map name: a map no format's veto plays still has one
-    pool_p: c.pm ? Object.fromEntries(Object.entries(c.pm).map(([k, x]) => [(DATA.vmaps || [])[VCODE.indexOf(k)], x]).filter(([n]) => n)) : null,
+    // Full-pool estimates stay with their format; never borrow another format's shifted chance.
+    pool_by_format: Object.fromEntries(Object.entries(c.pmf || {}).map(([bo, row]) => [bo, Object.fromEntries(Object.entries(row).map(([k, x]) => [(DATA.vmaps || [])[VCODE.indexOf(k)], x]).filter(([n]) => n))])),
+    map_evidence: c.mev === 1 ? Object.fromEntries(["a", "b"].map(side => [side, Object.fromEntries(Object.entries((c.me || {})[side] || {}).map(([k, x]) => [(DATA.vmaps || [])[VCODE.indexOf(k)], x]).filter(([n]) => n))])) : null,
+    map_basis: c.mb || "S/A official maps",
     veto: c.v.map(x => x[0] === "D" ? { verb: "decider", map: x.slice(1) } : { side: x[0], verb: x[1] === "-" ? "bans" : "picks", map: x.slice(2) }),
     factors: DATA.factors.map((k, i) => ({ factor: k, pp: c.f[i] })), fx: c.fx || null,
     pf: c.pf || null, bf: c.bf || null, mr: c.mr || null, vd: c.vd || null, ev: c.ev || null, guard: c.g || [], dy: c.dy || null,
@@ -5335,7 +5339,7 @@ const MAP_REF = "All events (incl. qualifiers, online cups)";
 const MAP_REF_NOTE = "ref only";
 const [MAP_WIN, MAP_LOW_COV, MAP_MIN] = DATA.mapcfg || [90, 0.7, 5];
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-const mapDay = pred => (pred && pred.dy) || daysBefore(DATA.as_of, -1);
+const mapDay = pred => (pred && pred.dy) || DATA.as_of;
 // map_record.record(): {counted, all: {map: [won, n]}, events: {map: [[event, won, n, ref]]}, maps: [counted, all], coverage}
 const MAPLOG_CACHE = {};
 const EV_NAME = Object.fromEntries((DATA.events || []).map(e => [e.name, e]));   // the maplog names events by name
@@ -5780,7 +5784,7 @@ function playedMaps(m) {
 function vetoWarnText(code, a, b) {
   const m = /^(.*)_(a|b)$/.exec(code), t = m ? (m[2] === "a" ? a : b) : null;
   const base = m ? m[1] : code;
-  if (code === "cold_start_both") return "Neither team has recent map history, so the chances are close to even across the pool.";
+  if (code === "cold_start_both") return "Neither team has recent tracked map history; picks and bans use field defaults, with little evidence about either team's map preferences.";
   if (base === "cold_start" && t) return `${t} has no recent map history; its picks and bans follow what teams usually do.`;
   if (base === "mask_exhausted" && t) return `${t} has not played any of the maps left at a pick step; the "not played lately" filter was lifted there.`;
   if (code === "pool_default") return "No map pool was given for this series; the usual pool is used.";
@@ -5832,7 +5836,7 @@ function chances(pred, a, b, bo) {
   }).join("");
   return `<div class="vch"><h3>Pick and ban chances <span class="dim small">${bo === 1 ? "which map ends up played" : "how often each map is picked, left as the decider, or banned"}</span></h3>
     <ul class="vlist">${list}</ul>
-    <p class="small dim">A map's played chance is its pick chance plus its decider chance. Chances come from past vetoes and each team's recent maps, not from this event's draw.</p></div>`;
+    <p class="small dim">A map's played chance is its pick chance plus its decider chance. Picks and bans are inferred from maps played in past series; observed veto decisions are not available.</p></div>`;
 }
 
 // One factor row's evidence from the build's fx array (see evidence() in
@@ -6029,27 +6033,35 @@ function spotlight(pred, a, b, bo = 3) {
   const m = desk.spot, i = V.veto.findIndex(s => s.map === m), s = V.veto[i];
   const who = s.side === "A" ? a : s.side === "B" ? b : null;
   const k = V.maps.indexOf(m);
-  // a map not played in this format's veto: its chance from another format's veto that plays it
-  let pm = k >= 0 ? V.map_p[k] : null, pmFrom = "";
-  if (pm === null) for (const [mm, pp, lbl] of [[pred.maps5, pred.map_p5, "best-of-five"], [pred.maps, pred.map_p, "best-of-three"], [pred.maps1, pred.map_p1, "best-of-one"]]) {
-    const j = (mm || []).indexOf(m);
-    if (j >= 0 && pp && pp[j] != null) { pm = pp[j]; pmFrom = lbl; break; }
-  }
-  // banned in every format's veto: the model's chance for it all the same (the same map model and level)
-  if (pm === null && pred.pool_p && pred.pool_p[m] != null) { pm = pred.pool_p[m]; pmFrom = "pool"; }
+  // A selected slot is conditional on the map being reached. A banned map is a hypothetical
+  // forced-play estimate for this format only, and needs evidence from both teams before display.
+  const pm = k >= 0 ? V.map_p[k] : ((pred.pool_by_format || {})[String(bo)] || {})[m];
+  const evidence = [[a, "a"], [b, "b"]].map(([team, side]) => {
+    const v = mapRec(pred, team, m), e = pred.map_evidence && pred.map_evidence[side] && pred.map_evidence[side][m];
+    return { team, count: e ? e[0] : v ? v[1] : 0, opportunities: e ? e[1] : null, avoided: !!(e && e[2]) };
+  });
+  const missing = evidence.filter(e => !e.count || e.avoided), withheld = k < 0 && missing.length > 0;
+  const sampleNotes = evidence.filter(e => e.count < MAP_MIN || e.avoided).map(e => {
+    const name = shortName(e.team);
+    return e.avoided ? `${name} appears to avoid ${m}: no tracked maps${e.opportunities ? ` across ${e.opportunities} recent series` : ""}.`
+      : !e.count ? `${name} has no tracked ${m} maps in the last 90 days.`
+      : `${name} has only ${plural(e.count, "tracked map")} on ${m} in the last 90 days.`;
+  });
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
-  const pair = pm !== null ? displayPercent([pm, 1 - pm]) : null;
+  const pair = !withheld && Number.isFinite(pm) ? displayPercent([pm, 1 - pm]) : null;
   const chance = pair
     ? `<div class="si-chance">
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
-      <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div></div>`
-    : `<div class="si-none">${HI.veto}<span>No map chance in this call's data yet: it appears with the next rebuild.</span></div>`;
+      <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div>
+      <p class="small dim">${k >= 0 ? "Model estimate if this map is reached." : "Hypothetical model estimate if this banned map were played."} Historical win rates are shown below.</p></div>`
+    : withheld ? `<div class="si-none">${HI.veto}<span><b>Insufficient map evidence</b><br>This map is banned in the simulated veto. There are too few recorded outcomes to give a reliable hypothetical win chance.</span></div>`
+    : `<div class="si-none">${HI.veto}<span>No estimate for this map and format in this call's data yet.</span></div>`;
   // one card per team: its win rate on this map over the 90 days before the series, how many maps that is, the record
   const when = pred.mr ? "90 days before this series" : "last 90 days";
   const card = (t, cls) => {
     const v = mapRec(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
     const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m), evs = (lg.events || {})[m] || [];
-    const cnt = !n ? "No maps played in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
+    const cnt = !n ? "No tracked maps in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
     return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="st"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
       <div class="pct">${n ? `${Math.round(v[0] * 100)}<small>%</small>` : "N/A"}</div>
       <div class="bar" aria-hidden="true">${n ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
@@ -6065,7 +6077,10 @@ function spotlight(pred, a, b, bo = 3) {
       ${V.veto.length > 1 ? `<button type="button" class="snext" data-spot="${esc(nxt)}" aria-label="${esc(`Next map in the veto: ${nxt}`)}" title="${esc(`Next: ${nxt}`)}">${ICON.next}</button>` : ""}</div>
     <div class="info">
       <header class="si-h"><span class="si-step">Step ${i + 1} of ${V.veto.length}</span><span class="si-chip ${chip[0]}">${chip[1]}</span>${who ? `<span class="si-who">${logo(who, "sm")}${esc(shortName(who))}</span>` : ""}<h2 class="si-title">Map win chance</h2></header>
-      ${chance}
+      <div class="si-read">${chance}
+        ${sampleNotes.length ? `<p class="warn">${sampleNotes.map(esc).join(" ")} Practice and scrims are not recorded here.</p>` : ""}
+        <p class="small dim">Historical record · ${esc(pred.map_basis || "S/A official maps")} · 90 days before ${esc(mapDay(pred))}</p>
+      </div>
       <div class="si-teams">${card(a, "a")}${card(b, "b")}</div>
       ${mapCoverage(pred, a, b, when)}
     </div>
@@ -6505,7 +6520,7 @@ function hoTabs(bo, fixed = false, results = false, m = null) {
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
-  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto</h2></div></header>`;
+  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>historical map records · ${esc(pred.map_basis || "S/A official maps")}</small></h2></div></header>`;
   if (!V) return `<section class="ho-p ho-veto">${head}<p class="empty">This map pool has fewer than five maps, so there is no best-of-five veto to simulate.</p></section>`;
   const cards = V.veto.map((s, i) => {
     const who = s.side === "A" ? a : s.side === "B" ? b : null;
@@ -6515,14 +6530,15 @@ function hoVeto(pred, a, b, bo) {
       const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN, rec = mapLog(t, mapDay(pred));
       const tip = mapTip(t, s.map, v, rec, when);
       const n = v ? plural(v[1], "map") : "";
-      // too few counted maps: the all-events record (B-tier included) when it has enough, marked and dimmed
-      const all = (!v || few) && rec.all[s.map] && rec.all[s.map][1] >= MAP_MIN ? rec.all[s.map] : null;
-      const body = all ? `<b>${Math.round(all[0] / all[1] * 100)}%</b><i class="wb"><u style="width:${Math.round(all[0] / all[1] * 100)}%"></u></i><small>${plural(all[1], "map")} · ${thinTeam(t) ? "B-tier" : "all events"}</small>`
-        : !v ? `<b>N/A</b><i class="wb"></i><small>No maps played</small>` : few ? `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`
-        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`;
+      // The main rate has the same population as the full veto. Other tiers remain a separate reference.
+      const all = rec.all[s.map], counted = rec.counted[s.map];
+      const reference = all && all[1] > (counted ? counted[1] : 0)
+        ? `<small class="ref">All events ${all[0]}/${all[1]} won · reference only</small>` : "";
+      const body = (!v ? `<b>N/A</b><i class="wb"></i><small>No tracked maps</small>`
+        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`) + reference;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
-      return `<span class="${all ? "ref" : v && !few ? c : ""}${v || all ? "" : " na"}${few && !all ? " few" : ""}" title="${esc(tip)}${all ? `\nShown from all events, B-tier included: not counted by the model` : ""}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
+      return `<span class="${v && !few ? c : ""}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(tip)}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
     };
     return `<button type="button" class="ho-map ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-vspot="${esc(s.map)}" title="${esc(`${s.map}: ${s.verb === "decider" ? "decider" : `${shortName(who)} ${tag.toLowerCase()}`}`)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
       <span class="ho-mart" style="${mapBg(s.map)}"><b>${esc(s.map)}</b></span>

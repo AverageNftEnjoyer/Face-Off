@@ -84,15 +84,18 @@ _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # bu
 
 def _map_chance(pred, mp, codes):
     """t1's pre-match chance on map `mp` from the match's own call (point in time: the call is
-    made from data before the match day): the pool chance (pred.pm, raw BO3 level, keyed by the
-    DATA.vmaps code), else the veto map's chance (pred.vm / vp), else None."""
+    made from data before the match day): the raw BO3 pool parameter (pred.lp in v4,
+    legacy pred.pm, keyed by DATA.vmaps code), else the raw veto slot (ls, legacy vp),
+    else None. The diagnostic baseline stays separate from published marginals."""
     if not isinstance(pred, dict):
         return None
-    pm = pred.get("pm") or {}
+    # Round-tendency baselines retain their original raw BO3 map model. Published
+    # map marginals have different calibration and reach-conditioning semantics.
+    pm = pred.get("lp") or pred.get("pm") or {}
     c = codes.get(mp)
     q = pm.get(c) if c is not None else None
     if q is None and mp in (pred.get("vm") or []):
-        vp = pred.get("vp") or []
+        vp = pred.get("ls") or pred.get("vp") or []
         i = pred["vm"].index(mp)
         q = vp[i] if i < len(vp) else None
     ok = isinstance(q, (int, float)) and not isinstance(q, bool) and 0 < q < 1

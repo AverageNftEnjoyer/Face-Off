@@ -251,15 +251,18 @@ def _from_fixture(f):
             "raw": f}
 
 
-def _from_event(e, m):
+def _from_event(e, m, vmaps=None):
     p = m.get("pred") or {}
     bo = m.get("bo") or 3
-    s = p.get("s") or []
-    sl = dict(zip(_scorelines(bo), s)) if len(s) == len(_scorelines(bo)) else {}
+    # Use the same actual-format expansion as fixtures: BO3 vp / p are not
+    # BO1 or BO5 probabilities, and published marginals are not latent inputs.
+    from build_bundle import expand_pred
+    expanded = expand_pred(p, bo, vmaps) if p else {}
     return {"source": "event", "fixture_id": None, "event_id": m.get("id"), "event": e.get("name"),
             "team_a": m.get("t1"), "team_b": m.get("t2"), "best_of": bo, "when": m.get("when"), "day": m.get("day"),
-            "finished": bool(m.get("finished")), "p_a": p.get("p"), "scoreline": sl, "map_probs": p.get("vp") or [],
-            "maps": p.get("vm") or [], "reliability": p.get("r") or "M", "ci_90": p.get("b"), "raw": m,
+            "finished": bool(m.get("finished")), "p_a": expanded.get("win_prob_a"),
+            "scoreline": expanded.get("scoreline_probs") or {}, "map_probs": expanded.get("map_win_prob_a") or [],
+            "maps": expanded.get("veto_maps") or [], "reliability": p.get("r") or "M", "ci_90": expanded.get("ci_90"), "raw": m,
             "result": m if m.get("finished") else None}
 
 
@@ -279,7 +282,7 @@ def find_match(bundle, query):
             return _join(bundle, _from_fixture(f))
     for e, m in _event_matches(bundle):
         if m.get("id") == q:
-            return _join(bundle, _from_event(e, m))
+            return _join(bundle, _from_event(e, m, bundle.get("data", {}).get("vmaps") or []))
     parts = re.split(r"\s+(?:vs\.?|v|-|x|@)\s+", q, flags=re.I)
     if len(parts) != 2:
         return None
@@ -288,7 +291,8 @@ def find_match(bundle, query):
         raise SystemExit(f"team not recognised: {parts[0] if not ta else parts[1]!r}")
     pair = {ta, tb}
     cands = [_from_fixture(f) for f in bundle.get("fixtures", []) if {f.get("team_a"), f.get("team_b")} == pair]
-    cands += [_from_event(e, m) for e, m in _event_matches(bundle) if {m["t1"], m["t2"]} == pair]
+    cands += [_from_event(e, m, bundle.get("data", {}).get("vmaps") or [])
+              for e, m in _event_matches(bundle) if {m["t1"], m["t2"]} == pair]
     if not cands:
         return None
     live = sorted((c for c in cands if not c["finished"]),
@@ -405,7 +409,17 @@ def _series_input(match, bundle, ps):
         p = raw.get("prediction") or {}
         sl = p.get("scoreline_probs") or {}
         pred = {"p": p.get("win_prob_a"), "s": [sl.get(k) for k in _scorelines(match["best_of"])],
-                "vm": p.get("veto_maps"), "vp": p.get("map_win_prob_a")}
+                "vm": p.get("veto_maps"), "vp": p.get("map_win_prob_a"),
+                "ls": p.get("map_slot_latent_a")}
+        # A fixture can be read without its event entry. Its readable fields
+        # already use the actual format, so restore that format's target and
+        # latent parameters instead of treating every fixture as a BO3.
+        if match["best_of"] == 1:
+            pred["pf"] = [p.get("win_prob_a"), None]
+        elif match["best_of"] == 5:
+            pred.update({"pf": [None, p.get("win_prob_a")],
+                         "p5": p.get("map_win_prob_a"), "l5": p.get("map_slot_latent_a"),
+                         "m5": p.get("veto_maps"), "s5": pred["s"]})
         for e, m in _event_matches(bundle):   # the event entry carries pf / vd when there is one
             if m.get("id") == match.get("event_id") and m.get("pred"):
                 pred = m["pred"]

@@ -11,9 +11,12 @@ INPUT: one match as the bundle / the page's MATCH data holds it, with its pred d
     p        BO3 series P(t1 wins), published (calibrated)
     pf       [BO1 P, BO5 P], published
     s        BO3 scorelines [2-0, 2-1, 1-2, 0-2] from t1's view (for reference only)
-    vm, vp   the simulated BO3 veto's maps in play order and their per-map P(t1) (raw level)
-    v5, p5   the simulated BO5 veto (maps in play order) and per-map P(t1) (raw level)
-    pm       {map name: P(t1)} for every pool map (raw level). On the page pm is keyed by
+    vm, vp   the simulated BO3 veto's maps and published slot marginals (v4)
+    v5, p5   the simulated BO5 veto and published slot marginals (v4)
+    ls, l5   raw latent slot parameters; legacy bundles used vp / p5 for these
+    lp       raw BO3-level pool parameters (v4); legacy bundles used pm
+    pmf      published forced-play pool estimates by best-of (v4)
+    pm       {map name: P(t1)} for every pool map. On the page pm is keyed by
              DATA.vmaps codes: decode_pred(pred, vmaps) turns codes into names.
     vdist    optional {3: {map: {"picked_a", "picked_b", "decider", ...}}}, the veto
              distribution (decode_pred builds it from the page's packed "vd").
@@ -74,6 +77,7 @@ from statistics import NormalDist
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 import predictor as _PR  # noqa: E402  (the shared match-day shock: nodes and the score split, A1)
+import sim as _SIM  # noqa: E402  (v4 publication contract, including custom correlation settings)
 
 # Fitted 2026-11-09 by MLE on 987 S/A BO3 scorelines, 2024-01-01 .. 2025-09-30 (today's model,
 # point-in-time inputs, calibration in force); see the research doc. Not a model change: props only.
@@ -201,8 +205,18 @@ def decode_pred(pred, vmaps):
     if pred.get("pm"):
         out["pm"] = {(vmaps[_VCODE.index(k)] if k in _VCODE and len(k) == 1 and _VCODE.index(k) < len(vmaps)
                       else k): v for k, v in pred["pm"].items()}
+    for field in ("lp",):
+        if pred.get(field):
+            out[field] = {(vmaps[_VCODE.index(k)] if k in _VCODE and len(k) == 1 and _VCODE.index(k) < len(vmaps)
+                           else k): v for k, v in pred[field].items()}
+    if pred.get("pmf"):
+        out["pmf"] = {bo: {(vmaps[_VCODE.index(k)] if k in _VCODE and len(k) == 1 and _VCODE.index(k) < len(vmaps)
+                             else k): v for k, v in probs.items()}
+                      for bo, probs in pred["pmf"].items()}
     if pred.get("v5"):
         out["m5"] = decode_veto_code(pred["v5"], vmaps)
+    if pred.get("v1"):
+        out["m1"] = decode_veto_code(pred["v1"], vmaps)
     vd = pred.get("vd") or {}
     dist = {}
     for bo_s, enc in vd.items():
@@ -234,7 +248,7 @@ def _slot_logits(pred, bo, method):
         return [0.0], "flat"
     if method == "dist" and bo == 3:
         vd = (pred.get("vdist") or {}).get(3) or (pred.get("vdist") or {}).get("3")
-        pm = pred.get("pm") or {}
+        pm = pred.get("lp") or pred.get("pm") or {}
         if vd and pm:
             out = []
             for key in ("picked_a", "picked_b", "decider"):
@@ -246,7 +260,7 @@ def _slot_logits(pred, bo, method):
                 return out, "dist"
         method = "point"
     if method == "point":
-        vp = pred.get("vp") if bo == 3 else pred.get("p5")
+        vp = (pred.get("ls") or pred.get("vp")) if bo == 3 else (pred.get("l5") or pred.get("p5"))
         if vp and len(vp) == bo:
             return [_lg(x) for x in vp], "point"
     return [0.0] * bo, "flat"
@@ -319,11 +333,27 @@ def price(match, method="flat", sigma=None, maps=True):
 def _map_on(out, pred, target, bo, shift=None, sigma=0.0):
     """map_on:<Map>: pm moved to the published level. The shift is the BO3 one (pm is a BO3-level
     chance): re-solved on the point veto's maps when it is not given or the format is not BO3."""
-    pm = pred.get("pm") or {}
+    published = (pred.get("pmf") or {}).get(str(bo))
+    if published is not None and sigma != _PR.CONFIG.get("series_sigma", 0.0):
+        # A custom correlation is a different joint model. Recompute from the
+        # latent parameters; stored published marginals must not be shifted twice.
+        pool = pred.get("lp") or {}
+        names = {1: pred.get("m1"), 3: pred.get("vm"), 5: pred.get("m5")}.get(bo) or []
+        shape = {1: [target], 3: pred.get("ls"), 5: pred.get("l5")}.get(bo)
+        if shape and names and pool:
+            published = _SIM.published_maps(shape, target, sigma=sigma, pool=pool,
+                                             anchor=(names[0], 0))["pool_p"]
+        else:
+            published = None
+    if published is not None:
+        for mp, pa in sorted(published.items()):
+            out[f"map_on:{mp}"] = {"a": pa, "b": 1.0 - pa}
+        return
+    pm = pred.get("lp") or pred.get("pm") or {}
     if not pm:
         return
     if bo != 3 or shift is None:
-        vp = pred.get("vp")
+        vp = pred.get("ls") or pred.get("vp")
         p3 = pred.get("p")
         if not vp or p3 is None:
             return

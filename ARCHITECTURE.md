@@ -195,6 +195,26 @@ and the layout above.
 
 ---
 
+### Published map probabilities (bundle v4)
+
+`model/sim.py` owns the joint winner distribution used by the simulator and
+`viewer/build_viewer.py`'s published map probabilities. Displayed `vp` / `p5`
+are marginals conditional on reaching that slot; `ls` / `l5` retain the raw
+latent parameters needed to reconstruct the simulation. `pmf` carries separate
+forced-play named-map estimates for each format, and `lp` preserves the prior
+raw diagnostic baseline. `edge/props_series.py`, the expanded fixtures and the
+local price sheet honor this distinction rather than shifting published map
+marginals a second time. The full contract is `docs/site/bundle-schema.md`.
+
+Every call has an explicit evidence cutoff (`dy`) and bounded per-map exposure
+metadata (`me`, `mev`). Hypothetical banned maps with missing outcomes or
+persistent inferred avoidance show insufficient evidence; actual veto actions
+are not observed in the current input. S/A historical rates remain separate
+from all-tier reference rates. The free simulator attaches the same evidence
+contract using its explicitly labeled all-tier history. None of these publishing
+corrections changes the production predictor's series winner probabilities.
+The map-first alternative is research only after failing its diagnostic gate.
+
 ## Module map
 
 Every code file, by folder. (Checked by `tests/test_architecture.py`.)
@@ -210,6 +230,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | File | Role |
 |---|---|
 | `model/predictor.py` | The engine: a log-odds blend of factors (skill, form, H2H, maps/veto, roster, stakes) with `CONFIG` holding every tunable weight. `predict_match(input)` is the entry point. |
+| `model/map_strength.py` | Research/shadow map-first candidate: regularized, opponent-adjusted map predictions with explicit evidence and uncertainty; aggregates map outcomes into BO1/BO3/BO5 without pinning the old series chance. No production reader, database or network. Evaluation and promotion status: `docs/research/map-strength-2026-11-13.md`. |
 | `model/sim.py` | The match simulator (rotobot plan A2, docs/architecture/simulator.md): `simulate(call, n=10000, seed)` plays the published call (`call_from_pred` for a bundle / page match, `call_from_result` for a `predict_match` result + the calibration in force, `call_from_input`): per-map chances at the published series P(A) (point-veto slots by default, the page's own, or flat; shifted as `predictor.correlated_scorelines` does), the shared match-day shock on its own quantile nodes, and per played map a round score from `model/round_dist.py` given the winner. Every market from one run (series, exact score, total maps, map handicaps, map k winner, per-map round totals / handicaps / team totals / OT / 1x2, series round total / handicap; BO1 / BO3 / BO5), `exact()` the closed form of each, `cross_check` (2 pp, noise-aware), `card` (C1: model %, market needs %, X of N sims, limit price and Green / Monitor / Pass from `model/price_rules.rate_full`, caps included), the most typical series (C2); `published_split` is the page's series-score split (`build_viewer.compact`), so card and page match. Stores nothing; not on the site yet. |
 | `model/swiss.py` | The Major Swiss simulator and Pick'Em optimiser (docs/major/simulation.md): `simulate_stage(state, match_prob, n=20000, seed)` plays the rest of a 16-team Swiss stage with Valve's rules (round 1 seed i v i+8; re-ranking by W-L, Difficulty Score / Buchholz, seed; rounds 2-3 highest v lowest with no rematch, rounds 4-5 the rulebook's 15-row table; Bo from the stage's rule table) on the published calls (`grid_prob` over the event grid, nothing re-rated) -> per team P(3-0 .. 0-3), P(advance), expected record, final-seed and per-round opponents, the playoff path when the stage feeds the bracket; `simulate_playoffs` (8-team bracket, played matches fixed) and `simulate_event` (the rest of the Major, later stages seeded by invite + final seed); Pick'Em: `best_expected` (exact DP), `best_threshold` (max P(5+) on the joint runs, bitset hill climbing, P on held-out runs), `score_picks`, `bracket_picks` (exhaustive); `stage_file` / `bracket_file` the lazy-file format with a 5,000-run joint sample (2 bits a team) for in-browser scoring. Called by `viewer/major_data.py`; stdlib, no write. |
 | `model/price_rules.py` | The shared rating rule for a model chance against a price: `SAFETY` by market type x the call's `RELIABILITY`, `safety_for`, `rate` (EV per 1, the limit price (1 + margin) / p, green / amber / red; readers see Green / Monitor / Pass), and the caps: `SPOT_UNDER25` (BO3 under 2.5, Stake backtest: its own limit, Monitor at most), `spot_rating`, `rate_full`. Used by `model/sim.py`'s card and imported back by `edge/props_sheet.py` (moved from there 2026-11-10 so model/ imports no edge/ module). |
@@ -232,6 +253,7 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 | File | Role |
 |---|---|
 | `evaluation/walkforward.py` | Walk-forward fit and evaluation of factor weights; writes `data/walkforward_report.json` (the site's track record). `oof_picks()` exposes the per-series out-of-fold picks through the same fold loop (`fold_fits`) as `run()` (read by `db/backfill.py`). |
+| `evaluation/map_strength_eval.py` | Reproducible chronological evaluation of the map-first candidate against flat strength and the shipped map shape, including sparse evidence, format slices and series coherence. Research only; retains a report outside the synced data store and never promotes a model or rewrites the ledger. |
 | `evaluation/newcomer_check.py` | Pre-registered walk-forward check of how new teams are priced: lever A the starting Elo (`backtest.NEWCOMER_OFFSET`), lever B the engine's newcomer factor (`predictor` CONFIG `w_newcomer`, factor 7b, off), scored on newcomer and graded BO3 rows with acceptance N1-N3; reports, never edits the model. Writes `data/newcomer_report.json` (gitignored). |
 | `evaluation/elo_decay_ablation.py` | Walk-forward ablation of the Elo decay candidates (shipped blend weights frozen) with the gap / VRS-collapse stress slices and the ship gate; also the evidence behind the divergence thresholds. Writes `data/elo_decay_report.json`. |
 | `evaluation/form_ablation.py` | Walk-forward ablation of form: status quo vs opponent-adjusted form as a blend term vs form as a band-only uncertainty signal, with gap / schedule stress slices; also the evidence behind the form guardrails. Writes `data/form_ablation_report.json`. |
@@ -591,6 +613,8 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+
+- **2026-11-13**: Map-probability contract corrected (bundle v4): published BO3/BO5 map chances now use the calibrated simulator's joint distribution, conditional on the map being reached; separate latent slots preserve simulation inputs, and named-map forced-play estimates stay within their selected format. Every call carries dated map-exposure evidence; persistent avoidance or missing outcomes on a hypothetical banned map shows insufficient evidence (Spirit–MOUZ Anubis), historical S/A and all-tier reference records stay separate, and the current-pair cutoff is fixed. Expanded fixtures and the price sheet now use their actual BO1/BO3/BO5 format. Existing winner probabilities are unchanged. New map-first research candidate and reproducible chronological evaluator failed their accuracy gate and are not enabled; results in `docs/research/map-strength-2026-11-13.md`.
 
 - **2026-11-13**: Per-map win chances flatter (owner decision, after "the favourite is favoured on every map"): `predictor.CONFIG["map_shape"]` 0.5 -> 0.15, fitted walk-forward on played S/A maps (test 2025-12..2026-11, 2,248 maps: map log loss 0.6560 -> 0.6521, paired CI [-0.0072, -0.0004]; BO3 scoreline log loss 1.2966 -> 1.2947). A weak recent map record mostly reverts, so the old spread over-stated map edges; an inexperience term (0-2 maps played) did not hold out of sample. Every series win chance and band is byte-identical (14,253 calls); the per-map chances (`vp`, `pm`, `p5`) and the published score splits move (the favourite now leads on all three BO3 veto maps in 95% of calls, was 81%). The config and code hash change, so the null control restarts and open ledger entries are re-recorded with identical series chances.
 - **2026-11-13**: Results posts go out as soon as Polymarket settles the series market (owner: posts waited hours for our own data, which lands only with a refresh). `live_alerts.settled_result` replaces `confirm_result`: our result, when already in and naming the other winner, holds the post; the map score comes from the settled map markets read from map 1 up to the first open one, else from our maps. Once our result is in, `check_post` closes the match or sends one correction naming our data's winner. The post says which sources it rests on. `checks/engine_posts.py` replays the new rule; Privacy Policy Section 2 says so (Last updated 2026-11-13). A failed `market_record` step in the live or daily refresh now opens (or comments on) one "Polymarket recording failed" issue.

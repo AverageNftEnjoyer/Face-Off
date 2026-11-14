@@ -98,6 +98,8 @@ def pair(a, b):
     out["fx"] = bv.evidence(_H, inp, _ASOF)
     out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
     out["dy"] = _ASOF.isoformat()
+    out.update(bv.map_evidence(inp))
+    out["mb"] = "All-tier official maps"
     return out
 
 
