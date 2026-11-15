@@ -5091,6 +5091,11 @@
    "path": "data/raw/media/teams/housebets.png",
    "dark_path": "data/raw/media/teams/housebets.png"
   },
+  "Hype Tech": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/hype-tech-light.png",
+   "dark_path": "data/raw/media/teams/hype-tech-dark.png"
+  },
   "IC Academy": {
    "file": "Inner Circle 2025 allmode.png",
    "path": "data/raw/media/teams/ic-academy.png",
@@ -5505,11 +5510,6 @@
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/the-audacity.png",
    "dark_path": "data/raw/media/teams/the-audacity.png"
-  },
-  "The Golden Horde": {
-   "file": "The Golden Horde allmode.png",
-   "path": "data/raw/media/teams/the-golden-horde.png",
-   "dark_path": "data/raw/media/teams/the-golden-horde.png"
   },
   "The MongolZ Academy": {
    "file": "The MongolZ 2024 03 allmode.png",
