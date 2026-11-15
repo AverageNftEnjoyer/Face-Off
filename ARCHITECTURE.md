@@ -226,10 +226,11 @@ then close the dialog and restore focus to the matchup. Played matches stay
 read-only. X or Escape dismisses without selecting a winner; stale lazy responses
 cannot reopen the dialog. No new API, storage key or model calculation is added.
 The user flow is specified in `docs/major/spec.md`.
-The dialog is a match intelligence ledger with a unified matchup header, a
-comparison matrix and native disclosures for map intelligence, scorelines,
-history, bracket impact and lineups. An independent forecast-and-pick column
-remains visible while the evidence scrolls. On mobile it sits above that scroll
+The dialog is a match overview with a centered team title, a comparison matrix
+and native disclosures for the map overview, form, previous meetings, bracket
+impact and lineups. Previous meetings use the same date, tournament and
+score row as a matchup page. An independent forecast-and-pick column remains
+visible while the evidence scrolls. On mobile it sits above that scroll
 region. Disclosure, evidence scroll and focus survive lazy-data refreshes.
 The probability instrument shows the existing model point and uncertainty range;
 map rows retain historical sample sizes and separate model estimates.
@@ -356,8 +357,8 @@ Every code file, by folder. (Checked by `tests/test_architecture.py`.)
 Non-code viewer files: `viewer/template.html` (the whole front end: HTML, CSS,
 JS) and `viewer/assets.json` (asset index, committed). Every image lives under
 `data/raw/media/`: `teams/`, `maps/`, `flags/`, `events/` (Liquipedia),
-`backgrounds/` (the page background `site-background.webp`, plus unused
-alternatives), `og/` (the link-preview card `faceoff-card.png`, 1200 x 630), and optional tournament art supplied by hand:
+`backgrounds/` (the page background `site-background.webp`, plus the Major tab's
+`pgl-major.png` and the gold lion crest `pgl-major-crest.png`, each one fixed file shown only on `#major`), `og/` (the link-preview card `faceoff-card.png`, 1200 x 630), and optional tournament art supplied by hand:
 `data/raw/media/art/events/<event slug>.<jpg|png|webp>` (one event); without it an
 event gets key art generated from its logo (`viewer/event_art.py`), and an event
 with no logo falls back to map art from its pool.
@@ -630,8 +631,38 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 ## Change log
 
+- **2026-11-14**: Major matchup dialog shows pool win chances on every listed map (not only the veto pick), each team's 90-day map record, recent-form W/L with opponent names, and Pick buttons inside each banner side.
+
+- **2026-11-14**: Major matchup dialog restyled to the reference: opaque red/green gradient hero halves, larger type that fills the panel, solid W/L form tiles (no outline/pill), single split map bars, and body cards that stretch to the dialog height. Numbers and picks unchanged.
+
+- **2026-11-14**: Your Pick?Em Advance slots use a two-column grid for both team logos and empty slots, keeping six selections in three evenly spaced rows.
+
+- **2026-11-14**: Major result slots match matchup row heights at desktop and compact viewport sizes; elimination groups now read ?Eliminated?.
+
+- **2026-11-14**: Trial logo-only Major matchup presentation: taller match rows, narrower centered bracket and larger logos replace visible team names while retaining accessible matchup labels and team tooltips. Matchups and team logos provide hover feedback.
+
+- **2026-11-14**: Compacted the Major stage header, bracket rows and controls while enlarging the Pick'Em title. Upcoming Major fixtures use one responsive row: four cards on desktop, two on tablet and one on phones, with the full schedule link for remaining fixtures and no horizontal scrolling.
+
+- **2026-11-14**: Major bracket rows reserve consistent space before and after Shuffle all, including the saved-count row. Swiss result slots and Your Pick'Em slots use logo-only links to team profiles. Verified simulated qualifiers carry through Stage 2, Stage 3 and the playoff final without changing the Pick'Em container height.
+
 Newest first. One line per change that touches structure, data flow, a data
 file, a workflow or a public behaviour of the site.
+
+- **2026-11-14**: The Major matchup popup follows the reference Match Overview layout: crest/event header, slanted team hero with win chances and pick buttons, Match Outlook / Recent Form / Head-to-head beside Map Analysis and exact scorelines, and a stakes footer with the full-match link. Calculations, picks and lazy-response guards are unchanged.
+
+- **2026-11-14**: Your Pick'Em's "Teams to watch" lists the five teams with the best odds to reach the next stage (or to win the Major on Playoffs); each row links to that team's page and underlines the name on hover. The cream "Saved in this browser" strip is gone. The Playoffs Pick'Em panel uses the same shell card treatment as the stages.
+
+- **2026-11-14**: Opening the Major page also fetches its other stage files (once per visit, no redraw unless a view asked for one), so the first switch between stages no longer flashes a loading state. The Your Pick'Em panel matches the Pick'Em panel's height, the "Open a matchup" and "Ready for your first pick" lines are gone (the saved-picks count stays), and the stage panels use the reference's warm red gradient with a lit top edge.
+
+- **2026-11-14**: The Major page's Upcoming matches panel reuses Home's match cards (`hoFxCard`) but selects only pending fixtures belonging to the displayed Major before taking the next eight. Match links react on hover/focus; the Pick'Em heading is larger and the centered bracket uses 93% of the panel width for tighter matchup boxes.
+
+- **2026-11-14**: The Major stage crest is the gold lion shield only. The event name and the large stage title sit to its right, followed by a thin red slash; the stage header no longer has the Major picker or the Tournament link. The wordmark is not part of the image.
+
+- **2026-11-14**: The Major page (`#major`, Stage 1, Stage 2, Stage 3 and Playoffs) is the stage shell: event crest and stage title, a stage switcher, the existing Pick'Em flowchart, a summary of that bracket, and the same upcoming matches as Home with the teams' own logos. The PGL background is unchanged. Picks, pairing and the matchup dialog are unchanged.
+
+- **2026-11-14**: The Major tab (`#major`) uses the official PGL artwork (`data/raw/media/backgrounds/pgl-major.png`, published like the other images) as its page background. Other tabs keep the teal site background. The image is one fixed file and is requested only while that tab is open.
+
+- **2026-11-14**: The Major matchup popup is titled Match Overview. The map section is Map Overview, the series-distribution block is gone, and the team title is larger, centered, and reads "vs". Team names underline on hover. Previous meetings use the matchup page's date, tournament and both-teams score row, and each side's recent series shows the date, tournament and opponent. Type in the popup is larger. Calculations, picks and lazy-response guards are unchanged.
 
 - **2026-11-14**: Replaced the Major matchup popup presentation with a Trading Terminal match intelligence architecture after comparing terminal, editorial and broadcast studies. Unified matchup identity, a numerical comparison ledger, native evidence disclosures and a persistent forecast/pick column replace team selection cards and analysis tabs. The probability instrument uses the existing point/range; map evidence includes the remaining veto pool with hypothetical estimates labeled. Exact scores, history, rosters, sources, bracket impact and full-match navigation remain available. Existing calculations, pick storage, downstream repair and lazy-response guards are preserved.
 

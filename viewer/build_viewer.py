@@ -368,6 +368,8 @@ def hltv_profiles(path=None):
 
 
 SITE_BG = "data/raw/media/backgrounds/site-background.webp"   # page background, repo-relative
+MAJOR_BG = "data/raw/media/backgrounds/pgl-major.png"         # Major tab only: the official PGL artwork, one fixed file
+MAJOR_CREST = "data/raw/media/backgrounds/pgl-major-crest.png"  # Major tab crest: the gold lion shield only, one fixed file
 # The link-preview card (X, Discord, iMessage, Slack read og:image / twitter:image from the page head):
 # 1200 x 630, published as img/<hash>.png like any image, so a new card gets a new address no cache
 # holds. A preview needs an absolute address, so the site's canonical origin (www redirects to it).
@@ -1681,8 +1683,10 @@ def main(out_path):
         # each event logo's first saturated colour (tints the tournament art), from team_colors' decoder
         "evcolor": event_colors(ev_logos),
         "maptint": map_tints(assets["maps"]),
-        # the site background (data/raw/media/backgrounds/: a dark arena with teal fog)
-        "site": {"bg": imw.url(SITE_BG)} if os.path.exists(os.path.join(ROOT, SITE_BG)) else {},
+        # the site background (data/raw/media/backgrounds/: a dark arena with teal fog).
+        # major: one fixed PGL artwork, fetched only while the Major tab is open.
+        # crest: the gold lion beside the stage title, fetched when that tab renders
+        "site": {k: imw.url(p) for k, p in (("bg", SITE_BG), ("major", MAJOR_BG), ("crest", MAJOR_CREST)) if os.path.exists(os.path.join(ROOT, p))},
     }
     fonts = font_faces(imw)
     og = og_tags(imw.url(OG_CARD) if os.path.exists(os.path.join(ROOT, OG_CARD)) else None)

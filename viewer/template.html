@@ -1382,13 +1382,14 @@ td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
 .fx-nums > :last-child { text-align: right; }
 .fx-nums .lead { color: var(--text); font-weight: 700; }
 .fx-sc { font-size: .78rem; }
-.fav { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--r); background: transparent; color: var(--dim); cursor: pointer; font: inherit; font-size: var(--s-1); }
-.fav:hover { color: var(--text); background: var(--raise); }
-.fav:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.fav { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dim); cursor: pointer; font: inherit; font-size: var(--s-1); }
+.fav:hover { color: var(--amber); background: transparent; }
+.fav:hover .ico path, .fav.on .ico path { fill: currentColor; }
+.fav:focus-visible { outline: none; color: var(--amber); }
+.fav:focus-visible .ico path { fill: currentColor; }
 .fav .ico { width: 1.05rem; height: 1.05rem; }
 .fav.on { color: var(--amber); }
-.fav.on .ico path { fill: currentColor; }
-.fav.lab { padding: 0 .65rem; border: 1px solid var(--line2); }
+.fav.lab { padding: 0; border: 0; }
 .evtop { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 /* call history */
 .hlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
@@ -2243,6 +2244,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-event
     linear-gradient(180deg, rgba(6, 18, 26, .3) 0%, rgba(6, 18, 26, .45) 55%, rgba(6, 18, 26, .7) 100%),
     var(--site-bg, none) center / cover no-repeat,
     #06121A; }
+/* Major tab: the official PGL artwork fills the screen. The teal grid and scrim stay off
+   so the red field is the background. The image is requested only while this rule matches. */
+body[data-page="major"]::before { display: none; }
+body[data-page="major"]::after { background: var(--major-bg, none) center / cover no-repeat, #140306; }
+body[data-page="major"] header.top { background: rgba(10, 4, 5, .78); border-bottom-color: rgba(244, 214, 196, .1); }
+body[data-page="major"] .tabs a[aria-current="page"]::after,
+body[data-page="major"] .tabs a[aria-current]::after { background: #E5492E !important; }
+body[data-page="major"] .tabs a[aria-current="page"] .ico { color: #F0C2B4; }
 /* panels let the scene through faintly. No backdrop-filter on them: the panels scroll over the
    fixed background, so a backdrop blur had to be re-rendered for every panel on every scroll frame
    (the main cause of laggy scrolling); at 80% opacity the blur was barely visible anyway. */
@@ -4143,8 +4152,9 @@ a.mk-play:hover .n span { text-decoration: underline; }
   padding: .55rem .7rem; color: var(--text); background: #0F222B; border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
 .tteam th[data-tip]:nth-child(-n+3):hover::after, .tteam th[data-tip]:nth-child(-n+3):focus-visible::after { right: auto; left: 0; }
 /* ===== MAJOR ===== */
-/* The Major page (#major): event card + the day's matches, stage timeline, section tabs, then the stage's
-   Swiss rounds beside its chances, the playoffs, or the Pick'Em simulator. Hover = colour or underline only. */
+/* The Major page (#major, Stage 1–3, Playoffs): crest and stage title, stage switcher, the Pick'Em
+   flowchart, a summary of that bracket, then the same upcoming matches as Home. The red artwork
+   stays the page background. Hover = colour or underline only. */
 .mjpg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
 .mjpg .pg-hd { order: -1; }
 .mjpg > *, .mj-box > *, .mj-top > *, .mj-body > *, .mj-stage > *, .mj-pk > *, .mj-ovw > * { grid-area: auto; }   /* the home panels carry grid-area names */
@@ -4586,203 +4596,117 @@ button.mj-pt2:hover span { color: var(--acc); }
 .mj-ilk { display: flex; justify-content: space-between; gap: 1rem; }
 .mj-more { background: none; border: 0; padding: 0; font: inherit; color: var(--acc); cursor: pointer; }
 .mj-more:hover { text-decoration: underline; text-underline-offset: 2px; }
-/* Match intelligence: one shared ledger and a persistent decision instrument. */
-.mj-dlg { --mi-bg:#171b1e; --mi-ink:#eeeee9; --mi-dim:#a0a9ad; --mi-rule:#343c40; --mi-accent:#77d8ba; width:min(69rem,calc(100vw - 40px)); height:min(47rem,calc(100dvh - 40px)); max-height:calc(100dvh - 40px); border:1px solid #3c4549; border-radius:6px; background:var(--mi-bg); color:var(--mi-ink); font-variant-numeric:tabular-nums; }
-.mj-dlg .sdlg-h { padding:.8rem 1.7rem; flex:none; min-height:3.2rem; }
-.mi-masthead { font-size:.73rem; font-weight:800; letter-spacing:.08em; }
-.mi-masthead > span { margin-left:.45rem; color:var(--mi-dim); font-size:.62rem; letter-spacing:.13em; font-weight:500; }
+/* Match overview: one shared ledger and a persistent decision instrument. */
+/* Major matchup dialog — match public/img/matchuprefeerence.png */
+.mj-dlg { --mi-ink:#F6EDE4; --mi-dim:#B9A497; --mi-rule:rgba(255,190,170,.14); --mi-gold:#D1C0A6; --mi-red:#E5492E; --mi-green:#2FCB74; width:min(82rem,calc(100vw - 16px)); height:min(58rem,calc(100dvh - 16px)); max-height:calc(100dvh - 16px); border:1px solid rgba(255,200,180,.18); border-radius:14px; background:radial-gradient(80% 55% at 6% -8%, rgba(176,36,30,.42), transparent 55%), #100608; color:var(--mi-ink); font-variant-numeric:tabular-nums; box-shadow:0 34px 80px -30px rgba(0,0,0,.92); }
+.mj-dlg .sdlg-h { display:none; }
 .mj-dlg .sdlg-b { padding:0; display:flex; flex:1; overflow:hidden; min-height:0; }
-.mj-dlg .hbtn { color:var(--mi-dim); }
-.mj-dlg a,.mj-dlg a:hover,.mj-dlg summary:hover { text-decoration:none; }
-.mj-dlg :is(button,a,summary):focus-visible { outline:2px solid var(--mi-accent); outline-offset:4px; }
-.mj-dlg :is(a,button,summary) { transition:color 140ms ease; }
-.mi-workspace { display:flex; flex-direction:column; width:100%; min-height:0; }
-.mi-match { padding:.7rem 1.7rem 1.5rem; flex:none; }
-.mi-event { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; font-size:.7rem; color:var(--mi-dim); }
-.mi-event > span:first-child { color:var(--mi-ink); }
-.mi-event i { font-style:normal; padding:0 .35rem; opacity:.6; }
-.mi-matchup { display:flex; align-items:center; gap:1.3rem; margin-top:1.5rem; }
-.mi-identity { display:inline-flex; align-items:center; gap:.85rem; color:var(--mi-ink); font-size:1.85rem; letter-spacing:-.035em; font-weight:650; line-height:1.1; min-width:0; }
-.mi-identity:hover { color:#fff; }
-.mi-identity .logo { width:2.45rem; height:2.45rem; flex:none; }
-.mi-identity > span { min-width:0; overflow-wrap:anywhere; }
-.mi-identity { max-width:calc((100% - 5rem)/2); }
-.mi-versus { color:var(--mi-dim); font-family:Georgia,serif; font-size:.95rem; font-style:italic; }
-.mi-layout { display:grid; grid-template-columns:minmax(0,1fr) 17.5rem; min-height:0; flex:1; }
-.mi-evidence { overflow-y:auto; overscroll-behavior:contain; min-width:0; padding:0 1.7rem 1.5rem; scrollbar-width:thin; scrollbar-color:#41494d transparent; }
-.mi-evidence:focus { outline:none; }
-.mi-evidence:focus-visible { box-shadow:inset 2px 0 var(--mi-accent); }
-.mi-decision { display:flex; flex-direction:column; padding:.1rem 1.7rem 1.4rem 1.4rem; border-left:1px solid var(--mi-rule); min-width:0; overflow-y:auto; scrollbar-width:thin; }
-.mi-eyebrow { margin:0; color:var(--mi-dim); text-transform:uppercase; font-size:.6rem; letter-spacing:.12em; font-weight:600; }
-.mi-favored { margin:.65rem 0 .1rem; font-size:.9rem; font-weight:550; }
-.mi-quote { font-size:5.25rem; font-weight:500; letter-spacing:-.07em; line-height:1.15; }
-.mi-quote > span { font-size:2rem; letter-spacing:-.04em; color:var(--mi-dim); margin-left:.1rem; }
-.mi-counter { display:flex; justify-content:space-between; margin:.5rem 0 .7rem; font-size:.78rem; color:var(--mi-dim); }
-.mi-counter b { color:var(--mi-ink); font-weight:550; }
-.mi-instrument { display:block; width:100%; height:auto; margin-top:.9rem; overflow:visible; }
-.mi-axis { stroke:#525b60; stroke-width:1; fill:none; }
-.mi-interval { stroke:#707d82; stroke-width:5; stroke-linecap:butt; }
-.mi-pointer { stroke:var(--mi-accent); stroke-width:2; }
-.mi-instrument text { fill:var(--mi-dim); font-size:9px; }
-.mi-range { display:flex; justify-content:space-between; font-size:.68rem; gap:.5rem; color:var(--mi-dim); }
-.mi-range b { font-weight:500; color:var(--mi-ink); }
-.mi-uncertainty { margin:.4rem 0 0; font-size:.59rem; color:var(--mi-dim); }
-.mi-pick-area { margin-top:1.8rem; }
-.mi-pick-list { display:grid; margin:.65rem 0 0; gap:.15rem; }
-.mi-pick { display:flex; align-items:center; gap:.65rem; min-height:2.65rem; border:0; padding:.45rem 0; background:none; font:inherit; font-size:.82rem; text-align:left; color:var(--mi-ink); cursor:pointer; }
-.mi-pick-dot { width:.7rem; height:.7rem; border:1px solid #7d878c; border-radius:50%; flex:none; }
-.mi-pick .logo { width:1.2rem; height:1.2rem; }
-.mi-pick-mark { margin-left:auto; color:var(--mi-dim); }
-.mi-pick:hover { color:var(--mi-accent); }
-.mi-pick:hover .mi-pick-mark { color:var(--mi-accent); }
-.mi-pick[aria-pressed="true"] .mi-pick-dot { background:var(--mi-accent); border-color:var(--mi-accent); box-shadow:inset 0 0 0 2px var(--mi-bg); }
-.mi-pick[aria-pressed="true"] .mi-pick-mark { color:var(--mi-accent); }
-.mi-saved { font-size:.63rem; color:var(--mi-dim); margin:.65rem 0 0; min-height:1em; }
-.mi-locked { display:flex; justify-content:space-between; gap:.5rem; font-size:.82rem; }
-.mi-full { display:inline-flex; align-items:center; justify-content:space-between; gap:.6rem; color:var(--mi-ink); font-size:.72rem; margin-top:auto; padding-top:1.5rem; }
-.mi-full .ico { width:.85rem; height:.85rem; }
-.mi-full:hover { color:var(--mi-accent); }
-.mi-matrix { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.78rem; margin:0 0 1.4rem; }
-.mi-matrix th,.mi-matrix td { text-align:right; padding:.55rem 0; font-weight:500; }
-.mi-matrix th,.mi-matrix td,.mi-map-table th,.mi-map-table td { border:0; background:none; }
-.mi-matrix tr:hover,.mi-map-table tr:hover { background:none; }
-.mi-matrix thead th { color:var(--mi-dim); font-size:.62rem; padding:.1rem 0 .8rem; }
-.mi-matrix th:first-child { text-align:left; width:40%; font-weight:400; color:var(--mi-dim); }
-.mi-matrix thead th:first-child { text-transform:uppercase; letter-spacing:.12em; font-size:.6rem; }
-.mi-results { display:inline-flex; align-items:center; gap:.22rem; }
-.mi-result { font-size:.59rem; font-weight:650; display:inline-grid; place-items:center; width:1rem; height:1.1rem; color:#899398; }
-.mi-result.w { color:var(--mi-accent); }
-.mi-result.l { color:#c4a6a1; }
-.mi-disclosure { border-top:1px solid var(--mi-rule); }
-.mi-disclosure > summary { display:flex; width:100%; align-items:center; gap:.75rem; list-style:none; padding:1rem 0; color:var(--mi-ink); font-size:.8rem; font-weight:550; cursor:pointer; }
-.mi-disclosure > summary::-webkit-details-marker { display:none; }
-.mi-disclosure > summary small { font-size:.62rem; color:var(--mi-dim); font-weight:400; margin-left:auto; }
-.mi-disclosure > summary i { position:relative; width:.6rem; height:.6rem; margin-left:.3rem; flex:none; }
-.mi-disclosure > summary i::before,.mi-disclosure > summary i::after { position:absolute; content:''; background:var(--mi-dim); top:50%; left:0; width:.6rem; height:1px; }
-.mi-disclosure > summary i::after { transform:rotate(90deg); transition:transform 140ms ease; }
-.mi-disclosure[open] > summary i::after { transform:rotate(0deg); }
-.mi-disclosure > summary:hover { color:var(--mi-accent); }
-.mi-reveal { padding:0 0 1.1rem; }
-.mi-map-table { width:100%; border-collapse:collapse; table-layout:fixed; }
-.mi-map-table th { text-align:right; color:var(--mi-dim); font-size:.56rem; font-weight:400; padding:0 0 .65rem .6rem; }
-.mi-map-table th:first-child { text-align:left; width:39%; padding-left:0; }
-.mi-map-table th:last-child { width:26%; }
-.mi-map-table td { padding:.5rem 0 .5rem .6rem; text-align:right; vertical-align:middle; font-size:.73rem; }
-.mi-map-table td:first-child { padding-left:0; }
-.mi-map-name { display:flex; align-items:center; gap:.6rem; text-align:left; }
-.mi-map-image { width:2.3rem; height:2.1rem; background-position:center; background-size:cover; flex:none; filter:saturate(.65); }
-.mi-map-name > span:last-child { display:grid; gap:.2rem; }
-.mi-map-name b { font-size:.77rem; font-weight:550; }
-.mi-map-name small { font-size:.57rem; color:var(--mi-dim); line-height:1.35; }
-.mi-record { display:grid; gap:.18rem; }
-.mi-record b { font-weight:500; }
-.mi-record small { font-size:.58rem; color:var(--mi-dim); }
-.mi-map-odds { display:flex; justify-content:space-between; font-size:.67rem; gap:.35rem; }
-.mi-map-odds .edge { color:var(--mi-accent); }
-.mi-map-line { display:block; margin-top:.35rem; height:2px; background:#57636a; }
-.mi-map-line i { display:block; height:100%; background:var(--mi-accent); }
-.mi-map-na { font-size:.59rem; color:var(--mi-dim); }
-.mi-method { margin-top:.75rem; }
-.mi-method summary { display:flex; align-items:center; gap:.5rem; color:var(--mi-dim); font-size:.61rem; list-style:none; cursor:pointer; }
-.mi-method summary::before { content:'+'; }
-.mi-method[open] summary::before { content:'−'; }
-.mi-method summary::-webkit-details-marker { display:none; }
-.mi-method p,.mi-source,.mi-muted { color:var(--mi-dim); font-size:.68rem; line-height:1.55; margin:.6rem 0 0; }
-.mi-score-order { display:flex; justify-content:space-between; font-size:.66rem; color:var(--mi-dim); margin:0 0 .85rem; }
-.mi-score-grid { list-style:none; display:grid; grid-template-columns:repeat(var(--count),minmax(0,1fr)); gap:.6rem; margin:0; padding:0; }
-.mi-score-grid li { display:flex; flex-direction:column; gap:.5rem; text-align:center; font-size:.72rem; }
-.mi-score-grid li > b { font-weight:550; }
-.mi-score-column { height:3.5rem; display:flex; align-items:flex-end; justify-content:center; }
-.mi-score-column i { width:35%; min-width:.5rem; height:var(--height); background:#707d82; }
-.mi-score-grid li.a .mi-score-column i { background:var(--mi-accent); }
-.mi-score-grid small { color:var(--mi-dim); }
-.mi-series { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.4rem; }
-.mi-series-team h4,.mi-subhead { font-size:.72rem; font-weight:550; margin:0 0 .8rem; display:flex; align-items:center; gap:.45rem; }
-.mi-series-team .logo { width:1rem; height:1rem; }
-.mi-series-team ol,.mi-meetings { list-style:none; margin:0; padding:0; }
-.mi-series-team li { display:flex; align-items:center; gap:.4rem; min-height:2rem; font-size:.65rem; }
-.mi-series-team li time { color:var(--mi-dim); min-width:2.5rem; }
-.mi-series-team li > span:not(.mi-result) { display:flex; align-items:center; gap:.3rem; min-width:0; }
-.mi-series-team li b { margin-left:auto; white-space:nowrap; font-weight:500; }
-.mi-series-team li > small { color:var(--mi-dim); }
-.mi-subhead { margin:1.2rem 0 .7rem; color:var(--mi-dim); }
-.mi-meetings li { display:grid; grid-template-columns:3rem minmax(0,1fr) auto; gap:.5rem; align-items:center; min-height:2rem; font-size:.66rem; }
-.mi-meetings time,.mi-meetings li > span { color:var(--mi-dim); }
-.mi-meetings b { display:flex; align-items:center; gap:.35rem; font-weight:500; }
-.mi-meetings .logo { width:1rem; height:1rem; }
-.mi-rosters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
-.mi-rosters h4 { margin:0 0 .7rem; font-size:.75rem; font-weight:550; }
-.mi-rosters ul { list-style:none; margin:0; padding:0; }
-.mi-rosters li { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; min-height:2rem; font-size:.72rem; }
-.mi-rosters a { color:var(--mi-ink); }
-.mi-rosters small,.mi-rosters p { font-size:.62rem; color:var(--mi-dim); }
-.mi-rosters p { line-height:1.6; }
-.mi-cautions { color:#c4b49d; font-size:.68rem; line-height:1.6; }
-.mi-cautions .ico { width:.9rem; height:.9rem; vertical-align:middle; }
-.mi-reveal .mj-is h3 { display:none; }
-.mi-reveal .mj-dsk { border:0; padding:0 0 .9rem; color:var(--mi-dim); font-size:.7rem; }
-.mi-reveal .mj-dsk > span { display:none; }
-.mi-reveal .mj-imt { border:0; padding:.5rem 0; }
-.mi-reveal .mj-ir2 { min-height:1.7rem; font-size:.7rem; }
-.mi-reveal .mj-imn { font-size:.75rem; margin-bottom:.4rem; }
-.mi-reveal .mj-ir2.main b.up { color:var(--mi-accent); }
-.mi-reveal .mj-ir2.main b.dn { color:#c4a6a1; }
-.mi-reveal .mj-ir2.hd { font-size:.57rem; }
-@media(max-width:760px) {
-  .mj-dlg { width:calc(100vw - 16px); height:calc(100dvh - 24px); max-height:calc(100dvh - 24px); }
-  .mj-dlg .sdlg-h { padding:.6rem 1rem; min-height:2.7rem; }
-  .mi-masthead { font-size:.63rem; }
-  .mi-masthead > span { font-size:.5rem; }
-  .mi-match { padding:.4rem 1rem 1rem; }
-  .mi-event { display:grid; gap:.35rem; font-size:.58rem; }
-  .mi-event i { padding:0 .15rem; }
-  .mi-matchup { gap:.7rem; margin-top:1rem; }
-  .mi-identity { gap:.5rem; font-size:1.2rem; }
-  .mi-identity .logo { width:1.75rem; height:1.75rem; }
-  .mi-versus { font-size:.75rem; }
-  .mi-layout { display:flex; flex-direction:column; }
-  .mi-decision { flex:none; order:-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 1.2rem; padding:.8rem 1rem 1rem; border:0; background:#1c2226; overflow:visible; }
-  .mi-forecast { min-width:0; }
-  .mi-eyebrow { font-size:.5rem; }
-  .mi-favored { font-size:.7rem; margin-top:.4rem; }
-  .mi-quote { font-size:3.2rem; }
-  .mi-quote > span { font-size:1.25rem; }
-  .mi-counter { font-size:.64rem; margin:.3rem 0; }
-  .mi-instrument { margin-top:.4rem; height:2.2rem; }
-  .mi-range { font-size:.54rem; gap:.25rem; }
-  .mi-uncertainty { font-size:.5rem; line-height:1.4; }
-  .mi-pick-area { margin:0; }
-  .mi-pick { font-size:.7rem; gap:.45rem; min-height:2.7rem; }
-  .mi-pick .logo { width:1rem; height:1rem; }
-  .mi-saved { font-size:.55rem; line-height:1.5; margin-top:.5rem; }
-  .mi-full { grid-column:2; font-size:.58rem; padding-top:.4rem; margin-top:-.7rem; align-self:end; }
-  .mi-evidence { padding:1rem 1rem 1.5rem; flex:1; }
-  .mi-matrix { font-size:.7rem; margin-bottom:.9rem; }
-  .mi-matrix th:first-child { width:38%; }
-  .mi-matrix thead th { font-size:.56rem; }
-  .mi-matrix th,.mi-matrix td { padding:.4rem 0; }
-  .mi-results { gap:.1rem; }
-  .mi-result { width:.8rem; font-size:.5rem; }
-  .mi-disclosure > summary { font-size:.75rem; padding:.85rem 0; }
-  .mi-disclosure > summary small { font-size:.52rem; }
-  .mi-map-table th { font-size:.49rem; padding-left:.3rem; }
-  .mi-map-table td { padding:.5rem 0 .5rem .3rem; }
-  .mi-map-table th:first-child { width:40%; }
-  .mi-map-table th:last-child { width:25%; }
-  .mi-map-name { gap:.4rem; }
-  .mi-map-image { width:1.65rem; height:2rem; }
-  .mi-map-name b { font-size:.66rem; }
-  .mi-map-name small { font-size:.5rem; }
-  .mi-record { font-size:.65rem; }
-  .mi-record small { font-size:.5rem; }
-  .mi-map-odds { font-size:.58rem; }
-  .mi-series,.mi-rosters { grid-template-columns:minmax(0,1fr); }
-  .mi-meetings li { grid-template-columns:2.5rem minmax(0,1fr); font-size:.62rem; }
-  .mi-meetings b { grid-column:2; }
-  .mi-score-grid { gap:.3rem; }
-  .mi-score-grid li { font-size:.63rem; }
+.mj-dlg a { text-decoration:none; color:inherit; }
+.mj-dlg a:hover { color:#fff; }
+.mj-dlg :is(button,a):focus-visible { outline:2px solid var(--mi-red); outline-offset:3px; }
+.mi-workspace { display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; width:100%; height:100%; min-height:0; overflow:hidden; }
+.mi-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem 1.6rem 1rem; }
+.mi-top-l { display:flex; align-items:center; gap:1rem; min-width:0; }
+.mi-crest { width:3.4rem; height:3.4rem; object-fit:contain; flex:none; }
+.mi-top-meta { display:grid; gap:.28rem; min-width:0; }
+.mi-top-meta b { font-size:1.22rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--mi-gold); }
+.mi-top-meta span { font-size:.95rem; color:var(--mi-gold); letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+.mi-top-meta i { font-style:normal; opacity:.5; padding:0 .35rem; }
+.mi-top-r { display:flex; align-items:center; gap:1rem; flex:none; color:var(--mi-dim); font-size:1.05rem; }
+.mi-top-r .hbtn { color:var(--mi-dim); background:transparent; border:0; border-radius:0; width:2.1rem; height:2.1rem; }
+.mi-top-r .hbtn:hover { color:#fff; }
+.mi-hero { display:grid; gap:1rem; padding:0 1.6rem 1.15rem; }
+.mi-banner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:0; min-width:0; isolation:isolate; }
+.mi-side { position:relative; display:grid; grid-template-rows:1fr auto; gap:.75rem; min-width:0; min-height:10.4rem; padding:1.2rem 1.6rem 1rem; overflow:hidden; }
+.mi-side.a { background:linear-gradient(105deg, #D83628 0%, #A01F1A 38%, #5A1214 72%, #2A0A0C 100%); clip-path:polygon(0 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%); z-index:1; padding-right:2.5rem; }
+.mi-side.b { background:linear-gradient(255deg, #28C46A 0%, #159A52 38%, #0C5A34 72%, #0A2216 100%); clip-path:polygon(0 0, 100% 0, 100% 100%, 1.5rem 100%); margin-left:-1.5rem; padding-left:2.9rem; z-index:0; }
+.mi-side-top { display:flex; align-items:center; gap:1rem; min-width:0; }
+.mi-side.b .mi-side-top { flex-direction:row-reverse; }
+.mi-side-id { display:flex; align-items:center; gap:1rem; min-width:0; flex:1; }
+.mi-side.b .mi-side-id { flex-direction:row-reverse; text-align:right; }
+.mi-side-id .logo { width:5.8rem; height:5.8rem; flex:none; }
+.mi-side-id > span { display:grid; gap:.28rem; min-width:0; }
+.mi-side-id b { font-size:2.75rem; font-stretch:70%; font-style:italic; font-weight:800; text-transform:uppercase; line-height:.92; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-side-id small { color:rgba(246,237,228,.82); font-size:1rem; }
+.mi-chance { display:grid; justify-items:center; gap:.15rem; flex:none; }
+.mi-side.a .mi-chance { margin-left:auto; }
+.mi-side.b .mi-chance { margin-right:auto; }
+.mi-chance b { font-size:4rem; font-stretch:70%; font-weight:800; line-height:.9; font-variant-numeric:tabular-nums; }
+.mi-chance small { font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(246,237,228,.78); font-weight:700; }
+.mi-side.a .mi-chance b { color:#FF7A68; }
+.mi-side.b .mi-chance b { color:#6AFFB0; }
+.mi-slash { display:none; }
+.mi-side .mi-pick { justify-self:start; }
+.mi-side.b .mi-pick { justify-self:end; }
+.mi-pick { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-height:2.2rem; width:auto; padding:.35rem .95rem; border:1px solid rgba(255,255,255,.28); border-radius:4px; background:rgba(0,0,0,.28); color:rgba(255,255,255,.92); font:inherit; font-size:.84rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; cursor:pointer; }
+.mi-pick:hover:not(:disabled) { color:#fff; border-color:rgba(255,255,255,.7); background:rgba(255,255,255,.12); }
+.mi-pick[aria-pressed="true"] { color:#fff; border-color:#F0D9B4; background:rgba(209,192,166,.18); }
+.mi-pick[aria-pressed="true"]::before { content:"✓"; color:#F0D9B4; }
+.mi-pick:disabled { opacity:.55; cursor:default; }
+.mi-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:1.15rem; min-height:0; overflow:auto; padding:0 1.6rem 1.15rem; scrollbar-width:thin; align-items:stretch; }
+.mi-col { display:flex; flex-direction:column; gap:1.15rem; min-width:0; min-height:0; }
+.mi-card { display:flex; flex-direction:column; gap:1rem; flex:1 1 0; padding:1.2rem 1.3rem; border:1px solid var(--mi-rule); border-radius:12px; background:rgba(18,9,10,.78); min-height:0; }
+.mi-card h3 { margin:0; display:flex; align-items:center; gap:.55rem; font-size:1.18rem; font-stretch:72%; font-style:italic; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--mi-gold); }
+.mi-card h3 small { font-stretch:100%; font-style:normal; font-weight:500; letter-spacing:.02em; text-transform:none; color:var(--mi-dim); font-size:.92rem; margin-left:.15rem; }
+.mi-statgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; flex:1; align-content:center; }
+.mi-stat { display:grid; gap:.35rem; }
+.mi-stat span { color:var(--mi-dim); font-size:.92rem; text-transform:uppercase; letter-spacing:.06em; }
+.mi-stat b { font-size:2.35rem; font-stretch:72%; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+.mi-form { display:grid; gap:1rem; align-content:start; flex:1; }
+.mi-form-row { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.45rem .85rem; align-items:center; }
+.mi-form-row > .logo { width:2.15rem; height:2.15rem; grid-row:1 / span 2; align-self:center; }
+.mi-form-row > b { font-size:1.1rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-form-res { display:flex; flex-wrap:wrap; gap:.55rem; min-width:0; }
+.mi-form-res i { display:grid; justify-items:center; gap:.2rem; font-style:normal; min-width:2.55rem; background:none !important; box-shadow:none !important; border:0; border-radius:0; width:auto; height:auto; padding:0; }
+.mi-form-res i .logo { width:1.45rem; height:1.45rem; }
+.mi-form-res i em { font-style:normal; font-size:.78rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.mi-form-res i.W em { color:color-mix(in srgb, var(--win) 75%, #fff); }
+.mi-form-res i.L em { color:color-mix(in srgb, var(--loss) 80%, #fff); }
+.mi-h2h { display:grid; gap:.55rem; align-content:start; flex:1; min-height:0; overflow:hidden; max-height:8.5rem; }
+.mi-h2h-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.85rem; align-items:center; font-size:1.02rem; font-weight:400; }
+.mi-h2h-row small { color:var(--mi-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; }
+.mi-h2h-row .sc { font-weight:400; font-variant-numeric:tabular-nums; font-size:1.02rem; }
+.mi-muted { margin:0; color:var(--mi-dim); font-size:1rem; line-height:1.45; }
+.mi-maps { display:grid; gap:.55rem; align-content:start; min-height:0; }
+.mi-map { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; gap:.2rem .75rem; align-items:center; min-width:0; }
+.mi-map-image { width:3rem; height:2rem; border-radius:3px; background-position:center; background-size:cover; flex:none; filter:saturate(.8); grid-row:1 / -1; align-self:center; }
+.mi-map-meta { display:grid; gap:.08rem; min-width:0; grid-column:2; }
+.mi-map-meta b { font-size:.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-map-meta small { color:var(--mi-dim); font-size:.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-map-bars { grid-column:2; min-width:0; display:grid; gap:.28rem; }
+.mi-map-recs { display:flex; flex-wrap:wrap; gap:.35rem .85rem; font-size:.74rem; color:var(--mi-dim); }
+.mi-map-recs b { color:var(--mi-ink); font-weight:700; }
+.mi-map-split { display:grid; grid-template-columns:2.4rem minmax(0,1fr) 2.4rem; align-items:center; gap:.35rem; font-size:.78rem; font-weight:700; color:var(--mi-dim); }
+.mi-map-split i { display:block; height:.38rem; border-radius:0; background:rgba(255,255,255,.08); overflow:hidden; min-width:0; }
+.mi-map-split i > b { display:grid; grid-template-columns:var(--pa,50%) minmax(0,1fr); height:100%; width:100%; }
+.mi-map-split i > b::before { content:""; background:var(--mi-red); }
+.mi-map-split i > b::after { content:""; background:var(--mi-green); }
+.mi-card:has(.mi-maps), .mi-card:has(.mi-scores) { flex:0 0 auto; overflow:visible; min-height:0; }
+.mi-card:has(.mi-scores) { margin-top:auto; }
+.mi-scores { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.2rem,1fr)); gap:.65rem; align-content:center; flex:1; }
+.mi-score { display:grid; justify-items:center; gap:.35rem; padding:1rem .4rem; border:1px solid var(--mi-rule); border-radius:10px; background:rgba(8,4,5,.45); min-height:4.6rem; align-content:center; }
+.mi-score b { font-size:1.35rem; font-weight:800; }
+.mi-score small { color:var(--mi-dim); font-size:.98rem; }
+.mi-score.on { border-color:var(--mi-red); }
+.mi-score.on b { color:#fff; }
+.mi-score.on small { color:#FF8A7A; }
+.mi-foot { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.05rem 1.6rem 1.25rem; border-top:1px solid var(--mi-rule); color:var(--mi-dim); font-size:1rem; }
+.mi-foot .mi-full { color:var(--mi-gold); font-weight:700; white-space:nowrap; font-size:1.05rem; }
+.mi-foot .mi-full:hover { color:#fff; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:900px) {
+  .mj-dlg { width:calc(100vw - 10px); height:calc(100dvh - 12px); max-height:calc(100dvh - 12px); }
+  .mi-banner { grid-template-columns:minmax(0,1fr); gap:.55rem; }
+  .mi-side.a, .mi-side.b { clip-path:none; margin:0; padding:1.1rem 1.2rem; }
+  .mi-side.b .mi-side-top, .mi-side.b .mi-side-id { flex-direction:row; text-align:left; }
+  .mi-side.a .mi-chance, .mi-side.b .mi-chance { margin:0 0 0 auto; }
+  .mi-side .mi-pick, .mi-side.b .mi-pick { justify-self:start; }
+  .mi-body { grid-template-columns:minmax(0,1fr); }
+  .mi-statgrid { grid-template-columns:minmax(0,1fr); }
+  .mi-map { grid-template-columns:auto minmax(0,1fr); }
+  .mi-map-bars { grid-column:2; }
+  .mi-foot { flex-wrap:wrap; }
 }
-@media(prefers-reduced-motion:reduce) { .mj-dlg * { transition:none !important; } }
+@media (prefers-reduced-motion:reduce) { .mj-dlg * { transition:none !important; } }
 
 /* the panel's full chances table: beside the bracket, Difficulty and 3-1/3-2 make way (both are in the matchup view) */
 .mj-info .mj-tb td, .mj-info .mj-tb th { padding-left: .3rem; padding-right: .3rem; }
@@ -4811,6 +4735,166 @@ button.mj-pt2:hover span { color: var(--acc); }
   .mj-po2 .mj-c { display: grid; }
   .mj-pcg { min-height: 0; gap: .5rem; }
   .mj-pch .mj-cc { display: none; }
+}
+/* Stage shell: the reference layout around the existing flowchart. Cards are dark so the red
+   artwork stays visible in the gutters. The flowchart's own colours follow this scope. */
+.mj-shell { --bg: #12080a; --panel: rgba(20, 8, 9, .72); --raise: rgba(66, 22, 24, .6); --line: rgba(255, 206, 186, .13); --line2: rgba(255, 206, 186, .24); --text: #F6EDE4; --dim: #C9B6AA; position: relative; display: grid; gap: 1.15rem; min-width: 0; }
+.mj-shell::before, .mj-shell::after { content: ""; position: absolute; top: .4rem; width: .8rem; height: .8rem; pointer-events: none; opacity: .55;
+  background: linear-gradient(#E8D5C4, #E8D5C4) center / 100% 1px no-repeat, linear-gradient(#E8D5C4, #E8D5C4) center / 1px 100% no-repeat; }
+.mj-shell::before { left: -1.6rem; }
+.mj-shell::after { right: -1.6rem; }
+.mj-stagehead { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2rem; min-width: 0; }
+.mj-stageid { display: flex; align-items: center; gap: 1.1rem 1.6rem; min-width: 0; padding-left: 1.6rem; }
+.mj-stagecrest { width: auto; height: 7.2rem; max-width: none; object-fit: contain; flex: none; opacity: .92; }
+.mj-stagetitle { display: grid; gap: .5rem; min-width: 0; }
+.mj-stageid h1 { margin: 0; font-family: var(--face); font-stretch: 75%; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: .82; font-size: clamp(3.1rem, 6.4vw, 6rem); color: #D1C0A6; }
+.mj-kicker { margin: 0; font-size: .95rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: #D1C0A6; }
+.mj-tslash { align-self: center; width: 1px; height: 4.2rem; margin-left: .2rem; background: #E5492E; transform: rotate(32deg); flex: none; }
+.mj-stabs { display: flex; align-items: stretch; flex: none; gap: .3rem; padding-inline: .55rem; }
+.mj-stabs a { position: relative; display: flex; align-items: center; justify-content: center; min-width: 7.6rem; padding: .78rem 1.5rem .72rem; color: #C9B8A8; font-weight: 600; font-size: .98rem; white-space: nowrap;
+  transform: skewX(-20deg); background: rgba(10, 5, 6, .62); border: 1px solid rgba(244, 214, 196, .2); }
+.mj-stabs a > span { display: block; transform: skewX(20deg); }
+.mj-stabs a:hover { color: #fff; }
+.mj-stabs a[aria-current="page"] { color: #FFF4EC; border-color: #E5492E; background: linear-gradient(180deg, #B8321F, #6E160F); }
+.mj-desk { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: .85rem; align-items: stretch; min-width: 0; }
+.mj-shell .mj-pickcard { min-height: 51rem; }
+.mj-pickcard, .mj-yours, .mj-up { min-width: 0; border: 1px solid rgba(255, 200, 180, .17); border-radius: 10px;
+  background: radial-gradient(120% 70% at 0% 0%, rgba(150, 36, 28, .28), transparent 60%), linear-gradient(180deg, rgba(52, 16, 18, .82), rgba(22, 8, 10, .9) 45%, rgba(14, 6, 7, .93));
+  box-shadow: inset 0 1px 0 rgba(255, 224, 206, .09), 0 26px 50px -22px rgba(0, 0, 0, .75); }
+.mj-pickcard { padding: 1rem 1rem 1.05rem; display: grid; gap: .75rem; }
+.mj-ph, .mj-yh { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem 1.2rem; }
+.mj-ph h2, .mj-yh h2, .mj-up h2, .mj-yo h3, .mj-yw h3 { font-stretch: 75%; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #F4E6D0; }
+.mj-ph h2 { font-size: 3.25rem; line-height: .95; }
+.mj-ph p, .mj-pmeta { margin: .28rem 0 0; color: #C9B6AA; font-size: .84rem; }
+.mj-pmeta { margin: 0; text-align: right; white-space: nowrap; }
+.mj-shell .mj-pe, .mj-shell .mj-pe > *, .mj-shell .mj-stage, .mj-shell .evs { background: transparent; }
+.mj-shell .mj-pe > .evs { padding: 0; gap: .65rem; }
+.mj-shell .mj-pb > .ho-h > svg, .mj-shell .mj-pb > .ho-h > .ico, .mj-shell .mj-pb > .ho-h h2 { display: none; }
+.mj-shell .mj-pb > .ho-h { padding: 0; min-height: 0; }
+.mj-shell .mj-sx:not(.mj-po2) { grid-template-columns: repeat(5, minmax(8.2rem, 1fr)); column-gap: .65rem; }
+.mj-shell .mj-po2 { column-gap: 1.1rem; min-height: 40rem; }
+.mj-shell .mj-pcg { min-height: 34rem; }
+.mj-shell .mj-sx { width: 86%; margin-inline: auto; }
+.mj-shell .mj-x { height: 3.8rem; min-height: 3.8rem; }
+.mj-shell .mj-xt .logo { width: 2.45rem; height: 2.45rem; }
+.mj-shell .mj-xn, .mj-shell .mj-pt2 > span, .mj-shell .mj-pcb > b { display: none; }
+.mj-shell .mj-pt2 { min-height: 3rem; }
+.mj-shell .mj-pt2 .logo { width: 2rem; height: 2rem; }
+.mj-shell .mj-x[role="button"], .mj-shell .mj-pm[role="button"] { transition: background-color 140ms ease; }
+.mj-shell .mj-x[role="button"]:hover, .mj-shell .mj-pm[role="button"]:hover { background-color: rgba(255, 190, 155, .09); }
+.mj-shell .logo { transition: filter 140ms ease, opacity 140ms ease; }
+.mj-shell .logo:hover, .mj-shell a:hover > .logo { filter: brightness(1.3); opacity: 1; }
+.mj-shell .mj-x[role="button"]:hover .logo, .mj-shell .mj-pm[role="button"]:hover .logo { opacity: 1; filter: none; }
+.mj-shell .mj-x[role="button"] .logo:hover, .mj-shell .mj-pm[role="button"] .logo:hover { filter: brightness(1.3); }
+.mj-shell .mj-xt { gap: .05rem; padding-block: .1rem; }
+.mj-shell .mj-flow { margin: 0; line-height: 1.2; }
+.mj-shell .mj-pe > .evs { gap: .25rem; }
+.mj-pickcard { position: relative; align-content: start; gap: .3rem; }
+.mj-shell { gap: .75rem; }
+.mj-stagecrest { height: 5.5rem; }
+.mj-shell .mj-pb > .ho-h { margin: 0; padding: 0; }
+.mj-shell .mj-ha { position: absolute; top: 3rem; right: 1rem; }
+.mj-stagetitle h1 { font-size: 5rem; }
+.mj-shell .mj-c { gap: .3rem; }
+.mj-ug.ho-cards { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; max-height: none; width: 100%; }
+.mj-ug .ho-fx { min-width: 0; width: auto; }
+.mj-ug .ho-fx:nth-child(n+5) { display: none; }
+@media (min-width: 1101px) and (max-height: 950px) {
+  .mj-stagecrest { height: 4rem; }
+  .mj-stagetitle h1 { font-size: 3.5rem; }
+  .mj-shell .mj-x { height: 3.5rem; min-height: 3.5rem; }
+  .mj-shell .mj-rs { height: 3.5rem; min-height: 3.5rem; }
+  .mj-shell .mj-xt .logo { width: 2.1rem; height: 2.1rem; }
+  .mj-shell .mj-xn { font-size: .65rem; }
+  .mj-watch { padding-block: .3rem; }
+  .mj-yours { gap: .5rem; }
+  .mj-shell .mj-pickcard { min-height: 51rem; }
+  .mj-shell .mj-po2 { min-height: 40rem; }
+  .mj-shell .mj-pcg { min-height: 34rem; }
+}
+@media (max-width: 1100px) {
+  .mj-shell .mj-pickcard, .mj-shell .mj-po2, .mj-shell .mj-pcg { min-height: 0; }
+  .mj-ug.ho-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj-ug .ho-fx:nth-child(n+3) { display: none; }
+  .mj-shell .mj-pb > .ho-h { margin-top: 0; padding-left: 0; }
+  .mj-shell .mj-ha { position: static; }
+}
+@media (max-width: 600px) {
+  .mj-ug.ho-cards { grid-template-columns: minmax(0, 1fr); }
+  .mj-ug .ho-fx:nth-child(n+2) { display: none; }
+}
+.mj-shell .mj-rs { flex-wrap: nowrap; height: 3.8rem; min-height: 3.8rem; align-items: center; box-sizing: border-box; }
+@media (min-width: 1101px) and (max-height: 950px) { .mj-shell .mj-rs { height: 3.5rem; min-height: 3.5rem; } }
+.mj-rt:hover .logo, a.mj-ypi:hover .logo { opacity: .7; }
+.mj-rt:focus-visible, a.mj-ypi:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.mj-shell .mj-gb, .mj-shell .mj-pm, .mj-shell .mj-pcb { background: rgba(14, 6, 7, .62); border-color: rgba(255, 200, 180, .14); }
+.mj-shell .mj-gb h4, .mj-shell .mj-rr h4 { background: rgba(42, 14, 16, .55); }
+.mj-shell .mj-pcb { border-color: rgba(74, 170, 110, .35); background: rgba(18, 40, 28, .35); }
+.mj-shell .mj-poc h4 { color: #E8D5C4; }
+.mj-pbody { min-width: 0; overflow-x: auto; }
+.mj-yours { padding: .95rem 1rem 1rem; display: flex; flex-direction: column; gap: .85rem; }
+.mj-yours > .mj-yw { margin-top: auto; }
+.mj-yh h2 { font-size: 1.85rem; line-height: .95; }
+.mj-yclear { background: none; border: 0; padding: 0; margin-top: .15rem; color: #C9B6AA; font: inherit; font-size: .82rem; cursor: pointer; }
+.mj-yclear:hover { color: #fff; }
+.mj-yclear:disabled { opacity: .4; cursor: default; }
+.mj-yp { display: grid; gap: .7rem; }
+.mj-ypg { display: grid; grid-template-columns: minmax(7.2rem, max-content) minmax(0, 1fr); gap: .45rem .7rem; align-items: center; min-width: 0; }
+.mj-ypl { font-size: 1.05rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #E8D5C4; white-space: nowrap; }
+.mj-ypv { display: flex; flex-wrap: wrap; gap: .4rem .5rem; min-width: 0; align-items: center; }
+.mj-ypv.mj-advance-slots { display: grid; grid-template-columns: repeat(3, max-content); gap: .4rem .5rem; justify-content: start; }
+.mj-ypi { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; font-size: 1rem; font-weight: 600; }
+.mj-ypi b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-ypi .logo { width: 1.7rem; height: 1.7rem; }
+.mj-ypi.dim { color: #8C7B72; font-weight: 500; }
+.mj-logos .mj-ypi { gap: .2rem; }
+.mj-logos .logo { width: 2.05rem; height: 2.05rem; }
+.mj-yo, .mj-yw { display: grid; gap: .45rem; padding-top: .75rem; border-top: 1px solid rgba(244, 214, 196, .12); }
+.mj-yo h3 { font-size: 1.85rem; line-height: .95; letter-spacing: .04em; display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .5rem; }
+.mj-yw h3 { font-size: .78rem; letter-spacing: .08em; display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .5rem; }
+.mj-yw h3 small { font-stretch: 100%; font-style: normal; font-weight: 500; letter-spacing: .02em; text-transform: none; color: #C9B6AA; }
+.mj-yi { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 1px solid currentColor; border-radius: 50%; font-style: normal; font-stretch: 100%; font-weight: 700; font-size: .7rem; letter-spacing: 0; color: #C9B6AA; align-self: center; }
+.mj-yo .mj-ynote { font-size: .95rem; }
+.mj-ol { margin: 0; display: grid; gap: .35rem; }
+.mj-ol div { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+.mj-ol dt { color: #C9B6AA; font-size: .84rem; }
+.mj-ol dd { margin: 0; font-stretch: 75%; font-weight: 800; font-size: 1.35rem; font-variant-numeric: tabular-nums; color: #F6EDE4; }
+.mj-ynote { margin: 0; color: #C9B6AA; font-size: .82rem; line-height: 1.45; }
+.mj-ywlist { display: grid; gap: .35rem; }
+.mj-watch { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; padding: .55rem .65rem; background: rgba(10, 4, 5, .55); border: 1px solid rgba(255, 200, 180, .12); border-radius: 8px; color: inherit; text-decoration: none; }
+a.mj-watch { cursor: pointer; }
+a.mj-watch:hover b { color: #fff; }
+a.mj-watch:hover > span:first-of-type b { text-decoration: underline; text-underline-offset: 3px; }
+.mj-watch .logo { width: 1.85rem; height: 1.85rem; }
+.mj-watch b { display: block; font-size: .88rem; }
+.mj-watch small { color: #C9B6AA; font-size: .72rem; }
+.mj-watch > span:last-child { text-align: right; }
+.mj-watch > span:last-child b { font-stretch: 75%; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.mj-up { display: grid; gap: .75rem; padding: .85rem 1rem 1rem; }
+.mj-uh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.mj-up h2 { display: flex; align-items: center; gap: .55rem; font-size: 1.2rem; }
+.mj-slash { display: inline-block; width: .7rem; height: .16rem; background: #E5492E; transform: rotate(-32deg); flex: none; }
+.mj-up h2 span { color: #C9B6AA; font-weight: 700; }
+.mj-uh a { color: #E8D5C4; font-size: .88rem; white-space: nowrap; }
+.mj-uh a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.mj-ug .ho-fx, .mj-ug .ho-fx:hover { background: rgba(14, 6, 7, .6); border-color: rgba(255, 200, 180, .13); }
+.mj-ug .ho-fxl b { transition: color 140ms ease; }
+.mj-ug .ho-fx:hover .ho-fxl b, .mj-ug .ho-fx:focus-within .ho-fxl b { color: #FFAB83; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) {
+  .mj-desk { grid-template-columns: minmax(0, 1fr); }
+  .mj-stagehead { flex-direction: column; align-items: stretch; }
+  .mj-stabs { overflow-x: auto; }
+  .mj-pmeta { text-align: left; white-space: normal; }
+}
+@media (max-width: 760px) {
+  .mj-shell .mj-sx:not(.mj-po2) { grid-template-columns: minmax(0, 1fr); }
+  .mj-stageid { padding-left: 0; gap: .9rem; }
+  .mj-stagecrest { height: 5.4rem; }
+  .mj-kicker { font-size: .72rem; letter-spacing: .14em; }
+  .mj-tslash { display: none; }
+  .mj-stabs { width: 100%; gap: .2rem; padding-inline: .35rem; }
+  .mj-shell::before, .mj-shell::after { display: none; }
+  .mj-stabs a { flex: 1; min-width: 0; padding: .7rem .3rem .62rem; font-size: .84rem; }
 }
 /* ===== end MAJOR ===== */
 </style>
@@ -6510,8 +6594,8 @@ function hoNav(next) {
 function hoComingOrPlayed(up, done, e, all) {
   return up.length || !done.length ? hoComing(up, `Coming up at ${shortEv(e.name)}`, all) : hoComing(done, `Played at ${shortEv(e.name)}`, all, true);
 }
-function hoComing(next, title = "Coming up", all = "#events", fin = false) {
-  const card = m => {
+// one coming (or played) match as Home's card: both logos, names, time, the split win bar and both percents
+function hoFxCard(m, fin = false) {
     const e = EV_BY[m.ev], bo = [1, 3, 5].includes(m.bo) ? m.bo : 3, pred = m.pred ? decode(m.pred) : null;
     let bar = `<span class="ho-fxbar none" aria-hidden="true"></span>`, na = "", nb = "";
     if (pred) {
@@ -6525,7 +6609,9 @@ function hoComing(next, title = "Coming up", all = "#events", fin = false) {
       ${bar}
       <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(fin ? m.stage || shortEv(e.name) : shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span>${nb || "<span></span>"}</span>
     </article>`;
-  };
+}
+function hoComing(next, title = "Coming up", all = "#events", fin = false) {
+  const card = m => hoFxCard(m, fin);
   return `<section class="ho-cu ho-p" aria-labelledby="hoCuT">
     <header class="ho-h${title.length > 12 ? " long" : ""}">${HI.clock}<div><h2 id="hoCuT">${esc(title)}</h2></div><a class="ho-all" href="${all}">View all${HI.arrow}</a>
       <div class="ho-pg" role="group" aria-label="Scroll the matches"><button type="button" data-cupg="-1" aria-label="Earlier matches" disabled>${HI.prev}</button><button type="button" data-cupg="1" aria-label="Later matches">${HI.next}</button></div></header>
@@ -10796,18 +10882,22 @@ function mjCurrent(stages, e) {
    index. Each reader -> the file, null (not in the index, or it failed) or undefined (on its way). */
 const mjKey = k => k === "playoffs" ? k : k.replace(/^stage(\d)$/, "stage-$1");
 const mjIx = e => (((DATA.major || {}).e) || []).find(x => x.s === e.slug) || null;
-function mjFile(url) {
+// quiet: a warm-up fetch that redraws only if a view asked for the file before it arrived
+function mjFile(url, quiet) {
   if (url in MJ.got) return MJ.got[url];
+  if (!quiet) (MJ.ask || (MJ.ask = {}))[url] = 1;
   if (!MJ.wait[url]) MJ.wait[url] = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     MJ.got[url] = j && typeof j === "object" ? j : null; delete MJ.wait[url];
-    if (/^#major(\.|$)/.test(location.hash)) rerender();
+    const asked = MJ.ask && MJ.ask[url];
+    if (MJ.ask) delete MJ.ask[url];
+    if (asked && /^#major(\.|$)/.test(location.hash)) rerender();
   });
   return undefined;
 }
-function mjStageFile(e, stage) {
+function mjStageFile(e, stage, quiet) {
   const ix = mjIx(e), k = mjKey(stage);
   if (!ix || !DATA.major.v || !(ix.k || []).some(x => x[0] === k)) return null;
-  return mjFile(`major/${DATA.major.v}/${e.slug}.${k}.json`);
+  return mjFile(`major/${DATA.major.v}/${e.slug}.${k}.json`, quiet);
 }
 function mjEventFile(e) {
   const ix = mjIx(e);
@@ -11558,13 +11648,13 @@ function mjbX(md, x, sel) {
   const lv = real && !real.fin && (real.w1 || real.w2 || (real.maps || []).length) ? " live" : "";
   return `<div class="mj-x${x.lock ? " real" : ""}${lv}${sel === x.key ? " sel" : ""}" data-mjx="${esc(x.key)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(`Review ${x.a || "To be decided"} versus ${x.b || "To be decided"}${done ? `, played ${sc}` : ", then choose the winner"}`)}">${side(x.a, x.hi, x.b)}<span class="mj-xv">${sc}</span>${side(x.b, x.lo, x.a)}</div>`;
 }
-const mjbSlot = t => t ? `<span class="mj-rt" title="${esc(t)}">${logo(t)}<span class="mj-xn">${esc(shortName(t))}</span></span>` : `<span class="mj-rt ph" title="To be decided">${MJ_Q}</span>`;
+const mjbSlot = t => t ? `<a class="mj-rt" href="#t-${esc(teamSlug(t))}" title="${esc(t)}" aria-label="${esc(t)} team profile">${logo(t)}</a>` : `<span class="mj-rt ph" title="To be decided">${MJ_Q}</span>`;
 function mjbCol(e, md, ci, sel, on) {
   const r = ci + 1, R = md.run.rounds[ci], open = R && R.paired && R.ms.some(x => x.win == null && x.a && x.b);
   const has = Object.keys(mjbGet(e, md.k)).some(q => +q.split("|")[0] >= r);
   const groups = MJ_COLS[ci].map(([rec, kind, rec2]) => {
     if (kind) {   // finished records: team slots
-      const row = rc => `<div class="mj-rr" data-mjid="${rc}"><h4><span class="mj-rec">${rc}</span><small>${kind === "up" ? "Advance" : "Out"}</small></h4><div class="mj-rs">${Array.from({ length: MJ_SIZE[rc] }, (_, i) => mjbSlot((md.fin[rc] || [])[i])).join("")}</div></div>`;
+      const row = rc => `<div class="mj-rr" data-mjid="${rc}"><h4><span class="mj-rec">${rc}</span><small>${kind === "up" ? "Advance" : "Eliminated"}</small></h4><div class="mj-rs">${Array.from({ length: MJ_SIZE[rc] }, (_, i) => mjbSlot((md.fin[rc] || [])[i])).join("")}</div></div>`;
       return `<div class="mj-rb ${kind}">${row(rec)}${rec2 ? row(rec2) : ""}</div>`;
     }
     const xs = R && R.paired ? R.ms.filter(x => x.rec === rec) : [];
@@ -11599,7 +11689,7 @@ function mjbStage(e, st) {
   const sw = `<div class="mj-rsw" role="group" aria-label="Round"><button type="button" class="mj-btn" data-mjcol="-1" aria-label="Previous round"${on ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>Round ${on + 1}</b><small>${MJ_COLNAME[on]}</small></span><button type="button" class="mj-btn" data-mjcol="1" aria-label="Next round"${on < 4 ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
   const cols = MJ_COLS.map((_, i) => mjbCol(e, md, i, sel, i === on)).join("");
   const chosen = md.run.rounds.reduce((n, R) => n + R.ms.filter(x => !x.lock && x.win != null).length, 0);
-  const body = `<p class="mj-flow"><span><b>Open a matchup.</b> Review both teams, choose a winner, then move to the next.</span><span>${chosen ? `${chosen} ${chosen === 1 ? "pick" : "picks"} saved` : "Ready for your first pick"}</span></p>${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
+  const body = `<p class="mj-flow"><span></span><span>${chosen} ${chosen === 1 ? "pick" : "picks"} saved</span></p>${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
   MJ.shown = sel;
   requestAnimationFrame(mjbAfter);
   return `<div class="mj-pe" data-mjk="${k}">${evSec(MJ_I.swiss, "Pick'Em predictor", `Stage ${st.n}`, body, "mj-pb", lead + acts)}</div>`;
@@ -11610,69 +11700,120 @@ function mjbStage(e, st) {
 function mjInfoHtml(e, k, key) {
   MJ.iw = false;
   const md = MJ.mdl[`${e.slug}|${k}`], x = key && md && md.byKey[key];
-  if (!x || !x.a || !x.b) return `<div class="mj-in"><p class="mj-note">Teams are not set yet. Complete the earlier round or previous stage to see this matchup.</p></div>`;
+  if (!x || !x.a || !x.b) return `<div class="mi-workspace"><p class="mi-muted" style="padding:1.2rem">Teams are not set yet. Complete the earlier round or previous stage to see this matchup.</p></div>`;
   const real = x.fx && x.fx.m, mm = real && MATCH[real.id];
   const A = real && (real.t1 === x.b) ? x.b : x.a, B = A === x.a ? x.b : x.a;   // the published call's order
   const sf = k === "playoffs" ? md.pf : md.sf, bo = x.bo;
   let pred = mm && mm.pred ? decode(mm.pred) : null;
   if (!pred) { pred = matchupPred(e, A, B); if (pred === undefined) MJ.iw = true; }
-  let p = mjbProb(e, sf, A, B, bo, real), src = real && real.p != null && real.bo === bo ? "the match's published call" : "the event's matchup grid";
+  let p = mjbProb(e, sf, A, B, bo, real);
   if (p === undefined) { MJ.iw = true; p = null; }
-  const when = real && real.when ? `${wday(localDay(real.when) || real.day)} ${fmtDay(localDay(real.when) || real.day)} ${clock(real.when)}` : "";
+  const ld = real && (localDay(real.when) || real.day);
+  const when = real && real.when ? `${wday(ld)} ${fmtDay(ld)} · ${clock(real.when)}` : ld ? `${wday(ld)} ${fmtDay(ld)}` : "";
   const sc = x.lock && real ? (A === real.t1 ? [real.w1, real.w2] : [real.w2, real.w1]) : null;
-  const state = sc ? `Played ${sc[0]}-${sc[1]}` : real && !real.fin && (real.w1 || real.w2) ? "Live" : real ? (when || "Drawn, time to be set") : "Projected pairing";
-  const where = k === "playoffs" ? x.r : `Round ${x.r} · ${x.rec} pool`;
+  const stageLab = k === "playoffs" ? "Playoffs" : `Stage ${String(k).replace(/\D/g, "").padStart(2, "0") || "01"}`;
+  const roundLab = k === "playoffs" ? (x.r || "Playoffs") : `Round ${x.r}`;
   const wn = k === "playoffs" ? x.win : x.win != null ? md.names[x.win] : null;
   const pp = p == null ? null : displayPercent([p, 1 - p], 0);
   const band = pred && pFor(pred, bo).band;
+  const validBand = band && band.length === 2 && band.every(Number.isFinite);
+  const conf = validBand ? Math.round(Math.min(99, Math.max(1, (1 - (band[1] - band[0])) * 100))) : null;
   const [ca, cb] = pairColors(A, B);
-  const identity = t => `<a class="mi-identity" href="#t-${esc((T[t] || {}).slug || "")}">${logo(t, "lg")}<span>${esc(shortName(t))}</span></a>`;
-  const disclosure = (id, title, hint, content, open = false) => `<details class="mi-disclosure" id="mi-${id}"${open ? " open" : ""}><summary><span>${title}</span><small>${hint}</small><i aria-hidden="true"></i></summary><div class="mi-reveal">${content}</div></details>`;
-  const maps = mjInfoMaps(pred, A, B, bo);
+  const crest = (IMG.site && IMG.site.crest) || (IMG.events || {})[e.slug];
   const h = h2hOf(A, B);
   if (h === undefined) MJ.iw = true;
-  const wins = t => h ? h.filter(r => r.winner === t).length : null;
   const recent = t => {
-    const rs = formRows(t).slice(0, 5);
-    return rs.map(r => `<span class="mi-result ${r.won ? "w" : "l"}" title="${esc(`${r.won ? "Won" : "Lost"} ${r.score || ""} vs ${r.opp}, ${fmtDay(r.date)}${r.event ? ` · ${r.event}` : ""}${r.bt ? " · Lower-tier context" : ""}`)}">${r.won ? "W" : "L"}</span>`).join("") || `<span class="mi-muted">—</span>`;
+    const rs = formRows(t).slice(0, 5).reverse();
+    if (!rs.length) return `<span class="mi-muted">—</span>`;
+    return `<span class="mi-form-res" role="list" aria-label="${esc(`Last ${rs.length} series, oldest first`)}">${rs.map(x => {
+      const sc = x.score || (x.won ? "W" : "L");
+      return `<i class="${x.won ? "W" : "L"}" role="listitem" title="${esc(`${x.won ? "Won" : "Lost"} ${sc} vs ${x.opp}, ${fmtDay(x.date)}${x.event ? ` · ${x.event}` : ""}`)}">${logo(x.opp, "xs")}<em>${esc(sc)}</em></i>`;
+    }).join("")}</span>`;
   };
-  const metric = (label, a, b) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
-  const comparison = `<table class="mi-matrix"><caption class="sr-only">Team comparison</caption><thead><tr><th scope="col">Evidence</th><th scope="col">${esc(shortName(A))}</th><th scope="col">${esc(shortName(B))}</th></tr></thead><tbody>
-    ${metric("World ranking", (T[A] || {}).rank ? `#${T[A].rank}` : "—", (T[B] || {}).rank ? `#${T[B].rank}` : "—")}
-    ${metric("Elo rating", (T[A] || {}).elo || "—", (T[B] || {}).elo || "—")}
-    ${metric("Last five series", `<span class="mi-results">${recent(A)}</span>`, `<span class="mi-results">${recent(B)}</span>`)}
-    ${metric("Head-to-head wins", h ? wins(A) : "—", h ? wins(B) : "—")}</tbody></table>`;
-  const meetingScore = r => { const m = /^(\d+)-(\d+)$/.exec(r.score || ""); return m ? `Won ${Math.max(+m[1], +m[2])}?${Math.min(+m[1], +m[2])}` : "Won"; };
-  const meetings = h && h.length ? `<ol class="mi-meetings">${h.slice(0, 3).map(r => `<li><time>${esc(fmtDay(r.date))}</time><span>${esc(r.event ? shortEv(r.event) : "")}</span><b>${logo(r.winner, "sm")}${esc(shortName(r.winner))} <span>${esc(meetingScore(r))}</span></b></li>`).join("")}</ol>` : `<p class="mi-muted">${h === undefined ? "Loading meetings…" : h === null ? "Head-to-head unavailable." : "No meetings in the data."}</p>`;
-  const formDetail = t => `<div class="mi-series-team"><h4>${logo(t, "sm")}${esc(shortName(t))}</h4><ol>${formRows(t).slice(0, 5).map(r => `<li><span class="mi-result ${r.won ? "w" : "l"}">${r.won ? "W" : "L"}</span><time>${esc(fmtDay(r.date))}</time><span>${logo(r.opp, "sm")}${esc(shortName(r.opp))}</span><b>${esc(r.score || "—")}</b>${r.bt ? `<small>Lower tier</small>` : ""}</li>`).join("") || `<li class="mi-muted">No series available</li>`}</ol></div>`;
-  const tail = [mjInfoRf(e, A, B), mjInfoRt(pred, A, B, bo)].join("");
-  const impact = k === "playoffs" ? mjInfoPoChance(e, md, A, B) : mjInfoImpact(e, md, x, A, B);
-  const fav = p == null ? null : p >= .5 ? A : B, opp = fav === A ? B : A;
-  const fp = pp && (fav === A ? pp[0] : pp[1]), op = pp && (fav === A ? pp[1] : pp[0]);
-  const validBand = band && band.length === 2 && band.every(Number.isFinite);
-  const axis = p == null ? "" : `<svg class="mi-instrument" viewBox="0 0 240 60" role="img" aria-label="${esc(`${A} win probability ${(p*100).toFixed(1)} percent${validBand ? `, model range ${Math.round(band[0]*100)} to ${Math.round(band[1]*100)} percent` : ""}`)}"><path class="mi-axis" d="M10 22H230M10 18V26M120 16V28M230 18V26"/>${validBand ? `<path class="mi-interval" d="M${10+band[0]*220} 22H${10+band[1]*220}"/>` : ""}<path class="mi-pointer" d="M${10+p*220} 12V32"/><text x="10" y="49">0</text><text x="120" y="49" text-anchor="middle">50</text><text x="230" y="49" text-anchor="end">100%</text></svg>`;
-  const pick = t => `<button type="button" class="mi-pick" data-mjdlg-pick="${esc(t)}" aria-pressed="${wn === t}" aria-label="${esc(`Pick ${t} to win`)}"><span class="mi-pick-dot" aria-hidden="true"></span>${logo(t, "sm")}<span>${esc(shortName(t))}</span><span class="mi-pick-mark" aria-hidden="true">${wn === t ? "✓" : "↗"}</span></button>`;
+  const formRow = t => `<div class="mi-form-row">${logo(t, "sm")}<b>${esc(shortName(t))}</b>${recent(t)}</div>`;
+  const h2h = (() => {
+    if (h === undefined) return `<p class="mi-muted">Loading meetings…</p>`;
+    if (!h || !h.length) return `<p class="mi-muted">${h === null ? "Head-to-head unavailable." : "No meetings in the data."}</p>`;
+    return `<div class="mi-h2h">${h.slice(0, 4).map(r => {
+      const wa = r.winner === A;
+      const parts = r.score ? (r.a === A ? r.score : String(r.score).split("-").reverse().join("-")) : (wa ? "1-0" : "0-1");
+      return `<div class="mi-h2h-row"><span>${esc(fmtDate(r.date))}</span><small title="${esc(r.event || "")}">${esc(r.event ? shortEv(r.event) : "")}</small><span class="sc">${esc(shortName(A))} ${esc(parts)}</span></div>`;
+    }).join("")}</div>`;
+  })();
+  const mapsHtml = mjInfoMapCards(pred, A, B, bo);
+  const scores = pred ? scoreSet(pred, bo) : [];
+  const shown = scores.length ? displayPercent(scores.map(s => s.p), 0) : [];
+  const top = scores.length && p != null ? predictedIdx(scores, p) : -1;
+  const scoreCards = scores.length
+    ? `<div class="mi-scores">${scores.map((s, i) => `<div class="mi-score${i === top ? " on" : ""}"><b>${esc(scoreFrom(s, true))}</b><small>${shown[i] == null ? "—" : `${shown[i]}%`}</small></div>`).join("")}</div>`
+    : `<p class="mi-muted">${MJ.iw ? "Loading scorelines…" : "No scoreline estimate."}</p>`;
+  const eloA = (T[A] || {}).elo, eloB = (T[B] || {}).elo;
+  const eloDiff = eloA != null && eloB != null ? eloA - eloB : null;
+  const metaA = [(T[A] || {}).rank ? `#${T[A].rank} World` : "", eloA != null ? `${eloA} Elo` : ""].filter(Boolean).join(" · ");
+  const metaB = [(T[B] || {}).rank ? `#${T[B].rank} World` : "", eloB != null ? `${eloB} Elo` : ""].filter(Boolean).join(" · ");
+  const pick = (t, side) => x.lock
+    ? `<button type="button" class="mi-pick ${side}" disabled aria-pressed="${wn === t}">${wn === t ? `Winner · ${esc(shortName(t))}` : esc(shortName(t))}${sc && wn === t ? ` ${sc[0]}–${sc[1]}` : ""}</button>`
+    : `<button type="button" class="mi-pick ${side}" data-mjdlg-pick="${esc(t)}" aria-pressed="${wn === t}" aria-label="${esc(`Pick ${t} to win`)}">Pick ${esc(shortName(t))}</button>`;
+  const chance = (pct, side) => `<div class="mi-chance" aria-label="${esc(pct == null ? "No model call" : `${pct} percent win chance`)}"><b>${pct == null ? "—" : `${pct}%`}</b><small>Win chance</small></div>`;
+  const stakes = mjInfoStakes(md, k, x).replace(/^<p class="mj-dsk"><span>Stakes<\/span>/, "").replace(/<\/p>$/, "");
+  const full = real && real.id ? `<a class="mi-full" href="#m-${real.id}">Full match analysis →</a>` : `<a class="mi-full" href="#e-${esc(e.slug)}">Tournament page →</a>`;
+  const side = (t, s, pct, meta) => `<div class="mi-side ${s}"><div class="mi-side-top"><div class="mi-side-id">${teamA(t, logo(t, "lg"))}<span><b>${teamA(t, esc(shortName(t)))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span></div>${chance(pct, s)}</div>${pick(t, s)}</div>`;
   return `<div class="mi-workspace" style="--ct:${ca};--t:${cb}">
-    <header class="mi-match"><div class="mi-event"><span>${esc(e.name)}</span><span>BO${bo} <i>·</i> ${esc(where)} <i>·</i> ${esc(state)}</span></div><div class="mi-matchup">${identity(A)}<span class="mi-versus">versus</span>${identity(B)}</div></header>
-    <div class="mi-layout"><section class="mi-evidence" aria-label="Match evidence" tabindex="0">${comparison}
-      ${disclosure("maps", "Map intelligence", bo === 1 ? "Likely veto outcomes" : `${bo} projected maps`, maps || `<p class="mi-muted">${MJ.iw ? "Loading map evidence…" : "No map prediction available."}</p>`, true)}
-      ${disclosure("scores", "Series distribution", `BO${bo}`, mjInfoScores(pred, A, B, bo) || `<p class="mi-muted">No score estimates available.</p>`)}
-      ${disclosure("history", "Form & previous meetings", h ? `${h.length} meetings` : "Series history", `<div class="mi-series">${formDetail(A)}${formDetail(B)}</div><h4 class="mi-subhead">Previous meetings</h4>${meetings}`)}
-      ${disclosure("impact", "Bracket & Pick’Em", x.lock ? "Final result" : "If either team wins", `${mjInfoStakes(md, k, x)}${impact || `<p class="mi-muted">${x.lock ? "This match is complete." : "Stage impact requires a complete field."}</p>`}`)}
-      ${disclosure("rosters", "Lineups & context", "Players · sources", `${mjInfoRoster(e, A, B)}${tail ? `<div class="mi-cautions">${tail}</div>` : ""}<p class="mi-source">Probability source: ${esc(src)}.</p>`)}
-    </section><aside class="mi-decision" aria-label="Prediction and pick"><div class="mi-forecast"><p class="mi-eyebrow">Model forecast</p><p class="mi-favored">${fav ? `${esc(shortName(fav))}${p === .5 ? " · Even matchup" : " favored"}` : MJ.iw ? "Loading prediction…" : "No model call"}</p><div class="mi-quote">${fp == null ? "—" : `${fp}<span>%</span>`}</div>${op != null ? `<p class="mi-counter"><span>${esc(shortName(opp))}</span><b>${op}%</b></p>` : ""}${axis}<div class="mi-range"><span>${esc(shortName(A))} range</span><b>${validBand ? `${Math.round(band[0]*100)}–${Math.round(band[1]*100)}%` : "Unavailable"}</b></div><p class="mi-uncertainty">Model uncertainty · not a guarantee</p></div>
-      <div class="mi-pick-area"><p class="mi-eyebrow">${x.lock ? "Match complete" : "Choose your winner"}</p>${x.lock ? `<p class="mi-locked">${esc(wn || "Final result")} ${sc ? `<b>${sc[0]}–${sc[1]}</b>` : ""}</p>` : `<div class="mi-pick-list">${pick(A)}${pick(B)}</div><p class="mi-saved" role="status">${wn ? `✓ Saved: ${esc(shortName(wn))}` : "Selection saves and closes"}</p>`}</div>
-      ${real && real.id ? `<a class="mi-full" href="#m-${real.id}">Full match details ${HI.arrow}</a>` : `<a class="mi-full" href="#e-${esc(e.slug)}">Tournament details ${HI.arrow}</a>`}</aside></div></div>`;
+    <header class="mi-top"><div class="mi-top-l">${crest ? `<img class="mi-crest" src="${crest}" alt="">` : ""}<div class="mi-top-meta"><b>${esc(e.name)}</b><span>${esc(stageLab)} <i>/</i> ${esc(roundLab)} <i>/</i> Bo${bo}</span></div></div><div class="mi-top-r">${when ? `<span>${esc(when)}</span>` : ""}${sc ? `<span>Final ${sc[0]}–${sc[1]}</span>` : ""}<button type="button" class="hbtn" data-mjdx aria-label="Close matchup details"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+    <section class="mi-hero" aria-label="Matchup">
+      <div class="mi-banner">
+        ${side(A, "a", pp ? pp[0] : null, metaA)}
+        ${side(B, "b", pp ? pp[1] : null, metaB)}
+      </div>
+    </section>
+    <div class="mi-body mi-evidence" aria-label="Match evidence">
+      <div class="mi-col">
+        <section class="mi-card"><h3>Match outlook</h3><div class="mi-statgrid"><div class="mi-stat"><span>Model confidence</span><b>${conf == null ? "—" : `${conf}%`}</b></div><div class="mi-stat"><span>Model range</span><b>${validBand ? `${Math.round(band[0] * 100)}–${Math.round(band[1] * 100)}%` : "—"}</b></div><div class="mi-stat"><span>Elo differential</span><b>${eloDiff == null ? "—" : `${eloDiff > 0 ? "+" : ""}${eloDiff}`}</b></div></div></section>
+        <section class="mi-card"><h3>Recent form</h3><div class="mi-form">${formRow(A)}${formRow(B)}</div></section>
+        <section class="mi-card"><h3>Head-to-head</h3>${h2h}</section>
+      </div>
+      <div class="mi-col">
+        <section class="mi-card"><h3>Map analysis</h3>${mapsHtml || `<p class="mi-muted">${MJ.iw ? "Loading map evidence…" : "No map prediction available."}</p>`}</section>
+        <section class="mi-card"><h3>Exact score probabilities <small>Bo${bo}</small></h3>${scoreCards}</section>
+      </div>
+    </div>
+    <footer class="mi-foot"><span>${stakes}</span>${full}</footer>
+  </div>`;
+}
+function mjInfoMapCards(pred, A, B, bo) {
+  const V = pred ? vetoFor(pred, bo) : null, steps = (V && V.veto) || [], likely = (V && V.maps) || [];
+  if (!steps.length) return "";
+  const chance = m => {
+    const i = likely.indexOf(m);
+    if (i >= 0 && V.map_p && V.map_p[i] != null) return V.map_p[i];
+    const pool = ((pred.pool_by_format || {})[String(bo)] || {})[m];
+    if (pool != null) return pool;
+    return pred.pool_p && pred.pool_p[m] != null ? pred.pool_p[m] : null;
+  };
+  const who = s => shortName(s.side === "A" ? A : B);
+  const recLine = (t, m) => {
+    const v = mapRec(pred, t, m);
+    if (!v || !v[1]) return `<span>${esc(shortName(t))} <b>—</b></span>`;
+    return `<span>${esc(shortName(t))} <b>${Math.round(v[0] * 100)}%</b> · ${v[1]} played</span>`;
+  };
+  let list;
+  if (bo === 1) {
+    const vd = vdFor(pred, 1);
+    if (vd) list = vd.rows.slice().sort((x, y) => y.played - x.played).slice(0, 3).map((r, i) => [r.map, `${i ? "" : "Most likely · "}${Math.round(r.played * 100)}% to be played`]);
+    else {
+      const dec = steps.find(s => s.verb === "decider"), bans = steps.filter(s => s.verb === "bans").slice(-2).reverse();
+      list = [[dec.map, "Most likely · decider"], ...bans.map(s => [s.map, `last ${who(s)} ban`])];
+    }
+  } else list = likely.map((m, i) => { const s = steps.find(v => v.map === m); return [m, s && s.verb === "picks" ? `Map ${i + 1} · ${who(s)} pick` : "Decider"]; });
+  return `<div class="mi-maps">${list.map(([m, tx]) => {
+    const q = chance(m), pa = q == null ? null : Math.round(q * 100), pb = pa == null ? null : 100 - pa;
+    const bars = pa == null
+      ? `<span class="mi-muted">No estimate</span>`
+      : `<div class="mi-map-split" style="--pa:${pa}%"><span>${pa}%</span><i><b></b></i><span>${pb}%</span></div>`;
+    return `<div class="mi-map"><span class="mi-map-image" style="${mapBg(m)}" aria-hidden="true"></span><div class="mi-map-meta"><b>${esc(m)}</b><small>${esc(tx)}</small></div><div class="mi-map-bars"><div class="mi-map-recs">${recLine(A, m)}${recLine(B, m)}</div>${bars}</div></div>`;
+  }).join("")}</div>`;
 }
 
-function mjInfoScores(pred, A, B, bo) {
-  if (!pred) return "";
-  const scores = scoreSet(pred, bo);
-  if (!scores.length) return "";
-  const shown = displayPercent(scores.map(s => s.p), 1);
-  const max = Math.max(...scores.map(s => s.p));
-  return `<div class="mi-score-order"><span>${esc(shortName(A))} — ${esc(shortName(B))}</span><span>Exact score probabilities</span></div><ol class="mi-score-grid" style="--count:${scores.length}">${scores.map((s, i) => `<li class="${s.a > s.b ? "a" : "b"}"><b>${shown[i]}%</b><span class="mi-score-column" aria-hidden="true"><i style="--height:${max ? s.p / max * 100 : 0}%"></i></span><small>${s.a}–${s.b}</small></li>`).join("")}</ol>`;
-}
 function mjInfoRoster(e, A, B) {
   const team = t => {
     const L = lineupOf(t, e);
@@ -11767,8 +11908,9 @@ function mjInfoMaps(pred, A, B, bo) {
   const chance = m => {
     const i = likely.indexOf(m);
     if (i >= 0 && V.map_p && V.map_p[i] != null) return V.map_p[i];
-    const ev = pred.map_evidence || {}, sparse = ["a", "b"].some(side => { const r = (ev[side] || {})[m]; return r ? !r[0] || r[2] : !mapRec(pred, side === "a" ? A : B, m); });
-    return sparse ? null : ((pred.pool_by_format || {})[String(bo)] || {})[m] ?? null;
+    const pool = ((pred.pool_by_format || {})[String(bo)] || {})[m];
+    if (pool != null) return pool;
+    return pred.pool_p && pred.pool_p[m] != null ? pred.pool_p[m] : null;
   };
   const who = s => shortName(s.side === "A" ? A : B);
   let list;   // [map, tag, key]
@@ -11845,7 +11987,7 @@ const MJ_DIALOG = { token: 0, slug: null, stage: null, key: null, trigger: null,
 function mjDialogElement() {
   let d = document.getElementById("mjDlg");
   if (d) return d;
-  document.body.insertAdjacentHTML("beforeend", `<dialog class="sdlg mj-dlg" id="mjDlg" aria-labelledby="mjDlgTitle"><header class="sdlg-h"><h2 id="mjDlgTitle" class="sr-only" tabindex="-1">Matchup</h2><span class="mi-masthead" aria-hidden="true">FACEOFF <span>/ MATCH INTELLIGENCE</span></span><button type="button" class="hbtn" data-mjdx aria-label="Close matchup details"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="sdlg-b"></div></dialog>`);
+  document.body.insertAdjacentHTML("beforeend", `<dialog class="sdlg mj-dlg" id="mjDlg" aria-labelledby="mjDlgTitle"><header class="sdlg-h"><h2 id="mjDlgTitle" class="sr-only" tabindex="-1">Matchup</h2></header><div class="sdlg-b"></div></dialog>`);
   d = document.getElementById("mjDlg");
   d.addEventListener("click", ev => {
     if (ev.target.closest && ev.target.closest("[data-mjdx]")) mjDialogClose();
@@ -11971,12 +12113,9 @@ function mjbPoView(e) {
   const champ = `<div class="mj-poc mj-pch"><h4>Champion</h4><div class="mj-pcg"><div class="mj-pcb" data-mjid="ch">${ch ? `${logo(ch, "lg")}<b>${esc(shortName(ch))}</b>` : `${MJ_Q}<span class="dim">To be decided</span>`}</div></div></div>`;
   const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${md.qf ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${md.qf ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset</button></span>`;
   const ctl = c => `<div class="mj-cc" role="group"><button type="button" class="mj-btn" data-mjact="reset" data-mjr="${c}"${any ? "" : " disabled"}>Reset</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="rand" data-mjr="${c}"${open(c) ? "" : " disabled"} aria-label="Shuffle, weighted by the model">${MJ_SHUF}</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="seed" data-mjr="${c}"${open(c) ? "" : " disabled"}>Higher seed</button></div>`;
-  const lead = md.qf ? (md.proj ? `<p class="mj-lead">Seeded <b>1v8, 4v5 | 2v7, 3v6</b> from <b>your Stage 3 bracket</b>'s final standing; the real draw replaces it once Stage 3 ends.</p>` : "")
-    : `<p class="mj-lead mj-warn">The quarterfinals are 1v8, 4v5 | 2v7, 3v6 by final Stage 3 standing: ${md.wait ? "loading Stage 3…" : `finish your <a href="#major.stage3">Stage 3 bracket</a> to seed them.`}</p>`;
   const cols = md.rounds.map(R => `<div class="mj-c on">${ctl(R.c)}${col(R)}</div>`).join("") + `<div class="mj-c on"><div class="mj-cc"></div>${champ}</div>`;
   const chosen = md.rounds.reduce((n, R) => n + R.list.filter(x => !x.lock && x.win).length, 0);
-  const body = `<p class="mj-flow"><span><b>Open a matchup.</b> Review both teams, then choose who goes through.</span><span>${chosen ? `${chosen} of 7 picks saved` : "Ready for your first pick"}</span></p>${lead}<div class="mj-sx mj-po2" data-mjk="playoffs"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>
-    <p class="mj-note">Playoff Pick'Em: 4 quarterfinal, 2 semifinal and 1 final pick. Statistics, not advice: do your own research. Kept only in this browser.</p>`;
+  const body = `${chosen ? `<p class="mj-flow"><span></span><span>${chosen} of 7 picks saved</span></p>` : ""}<div class="mj-sx mj-po2" data-mjk="playoffs"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
   MJ.shown = sel;
   requestAnimationFrame(mjbAfter);
   return `<div class="mj-pe" data-mjk="playoffs">${evSec(TZI.bracket, "Playoffs predictor", "", body, "mj-pb", acts)}</div>`;
@@ -12030,6 +12169,13 @@ function mjbColGo(k, step) {
 document.addEventListener("click", ev => {
   const pick = ev.target.closest && ev.target.closest("#mjDlg [data-mjdlg-pick]");
   if (pick) { ev.preventDefault(); mjDialogPick(pick.dataset.mjdlgPick); return; }
+  const reset = ev.target.closest && ev.target.closest("[data-mjreset]");
+  if (reset && !reset.disabled && /^#major(\.|$)/.test(location.hash)) {
+    const pe = reset.closest(".mj-shell") && reset.closest(".mj-shell").querySelector(".mj-pe");
+    const re = mjEvent(), rk = pe && pe.dataset.mjk;
+    if (re && rk) mjbAct(re, rk, "reset", "all");
+    return;
+  }
   const t = ev.target.closest && ev.target.closest(".mj-pe [data-mjact], .mj-pe [data-mjx], .mj-pe [data-mjcol]");
   if (!t || !/^#major(\.|$)/.test(location.hash)) return;
   const pe = t.closest(".mj-pe"), k = pe && pe.dataset.mjk, e = mjEvent();
@@ -12063,24 +12209,131 @@ document.addEventListener("touchend", ev => {
 let MJ_RZ = 0;
 window.addEventListener("resize", () => { cancelAnimationFrame(MJ_RZ); MJ_RZ = requestAnimationFrame(mjbLinks); });
 
+// the stage shell: crest, stage title, switcher, the flowchart, this bracket's Pick'Em summary,
+// and the same upcoming matches Home shows. #major with no stage opens on the stage in play.
+function mjKicker(e) {
+  const nm = String(e.name || "").trim(), m = nm.match(/^(.*?major)\s+(.+)$/i);
+  return (m ? `${m[1]} / ${m[2]}` : nm).toUpperCase();
+}
+function mjStageWord(sub) {
+  if (sub === "playoffs") return "Playoffs";
+  return `Stage ${String(sub || "").replace(/\D/g, "").padStart(2, "0") || "01"}`;
+}
+function mjDeskMeta(e, st, sub) {
+  if (sub === "playoffs") {
+    const md = MJ.mdl[`${e.slug}|playoffs`];
+    if (md && md.rounds && md.rounds.length) return md.rounds.map(R => `${R.name} Bo${R.list[0].bo}`).join(" · ");
+    return "Single elimination · 8 teams";
+  }
+  const n = (st && st.teams.length) || 16, bos = new Set();
+  for (const r of (st && st.rounds) || []) for (const g of r.groups || []) for (const b of (Array.isArray(g.bo) ? g.bo : [g.bo])) if (b) bos.add(b);
+  const bo = bos.size ? `Bo${[...bos].sort((a, b) => a - b).join(" and Bo")} matches` : "Swiss matches";
+  return `Swiss format · ${bo} · ${n} teams`;
+}
+function mjOutlook(sim, picks, kind) {
+  if (sim === undefined) return `<p class="mj-ynote">Loading the model…</p>`;
+  if (!sim || !sim.teams || !sim.teams.length) return `<p class="mj-ynote">${kind === "playoffs" ? "The playoff chances appear once the eight teams are set." : "The model scores this set once the stage is simulated."}</p>`;
+  const filled = sim.rules.slots.reduce((n, sl) => n + ((picks[sl.k] || []).length), 0);
+  if (!filled) return `<p class="mj-ynote">Choose winners on the bracket. This scores the 3-0, advance and 0-3 set that bracket makes.</p>`;
+  const sc = mjScore(sim, picks), full = sc.total === sc.max;
+  const row = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return `<dl class="mj-ol">${row(`Chance of ${sc.need}+ correct`, full ? mjPct(sc.atLeast(sc.need), 0) : "—")}${row("Expected correct picks", `${sc.exp.toFixed(1)} / ${sc.max}`)}${row("Chance of a perfect Pick'Em", full ? mjPct(sc.atLeast(sc.max), 1) : "—")}</dl>${full ? "" : `<p class="mj-ynote">${sc.total} of ${sc.max} picks are in the bracket. The ${sc.need}+ and perfect chances appear once every slot is filled.</p>`}`;
+}
+function mjWatchCard(list) {
+  if (!list || !list.rows || !list.rows.length) return "";
+  const rows = list.rows.filter(w => w && w.t && T[w.t]).map(w => {
+    const tt = T[w.t], meta = [tt.rank ? `#${tt.rank}` : "", tt.elo ? `${tt.elo} Elo` : ""].filter(Boolean).join(" · ");
+    const inner = `${logo(w.t, "sm")}<span><b>${esc(shortName(w.t))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span><span><b>${mjPct(w.p)}</b></span>`;
+    const slug = teamSlug(w.t);
+    return slug
+      ? `<a class="mj-watch" href="#t-${slug}" aria-label="${esc(`${shortName(w.t)} team page`)}">${inner}</a>`
+      : `<div class="mj-watch">${inner}</div>`;
+  }).join("");
+  return rows ? `<section class="mj-yw"><h3>Teams to watch <small>${esc(list.label)}</small></h3><div class="mj-ywlist">${rows}</div></section>` : "";
+}
+function mjSwissWatch(sim, k) {
+  if (!sim || !sim.teams || !sim.teams.length) return null;
+  const n = +(String(k || "").replace(/\D/g, "") || 0);
+  const next = n === 3 ? "Playoffs" : n ? `Stage ${n + 1}` : "the next stage";
+  const adv = t => MJ_FINAL.slice(0, 3).reduce((s, r) => s + ((sim.p[t] || {})[r] || 0), 0);
+  const rows = [...sim.teams].sort((a, b) => adv(b) - adv(a) || ((T[b] || {}).elo || 0) - ((T[a] || {}).elo || 0))
+    .slice(0, 5).map(t => ({ t, p: adv(t) }));
+  return rows.length ? { label: `Best odds to reach ${next}`, rows } : null;
+}
+function mjPoWatch(e, md) {
+  const ps = md && md.pf && md.pf.sim && Array.isArray(md.pf.sim.teams) ? md.pf.sim.teams : null;
+  if (ps && ps.length) {
+    const rows = [...ps].sort((a, b) => (b.win || 0) - (a.win || 0)).slice(0, 5).filter(x => x && x.team).map(x => ({ t: x.team, p: x.win || 0 }));
+    return rows.length ? { label: "Best odds to win the Major", rows } : null;
+  }
+  const es = mjEvSim(e);
+  if (!es || !es.teams) return null;
+  const rows = Object.entries(es.teams).sort((a, b) => (b[1].win || 0) - (a[1].win || 0)).slice(0, 5).map(([t, x]) => ({ t, p: x.win || 0 }));
+  return rows.length ? { label: "Best odds to win the Major", rows } : null;
+}
+function mjSlotGroup(sl, teams) {
+  const adv = sl.k === "adv" || sl.label === "Advances";
+  const lab = adv ? "Advance" : sl.label;
+  const cells = Array.from({ length: sl.n }, (_, i) => teams[i] || "");
+  const body = cells.map(t => t ? `<a class="mj-ypi" href="#t-${esc(teamSlug(t))}" title="${esc(t)}" aria-label="${esc(t)} team profile">${logo(t, "sm")}</a>` : `<span class="mj-ypi dim">Open</span>`).join("");
+  return `<div class="mj-ypg"><span class="mj-ypl">${esc(lab)}</span><div class="mj-ypv mj-logos${adv ? " mj-advance-slots" : ""}">${body}</div></div>`;
+}
+function mjYours(e, sub) {
+  const k = sub === "playoffs" ? "playoffs" : sub;
+  const any = Object.keys(mjbGet(e, k)).length;
+  const clear = `<button type="button" class="mj-yclear" data-mjreset${any ? "" : " disabled"}>Clear all</button>`;
+  const head = `<header class="mj-yh"><h2>Your Pick'Em</h2>${clear}</header>`;
+  if (k === "playoffs") {
+    const md = MJ.mdl[`${e.slug}|playoffs`];
+    if (!md) return `<aside class="mj-yours">${head}<p class="mj-ynote">${mjbPo(e) === undefined ? "Loading the bracket…" : "The quarterfinals appear once Stage 3 has a final standing."}</p></aside>`;
+    const line = (label, teams) => `<div class="mj-ypg"><span class="mj-ypl">${esc(label)}</span><div class="mj-ypv${teams.length > 1 ? " mj-logos" : ""}">${teams.length ? teams.map(t => `<span class="mj-ypi"${teams.length > 1 ? ` title="${esc(t)}"` : ""}>${logo(t, "sm")}${teams.length > 1 ? "" : `<b>${esc(shortName(t))}</b>`}</span>`).join("") : `<span class="mj-ypi dim">Open</span>`}</div></div>`;
+    const wins = R => (R ? R.list.map(x => x.win).filter(Boolean) : []);
+    const q = md.rounds.find(R => R.c === "q"), s = md.rounds.find(R => R.c === "s");
+    const ps = md.pf && md.pf.sim && Array.isArray(md.pf.sim.teams) ? md.pf.sim.teams.find(t => t.team === md.champ) : null;
+    const es = !ps && md.champ ? mjEvSim(e) : null;
+    const mine = ps && ps.win != null ? ps.win : es && es.teams && es.teams[md.champ] ? es.teams[md.champ].win : null;
+    const outlook = md.champ && mine != null ? `<dl class="mj-ol"><div><dt>Your champion's chance</dt><dd>${mjPct(mine)}</dd></div></dl>` : `<p class="mj-ynote">${md.champ ? "That team's championship chance appears once the playoff simulation is in." : "Pick the bracket through to a champion to see that team's chance."}</p>`;
+    return `<aside class="mj-yours">${head}<div class="mj-yp">${line("Champion", md.champ ? [md.champ] : [])}${line("Semifinals", wins(s))}${line("Quarterfinals", wins(q))}</div><section class="mj-yo"><h3>Model outlook <i class="mj-yi" title="The model's championship chance for the team your bracket crowns. Statistics, not advice: do your own research.">i</i></h3>${outlook}</section>${mjWatchCard(mjPoWatch(e, md))}</aside>`;
+  }
+  const md = MJ.mdl[`${e.slug}|${k}`];
+  if (!md || !md.fin) return `<aside class="mj-yours">${head}<p class="mj-ynote">${mjStageFile(e, k) === undefined ? "Loading the stage…" : "Your 3-0, advance and 0-3 picks appear here as you choose winners."}</p></aside>`;
+  const set = mjbSet(e, md);
+  const slots = [...set.rules.slots].sort((a, b) => (a.k === "adv" ? 1 : 0) - (b.k === "adv" ? 1 : 0) || (a.k === "0-3" || a.k === "03" ? 1 : 0) - (b.k === "0-3" || b.k === "03" ? 1 : 0));
+  return `<aside class="mj-yours">${head}<div class="mj-yp">${slots.map(sl => mjSlotGroup(sl, set.picks[sl.k] || [])).join("")}</div><section class="mj-yo"><h3>Model outlook <i class="mj-yi" title="Scored on the model's simulation of this stage. Statistics, not advice: do your own research.">i</i></h3>${mjOutlook(set.sim, set.picks, "swiss")}</section>${mjWatchCard(mjSwissWatch(set.sim, k))}</aside>`;
+}
+function mjUpcoming(e) {
+  // Filter the complete fixture store before limiting; Home's list spans all events.
+  const next = Object.values(MATCH).filter(m => m.ev === e.slug && !m.finished && isTeamSlot(m.t1) && isTeamSlot(m.t2) && (pendingNow(m) || (!m.day && e.status !== "finished")))
+    .sort((a, b) => ((a.day || "9999") + (a.when || "")).localeCompare((b.day || "9999") + (b.when || ""))).slice(0, 8);
+  const bos = [...new Set(next.map(m => [1, 3, 5].includes(m.bo) ? m.bo : 0).filter(Boolean))];
+  const tag = bos.length === 1 ? ` — Bo${bos[0]}` : "";
+  return `<section class="mj-up"><header class="mj-uh"><h2><i class="mj-slash" aria-hidden="true"></i>Upcoming matches${tag ? `<span>${esc(tag)}</span>` : ""}</h2><a href="#matches">Full schedule →</a></header>${next.length ? `<div class="ho-cards mj-ug">${next.map(m => hoFxCard(m)).join("")}</div>` : `<p class="empty">No matches coming up.</p>`}</section>`;
+}
 function viewMajor(rest) {
   const e = mjEvent();
   if (!e) return `<div class="mjpg">${pageHead("Major")}<section class="panel"><p class="empty">No Major in the data yet.</p></section></div>`;
   const [sub0 = "", sub2 = ""] = String(rest || "").split(".");
   const stages = mjStages(e), cur = mjCurrent(stages, e);
-  const keys = ["", ...stages.map(s => `stage${s.n}`), ...(e.matches.some(m => m.kind === "playoffs") ? ["playoffs"] : [])];
-  const sub = keys.includes(sub0) ? sub0 : "";
-  const tabs = [["", "Overview", ICON.overview], ...stages.map(s => [`stage${s.n}`, `Stage ${s.n}`, MJ_I.swiss]), ...(keys.includes("playoffs") ? [["playoffs", "Playoffs", TZI.bracket]] : [])];
-  const nav = `<div class="ho-tabs"><nav class="ho-tl" aria-label="Major sections">${tabs.map(([k, l, i]) => `<a href="#major${k ? "." + k : ""}"${k === sub ? ` aria-current="page"` : ""}>${i}${l}${k === cur && k ? `<span class="mj-dot" title="${e.status === "upcoming" ? "Next stage" : "In play now"}"></span>` : ""}</a>`).join("")}</nav></div>`;
-  let body;
-  if (sub === "playoffs") body = mjbPoView(e) || mjPlayoffs(e);
-  else if (sub.startsWith("stage")) body = mjStageView(e, stages.find(s => `stage${s.n}` === sub));
-  else body = mjOverview(e, stages, cur);
-  return `<div class="mjpg">
-    ${mjHead(e, stages, cur, sub)}
-    ${sub ? "" : mjTimeline(e, stages, cur)}
-    <div class="mj-box">${nav}
-    <div class="mj-body">${body}</div></div>
+  const keys = [...stages.map(s => `stage${s.n}`), "playoffs"];
+  let sub = keys.includes(sub0) ? sub0 : (sub0 === "pickem" && keys.includes(sub2) ? sub2 : "");
+  if (!sub) sub = keys.includes(cur) ? cur : (keys[0] || "playoffs");
+  keys.forEach(k => mjStageFile(e, k, true));
+  const st = stages.find(s => `stage${s.n}` === sub) || null;
+  const flow = sub === "playoffs" ? (mjbPoView(e) || mjPlayoffs(e)) : (st ? mjStageView(e, st) : `<p class="empty">This stage is not drawn yet.</p>`);
+  const crest = (IMG.site && IMG.site.crest) || (IMG.events || {})[e.slug];
+  const blurb = sub === "playoffs" ? "Make your playoff predictions" : `Make your Stage ${sub.replace(/\D/g, "")} predictions`;
+  const tabs = [...stages.map(s => [`stage${s.n}`, `Stage ${s.n}`]), ["playoffs", "Playoffs"]];
+  return `<div class="mj-shell">
+    <header class="mj-stagehead">
+      <div class="mj-stageid">${crest ? `<img class="mj-stagecrest" src="${crest}" alt="">` : ""}
+        <div class="mj-stagetitle"><p class="mj-kicker">${esc(mjKicker(e))}</p><h1>${esc(mjStageWord(sub))}</h1></div><i class="mj-tslash" aria-hidden="true"></i></div>
+      <nav class="mj-stabs" aria-label="Stage">${tabs.map(([k, l]) => `<a href="#major.${k}"${k === sub ? ` aria-current="page"` : ""}><span>${l}</span></a>`).join("")}</nav>
+    </header>
+    <div class="mj-desk">
+      <section class="mj-pickcard"><header class="mj-ph"><div><h2>Pick'Em</h2><p>${esc(blurb)}</p></div><p class="mj-pmeta">${esc(mjDeskMeta(e, st, sub))}</p></header><div class="mj-pbody">${flow}</div></section>
+      ${mjYours(e, sub)}
+    </div>
+    ${mjUpcoming(e)}
   </div>`;
 }
 // the Market link of a Major match: the link navigates; the match page opens on its Market tab (as from the tab)
@@ -12160,7 +12413,10 @@ function route() {
   // a match page is the home dashboard for one series: same width and spacing as Home
   const homeLike = tab === "home" || h.startsWith("m-") || h.startsWith("t-");
   if (h.startsWith("m-") || h.startsWith("t-")) document.body.dataset.w = "wide";
-  document.body.dataset.page = homeLike ? "home" : "";
+  document.body.dataset.page = homeLike ? "home" : tab === "major" ? "major" : "";
+  // the PGL artwork is requested only while the Major tab is open
+  if (tab === "major" && IMG && IMG.site && IMG.site.major) document.documentElement.style.setProperty("--major-bg", `url("${IMG.site.major}")`);
+  else document.documentElement.style.removeProperty("--major-bg");
   const bars = (location.hash || "#home") === lastBarHash ? barState(v) : null;   // only a same-page glide reads them
   v.innerHTML = html;
   skKeep(v);

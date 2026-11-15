@@ -229,7 +229,7 @@ information appears only when a visitor explicitly opens a matchup; there is no
 hover-driven information sidebar. Each complete matchup is one keyboard-accessible
 target. Its dialog contains the two teams and explicit winner choices, the model
 chance and uncertainty, format and status, stakes, Pick'Em impact, map evidence,
-scoreline distribution, recent form, head-to-head, rosters and cautions. Details
+recent form, head-to-head, rosters and cautions. Details
 remain accessible in the scrollable dialog rather than being hidden to fit the
 bracket's height. BO5 shows all five selected maps with its own format's estimates.
 
@@ -252,12 +252,14 @@ compared before implementation:
 | Editorial Match Report | Single typographic report, narrative lead and evidence appendices; restrained light surface. | Strong reading experience, but prose and whitespace slow repeated decisions and consume popup height. |
 | Broadcast Intelligence Desk | Opposing team lanes around a central forecast and map runway; expandable team dossiers. | Immediate identities, but repeats team structures and spends more width on framing. |
 
-The selected architecture uses a single matchup header with tournament, date,
-format and status. Rank, Elo, last-five form and head-to-head align in a shared
-comparison matrix. Native disclosures expose map intelligence (open initially),
-series distribution, form and meetings, bracket/Pick'Em impact and lineups with
-source context. Map estimates remain distinct from historical records and sample
-sizes. The remaining veto pool expands separately, labeled hypothetical.
+The selected architecture uses a single matchup header with tournament,
+format and status, and a centered team title ("vs"). Rank, Elo, last-five form
+and head-to-head align in a shared comparison matrix. Native disclosures expose
+the map overview (open initially), form and previous meetings, bracket/Pick'Em
+impact and lineups with source context. Previous meetings use the matchup
+page's date, tournament and score row. Map estimates remain distinct from
+historical records and sample sizes. The remaining veto pool expands separately,
+labeled hypothetical.
 
 The forecast column stays visible while evidence scrolls. It contains the favored
 team, both model probabilities, a probability-axis point and uncertainty interval,
@@ -267,23 +269,20 @@ No analysis tabs, giant selection cards, decorative gradients or nested dashboar
 panels are used. Disclosure state, evidence scroll and keyboard focus survive lazy
 updates. Reduced-motion preferences suppress nonessential transitions.
 
-- **Overview:**
-  - the event card: dates, prize, map pool, a stage timeline with "now";
-  - the stage in play and the next pair of parallel matches;
-  - the champion chances of the top 8 teams;
-  - a Pick'Em teaser: "your set's chance of 5+".
-- **One tab per stage** (Stage 1, Stage 2, Stage 3, Playoffs). In a Swiss stage:
-  - **Standings:** the record groups (3-0, 2-0, 2-1, 1-1, ...) with each team's Difficulty
-    Score and seed, and for each team P(3-0), P(3-1 or 3-2), P(0-3) and P(advance).
-  - **Rounds:** the usual Swiss diagram, one column per round, one card per match. A
-    future round shows its most likely pairings, marked as projected.
-  - **Match card:** opens the matchup decision dialog above. It shows the win chance,
-    Bo, simulated veto and likely maps, score spread, start time and live state;
-    the full match page remains available as a link from that dialog.
-- **Live:** up to **two live cards at once** (map, score) from the existing live refresh.
-  This page shows no market price. Prices stay on the Market tab, which gets them from the
+- **Stage shell** (`#major` opens on the stage in play; Stage 1, Stage 2, Stage 3 and
+  Playoffs use the same shell). The red PGL artwork stays the page background.
+  - Event crest, a kicker from the event name, and a large stage title.
+  - Stage switcher: Stage 1, Stage 2, Stage 3, Playoffs. The current one carries a red underline.
+  - **Pick'Em** is the existing flowchart. A matchup still opens the decision dialog above.
+    Choosing a winner still saves through the browser bracket and repairs later rounds.
+  - **Your Pick'Em** summarises that bracket: 3-0, 0-3 and the advance slots (or, in the
+    playoffs, the champion and the winners of each round), the model's score of the set,
+    and the team with the highest chance to advance or to win the Major.
+  - **Upcoming matches** are the same list as Home, in Home's own match cards (logos,
+    local date and time, the split win bar and both percents), inside one panel. Each card
+    opens that match.
+- This page shows no market price. Prices stay on the Market tab, which gets them from the
   engine.
-- **Playoffs:** the existing Bracket tab, plus each team's chance of reaching each round.
 
 ### 4.2 Pick'Em simulator
 
