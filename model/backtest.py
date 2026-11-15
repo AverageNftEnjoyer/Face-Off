@@ -508,12 +508,12 @@ def _d(s):
 
 
 def actual_scoreline(m):
-    """'2-0','2-1','1-2','0-2' from team_a's view, or None if maps missing."""
+    """Completed map score from team_a's view, for any series length."""
     if not m.get("maps"):
         return None
     a = sum(1 for x in m["maps"] if x["winner"] == m["team_a"])
     b = sum(1 for x in m["maps"] if x["winner"] == m["team_b"])
-    if max(a, b) != 2 or a + b > 3:
+    if not (a or b):
         return None
     return f"{a}-{b}"
 

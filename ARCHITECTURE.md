@@ -226,14 +226,19 @@ then close the dialog and restore focus to the matchup. Played matches stay
 read-only. X or Escape dismisses without selecting a winner; stale lazy responses
 cannot reopen the dialog. No new API, storage key or model calculation is added.
 The user flow is specified in `docs/major/spec.md`.
-The dialog is a match overview with a centered team title, a comparison matrix
-and native disclosures for the map overview, form, previous meetings, bracket
-impact and lineups. Previous meetings use the same date, tournament and
-score row as a matchup page. An independent forecast-and-pick column remains
-visible while the evidence scrolls. On mobile it sits above that scroll
-region. Disclosure, evidence scroll and focus survive lazy-data refreshes.
-The probability instrument shows the existing model point and uncertainty range;
-map rows retain historical sample sizes and separate model estimates.
+The dialog is a match overview with an event header, red/green team banners
+containing win chances and pick buttons, cards for the outlook, recent form,
+previous meetings, map analysis and scorelines, and a stakes footer. On desktop
+the banners remain above the scrolling evidence. Evidence scroll and focus survive
+lazy-data refreshes, including the mobile dialog's overall scroll position.
+The outlook shows the existing model uncertainty range; map rows retain
+historical sample sizes and separate model estimates.
+At widths up to 900px the dialog fills the viewport as a matchup page. Both teams
+share grid rows for logos, names, ranks, win chances and choices, keeping numbers
+aligned when names wrap. Evidence appears as flat sections with divider rules,
+without nested cards. A single scroll surface includes the evidence and footer;
+the sticky header keeps its 44px close control reachable. Content padding clears
+device safe areas.
 
 ## Module map
 
@@ -630,6 +635,12 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 ---
 
 ## Change log
+
+- **2026-11-15**: Major matchup Recent form is a flat five-series ledger: a clean team identity row, five separated opponent-logo columns and larger tabular green/red scorelines replace the compressed form widget (the dividers apply on desktop too). The mobile comparison adapts desktop's opposing full-width red/green gradient field and gives VS a stronger centre marker. Laptop-height desktop dialogs tighten spacing without dropping evidence below the fixed footer; taller desktop presentation stays unchanged. Completed results use their real map score for every format (Bo1 `1-0` / `0-1`, Bo3 and Bo5 included), so the generated site never falls back to a bare W/L. Display only; match outcomes and model calculations are unchanged.
+
+- **2026-11-15**: Reworked the Major matchup on mobile as a full-screen page inspired by fantasy matchup comparisons: side-by-side teams share aligned probability and pick rows; flat evidence sections replace nested cards, outlook labels and values share baselines, and scorelines use simple columns. Desktop presentation and all calculations stay unchanged.
+
+- **2026-11-15**: Fixed the Major matchup popup on phones and tablets: compact, readable team banners and a separate date row prevent header collisions; one scroll surface keeps all evidence and the footer reachable, with a sticky 44px close control and safe-area-aware viewport bounds. Evidence cards retain their content height on desktop too, preventing form rows from overlapping the next card. Predictions and saved picks are unchanged.
 
 - **2026-11-14**: Major matchup dialog shows pool win chances on every listed map (not only the veto pick), each team's 90-day map record, recent-form W/L with opponent names, and Pick buttons inside each banner side.
 

@@ -648,7 +648,7 @@ def lower_results(lower, before, n):
                 continue
             s = sc if t == m["team_a"] or not sc else "-".join(reversed(sc.split("-")))
             out[t].append({"date": m["date"], "opp": o, "won": m["winner"] == t,
-                           "score": s or ("W" if m["winner"] == t else "L"),
+                           "score": s,
                            "event": m.get("event") or "", "tier": bt.lower_label(m)})
     return out
 
@@ -994,7 +994,7 @@ def build_data():
             if sc and m["team_a"] != t:
                 sc = "-".join(reversed(sc.split("-")))
             results.append({"date": m["date"], "opp": opp, "won": m["winner"] == t,
-                            "score": sc or ("W" if m["winner"] == t else "L"), "event": m["event"]})
+                            "score": sc, "event": m["event"]})
             if len(results) >= N_TEAM_RESULTS:
                 break
         roster = [{"id": p["id"], "coach": E.is_coach(p["role"])} for p in rec["roster"]]
