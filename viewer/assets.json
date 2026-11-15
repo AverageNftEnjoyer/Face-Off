@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-15",
+ "fetched_for": "2026-11-16",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -5280,6 +5280,11 @@
    "file": "Nexus Gaming 2020.png",
    "path": "data/raw/media/teams/nexus-gaming.png",
    "dark_path": "data/raw/media/teams/nexus-gaming.png"
+  },
+  "Nora Gaming": {
+   "file": "Nora Gaming lightmode.png",
+   "path": "data/raw/media/teams/nora-gaming.png",
+   "dark_path": "data/raw/media/teams/nora-gaming.png"
   },
   "Nordic Partners Gaming": {
    "file": "Nordic Partners Gaming darkmode.png",
