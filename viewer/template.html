@@ -221,11 +221,12 @@ body[data-w="wide"], body:has(#view > .court) { --pagew: 140rem; }
   header.top.qon .qclose .ico { width: 1.15rem; height: 1.15rem; }
   .qlist { position: fixed; left: var(--gut); right: var(--gut); top: calc(env(safe-area-inset-top, 0px) + var(--toph) + .35rem); max-height: calc(100dvh - var(--toph) - 2rem); }
 }
-/* phones: brand row scrolls away, the four sections stay pinned as an even row */
+/* phones: the whole bar scrolls away with the page (nothing pinned over the content);
+   it pins again only while the search row is open, so the results stay in view */
 @media (max-width: 640px) {
   :root { --toph: 3.4rem; }
-  header.top { top: calc(-1 * var(--toph)); }
-  header.top.qon { top: 0; }
+  header.top { position: relative; }
+  header.top.qon { position: sticky; top: 0; }
   .top-in { flex-wrap: wrap; gap: 0 .6rem; }
   .brand { min-height: var(--toph); padding-right: 0; }
   .brand svg { width: 2rem; height: 1.7rem; }
@@ -4813,7 +4814,7 @@ button.mj-pt2:hover span { color: var(--acc); }
   .mj-xt .logo, .mj-q, .mj-rt .logo, .mj-rt .mj-q { width: 1.9rem; height: 1.9rem; }
   .mj-tc li, .mj-tc.x3 li { grid-template-columns: minmax(0, 1fr) 2.2rem 2.7rem 2.3rem 2.3rem; gap: .45rem; }
   .mj-tc:not(.x3) li { grid-template-columns: minmax(0, 1fr) 3rem 2.7rem; }
-  .mj-ha { margin-left: 0; justify-content: flex-start; width: 100%; }
+  .mj-ha { margin-left: 0; justify-content: center; width: 100%; text-align: center; }
   .mj-pb > .ho-h { flex-wrap: wrap; }
   .mj-po2 { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
   .mj-po2 .mj-c { display: grid; }
@@ -11772,8 +11773,7 @@ function mjbStage(e, st) {
     : nproj ? `<p class="mj-lead">Seeds 9-16 are <b>your Stage ${st.n - 1} qualifiers</b>, by your final standing; the real ones replace them once they are known.</p>` : "";
   const sw = `<div class="mj-rsw" role="group" aria-label="Round"><button type="button" class="mj-btn" data-mjcol="-1" aria-label="Previous round"${on ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>Round ${on + 1}</b><small>${MJ_COLNAME[on]}</small></span><button type="button" class="mj-btn" data-mjcol="1" aria-label="Next round"${on < 4 ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
   const cols = MJ_COLS.map((_, i) => mjbCol(e, md, i, sel, i === on)).join("");
-  const chosen = md.run.rounds.reduce((n, R) => n + R.ms.filter(x => !x.lock && x.win != null).length, 0);
-  const body = `<p class="mj-flow"><span></span><span>${chosen} ${chosen === 1 ? "pick" : "picks"} saved</span></p>${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
+  const body = `${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
   MJ.shown = sel;
   requestAnimationFrame(mjbAfter);
   return `<div class="mj-pe" data-mjk="${k}">${evSec(MJ_I.swiss, "Pick'Em predictor", `Stage ${st.n}`, body, "mj-pb", lead + acts)}</div>`;
@@ -12201,8 +12201,7 @@ function mjbPoView(e) {
   const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${md.qf ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${md.qf ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset</button></span>`;
   const ctl = c => `<div class="mj-cc" role="group"><button type="button" class="mj-btn" data-mjact="reset" data-mjr="${c}"${any ? "" : " disabled"}>Reset</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="rand" data-mjr="${c}"${open(c) ? "" : " disabled"} aria-label="Shuffle, weighted by the model">${MJ_SHUF}</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="seed" data-mjr="${c}"${open(c) ? "" : " disabled"}>Higher seed</button></div>`;
   const cols = md.rounds.map(R => `<div class="mj-c on">${ctl(R.c)}${col(R)}</div>`).join("") + `<div class="mj-c on"><div class="mj-cc"></div>${champ}</div>`;
-  const chosen = md.rounds.reduce((n, R) => n + R.list.filter(x => !x.lock && x.win).length, 0);
-  const body = `${chosen ? `<p class="mj-flow"><span></span><span>${chosen} of 7 picks saved</span></p>` : ""}<div class="mj-sx mj-po2" data-mjk="playoffs"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
+  const body = `<div class="mj-sx mj-po2" data-mjk="playoffs"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;
   MJ.shown = sel;
   requestAnimationFrame(mjbAfter);
   return `<div class="mj-pe" data-mjk="playoffs">${evSec(TZI.bracket, "Playoffs predictor", "", body, "mj-pb", acts)}</div>`;

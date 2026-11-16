@@ -636,6 +636,9 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 ## Change log
 
+- **2026-11-16**: On phones (≤640px) the top bar no longer stays pinned while scrolling: the whole header scrolls away with the page, and pins again only while the search row is open.
+- **2026-11-16**: The Major Pick'Em removes the redundant “N picks saved” line from every Swiss stage and the playoffs. On phones, Higher seeds / Shuffle all / Reset stage now occupy one centered action row above the round control; bracket storage and pick behavior are unchanged.
+
 - **2026-11-15**: Major matchup Recent form is a flat five-series ledger: a clean team identity row, five separated opponent-logo columns and larger tabular green/red scorelines replace the compressed form widget (the dividers apply on desktop too). The mobile comparison adapts desktop's opposing full-width red/green gradient field and gives VS a stronger centre marker. Laptop-height desktop dialogs tighten spacing without dropping evidence below the fixed footer; taller desktop presentation stays unchanged. Completed results use their real map score for every format (Bo1 `1-0` / `0-1`, Bo3 and Bo5 included), so the generated site never falls back to a bare W/L. Display only; match outcomes and model calculations are unchanged.
 
 - **2026-11-15**: Reworked the Major matchup on mobile as a full-screen page inspired by fantasy matchup comparisons: side-by-side teams share aligned probability and pick rows; flat evidence sections replace nested cards, outlook labels and values share baselines, and scorelines use simple columns. Desktop presentation and all calculations stay unchanged.
