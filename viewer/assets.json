@@ -5611,11 +5611,6 @@
    "path": "data/raw/media/teams/without-a-roof-light.png",
    "dark_path": "data/raw/media/teams/without-a-roof-dark.png"
   },
-  "X-CITY": {
-   "file": "X-CITY 2026 allmode.png",
-   "path": "data/raw/media/teams/x-city.png",
-   "dark_path": "data/raw/media/teams/x-city.png"
-  },
   "Xept": {
    "file": "Xept allmode.png",
    "path": "data/raw/media/teams/xept.png",
