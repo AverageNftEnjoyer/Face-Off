@@ -636,6 +636,8 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 ## Change log
 
+- **2026-11-16**: Major Upcoming matches on phones uses one uninterrupted heading (no slash or “— Bo1” suffix); the card also omits the repeated format suffix and centers the matchup name and date/time between the two logos. Desktop and the underlying fixture format remain unchanged.
+
 - **2026-11-16**: On phones (≤640px) the top bar no longer stays pinned while scrolling: the whole header scrolls away with the page, and pins again only while the search row is open.
 - **2026-11-16**: The Major Pick'Em removes the redundant “N picks saved” line from every Swiss stage and the playoffs. On phones, Higher seeds / Shuffle all / Reset stage now occupy one centered action row above the round control; bracket storage and pick behavior are unchanged.
 

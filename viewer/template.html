@@ -2248,6 +2248,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-event
 /* Major tab: the official PGL artwork fills the screen. The teal grid and scrim stay off
    so the red field is the background. The image is requested only while this rule matches. */
 body[data-page="major"]::before { display: none; }
+/* the strips the artwork layer doesn't cover (under the status bar, behind Safari's toolbar, the
+   overscroll bounce) show the page's base colour: match it to the red field, not the site's navy */
+html:has(body[data-page="major"]) { background: #140306; }
 body[data-page="major"]::after { background: var(--major-bg, none) center / cover no-repeat, #140306; }
 body[data-page="major"] header.top { background: rgba(10, 4, 5, .78); border-bottom-color: rgba(244, 214, 196, .1); }
 body[data-page="major"] .tabs a[aria-current="page"]::after,
@@ -4980,6 +4983,13 @@ a.mj-watch:hover > span:first-of-type b { text-decoration: underline; text-under
   .mj-stabs { width: 100%; gap: .2rem; padding-inline: .35rem; }
   .mj-shell::before, .mj-shell::after { display: none; }
   .mj-stabs a { flex: 1; min-width: 0; padding: .7rem .3rem .62rem; font-size: .84rem; }
+  .mj-uh { gap: .65rem; }
+  .mj-up h2 { display: block; min-width: 0; font-size: 1.1rem; white-space: nowrap; }
+  .mj-up h2 .mj-slash, .mj-up h2 span { display: none; }
+  .mj-uh a { font-size: .78rem; }
+  .mj-ug .ho-fxl { justify-items: center; text-align: center; }
+  .mj-ug .ho-fxl :is(b, span) { width: 100%; text-align: center; }
+  .mj-ug .ho-fxbo { display: none; }
 }
 /* ===== end MAJOR ===== */
 </style>
@@ -6692,7 +6702,7 @@ function hoFxCard(m, fin = false) {
     return `<article class="ho-fx">
       ${logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${m.t1} vs ${m.t2}, ${e.name}, ${m.stage}`)}"><b>${esc(shortName(m.t1))} <i>vs</i> ${esc(shortName(m.t2))}</b><span>${fin ? `${mxHidden(m) ? "Score hidden" : `<strong class="ho-fxs">${m.w1}–${m.w2}</strong>`} · ${esc(fmtDate(m.day))}` : esc(dayTime(m))}</span></a>${logo(m.t2)}
       ${bar}
-      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(fin ? m.stage || shortEv(e.name) : shortEv(e.name))}${m.bo !== 3 ? `, Bo${m.bo}` : ""}</span></span>${nb || "<span></span>"}</span>
+      <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(fin ? m.stage || shortEv(e.name) : shortEv(e.name))}${m.bo !== 3 ? `<span class="ho-fxbo">, Bo${m.bo}</span>` : ""}</span></span>${nb || "<span></span>"}</span>
     </article>`;
 }
 function hoComing(next, title = "Coming up", all = "#events", fin = false) {
