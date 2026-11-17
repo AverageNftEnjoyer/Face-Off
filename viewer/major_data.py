@@ -7,7 +7,7 @@ after every call is made: for each Valve Major in the window (events.discover `m
 object per stage (seeds, records, Difficulty Score, the Bo rule table, rounds with each
 match's published call, the stage's pair grid, the Swiss simulation of model/swiss.py) and
 one per event (stages, streams, Pick'Em rules, the event simulation). It only reads numbers
-the build already published; it computes no prediction of its own. build_viewer.major_shards
+the build already published; it computes no prediction of its own. lazy_shards.major_shards
 moves the result out of the page into major/<v>/<file>.json and leaves the index DATA.major.
 
 Growth: per Major (2-3 in the window), one event file and one file per stage (4), each bounded

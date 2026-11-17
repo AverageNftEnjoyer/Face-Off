@@ -160,7 +160,7 @@ def input_hash(engine_input):
 
 def match_key(event_slug, team_a, team_b, stage, ordinal):
     """Identity of one match across refreshes. The page's match id is positional
-    (viewer/events.py numbers matches by schedule order) and the source id carries
+    (collectors/events.py numbers matches by schedule order) and the source id carries
     the HLTV id, which can be filled in later, so neither is stable before the
     match. Teams are order-free; `ordinal` separates two meetings of the same pair
     in the same stage (a GSL group's opening match and decider)."""

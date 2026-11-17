@@ -1,6 +1,6 @@
 # The Major Swiss simulator and Pick'Em optimiser
 
-`model/swiss.py` (SIM agent, 2026-11-11), validated by `evaluation/swiss_eval.py`. It is used by
+`model/swiss.py` (SIM agent, 2026-11-11), validated by `research/swiss_eval.py`. It is used by
 `viewer/major_data.py` (DATA agent, docs/major/data-contract.md) and read by the page through the Major
 lazy files (FRONTEND). Rules and product come from docs/major/spec.md.
 
@@ -27,7 +27,7 @@ Major veto (rulebook):
 - BO3: A ban, B ban, A pick, B pick, B ban, A ban.
 
 The engine's default orders differ. `predict_match` already takes a `veto_format` input, so
-`evaluation/swiss_eval.py` re-ran every past-Major pair both ways: 3,120 BO1 and BO3 calls, with the
+`research/swiss_eval.py` re-ran every past-Major pair both ways: 3,120 BO1 and BO3 calls, with the
 higher seed as A.
 
 **The series chance moved in 0 of 3,120 calls.** In the engine:
@@ -184,7 +184,7 @@ seasons. A new Major means new files, and old Majors' finished stages are not si
 **Format version:** `v: 1`, 2 bits a team. A Pick'Em rule that splits 3-1 from 3-2 cannot be scored
 from the 2-bit sample (`_slot_classes` raises). That would need format v2 with 3 bits a team (~40 KB).
 
-## Validation (`python evaluation/swiss_eval.py`, 2026-11-11)
+## Validation (`python research/swiss_eval.py`, 2026-11-11)
 
 **Setup:**
 
@@ -371,7 +371,7 @@ of strong teams). The page should show it as such.
   on assumptions, so the page shows per-stage P(5+) only.
 - **Finished stages** (Cologne) carry `sim: null` in the build: `major_data` skips finished stages and
   events by design. To show Cologne's back-tested pre-stage odds on the page (owner Q7), DATA would run
-  `simulate_stage` on the stage cut to round 1 (`state_after(st, 0)` in `evaluation/swiss_eval.py`)
+  `simulate_stage` on the stage cut to round 1 (`state_after(st, 0)` in `research/swiss_eval.py`)
   over that event's point-in-time grid, which `build_data` computes at the event's start.
 
 - Live map state: a series in progress is treated as unplayed. Its live map score is not used.

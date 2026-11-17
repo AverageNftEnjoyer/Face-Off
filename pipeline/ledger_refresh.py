@@ -19,8 +19,9 @@ control) are the workflow's next steps:
 The ledger is the Postgres table prediction_ledger (ADR-L4): DATABASE_URL is
 required, and without it (or without a reachable database) the step fails;
 it never writes a file instead. It also refuses to run before the ledger is
-bootstrapped (no data/ledger_checkpoint.json yet: run the "Ledger bootstrap"
-workflow, ledger/ledger_import.py). Appends only; the reports are rewritten
+bootstrapped (no data/ledger_checkpoint.json yet; the one-off bootstrap, ledger/ledger_import.py
+and the "Ledger bootstrap" workflow, ran on 2026-10-22 and was retired on 2026-11-16: restore both from
+git history to bootstrap a new database). Appends only; the reports are rewritten
 only when they change. Changes no prediction and nothing the site shows.
 Exit 1 when a call could not be recorded (its published value does not follow
 from its engine input), a result disagrees with its event page, or the
@@ -90,8 +91,8 @@ def checkpoint_problem(ledger=LC.LEDGER, checkpoint=LC.CHECKPOINT_PATH):
     (a different, reset or rewritten database)."""
     cp = LS.read_checkpoint(checkpoint)
     if cp is None:
-        return (f"the ledger is not bootstrapped: no {os.path.basename(checkpoint)} (run the Ledger bootstrap "
-                "workflow, ledger/ledger_import.py)")
+        return (f"the ledger is not bootstrapped: no {os.path.basename(checkpoint)} (the bootstrap, "
+                "ledger/ledger_import.py + the Ledger bootstrap workflow, was retired 2026-11-16: restore it from git)")
     n, _ = LS.head(ledger)
     if n < cp["row_count"] or LS.hash_at(cp["row_count"], ledger) != cp["head_entry_hash"]:
         return (f"the database does not hold the committed checkpoint (row {cp['row_count']}, "
@@ -119,7 +120,7 @@ def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_P
     """-> (problems, summary line)."""
     import backtest as bt
     import champion as CH
-    import pgsync
+    import series_ids
     CH.apply_in_force()   # the recorder recomputes each call under the config the build published with (ADR-L6)
     if LS.is_db(ledger):
         why = checkpoint_problem(ledger, checkpoint)
@@ -128,7 +129,7 @@ def run(bundle_path, ledger=LC.LEDGER, metrics=LC.METRICS_PATH, audit=LC.AUDIT_P
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
     inputs = LR.load_inputs(bundle_path)
-    index = pgsync.series_index()
+    index = series_ids.series_index()
     rrep = append_fresh(ledger, lambda lines: LR.record(bundle, inputs, lines, index=index))
     if rrep["refused"]:
         print(f"::warning::prediction ledger: nothing recorded: {rrep['refused']}")

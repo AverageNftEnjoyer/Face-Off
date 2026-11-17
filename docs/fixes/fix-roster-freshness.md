@@ -11,7 +11,7 @@ was display-only, and nothing said its data was five weeks old.
 
 ## Root cause
 
-The "new lineup" flag (`model/roster_flags.py`) read the team's latest lineup
+The "new lineup" flag (`insights/roster_flags.py`) read the team's latest lineup
 from `data/lineups.json`: Valve's per-roster pages, published monthly and listing
 a series only weeks after it was played. That file ended on 2026-09-09 for
 MongolZ, so the flag described the July-September five.
@@ -45,7 +45,7 @@ Liquipedia team pages (re-read each daily refresh, lpfetch)
    ├─► data/event_lineups.json   squads: dated stints;  pages: each event's lineups
    │        │
    │        ▼
-   │   model/roster_state.py     five on day D, last move, recent moves,
+   │   insights/roster_state.py     five on day D, last move, recent moves,
    │        │                    series / maps this exact five played before D
    │        ├─► roster_flags     "N new players since <date>; this five has played k series together"
    │        ├─► build_viewer     m.rs on every match → match card Roster panel

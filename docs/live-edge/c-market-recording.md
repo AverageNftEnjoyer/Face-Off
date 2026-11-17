@@ -40,7 +40,7 @@ and the Terms are untouched. Owner-approved 2026-10-26.
 
 ## One pass
 
-0. **Local gate.** From the data working copy alone (the bundle, else `viewer/events.discover`): if no
+0. **Local gate.** From the data working copy alone (the bundle, else `collectors/events.discover`): if no
    tracked match starts within 24 h or started within 48 h, stop with no request and no database
    connection. With `--live` (the live refresh) the gate is the window around a match: one
    starting within 6 h or started within 4 h. The window is widened by the mapping's 6 h tolerance
@@ -48,7 +48,7 @@ and the Terms are untouched. Owner-approved 2026-10-26.
 1. **Schema:** `migrate.migrate` (a re-run applies nothing), then the tables and the `fidelity`
    column are checked. The recorder no longer depends on another step having applied them.
 2. **Mapping:** `market_map.plan`, written as deltas. The daily refresh maps from the bundle. The
-   live refresh maps from the working copy's events (`viewer/events.discover`, the same events the
+   live refresh maps from the working copy's events (`collectors/events.discover`, the same events the
    bundle is built from: the planned rows were identical, hash for hash, on 2026-10-27 at five
    moments from -48 h to +72 h) and only adds rows or fills unmapped ones. So a match decided
    since the last daily run, or a map-3 market Polymarket lists late, is still recorded. If Gamma

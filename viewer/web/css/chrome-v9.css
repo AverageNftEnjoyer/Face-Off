@@ -1,0 +1,121 @@
+/* ---------- v9: header actions, footer strip, and the home dashboard ----------
+   The home page follows the owner's dashboard mockup: a navy-teal base, compact
+   bordered panels, condensed upper-case panel titles with a teal icon, and every
+   team-coloured mark in the two teams' own logo colours (--ct / --t, pairColors). */
+.top-in { position: relative; }
+.bw { flex-direction: column; align-items: flex-start; gap: .1rem; }
+.bw b { font-size: 1.85rem; line-height: .82; }
+.bw span { font-size: .56rem; font-weight: 600; letter-spacing: .5em; text-transform: uppercase; font-stretch: 100%; }
+.tsep { align-self: center; width: 1px; height: 2.1rem; background: var(--line2); margin-left: -.5rem; }
+.tabs a { font-weight: 500; font-size: 1.02rem; padding: 0 1rem; }
+.tabs a .ico { display: none; }
+.tabs a::after { left: .45rem; right: .45rem; }
+#q { border-radius: 8px; padding-right: 4.2rem; height: 2.55rem; }
+.qwrap { width: min(23rem, 25vw); }
+.qkey { font-family: var(--face); font-size: .7rem; font-weight: 600; letter-spacing: .04em; padding: .05rem .45rem; background: rgba(255, 255, 255, .04); }
+.hacts { display: flex; align-items: center; gap: .5rem; align-self: center; margin-left: -.25rem; padding-left: 1.1rem; border-left: 1px solid var(--line2); height: 2.1rem; }
+.hav { position: relative; display: grid; place-items: center; flex: none; padding: 0; cursor: pointer; }
+.hav { width: 2.35rem; height: 2.35rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--acc) 70%, var(--line2)); background: radial-gradient(circle at 50% 30%, #17323A, #0B1A20); color: var(--text); }
+.hav { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.hav:focus { outline: none; }
+.hav .ico { width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
+.us h3 { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.us p { font-size: var(--s-1); color: var(--dim); }
+.us p b { color: var(--text); font-weight: 600; }
+.us ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.us li > a, .us li > .prow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem .45rem; border-radius: 8px; font-size: var(--s-1); }
+.us li > a:hover { background: var(--raise); }
+.us .pm { display: grid; min-width: 0; line-height: 1.25; }
+.us .pm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us .pm span { color: var(--dim); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us .plogos { display: flex; }
+.us .plogos .logo + .logo { margin-left: -.35rem; }
+.us .pev { width: 1.6rem; height: 1.6rem; object-fit: contain; }
+.us .pbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* the beta page (#beta): a key form, then what /api/oddslog_api returns for that key */
+.beta .bt-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+.beta .bt-f { display: grid; gap: .35rem; flex: 1 1 16rem; max-width: 26rem; min-width: 0; }
+.beta .bt-f > span { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.beta .bt-f input { width: 100%; height: 2.5rem; box-sizing: border-box; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 0 .7rem; font: inherit; font-size: var(--s-1); }
+.beta .bt-f input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; border-color: var(--acc); }
+.beta .btn { height: 2.5rem; }
+.beta .bt-msg { color: var(--text); }
+.beta .bt-msg.err { color: var(--loss); }
+/* the Odds log panel (beta): plain statistics from the odds logger's aggregate summary */
+.beta .od { display: grid; gap: 1rem; min-width: 0; }
+.beta .od h3 { margin-top: .2rem; }
+.beta .od-ev { display: grid; gap: .35rem; padding: .7rem .85rem; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 8px; }
+.beta .od-ev.strong { border-left-color: var(--win); } .beta .od-ev.against { border-left-color: var(--loss); }
+.beta .od-lab { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
+.beta .od-ev.strong .od-lab { color: var(--win); } .beta .od-ev.against .od-lab { color: var(--loss); }
+.beta .od-big { font-size: 1.05rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.beta .od p { margin: 0; }
+.beta .od-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; }
+.beta .od-kv > div { display: grid; gap: .1rem; padding: .55rem .7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.beta .od-kv span { font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.beta .od-kv b { font-size: .98rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.beta .od-kv small { color: var(--dim); font-size: .74rem; }
+.beta .od-tw { overflow-x: auto; }
+.beta .od table { border-collapse: collapse; width: 100%; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+.beta .od th { text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); padding: .3rem .6rem .3rem 0; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.beta .od td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.beta .od td.n, .beta .od th.n { text-align: right; }
+.beta .od-chart { width: 100%; max-width: 760px; height: auto; display: block; }
+.beta .od-chart text { fill: var(--dim); font-size: 11px; }
+.beta .od-note { color: var(--dim); font-size: .78rem; }
+.beta .od-link { background: none; border: 0; padding: 0; color: var(--acc); font: inherit; cursor: pointer; }
+.beta .od-link:hover { text-decoration: underline; }
+.us .btn:disabled { opacity: .45; cursor: default; }
+
+/* footer strip under every page */
+/* a page shorter than the window still puts the footer at the screen's foot: the real header and footer
+   heights (--headh, --footh, set by footFit) are taken off, not estimates */
+#view { min-height: calc(100dvh - var(--headh, var(--toph)) - var(--footh, 3.4rem)); align-content: start; }
+.sitefoot { border-top: 1px solid var(--line); background: rgba(6, 15, 20, .7); }
+.sf-in { max-width: var(--pagew); margin: 0 auto; padding: .8rem var(--gut) calc(.8rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem;
+  font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.sf-sep { width: 1px; height: .9rem; background: var(--line2); }
+.sf-tag { margin-left: auto; letter-spacing: .18em; }
+.sf-tos { background: none; border: 0; padding: .2rem 0; font: inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--text);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); }
+.sf-tos:hover { color: var(--acc); text-decoration-color: var(--acc); }
+.sf-tos:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+/* the Terms of Service popup (footer link) */
+.sdlg.tos { width: min(46rem, calc(100vw - 24px)); max-height: min(52rem, calc(100dvh - 24px)); }
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .tdlg[open], .sdlg.tos[open] { animation: sheetUp .22s cubic-bezier(.2, .8, .2, 1); }
+}
+
+/* Phones: the team chooser, Terms and Privacy are bottom sheets. They rise from the bottom edge and
+   close by dragging the header or the grab bar down (the X still closes them); see the sheet script. */
+.sheet-grab { display: none; }
+@media (max-width: 640px) {
+  .tdlg, .sdlg.tos { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0;
+    max-height: calc(100dvh - 2.5rem); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .sheet-grab { display: block; width: 2.6rem; height: 4px; border-radius: 2px; background: var(--line2); margin: .55rem auto 0; flex: none; }
+  .tdlg-in > .sheet-grab { margin-top: -.3rem; }
+  .tdlg-h, .sdlg.tos .sdlg-h, .sheet-grab { touch-action: none; cursor: grab; }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } }
+.tos-b { display: block; line-height: 1.55; font-size: var(--s-1); color: var(--text); }
+.tos-b:focus, .tos-b:focus-visible { outline: none; }
+.tos-b h3 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin: 1.3rem 0 .4rem; color: var(--text); }
+.tos-b p, .tos-b ul { margin: 0 0 .65rem; }
+.tos-b ul { padding-left: 1.2rem; }
+.tos-b li { margin-bottom: .3rem; }
+.tos-b a { color: var(--acc); }
+.tos-b .lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.tos-b code { font-size: .9em; }
+.tos-eff { color: var(--dim); font-size: .72rem; letter-spacing: .04em; }
+.tos-caps { font-size: .74rem; letter-spacing: .01em; }
+/* the policy popups close from the X alone: a bare icon, white on hover, no box */
+/* the acceptance bar (clickwrap): a strip along the bottom of the screen, shown on every visit until "Agree" */
+.tos-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; border-top: 1px solid var(--line2); background: var(--panel);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); padding: .7rem var(--gut) calc(.7rem + env(safe-area-inset-bottom, 0px)); }
+.tos-bar[hidden] { display: none; }
+.tos-bar-in { max-width: var(--pagew); margin: 0 auto; display: flex; align-items: center; gap: 1rem; font-size: var(--s-1); color: var(--dim); line-height: 1.45; }
+.tos-bar p { margin: 0; flex: 1; }
+.tos-bar .lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.tos-bar .btn { flex: none; color: var(--text); padding: .45rem 1.1rem; }
+body:has(.tos-bar:not([hidden])) { padding-bottom: 5rem; }

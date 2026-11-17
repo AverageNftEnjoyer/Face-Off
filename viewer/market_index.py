@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""
+market_index.py -- the Market tab's index and the live engine's input, written by
+the site build.
+
+Moved out of viewer/build_viewer.py (2026-11-16); build_viewer re-exports every
+name below for one release.
+
+  * market_rows(): market_map's mapped rows for upcoming and in-play matches
+    (queries.market_site_index, the build's read-only DATABASE_URL); [] without a
+    database or with FACEOFF_MARKET_INDEX=off.
+  * market_index(events, rows, origin): DATA.mkt, which page matches have a mapped
+    Polymarket market (identity only, never a price or a token).
+  * market_calls(events, index): mkt-calls.json, each mapped match's published
+    chance and range (engine/live_alerts.py reads it); predicted_score.
+
+Stdlib only (psycopg only through db/pgconn.py, imported lazily).
+"""
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths  # noqa: E402,F401  (puts every code folder on sys.path)
+
+import ledger_contract as LC  # noqa: E402  (match_key: the identity market_map is keyed by)
+
+PM_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,119}")
+
+
+def market_rows():
+    """market_map's mapped rows for upcoming and in-play matches (queries.market_site_index), read
+    with the build's read-only DATABASE_URL. [] when no database is configured, when
+    FACEOFF_MARKET_INDEX=off, or when Neon cannot be reached: the build never fails on it."""
+    if (os.environ.get("FACEOFF_MARKET_INDEX") or "").lower() == "off":
+        return []
+    import pgconn
+    import queries
+    if not pgconn.configured():
+        return []
+    try:
+        conn = pgconn.connect(timeout=10, retry_wait=3)
+        try:
+            conn.read_only = True
+            return queries.market_site_index(conn=conn)
+        finally:
+            conn.close()
+    except Exception as e:  # noqa: BLE001  (a missing table, a sleeping or unreachable Neon: no index)
+        msg = pgconn.redact(f"{type(e).__name__}: {e}")[:300]
+        print(f"market index: not read ({msg}); the Market tab is hidden in this build")
+        return []
+
+
+def market_index(events, rows, origin):
+    """DATA.mkt: which page matches have a mapped Polymarket market, so the Market tab appears only
+    there and the page never guesses. {"o": engine origin or "", "m": {page match id: {"k": match_key,
+    "ev": Polymarket event slug (the source link), "n": [kinds]}}}. Identity only, never a price or a
+    token (prices change every second and grow with time: the tab fetches them from the engine).
+    Growth: per upcoming or in-play mapped match (market_map maps 14 days ahead; finished matches are
+    dropped), ~100 bytes each: ~150 matches at most today, ~15 KB, bounded by the horizon, never by
+    history."""
+    by_key = {k: m for k, _e, m in LC.bundle_match_keys(events)}
+    out = {}
+    for r in rows:
+        m = by_key.get(r.get("match_key"))
+        kind = r.get("market_kind")
+        if not m or m.get("finished") or not (kind == "series" or re.fullmatch(r"map[1-9]", kind or "")):
+            continue
+        ev = r.get("pm_event_slug") or ""
+        ent = out.setdefault(m["id"], {"k": r["match_key"], "ev": ev if PM_SLUG.fullmatch(ev) else "", "n": []})
+        if kind not in ent["n"]:
+            ent["n"].append(kind)
+    for ent in out.values():
+        ent["n"].sort(key=lambda k: (k != "series", k))
+    return {"o": origin, "m": out}
+
+
+def predicted_score(c, bo, p):
+    """The page's predicted series score for the pick (template scoreSet + predictedIdx), winner's maps first: the most
+    likely scoreline among those the pick wins. "1-0" for a BO1; None when the page has no scorelines for the format."""
+    if bo == 1:
+        return "1-0"
+    if bo == 3 and len(c.get("s") or []) == 4:
+        lines, mine = [(2, 0), (2, 1), (1, 2), (0, 2)], c["s"]
+    elif bo == 5 and len(c.get("s5") or []) == 6:
+        lines, mine = [(3, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 3)], c["s5"]
+    else:
+        return None
+    pick_a = p >= .5
+    best = max((i for i, (x, y) in enumerate(lines) if (x > y) == pick_a), key=lambda i: mine[i], default=None)
+    if best is None:
+        return None
+    x, y = lines[best]
+    return f"{max(x, y)}-{min(x, y)}"
+
+
+def market_calls(events, index):
+    """mkt-calls.json: each mapped match's published chance and likely range, the model's input to the live engine's
+    pre-match estimate (engine/live_ev.py, read by engine/live_engine.py), the same numbers the page shows, for its own
+    format. {"v": 1, "calls": {match_key:
+    {"a", "b", "p", "lo", "hi", "score", "event"}}}, for team a; score is the page's predicted series score for the
+    pick (winner's maps first) and event its tournament, both for the engine's results post. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
+    by market_map's 14-day horizon, never by history."""
+    keyed = LC.bundle_match_keys(events)
+    by_key = {k: m for k, _e, m in keyed}
+    by_ev = {k: e for k, e, _m in keyed}
+    calls = {}
+    for ent in index["m"].values():
+        m = by_key.get(ent["k"])
+        c = m.get("pred") if m else None
+        if not c or not m.get("t1") or not m.get("t2"):
+            continue
+        bo = m.get("bo") or 3
+        i = {1: 0, 5: 1}.get(bo)
+        if i is not None and not c.get("pf"):
+            continue
+        p, band = (c["p"], c["b"]) if i is None else (c["pf"][i], c["bf"][i])
+        calls[ent["k"]] = {"a": m["t1"], "b": m["t2"], "p": p, "lo": band[0], "hi": band[1],
+                           "score": predicted_score(c, bo, p), "event": _e.get("name") if (_e := by_ev.get(ent["k"])) else None}
+    return {"v": 1, "calls": calls}

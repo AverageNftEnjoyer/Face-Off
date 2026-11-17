@@ -66,13 +66,13 @@ The 200 vs 401 split is inherent, and fine. A beta key is the secret itself (`se
 
 ### `api/notes_api.py` error bodies
 
-Every expected failure is the structured contract `{"tool","tool_version","note_schema","ok":false,"error":{code,message,...}}` (`notes_api.py:157-159`, `model/notes.py:556-557`). I ran 13 odd queries locally. What the error bodies can contain:
-- **Input echoed back** (`team`, `value`, `field`), e.g. `"No team named '<script>' in the bundle."` (`model/notes.py:520`). The body is JSON with `Content-Type: application/json` and `nosniff` (`notes_api.py:168,172`), so this is not an XSS vector.
-- **`close_matches`** of team names (`model/notes.py:518-521`). The team list is public on the page, so nothing new leaks.
+Every expected failure is the structured contract `{"tool","tool_version","note_schema","ok":false,"error":{code,message,...}}` (`notes_api.py:157-159`, `insights/notes.py:556-557`). I ran 13 odd queries locally. What the error bodies can contain:
+- **Input echoed back** (`team`, `value`, `field`), e.g. `"No team named '<script>' in the bundle."` (`insights/notes.py:520`). The body is JSON with `Content-Type: application/json` and `nosniff` (`notes_api.py:168,172`), so this is not an XSS vector.
+- **`close_matches`** of team names (`insights/notes.py:518-521`). The team list is public on the page, so nothing new leaks.
 - **`STALE_VERSION`** returns `current` = the deployed snapshot's `inputs_version` (`notes_api.py:97-98`). This is public too: the page itself carries it.
 - **`tool_version` ("1.1.0") and `note_schema`.** These are the notes engine's own contract version, not a server, library or Python version. Low value to an attacker.
-- **`BAD_SCHEMA` / `MISSING_FIELDS`** (`model/notes.py:167-173`) return the found and supported schema dicts and the missing field names. They fire only on a broken deploy. Internal-ish but harmless.
-- **No file paths.** `UNAVAILABLE` says only "The notes snapshot could not be loaded." (`notes_api.py:94`). The path-bearing message at `model/notes.py:642` is CLI-only.
+- **`BAD_SCHEMA` / `MISSING_FIELDS`** (`insights/notes.py:167-173`) return the found and supported schema dicts and the missing field names. They fire only on a broken deploy. Internal-ish but harmless.
+- **No file paths.** `UNAVAILABLE` says only "The notes snapshot could not be loaded." (`notes_api.py:94`). The path-bearing message at `insights/notes.py:642` is CLI-only.
 
 **Gap found: one input crashes the function instead of returning the contract.**
 - `notes_api.py:135-137` checks `lim.isdigit()` and then calls `int(lim)`. Python's `isdigit()` is True for Unicode digits such as `²` (superscript two), but `int("²")` raises `ValueError`.

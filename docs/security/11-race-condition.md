@@ -67,7 +67,7 @@ Everything that writes the ledger, the pgsync tables and the market tables share
 
 ### D. LLM monthly spend cap: check-then-act across runs (Medium-Low)
 
-- `collectors/notes_summarize.py:527` reads `spent = month_spent(data/notes_summary_log.jsonl)` (path line 81) once at the start.
+- `insights/notes_summarize.py:527` reads `spent = month_spent(data/notes_summary_log.jsonl)` (path line 81) once at the start.
 - Before each call it checks `spent + run_cost + worst > limit` (563-566), and it appends its own line to the log at the end (611-613). The log is a data file synced through Neon.
 - `daily-refresh` (group `daily-refresh`, line 173, `--max-calls 8`) and `notes-facts` / `matchup-reads` (group `notes-facts`, lines 107 / 86, max-calls 40 / default 60) are in **different groups**, so they can run at the same time. The 06:17 daily (up to 40 min) and the 06:47 notes-facts cron overlap by design. Each run reads the same `spent`, so together they can pass the cap by up to one run's spend.
 - Worst case per call is $0.016 (16k in x $0.25/M + 6k out x $2/M, lines 88-93). That puts the overshoot at most about $0.13 (daily), $0.64 (notes-facts) or $0.96 (matchup-reads default) per collision.

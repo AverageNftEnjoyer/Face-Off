@@ -29,9 +29,9 @@ as_faceoff git -C "$RAPP" -c advice.detachedHead=false checkout --quiet --force 
 [ "$(as_faceoff git -C "$RAPP" rev-parse HEAD)" = "$SHA" ] || { echo "the refresh checkout did not land on $SHA"; exit 1; }
 as_faceoff git -C "$RAPP" gc --quiet --prune=now || true
 as_faceoff "$VENV/bin/python" -I -B -c "import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]" \
-    "$RAPP"/pipeline/box_refresh.py "$RAPP"/pipeline/daily_refresh.py "$RAPP"/collectors/lpfetch.py \
-    "$RAPP"/collectors/collect_liquipedia.py "$RAPP"/collectors/netsafe.py "$RAPP"/viewer/events.py \
-    "$RAPP"/db/datasync.py "$RAPP"/db/datastore.py "$RAPP"/db/pgsync.py "$RAPP"/db/pgconn.py "$RAPP"/db/queries.py \
+    "$RAPP"/pipeline/box_refresh.py "$RAPP"/pipeline/daily_refresh.py "$RAPP"/pipeline/refresh_scope.py "$RAPP"/collectors/lpfetch.py \
+    "$RAPP"/collectors/collect_liquipedia.py "$RAPP"/collectors/netsafe.py "$RAPP"/collectors/events.py \
+    "$RAPP"/db/datasync.py "$RAPP"/db/datastore.py "$RAPP"/db/pgsync.py "$RAPP"/db/series_ids.py "$RAPP"/db/pgconn.py "$RAPP"/db/queries.py "$RAPP"/db/market_queries.py "$RAPP"/db/ledger_queries.py \
     "$RAPP"/checks/data_gates.py "$RAPP"/checks/results_complete.py "$RAPP"/edge/market_record.py
 echo "refresh checkout at $SHA"
 

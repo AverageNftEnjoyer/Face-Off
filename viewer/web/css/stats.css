@@ -1,0 +1,250 @@
+/* v18: the Stats page in the home dashboard's style: compact bordered panels, condensed
+   upper-case titles with a teal mark, tighter spacing */
+.lb .row .rec { color: var(--dim); text-align: right; }
+
+.recpg { display: grid; gap: .65rem; }
+.recpg .panel { background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: .85rem 1rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 18px 36px -26px rgba(0, 0, 0, .9); }
+.recpg .panel > h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .6rem; margin: 0 0 .7rem;
+  font-stretch: 62.5%; font-weight: 700; font-size: 1.32rem; line-height: 1.05; text-transform: uppercase; letter-spacing: .015em; }
+.recpg .panel > h2::before { content: ""; align-self: center; width: 4px; height: 1.05em; border-radius: 2px; background: var(--acc); }
+.recpg .panel > h2 .dim { font-stretch: 87.5%; font-weight: 600; font-size: .72rem; letter-spacing: .04em; text-transform: none; line-height: 1.2;
+  color: var(--dim); padding-left: .55rem; border-left: 1px solid var(--line2); }
+.recpg .board { border-radius: 8px; border-color: var(--line); background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 18px 36px -26px rgba(0, 0, 0, .9); }
+.recpg .board > div { padding: .8rem 1.1rem; gap: .15rem; }
+.recpg .board .num { font-size: clamp(2.4rem, 5vw, 3.9rem); }
+.recpg .board .lbl { font-size: .78rem; }
+.recpg .board .first { background: linear-gradient(180deg, color-mix(in srgb, var(--win) 12%, transparent), transparent); }
+.recpg table th, .recpg table td { padding-top: .42rem; padding-bottom: .42rem; }
+.recpg .filters { gap: .5rem; margin-bottom: .6rem; }
+/* Stats: three tabs over one box. On desktop the box has one height (as the home page's tab box), so the
+   page needs no scroll; each panel scrolls inside it if it must. Phones stack the panels at their own height. */
+.rec-box { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.rec-box > .ho-tabs { grid-area: auto; border-radius: 8px 8px 0 0; border-bottom-color: var(--line); }
+.rec-tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: .65rem; min-width: 0; align-items: stretch;
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; background: var(--panel); }
+.recpg .rec-tab > .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* one box, not boxes in a box: the panels are flat sections of the tab box, divided by hairlines
+   (the box's line colour shows through a 1px gap) */
+.rec-tab { gap: 1px; padding: 0; background: var(--line); overflow: hidden; }
+.recpg .rec-tab > .panel { background: var(--panel); border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+@media (min-width: 761px) {
+  .rec-t2 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .rec-t3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rec-t3 > #rec-teams { grid-column: 1 / -1; }
+}
+/* teams tab: every team | most consistent | best calls side by side once all three fit; narrower, the
+   team table runs full width over the two lists and the box takes its own height */
+@media (min-width: 1500px) { .rec-t3 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); } .rec-t3 > #rec-teams { grid-column: auto; } }
+@media (max-width: 1499px) { .rec-tab.rec-t3 { height: auto !important; } }
+/* Best calls: one compact line a call (pick over opponent, rating gap, model chance, series score) */
+.bcl { display: grid; gap: 0; }
+.bcl .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) 2.4rem 3.4rem 2.4rem; gap: .5rem; align-items: center; padding: .38rem 0;
+  border-bottom: 1px solid var(--line); font-size: var(--s-1); color: var(--text); text-decoration: none; }
+.bcl .row:last-child { border-bottom: 0; }
+.bcl .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bcl .row .gap { color: var(--win); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.bcl .row .dim, .bcl .row .sc { text-align: right; font-variant-numeric: tabular-nums; }
+.bcl .row:hover b { text-decoration: underline; text-underline-offset: 2px; }
+/* the call log's pick on one line (team, then its score and chance), so a page of calls fits the box */
+.recpg .rec-tab #rec-log .log td:nth-child(4) { max-width: none; }
+#rec-log .log td:nth-child(4) > a, .recpg .rec-tab #rec-log .log td:nth-child(4) > .ev { display: inline-flex; align-items: center; vertical-align: middle; }
+.recpg .rec-tab #rec-log .log td:nth-child(4) > .ev { margin-left: .5rem; }
+@media (min-width: 1101px) {
+  .rec-tab { height: 36rem; }
+  .recpg .rec-tab > .panel { overflow-y: auto; scrollbar-width: thin; }
+}
+.recpg .foot { margin-top: .3rem; font-size: .72rem; color: var(--dim); }
+.recpg .foot p { margin: 0; }
+
+/* v18b: call history as compact one-line rows; the season and splits columns sit at their own height */
+.recpg .hlist li { grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem .8rem; padding: .45rem 0; }
+.recpg .hmatch { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; font-size: .86rem; }
+.recpg .hmatch .tl { display: inline-flex; align-items: center; gap: .3rem; }
+.recpg .hmatch .tl + .tl::before { content: "vs"; color: var(--dim); font-size: .72rem; margin-right: .3rem; }
+.recpg .hmatch .tl:not(.won) { color: var(--dim); }
+.recpg .hmatch .logo { width: 1.05rem; height: 1.05rem; }
+.recpg .hpick { justify-items: end; gap: 0; font-size: .82rem; }
+.recpg .hpick b { font-size: .86rem; }
+.recpg [data-evall] { margin-top: .6rem; }
+
+.recpg .hpick { display: flex; align-items: baseline; gap: .55rem; white-space: nowrap; }
+.recpg .hlist li { padding: .38rem 0; }
+.recpg [data-evall] { width: auto; display: inline-flex; }
+
+.recpg .panel > [data-evall] { width: fit-content; justify-self: start; }
+
+#rec-log .log th:nth-child(2), #rec-log .log td:nth-child(2),
+#rec-log .log th:nth-child(5), #rec-log .log td:nth-child(5),
+#rec-log .log th:nth-child(6), #rec-log .log td:nth-child(6) { display: none; }
+#rec-log .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+#rec-log .filters label, #rec-log .filters select, #rec-log .filters input { font-size: .78rem; }
+
+/* v19b: one-line call rows, compact filters, only the last splits panel stretches */
+#rec-log .log td { padding-top: .32rem; padding-bottom: .32rem; vertical-align: middle; }
+#rec-log .log td a[style] { display: flex !important; align-items: center; gap: .3rem !important; flex-wrap: wrap; }
+#rec-log .log td a[style] .tl + .tl::before { content: "vs"; color: var(--dim); font-size: .72rem; margin-right: .3rem; }
+#rec-log .log .tl { display: inline-flex; align-items: center; gap: .3rem; font-size: .84rem; }
+#rec-log .log .tl:not(.won) { color: var(--dim); }
+#rec-log .log .logo { width: 1rem; height: 1rem; }
+#rec-log .log td .ev { display: inline; margin-left: .35rem; font-size: .74rem; }
+#rec-log .log td.dt { white-space: nowrap; font-size: .8rem; }
+#rec-log .log td.dt .evd { display: none; }
+/* the series format has its own column (Series); the date line carries it only on a phone */
+#rec-log .log td.bo { color: var(--dim); font-size: .8rem; white-space: nowrap; }
+@media (min-width: 1400px) {   /* three columns: both tables fit their column, so no sideways scrollbar pushes their last row up */
+  #rec-teams .tteam th, #rec-teams .tteam td { font-size: .76rem; padding-inline: .3rem; white-space: nowrap; }
+  #rec-teams .tteam th:nth-child(n+10), #rec-teams .tteam td:nth-child(n+10) { display: none; }   /* the log-loss Elo pair */
+  #rec-log .log th, #rec-log .log td { padding-inline: .3rem; }
+}
+
+@media (min-width: 641px) { #rec-log .log td.dt .bo-m { display: none; } }
+#rec-log .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem .5rem; }
+#rec-log .filters > * { min-width: 0; }
+#rec-log .filters select, #rec-log .filters input { width: 100%; min-height: 1.9rem; padding-block: .15rem; }
+
+/* v19c: one line per call */
+#rec-log .log .elo { display: none; }
+#rec-log .log td a[style] { flex-wrap: nowrap; white-space: nowrap; }
+#rec-log .log td { white-space: nowrap; }
+#rec-log .log td:nth-child(3), #rec-log .log td:nth-child(4) { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; }
+/* phones: each call is a small card (date and verdict, then the match, then the pick), no sideways swipe */
+@media (max-width: 640px) {
+  #rec-log .tablewrap { overflow: visible; }
+  #rec-log .tablewrap:has(> .log)::before { content: none; }
+  #rec-log .log, #rec-log .log tbody { display: block; width: 100%; }
+  #rec-log .log thead { display: none; }
+  #rec-log .log tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; align-items: center;
+    padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  #rec-log .log tbody td { display: block; padding: 0; border: 0; max-width: none; min-width: 0; }
+  #rec-log .log tbody td:nth-child(2), #rec-log .log tbody td:nth-child(5), #rec-log .log tbody td:nth-child(6) { display: none; }
+  #rec-log .log tbody td.dt { grid-column: 1; grid-row: 1; }
+  #rec-log .log tbody td:nth-child(8) { grid-column: 2; grid-row: 1; justify-self: end; }
+  #rec-log .log tbody td.bo { display: none; }   /* the date line carries the format on a phone */
+  #rec-log .log tbody td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; overflow: hidden; }
+  #rec-log .log tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+    font-size: .8rem; overflow: visible; white-space: normal; }
+  #rec-log .log tbody td:nth-child(4)::before { content: "Model's pick"; color: var(--dim); font-size: .74rem; }
+  #rec-log .log tbody td:nth-child(4) .ev { margin-left: 0; }
+  #rec-log .log tbody td a[style] { min-width: 0; flex-wrap: wrap; white-space: normal; }
+  #rec-log .log tbody td.empty { grid-column: 1 / -1; white-space: normal; }
+  #rec-log .log tr:hover td { background: none; }
+}
+
+/* v20: Every call pages with arrows in its header; season range buttons sit on the title line */
+.recpg .panel { position: relative; }
+.recpg .chart-head { position: absolute; top: .6rem; right: 1rem; margin: 0; }
+.recpg .chart-head + .chart, .recpg .chart-head + svg, .recpg .chart-head + .rc-wrap { margin-top: .2rem; }
+.recpg .rec-season > h2:not(:first-child) { margin-top: 1.4rem; }   /* By tournament, under the chart */
+
+/* v21: pagers sit in the table header like a list; CSV in the filter grid; cleaner result chips */
+/* phones: the split tables fit the screen; the season range buttons drop under the title instead of over it */
+@media (max-width: 640px) {
+  .recpg .rec-season .tablewrap td, .recpg .rec-season .tablewrap th { padding-inline: .3rem; }
+  .recpg .chart-head { position: static; margin: 0 0 .6rem; justify-content: flex-start; }
+  .recpg .chart-head .seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+}
+#rec-log .filters .fcsv { display: flex; align-items: flex-end; gap: .4rem; }
+#rec-log .filters .fcsv .btn { min-height: 1.9rem; padding: .2rem .7rem; font-size: .78rem; white-space: nowrap; }
+.recpg .hm { min-width: 3.4rem; padding: .16rem .55rem; border-radius: 999px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-stretch: 100%; font-weight: 600; font-size: .72rem; letter-spacing: .02em; line-height: 1.25; }
+.recpg .hm.h { color: #8FF0C1; background: color-mix(in srgb, var(--win) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--win) 45%, transparent); }
+.recpg .hm.m { color: #FFB4A6; background: color-mix(in srgb, var(--loss) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--loss) 45%, transparent); }
+
+/* v22: search boxes and pagers on the Stats page */
+.recpg .panel > h2 .ho-pg { margin-left: auto; display: inline-flex; gap: .3rem; align-self: center; }
+.recpg .panel > h2 .ho-pg button { width: 1.6rem; height: 1.6rem; }
+.recpg input[type="search"] { width: 100%; min-height: 1.9rem; padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--line2);
+  background: var(--bg); color: var(--text); font: inherit; font-size: .82rem; }
+.recpg input[type="search"]:focus { outline: none; border-color: var(--acc); }
+#rec-teams .filters { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; }
+/* Stats: a link's text is underlined when the pointer is on it (the row or card around it stays as it is) */
+.recpg td a:hover, .recpg td a:hover .tl, .recpg .lb .row .nm:hover { text-decoration: underline; text-underline-offset: 2px; }
+   /* the match: both teams plain; only the pick is bold */
+/* Most / Least consistent: the rows spread down the panel instead of leaving a gap under the last one */
+@media (min-width: 761px) {
+  .recpg .rec-tab > .panel > .lb { gap: 0; }
+  .recpg .rec-tab .lb .row { padding: .38rem 0; border-bottom: 1px solid var(--line); }
+  .recpg .rec-tab .lb .row:last-child { border-bottom: 0; }
+  /* in the Stats tab box each consistency row is one line: team, range bar, record, share */
+  .recpg .rec-tab .lb .row { grid-template-columns: 1.35rem minmax(0, 1fr) minmax(5rem, 1.1fr) 4.6rem 3.8rem; }
+  .recpg .rec-tab .lb .row .trk { grid-column: 3; grid-row: 1; }
+  .recpg .rec-tab .lb .row .rec { grid-column: 4; grid-row: 1; }
+  .recpg .rec-tab .lb .row .v { grid-column: 5; grid-row: 1; }
+}
+
+#rec-log .log td a:hover .tl { text-decoration: underline; text-underline-offset: 2px; }
+#rec-log .log tr:hover td { background: none; }   /* no row highlight: only the link text reacts */
+#rec-log .log td.dt { font-weight: 400; }
+#rec-log .log td:nth-child(3) .tl { color: var(--text); font-weight: 400; }
+/* Every call: the team box and a Filters button, like Every team's Team and Sort; the rest opens in a popup */
+#rec-log .filters.rlf { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 12rem); gap: .5rem; margin-bottom: .6rem; }
+/* a live call: a yellow bolt after its price */
+#rec-log .log .kd { display: inline-flex; vertical-align: -.15em; margin-left: .25rem; }
+#rec-log .log .kd .ico { width: .95rem; height: .95rem; color: var(--amber); fill: color-mix(in srgb, var(--amber) 30%, transparent); }
+#rec-log .rfwrap { position: relative; display: grid; gap: .2rem; font-size: .78rem; color: var(--dim); min-width: 0; }
+#rec-log .rfdd { display: flex; }
+#rec-log .rf-btn { min-height: 1.9rem; padding-block: .15rem; font-size: .82rem; }
+#rec-log .rfpop { position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; width: min(30rem, calc(100vw - 2.5rem)); padding: .8rem;
+  background: linear-gradient(180deg, #11262F, #0C1C24); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 14px 36px rgba(0, 0, 0, .5); }
+#rec-log:has(.rfpop) { z-index: 5; }   /* the open popup sits above the season panel beside it */
+#rec-log .rfpop .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .6rem; margin: 0; }
+#rec-log .rfpop .fcsv { grid-column: 1 / -1; justify-content: flex-end; }
+@media (max-width: 760px) { #rec-log .rfpop { left: auto; right: 0; } }
+
+/* v23: the headline tile: winners called right first and biggest, exact scores beside it */
+.recpg .board .first { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: end; gap: 0 2.6rem; }
+.recpg .board .bstat { display: grid; gap: .1rem; }
+.recpg .board .first .bstat:first-child .num { font-size: clamp(3.4rem, 6.6vw, 5.6rem); }
+.recpg .board .first .bstat.second .num { font-size: clamp(2.2rem, 3.8vw, 3.3rem); color: var(--acc); }
+.recpg .board .first .lbl { font-size: .82rem; color: var(--text); opacity: .8; }
+
+/* fresh-data bar */
+.freshbar { position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: .9rem;
+  padding: .55rem .6rem .55rem 1rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--acc) 55%, var(--line2));
+  background: rgba(10, 24, 32, .96); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .8); font-size: .88rem; }
+.freshbar .btn { min-height: 2rem; padding: .25rem .9rem; }
+.undobar { z-index: 62; }   /* over the Terms bar (61): Undo must stay reachable */
+.undobar.up { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }   /* above the fresh-data bar when both show */
+
+#rec-log .filters .dd { display: flex; width: 100%; min-width: 0; }
+#rec-log .filters .dd-btn { min-height: 1.9rem; padding-block: .15rem; font-size: .78rem; }
+
+   /* flex: 1 1 0 in a height: auto box was 0 tall */
+/* Teams & best calls: the three columns line up row for row: the same title, toolbar strip, header row and row
+   height (--rh); the page size is shared too (recFit) */
+.rec-t3 { --rh: 2.2rem; }
+.rec-t3 > .panel > h2 { min-height: 1.75rem; align-items: center; box-sizing: content-box; }
+   /* the same with or without page arrows */
+.rec-t3 .rbar { height: 3.4rem; margin: 0 0 .35rem; box-sizing: border-box; }
+.rec-t3 p.rbar { display: flex; align-items: flex-end; padding-bottom: .55rem; font-size: .76rem; color: var(--dim); line-height: 1.3; }
+#rec-teams .filters.rbar { align-items: end; margin-bottom: .35rem; }
+.rec-t3 .tteam th, .rec-t3 .tteam td { height: var(--rh); padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.rec-t3 .lb, .rec-t3 .bcl { gap: 0; align-content: start; }
+.rec-t3 .lb .row, .rec-t3 .bcl .row { height: var(--rh); padding: 0; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+.rec-t3 .lb .row:last-child, .rec-t3 .bcl .row:last-child { border-bottom: 1px solid var(--line); }
+/* Most consistent and Best calls read like the Every team table: names and numbers at its regular weight, colour and
+   size (the share keeps its colour and weight, as the table's Share; "over" stays dim) */
+.rec-t3 .lb .row .nm, .rec-t3 .bcl .row .nm, .rec-t3 .bcl .row .nm b, .rec-t3 .bcl .row .sc { font-weight: 400; }
+.rec-t3 .lb .row:not(.lh) .rec, .rec-t3 .bcl .row:not(.lh) > .dim { color: var(--text); }
+.rec-t3 .bcl .row .gap { font-size: inherit; }
+@media (min-width: 1400px) { .rec-t3 .lb .row, .rec-t3 .bcl .row, .rec-t3 .lb .row.lh > span, .rec-t3 .bcl .row.lh > span { font-size: .76rem; } }
+/* phones: each list stays one line a row, header over its columns. Most consistent drops the range bar (team, record,
+   share); Best calls drops the gap; Every team keeps team, calls, right, share and Brier, so nothing scrolls sideways */
+@media (max-width: 760px) {
+  .recpg .rec-t3 .lb .row { grid-template-columns: 1.35rem minmax(0, 1fr) 4.4rem 3.6rem; }
+  .recpg .rec-t3 .lb .row .trk, .recpg .rec-t3 .lb .row.lh > span:nth-child(3) { display: none; }
+  .recpg .rec-t3 .lb .row .rec, .recpg .rec-t3 .lb .row.lh > span:nth-child(4) { grid-column: 3; grid-row: 1; text-align: right; }
+  .recpg .rec-t3 .lb .row .v, .recpg .rec-t3 .lb .row.lh > span:nth-child(5) { grid-column: 4; grid-row: 1; text-align: right; }
+  .recpg .rec-t3 .bcl .row { grid-template-columns: 1.35rem minmax(0, 1fr) 3.6rem 2.4rem; }
+  .recpg .rec-t3 .bcl .row .gap, .recpg .rec-t3 .bcl .row.lh > span:nth-child(3) { display: none; }
+  .recpg .rec-t3 .bcl .row .nm { display: block; }   /* plain text, so a long pair ends in an ellipsis and "over" keeps its place */
+  #rec-teams .tteam th, #rec-teams .tteam td { padding-inline: .3rem; }
+  #rec-teams .tteam th:nth-child(5), #rec-teams .tteam td:nth-child(5),
+  #rec-teams .tteam th:nth-child(n+7), #rec-teams .tteam td:nth-child(n+7) { display: none; }
+}
+.rec-t3 .row.lh { color: var(--dim); font-weight: 600; font-size: .78rem; }
+.rec-t3 .row.lh span { grid-column: auto !important; grid-row: auto !important; }
+.rec-t3 .row.lh .r { text-align: right; }

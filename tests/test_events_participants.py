@@ -1,4 +1,4 @@
-"""viewer/events.py participant parsing on SYNTHETIC wikitext: a team Liquipedia
+"""collectors/events.py participant parsing on SYNTHETIC wikitext: a team Liquipedia
 moved to {{FormerParticipants}} (withdrew / replaced) is not a participant."""
 import os
 import sys

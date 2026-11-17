@@ -21,6 +21,8 @@ VIEWER = os.path.join(ROOT, "viewer")      # site builder + its template and med
 CODE_DIRS = (
     "model",        # predictor, veto, rating/feature history
     "evaluation",   # walk-forward, weight fitting, leakage checks
+    "research",     # by-hand studies and failed-gate candidates; nothing outside research/ imports them
+    "insights",     # display-only match insight: notes engine, roster/tenure/round displays, AI match writing; never a model input
     "collectors",   # Liquipedia / Valve fetchers and parsers -> data/*.json
     "pipeline",     # scheduled refresh jobs and data maintenance
     "checks",       # data gates and freshness / consistency checks
@@ -30,6 +32,7 @@ CODE_DIRS = (
     "context",      # context plane (B-tier and below): store, ingestion, API, data quality
     "ledger",       # prediction ledger: append-only record of published calls, scoring, metrics, audit
     "edge",         # Live Edge (docs/live-edge/): Polymarket client, market mapping and recording
+    "props",        # the owner's private sportsbook tools (pricer, price sheet, odds log, odds math); never the site
     "engine",       # the always-on live engine: Polymarket books -> memory, Neon, the Market tab's endpoint
 )
 

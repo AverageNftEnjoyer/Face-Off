@@ -1,0 +1,59 @@
+.ho-ov2 .ho-veto { grid-template-rows: auto auto; }
+.ho-ov2 .ho-maps { align-items: start; }
+.ho-ov2 .ho-map { grid-template-rows: 5.8rem auto; }
+@media (min-width: 1101px) {
+  .ho > .ho-tabs { border-radius: 8px 8px 0 0; }
+  .ho > .ho-body { margin-top: -.65rem; padding: .8rem; background: var(--panel); border: 1px solid var(--line); border-top: 0;
+    border-radius: 0 0 8px 8px; scrollbar-gutter: auto; }
+  .ho > .ho-body:has(> .ho-one:only-child) { padding: 0; }
+  .ho > .ho-body > .ho-one { border: 0; border-radius: 0 0 8px 8px; box-shadow: none; background: none; }
+  .ho > .ho-body > .ho-one.ho-ov2 { grid-template-rows: auto minmax(0, 1fr); }
+}
+
+.ho-ovb { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-top: 1px solid var(--line); align-items: stretch; }
+.ho-ovb .ho-fac { align-content: start; }
+@media (max-width: 1100px) { .ho-ovb { grid-template-columns: minmax(0, 1fr); } .ho-ovb > * + * { border-left: 0; border-top: 1px solid var(--line); } }
+
+/* head-to-head: the two lineups, compact, side by side */
+.h2h-lu .panel { padding: .7rem .85rem; }
+.h2h-lu .player .nick { font-size: .9rem; }
+@media (max-width: 760px) { .h2h-lu .lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 1000px) { .h2h-lu .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* half-width lineups: two rows of three, so no name is cut off */
+/* ---- home v4 ---- */
+.ho > .ho-body { height: 36rem; }
+.ho-ovb { grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); }
+.ho-ovl .ho-dist { grid-template-rows: auto minmax(0, 1fr); }
+.ho-ovb { container-type: inline-size; }
+/* phones and tablets: the tab panel grows with its content (a fixed height clipped the overview and let
+   Analytics spill over Latest results), and the overview's two halves stack */
+@media (max-width: 1100px) {
+  .ho > .ho-body { height: auto; overflow: visible; }
+  .ho-ovb { grid-template-columns: minmax(0, 1fr); }
+  .ho-ovb > * + * { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+.ho-ovr .fx-story { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; }
+/* the read is tight in this panel: smaller text, no subtitle under its title */
+.ho-ovr .fx-story { gap: .5rem; padding-block: .6rem .6rem; }
+/* veto spotlight: an unmodelled map keeps the same layout */
+@media (max-width: 1100px) { .ho-ovr { overflow: visible; } }
+
+.rs-tab .mapcard .sc { font-size: 2.6rem; gap: .4rem; }
+@media (max-width: 1100px) { .rs-tab > .maps { flex: none; grid-auto-rows: 5.2rem; } .rs-tab .mapcard .nm { font-size: 1.3rem; } .rs-tab .mapcard .sc { font-size: 1.9rem; } }
+.an-sec .ho-p { padding: .65rem .85rem; gap: .5rem; }
+/* tournament and event names are never cut off: they wrap onto a second line instead of ending in an ellipsis */
+.res .ev, .us .pm span, .ho-fxl b, .ho-fxl span, .ho-fxe > span, .ho-rm b, .ho-rm > .ho-rw + .ho-rd, .mc-ev b, .mc-ev span, .mc-tpm, .tz-ttl b, .tc-ev, .h2-d small, .nextm .tt em {
+  overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; max-width: none; }
+.h2-t .logo { width: 1.35rem; height: 1.35rem; flex: none; }
+.h2-t.lost { opacity: .45; }
+.h2-r .wl { width: 1.2rem; height: 1.2rem; font-size: .62rem; }
+.h2h-tab .panel { margin: 0; border-radius: 8px; padding: .85rem 1rem 1rem; background: linear-gradient(180deg, rgba(22, 48, 60, .42), rgba(12, 28, 37, 0) 6rem), var(--panel); }
+.h2h-tab .panel h2 .dim { font-stretch: 87.5%; font-weight: 600; font-size: .72rem; letter-spacing: .04em; text-transform: none; line-height: 1.2;
+  color: var(--dim); padding-left: .55rem; border-left: 1px solid var(--line2); }
+.h2h-tab .panel h2 .dim { font-style: normal; }
+@container (max-width: 1000px) { .h2h-tab .h2-r { grid-template-columns: 7rem minmax(0, 1fr) 3.6rem minmax(0, 1fr); gap: .45rem; } .h2h-tab .h2-t .logo { display: none; } .h2h-tab .h2-s { font-size: 1rem; } }   /* half-width list: drop the repeated logos so both names show in full */
+@container (max-width: 520px) {   /* phones: a narrower date column and smaller score so both team names fit */
+  .h2h-tab .h2-r { grid-template-columns: 4.6rem minmax(0, 1fr) 3.2rem minmax(0, 1fr); gap: .4rem; }
+  .h2h-tab .h2-t { font-size: .78rem; gap: .3rem; } .h2h-tab .h2-t .logo { width: 1.1rem; height: 1.1rem; }
+  .h2h-tab .h2-s { font-size: .95rem; } .h2h-tab .h2-d b { font-size: .72rem; }
+}   /* too narrow for side by side: stack */

@@ -157,7 +157,7 @@ Findings:
    - This is the asset a Polyfill-style compromise would harvest.
 5. **Unvalidated link scheme in scraped data.** This belongs mostly to the XSS item; a CSP is its
    backstop. VOD links render as `<a href="${esc(x.vod)}">` (`:5033`) from Liquipedia data
-   (`viewer/events.py:211`), with no check that the scheme is `https:`.
+   (`collectors/events.py:211`), with no check that the scheme is `https:`.
    - `esc()` stops attribute breakout, but a `javascript:` value would run on click.
    - A CSP without `'unsafe-inline'` in `script-src` blocks `javascript:` URLs, so the policy
      below closes this as well. The scheme check should be added regardless.
@@ -435,7 +435,7 @@ This overlaps the secrets-in-browser item; listed so it is not lost.
   (`viewer/template.html:6016,6023`). The planned direction is a server-set `HttpOnly; Secure;
   SameSite=Strict` session cookie from `api/edge_api.py`, so page JavaScript never holds the key.
   Until then, default "remember" to off.
-- **Link schemes:** validate `vod` to `^https://` at build time (`viewer/events.py:211`) or at
+- **Link schemes:** validate `vod` to `^https://` at build time (`collectors/events.py:211`) or at
   render time (`:5033`).
 
 ## Future risk

@@ -7,8 +7,8 @@ series price with that rule leaves the under 2.5 and the favourite -1.5 too long
 (series, map 1, map 2) the model still loses to Polymarket's closing price.**
 Research only. Target book: clash.gg (the owner's; it is kept separate from Polymarket). Polymarket's
 past prices were read only as a check. Nothing Polymarket-related was changed. Pistol rounds are out of
-scope (no data). Code: `edge/props_series.py` (pricer and shared odds math). The price sheet is
-`edge/props_sheet.py` (agent E), and round markets are `edge/props_rounds.py` (agent B).
+scope (no data). Code: `props/props_series.py` (pricer and shared odds math). The price sheet is
+`props/props_sheet.py` (agent E), and round markets are `props/props_rounds.py` (agent B).
 
 ## Plain-English summary for Jack
 
@@ -202,7 +202,7 @@ just far.
 
 **Green needs** clash.gg's own lines: at least ~150 BO3s with their under 2.5 (or -1.5) price
 recorded before the start, and won minus implied price (after their margin) above zero at the low end.
-`edge/props_sheet.py` logs lines; that log is the record to use. At ~4 points of true edge, about 400
+`props/props_sheet.py` logs lines; that log is the record to use. At ~4 points of true edge, about 400
 plays give a CI that clears zero.
 
 ## Caveats

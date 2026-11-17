@@ -156,7 +156,7 @@ the real spread at the dip is measured. Pre-match, the market still beats the mo
 
 
 1. **Test the beta end to end with Jack** (key form on `faceoffcs.com/#beta`, a good key connects,
-   a bad one is refused, "Forget this key" clears it, `/api/edge_api` 401 without a key). Jack was
+   a bad one is refused, "Forget this key" clears it, `/api/oddslog_api` 401 without a key). Jack was
    unsure it works; verify on the live site before building on it.
 2. **Then Sub-prompt C (ledger extension)** on a new branch `claude/live-edge-c-ledger-extension`
    from `main`. Notes in 5.4. B is merged (2026-10-26); the next daily refresh's `pgsync` applies
@@ -194,7 +194,7 @@ refresh applies `0005` (`market_map`).
   compute. Expected about $4/month; worst case about $19.75/month (awake all month). Jack has a $15
   spending notification and a $20/month card. Keep 0.25 CU: it is what makes $20 a ceiling (Neon's
   spending "limit" only emails). 500 GB transfer included; use is about 15 to 30 GB/month.
-- Visitors never touch Neon (static site; `api/notes_api.py` and `api/edge_api.py` read no
+- Visitors never touch Neon (static site; `api/notes_api.py` and `api/oddslog_api.py` read no
   database). Only jobs use it.
 - Egress investigation (2026-10-26) and the fix it led to: `docs/database/data-in-neon.md`. Still open,
   cheap on Launch: the daily refresh reads the whole ledger about 12 times per run and the context
@@ -253,12 +253,12 @@ stop for Jack's sign-off.
   `Authorization: Bearer`; constant-time compare; fails closed; no database read per request.
   `python api/_beta.py new LABEL` mints a key (prints it once plus the allowlist line). Adding or
   revoking a key needs a Vercel redeploy.
-- `api/edge_api.py`: `GET /api/edge_api`; 401 and no data without a key; a key gets
-  `{"ok": true, "edges": [], "status": "no market data yet"}`. Browser calls only from
-  `https://faceoffcs.com` (`FACEOFF_SITE_ORIGIN`). Verified live: no key 401, Jack's key 200.
-- **Beta page** `#beta` (`viewBeta` in `viewer/template.html`): key form; key sent to `/api/edge_api`;
+- `api/edge_api.py` (retired 2026-11-16): it only checked the key and answered an empty comparison. The key
+  is now checked by `api/oddslog_api.py` (`GET /api/oddslog_api`; 401 and no data without a key). Browser calls
+  only from `https://faceoffcs.com` (`FACEOFF_SITE_ORIGIN`).
+- **Beta page** `#beta` (`viewBeta` in `viewer/web/js/beta.js`): key form; key sent to `/api/oddslog_api`;
   a valid key kept in the browser (`faceoff.beta`), a rejected one cleared, "Forget this key"
-  removes it. Shows "No market data yet" until the engine feeds the endpoint.
+  removes it. Shows the Odds log panel.
 - **Terms / Privacy:** applied (1A). Terms: Sections 2, 3, 5 (rewritten), new 5A Beta Features, 6,
   11, 23; Privacy: Sections 1, 2, 3, 5, 8, 12; `TOS_VERSION` "2026-10-26".
 
@@ -391,7 +391,7 @@ Never hand-edit the ledger.
   "file:///D:/Face-Off/out/index.html#home"`). The minimum window is about 500 px wide: for phone
   width, load the page in a 393 px `<iframe>` from a wrapper file (`--allow-file-access-from-files`).
   To act before the shot, append a `<script>` to a copy of `out/index.html` and delete it after.
-- **Testing `#beta` locally:** serve `out/` and answer `/api/edge_api` with `edge_api.answer(headers)`
+- **Testing `#beta` locally:** serve `out/` and answer `/api/oddslog_api` with `oddslog_api.answer(headers, fetch=...)`
   from one throwaway local server, with a test key minted by `_beta.new_key` and set only in that
   process's `FACEOFF_BETA_KEYS`; delete the server and key afterwards.
 - **Data working copy:** `data/` is gitignored; Neon `data_files` is the record. `python

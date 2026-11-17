@@ -11,7 +11,7 @@ docs/site/notes-contracts.md section 4. In short:
                      [&day=<YYYY-MM-DD>][&event=<name>][&limit=1..24]
   GET /api/notes_api?v=<inputs_version>&team=<team>&asof=...[&day=...][&event=...]
 
-The body is model/notes.py's tool output (get_notes / team_notes) plus
+The body is insights/notes.py's tool output (get_notes / team_notes) plus
 `asof_resolved` and `inputs_version`. The engine is the same one the CLI, the
 tests and the future chatbot call: this file only parses, validates, caches
 and sets HTTP headers.

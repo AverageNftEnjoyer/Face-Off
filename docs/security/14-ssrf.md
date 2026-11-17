@@ -1,7 +1,7 @@
 # 14. SSRF (server-side request forgery)
 
 **Verdict:** Not exposed (but must stay that way). No server-side fetch today builds its host from
-request input, scraped text, LLM output or Polymarket data, with one soft spot: `viewer/fetch_assets.py`
+request input, scraped text, LLM output or Polymarket data, with one soft spot: `collectors/fetch_assets.py`
 downloads image URLs exactly as Liquipedia's API returns them, with no scheme or host check, inside a
 GitHub Actions step that holds `DATABASE_URL` and a write-scoped `GITHUB_TOKEN`.
 **Severity if exploited:** High. The only realistic route reads a local file such as
@@ -72,13 +72,13 @@ seven call sites, plus `curl` in workflows. No `requests` or `httpx` is installe
 | 5 | `collectors/notes_fetch.py:116, :285-288` | fixed `https://api.openai.com/v1/responses` (POST) | **No.** Constant. | **`OPENAI_API_KEY` sent as `Authorization`** |
 | 6 | `edge/polymarket.py:42-43, :58-69` | fixed `gamma-api.polymarket.com` / `clob.polymarket.com` | **No.** Polymarket token ids go only into `urlencode` query values (`:89`, `:116-117`) or a JSON body (`:103`). | none sent |
 | 7 | `checks/validate_freshness.py:36, :57-60` | `https://faceoffcs.com/`, or the `--site` CLI flag | **No.** The workflow runs it with no `--site` (`.github/workflows/validate.yml:65, :130`). | none sent |
-| 8 | **`viewer/fetch_assets.py:208-233`** `download(url, name)` | **the `thumburl` / `url` field of Liquipedia's `imageinfo` API response** (`:196`), passed straight to `urlopen` (`:228-229`) | **Partly.** The URL comes from a third-party response with **no scheme or host check**. | none sent; the process env holds `DATABASE_URL` and `GITHUB_TOKEN` (see below) |
+| 8 | **`collectors/fetch_assets.py:208-233`** `download(url, name)` | **the `thumburl` / `url` field of Liquipedia's `imageinfo` API response** (`:196`), passed straight to `urlopen` (`:228-229`) | **Partly.** The URL comes from a third-party response with **no scheme or host check**. | none sent; the process env holds `DATABASE_URL` and `GITHUB_TOKEN` (see below) |
 | 9 | workflows: `curl -fsS -X POST "$HOOK"` (`daily-refresh.yml:290`, `live-refresh.yml:140`, `matchup-reads.yml:108`, `notes-facts.yml:133`, `roster-edit.yml:80`) | `secrets.VERCEL_DEPLOY_HOOK` | **No.** A repo secret. | the hook URL itself |
 
 Other places checked and found to fetch nothing on the server:
 
-- `model/notes_facts.py` stores LLM-returned `source_url` values (it requires `https://`, `:104-105`)
-  and never fetches them. `evaluation/leakage_check.py` and `model/notes.py` only read them.
+- `insights/notes_facts.py` stores LLM-returned `source_url` values (it requires `https://`, `:104-105`)
+  and never fetches them. `evaluation/leakage_check.py` and `insights/notes.py` only read them.
 - The matchup-reads web search is OpenAI's hosted `web_search` tool (`collectors/notes_fetch.py:213`).
   OpenAI's servers do the browsing, not our infrastructure, so it is not an SSRF surface for us
   (its prompt-injection risk is a separate item).
@@ -87,7 +87,7 @@ Other places checked and found to fetch nothing on the server:
 - `vercel.json` has no `rewrites`, no external proxy destination and no `images` block, so the
   Vercel image optimizer (`/_vercel/image?url=`) is not configured.
 
-### The soft spot: `viewer/fetch_assets.py download()`
+### The soft spot: `collectors/fetch_assets.py download()`
 
 - `imageinfo()` (`:173-190`) asks Liquipedia for thumbnail URLs. `_imageinfo_urls()` (`:192-205`)
   takes `ii.get("thumburl") or ii.get("url")` verbatim, and `fetch()` (`:350-351`) → `download()`
@@ -178,10 +178,10 @@ The code review and the local test above stand in for them. Re-check from a brow
    Verify: a throwaway script in the scratchpad checks that `get("file:///etc/passwd", ...)`,
    `get("http://liquipedia.net/...", ...)`, `get("https://169.254.169.254/", ...)` and a fake
    302-to-other-host response (mock `HTTPSHandler`) all raise; then delete the script.
-2. **`viewer/fetch_assets.py download()`**: route it through the helper with
+2. **`collectors/fetch_assets.py download()`**: route it through the helper with
    `allowed_hosts={"liquipedia.net"}`, and accept only paths under `/commons/images/`. Refuse and
    warn (don't crash the refresh) on anything else, and fall back to the cached file. Verify: run
-   `python viewer/fetch_assets.py --offline`. Assets come out identical (`git diff
+   `python collectors/fetch_assets.py --offline`. Assets come out identical (`git diff
    viewer/assets.json` is empty), and a hand-edited test response with `thumburl: "file:///..."`
    is refused.
 3. **Token senders**: in `collectors/valve_repo.py` (`api.github.com`, `raw.githubusercontent.com`)

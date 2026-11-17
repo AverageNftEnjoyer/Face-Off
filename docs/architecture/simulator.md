@@ -15,7 +15,7 @@ CLV. The sim makes the numbers watchable and shows that every market comes from 
 | Piece | Where it comes from |
 |---|---|
 | Series P(A) | The published call: `p` (BO3) or `pf` (BO1 / BO5), after the calibration in force (`model/calibration.py`). Roster, form, H2H and stakes enter only through it, because the sim takes them from `predict_match`. Nothing is re-estimated or copied. |
-| Per-map shape | `method="point"` (default): the point veto's raw latent map parameters (`ls` / `l5` in bundle v4; legacy bundles use `vp` / `p5`). Published `vp` / `p5` are now calibrated map marginals conditional on reaching the slot, and must never be fed back as latent parameters. The page and simulator share `sim.published_maps` / `_winner_state`, so a card always matches the page. `method="flat"`: one chance on every map, as `edge/props_series.py` and the price sheet price (flat scored slightly better on scorelines and map 1, props-series-maps-2026-11-09.md). |
+| Per-map shape | `method="point"` (default): the point veto's raw latent map parameters (`ls` / `l5` in bundle v4; legacy bundles use `vp` / `p5`). Published `vp` / `p5` are now calibrated map marginals conditional on reaching the slot, and must never be fed back as latent parameters. The page and simulator share `sim.published_maps` / `_winner_state`, so a card always matches the page. `method="flat"`: one chance on every map, as `props/props_series.py` and the price sheet price (flat scored slightly better on scorelines and map 1, props-series-maps-2026-11-09.md). |
 | Level | One logit shift `c` puts the series P(A), with the shock, exactly at the published p. It is the same bisection as `predictor.correlated_scorelines`. |
 | Maps in a series | The shared match-day shock `predictor.CONFIG["series_sigma"]` (0.8). Each simulated series draws one shock uniformly from predictor's 41 equal-weight quantile nodes, the very nodes the closed form integrates on, and adds it to every map. |
 | Rounds in a map | `model/round_dist.py`, the round model (`RoundModel`: the empirical score distribution conditional on the map chance; the race model when no history is loaded). It is evaluated at the slot's chance given the map is played. The score is drawn conditional on the simulated map winner. |
@@ -27,7 +27,7 @@ choice, every per-map round market equals the closed form exactly in expectation
 in place: winner, total and margin within a map, and the maps of a series through their winners.
 Not modelled: a team that is "on" also winning its maps by more. First-half markets are not
 simulated, because the round model's half distribution is not joined to the final score. They stay
-closed form (`edge/props_rounds.py`).
+closed form (`props/props_rounds.py`).
 
 Inputs: `simulate(match, n=10000, seed=None, ...)` takes any of these:
 - a bundle / page match `{bo, t1, t2, pred}` (`call_from_pred`);
@@ -61,7 +61,7 @@ that played it.
 | `r<k>:score`, `r<k>:map_winner` | exact map score, map winner | none / `map_winner@m<k>` | correct_score / map_winner |
 | `series_total:<L>`, `series_hcap_a:<H>` | rounds over the series, series round handicap | none | total_rounds / round_handicap |
 
-Series keys are `edge/props_series.py`'s. Per-map keys are `edge/props_rounds.py`'s `map_markets`
+Series keys are `props/props_series.py`'s. Per-map keys are `props/props_rounds.py`'s `map_markets`
 keys with the prefix `r<k>:`. Default lines come from `round_dist` (totals 17.5 to 26.5, handicaps
 -7.5 to +7.5, and so on). Pass `lines=` to add more.
 
@@ -177,7 +177,7 @@ default, so its model % is the page's number:
   - the rating.
 
 The rating uses the price sheet's rule, now in `model/price_rules.py` and shared with
-`edge/props_sheet.py`. The margin is `SAFETY[type] × RELIABILITY[H/M/L]` and the limit is
+`props/props_sheet.py`. The margin is `SAFETY[type] × RELIABILITY[H/M/L]` and the limit is
 (1 + margin) / p. The rating is green at or past the limit, amber when EV > 0, red otherwise.
 Readers see **Green / Monitor / Pass** (`label`); the internal keys stay green / amber / red. Nothing
 passes or fails at a fixed number: every price gets a limit and a colour.

@@ -2,8 +2,8 @@
 # pre-match read written at once (the notes workflow covers only the next 3 days), for days with
 # many matches or after the prompt changed.
 #
-# It pulls the data from Neon, builds the bundle, runs collectors/notes_summarize.py for the
-# chosen window on Groq's free plan (collectors/llm_provider.py: Groq only, $0 a read, bounded by
+# It pulls the data from Neon, builds the bundle, runs insights/notes_summarize.py for the
+# chosen window on Groq's free plan (insights/llm_provider.py: Groq only, $0 a read, bounded by
 # Groq's daily quota and the pacing under its 8,000 tokens a minute: about one read a minute),
 # publishes the data/notes_* files back to Neon and starts a site rebuild.
 name: Matchup reads
@@ -78,7 +78,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call as an llm_spend row (refuses to run without)
         run: |
           set -o pipefail
-          python collectors/notes_summarize.py --why-only --days "$DAYS" --max-calls "$MAX_CALLS" $FORCE 2>&1 | tee /tmp/reads.txt
+          python insights/notes_summarize.py --why-only --days "$DAYS" --max-calls "$MAX_CALLS" $FORCE 2>&1 | tee /tmp/reads.txt
           { echo "### Matchup reads"; echo; echo '```'; tail -n 3 /tmp/reads.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish the reads to Neon

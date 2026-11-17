@@ -46,7 +46,7 @@ Priority: P1 now (small, evidence in hand), P2 next, P3 later or needs a decisio
 
 | # | RotoBot document says | Faceoff today | Gap and action | Pri |
 |---|---|---|---|---|
-| B1 | Always compare with the de-vigged price | The props price sheet de-vigs (`edge/props_sheet.py`); the Market tab rates against ask + fee | Done for props. Keep one shared odds module (`edge/props_series.py` has it) and use it everywhere | done |
+| B1 | Always compare with the de-vigged price | The props price sheet de-vigs (`props/props_sheet.py`); the Market tab rates against ask + fee | Done for props. Keep one shared odds module (`props/props_series.py` has it) and use it everywhere | done |
 | B2 | Track CLV from day one: the credibility metric | Not tracked. The ledger scores calls against results only | Add CLV to the ledger metrics: each published call vs Polymarket's closing price (series, map 1/2), by tier and favourite / underdog; later vs Pinnacle closes (OddsPapi). Show it on the Stats page | P1 |
 | B3 | Edge threshold at CS2 margins: 4-5pp vs fair, more on thin markets | Price sheet safety margins 3-12% by market type, starting guesses | Set them from logged results: once ~150 lines per market type are settled, fit the margin that keeps outcome-minus-price positive | P2 |
 | B4 | Calibrate walk-forward and publish losing periods | Walk-forward calibration (ADR-L5) and a hash-chained, pre-registered ledger (Stage 1) exist | Publish more of it: calibration curve by bucket, Brier and log loss vs the market close, worst run and drawdown, all on the Stats page, plain words | P1 |

@@ -1,0 +1,30 @@
+/* ---------- schedule ---------- */
+.days { display: flex; gap: .35rem; overflow-x: auto; padding-bottom: .2rem; }
+.days button {
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r);
+  padding: .35rem .7rem; cursor: pointer; display: grid; text-align: left; min-width: 4.6rem;
+}
+.days button { flex: none; white-space: nowrap; }
+.days button b { font-weight: 700; }
+.days button span { font-size: .72rem; color: var(--dim); }
+.days button[aria-pressed="true"] { background: var(--raise); border-color: var(--t); }
+.days button:hover { border-color: var(--dim); }
+
+/* the model's call for an unplayed match: the pick, its most likely score, the chance and a
+   bar that grows from the picked team's side */
+
+.chip { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .05rem .5rem; font-size: .72rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.chip.live { color: var(--loss); }
+
+@keyframes pulse { 50% { opacity: .25; } }
+.chip.hit { color: var(--win); }
+.chip.miss { color: var(--loss); }
+.chip.plain { color: var(--dim); }
+/* roster caution flag (roster_flags.py; display only, never in the numbers) */
+.rflag { display: inline-flex; align-items: center; gap: .25rem; border-radius: 999px; padding: .05rem .45rem; font-size: .68rem; font-weight: 700;
+  line-height: 1.3; white-space: nowrap; border: 1px solid currentColor; color: var(--amber); cursor: help; vertical-align: middle; }
+.rflag.change { color: var(--dim); }
+.rflag .ico { width: .9em; height: .9em; }
+.small > .rflag, .ph > .rflag { margin-left: .4rem; }
+.ph > .rflag { grid-column: 2; justify-self: start; margin-left: 0; }
+.rfpanel ul { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; }

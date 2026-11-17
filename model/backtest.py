@@ -148,7 +148,7 @@ LOWER_PATH = os.path.join(DATA, "matches_lower.json")
 # Window of the veto evidence (exclusion test in veto.py): the same 90 days as
 # the per-map records the veto already uses.
 VETO_EV_DAYS = 90
-# Elo decay / inertia candidates (docs/fixes/fix-elo-decay.md, evaluation/elo_decay_ablation.py).
+# Elo decay / inertia candidates (docs/fixes/fix-elo-decay.md, research/elo_decay_ablation.py).
 # Every mechanism is OFF: none cleared the ship gate in the 2026-10-20 ablation.
 #   inactivity  after inact_grace_days without a rated (S/A) series, a team's Elo
 #               shrinks toward ELO_INIT with half-life inact_half_life_days:

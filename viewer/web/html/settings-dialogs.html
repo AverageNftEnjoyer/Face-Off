@@ -1,0 +1,55 @@
+<dialog class="sdlg" id="setDlg" aria-labelledby="setT">
+  <form method="dialog" id="setForm" novalidate>
+    <header class="sdlg-h">
+      <h2 id="setT">Alert settings</h2>
+      <button type="button" class="hbtn" id="setX" aria-label="Close settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sdlg-b">
+      <section id="panAl" class="pan">
+        <div class="f">
+          <label for="alAdd"><span>Follow teams</span></label>
+          <input type="text" id="alAdd" list="alTeams" autocomplete="off" placeholder="Type a team, press Enter">
+          <datalist id="alTeams"></datalist>
+          <div class="teamchips" id="alChips" aria-live="polite"></div>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Remind me (minutes before)</span>
+            <input type="number" id="alLead" min="0" max="180" step="5" inputmode="numeric">
+          </label>
+          <label class="sw end"><input type="checkbox" id="alResults"><span>Result alerts</span></label>
+        </div>
+        <fieldset class="how">
+          <legend>Deliver by</legend>
+          <label class="sw"><input type="checkbox" id="alBrowser"><span>Browser notification</span><small class="st" id="alBrowserNote"></small></label>
+          <label class="sw"><input type="checkbox" id="alDiscordOn"><span>Discord webhook</span></label>
+          <label class="f" id="hookRow" hidden><span>Webhook URL</span>
+            <input type="password" id="alDiscord" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…">
+          </label>
+          <label class="sw" id="lockRow" hidden><input type="checkbox" id="alLock"><span>Lock the webhook with a passphrase</span><small class="st" id="hookSt"></small></label>
+          <label class="f" id="passRow" hidden><span>Passphrase</span>
+            <input type="password" id="alPass" autocomplete="new-password" spellcheck="false">
+          </label>
+        </fieldset>
+        <div class="inrow end"><button type="button" class="btn sm" id="alTest">Send test alert</button><small class="st" id="alTestNote"></small></div>
+      </section>
+      <p class="st msg" id="setStatus" role="status"></p>
+    </div>
+    <footer class="sdlg-f">
+      <button type="button" class="lnk" id="setWipe">Clear saved data</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="setCancel">Cancel</button>
+      <button type="submit" class="btn pri" id="setSave">Save</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="sdlg narrow" id="unlockDlg" aria-labelledby="unlockT">
+  <form method="dialog" id="unlockForm" novalidate>
+    <header class="sdlg-h"><h2 id="unlockT">Unlock</h2></header>
+    <div class="sdlg-b">
+      <label class="f"><span>Passphrase</span><input type="password" id="unlockPass" autocomplete="current-password" spellcheck="false"></label>
+      <p class="st msg" id="unlockMsg" role="status"></p>
+    </div>
+    <footer class="sdlg-f"><span class="sp"></span><button type="button" class="btn" id="unlockCancel">Cancel</button><button type="submit" class="btn pri">Unlock</button></footer>
+  </form>
+</dialog>

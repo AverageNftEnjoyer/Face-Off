@@ -1,4 +1,4 @@
-"""checks/roster_freshness.py and model/roster_state.py on SYNTHETIC data: a stale
+"""checks/roster_freshness.py and insights/roster_state.py on SYNTHETIC data: a stale
 lineup must make the check fail, and roster state must be point-in-time."""
 import os
 import sys

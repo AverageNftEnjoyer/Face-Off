@@ -213,7 +213,7 @@ because it already has the model:
    the stage plays out, and the two parallel matches are handled.
 6. **The path, explained.** For each team: its likely opponents by round, its win chance at
    each step, and where its run most often ends.
-7. **Round tendencies** (`model/round_tendencies.py`, `model/round_dist.py`) on the match
+7. **Round tendencies** (`insights/round_tendencies.py`, `model/round_dist.py`) on the match
    card: close-map risk in Bo1s.
 8. **Honesty.** Back-test the stage simulator on the five Majors already in
    `data/matches.json`: what P(>= 5) we would have given, and how many sets got 5+. Show

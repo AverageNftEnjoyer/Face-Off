@@ -1,0 +1,30 @@
+/* ---------- generic panels ---------- */
+.panel {
+  background: linear-gradient(180deg, rgba(23, 42, 46, .35), transparent 7rem), var(--panel);
+  border: 1px solid var(--line); border-radius: var(--rp); padding: 1.1rem 1.15rem; display: grid; gap: .9rem; align-content: start; min-width: 0;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .025) inset, 0 14px 32px -22px rgba(0, 0, 0, .8);
+}
+.panel > p { max-width: 80ch; }
+.panel > h2 { font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: 1.45rem; line-height: 1.1; letter-spacing: .01em; display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.panel > h2 .dim { font-style: normal; font-stretch: 100%; font-weight: 400; font-size: var(--s-1); }
+.panel > h2 .tlink { font-style: normal; font-stretch: 87.5%; font-size: var(--s1); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+
+/* ---------- logos, flags ---------- */
+.logo { width: 2rem; height: 2rem; object-fit: contain; flex: none; }
+.logo.lg { width: 4.5rem; height: 4.5rem; }
+.logo.xl { width: clamp(4.5rem, 12vw, 7.5rem); height: clamp(4.5rem, 12vw, 7.5rem); }
+.logo.sm { width: 1.35rem; height: 1.35rem; }
+.logo-ph { display: grid; place-items: center; border-radius: 50%; background: var(--raise); color: var(--dim); font-weight: 800; font-size: .7rem; }
+.flag { width: 1.15rem; height: auto; border-radius: 2px; vertical-align: -.1em; flex: none; }
+
+/* ---------- event hero ---------- */
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: .6rem; }
+.facts div { display: grid; }
+.facts dt { font-size: var(--s-1); color: var(--dim); }
+.facts dd { margin: 0; font-weight: 700; }
+.facts dl { margin: 0; display: contents; }
+
+.pool { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+

@@ -14,7 +14,7 @@ ONE ENGINE (every number comes from the published model; nothing is re-estimated
            form, H2H, stakes: whatever predict_match folds into p, the sim inherits through p.
   slots    method "point" (default: the point veto's per-map chances vp / p5, the page's own; the page's
            score split is published_split, this same math, so a card always matches the page) or "flat"
-           (one per-map chance on every map, as edge/props_series.py and the price sheet price; the
+           (one per-map chance on every map, as props/props_series.py and the price sheet price; the
            evidence in docs/research/props-series-maps-2026-11-09.md). Shifted by one logit constant c so
            the series P(A) with the shock equals the published p (predictor.correlated_scorelines' bisection).
   shock    predictor.CONFIG["series_sigma"]: one match-day logit shock per simulated series, drawn
@@ -29,12 +29,12 @@ ONE ENGINE (every number comes from the published model; nothing is re-estimated
            model's half distribution is not joined to the final score): they stay closed form.
 
 MARKETS (simulate(...)["markets"]; outcomes of one market sum to 1; "a" is t1, scores are a's maps first)
-  series-level keys are edge/props_series.py's: series, score, maps_total:<L>, maps_hcap:<a|b>:-<h>,
+  series-level keys are props/props_series.py's: series, score, maps_total:<L>, maps_hcap:<a|b>:-<h>,
   at_least_one_map:<a|b>, map:<k> (given played), map_played:<k> (k > need). Per played map k, every
-  key of edge/props_rounds.py's map_markets prefixed "r<k>:" (r1:total:21.5, r1:hcap_a:-3.5, r1:ot,
+  key of props/props_rounds.py's map_markets prefixed "r<k>:" (r1:total:21.5, r1:hcap_a:-3.5, r1:ot,
   r1:reg_1x2, r1:team_total_a:10.5, r1:winner_total:21.5, r1:score, r1:map_winner), given the map is
   played; and the series round markets series_total:<L>, series_hcap_a:<H>. sheet_key() maps a key to
-  edge/props_sheet.py's canonical key (kind@m<k>[line]) where the sheet prices that market.
+  props/props_sheet.py's canonical key (kind@m<k>[line]) where the sheet prices that market.
 
 CROSS-CHECK (cross_check): every outcome of every market has a closed form here (exact()); the sim
   must agree within TOLERANCE (2 pp, the plan's rule). A gap counts as a disagreement only when it is
@@ -70,7 +70,7 @@ import round_dist as RD  # noqa: E402
 N_SIMS = 10000
 TOLERANCE = 0.02          # sim vs closed form, per outcome (rotobot plan A2)
 NOISE_Z = 5.0             # ... and a gap must also exceed this many standard errors to count
-BO_LINES = {3: (2.5,), 5: (3.5, 4.5)}        # edge/props_series.py BO_LINES / BO_HCAPS
+BO_LINES = {3: (2.5,), 5: (3.5, 4.5)}        # props/props_series.py BO_LINES / BO_HCAPS
 BO_HCAPS = {3: (1.5,), 5: (1.5, 2.5)}
 HALF_KEYS = ("half1_1x2", "half1_score")    # not simulated (see the docstring)
 _VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # the page's DATA.vmaps codes
@@ -158,7 +158,7 @@ def as_call(x, method="point", vmaps=None, best_of=3):
     return call_from_input(x, best_of, method)
 
 
-# ---- the published score split (the page: viewer/build_viewer.compact) ------------------------
+# ---- the published score split (the page: model/publish.compact) ------------------------
 def split_resolves(result):
     """Whether a predict_match result's score split is re-solved by published_split: the point veto
     with the shared shock on (the "dist" veto mixture keeps its own split, rescaled)."""
@@ -546,7 +546,7 @@ def sheet_kind(key):
 
 
 def sheet_key(key):
-    """edge/props_sheet.py's canonical key (kind@m<k>[line], handicaps as team a's line) for a sim key,
+    """props/props_sheet.py's canonical key (kind@m<k>[line], handicaps as team a's line) for a sim key,
     or None where the sheet has no such market (team totals, OT, series round markets ...)."""
     mp, fam, rest = _split(key)
     tag = f"@m{mp}" if mp else ""

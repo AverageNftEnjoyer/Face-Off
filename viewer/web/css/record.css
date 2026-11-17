@@ -1,0 +1,80 @@
+/* ---------- v4: track record ---------- */
+.board { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.board > div { padding: 1.1rem 1.25rem; display: grid; align-content: start; gap: .2rem; }
+.board > div + div { border-left: 1px solid var(--line); }
+.board .num { font-size: clamp(3rem, 8vw, 5.5rem); line-height: .9; }
+.board .num small { font-size: .4em; font-weight: 700; }
+.board .lbl { color: var(--dim); font-size: var(--s-1); }
+.board .first { background: linear-gradient(180deg, color-mix(in srgb, var(--win) 14%, var(--panel)), var(--panel)); }
+@media (max-width: 760px) {
+  .tape { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spot { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .board > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  /* the court on narrow screens: logo over name on each side, a smaller VS between */
+  .court { --seam: 100deg; min-height: 0; gap: 1rem .5rem; padding: 1rem .9rem .9rem; }
+  .court .legend { font-size: .75rem; }
+  .frow { grid-template-columns: 2.4rem minmax(0, 1fr) 3.5rem; gap: .25rem .75rem; }
+  .frow .fic { grid-row: span 2; align-self: start; }
+  .frow .dv { grid-column: 2 / -1; grid-row: 2; }
+}
+
+.streak { display: flex; gap: 3px; margin-top: .45rem; flex-wrap: wrap; }
+.streak i { width: .55rem; height: 1.15rem; border-radius: 2px; }
+.streak i.h { background: var(--win); }
+.streak i.m { background: var(--loss); }
+.chart { width: 100%; height: auto; display: block; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: end; }
+.filters label { display: grid; gap: .2rem; font-size: var(--s-1); color: var(--dim); }
+.filters select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: .4rem .55rem; font: inherit; font-size: var(--s-1); min-width: 10rem; }
+.log td { vertical-align: middle; }
+.log tr:hover td { background: var(--raise); }
+.log .tl { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.log .tl.won { font-weight: 700; }
+.log .tl:not(.won) { color: var(--dim); }
+.log .ev { color: var(--dim); display: block; font-size: .72rem; }
+.hm { display: inline-grid; place-items: center; min-width: 2.6rem; padding: .1rem .4rem; border-radius: 3px; font-weight: 800; font-size: .72rem; color: var(--bg); }
+.hm.h { background: var(--win); }
+.hm.m { background: var(--loss); }
+.lb { display: grid; gap: .35rem; }
+.lb .row { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) 5.5rem 3.6rem; gap: .5rem; align-items: center; font-size: var(--s-1); }
+.lb .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lb .row .v { text-align: right; font-weight: 700; }
+.lb .row .trk { grid-column: 2 / -1; position: relative; height: .5rem; background: var(--bg); border-radius: 3px; }
+.lb .row .trk .ci { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 16%, transparent); border-radius: 3px; }
+.lb .row .trk .pt { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: var(--text); border-radius: 1px; }
+.lb.best .row .trk .pt { background: var(--win); }
+.lb.worst .row .trk .pt { background: var(--loss); }
+.chart-head { display: flex; justify-content: flex-end; }
+/* track record: how-to note, baseline scores, filtered summary, team table */
+.how p { font-size: var(--s-1); color: var(--dim); }
+.how p b { color: var(--text); }
+.how details > p, .how details > .tablewrap { margin-top: .5rem; }
+.scores td .dim { display: block; font-size: .72rem; }
+.scores td.n, .tteam td.n { font-variant-numeric: tabular-nums; }
+.tteam td.n { white-space: nowrap; }
+.filters input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: .35rem .5rem; font: inherit; font-size: var(--s-1); color-scheme: dark; }
+@media (max-width: 520px) {
+  .filters label { flex: 1 1 calc(50% - .75rem); min-width: 0; }
+  .filters select, .filters input { min-width: 0; width: 100%; }
+}
+
+.tteam .tl { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.tteam td:first-child { position: sticky; left: 0; background: var(--panel); }
+.lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--acc); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+svg.rchart { cursor: crosshair; touch-action: pan-y; }
+.rc-wrap { position: relative; }
+/* track record: wide-screen layout */
+.log .xw { display: none; }
+.log td.dt { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 1400px) {
+  .log .xw { display: table-cell; }
+  .log .evd { display: none; }
+  .log td { padding-block: .45rem; }
+}
+
+@media (max-width: 1080px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+}
+

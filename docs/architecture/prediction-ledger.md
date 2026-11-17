@@ -30,7 +30,7 @@ the later stages. It changes no prediction and nothing the site shows.
 | S1-C5 | `ledger/ledger_audit.py` | State-delta audit (ADR-L2): summary `data/ledger_audit.json`, comparisons in the table `ledger_audit_steps`. |
 | S1-B | `ledger/ledger_backfill.py` | Historical backfill (ADR-L3): one pass, published calls from git history first, point-in-time reconstructions second, appended and scored. |
 | — | `ledger/ledger_contract.py` | This contract in code: constants, hashes, `model_version`, `match_key`, scoring rules. |
-| S1-B2 | `ledger/ledger_import.py` | The one-off move of the file ledger into the table (ADR-L4): line for line, head hash checked. |
+| S1-B2 | `ledger_import.py` (retired 2026-11-16, in git history) | The one-off move of the file ledger into the table (ADR-L4): line for line, head hash checked. |
 | — | `checks/ledger_verify.py` | Integrity pass: chain, hashes, immutability recompute, scores, origins, the database's guards, the checkpoint. |
 | — | `pipeline/ledger_refresh.py` | The refresh step: record → score → metrics → audit → checkpoint. |
 
@@ -102,11 +102,12 @@ computed_at}`.
 `ledger_store` raises `LedgerUnavailable` and the step fails.
 `--ledger PATH` reads and writes a JSONL file instead (fixtures).
 
-**Bootstrap:** the "Ledger bootstrap" workflow (`ledger-bootstrap.yml`, run by
+**Bootstrap** (done 2026-10-22; the workflow and `ledger_import.py` were retired on 2026-11-16 and
+live in git history): the "Ledger bootstrap" workflow (`ledger-bootstrap.yml`, run by
 hand once):
 - applies the migrations;
 - imports `data/prediction_ledger.jsonl` as committed at `2fc585a` (the
-  ADR-L3 backfill: 861 entries, 1,722 lines) with `ledger/ledger_import.py`,
+  ADR-L3 backfill: 861 entries, 1,722 lines) with `ledger_import.py`,
   which fails unless the table's head hash equals the file's last line hash;
 - verifies, and commits the checkpoint and the reports.
 
@@ -155,7 +156,7 @@ every data commit moves HEAD, so the git sha cannot key idempotency.
 
 The scorer finds an open entry's match again by `match_key`. Once the event
 page shows the match finished, the scorer:
-1. maps the match to its `matches.json` record with `pgsync.resolve_id`;
+1. maps the match to its `matches.json` record with `series_ids.resolve_id`;
 2. requires the record's teams and winner to agree with the entry and the
    event page;
 3. writes the outcome and the scores.
@@ -174,7 +175,7 @@ once, in a full clone (`git fetch --unshallow`; a shallow clone is refused).
 
 - **Floor: 2026-01-01** (the owner's decision). Scope: every finished rated
   (S/A) series from the floor on that is an event match on today's event
-  pages and resolves to its `data/matches.json` record (`pgsync.resolve_id`).
+  pages and resolves to its `data/matches.json` record (`series_ids.resolve_id`).
   The site makes no call for some series: a team in
   `build_viewer.NO_CALL_TEAMS`, or a format other than BO1 / BO3 / BO5.
   These, and series on no event page, are skipped and listed.

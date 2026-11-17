@@ -11,7 +11,7 @@ file under `data/`, and `data/` is a working copy (`db/datasync.py`, `docs/datab
 (`db/pgsync.py`) or by the backfill (`db/backfill.py`). The prediction ledger
 (`prediction_ledger`, `ledger_audit_steps`, migration 0002, ADR-L4) and the context
 store (`context_records`, `context_meta`, migration 0003) are records of
-their own (the ledger's head is published as a checkpoint file). All SQL lives in `db/queries.py`; the JSON record <-> row
+their own (the ledger's head is published as a checkpoint file). All SQL lives in `db/queries.py` and, since 2026-11-16, its two domain modules `db/ledger_queries.py` (the ledger) and `db/market_queries.py` (Live Edge), still reachable as `queries.<name>`; the JSON record <-> row
 mapping in `db/pgrows.py`. Schema selection: `FACEOFF_PG_SCHEMA` (default
 `public`), see `db/pgconn.py`.
 
@@ -30,7 +30,7 @@ One row per series of `data/matches.json` (source `main`) and
   only on change; rows of that source missing from the snapshot are deleted
   (only inside `date_from..date_to` for a chunked backfill).
 - **Written by**: `db/pgsync.py`, `db/backfill.py` (via `queries.upsert_series`)
-- **Read by**: `queries.load_records` / `series_since` (the model source switch in `backtest`), the views
+- **Read by**: `queries.load_records` (the model source switch in `backtest`), the views
 
 | column | type | meaning |
 |---|---|---|
@@ -60,7 +60,7 @@ One row per map of a series, in play order.
   `IS DISTINCT FROM` on `(map_name, winner, score_a, score_b)`; maps of a
   snapshot series beyond its current map list are deleted.
 - **Written by**: `db/pgsync.py`, `db/backfill.py` (via `queries.upsert_series`)
-- **Read by**: `queries.load_records` / `series_since` / `maps_for_series`
+- **Read by**: `queries.load_records`
 
 | column | type | meaning |
 |---|---|---|
@@ -73,16 +73,14 @@ One row per map of a series, in play order.
 
 ### player_map_stats
 
-Per-player kills and deaths per map. Empty until a data source exists (no
-fetched page carries per-player K-D; `db/scoreboard.py` is the stub parser).
+Per-player kills and deaths per map. Empty: no fetched page carries
+per-player K-D, and no code writes it (the stub parser `db/scoreboard.py` and
+`queries.upsert_player_map_stats` were removed 2026-11-16). Kept for a future source.
 
 - **PK**: `(series_id, map_number, player)`; FK `(series_id, map_number)` -> `maps` ON DELETE CASCADE
 - **Indexes**: `(player)`, `(team)`
-- **Upsert rule**: `queries.upsert_player_map_stats`: rows checked by
-  `scoreboard.validate` first; `ON CONFLICT DO UPDATE` of `team, kills,
-  deaths` only when they differ.
-- **Written by**: nothing yet (a future scoreboard loader via `queries.upsert_player_map_stats`)
-- **Read by**: views `player_form_90d`, `team_form_delta`; `queries.player_form`
+- **Written by**: nothing
+- **Read by**: views `player_form_90d`, `team_form_delta`
 
 | column | type | meaning |
 |---|---|---|
@@ -102,7 +100,7 @@ series row).
 
 - **PK**: `(series_id, model_version)`
 - **Indexes**: `(model_version, date)`, `(date)`, `(team_a)`, `(team_b)`
-- **Upsert rule**: `queries.record_prediction(s)`: while `actual_winner IS
+- **Upsert rule**: `queries.record_predictions`: while `actual_winner IS
   NULL` the pick fields (`source` .. `elo_prob`) update to the newest
   published pick; once a result is attached they are frozen and only
   `actual_*` may be written (a NULL never clears one). `created_at` never
@@ -117,7 +115,7 @@ series row).
   `bf[0]`, `1-0` / `0-1`; BO5: `pf[1]`, `bf[1]`, modal of `s5`; `elo_prob` =
   `q` (the Elo expectation, as published, not converted to the format).
   `series_id` = the id `collect_liquipedia` gives the series, found from the
-  cached event page (`pgsync.series_index`); a pick with no or several
+  cached event page (`series_ids.series_index`); a pick with no or several
   candidate ids is skipped and counted. `actual_winner` uses the pick's own
   team spelling; `actual_scoreline` is from `team_a`'s view.
 
@@ -156,7 +154,7 @@ hashed `line`; generated identity columns and indexes are unchanged.
 - **PK**: `seq`; UNIQUE `entry_hash`
 - **Indexes**: UNIQUE `(match_key, state_hash, model_key, coalesce(supersedes, ''))` WHERE `kind = 'entry'` (the idempotency key); UNIQUE `(prediction_id)` WHERE `kind = 'entry'`; `(prediction_id)`, `(match_day)`, `(origin)`, `(team_a)`, `(team_b)`; `prediction_ledger_one_transition` (unique `prediction_id` where `kind` in score / status, migration 0012: a prediction leaves open once)
 - **Upsert rule**: insert only. Triggers: `prediction_ledger_extend` (each insert extends the chain: seq = head + 1, prev_hash = head's entry_hash, entry_hash = sha256(line), the line's own seq / prev agree), `prediction_ledger_no_rewrite` and `prediction_ledger_no_truncate` (UPDATE, DELETE, TRUNCATE refused for every role). Role `faceoff_ledger_writer` (no login): SELECT and INSERT only; the connecting role switches to it for every append (`queries.ledger_begin_append`).
-- **Written by**: `ledger/ledger_store.py` (`queries.ledger_insert`): `pipeline/ledger_refresh.py`, `ledger/ledger_backfill.py`, `ledger/ledger_import.py`
+- **Written by**: `ledger/ledger_store.py` (`queries.ledger_insert`): `pipeline/ledger_refresh.py`, `ledger/ledger_backfill.py` (and, once on 2026-10-22, the bootstrap `ledger_import.py`, retired 2026-11-16)
 - **Read by**: `ledger/ledger_store.py` (`queries.ledger_rows`, `ledger_head`, `ledger_hash_at`), `checks/ledger_verify.py` (`queries.ledger_guards`)
 
 Every column but `seq`, `prev_hash`, `entry_hash`, `line` and `supersedes` is
@@ -473,7 +471,7 @@ other's spend (the published JSONL logs could).
 - **Upsert rule**: insert-only (`queries.llm_spend_insert`), one row as each call returns.
 - **Checks**: `scope` in `notes_fetch` / `notes_summarize`; tokens, tool calls and `usd` not negative.
 - **Growth**: per AI call: a few to ~40 a day (Groq reads), ~15k rows, ~2 MB a year at most.
-- **Written by**: `collectors/notes_summarize.py` (`llm_common.SpendLedger`; only when the run's env has `DATABASE_URL` and it is live). `notes_fetch` rows are history: that fetcher was retired on 2026-11-11.
+- **Written by**: `insights/notes_summarize.py` (`llm_common.SpendLedger`; only when the run's env has `DATABASE_URL` and it is live). `notes_fetch` rows are history: that fetcher was retired on 2026-11-11.
 - **Read by**: nothing since 2026-11-11 (the dollar budgets it fed were OpenAI's; Groq's free plan is $0 a call). A record of every call.
 
 | column | type | meaning |
@@ -603,7 +601,7 @@ Each player's mean plus_minus per map over the 90 days to the anchor date
 before that window. Recent window `(anchor - 90, anchor]`, base window
 `(anchor - 455, anchor - 90]`. Only players with a map in the recent window.
 
-- **Read by**: `queries.player_form` (same numbers for `days=90`)
+- **Read by**: nothing in code (the view stays for ad-hoc SQL)
 
 | column | type | meaning |
 |---|---|---|
@@ -625,7 +623,7 @@ series dated before `event_start` are used; recent window
 `[event_start - 455, event_start - 90)`. A starter without maps in both
 windows adds nothing to the sum.
 
-- **Read by**: `queries.team_form_delta`
+- **Read by**: nothing in code (the view stays for ad-hoc SQL)
 
 | column | type | meaning |
 |---|---|---|

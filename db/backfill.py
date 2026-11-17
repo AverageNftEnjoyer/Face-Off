@@ -4,7 +4,7 @@ backfill.py -- loads the JSON history into Postgres and verifies it.
 
 USAGE (repo root):
     python db/backfill.py [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--month YYYY-MM]
-                          [--all] [--table series|maps|player_map_stats|predictions ...]
+                          [--all] [--table series|maps|predictions ...]
                           [--dry-run] [--report PATH]
 
 Window: by default the 90 days up to the newest series date in
@@ -12,13 +12,10 @@ data/matches.json; --month one calendar month; --since / --until an explicit
 range (a missing end is open: the oldest / newest date in the data); --all
 the full history (also deletes rows of a source dated outside the data).
 
-Tables run in the order series -> maps -> player_map_stats -> predictions:
+Tables run in the order series -> maps -> predictions:
   series, maps        queries.upsert_series per source (main = matches.json,
                       lower = matches_lower.json): both tables in one call, so
                       --table series and --table maps each run that step.
-  player_map_stats    scoreboard.parse_scoreboard over the cached event pages
-                      of the window's series (lpfetch cache only, no network);
-                      0 rows today: no source carries per-player K-D yet.
   predictions         the walk-forward out-of-fold picks
                       (walkforward.oof_picks), model_version
                       walkforward-<SHIPPED_FIT_END>, source 'walkforward'.
@@ -52,15 +49,13 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 import pgconn  # noqa: E402
 import pgrows  # noqa: E402
 import queries  # noqa: E402
-import scoreboard  # noqa: E402
 import walkforward  # noqa: E402
 
-TABLES = ("series", "maps", "player_map_stats", "predictions")
+TABLES = ("series", "maps", "predictions")
 FILES = {"main": "matches.json", "lower": "matches_lower.json"}
 MODEL_VERSION = f"walkforward-{walkforward.SHIPPED_FIT_END}"
 DEFAULT_DAYS = 90
 MAX_LISTED = 50          # mismatch entries listed per table/source (the total is always counted)
-PMS_NOTE = "0 rows: no source carries per-player K-D yet"
 
 
 def log(msg):
@@ -90,7 +85,7 @@ def parser():
     ap = argparse.ArgumentParser(
         prog="db/backfill.py", description="Load the JSON history into Postgres and verify it.",
         epilog="series and maps are written together (queries.upsert_series), so --table series or "
-               "--table maps runs that step for both. player_map_stats has no data source yet (0 rows). "
+               "--table maps runs that step for both. "
                "predictions = the walk-forward out-of-fold picks; computing them takes about a minute "
                "(--all: a few minutes).")
     ap.add_argument("--since", type=_day, help="first day (inclusive)")
@@ -179,23 +174,6 @@ def prediction_rows(picks):
     return out
 
 
-def scoreboard_rows(files, lo, hi):
-    """(rows, pages_found, pages_wanted): parse_scoreboard over the cached
-    event pages of the window's series (cache only, never the network)."""
-    import lpfetch
-    pages = sorted({r["event_page"] for recs in files.values() for r in recs
-                    if r.get("event_page") and _inside(r["date"], lo, hi)})
-    cache = lpfetch.cached_pages()
-    rows, found = [], 0
-    for title in pages:
-        hit = cache.get(title)
-        if hit is None:
-            continue
-        found += 1
-        rows += scoreboard.parse_scoreboard(hit[1])
-    return rows, found, len(pages)
-
-
 # ------------------------------------------------------------------ verification
 def _diff_records(js, pg):
     """Field diffs between two records of one id (maps compared map by map)."""
@@ -282,9 +260,6 @@ def verify(conn, files, rows_pred, lo, hi, full, tables, dry_run):
             s_mm, m_mm = compare_series(js, pg)
             out.append(_entry("series", source, len(js), counts[f"series.{source}"], s_mm, dry if s_mm else None))
             out.append(_entry("maps", source, js_maps, counts[f"maps.{source}"], m_mm, dry if m_mm else None))
-    if "player_map_stats" in tables:
-        out.append(_entry("player_map_stats", "-", 0, None if conn is None else counts["player_map_stats"], [],
-                          PMS_NOTE))
     if "predictions" in tables and rows_pred is not None:
         if conn is None:
             out.append(_entry("predictions", "walkforward", len(rows_pred), None, []))
@@ -399,22 +374,6 @@ def run(a, conn_factory=None):
                         _add(loader.writes.setdefault(("series", source), {}), res["series"])
                         _add(loader.writes.setdefault(("maps", source), {}), res["maps"])
             timings["series+maps"] = round(time.time() - t, 1)
-
-        if "player_map_stats" in tables:
-            t = time.time()
-            rows, found, wanted = scoreboard_rows(files, None if full else lo, None if full else hi)
-            note.append(f"player_map_stats: parse_scoreboard over {found} of {wanted} cached event pages "
-                        f"-> {len(rows)} rows" + (": no source carries per-player K-D yet" if not rows else ""))
-            if rows and loader is not None:
-                dates = {r["match_id"]: r["date"] for recs in files.values() for r in recs}
-                for i, (clo, chi) in enumerate(chunks):
-                    part = [x for x in rows if _inside(dates.get(scoreboard.as_dict(x)["series_id"], ""), clo, chi)]
-                    if part:
-                        res = loader.chunk(f"player_map_stats {clo[:7]}",
-                                           lambda c, p=part: queries.upsert_player_map_stats(c, p))
-                        if res:
-                            _add(loader.writes.setdefault(("player_map_stats", "-"), {}), res)
-            timings["player_map_stats"] = round(time.time() - t, 1)
 
         if "predictions" in tables:
             t = time.time()

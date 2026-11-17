@@ -4,8 +4,10 @@ context_wall.py -- enforces the wall between the rated plane and the context
 plane (docs/architecture/adr-001-two-planes.md).
 
 STATIC (V2; also run by every ingestion, its status lands in the DQ report):
-  1. no module in context_contract.RATED_DIRS (model/, evaluation/) imports a
-     context-plane module
+  1. no module in context_contract.RATED_DIRS (model/, evaluation/), in
+     research/ (the by-hand studies of the rated plane) or in insights/ (the
+     display-only notes, roster and round modules and the AI match writing)
+     imports a context-plane module
   2. only context/ modules and context_contract.SANCTIONED_CONSUMERS import
      context_api
   3. only context_contract.STORE_READERS import context_store, and no module
@@ -17,6 +19,8 @@ STATIC (V2; also run by every ingestion, its status lands in the DQ report):
   5. the simulator stays off the rated plane (ADR-001 amendment 1): no module
      imports viewer/sim_build.py, and only backtest.py and sim_build.py name
      the all-tier history (History.all_tier)
+  6. insights/ stays off the predictor's import path: no model/ module imports
+     an insights/ module (display content is never a model input)
 
 END TO END (V1, --bundle, ~3 min): builds the site data twice, the second time
 with the context store replaced by a mutated copy (winners flipped, synthetic
@@ -39,6 +43,11 @@ import paths  # noqa: E402
 import context_contract as CC  # noqa: E402
 
 CONTEXT_DIR = "context"
+# folders walled off from the context plane: the rated plane plus research/,
+# whose studies replay it, and insights/, the display-only modules beside it (rule 1)
+WALLED_DIRS = CC.RATED_DIRS + ("research", "insights")
+# display-only modules (rule 6): model/ never imports one
+INSIGHTS_DIR = "insights"
 # the store's file name as a string literal (a path built to read it directly)
 STORE_LITERAL = re.compile(r"['\"]context_store\.json['\"]")
 SIM_MODULE = "sim_build"
@@ -74,11 +83,14 @@ def _imports(src):
 def static_violations(modules=None):
     mods = _modules() if modules is None else modules
     ctx = {m for m, (d, _) in mods.items() if d == CONTEXT_DIR}
+    insight = {m for m, (d, _) in mods.items() if d == INSIGHTS_DIR}
     bad = []
     for m, (d, src) in sorted(mods.items()):
         imp = _imports(src)
-        if d in CC.RATED_DIRS and imp & ctx:
+        if d in WALLED_DIRS and imp & ctx:
             bad.append(f"{d}/{m}.py imports the context plane ({', '.join(sorted(imp & ctx))})")
+        if d == "model" and imp & insight:
+            bad.append(f"{d}/{m}.py imports a display-only insights module ({', '.join(sorted(imp & insight))})")
         if d != CONTEXT_DIR and "context_api" in imp and m not in CC.SANCTIONED_CONSUMERS:
             bad.append(f"{d}/{m}.py imports context_api but is not a sanctioned consumer")
         if d != CONTEXT_DIR and "context_store" in imp and m not in CC.STORE_READERS:

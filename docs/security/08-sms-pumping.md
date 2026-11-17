@@ -57,7 +57,7 @@ OWASP's mitigation list: rate-limit every metered operation; cap the size and co
 | Spender | Where | Who triggers it | Code caps |
 |---|---|---|---|
 | Fact fetch (gpt-5-nano + web_search) | `collectors/notes_fetch.py` (API URL at :116; key read at :621) | `notes-facts.yml` daily 06:47 UTC cron (`notes-facts.yml:31`), plus "Run workflow" | One call per team per 24 h (`TEAM_TTL_HOURS`, :121); `--max-calls 10` (:123); `max_tool_calls` 2 and `max_output_tokens` 6000 per call (:126-127); **monthly budget** `FACEOFF_NOTES_BUDGET_USD`, default $1.00 (:125). The worst case of the next call (`worst_call_usd`, :487) is reserved before each call (:513-525) |
-| Match reads and recaps (gpt-5-mini, no tools) | `collectors/notes_summarize.py` | `notes-facts.yml:107`, `daily-refresh.yml:173` (`--missing-only --max-calls 8`, up to 5 runs a day), `matchup-reads.yml:86` (manual) | **Monthly budget** `FACEOFF_SUMMARY_BUDGET_USD`, default $10 (:87, :521). The worst call (16k in / 6k out, :88-89) is reserved before each call (:565). Max calls per run (:563) |
+| Match reads and recaps (gpt-5-mini, no tools) | `insights/notes_summarize.py` | `notes-facts.yml:107`, `daily-refresh.yml:173` (`--missing-only --max-calls 8`, up to 5 runs a day), `matchup-reads.yml:86` (manual) | **Monthly budget** `FACEOFF_SUMMARY_BUDGET_USD`, default $10 (:87, :521). The worst call (16k in / 6k out, :88-89) is reserved before each call (:565). Max calls per run (:563) |
 
 The key exists only as the GitHub secret `OPENAI_API_KEY`, used at `notes-facts.yml:86,101`, `matchup-reads.yml:78` and `daily-refresh.yml:170`. It is never in the page or in a Vercel function. The `vercel.json` functions do not get it, and `api/` has no LLM code.
 

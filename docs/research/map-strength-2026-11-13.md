@@ -49,7 +49,7 @@ counterfactual outcome of a map that was banned.
 
 ## Reproduction and retained results
 
-`python evaluation/map_strength_eval.py --out <scratch-directory>` writes the frozen
+`python research/map_strength_eval.py --out <scratch-directory>` writes the frozen
 protocol, data/code fingerprints, fold choices, fitted research artifact, compact report,
 and per-map/series observations outside `data/` and published site folders. It also
 retains `frozen-observations.json.gz`: every precomputed fitting/scoring engine input,
@@ -60,9 +60,9 @@ sources are copied under `sources/`; hashes cover those files, the predictor con
 historical map and are research artifacts, never page payloads.
 
 Replay without reading current match/roster history:
-`python evaluation/map_strength_eval.py --replay <scratch>/frozen-observations.json.gz --out <new-scratch>`.
+`python research/map_strength_eval.py --replay <scratch>/frozen-observations.json.gz --out <new-scratch>`.
 Replay verifies dependency source hashes and restores the saved predictor config. If
-working sources changed, run the saved `sources/evaluation/map_strength_eval.py` with
+working sources changed, run the saved `sources/research/map_strength_eval.py` with
 the same `--replay` and a new output folder. Match-file loading uses explicit local
 JSON paths even if `FACEOFF_DATA_SOURCE=postgres` is set; it never queries Postgres.
 
@@ -70,7 +70,7 @@ The first scored run and subsequent reproducibility verification follow; the pro
 
 ## First scored run: FAIL, research only
 
-Run: `python evaluation/map_strength_eval.py --until 2026-11-12`. Eight expanding
+Run: `python research/map_strength_eval.py --until 2026-11-12`. Eight expanding
 calendar-quarter folds, 2025-01-01 through 2026-11-12; 4,031 played maps from 1,786
 series; 16 observed maps outside the inferred pool received the flat comparator.
 Runtime: 16.5 seconds on the local machine. No coefficients, production config,

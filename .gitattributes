@@ -3,3 +3,6 @@
 # shell hooks must keep LF line endings to run
 .githooks/* text eol=lf
 scripts/*.sh text eol=lf
+
+# the page source (viewer/web/page.html and its parts): LF everywhere, so a part's bytes are the same on every machine
+viewer/web/** text eol=lf

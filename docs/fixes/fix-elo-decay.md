@@ -107,7 +107,7 @@ MongolZ also raise the **rank** flag (Elo #13, VRS pool #39, gap 26).
 
 ## 6. Validation
 
-`evaluation/elo_decay_ablation.py`: walk-forward over the same rows and 91-day
+`research/elo_decay_ablation.py`: walk-forward over the same rows and 91-day
 blocks as `evaluation/walkforward.py` (eval rows = BO3 series with >= 5 prior
 series on both sides; out-of-fold n = 1,282, 2024-11-02 to 2026-10-19). Every
 candidate's grid value is chosen per block on earlier rows only. The engine runs
@@ -175,7 +175,7 @@ a per-team rating uncertainty shown on the page so a stale rating reads as one.
 
 ```
 python collectors/vrs.py --from-clone <clone of Valve's repo with history>
-python evaluation/elo_decay_ablation.py        # data/elo_decay_report.json
+python research/elo_decay_ablation.py        # data/elo_decay_report.json
 python evaluation/leakage_check.py --all       # test 9 covers the candidates + VRS
 python checks/vrs_divergence.py                # on the current bundle
 python -m unittest tests.test_elo_decay tests.test_vrs_divergence

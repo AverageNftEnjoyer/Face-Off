@@ -309,8 +309,8 @@ def live_search(a, b, limit=30):
 
 
 def live_texts(titles):
-    import daily_refresh as DR
-    return DR.page_texts(titles)
+    import refresh_scope as RS
+    return RS.page_texts(titles)
 
 
 def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT, search=None, texts_of=None,
@@ -358,8 +358,8 @@ def run(today=None, offline=False, searches=SEARCHES_PER_RUN, report_path=REPORT
             searched[key] = dict(res, outcome="unresolved", page=None, tier=None,
                                  reported=res.get("reported") or res.get("at") or today.isoformat())
     # forfeits on any cached page we track (rated or lower): a walkover is not a missing series
-    import daily_refresh as DR
-    all_titles = titles + LR.read_lines(DR.TITLES_FILE)
+    import refresh_scope as RS
+    all_titles = titles + LR.read_lines(RS.TITLES_FILE)
     ff = series_index([{"team_a": a, "team_b": b, "date": d}
                        for _, d, a, b, _, forfeit in page_matches(all_titles, {t: idx[t][1] for t in all_titles
                                                                               if t in idx}, alias) if forfeit])

@@ -29,7 +29,7 @@ RotoBot-style: **in which spots does our price beat Stake's?** It is not whether
 
 ## State found (2026-11-10)
 
-- The owner committed `edge/props_series.py`, `edge/props_rounds.py` and `edge/props_sheet.py`
+- The owner committed `props/props_series.py`, `props/props_rounds.py` and `props/props_sheet.py`
   (58e0b7c, 1adeabc). Other agents added `model/sim.py` with `evaluation/sim_validation.py`, and a
   rated-plane correction in `model/backtest.py`. All of them were used as committed. This backtest
   changed none of them.

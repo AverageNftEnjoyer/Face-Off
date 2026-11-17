@@ -9,7 +9,7 @@ prediction ledger is not touched (rows join it, and market_map, through match_ke
 ONE PASS (no loop of its own; the daily and live refresh workflows run it):
   0. Local gate: when no tracked match (both teams known) starts within the next BOOK_AHEAD
      hours or started within the last HISTORY_BACK hours (the data working copy: the bundle,
-     else viewer/events.discover), stop: no Polymarket request, no database connection, so a
+     else collectors/events.discover), stop: no Polymarket request, no database connection, so a
      quiet live run never wakes Neon. With --live (the 15-minute live refresh) the gate is the
      closing window and the match itself only: a match starting within WINDOW_BEFORE hours or
      started within BOOK_BACK. --force skips the gate.
@@ -17,7 +17,7 @@ ONE PASS (no loop of its own; the daily and live refresh workflows run it):
      migrations as the owner, docs/security/06-open-database.md); then the tables and columns
      it writes are checked.
   2. Mapping: edge/market_map.py's plan, written to market_map as deltas. The daily refresh maps
-     from the bundle; the live refresh maps from the working copy's events (viewer/events
+     from the bundle; the live refresh maps from the working copy's events (collectors/events
      .discover, the same events the bundle is built from) and only adds rows or fills unmapped
      ones (keep_mapped), so a match whose teams were decided, or a map-3 market Polymarket
      listed, since the last daily run is still recorded.
@@ -148,7 +148,7 @@ def _step_summary(text):
 
 
 def _local_events(bundle):
-    """Tracked events from the data working copy: the bundle's, else viewer/events.discover()
+    """Tracked events from the data working copy: the bundle's, else collectors/events.discover()
     (the bundle's events are discover()'s, sorted by start)."""
     if bundle is not None:
         return bundle["data"]["events"]

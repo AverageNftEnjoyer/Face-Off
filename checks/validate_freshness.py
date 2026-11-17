@@ -157,9 +157,9 @@ def main(argv=None):
     current = set()   # A: live pages this run read from Liquipedia and found equal to the published copy
 
     # A. live pages against Liquipedia
-    import daily_refresh as dr
+    import refresh_scope as rs
     if "--no-liquipedia" not in argv:
-        live = dr.live_titles(date.today())
+        live = rs.live_titles(date.today())
         recent = minutes_since_data_update("")
         if live and recent < RECENT_REFRESH_MIN:
             # the live refresh just ran and published: asking Liquipedia again adds a request and tells us nothing
@@ -179,7 +179,7 @@ def main(argv=None):
 
     # A2. results the site is missing no matter what the live window says: a series that
     # started 12+ hours ago and is still unfinished in the data (2026-10-15: Legacy-FURIA)
-    overdue = dr.overdue_matches() if "--no-liquipedia" not in argv else []
+    overdue = rs.overdue_matches() if "--no-liquipedia" not in argv else []
     for o in overdue:
         msg = f"no result recorded for a match that started 12+ hours ago: {o}"
         problems.append(msg)

@@ -1,0 +1,201 @@
+/* ---------- match page ---------- */
+.crumb { font-size: var(--s-1); color: var(--dim); display: flex; gap: .5rem; flex-wrap: wrap; }
+.crumb a { text-decoration: underline; text-underline-offset: 3px; }
+.pg-hd > .crumb { align-self: flex-end; padding-bottom: .35rem; justify-content: flex-end; }
+.vs {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  position: relative; overflow: hidden;
+}
+.vs::before, .vs::after { content: ""; position: absolute; top: 0; bottom: 0; width: 35%; pointer-events: none; }
+.vs::before { left: 0; background: linear-gradient(90deg, var(--ct-deep), transparent); opacity: .55; }
+.vs::after { right: 0; background: linear-gradient(270deg, var(--t-deep), transparent); opacity: .55; }
+.vs .side { display: grid; justify-items: center; gap: .4rem; text-align: center; position: relative; z-index: 1; min-width: 0; }
+.vs .side .cond { font-size: clamp(1.5rem, 4.5vw, 2.6rem); overflow-wrap: anywhere; }
+.vs .side.a .cond { color: var(--ct); }
+.vs .side.b .cond { color: var(--t); }
+.vs .side .meta { font-size: var(--s-1); color: var(--dim); }
+.vs .centre { display: grid; justify-items: center; gap: .3rem; position: relative; z-index: 1; text-align: center; }
+.vs .score { font-size: var(--s4); display: flex; gap: .6rem; align-items: baseline; }
+.vs .score .lost { color: var(--dim); }
+.vs .when { font-size: var(--s1); font-weight: 700; }
+
+.bar { position: relative; height: 2.6rem; border-radius: var(--r); overflow: hidden; background: var(--t); }
+.bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--ct); width: 50%; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+.bar .band { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(10, 14, 20, .55) 0 2px, rgba(255, 255, 255, .45) 2px 4px, transparent 4px 8px); border-inline: 2px solid var(--bg); transition: left .9s cubic-bezier(.2, .8, .2, 1), width .9s cubic-bezier(.2, .8, .2, 1); }
+.bar .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--bg); transform: translateX(-1px); }
+
+/* map cards: slim fixed-height tiles; the first team in white and the second in gold on every match
+   (fixed, not the logo colours), the winner marked by the tile's edge; a tap swaps the tile to its halves in place (nothing below moves) */
+.maps { --mc-a: #F4F7F6; --mc-b: #E7AB3F; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr)); gap: .5rem; }
+.mapcard {
+  position: relative; border-radius: var(--r); overflow: hidden; height: 3.9rem; width: 100%;
+  background: var(--raise) center / cover no-repeat; border: 1px solid var(--line);
+  padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
+}
+.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--scrim) 30%, rgba(5, 11, 13, .55)); transition: background .2s; }
+.mapcard.wa { box-shadow: inset 3px 0 0 var(--mc-a); }
+.mapcard.wb { box-shadow: inset 3px 0 0 var(--mc-b); }
+.mapcard .face, .mapcard .halves { position: absolute; inset: .4rem .8rem .4rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; transition: opacity .18s; }
+.mapcard .id { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.mapcard .role { font-size: .62rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.mapcard .nm { font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapcard .sc { display: flex; align-items: baseline; gap: .25rem; font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mapcard .sc i { font-style: normal; color: var(--dim); font-size: 1rem; }
+.mapcard .sc .a { color: var(--mc-a); }
+.mapcard .sc .b { color: var(--mc-b); }
+.mapcard .sc .ot { align-self: flex-start; margin-left: .15rem; font-size: .58rem; color: var(--dim); letter-spacing: .06em; font-family: inherit; }
+.mapcard .halves { opacity: 0; pointer-events: none; }
+.mapcard[aria-expanded="true"] .face { opacity: 0; }
+.mapcard[aria-expanded="true"] .halves { opacity: 1; pointer-events: auto; }
+.mapcard[aria-expanded="true"]::before { background: var(--scrim); }
+.halves .ht { display: grid; grid-auto-flow: row; column-gap: .2rem; align-items: center; font-size: .74rem; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.halves .ht > span { text-align: right; font-weight: 700; }
+.halves .ht .h { color: var(--dim); font-size: .58rem; font-weight: 600; letter-spacing: .05em; }
+.halves .ht .a { color: var(--mc-a); }
+.halves .ht .b { color: var(--mc-b); }
+.halves .ht .dot { justify-self: start; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.halves .ft { color: var(--dim); font-size: .66rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.halves .ft a { color: inherit; text-decoration: underline; }
+.halves .ft .sd { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--mc-a); margin-right: .3rem; }
+.mapcard .odds { height: .45rem; border-radius: 3px; overflow: hidden; background: var(--t); position: relative; }
+.mapcard .odds b { position: absolute; inset: 0 auto 0 0; background: var(--ct); }
+.mapcard.ban { min-height: 5.5rem; cursor: default; filter: grayscale(1); opacity: .55; }
+.mapcard.ban .nm { text-decoration: line-through; text-decoration-thickness: 2px; font-size: var(--s1); }
+.reveal { animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rise { from { transform: translateY(8px); opacity: .001; } }
+
+/* lineups */
+.lineup { display: grid; gap: .4rem; }
+/* a player card: flag and handle on top, the real name under it, any tags last; nothing overlaps */
+.player { display: grid; justify-items: center; align-content: center; gap: .2rem; text-align: center; min-width: 0;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: .55rem .45rem; }
+.player .nick { font-size: var(--s1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding-bottom: 3px; margin-bottom: -3px; }   /* room for the hover underline */
+.player .real { font-size: .72rem; color: var(--dim); display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .pl-top .chip { flex: none; font-size: .58rem; padding: 0 .35rem; line-height: 1.45; }   /* IGL / New / Stand-in ride beside the handle */
+.lineup.a .nick { color: var(--ct); }
+.lineup.b .nick { color: var(--t); }
+/* under a lineup: coach, bench, how long the core has played together and the recent moves, in one wrapping row */
+.lu-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; margin-top: .55rem; padding-left: .2rem; font-size: .84rem; color: var(--dim); line-height: 1.45; }
+.lu-foot > span { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.lu-foot > span.rs-moves { display: inline; }
+.lu-foot b { color: var(--text); font-weight: 600; }
+.lu-foot .in { color: var(--win); } .lu-foot .out { color: var(--loss); }
+a.player { color: inherit; text-decoration: none; }
+a.player:hover .nick { text-decoration: underline; text-underline-offset: 2px; }
+.chip.new { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+
+/* factors */
+.frow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
+.frow b { display: block; font-size: var(--s0); }
+.frow .sub { color: var(--dim); }
+.dv { position: relative; height: .9rem; }
+.dv::before { content: ""; position: absolute; left: 50%; top: -.3rem; bottom: -.3rem; width: 1px; background: var(--dim); }
+.dv b { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.dv b.pos { left: 50%; background: var(--ct); }
+.dv b.neg { right: 50%; background: var(--t); }
+.frow .v { text-align: right; font-weight: 700; }
+.frow.off { color: var(--dim); }
+.frow.off b { font-weight: 400; }
+details summary { cursor: pointer; color: var(--dim); font-size: var(--s-1); width: fit-content; }
+details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: var(--s-1); color: var(--dim); display: grid; gap: .3rem; }
+
+/* map pool butterfly */
+.fly { display: grid; gap: .35rem; }
+.fly .fr { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); gap: .5rem; align-items: center; font-size: var(--s-1); }
+.fly .half { display: flex; align-items: center; gap: .4rem; }
+.fly .half.l { flex-direction: row-reverse; }
+.fly .trk { flex: 1; height: .8rem; background: var(--bg); border-radius: 3px; overflow: hidden; display: flex; }
+.fly .half.l .trk { justify-content: flex-end; }
+.fly .trk b { display: block; height: 100%; }
+.fly .half.l b { background: var(--ct); }
+.fly .half.r b { background: var(--t); }
+.fly .half span { min-width: 4.4rem; color: var(--dim); }
+.fly .half.l span { text-align: right; }
+.fly .mn { text-align: center; font-size: var(--s0); }
+
+/* form + h2h */
+.res { display: grid; gap: .3rem; }
+.res a, .res div.r {
+  display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .5rem; align-items: center;
+  font-size: var(--s-1); padding: .3rem .4rem; border-radius: var(--r);
+}
+.res a:hover { background: var(--raise); }
+.wl { width: 1.4rem; height: 1.4rem; border-radius: 3px; display: grid; place-items: center; font-weight: 800; font-size: .7rem; color: var(--bg); }
+.wl.W { background: var(--win); }
+.wl.L { background: var(--loss); }
+.res .ev { color: var(--dim); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res .opp { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.res .ev .chip.lt { font-size: .62rem; padding: 0 .4rem; margin-right: .35rem; vertical-align: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .bar .fill, .bar .band { transition: none; }
+  .reveal { animation: none; }
+  .chip.live::before { animation: none; }
+}
+
+.warn { border-left: 3px solid var(--loss); padding: .15rem 0 .15rem .7rem; font-size: var(--s-1); color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .45rem .85rem; border-radius: 8px;
+  background: rgba(23, 42, 46, .55); border: 1px solid var(--line2); font-weight: 600; font-size: var(--s-1); cursor: pointer;
+}
+.btn:hover { border-color: var(--dim); background: var(--raise); }
+
+/* compare picker */
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .4rem; }
+.pick .pn { overflow-wrap: anywhere; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+.pick .pv { font-size: .68rem; color: var(--dim); }
+/* team-picker tiles. :not(.tm): veto tiles for picked maps also carry class "pick", and a
+   `background:` shorthand here reset their map photo's size and position on hover/press
+   (the photo jumped to a zoomed, tiled crop on Mirage, Anubis, Inferno...) */
+.pick:not(.tm) {
+  display: grid; justify-items: center; gap: .3rem; padding: .6rem .3rem;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer;
+  font-size: .72rem; text-align: center;
+}
+.pick:not(.tm):hover { background: var(--raise); }
+/* a picked team: a thin outline and a faint wash of its side's colour; no bar, glow or badge */
+.pick:not(.tm)[data-slot] { border-color: color-mix(in srgb, var(--slot) 75%, transparent);
+  background: color-mix(in srgb, var(--slot) 10%, var(--bg)); }
+.pick:not(.tm)[data-slot="a"] { --slot: var(--ct); }
+.pick:not(.tm)[data-slot="b"] { --slot: var(--t); }
+.slots { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: var(--s-1); color: var(--dim); }
+
+/* teams */
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem; }
+.tcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .7rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: .75rem; }
+.tcard:hover { background: var(--raise); }
+.tcard .cond { font-size: var(--s1); overflow-wrap: anywhere; }
+.tcard .small { grid-column: 2; }
+.thead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 1.25rem; }
+.thead h1 { font-size: var(--s3); }
+.thead .big { text-align: right; display: grid; }
+.thead .big b { font-size: var(--s3); }
+.spark { width: 100%; height: auto; display: block; }
+.pb { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 6rem; gap: .6rem; align-items: center; font-size: var(--s-1); }
+.pb .thumb { height: 2.2rem; border-radius: 4px; background: var(--raise) center / cover; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: .15rem .3rem; }
+.pb .thumb::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, var(--scrim)); }
+.pb .thumb span { position: relative; font-size: .78rem; }
+.pb .trk { height: .9rem; background: var(--bg); border-radius: 3px; overflow: hidden; position: relative; }
+.pb .trk b { display: block; height: 100%; background: var(--ct); }
+.pb .trk i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--dim); }
+
+footer.foot { font-size: var(--s-1); color: var(--dim); display: grid; gap: .35rem; max-width: 80ch; }
+
+@media (max-width: 960px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .pool { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .pool { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; }
+  .frow { grid-template-columns: minmax(0, 1fr) 3.5rem; }
+  .frow .dv { grid-column: 1 / -1; grid-row: 2; }
+  .thead { grid-template-columns: auto minmax(0, 1fr); }
+  .thead .big { grid-column: 1 / -1; text-align: left; }
+  .fly .half span { min-width: 3.2rem; }
+}
+

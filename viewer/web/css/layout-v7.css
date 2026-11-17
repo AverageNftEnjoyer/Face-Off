@@ -1,0 +1,84 @@
+/* ---------- v7: wide screens, phones, Stats rows ---------- */
+/* thin dark scrollbars for every scroller, page included: invisible at rest, shown while that
+   element scrolls (JS adds .sb-on for ~1 s after each scroll event) */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sb-on { scrollbar-color: #3B4757 transparent; }
+.tablewrap, .rec-season, .tdlg .picker {
+  scrollbar-width: thin;
+}
+.tablewrap::-webkit-scrollbar, .rec-season::-webkit-scrollbar, .tdlg .picker::-webkit-scrollbar { width: 8px; height: 8px; }
+.tablewrap::-webkit-scrollbar-thumb, .rec-season::-webkit-scrollbar-thumb, .tdlg .picker::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; border: 2px solid var(--panel); }
+.tablewrap::-webkit-scrollbar-track, .rec-season::-webkit-scrollbar-track, .tdlg .picker::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+.sb-on::-webkit-scrollbar-thumb { background: #3B4757; }
+/* a table wider than its box shows a soft edge on the side that has more to scroll to */
+.tablewrap {
+  background:
+    linear-gradient(90deg, var(--panel) 40%, rgba(31, 38, 48, 0)) left / 2.5rem 100% no-repeat local,
+    linear-gradient(270deg, var(--panel) 40%, rgba(31, 38, 48, 0)) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(149, 161, 176, .32), transparent) left / .8rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(149, 161, 176, .32), transparent) right / .8rem 100% no-repeat scroll;
+}
+/* phones */
+@media (max-width: 520px) {
+  .tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tm { padding-inline: .45rem; }
+  .tm .tnm { font-size: 1.25rem; }
+  .tm .tst { gap: .6rem; font-size: .66rem; }
+  .tm .tst .logo.xs { width: .8rem; height: .8rem; }
+  .tdlg .pick .logo.lg { width: 3rem; height: 3rem; }
+  .log td, .log th { padding-inline: .3rem; }
+  .tablewrap:has(> .log)::before { content: "Swipe the table sideways for the pick, the prediction and the result."; display: block; font-size: var(--s-1); color: var(--dim); padding-bottom: .4rem; position: sticky; left: 0; }
+}
+
+@media (min-width: 1500px) {
+  .desk { grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; }
+}
+.rail .rsc { font-size: 1.15rem; white-space: nowrap; }
+.rail .rsc i { font-style: normal; padding-inline: .15rem; }
+@media (max-height: 999px) { .rail { position: static; } }
+
+.nextm .tt .lost em { color: var(--dim); font-weight: 400; }
+
+/* team profile: roster, Elo and map pool across; finishes and results below */
+.tgrid { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+
+/* Stats: modules in a row are one height; longer content scrolls inside its own panel */
+.pc-hi { color: var(--win); }
+.pc-mid { color: var(--amber); }
+.pc-lo { color: var(--loss); }
+td.pc-hi, td.pc-mid, td.pc-lo, .lb .row .v { font-weight: 700; }
+/* touch screens: controls at least 44px tall */
+@media (pointer: coarse) {
+  .btn, .seg button, .tierbox, .days button, .filters select, .tdlg input[type="search"] { min-height: 44px; }
+  .nextm, .res a { min-height: 44px; }
+  /* links set in running text or headings: a taller hit area without moving the layout */
+  .crumb a { display: inline-block; padding-block: .7rem; margin-block: -.7rem; }
+  .tablewrap td a { display: inline-block; padding-block: .8rem; }
+  .log td a[href^="#m-"] { padding-block: .2rem; }
+  .lb .row .nm { padding-block: .75rem; }
+}
+
+/* home: coming up, as a list of fixtures. One hairline between rows, no boxes. */
+.fx { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 2rem; gap: 0 1rem; align-items: start; padding: .8rem 0; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .fx { grid-template-columns: minmax(0, 1fr) 2rem; } .fx-main { grid-column: 1 / -1; grid-row: 2; } }
+.fav { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dim); cursor: pointer; font: inherit; font-size: var(--s-1); }
+.fav:hover { color: var(--amber); background: transparent; }
+.fav:hover .ico path, .fav.on .ico path { fill: currentColor; }
+.fav:focus-visible { outline: none; color: var(--amber); }
+.fav:focus-visible .ico path { fill: currentColor; }
+.fav .ico { width: 1.05rem; height: 1.05rem; }
+.fav.on { color: var(--amber); }
+.fav.lab { padding: 0; border: 0; }
+/* call history */
+.hlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.hlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .6rem; align-items: center; padding: .4rem 0; border-top: 1px solid var(--line); }
+.hlist li:first-child { border-top: 0; }
+.hmatch { display: grid; gap: .15rem; min-width: 0; }
+.hpick { display: grid; justify-items: end; gap: .05rem; }
+.chist .fbtns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+/* record page: panels size to their content (no scroll boxes inside the page); columns share a row height */
+@media (min-width: 761px) {
+}

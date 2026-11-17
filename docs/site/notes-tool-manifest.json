@@ -11,8 +11,8 @@
  "invocation": {
   "python": "import os, sys, json; os.chdir('<repo root>'); sys.path.insert(0, '.'); import paths, notes; bundle = json.load(open('viewer/data-bundle.json', encoding='utf-8')); notes.get_notes('Aurora Gaming', 'Ninjas in Pyjamas', 'latest', bundle, match_day='2026-10-15', event='Thunderpick World Championship 2026')",
   "python_note": "Run from the repo root. 'import paths' puts model/ (where notes.py lives) on sys.path.",
-  "cli": "python model/notes.py --a \"Aurora Gaming\" --b \"Ninjas in Pyjamas\" --date latest --match-day 2026-10-15 --event \"Thunderpick World Championship 2026\"",
-  "cli_team": "python model/notes.py --a \"Aurora Gaming\" --team-only --date latest [--match-day D] [--event E]",
+  "cli": "python insights/notes.py --a \"Aurora Gaming\" --b \"Ninjas in Pyjamas\" --date latest --match-day 2026-10-15 --event \"Thunderpick World Championship 2026\"",
+  "cli_team": "python insights/notes.py --a \"Aurora Gaming\" --team-only --date latest [--match-day D] [--event E]",
   "cli_exit_codes": "0 ok, 1 error object printed, 2 no bundle file",
   "batch_python": "notes.get_notes_batch([{'team_a': 'Aurora Gaming', 'team_b': 'Ninjas in Pyjamas', 'match_day': '2026-10-15'}, {'team_a': '9z', 'team_b': 'Falcons'}], 'latest', bundle)",
   "bundle": "viewer/data-bundle.json (build it with: python viewer/build_bundle.py viewer/data-bundle.json). Only bundle['notes'] is read.",
@@ -444,7 +444,7 @@
   "HEAVY_SCHEDULE": "At least 8 officials in the 14 days before the match.",
   "TENURE_STABLE": "The current five together at least 180 days, no arrival in the last 90 days.",
   "ROSTER_RUMOR": "A sourced report under 90 days old linking a player with a move. Always kind = rumor.",
-  "ROUND_LEAN": "The team's S/A maps of the last 365 days against what its own map odds give (model/round_tendencies.py): a shrunk lean of at least 1.5 points on over 21.5 rounds (values.stat 'over'), or at least 0.15 rounds won a map in its losses ('rl'). Small and uncertain by construction: never a pair claim, never a pick."
+  "ROUND_LEAN": "The team's S/A maps of the last 365 days against what its own map odds give (insights/round_tendencies.py): a shrunk lean of at least 1.5 points on over 21.5 rounds (values.stat 'over'), or at least 0.15 rounds won a map in its losses ('rl'). Small and uncertain by construction: never a pair claim, never a pick."
  },
  "versioning": "tool_version is semver: a breaking change to the output or the note schema bumps the major (and note_schema); new optional fields bump the minor. Check tool_version and note_schema before parsing.",
  "error_example": {

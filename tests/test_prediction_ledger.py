@@ -52,7 +52,6 @@ import paths  # noqa: E402
 import ledger_audit as LA  # noqa: E402
 import ledger_backfill as LB  # noqa: E402
 import ledger_contract as LC  # noqa: E402
-import ledger_import as LI  # noqa: E402
 import ledger_refresh as LRF  # noqa: E402
 import ledger_metrics as LM  # noqa: E402
 import ledger_record as LR  # noqa: E402
@@ -611,7 +610,6 @@ class TestPostgresStore(LedgerCase):
         cp = os.path.join(self.tmp.name, "checkpoint.json")
         b, i = build([match("m1", self.inp, "Round 1")], {"m1": self.inp})
         self.record_both(b, i, T0 + timedelta(minutes=10))
-        self.assertEqual(LI.run(LS.read(self.path), target=self.db)["to_add"], 0)   # the import: already there
         doc = LS.write_checkpoint(self.db, cp)
         self.assertEqual((doc["row_count"], doc["head_entry_hash"]), LS.head(self.db))
         self.assertEqual(LV.checkpoint_problems(self.db, "HEAD", cp)[0], [])
@@ -623,10 +621,6 @@ class TestPostgresStore(LedgerCase):
         self.assertEqual(LV.checkpoint_problems(self.db, "HEAD", cp)[0], [])
         LS.write_json(dict(LS.read_checkpoint(cp), head_entry_hash="f" * 64), cp)
         self.assertIn("does not hold", LRF.checkpoint_problem(self.db, cp))
-        other = os.path.join(self.tmp.name, "other.jsonl")
-        LS.append([{"kind": "entry", "prediction_id": "unrelated"}], other)
-        with self.assertRaises(LI.ImportRefused):
-            LI.run(LS.read(other), target=self.db)
 
 
 if __name__ == "__main__":

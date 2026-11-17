@@ -2,8 +2,9 @@
 
 Fails when a code file is missing from the module map, when the map names a
 file that does not exist, when a code folder is missing from paths.CODE_DIRS
-or the document, or when Python code appears outside the code folders (for
-example back in data/ or at the repo root).
+or the document, when Python code appears outside the code folders (for
+example back in data/ or at the repo root), or when a module outside research/
+imports a research/ module.
 """
 import os
 import re
@@ -85,6 +86,27 @@ class TestLayout(unittest.TestCase):
             seen.setdefault(os.path.basename(f), []).append(f)
         dupes = {k: v for k, v in seen.items() if len(v) > 1}
         self.assertEqual(dupes, {}, "folders share one import namespace; rename one of these")
+
+    def test_nothing_outside_research_imports_research(self):
+        # research/ holds by-hand studies: no production module may depend on one
+        import ast
+        research = {os.path.basename(f)[:-3] for f in code_files() if f.startswith("research/")}
+        bad = []
+        for f in sorted(code_files()):
+            if f.startswith("research/"):
+                continue
+            with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            names = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names |= {a.name.split(".")[0] for a in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names.add(node.module.split(".")[0])
+                elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant)                         and getattr(node.func, "id", getattr(node.func, "attr", "")) in ("__import__", "import_module"):
+                    names.add(str(node.args[0].value).split(".")[0])
+            bad += [f"{f} imports {m}" for m in sorted(names & research)]
+        self.assertEqual(bad, [], "research/ modules are by-hand studies; move shared code out of research/")
 
 
 if __name__ == "__main__":

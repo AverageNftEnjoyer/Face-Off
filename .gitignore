@@ -91,3 +91,5 @@ playwright-report/
 playwright/.cache/
 .playwright/
 .playwright-mcp/
+.playwright-cli/
+/output/

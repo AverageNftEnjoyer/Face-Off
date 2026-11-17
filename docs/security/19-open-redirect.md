@@ -69,8 +69,8 @@ Every `href="${...}"` in the template (I enumerated them with a script):
 
 | Link | Source | Scheme/host checked? | Verdict |
 |---|---|---|---|
-| **Map VOD** `<a href="${esc(x.vod)}" target="_blank" rel="noopener">` (template:5033) | `viewer/events.py:211`: `"vod": nm.get("vod", "").strip() or None`, raw from the Liquipedia `{{Map}}` template | **No.** No scheme check, no host check, anywhere from wikitext to page | **Gap** |
-| Notes `source_url` (template:7126, 7425) | LLM web-search output (`collectors/notes_fetch.py`) | Yes: `model/notes_facts.py:104` rejects anything not `https://`, at write time and again at read time (`clean()`, notes_facts.py:187-197, used by model/notes.py:139) | Scheme safe; host is any https site the LLM found (prompt-injection angle is item 09) |
+| **Map VOD** `<a href="${esc(x.vod)}" target="_blank" rel="noopener">` (template:5033) | `collectors/events.py:211`: `"vod": nm.get("vod", "").strip() or None`, raw from the Liquipedia `{{Map}}` template | **No.** No scheme check, no host check, anywhere from wikitext to page | **Gap** |
+| Notes `source_url` (template:7126, 7425) | LLM web-search output (`collectors/notes_fetch.py`) | Yes: `insights/notes_facts.py:104` rejects anything not `https://`, at write time and again at read time (`clean()`, notes_facts.py:187-197, used by insights/notes.py:139) | Scheme safe; host is any https site the LLM found (prompt-injection angle is item 09) |
 | Player HLTV link `phref`/`pext` (template:8737-8742) | Fixed `https://www.hltv.org/player/` plus a `"<int id>/<slug>"` from hand-maintained `data/hltv_players.json` (build_viewer.py:165-174, `int()` on the id); otherwise an HLTV search with `encodeURIComponent` | Host fixed; all 325 slugs match `[a-z0-9-]+` | Safe |
 | Search option `data-href="${x.href}"` (template:9536) | `#t-<slug>`, `#m-<id>` or `phref()`; slugs and ids are `[a-z0-9-]` (events.py:154-155, :466) | **Not escaped** | Safe today only because the inputs happen to be clean; should be `esc()` |
 | `${all}`, `${more}` (template:5666, 5904) | Fixed `#...` strings | n/a | Safe |
@@ -116,7 +116,7 @@ Results:
 
 ## Fix plan
 
-1. **Validate VOD URLs where they are ingested** (`viewer/events.py` `parse_map`, line 211). Keep the value only if it parses with `urllib.parse.urlsplit`, the scheme is `https`, and the host is on a short allowlist: `youtu.be`, `youtube.com`, `www.youtube.com`, `m.youtube.com`, `twitch.tv`, `www.twitch.tv`, `kick.com`. Otherwise store `None`.
+1. **Validate VOD URLs where they are ingested** (`collectors/events.py` `parse_map`, line 211). Keep the value only if it parses with `urllib.parse.urlsplit`, the scheme is `https`, and the host is on a short allowlist: `youtu.be`, `youtube.com`, `www.youtube.com`, `m.youtube.com`, `twitch.tv`, `www.twitch.tv`, `kick.com`. Otherwise store `None`.
    - Verify with a throwaway script: rebuild the bundle and confirm all 1,511 current VODs survive. Feed `javascript:alert(1)`, `https://evil.example/` and `//evil.example` through `parse_map` and confirm each comes out `None`.
 2. **Defence in depth in the page.** Add one helper next to `esc` in `viewer/template.html`, for example `extHref(u, hosts)`. It returns `u` only if `new URL(u)` has protocol `https:` and an allowed host, and `""` otherwise. Make every external link go through it: VOD (5033), notes `source_url` (7126, 7425; allow any https host there, but reject other schemes), and `phref` (8742). Then a bad value from any future pipeline renders no link instead of a dangerous one.
    - Verify: in the local build, set one map's `vod` to `javascript:alert(1)` and confirm no anchor renders.
@@ -166,7 +166,7 @@ Results:
 
 ### What was done
 
-1. **VODs are checked when they are scraped** (`viewer/events.py`). New `VOD_HOSTS` and `safe_vod()`. `parse_map` keeps a `|vod=` value only if all of these hold:
+1. **VODs are checked when they are scraped** (`collectors/events.py`). New `VOD_HOSTS` and `safe_vod()`. `parse_map` keeps a `|vod=` value only if all of these hold:
    - it parses with `urlsplit` and the scheme is `https`;
    - it has no userinfo, no port, no whitespace or control characters, and is at most 500 characters;
    - the host is exactly one of: `youtu.be`, `youtube.com`, `twitch.tv`, `kick.com`, `blast.tv`, `bilibili.com`, each with its `www.` form, plus `m.youtube.com`, `m.twitch.tv` and `m.bilibili.com`.

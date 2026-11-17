@@ -55,7 +55,7 @@ Sorted by `(day, when, event_slug)`. Each:
 (Liquipedia squad history), `"lineups"`, `"override"` or `"event"`.
 
 `roster_state` (v3, optional, display only): each side's roster as of the match
-day from `model/roster_state.py`: `{"a": row|null, "b": row|null}`, row =
+day from `insights/roster_state.py`: `{"a": row|null, "b": row|null}`, row =
 `{t: [series, maps] this exact five played together, a: as-of day, c: last
 squad move, d: days since it, n: [series since the move, of them lineup
 unknown], m: [[date, player, "in"|"out"]] recent moves}`. The same row is
@@ -315,7 +315,7 @@ Thresholds live in `roster_flags.py` (`RECENT_SERIES`, `CORE_N`, `MAX_DAYS`,
 ## Matchup notes (v2, optional: top-level `notes`)
 
 Additive within v2 (a page that ignores it renders as before). Built by
-`viewer/notes_data.py` with the rule engine `model/notes.py`; the exact note,
+`viewer/notes_data.py` with the rule engine `insights/notes.py`; the exact note,
 fact and tool shapes are the frozen contracts in
 [`docs/site/notes-contracts.md`](notes-contracts.md). **Display only**: nothing in
 `notes` is read by `predictor.py`, `backtest.py` or any fit, and removing the
@@ -342,15 +342,15 @@ section changes no other byte of the bundle.
 | `notes.facts` | `data/notes_facts.json` after validation (fact schema v1; malformed facts are dropped at build). |
 | `notes.freshness` | The `notes_freshness` signal over teams with a fixture in the next 3 days, the fetcher's scope (contracts, section 2). |
 | `notes.next` | `team → {day, event, opp}`: the team's next fixture within `config.next_match_days` (team-page notes count rest to it). |
-| `notes.summaries` | Event match id → `{headline, summary, favourite, win_prob_a, team_a, team_b, model, generated_at}`: the AI-written "why the model picks X" (`data/notes_summaries.json`, `collectors/notes_summarize.py`) for this build's matches. The page shows one only while the model's call still has the same favourite and is within 5 points of `win_prob_a`; otherwise its rule-based summary. |
-| `notes.recaps` | Event match id → `{headline, summary, winner, result, model, generated_at}`: AI-written post-match recaps (`collectors/notes_summarize.py`); the page falls back to a rule-based recap from the match data. |
+| `notes.summaries` | Event match id → `{headline, summary, favourite, win_prob_a, team_a, team_b, model, generated_at}`: the AI-written "why the model picks X" (`data/notes_summaries.json`, `insights/notes_summarize.py`) for this build's matches. The page shows one only while the model's call still has the same favourite and is within 5 points of `win_prob_a`; otherwise its rule-based summary. |
+| `notes.recaps` | Event match id → `{headline, summary, winner, result, model, generated_at}`: AI-written post-match recaps (`insights/notes_summarize.py`); the page falls back to a rule-based recap from the match data. |
 | `notes.inputs_version` | sha1-12 of the section's canonical JSON: the snapshot id every notes URL carries (`?v=`). |
 
 Nothing is pre-rendered: the same section is written to
 `viewer/notes-inputs.json` (published as `public/notes/<v>/core.json`, whose `shards`
 index names one `<YYYY>q<N>.json` per quarter of series, lineups and map rows: `notes.shard_inputs`;
 the endpoint's fallback loads all of them and checks the hash, or answers 503), packed
-(`model/notes.pack_inputs`: `inputs.packed = {strs, series, lineups, maps}`, names interned;
+(`insights/notes.pack_inputs`: `inputs.packed = {strs, series, lineups, maps}`, names interned;
 `notes.unpack_inputs` restores the plain form; `squads` holds only the spells tenure can
 read), and the page
 asks `GET /api/notes_api` (`api/notes_api.py`) for the notes it shows

@@ -6,7 +6,7 @@ clears the margin: (1 + margin) / p) and green / amber / red (shown to readers a
 Nothing is thrown out: every line gets a limit and a colour. rate_full() adds the extra caps (the one
 backtested spot, BO3 under 2.5, held at amber / Monitor until the forward log supports it), so the card,
 the sheet and later Discord share one rule. One implementation, used by the price sheet
-(edge/props_sheet.py, which imports it back; moved from there on 2026-11-10 so model/ never imports edge/)
+(props/props_sheet.py, which imports it back; moved from there on 2026-11-10 so model/ never imports edge/)
 and the simulator's card (model/sim.py). Pure, stdlib only, no data.
 """
 
@@ -49,7 +49,7 @@ def rate(p, d, margin):
 # --- the Stake backtest's caps (docs/research/props-stake-backtest-2026-11-10.md) -------------------------------------
 # Stake's usual two-way margin and the one spot that held in both periods. The spot's limit is the doc's rule: Stake's
 # price must be at least 1 / ((p - gap) x (1 + margin)), i.e. our chance beats Stake's no-vig chance by `gap`. Rated
-# amber (Monitor) at most, never green, until the forward log (edge/props_oddslog.py) supports it.
+# amber (Monitor) at most, never green, until the forward log (props/props_oddslog.py) supports it.
 STAKE_MARGIN = 0.082
 SPOT_UNDER25 = {
     "kind": "total_maps", "line": 2.5, "outcome": "under", "best_of": 3, "gap": 0.06, "margin": STAKE_MARGIN,
@@ -61,7 +61,7 @@ SPOT_UNDER25 = {
 def limit_vs_book(p, gap, margin):
     """The worst decimal price at which chance p still beats a book's proportional no-vig chance by `gap`, when
     the book's two-way margin is `margin`: price >= 1 / ((p - gap) x (1 + margin)). None when p <= gap
-    (edge/props_series re-exports it)."""
+    (props/props_series re-exports it)."""
     if p - gap <= 0:
         return None
     return 1.0 / ((p - gap) * (1.0 + margin))

@@ -159,7 +159,7 @@ Useful entry points:
 
 ```sh
 python model/predictor.py --test                      # the engine's built-in example
-python model/notes.py --a Aurora --b NiP --date latest  # matchup notes + fact sheet as JSON
+python insights/notes.py --a Aurora --b NiP --date latest  # matchup notes + fact sheet as JSON
 python api/notes_api.py --serve                       # the notes endpoint on localhost:8787
 python evaluation/leakage_check.py                    # point-in-time proof (all tests)
 python evaluation/walkforward.py                      # walk-forward evaluation
@@ -187,7 +187,7 @@ fetch opens a GitHub issue rather than silently publishing stale or wrong data.
 
 ## The notes engine and its tool interface
 
-The notes engine (`model/notes.py`) turns dated data into deterministic, evidence-carrying
+The notes engine (`insights/notes.py`) turns dated data into deterministic, evidence-carrying
 context. It has two parts:
 
 - **Rules:** short rest, heavy schedule, weeks without an official match, roster tenure, new players, win/loss streaks, revenge matches, hot or cold players, stand-ins and labelled rumours.
@@ -196,7 +196,7 @@ context. It has two parts:
 The same functions serve three consumers:
 
 - **the site**, through `api/notes_api.py`, cached per data snapshot
-- **humans**, through the command line, `python model/notes.py`
+- **humans**, through the command line, `python insights/notes.py`
 - **LLM agents**, through a versioned tool manifest, [`docs/site/notes-tool-manifest.json`](docs/site/notes-tool-manifest.json), that a model with no other knowledge of the codebase can call correctly
 
 The "why the model picks X" summary is written by an AI from the model's own numbers, for

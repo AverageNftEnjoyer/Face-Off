@@ -7,7 +7,7 @@ matches_lower.json. No network.
 SOURCES, in order of preference, for team T at a series on page P dated D:
   1. the participant section of P ({{TeamParticipants}} / {{Opponent ...
      players=}} or the older {{TeamCard}}, parsed by
-     viewer/events.parse_participants), else of the nearest ancestor page
+     collectors/events.parse_participants), else of the nearest ancestor page
      that lists T (a stage page "<event>/Stage 1" usually has none; the
      event page has them). Players marked as unused subs are left out;
      coaches too. Needs at least 5 players.

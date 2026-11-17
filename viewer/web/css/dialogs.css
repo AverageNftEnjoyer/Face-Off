@@ -1,0 +1,61 @@
+/* ---------- alert settings ---------- */
+.hbtn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; margin-left: .5rem; padding: 0;
+  background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+.hbtn:hover, .hbtn:focus-visible { color: #fff; outline: none; }   /* colour only, never a box (CLAUDE.md) */
+.hbtn .ico { width: 1.25rem; height: 1.25rem; }
+/* touch: an invisible hit area takes the X to 44px (Apple 44pt, WCAG 2.5.5); the control looks the same */
+@media (pointer: coarse) { .hbtn { position: relative; } .hbtn::before { content: ""; position: absolute; inset: -3px; } }
+.sdlg { width: min(30rem, calc(100vw - 24px)); max-height: min(44rem, calc(100vh - 24px)); max-height: min(44rem, calc(100dvh - 24px)); padding: 0; border: 1px solid var(--line2); border-radius: 14px;
+  background: var(--panel); color: var(--text); overflow: hidden; }
+.sdlg.narrow { width: min(22rem, calc(100vw - 24px)); }
+.sdlg[open] { display: flex; flex-direction: column; }
+.sdlg::backdrop { background: rgba(5, 8, 12, .72); }
+.sdlg form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.sdlg-h { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem .75rem 1.25rem; }
+.sdlg-h h2 { margin: 0; font-size: var(--s1); }
+.sdlg-h .hbtn { margin: 0; }
+.sdlg-b { padding: 1.1rem 1.25rem .6rem; overflow-y: auto; min-height: 0; display: grid; gap: 1rem; align-content: start; }
+.sdlg .pan { display: grid; gap: 1rem; }
+.sdlg .pan[hidden] { display: none; }
+.sdlg .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; align-items: start; }
+.sdlg .f { display: grid; gap: .35rem; min-width: 0; }
+.sdlg .f[hidden] { display: none; }
+.sdlg .f > span, .sdlg .f > label > span, .sdlg legend { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.sdlg input[type="text"], .sdlg input[type="password"], .sdlg input[type="url"], .sdlg input[type="number"], .sdlg select {
+  width: 100%; min-width: 0; height: 2.5rem; box-sizing: border-box; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 0 .7rem; font: inherit; font-size: var(--s-1); }
+.sdlg select { appearance: none; padding-right: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 1.05rem) 1.05rem, calc(100% - .75rem) 1.05rem; background-size: .35rem .35rem; background-repeat: no-repeat; }
+.sdlg input:focus-visible, .sdlg select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; border-color: var(--acc); }
+.sdlg .inrow { display: flex; gap: .5rem; align-items: center; }
+.sdlg .inrow input { flex: 1; }
+.sdlg .inrow.end { margin-top: -.2rem; }
+.sdlg .btn.sm { height: 2.5rem; padding: 0 .85rem; flex: none; }
+.sdlg .sw { display: flex; align-items: center; gap: .6rem; font-size: var(--s-1); color: var(--text); min-height: 2.5rem; }
+.sdlg .sw.end { align-self: end; }
+.sdlg .sw input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--acc); flex: none; }
+.sdlg .sw .st { margin-left: auto; }
+.sdlg fieldset.how { margin: 0; padding: .6rem .85rem .8rem; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: .1rem; }
+.sdlg fieldset.how legend { padding: 0 .35rem; }
+.sdlg .st { font-size: .74rem; color: var(--dim); line-height: 1.3; }
+.sdlg .st.ok { color: var(--win); }
+.sdlg .st.bad { color: var(--loss); }
+.sdlg .msg { min-height: 1.1rem; margin: 0; }
+.sdlg .teamchips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.sdlg .teamchips:empty { display: none; }
+.sdlg .teamchips .chip { cursor: pointer; background: var(--acc-deep); color: var(--text); border-color: var(--acc); font: inherit; font-size: .74rem; font-weight: 700; }
+/* touch: the remove chips were ~20px tall; a little taller plus an invisible hit area (~42px), rows spaced so the areas do not overlap */
+@media (pointer: coarse) {
+  .sdlg .teamchips { gap: .8rem .5rem; padding-top: .4rem; }
+  .sdlg .teamchips .chip { position: relative; padding-block: .35rem; }
+  .sdlg .teamchips .chip::before { content: ""; position: absolute; inset: -.4rem -.25rem; }
+}
+.sdlg-f { display: flex; align-items: center; gap: .5rem; padding: .8rem 1.25rem; border-top: 1px solid var(--line); background: var(--bg); }
+.sdlg-f .sp { flex: 1; }
+.sdlg .btn.pri { background: var(--acc); color: #04130E; border-color: var(--acc); font-weight: 800; }
+.sdlg .lnk { background: none; border: 0; padding: 0; color: var(--dim); font: inherit; font-size: .78rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sdlg .lnk:hover, .sdlg .lnk.armed { color: var(--loss); }
+@media (max-width: 640px) {
+  .sdlg .g2 { grid-template-columns: 1fr; }
+}

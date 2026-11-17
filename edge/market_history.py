@@ -9,7 +9,7 @@ WHAT A PASS DOES (re-runnable, incremental):
   1. Targets: every finished rated (S/A) event match from ledger_contract.BACKFILL_FLOOR on, on
      today's event pages (events.discover(), keyed by ledger_contract.match_key exactly as the
      ledger and edge/market_map.py key it) and joined to its data/matches.json series
-     (pgsync.resolve_id), as ledger/ledger_backfill.py finds them.
+     (series_ids.resolve_id), as ledger/ledger_backfill.py finds them.
   2. Gamma: closed CS2 events (series 10310) in LIST_DAYS windows of Gamma's startDate (the
      listing's creation, up to ~15 days before the match: LIST_LEAD_DAYS), plus open ones for
      the most recent OPEN_DAYS; 100 events a page.
@@ -200,7 +200,7 @@ def list_events(src, lo, hi, now):
 def targets(events, matches, index, lo, hi):
     """({match_key: (event, match, series)}, {skip reason: count}): finished rated event matches
     with a day in [lo, hi], joined to their data/matches.json series (ledger_backfill's rule)."""
-    import pgsync
+    import series_ids
     known = {m["match_id"]: m for m in matches}
     out, skipped, by_sid = {}, {}, set()
     for key, e, m in LC.bundle_match_keys(events):
@@ -208,7 +208,7 @@ def targets(events, matches, index, lo, hi):
             continue
         if not lo <= m["day"] <= hi:
             continue
-        sid, _ = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"], known)
+        sid, _ = series_ids.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"], known)
         why = ("no_series" if sid not in known else "not_rated" if known[sid].get("tier") not in LC.RATED_TIERS
                else "duplicate_series" if sid in by_sid else None)
         if why:
@@ -307,10 +307,10 @@ def load_inputs(lo, hi):
     import backtest as bt
     import collect_liquipedia as C
     import events as E
-    import pgsync
+    import series_ids
     matches = bt.load_matches()
     events = E.discover()
-    tg, skipped = targets(events, matches, pgsync.series_index(), lo, hi)
+    tg, skipped = targets(events, matches, series_ids.series_index(), lo, hi)
     names = {n for m in matches for n in (m["team_a"], m["team_b"])}
     names |= {n for e in events for m in e["matches"] for n in (m.get("t1"), m.get("t2")) if n}
     teams = MM.Teams(names, C.cached_aliases(), C.cached_page_redirects(), MM.OVERRIDES)

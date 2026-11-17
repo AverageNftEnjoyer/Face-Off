@@ -1,5 +1,5 @@
 """db/ offline: imports, the lossless row mapping on the real match files,
-the scoreboard validator, migration discovery, the data dictionary, and
+migration discovery, the data dictionary, and
 pgconn's configuration, redaction and failure behaviour. No database needed.
 """
 import os
@@ -16,13 +16,12 @@ import migrate  # noqa: E402
 import pgconn  # noqa: E402
 import pgrows  # noqa: E402
 import queries  # noqa: E402
-import scoreboard  # noqa: E402
 
 
 class TestImports(unittest.TestCase):
     def test_every_db_module_imports_without_the_driver(self):
         code = ("import sys; sys.modules['psycopg'] = None; sys.path.insert(0, sys.argv[1]); import paths\n"
-                "import pgconn, pgrows, migrate, queries, scoreboard\n"
+                "import pgconn, pgrows, migrate, queries\n"
                 "import os; os.environ['DATABASE_URL'] = 'postgresql://u:p@127.0.0.1:1/x'\n"
                 "try:\n    pgconn.connect(timeout=1, retry_wait=0)\nexcept pgconn.DBUnavailable as e:\n"
                 "    print('unavailable', e)\n")

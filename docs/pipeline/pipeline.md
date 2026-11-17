@@ -31,7 +31,7 @@ hltv id), finished series only                   idempotent) + data/team_aliases
         |                       promoted by pipeline/roster_watch.py auto_promote; a batch of
         |                       more than 8 prediction-moving changes is held for a roster-review
         |                       issue, then `python pipeline/promote_rosters.py --yes`)
-        +── viewer/fetch_assets.py ──► viewer/assets.json (logos, map art)
+        +── collectors/fetch_assets.py ──► viewer/assets.json (logos, map art)
         +── collectors/lineups.py ──► data/lineups.json (incremental; failure-tolerant,
         |                       never breaks the refresh)
         +── collectors/valve_results.py ──► data/valve_results.json (second results
@@ -66,7 +66,7 @@ viewer/build_viewer.py ──► static HTML (bundle inlined: DATA + FIXTURES +
 
 B-tier events and closed qualifiers of tracked S/A events are never
 tournaments on the site (no page, listing, fixture or prediction:
-`viewer/events.py` reads only `lp_titles_selected.txt`). Their results are
+`collectors/events.py` reads only `lp_titles_selected.txt`). Their results are
 kept for the teams that played them:
 
 - **Daily refresh** (`pipeline/lower_refresh.py`, called by

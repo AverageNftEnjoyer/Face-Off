@@ -1,10 +1,10 @@
-# AI match reads and recaps for the matchup notes (collectors/notes_summarize.py), once a day:
+# AI match reads and recaps for the matchup notes (insights/notes_summarize.py), once a day:
 # a pre-match read for each scheduled match (the next 3 days) and a recap for each match that
 # finished recently, written from the model's own numbers (no web search, no tools), grounding
 # checked; the page shows its rule-written text wherever a read is missing. Display only:
 # nothing here feeds the model.
 #
-# Provider (collectors/llm_provider.py): Groq only (owner, 2026-11-11: "We don't use OpenAI
+# Provider (insights/llm_provider.py): Groq only (owner, 2026-11-11: "We don't use OpenAI
 # anymore"). Its key is the secret GROQ_API_KEY (Groq free plan, $0 a call); without it the
 # step makes no call and exits 0. The reads are paced under Groq's 8,000 tokens a minute (at
 # most 2 minutes of waiting a run, the rest written next run).
@@ -12,7 +12,7 @@
 # The web-facts fetch (collectors/notes_fetch.py: HLTV player form, stand-ins, roster rumours by
 # OpenAI web search) was retired on 2026-11-11: Groq has no web search, so the step had made no
 # call since the switch. data/notes_facts.json is frozen and old facts are not shown on the
-# "latest" notes (model/notes_facts.FACT_MAX_AGE_DAYS). This file keeps its name so its run
+# "latest" notes (insights/notes_facts.FACT_MAX_AGE_DAYS). This file keeps its name so its run
 # history stays in one place.
 #
 # Out of quota is not a red run: a 401 / 403 or Groq's daily cap stops the calls after the first
@@ -87,7 +87,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # each call as an llm_spend row (refuses to run without)
         run: |
           set -o pipefail
-          python collectors/notes_summarize.py 2>&1 | tee /tmp/notes.txt
+          python insights/notes_summarize.py 2>&1 | tee /tmp/notes.txt
 
       - name: Tests
         id: tests

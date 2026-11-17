@@ -83,14 +83,18 @@ def check(headers, env=None):
 
 
 def _tos_version():
-    """The Terms version the site shows (TOS_VERSION in the template), or '?' when not found
-    (on Vercel the template is not deployed with the functions; minting runs locally)."""
+    """The Terms version the site shows (TOS_VERSION in the page source, build_viewer.read_template),
+    or '?' when not found (on Vercel the page source is not deployed with the functions; minting
+    runs locally). The import is here, not at the top: the gate itself stays stdlib-light."""
     try:
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                               "viewer", "template.html"), encoding="utf-8") as fh:
-            m = re.search(r'TOS_VERSION = "([^"]+)"', fh.read())
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        import paths  # noqa: F401  (puts every code folder on sys.path)
+        from build_viewer import read_template
+        m = re.search(r'TOS_VERSION = "([^"]+)"', read_template())
         return m.group(1) if m else "?"
-    except OSError:
+    except (ImportError, OSError, SystemExit):
         return "?"
 
 
@@ -109,7 +113,7 @@ def main(argv=None):
         print(f"beta key for {argv[1]} (give it to them once; it is not stored anywhere):\n  {key}")
         print(f"add this entry to {ENV} on the host, then redeploy:\n  {entry}")
         print("before sending the key, get the tester's written confirmation that they are 18 or over "
-              f"and accept the Terms version {_tos_version()} (viewer/template.html TOS_VERSION), and "
+              f"and accept the Terms version {_tos_version()} (TOS_VERSION in the page source), and "
               "keep it with the label: the site's Agree bar is stored in their browser only, so it is "
               "not a record (docs/security/04-price-from-browser.md)")
         return 0

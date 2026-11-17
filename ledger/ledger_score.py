@@ -5,7 +5,7 @@ entries and closes them (docs/architecture/prediction-ledger.md).
 
 The result is data/matches.json, the rated plane's only results file: an open
 entry's match is found again in the current bundle by its match_key; once the
-event page shows it finished, pgsync.resolve_id maps it to its matches.json
+event page shows it finished, series_ids.resolve_id maps it to its matches.json
 record (the id collect_liquipedia gave the series). The record's winner must
 agree with the event page; then the entry gets a score line: the outcome
 (winner, series score from the entry's team_a side, source id, date), log loss
@@ -38,10 +38,10 @@ def outcome_score(rec, team_a):
 
 def score(lines, bundle, matches, now=None, index=None):
     """-> (records to append, report)."""
-    import pgsync
+    import series_ids
     now = now or datetime.now(timezone.utc)
     if index is None:
-        index = pgsync.series_index()
+        index = series_ids.series_index()
     known = {m["match_id"]: m for m in matches}
     current = {k: (e, m) for k, e, m in LC.bundle_match_keys(bundle["data"]["events"])}
     void_before = (now.date() - timedelta(days=LC.VOID_AFTER_DAYS)).isoformat()
@@ -55,7 +55,7 @@ def score(lines, bundle, matches, now=None, index=None):
         cur = current.get(e["match_key"])
         if cur and cur[1].get("finished"):
             ev, m = cur
-            sid, _ = pgsync.resolve_id(index, ev["name"], m["day"], m["t1"], m["t2"], known)
+            sid, _ = series_ids.resolve_id(index, ev["name"], m["day"], m["t1"], m["t2"], known)
             rec = known.get(sid)
             if not rec:
                 rep["pending"].append(f"{name}: finished, not in matches.json yet")

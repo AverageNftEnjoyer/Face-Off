@@ -125,7 +125,7 @@ any gate is unreachable. What the repo's code and docs show:
   - The rated plane's map records hold only `{"map", "winner"}`
     (`collectors/collect_liquipedia.py:433`).
   - `data/SOURCES.md` states "Per-player statistics are not collected" (Notes section), and
-    `collectors/notes_summarize.py:433` lists "per-player statistics (ratings, ADR) are not in
+    `insights/notes_summarize.py:433` lists "per-player statistics (ratings, ADR) are not in
     the data" as a data gap.
   - The only per-player numbers in the system are HLTV 30-day ratings reached through OpenAI web
     search. They live in `data/notes_facts.json` (`collectors/notes_fetch.py`), are display-only,
@@ -135,9 +135,9 @@ any gate is unreachable. What the repo's code and docs show:
 - **B, roster continuity: NOT MEASURED (no data access).**
   - Likely inputs: `data/lineups.json` (`collectors/lineups.py`, Valve repository, per-series
     fives), `data/event_lineups.json` and `data/roster_events.json`.
-  - Existing point-in-time logic: `model/roster_state.py` (series and maps the exact five played
-    together, display only) and `model/tenure.py`.
-  - Prior evidence to weigh: `ARCHITECTURE.md` (`model/tenure.py` row) records that "tenure
+  - Existing point-in-time logic: `insights/roster_state.py` (series and maps the exact five played
+    together, display only) and `insights/tenure.py`.
+  - Prior evidence to weigh: `ARCHITECTURE.md` (`insights/tenure.py` row) records that "tenure
     failed its held-out test, so it is not a model input".
   - This candidate needs no wall exception if it stays rated-plane-only.
 - **C, Elo-vs-VRS divergence: NOT MEASURED (no data access).**
@@ -145,7 +145,7 @@ any gate is unreachable. What the repo's code and docs show:
     through `model/vrs_ref.py` `snapshot_for(day)`, which returns only tables published before the
     day, so a point-in-time rule exists.
   - The current warning is `checks/vrs_divergence.py`. Related prior work:
-    `evaluation/elo_decay_ablation.py` (the VRS anchor candidate and the divergence thresholds).
+    `research/elo_decay_ablation.py` (the VRS anchor candidate and the divergence thresholds).
 
 ## 2. Design questions for the owner
 

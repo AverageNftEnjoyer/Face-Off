@@ -1,4 +1,4 @@
-# Starts faceoff-oddslog.service once a day (edge/props_oddslog.py run: at most one metered OddsPapi call).
+# Starts faceoff-oddslog.service once a day (props/props_oddslog.py run: at most one metered OddsPapi call).
 # 11:30 UTC: after the 06:17 refresh has recorded the night's results, before the 12:17 one; a missed day (instance
 # off) runs at the next boot (Persistent). Installed by engine/deploy/oddslog-install.sh.
 [Unit]

@@ -1,0 +1,29 @@
+/* ---- the verdict badge: Hit / Miss / Upset ---- */
+.vd { display: inline-flex; align-items: center; gap: .35rem; min-width: 4.4rem; font-size: .78rem; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: .01em; }
+.vd.hit { color: var(--win); }
+.vd.miss { color: var(--loss); }
+.vd.upset { color: #C23B48; }
+.vd i { flex: none; display: inline-grid; place-items: center; width: .95rem; height: .95rem; }
+.vd svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vd.upset svg { fill: currentColor; stroke-width: 1.5; }
+.vdl { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .82rem; }
+/* home: every tab opens in the same fixed panel; Latest results matches its height */
+@media (min-width: 1101px) {
+  .ho > .ho-body { height: 29rem; overflow-y: auto; scrollbar-gutter: stable; padding-right: .2rem; display: flex; flex-direction: column; }
+  /* the tab's content fills the panel: the last block grows, and the overview's columns stretch with it */
+  .ho > .ho-body > :last-child { flex: 1 0 auto; }
+  .ho > .ho-body > .grid2 { align-items: stretch; }
+  .ho > .ho-res { align-self: stretch; height: 0; min-height: 100%; overflow: hidden; }
+}
+.ho-one .ho-p { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; gap: .6rem; }
+/* compact cards: a short picture band, no stretching */
+.ho-one .ho-maps { align-items: start; gap: .45rem; }
+.ho-one .ho-map { grid-template-rows: 5.8rem auto; }
+/* the overview fills whatever height the tab panel has: map pictures and factor rows grow with it */
+@media (min-width: 1101px) {
+  .ho > .ho-body > .ho-one { flex: 1 0 auto; grid-template-rows: minmax(0, 1fr); }
+  .ho-one .ho-veto { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .ho-one .ho-maps { align-items: stretch; }
+  .ho-one .ho-map { grid-template-rows: minmax(5.8rem, 1fr) auto; }
+  .ho-one .ho-fac { align-content: space-between; }
+}

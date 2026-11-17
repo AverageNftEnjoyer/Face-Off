@@ -1,0 +1,7 @@
+/* ---------- v3: tournaments ---------- */
+.chip.up { color: var(--ct); }
+.chip.done { color: var(--dim); }
+
+.search { width: 100%; max-width: 22rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: .5rem .7rem; font: inherit; }
+.empty { color: var(--dim); font-size: var(--s-1); padding: .5rem 0; }
+

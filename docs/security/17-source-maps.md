@@ -104,7 +104,7 @@ I scanned `out/index.html` (built 2026-10-26 23:03, after the last template comm
 ### What the readable code reveals, and why each item is fine
 
 1. **Internal file and doc names in comments.** 19 module names (for example `api/_beta.py`,
-   `predictor.py`, `walkforward.py`, `collectors/notes_summarize.py`) and 3 doc paths
+   `predictor.py`, `walkforward.py`, `insights/notes_summarize.py`) and 3 doc paths
    (`docs/site/bundle-schema.md`, `docs/site/notes-contracts.md`,
    `docs/fixes/fix-map-data-provenance.md`). These give an attacker a rough map of a private
    repo, but no access to it. Minor.
@@ -127,7 +127,7 @@ I scanned `out/index.html` (built 2026-10-26 23:03, after the last template comm
 5. **Discord webhook alert settings** (`viewer/template.html:4159, 9633`). The page holds only a
    regex and a placeholder. A visitor's own webhook is stored sealed in their browser. Fine.
 6. **Notes model name.** The inlined `NOTES` data names `"model":"gpt-5-mini"` (it comes from
-   `collectors/notes_summarize.py:91`). The OpenAI key itself is used only in GitHub Actions and
+   `insights/notes_summarize.py:91`). The OpenAI key itself is used only in GitHub Actions and
    never reaches the page. Harmless.
 7. **Model data** (`DATA.report.models`, `track`, `rflags`, calibration fields). This is the
    product, shown on purpose. No ledger internals, Polymarket research or edge figures are in

@@ -2,7 +2,7 @@
 """
 oddslog_api.py -- GET /api/oddslog_api: the beta-only odds-log summary for the #beta page's Odds log panel.
 
-WHERE THE DATA IS: the props odds forward log runs on the Lightsail box (edge/props_oddslog.py) and writes an
+WHERE THE DATA IS: the props odds forward log runs on the Lightsail box (props/props_oddslog.py) and writes an
 aggregate-only summary.json there. Vercel functions are stdlib only with no database driver and the plan bans a Neon
 query per request (docs/live-edge/a-beta-gating.md), so the summary does not go through Neon. The live engine on the
 same box serves it at GET /v1/oddslog behind the same beta check (engine/live_http.py); this function is the gated

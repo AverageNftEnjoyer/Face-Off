@@ -18,6 +18,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import lpfetch  # noqa: E402
 import daily_refresh as dr  # noqa: E402
+import refresh_scope as rs  # noqa: E402
 import validate_freshness as vf  # noqa: E402
 
 
@@ -44,8 +45,8 @@ class TestValidatorSurvivesRefusals(unittest.TestCase):
                 mock.patch.object(vf, "local_hash", return_value="h"), \
                 mock.patch.object(vf, "minutes_since_data_update", return_value=999), \
                 mock.patch.object(vf, "live_pages_behind", return_value=behind), \
-                mock.patch.object(dr, "live_titles", return_value={"Live Cup"}), \
-                mock.patch.object(dr, "overdue_matches", return_value=list(overdue)), \
+                mock.patch.object(rs, "live_titles", return_value={"Live Cup"}), \
+                mock.patch.object(rs, "overdue_matches", return_value=list(overdue)), \
                 mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out, "GITHUB_STEP_SUMMARY": summ}):
             with contextlib.redirect_stdout(io.StringIO()):   # its ::warning:: lines stay out of the real run's annotations
                 code = vf.main(["--site", "http://x/"])

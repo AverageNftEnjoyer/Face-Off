@@ -10,7 +10,7 @@ minutes. One run:
   0. A lock (state/lock, flock): a run still going makes the next one exit at once.
   1. The pending deploy hook (step 7's debounce) is sent first, even by an idle run.
   2. Gate (a child process, so its memory is returned): the live refresh's own rule,
-     daily_refresh.live_titles (events.watch_windows: 30 min before a match until it is
+     refresh_scope.live_titles (events.watch_windows: 30 min before a match until it is
      finished or 12 / 24 h after its start), plus market_record's --live window (a match
      starting within 6 h or started within 4 h). Neither open: one "idle" line, nothing else
      (no Liquipedia, no Neon, no Polymarket).
@@ -180,13 +180,13 @@ def run(step, args, log, outputs=False):
 def gate(force=False):
     """The windows (printed as one JSON line by --gate, in a child): watch-window titles and the
     number of matches inside market_record's --live window."""
-    import daily_refresh as D
+    import refresh_scope as RS
     import events as E
     import market_record as MR
     now = _now()
     evs = E.discover()                       # one parse of the page cache (~3 s) for both rules:
     E.discover = lambda *a, **k: evs         # this child process only, which exits right after
-    live = sorted(D.live_titles(date.today(), now=now, force=force))
+    live = sorted(RS.live_titles(date.today(), now=now, force=force))
     n_due = MR.due(MR._local_events(None), now, MR.WINDOW_BEFORE, MR.BOOK_BACK)
     return {"live": live, "market_due": n_due}
 

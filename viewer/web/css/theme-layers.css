@@ -1,0 +1,36 @@
+/* ---------- v10: brand mark, navy-indigo base, a court with more life ---------- */
+.bw { position: relative; }
+.bw b { font-stretch: 87.5%; letter-spacing: .06em; color: #fff; }
+.bw span { background: linear-gradient(90deg, var(--brand1), var(--brand2) 60%, var(--brand3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand:hover .bw span { color: transparent; }
+/* phones: a long title ("Coming up at <tournament>") takes the first row; View all and the arrows drop below it */
+@media (max-width: 760px) {
+  .ho-h.long { flex-wrap: wrap; row-gap: .45rem; }
+  .ho-h.long > div:not(.ho-pg) { flex: 1 1 calc(100% - 2.2rem); }
+  .ho-h.long .ho-all { margin-left: 0; }
+  .ho-h.long .ho-all + .ho-pg { margin-left: auto; }
+}
+.hav:focus-visible, .ho-arw:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* v16: the site background: a grey, toned-down Mirage still on its own fixed layer that always
+   covers exactly the screen (background-attachment: fixed is unreliable, and broken on phones) */
+body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 18, 26, .3) 0%, rgba(6, 18, 26, .45) 55%, rgba(6, 18, 26, .7) 100%),
+    var(--site-bg, none) center / cover no-repeat,
+    #06121A; }
+/* Major tab: the official PGL artwork fills the screen. The teal grid and scrim stay off
+   so the red field is the background. The image is requested only while this rule matches. */
+body[data-page="major"]::before { display: none; }
+/* the strips the artwork layer doesn't cover (under the status bar, behind Safari's toolbar, the
+   overscroll bounce) show the page's base colour: match it to the red field, not the site's navy */
+html:has(body[data-page="major"]) { background: #140306; }
+body[data-page="major"]::after { background: var(--major-bg, none) center / cover no-repeat, #140306; }
+body[data-page="major"] header.top { background: rgba(10, 4, 5, .78); border-bottom-color: rgba(244, 214, 196, .1); }
+body[data-page="major"] .tabs a[aria-current="page"]::after,
+body[data-page="major"] .tabs a[aria-current]::after { background: #E5492E !important; }
+body[data-page="major"] .tabs a[aria-current="page"] .ico { color: #F0C2B4; }
+body[data-page="home"] .page { padding-block: .9rem 4rem; }
+/* Home's title sits where every other page title does (same top padding); every page keeps the same 4rem above the footer */
+body[data-page="home"] .page:has(> .pg-hd) { padding-block: 1.75rem 4rem; }
+

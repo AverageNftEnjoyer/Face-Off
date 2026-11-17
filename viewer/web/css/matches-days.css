@@ -1,0 +1,16 @@
+/* phones: brand, search and the three actions share one row; the six sections scroll as one row */
+@media (max-width: 640px) {
+  .top-in { gap: 0 .3rem; }
+  .brand { margin-right: auto; min-width: 0; }
+  .brand svg { width: 1.73rem; height: 1.46rem; }
+  .bw b { font-size: 1.3rem; }
+  #qOpen { width: 2.35rem; height: 2.35rem; }
+  .hav { width: 2.2rem; height: 2.2rem; }
+  .hacts { gap: .15rem; }
+  .tabs { display: flex; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -.55rem; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: 0 0 auto; min-height: 44px; padding: 0 .7rem; font-size: .92rem; }
+  .tabs a .ico { display: none; }
+  /* coming up: exactly one match per view */
+  .ho-cards { grid-auto-columns: 100%; }
+}

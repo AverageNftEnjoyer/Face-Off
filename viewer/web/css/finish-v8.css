@@ -1,0 +1,12 @@
+/* ---------- v8: one finish across every page ---------- */
+.hero, .thead, .tcard, .vs, .board { border-radius: var(--rp); }
+.player, .pick { border-radius: 8px; }
+.thead, .hero { background: linear-gradient(180deg, rgba(23, 42, 46, .4), transparent 8rem), var(--panel); }
+.days button[aria-pressed="true"] { border-color: var(--acc); }
+.search, .filters select { border-color: var(--line2); border-radius: 8px; }
+.thead h1 { font-style: italic; }
+.tcard .cond { font-style: italic; }
+.tdlg { border-color: var(--line2); border-radius: var(--rp); background: #0F1C1F; }
+.tdlg-h h2 { font-style: italic; font-stretch: 62.5%; font-weight: 800; font-size: 1.5rem; }
+.pick:not(.tm)[aria-pressed="true"]:not([data-slot]) { background: var(--raise); }
+

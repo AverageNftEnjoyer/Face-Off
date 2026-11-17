@@ -24,7 +24,7 @@ team with at least SIM_MIN_SERIES series (all tiers) in the last SIM_DAYS.
                                  first: [date, opponent, won 0|1, score, tier]
   OUT_DIR/sim/teams/<slug>.json  {v, n, p: {opponent: pred}}: the team as
                                  team A against every other team (the page's
-                                 pair format, build_viewer.compact under the
+                                 pair format, publish.compact under the
                                  calibration version in force, plus fx and
                                  both teams' 90-day map records in mr)
 
@@ -47,6 +47,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
 import build_viewer as bv  # noqa: E402
+import publish as PUB  # noqa: E402  (the publish-time call: compact, evidence, veto codes)
 import calibration as CAL  # noqa: E402  (the raw -> published map, ADR-L5)
 import events as E  # noqa: E402
 import predictor as pr  # noqa: E402
@@ -76,7 +77,7 @@ def team_list(site_teams, top, lower, as_of):
                 for t in (m["team_a"], m["team_b"]))
     site = {t for t, r in site_teams.items() if r.get("cmp")}
     extra = {t for t, k in n.items() if k >= SIM_MIN_SERIES}
-    return sorted((t, t in site) for t in (site | extra) - bv.NO_CALL_TEAMS)
+    return sorted((t, t in site) for t in (site | extra) - PUB.NO_CALL_TEAMS)
 
 
 def form(team, top, lower, as_of, k=5):
@@ -94,11 +95,11 @@ def form(team, top, lower, as_of, k=5):
 
 def pair(a, b):
     inp, _ = _H.features({"team_a": a, "team_b": b, "date": _ASOF.isoformat(), "event_title": None})
-    out = bv.compact(pr.predict_match(inp), 3, _CAL)
-    out["fx"] = bv.evidence(_H, inp, _ASOF)
+    out = PUB.compact(pr.predict_match(inp), 3, _CAL)
+    out["fx"] = PUB.evidence(_H, inp, _ASOF)
     out["mr"] = {a: inp["maps_raw_a"], b: inp["maps_raw_b"]}
     out["dy"] = _ASOF.isoformat()
-    out.update(bv.map_evidence(inp))
+    out.update(PUB.map_evidence(inp))
     out["mb"] = "All-tier official maps"
     return out
 
@@ -115,7 +116,7 @@ def build(out_dir, check=False):
     _CAL = CAL.in_force()
     _ASOF = date.fromisoformat(bundle["data"]["as_of"])
     # veto steps name maps by their index in the page's DATA.vmaps: the same list, in the same order
-    bv.VMAPS[:] = bundle["data"]["vmaps"]
+    PUB.VMAPS[:] = bundle["data"]["vmaps"]
     top, lower = bt.load_matches(), bt.read_lower()
     _H = history(_ASOF)
     _TEAMS = [(t, s) for t, s in team_list(bundle["data"]["teams"], top, lower, _ASOF) if _H.games.get(t)]

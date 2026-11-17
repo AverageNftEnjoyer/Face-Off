@@ -18,9 +18,6 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import build_viewer as BV  # noqa: E402
 
-TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "viewer", "template.html")
-
-
 def call(p):
     return {"p": p, "b": [p - .1, p + .1]}
 
@@ -91,9 +88,9 @@ class PairReader(unittest.TestCase):
     """The page's pairCode, run on stub files: inline, loaded, absent, failed, pending."""
 
     def test_states(self):
-        with open(TEMPLATE, encoding="utf-8") as f:
-            src = f.read()
-        start, end = src.index("const PAIRS = {"), src.index("// the tournament's own grid first")
+        src = BV.read_template()     # the page source, its parts in place
+        # from the shared lazy-file reader (lazyGet, lazyStore) through pairCode's helpers
+        start, end = src.index("let freshNow = () => {};"), src.index("// the tournament's own grid first")
         script = """
 const T = { Alpha: { slug: "alpha" }, Beta: { slug: "beta" }, Gamma: { slug: "gamma" } };
 const DATA = { pairs: { "Gamma|Beta": { p: 0.3 } }, epairs: {},

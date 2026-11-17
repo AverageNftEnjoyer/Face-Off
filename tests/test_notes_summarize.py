@@ -1,4 +1,4 @@
-"""collectors/notes_summarize.py on a SYNTHETIC bundle (made-up teams, no network):
+"""insights/notes_summarize.py on a SYNTHETIC bundle (made-up teams, no network):
 the grounding check and the key policy."""
 import json
 import os

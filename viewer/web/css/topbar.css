@@ -1,0 +1,127 @@
+/* ---------- top bar ----------
+   Brand mark and an italic wordmark at the left, sections with small icons (the
+   current one underlined in the accent), a search box that finds teams, players
+   and matches, and the data date at the right. */
+header.top {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(7, 17, 23, .94);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.top-in {
+  max-width: var(--pagew); margin: 0 auto; padding-inline: var(--gut);
+  display: flex; align-items: stretch; gap: 0 1.75rem;
+  min-height: var(--toph);
+}
+.brand { display: flex; align-items: center; gap: .55rem; white-space: nowrap; padding-right: .5rem; }
+.brand svg { width: 2.34rem; height: 1.98rem; flex: none; }
+.bw { display: flex; line-height: 1; }
+.bw b { font-style: italic; font-weight: 900; text-transform: uppercase; }
+.tabs { display: flex; align-items: stretch; gap: 0 .25rem; }
+.tabs a {
+  position: relative; display: flex; align-items: center; gap: .5rem; color: var(--dim); white-space: nowrap;
+  font-stretch: 87.5%;
+}
+.tabs a .ico { width: 1.05rem; height: 1.05rem; }
+.tabs a:hover { color: var(--text); }
+.tabs a::after { /* accent underline under the current section, sitting on the bar's bottom rule */
+  content: ""; position: absolute; bottom: -1px; height: 2px;
+  background: var(--acc); transform: scaleX(0);
+}
+.tabs a[aria-current="page"] { color: var(--text); }
+.tabs a[aria-current="page"] .ico { color: var(--acc); }
+.tabs a[aria-current="page"]::after { transform: none; }   /* a plain underline: no glow */
+.tabs a[aria-current="page"]::after, .tabs a[aria-current]::after { background: var(--acc) !important; }
+.tabs a:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a::after { transition: transform .18s ease; }
+}
+
+/* search: a combobox; results drop down under it */
+.qwrap { position: relative; margin-left: auto; align-self: center; display: flex; align-items: stretch; }
+.qfield { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.qfield > .ico { position: absolute; left: .75rem; width: 1rem; height: 1rem; color: var(--dim); pointer-events: none; }
+#q {
+  width: 100%; min-width: 0; padding: 0 2.4rem 0 2.3rem;
+  background: rgba(16, 28, 31, .9); color: var(--text); border: 1px solid var(--line2); font: inherit; font-size: .9rem;
+  -webkit-appearance: none; appearance: none;
+}
+#q::placeholder { color: var(--dim); opacity: .85; }
+#q:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(47, 212, 162, .18); }
+#q::-webkit-search-cancel-button { display: none; }
+.qkey { position: absolute; right: .55rem; color: var(--dim); border: 1px solid var(--line2); border-radius: 4px; line-height: 1.4; pointer-events: none; }
+#q:focus ~ .qkey, #q:not(:placeholder-shown) ~ .qkey { display: none; }
+.qclose { display: none; }
+#qOpen { display: none; }
+.qlist {
+  position: absolute; left: 0; right: 0; top: calc(100% + .4rem); z-index: 30;
+  max-height: min(70vh, 34rem); overflow-y: auto; overscroll-behavior: contain;
+  background: #0F1C1F; border: 1px solid var(--line2); border-radius: 10px; padding: .35rem;
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, .75);
+  scrollbar-width: thin;
+}
+.qlist[hidden] { display: none; }
+.qgrp { display: grid; }
+.qgrp + .qgrp { border-top: 1px solid var(--line); margin-top: .3rem; padding-top: .3rem; }
+.qgh { font-size: .72rem; color: var(--dim); padding: .3rem .55rem .15rem; font-weight: 600; }
+.qopt { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .65rem; align-items: center; padding: .4rem .55rem; border-radius: 6px; cursor: pointer; min-height: 2.75rem; }
+.qopt .logo { width: 1.6rem; height: 1.6rem; }
+.qopt .qm { display: grid; min-width: 0; line-height: 1.25; }
+.qopt .qm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qopt .qm span { font-size: .75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qopt .qr { font-size: .75rem; color: var(--dim); white-space: nowrap; text-align: right; }
+.qopt mark { background: none; color: var(--acc); }
+/* no row highlight or bar (CLAUDE.md hover rule): the mouse and the keyboard's row both underline the name */
+.qopt:hover .qm b, .qopt[aria-selected="true"] .qm b { text-decoration: underline; text-underline-offset: 2px; }
+.qpl { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--raise); color: var(--dim); }
+.qpl .ico { width: .95rem; height: .95rem; }
+.qev { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; }   /* a tournament's logo in search */
+.qev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.qvs { display: flex; align-items: center; }
+.qvs .logo.sm { width: 1.1rem; height: 1.1rem; }
+.qvs .logo.sm + .logo.sm { margin-left: -.3rem; margin-top: .55rem; }
+.qempty { padding: .7rem .6rem; font-size: var(--s-1); color: var(--dim); }
+
+.snap { align-self: center; display: flex; align-items: center; gap: .55rem; font-size: .75rem; color: var(--dim); white-space: nowrap; line-height: 1.15; }
+.snap .ico { width: 1.25rem; height: 1.25rem; color: var(--dim); }
+/* below 900px the search box folds into an icon that opens a full-width search row */
+@media (max-width: 900px) {
+  .qwrap { margin-left: auto; position: static; }
+  .qfield, .qkey { display: none; }
+  #qOpen { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line2); background: var(--panel); cursor: pointer; color: var(--text); }
+  #qOpen .ico { width: 1.15rem; height: 1.15rem; }
+  header.top.qon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + var(--toph)); background: #0A1517; z-index: 30; border-bottom: 1px solid var(--line); }
+  header.top.qon .qfield { display: flex; position: absolute; left: var(--gut); right: var(--gut); top: calc(env(safe-area-inset-top, 0px) + (var(--toph) - 2.7rem) / 2); z-index: 31; }
+  header.top.qon #q { height: 2.7rem; font-size: 1rem; padding-right: 3.2rem; border-radius: 8px; }
+  header.top.qon .qclose { display: grid; place-items: center; position: absolute; right: .2rem; width: 2.6rem; height: 2.6rem; border: 0; background: none; color: var(--dim); cursor: pointer; }
+  header.top.qon .qclose .ico { width: 1.15rem; height: 1.15rem; }
+  .qlist { position: fixed; left: var(--gut); right: var(--gut); top: calc(env(safe-area-inset-top, 0px) + var(--toph) + .35rem); max-height: calc(100dvh - var(--toph) - 2rem); }
+}
+
+.snap > span { display: grid; }
+.snap b { color: var(--text); font-weight: 600; font-size: .88rem; }
+@media (max-width: 1180px) {
+  .top-in { gap: 0 1rem; }
+  .snap .ico { display: none; }
+}
+
+/* phones: the whole bar scrolls away with the page (nothing pinned over the content);
+   it pins again only while the search row is open, so the results stay in view */
+@media (max-width: 640px) {
+  :root { --toph: 3.4rem; }
+  header.top { position: relative; }
+  header.top.qon { position: sticky; top: 0; }
+  .top-in { flex-wrap: wrap; gap: 0 .6rem; }
+  .brand { min-height: var(--toph); padding-right: 0; }
+  .brand svg { width: 2rem; height: 1.7rem; }
+  .bw span { display: none; }
+  .snap b { font-size: .8rem; }
+  .tabs { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; margin-inline: -.55rem; border-top: 1px solid var(--line); }
+  .tabs a { min-height: 46px; justify-content: center; gap: .4rem; }
+}
+
+.page { max-width: var(--pagew); margin: 0 auto; padding-inline: var(--gut); padding-block: 1.75rem 4rem; display: grid; gap: 1.5rem; }
+/* the matchup desk (home, match pages) reads best a little narrower than the data pages */
+body[data-w="wide"], body:has(#view > .court) { --pagew: 140rem; }
+@media (max-width: 370px) { }
+

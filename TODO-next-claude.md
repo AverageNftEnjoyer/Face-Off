@@ -121,7 +121,7 @@ Report the gaps. If Faceoff doesn't track IEM Beijing as an event, find out why 
 
 Follow the rigour of `docs/research/after-map-1-2026-10-26.md` and the 2026-11-02 mispricing doc: pre-register before reading outcomes, a discovery and holdout split, bootstrap CIs, after-fee figures, never phrased as advice.
 
-- **Elimination pressure:** the Swiss record before the match (0-2 / 1-2 facing elimination, 2-0 / 2-1 for advancement, 2-2 deciders) from bracket data (`viewer/events.py`). Is the market's closing price, or the model, off? The test is designed in the mispricing doc; expect low power (about 60 elimination matches a year).
+- **Elimination pressure:** the Swiss record before the match (0-2 / 1-2 facing elimination, 2-0 / 2-1 for advancement, 2-2 deciders) from bracket data (`collectors/events.py`). Is the market's closing price, or the model, off? The test is designed in the mispricing doc; expect low power (about 60 elimination matches a year).
 - **Regions:** team region (Liquipedia region, `regionOf`), region vs region, and the event's home region (e.g. Asian teams at IEM Beijing).
 - **Third-place matches:** confirm the 40 inferred ones on Liquipedia and re-run.
 - **Model vs market by situation:** the ledger's scored calls joined to `market_prices`. Claims only under pre-registered rules.

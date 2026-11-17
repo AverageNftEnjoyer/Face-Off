@@ -1,6 +1,14 @@
 # Splitting viewer/template.html into source files
 
-Status: planned (2026-11-10). Run it when no other change is touching the template: after the
+Status: **superseded** (2026-11-16). The split was done on 2026-11-16 to a newer plan, and this
+file is kept as a dated record only: its sizes, its `viewer/src/` layout and its steps are out of date.
+The page source now lives in `viewer/web/`: the shell `page.html` with one `<!--#include ...-->` line
+per part, and 31 CSS parts in `css/`, 40 JS parts in `js/` and 4 HTML parts in `html/` (Terms in
+`html/terms.html`, Privacy Policy in `html/privacy.html`). `build_viewer.read_template()` joins them
+into the same text the old `viewer/template.html` held. See ARCHITECTURE.md, `viewer/` ("Non-code viewer
+files"), and its change log for 2026-11-16 (template split P1 to P6).
+
+Original status: planned (2026-11-10). Run it when no other change is touching the template: after the
 current batch (P1 fixes, plays record, round-tendency notes) lands, and before the simulator views
 (sim cards, typical-series replay) are built.
 
@@ -70,7 +78,7 @@ is unchanged.
    already mark most areas, e.g. `/* ---------- team page ...`) into the files above. No line is
    edited, added or moved out of order.
 4. **Join in the build.** Add `read_template()`; point `build_viewer.main`, `drift_check` and the
-   other readers of `template.html` (`viewer/events.py`, `tests/test_pair_shards.py`; grep for
+   other readers of `template.html` (`collectors/events.py`, `tests/test_pair_shards.py`; grep for
    `template.html`) at it.
 5. **Prove it.** The joined template must equal the old file byte for byte, and the built
    `out/index.html` must equal the baseline byte for byte. Any difference means the split moved

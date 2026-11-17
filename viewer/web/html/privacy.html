@@ -1,0 +1,111 @@
+<dialog class="sdlg tos" id="privDlg" aria-labelledby="privT">
+  <form method="dialog">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <header class="sdlg-h"><h2 id="privT">Privacy Policy</h2><button type="submit" class="hbtn" aria-label="Close the Privacy Policy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="sdlg-b tos-b" tabindex="0">
+      <p class="tos-eff">Effective November 13, 2026 · Last updated November 13, 2026</p>
+
+      <p>This Privacy Policy explains what information Faceoff Analytics ("Faceoff", "we", "us", "our") collects when you use faceoffcs.com and its related pages and features (the "Service"), how that information is used and shared, and the choices you have. It forms part of our <button type="button" class="lnk" data-tos>Terms of Service</button>. Capitalized terms not defined here have the meaning given in the Terms.</p>
+
+      <h3>1. The short version</h3>
+      <ul>
+        <li>There are no user accounts. We do not ask for your name, email address, phone number or payment details.</li>
+        <li>We do not sell your personal information, share it for cross-context behavioral advertising, show ads, or use advertising cookies or tracking pixels.</li>
+        <li>We use privacy-focused, cookie-free analytics to count page views. These analytics are not used to identify you.</li>
+        <li>When you open a match's Market tab, your browser asks our live price server (live.faceoffcs.com) for that match's prices. It receives your IP address with the request, no cookie and no identifier, and it keeps no log of visitors (Section 2).</li>
+        <li>Your preferences and any Discord webhook address you enter are stored in your own browser, not on our servers. The one exception is a Beta Key, which invited beta testers send with their beta requests; we keep only a one-way hash of each Beta Key we issue (Section 2).</li>
+      </ul>
+
+      <h3>2. Information we collect</h3>
+      <p><b>Technical information sent by your browser.</b> Like every website, the Service receives the information your browser sends with each request. That includes your IP address, browser and device type, operating system, the page requested, the referring page, and the date and time. Our hosting provider processes it to deliver the Service, keep it secure and prevent abuse, and may keep it in short-term server logs. We do not use it to identify you.</p>
+      <p><b>Analytics.</b> We use Vercel Web Analytics to count page views and which screens of the site are used. It does not use cookies, and it does not create a profile of you or follow you across other websites. It records aggregate information such as the page or screen viewed, the referring site, an approximate country, and the device, browser and operating system type. It distinguishes visits with a short-lived, one-way value derived from the request, which is discarded daily and is not designed to identify you.</p>
+      <p><b>Fonts.</b> The site's typefaces are served from our own site. Your browser does not contact any other company to load them.</p>
+      <p><b>Beta access.</b> If we invite you to test Beta Features, we give you a Beta Key. We keep a one-way hash of it (not the key itself), with a short label we choose to tell keys apart, such as a first name, so that we can check and revoke it. When you use a Beta Feature, your browser sends the key with each request to our beta service, where it is checked against those hashes. That request is handled by our hosting provider like any other request (above). Our code does not record the key.</p>
+      <p><b>Live market prices.</b> The prices in a match's Market tab come from our live price server at live.faceoffcs.com, which we run on Amazon Web Services (Amazon Lightsail, in the United States). Your browser contacts it only while a Market tab is open: once when you open the tab, then about every 5 seconds from about 15 minutes before the match starts until it ends and about every 2 minutes before that, and never while the page is hidden. While the tab is open it also asks that server for the market's price history and, about every 30 seconds, for the prices and ratings of other matches. Each request names the match and carries what every web request carries, including your IP address and browser type. It is sent without cookies, without any key or identifier, and without the address of the page you are on. The server uses your IP address only in its memory, to limit how often one address can ask, and forgets it within about two minutes. It does not write visitors' IP addresses or requests to any log or database.</p>
+      <p><b>Ratings and Discord alerts.</b> The ratings and estimates in a Market tab are worked out on our server, from market prices and the chance our site already publishes; nothing about you goes into them. Our server keeps a record of the ratings at fixed moments of each match, which holds market prices and our estimates and nothing about visitors. It posts market alerts, and each mapped match's result once its market has settled (who won, the map score, our published call and the market's price before the start), checked against our own results data when it is in, with a correction if a post was wrong, to a Discord channel and keeps a record of each post, and these posts send us nothing about who reads them. If you join the channel, Discord handles your account and what it sees, under its own privacy policy. Reading the website does not involve these alerts.</p>
+      <p><b>Market Data.</b> Our systems fetch prices and other market information from Polymarket's public data services and keep a record of those prices in our database. Those requests are made by our systems, not by your browser, and contain no information about you.</p>
+      <p><b>Information you send us.</b> If you email us, we receive your email address and whatever you choose to include, and we use it only to respond and keep a record of the conversation.</p>
+      <p><b>What we do not collect.</b> We do not knowingly collect any of the following:</p>
+      <ul>
+        <li>names or account credentials;</li>
+        <li>payment information;</li>
+        <li>precise location;</li>
+        <li>government identifiers;</li>
+        <li>biometric data, or other sensitive personal information.</li>
+      </ul>
+
+      <h3>3. Information stored on your device</h3>
+      <p>Some features save information in your own browser so they work the next time you visit. Except for a Beta Key (below), this information stays on your device and is not sent to us. It may include:</p>
+      <ul>
+        <li>your favourite teams, filters and matchup settings;</li>
+        <li>whether you have accepted the Terms of Service (in browser storage and in one first-party cookie named <code>faceoff_tos</code>, kept for up to one year);</li>
+        <li>settings for match alerts;</li>
+        <li>the picks you make in the Major page's Pick'Em simulator, in browser storage named <code>fo.major.pickem</code> (the teams you placed in each stage's slots). They are used only to show your set's chances on that page, are never sent to us, and "Clear picks" on that page removes a stage's picks;</li>
+        <li>the winners you click in the Major page's Pick'Em predictor brackets, in browser storage named <code>fo.major.bracket</code> (for each stage and the playoffs, the team you picked in each match). They are used only to draw your bracket and the Pick'Em set it gives (which is also saved as your Pick'Em picks, above), are never sent to us, and "Reset" on that page removes them;</li>
+        <li>a Discord webhook address, if you choose to enter one. It is encrypted in your browser before it is stored, with a key kept on your device or, if you choose, a passphrase only you know;</li>
+        <li>a Beta Key, if you enter one on the beta page, so that this device stays connected (browser storage named <code>faceoff.beta</code>). It is sent only with requests to our beta service, which checks it (and passes it to our own server that holds the odds log, which checks it too) and does not store it. "Forget this key" on the beta page removes it.</li>
+      </ul>
+      <p>You can delete this information at any time by clearing your browser's site data, or by using "Clear saved data" in Alert settings. We cannot see or recover it.</p>
+      <p>The Service used to offer an optional AI chat that ran in your browser with an AI provider API key you entered. That feature has been removed. On your next visit, the Service deletes the chat's saved settings from your browser, together with any API key saved with it; if that key was locked with your passphrase together with a Discord webhook, it is deleted the next time you unlock it.</p>
+
+      <h3>4. Features that connect you to third parties</h3>
+      <p><b>Alerts.</b> If you turn on alerts, browser notifications are delivered by your browser and operating system. Discord alerts are sent from your browser to the webhook address you provide. Discord's policies apply to anything delivered there.</p>
+      <p><b>Links.</b> The Service links to other websites, such as match and player pages. We are not responsible for how those sites handle information. Please read their privacy policies.</p>
+
+      <h3>5. How we use information</h3>
+      <p>We use the limited information described above to:</p>
+      <ul>
+        <li>operate, deliver, maintain and secure the Service;</li>
+        <li>understand in aggregate which pages and features are used, so we can improve them;</li>
+        <li>diagnose problems and prevent abuse;</li>
+        <li>check and revoke beta access;</li>
+        <li>respond to messages;</li>
+        <li>comply with law and enforce our Terms.</li>
+      </ul>
+      <p>We do not use it for advertising, profiling or automated decisions that have legal or similarly significant effects on you.</p>
+
+      <h3>6. How we share information</h3>
+      <p>We share information only as follows:</p>
+      <ul>
+        <li><b>Service providers:</b> companies that host and deliver the Service and provide its analytics (currently Vercel, and Amazon Web Services for our live price server). Each processes information to provide its service.</li>
+        <li><b>Legal requirements:</b> when we believe in good faith that disclosure is required by law, subpoena or court order, or is needed to protect the rights, property or safety of us, our users or others.</li>
+        <li><b>Business transfers:</b> as part of a merger, acquisition, financing or sale of all or part of the Service, subject to this Policy.</li>
+      </ul>
+      <p>We do not sell personal information, and we do not share it for cross-context behavioral advertising, as those terms are defined under California law and similar state laws. We have not done so in the past 12 months.</p>
+
+      <h3>7. Cookies, Do Not Track and Global Privacy Control</h3>
+      <p>The Service uses one first-party cookie, to remember that you accepted the Terms, plus the browser storage described in Section 3. It does not use advertising, retargeting or cross-site tracking cookies.</p>
+      <p>Because we do not track you across other websites or sell or share your information, there is no tracking for Do Not Track or Global Privacy Control signals to turn off. We treat a Global Privacy Control signal as a valid request to opt out of any sale or sharing, which we do not do in any case.</p>
+
+      <h3>8. Retention</h3>
+      <p>We keep email correspondence as long as needed to respond and keep reasonable records. Server logs and analytics are kept by our providers for limited periods under their own retention practices. Our live price server keeps a caller's IP address in memory for about two minutes at most and logs no visitor information; its system log (service starts, stops and errors) is kept for up to 14 days. Information stored in your browser remains until you or your browser delete it. We keep the hash and label of a Beta Key until the beta ends or the key is revoked.</p>
+
+      <h3>9. Security</h3>
+      <p>We use reasonable technical and organizational measures appropriate to the small amount of information involved, including encrypted (HTTPS) connections. No system is perfectly secure, and we cannot guarantee absolute security. If a security breach involving personal information occurs, we will provide any notice required by applicable law, including Pennsylvania's Breach of Personal Information Notification Act.</p>
+
+      <h3>10. Children</h3>
+      <p>The Service is a general-audience site and is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has sent us personal information, contact us and we will delete it.</p>
+
+      <h3>11. Your rights and choices</h3>
+      <p>You can use the Service without giving us any personal information. You can clear the information stored in your browser at any time, and you can block analytics or fonts with browser settings or extensions.</p>
+      <p>Depending on where you live, you may have rights to know about, access, correct, delete or obtain a copy of personal information we hold about you. You may also have the right to opt out of its sale, sharing, targeted advertising or profiling (we do none of these). This includes residents of California and of other states with consumer privacy laws.</p>
+      <p>To make a request, email <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a>. Because we do not maintain accounts, we may need information from you to locate any data and verify your request, and in most cases we will hold none. You may use an authorized agent where the law allows, and you may appeal a decision by replying to our response. We will not discriminate against you for exercising your rights.</p>
+
+      <h3>12. Visitors outside the United States</h3>
+      <p>The Service is operated from the United States, and information is processed in the United States and wherever our providers operate. If you are in the European Economic Area, the United Kingdom or Switzerland:</p>
+      <ul>
+        <li>We process technical and analytics information, including the IP address our live price server holds briefly to limit request rates, on the basis of our legitimate interests in operating, securing and improving the Service.</li>
+        <li>We process correspondence to respond to you.</li>
+        <li>We process the hash and label of a Beta Key on the basis of our legitimate interest in limiting Beta Features to the people we invited.</li>
+        <li>Browser storage you choose to use is necessary for the features you request.</li>
+        <li>You have the rights described above. You also have the right to object to processing based on legitimate interests and to lodge a complaint with your local data protection authority.</li>
+      </ul>
+
+      <h3>13. Changes to this Policy</h3>
+      <p>We may update this Privacy Policy from time to time. We will post the revised version on the Service and change the "Last updated" date. If a change materially affects how we handle personal information, we will give reasonable notice on the Service before it takes effect.</p>
+
+      <h3>14. Contact</h3>
+      <p>Questions or requests about privacy: <a href="mailto:faceoffanalytics@gmail.com">faceoffanalytics@gmail.com</a>.</p>
+    </div>
+  </form>
+</dialog>

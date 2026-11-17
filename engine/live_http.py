@@ -14,7 +14,7 @@ automatic HTTPS for live.faceoffcs.com, reverse proxy to this port).
   GET /v1/board           every held match's series prices and best rating, for the tab's list of other matches
   GET /v1/matches         the held matches (keys, teams, start, state, kinds), at most MAX_MATCHES
   GET /v1/oddslog         GATED (beta key in Authorization, api/_beta.py; private, no-store): the props odds log's aggregate
-                          summary.json from the same box (edge/props_oddslog.py). Called by api/oddslog_api.py (Vercel), which
+                          summary.json from the same box (props/props_oddslog.py). Called by api/oddslog_api.py (Vercel), which
                           forwards the visitor's key; no CORS header allows Authorization, so a browser cannot call it here
   GET /health             200 while the poller is alive, else 503; counts only (no-store)
   GET /                   what this is

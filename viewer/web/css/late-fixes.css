@@ -1,0 +1,20 @@
+/* Overview has the same fixed box as the other tabs on desktop; a long read scrolls inside its own column (it used to
+   be cut off with no way to scroll); the other tabs keep the fixed box
+   they page their content to */
+@media (min-width: 1101px) {
+  .ho > .ho-body:has(> .ho-ov2) { overflow: hidden; }
+  .ho > .ho-body > .ho-ov2 { flex: 1 1 0; min-height: 0; }
+  .ho > .ho-body > .ho-ov2 > .ho-ovb { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .ho-ovb > .ho-ovl, .ho-ovb > .ho-ovr { min-height: 0; }
+  .ho-ovr { overflow-y: auto; overscroll-behavior: contain; }
+}
+/* the recap is longer than the veto it replaces: the Overview box takes its own height, nothing scrolls inside it */
+.ho > .ho-body:has(.ho-recap) { height: auto; overflow: visible; }
+/* Every team's headers explain themselves on hover or keyboard focus */
+.tteam th[data-tip] { position: relative; cursor: help; text-decoration: underline dotted; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.tteam th[data-tip]:hover, .tteam th[data-tip]:focus-visible { color: var(--text); outline: none; }
+.tteam th[data-tip]:hover::after, .tteam th[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 25; width: 16rem;
+  white-space: normal; text-align: left; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .74rem; line-height: 1.45;
+  padding: .55rem .7rem; color: var(--text); background: #0F222B; border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
+.tteam th[data-tip]:nth-child(-n+3):hover::after, .tteam th[data-tip]:nth-child(-n+3):focus-visible::after { right: auto; left: 0; }

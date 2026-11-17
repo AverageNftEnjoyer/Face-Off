@@ -23,7 +23,7 @@ as_faceoff git -C "$APP" -c advice.detachedHead=false checkout --quiet --detach 
 as_faceoff "$VENV/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary=:all: \
     -r "$APP/requirements.txt"
 as_faceoff "$VENV/bin/python" -I -B -c "import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]" \
-    "$APP"/engine/*.py "$APP"/edge/polymarket.py "$APP"/collectors/netsafe.py "$APP"/db/pgconn.py "$APP"/db/queries.py
+    "$APP"/engine/*.py "$APP"/edge/polymarket.py "$APP"/collectors/netsafe.py "$APP"/db/pgconn.py "$APP"/db/queries.py "$APP"/db/market_queries.py "$APP"/db/ledger_queries.py
 
 [ -s /etc/faceoff/engine.env ] || { echo "/etc/faceoff/engine.env is empty: fill it in first"; exit 1; }
 install -m 644 "$APP/engine/deploy/faceoff-live.service" /etc/systemd/system/faceoff-live.service

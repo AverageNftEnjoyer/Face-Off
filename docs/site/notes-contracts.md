@@ -15,7 +15,7 @@ by `model/predictor.py`, `model/backtest.py` or any weight fit.
 **Frozen since 2026-11-11.** It was written only by `collectors/notes_fetch.py`
 (one OpenAI web-search call per team), retired that day: the AI provider is
 Groq only, and Groq has no web search, so no fact is written any more. Facts
-are validated by `model/notes_facts.py::validate_fact` on read (a fact that
+are validated by `insights/notes_facts.py::validate_fact` on read (a fact that
 fails is dropped, never repaired). Every fact also obeys the age cap below
 (`FACT_MAX_AGE_DAYS`), so the "latest" notes show none of the frozen facts and a
 past match still sees what was known before it was played.
@@ -158,7 +158,7 @@ after them moved down. Read `rank`, never a hard-coded number.)
 
 ### Tracked-event rules (tool 1.2.0)
 
-Thresholds are `notes.CONFIG`; `evaluation/notes_eval.py` reports their fire
+Thresholds are `notes.CONFIG`; `research/notes_eval.py` reports their fire
 rates from the built bundle. All three read only rows dated before the cutoff
 day (leakage test 8 covers them with canary events).
 
@@ -171,7 +171,7 @@ day (leakage test 8 covers them with canary events).
 The series' event is the `event` argument; without it, the one fixture on
 `match_day` naming the team (and the opponent) in the snapshot's fixtures.
 Map rows come from the tracked events of the current calendar year
-(`viewer/events.py`), so a window reaching into the previous year sees only
+(`collectors/events.py`), so a window reaching into the previous year sees only
 this year's maps.
 
 A matchup keeps at most 6 notes: sorted by (`rank`, side order a → b,
@@ -195,7 +195,7 @@ no fact run at all.
 
 ---
 
-## 3. Tool interface v1 (`model/notes.py`; manifest `docs/site/notes-tool-manifest.json`)
+## 3. Tool interface v1 (`insights/notes.py`; manifest `docs/site/notes-tool-manifest.json`)
 
 ```
 get_notes(team_a, team_b, asof_date, bundle, match_day=None, event=None) -> dict
@@ -264,7 +264,7 @@ new rule values bump the minor (1.2.0: HOME_CROWD, MOMENTUM, OVERTIME, source
 its new fields `maps`, `team_geo`, `event_info` are optional and read with
 defaults).
 
-CLI: `python model/notes.py --a Aurora --b 9z --date 2026-10-14 [--bundle PATH] [--team-only]`.
+CLI: `python insights/notes.py --a Aurora --b 9z --date 2026-10-14 [--bundle PATH] [--team-only]`.
 
 ---
 

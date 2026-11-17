@@ -1,6 +1,6 @@
 # Round-level sub-markets per map: model, backtest, limit prices (2026-11-09)
 
-Owner: Jack. Agent B of the props study (target book: clash.gg). Code: `edge/props_rounds.py` (research, local only;
+Owner: Jack. Agent B of the props study (target book: clash.gg). Code: `props/props_rounds.py` (research, local only;
 nothing reaches the site). Companion docs: [props-series-maps-2026-11-09.md](props-series-maps-2026-11-09.md) (series and
 map markets, agent A) and [props-round-data-sources-2026-11-09.md](props-round-data-sources-2026-11-09.md). Pistol-round
 markets are out of scope: we have no round-by-round data.
@@ -21,7 +21,7 @@ nothing is rated green except one narrow case at a price.
 
 ## Data
 
-- **Round scores.** `viewer/events.discover` over every cached Liquipedia event page in `data/raw/pages/`, with its
+- **Round scores.** `collectors/events.discover` over every cached Liquipedia event page in `data/raw/pages/`, with its
   calendar-year window lifted. That gives 5,603 S/A maps from 2023-10-16 to 2026-11-03 with final score, halves by side
   (CT / T), overtime rounds and first side. Every map in `data/matches.json` with round data joined, and 54 unrated
   bracket rows did not. `data/matches.json` and `data/matches_lower.json` hold winners only, no rounds.
@@ -176,7 +176,7 @@ worth taking: limit = (1 + EV needed) / p. Green needs the low end p - band to c
 
 **On green.** The first-half underdog is the only green, and it is green only on price. Its record is a simulation
 against a stand-in book. Since clash.gg's half prices are unknown, the first real step is to paste a few dozen clash.gg
-half lines into `edge/props_sheet.py` and check whether clash.gg prices the half off the map line (then this applies) or
+half lines into `props/props_sheet.py` and check whether clash.gg prices the half off the map line (then this applies) or
 off its own half model (then the edge may not exist). Stakes follow the program's guide: small, at most 1% while unproven.
 
 ## Caveats

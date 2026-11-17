@@ -1,6 +1,6 @@
 # CS2 Major section: data contract (DATA agent)
 
-Status: v1, 2026-11-11. Owner of this file: DATA (collectors/, `viewer/events.py`,
+Status: v1, 2026-11-11. Owner of this file: DATA (collectors/, `collectors/events.py`,
 `viewer/major_data.py`, the Major parts of `viewer/build_viewer.py`). Read with
 `docs/major/spec.md` (format, Swiss rules, Pick'Em rules) and `docs/major/tech.md` (INFRA).
 
@@ -15,7 +15,7 @@ visitor opens `#major` (or a stage tab).
 | Step | Code | What |
 |---|---|---|
 | Liquipedia pages | `collectors/lpfetch.py` (cache, 2.5 s gap) via the daily / live refresh | `PGL/2026/Singapore` + `/Stage 1`, `/Stage 2`, `/Stage 3`, `/Playoffs` (already in `data/raw/lp_titles_selected.txt`) |
-| Event parse | `viewer/events.py discover` | the event, its matches (ids `pgl-major-singapore-2026-<n>`), and since 2026-11-11 `e["stages"]` (one per stage subpage: seeds from `{{SwissStandings}}` / `{{SwissTableLeague}}`, tiebreakers, round count, the stage's own Format lines, its match ids), `e["major"]` (`publishertier=Major`), `e["streams"]` (`{{Streams}}` on the main page), per-match stream channels |
+| Event parse | `collectors/events.py discover` | the event, its matches (ids `pgl-major-singapore-2026-<n>`), and since 2026-11-11 `e["stages"]` (one per stage subpage: seeds from `{{SwissStandings}}` / `{{SwissTableLeague}}`, tiebreakers, round count, the stage's own Format lines, its match ids), `e["major"]` (`publishertier=Major`), `e["streams"]` (`{{Streams}}` on the main page), per-match stream channels |
 | Calls | `build_viewer.build_data` (unchanged) | each scheduled match's published call (`m["pred"]`), the event's pair grid (`epairs[slug]`, every participant pair, Bo3 `p` and Bo1 / Bo5 `pf`) as of the site's day |
 | Major state | `viewer/major_data.py build` | per stage: records, Difficulty Score (Buchholz), status, the Bo rule table, the pair grid, the simulation (`model/swiss.py`, SIM agent) |
 | Files | `build_viewer.major_shards` -> `lazy_files` | `major/<v>/<file>.json` + `DATA.major` |

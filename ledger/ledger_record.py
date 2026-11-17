@@ -127,10 +127,10 @@ def context_api():
 
 def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new_id=None, cal_path=None):
     """-> (records to append, report). `api` "load" reads the Context API (when
-    its flag is on); `index` is pgsync.series_index() (built when None);
+    its flag is on); `index` is series_ids.series_index() (built when None);
     `cal_path` the calibration artifact (default data/calibration.json)."""
     import calibration as CAL
-    import pgsync
+    import series_ids
     import predictor
     now = now or datetime.now(timezone.utc)
     rep = {"published_at": bundle.get("generated_at"), "recorded": [], "superseded": 0, "unchanged": 0,
@@ -151,7 +151,7 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
     if api == "load":
         api = context_api()
     if index is None:
-        index = pgsync.series_index()
+        index = series_ids.series_index()
     new_id = new_id or (lambda: str(uuid.uuid4()))
     force = LS.in_force(LS.materialize(lines))
     out = []
@@ -192,7 +192,7 @@ def record(bundle, inputs, lines, now=None, api="load", index=None, mv=None, new
                 and LC.calibration_version(old) == cal_n and old.get("map_calls") == map_calls):
             rep["unchanged"] += 1
             continue
-        sid, _ = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"])
+        sid, _ = series_ids.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"])
         pick = m["t1"] if pub >= 0.5 else m["t2"]
         pid = new_id()
         out.append({

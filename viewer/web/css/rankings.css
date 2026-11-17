@@ -1,0 +1,8 @@
+/* ===== FE-B css ===== */
+.rk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.rk > *, .rk .ho-p > * { min-width: 0; }
+.rk-mv.up, .rk .win, .pl .win { color: var(--win); }
+.rk-mv.dn, .rk .loss, .pl .loss { color: var(--loss); }
+.plink { color: inherit; }
+.plink:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* ===== end FE-B css ===== */

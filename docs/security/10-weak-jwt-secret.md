@@ -190,7 +190,7 @@ the standard hardening.
 
 - **`OPENAI_API_KEY`** is a GitHub Actions secret used only by the server-side notes pipeline, sent
   only to `api.openai.com` with scrubbing (`collectors/notes_fetch.py:116,286`,
-  `collectors/notes_summarize.py:39`). Scoped correctly.
+  `insights/notes_summarize.py:39`). Scoped correctly.
 - **Browser chat ("Ask Faceoff")** sends requests straight from the visitor's browser to
   `api.openai.com` / `api.anthropic.com` with the **visitor's own** API key
   (`viewer/template.html:9883-9910`). Face-Off has no server in that path and never sees the key.

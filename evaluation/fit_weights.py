@@ -53,6 +53,9 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
 import predictor as pr  # noqa: E402
+# the one penalised-logistic solver lives in evaluation/walkforward.py (its fold fits use it);
+# re-exported here for one release
+from walkforward import fit_logistic, solve  # noqa: E402,F401
 
 FACTORS = ["base_strength", "form_30d", "form_last5", "head_to_head", "map_veto"]
 # Roster is NOT fitted: with 95 flagged series in train (49 in test) its
@@ -86,25 +89,6 @@ def design(rows):
 
 
 # ------------------------------------------------------------------ fitting
-def solve(A, b):
-    """Gaussian elimination with partial pivoting (small dense systems)."""
-    n = len(b)
-    M = [row[:] + [b[i]] for i, row in enumerate(A)]
-    for col in range(n):
-        piv = max(range(col, n), key=lambda r: abs(M[r][col]))
-        if abs(M[piv][col]) < 1e-12:
-            raise ValueError("singular system")
-        M[col], M[piv] = M[piv], M[col]
-        for r in range(col + 1, n):
-            f = M[r][col] / M[col][col]
-            for cc in range(col, n + 1):
-                M[r][cc] -= f * M[col][cc]
-    x = [0.0] * n
-    for r in range(n - 1, -1, -1):
-        x[r] = (M[r][n] - sum(M[r][cc] * x[cc] for cc in range(r + 1, n))) / M[r][r]
-    return x
-
-
 def fit_nonneg(X, off, y, lam):
     """fit_logistic with every multiplier constrained to >= 0 (active set): a
     factor whose best fit is negative is anti-predictive on this data and is
@@ -122,36 +106,6 @@ def fit_nonneg(X, off, y, lam):
         active.remove(min(neg, key=lambda i: c[i]))
         if not active:
             return c
-
-
-def fit_logistic(X, off, y, lam, prior=None, iters=50):
-    """Newton-Raphson for penalised logistic regression without intercept."""
-    p_n = len(X[0])
-    prior = prior or [1.0] * p_n
-    c = prior[:]
-    for _ in range(iters):
-        g = [lam * (c[i] - prior[i]) for i in range(p_n)]
-        H = [[lam if i == j else 0.0 for j in range(p_n)] for i in range(p_n)]
-        for x, o, t in zip(X, off, y):
-            z = o + sum(ci * xi for ci, xi in zip(c, x))
-            p = bt.sigmoid(z)
-            w = p * (1 - p)
-            for i in range(p_n):
-                g[i] += (p - t) * x[i]
-                if x[i] == 0.0:
-                    continue
-                for j in range(p_n):
-                    H[i][j] += w * x[i] * x[j]
-        # columns with no signal at all (e.g. no stand-ins in a split) keep their prior
-        for i in range(p_n):
-            if all(x[i] == 0.0 for x in X) and lam == 0.0:
-                H[i][i] = 1.0
-                g[i] = 0.0
-        step = solve(H, g)
-        c = [ci - si for ci, si in zip(c, step)]
-        if max(abs(s) for s in step) < 1e-8:
-            break
-    return c
 
 
 def logloss(X, off, y, c):

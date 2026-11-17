@@ -16,17 +16,18 @@ be served:
      Vercel); only the variable's name is printed;
   4. no market price, book or token is published in a file: no market field
      (GATED_KEYS) and no Polymarket token id in any file, and no module that
-     builds the site (BUILDER_DIRS) imports an edge/ module. Since the owner's
+     builds the site (BUILDER_DIRS) imports an edge/ or props/ module
+     (FORBIDDEN_DIRS; props/ holds the owner's private sportsbook tools). Since the owner's
      decision of 2026-11-02 market prices are public, shown to every visitor in
      the matchup's Market tab, but they change every few seconds and grow with
      time, so they are never inlined or written as a lazy file: the browser
      fetches them from the live engine (engine/live_http.py, its own host). The
-     page carries only DATA.mkt (build_viewer.market_index: which matches have
+     page carries only DATA.mkt (market_index.market_index: which matches have
      a mapped market; keys "k", "ev", "n", none of them a GATED_KEYS name), read
-     from market_map through db/queries.py, not edge/, so both rules stand
+     from market_map through db/market_queries.py, not edge/, so both rules stand
      unchanged and still catch a price or token that leaks into public/.
      One stated exception (Jack, 2026-11-10; CLAUDE.md): the Stats page's
-     live calls (plays/, build_viewer.plays_file) give each posted play
+     live calls (plays/, lazy_shards.plays_file) give each posted play
      the one price it was posted at in Discord and, pre-match, its close:
      a record of what was said, a few a day, sharded by month, never a
      book, depth, token or price series (no GATED_KEYS name in it);
@@ -59,7 +60,8 @@ import secret_scan  # noqa: E402
 GATED_KEYS = re.compile(r'"(?:best_ask|best_bid|market_price|market_prices|market_map|edges|edge_alerts?|'
                         r'token_a|token_b|clob_token_ids|pm_event|ask_depth|bid_depth)"\s*:')
 TOKEN_ID = re.compile(r'"\d{60,80}"')          # a Polymarket CLOB token id (~77 digits)
-BUILDER_DIRS = ("viewer", "context", "model")    # the code the site build runs (scripts/vercel-build.sh)
+BUILDER_DIRS = ("viewer", "context", "model", "collectors", "insights")   # the code the site build runs (scripts/vercel-build.sh)
+FORBIDDEN_DIRS = ("edge", "props")   # no BUILDER_DIRS module imports one of these (rule 4)
 
 # source maps, debug hooks and browser-side key shapes (docs/security/17-source-maps.md); the
 # commit-side shapes are secret_scan.PATTERNS, which this check also runs
@@ -76,18 +78,18 @@ PAGE_KEYS = [
 QUERY_SWITCHES = {"notesapi"}   # dev override, regex-pinned to http://127.0.0.1 / localhost
 QUERY_GET = re.compile(r"URLSearchParams\([^)]*\)\s*\.\s*(?:get|has|getAll)\(\s*['\"`]([^'\"`]+)")
 
-IMG = r"\.(?:png|jpe?g|webp|svg|gif|ico|avif|woff2)"   # woff2: the self-hosted fonts (build_viewer.font_faces)
+IMG = r"\.(?:png|jpe?g|webp|svg|gif|ico|avif|woff2)"   # woff2: the self-hosted fonts (page_assets.font_faces)
 ALLOWED = [re.compile(p + r"\Z") for p in (
     r"index\.html",
     r"status\.json",
     r"mkt-calls\.json",                  # each mapped match's chance and range, the engine's pre-match model input
     r"img/[A-Za-z0-9._/-]+" + IMG,
-    r"pairs/[A-Za-z0-9._/-]+\.json",     # matchup grids (build_viewer pair_shards)
-    r"h2h/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",   # head-to-head meetings, per team (build_viewer h2h_shards)
-    r"vd/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # finished matches' veto chances, per tournament (build_viewer vd_shards)
-    r"rt/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # round tendencies, per team (build_viewer rt_shards)
-    r"plays/[0-9a-f]{12}/[0-9]{4}m[0-9]{2}\.json",   # the graded live calls, one file a month (build_viewer plays_file)
-    r"major/[0-9a-f]{12}/[a-z0-9-]+\.[a-z0-9-]+\.json",   # the Major section, per event and stage (build_viewer major_shards)
+    r"pairs/[A-Za-z0-9._/-]+\.json",     # matchup grids (lazy_shards.pair_shards)
+    r"h2h/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",   # head-to-head meetings, per team (lazy_shards.h2h_shards)
+    r"vd/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # finished matches' veto chances, per tournament (lazy_shards.vd_shards)
+    r"rt/[0-9a-f]{12}/[A-Za-z0-9._-]+\.json",    # round tendencies, per team (lazy_shards.rt_shards)
+    r"plays/[0-9a-f]{12}/[0-9]{4}m[0-9]{2}\.json",   # the graded live calls, one file a month (lazy_shards.plays_file)
+    r"major/[0-9a-f]{12}/[a-z0-9-]+\.[a-z0-9-]+\.json",   # the Major section, per event and stage (lazy_shards.major_shards)
     r"notes/[0-9a-f]{12}/(?:core|[0-9]{4}q[1-4])\.json",   # notes snapshot: core + quarter shards
     r"ctx/[A-Za-z0-9._/-]+\.json",       # context export (context/context_export.py)
     r"sim/[A-Za-z0-9._/-]+\.json",       # simulator shards (viewer/sim_build.py)
@@ -156,9 +158,10 @@ def gated_data(root, files):
 
 
 def builder_imports():
-    """Site-building modules that import an edge/ module (gated data could reach the page)."""
+    """Site-building modules that import an edge/ or props/ module (gated data or the owner's
+    private sportsbook tools could reach the page)."""
     import ast
-    edge = {f[:-3] for f in os.listdir(os.path.join(paths.ROOT, "edge")) if f.endswith(".py")}
+    edge = {f[:-3] for d in FORBIDDEN_DIRS for f in os.listdir(os.path.join(paths.ROOT, d)) if f.endswith(".py")}
     out = []
     for d in BUILDER_DIRS:
         for f in sorted(os.listdir(os.path.join(paths.ROOT, d))):
@@ -169,7 +172,8 @@ def builder_imports():
                 names = [a.name for a in node.names] if isinstance(node, ast.Import) else                         [node.module or ""] if isinstance(node, ast.ImportFrom) else []
                 for n in names:
                     if n.split(".")[0] in edge:
-                        out.append(f"{d}/{f}:{node.lineno}: imports edge module {n} (gated data must not reach the site build)")
+                        out.append(f"{d}/{f}:{node.lineno}: imports {n}, an edge/ or props/ module (gated data and the "
+                                   "private props tools must not reach the site build)")
     return out
 
 

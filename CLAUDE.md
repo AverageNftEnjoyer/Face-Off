@@ -21,7 +21,8 @@ In the same change as the code:
 ## Keep the Privacy Policy and Terms current
 
 The site's Privacy Policy (`#privDlg`) and Terms of Service (`#tosDlg`) live in
-`viewer/template.html`. Each one describes exactly what the site collects and
+`viewer/web/html/privacy.html` and `viewer/web/html/terms.html` (parts of the page
+source `viewer/web/page.html`). Each one describes exactly what the site collects and
 where data goes, so they must change in the same change as the code:
 
 1. **Privacy Policy**: update it whenever a change adds, removes or changes:
@@ -38,7 +39,8 @@ where data goes, so they must change in the same change as the code:
    Terms describe. That includes features, paid plans, ads or affiliate links,
    data sources, and the chat or alerts.
 3. **Re-acceptance**: on a material change to the Terms, bump `TOS_VERSION` in
-   the acceptance-bar script so every visitor sees the Agree bar again.
+   the acceptance-bar script (`viewer/web/js/site-chrome.js`) so every visitor
+   sees the Agree bar again.
 4. **Never** claim in either document something the code does not do.
 
 ## Build for scale (every change)
@@ -61,8 +63,8 @@ square of the team count.
    - Shard it: one file per team, event or season. Keep each file small: tens of KB,
      never over 500 KB.
    - Cap histories, e.g. the last N meetings.
-3. **Lazy data follows the pattern of the matchup grids** (`viewer/build_viewer.py
-   pair_shards`, template `pairCode`):
+3. **Lazy data follows the pattern of the matchup grids** (`viewer/lazy_shards.py
+   pair_shards`, `pairCode` in `viewer/web/js/lazy-data.js`):
    - files under a folder named by a hash of their content, older versions deleted,
      and an immutable cache header in `vercel.json`;
    - an index in `DATA` saying which files exist, so the page never guesses a URL;
@@ -71,7 +73,7 @@ square of the team count.
      thrown error, and a file is fetched once per visit;
    - first paint makes zero fetches.
 4. **The ceiling is enforced.** `checks/page_smoke.py` fails the build (Vercel, CI,
-   pre-push) when the page passes `MAX_BYTES` (6 MB; it is ~4 MB today). Never raise
+   pre-push) when the page passes `MAX_BYTES` (6 MB; it is ~5.1 MB today). Never raise
    the ceiling to make a build pass: move the data that grew out of the page instead.
    After a change that adds data, report the page size and its gzip size.
 5. **Serving changes never change values.** Moving data in or out of the page must
@@ -119,8 +121,8 @@ square of the team count.
   checked before use: approved source sites only (`notes_facts.SOURCE_HOSTS`),
   plain short names, nothing raw published.
 - Everything in the page, the bundle and every published file is public. A link to
-  another site built from data goes through the template's `extHref(url, kind)`
-  allowlist, and a new scraped URL field is validated where it is ingested
+  another site built from data goes through the page's `extHref(url, kind)`
+  allowlist (`viewer/web/js/core.js`), and a new scraped URL field is validated where it is ingested
   (`events.safe_vod`; `checks/page_smoke.py`). A new `?query` switch goes in
   `public_files.QUERY_SWITCHES` and may only take localhost values or display options.
 - Server-side fetches go through `collectors/netsafe.py` (https, fixed hosts, no

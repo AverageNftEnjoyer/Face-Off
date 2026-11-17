@@ -8,7 +8,7 @@ The engine-overhaul study ([engine-overhaul-2026-10-14.md](engine-overhaul-2026-
 section 2 and section 7, item 1) found one systematic Elo error: between two top-20 teams the Elo
 favourite wins more often than Elo says (+5.2 pp in the 50-60% band, n = 304; +4.2 pp at 70-80%,
 n = 157). This study tests, out of sample, whether one "sharpen top-tier matches" adjustment
-fixes it. Code: `evaluation/topsharp_eval.py` (reads data, writes nothing to `data/`).
+fixes it. Code: `research/topsharp_eval.py` (reads data, writes nothing to `data/`).
 
 ## Pre-registration
 
@@ -27,7 +27,7 @@ fitting. Its pooled out-of-fold log loss is reported first (the overhaul had 0.6
 at commit `acd0ac6`; the data has grown since, so the number will differ).
 
 **Top-20 (TOP rows).** On match day D, a team's rank is its position in the site's ranking rule
-as of the end of day D-1: the teams `viewer/events.rank_active` admits (at least one rated S/A
+as of the end of day D-1: the teams `collectors/events.rank_active` admits (at least one rated S/A
 series before D, and a series of any tier in the 90 days before D), ordered by series Elo after
 every result dated before D, best first, ties by name. Computed inside `build_dataset`'s
 `on_day` hook, which runs before day D's features and before day D is folded in. A TOP row is one
@@ -105,7 +105,7 @@ Sharpening fitted on past top-tier matches made later top-tier forecasts slightl
 - SHA-256 of the "Pre-registration" section alone, from the line `## Pre-registration` up to (not
   including) the line `## Results`, LF line endings (5,758 bytes), which a reader can recompute:
   `50cbcf504df75d04a75648e1b400f01e0777a51637d6a1e2c1dbe5c123656b2a`.
-- SHA-256 of `evaluation/topsharp_eval.py` at the first run:
+- SHA-256 of `research/topsharp_eval.py` at the first run:
   `d7ce2bb28f41aa104a7d3eda50ee4e0f433d3ce896a456b24059f53a4387c9f9`.
 
 **Deviations.** None in the method. After the first run one print line was extended to show the

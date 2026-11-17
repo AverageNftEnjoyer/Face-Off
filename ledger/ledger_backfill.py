@@ -8,7 +8,7 @@ the daily refresh has recorded since go-live.
 
 Each series is found as its event match on today's event pages
 (events.discover(), keyed by ledger_contract.match_key) and joined to its
-data/matches.json record (pgsync.resolve_id). Its probability comes from
+data/matches.json record (series_ids.resolve_id). Its probability comes from
 exactly one of two sources, in this order:
 
   1. published: the site's page committed in git history (out/index.html,
@@ -21,7 +21,7 @@ exactly one of two sources, in this order:
      must equal the committed one, and one engine input must give it.
      model_version is that commit's model.
   2. reconstructed: otherwise, the current model over the point-in-time input:
-     build_viewer.predict on the Timeline at the state day (results before
+     publish.predict on the Timeline at the state day (results before
      it, VRS published before it, the event's page and map pool), the same
      call the site makes for an unplayed match. pit_caveats per
      ledger_contract.PIT_CAVEATS.
@@ -59,9 +59,12 @@ import paths  # noqa: E402
 import ledger_contract as LC  # noqa: E402
 import ledger_store as LS  # noqa: E402
 from ledger_record import iso, parse_ts, started  # noqa: E402
+# reading a committed page build (shared with checks/ledger_verify.py) lives in ledger/ledger_pages.py;
+# re-exported here for one release
+from ledger_pages import (  # noqa: E402,F401
+    DATA_MARK, META_MARK, PAGE, extract_page, git, page_at, published_value,
+)
 
-PAGE = "out/index.html"      # the committed page builds (gitignored since; still in history)
-DATA_MARK, META_MARK = "const DATA = ", "const META = "
 
 # Run inside a worktree of one commit (python -I -c, cwd = the worktree): that
 # commit's own build with predict_match wrapped. argv: worktree, wanted pairs
@@ -94,41 +97,10 @@ class BackfillError(Exception):
     """The backfill cannot run (shallow clone, git unavailable)."""
 
 
-def git(args, binary=False, root=None):
-    r = subprocess.run(["git"] + args, cwd=root or paths.ROOT, capture_output=True, timeout=600)
-    if r.returncode:
-        return None
-    return r.stdout if binary else r.stdout.decode("utf-8")
-
-
-def extract_page(html):
-    """(data, meta) embedded in a built page (viewer/build_viewer.py fills
-    `const DATA = ...;` and `const META = ...;` in the template)."""
-    dec = json.JSONDecoder()
-    out = []
-    for mark in (DATA_MARK, META_MARK):
-        i = html.index(mark) + len(mark)
-        out.append(dec.raw_decode(html, i)[0])
-    return out[0], out[1]
-
-
 def tree_data_hash(commit, root=None):
     """build_bundle.data_hash() of data/matches.json in `commit`'s tree."""
     raw = git(["show", f"{commit}:data/matches.json"], binary=True, root=root)
     return hashlib.sha1(raw.replace(b"\r\n", b"\n")).hexdigest()[:12] if raw is not None else None
-
-
-def page_at(commit, root=None):
-    """(data, meta) of the page committed in `commit`, or None."""
-    raw = git(["show", f"{commit}:{PAGE}"], binary=True, root=root)
-    return extract_page(raw.decode("utf-8")) if raw is not None else None
-
-
-def published_value(pred, bo):
-    """(team_a probability as the page carries it, scoreline), or None for a format with no call."""
-    import pgsync
-    pick = pgsync.pick_fields(pred, bo)
-    return (pick["predicted_prob"], pick["predicted_scoreline"]) if pick else None
 
 
 def page_builds(root=None):
@@ -215,8 +187,8 @@ def input_for(cap_doc, key, pred, m):
 def targets(events, matches, index):
     """The finished rated series from the floor on, as event matches ->
     ({match_key: target}, {skip reason: [names]}, absent-context counts)."""
-    import pgsync
-    import build_viewer as BV
+    import series_ids
+    import publish as PUB
     known = {m["match_id"]: m for m in matches}
     rated = {m["match_id"]: m for m in matches if m.get("tier") in LC.RATED_TIERS and m["date"] >= LC.BACKFILL_FLOOR}
     out, skipped, by_sid = {}, {}, {}
@@ -229,7 +201,7 @@ def targets(events, matches, index):
         if e.get("tl") not in LC.RATED_TIERS or not m.get("finished") or not m.get("day") or m["day"] < LC.BACKFILL_FLOOR:
             continue
         name = f"{m['day']} {e['name']}: {m['t1']} vs {m['t2']}"
-        sid, why = pgsync.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"], known)
+        sid, why = series_ids.resolve_id(index, e["name"], m["day"], m["t1"], m["t2"], known)
         if sid not in rated:
             skip("finished on the event page, no data/matches.json record" if not sid or sid not in known else
                  "resolves to a series outside the rated floor", f"{name} ({why or sid})")
@@ -237,8 +209,8 @@ def targets(events, matches, index):
         if sid in by_sid:
             skip("two event matches resolve to one series", f"{name} ({sid})")
             continue
-        if {m["t1"], m["t2"]} & BV.NO_CALL_TEAMS:
-            skip("the site makes no call for this team (build_viewer.NO_CALL_TEAMS)", f"{name} ({sid})")
+        if {m["t1"], m["t2"]} & PUB.NO_CALL_TEAMS:
+            skip("the site makes no call for this team (publish.NO_CALL_TEAMS)", f"{name} ({sid})")
             continue
         bo = m.get("bo") or 3
         if bo not in (1, 3, 5):
@@ -246,7 +218,7 @@ def targets(events, matches, index):
             continue
         by_sid[sid] = key
         absent["title"] += not e.get("title")
-        absent["map_pool"] += not BV.valid_pool(e.get("pool"))
+        absent["map_pool"] += not PUB.valid_pool(e.get("pool"))
         absent["stage"] += not m.get("stage")
         out[key] = {"key": key, "event": e, "match": m, "series": rated[sid], "sid": sid, "bo": bo, "name": name}
     for sid, s in sorted(rated.items(), key=lambda x: (x[1]["date"], x[0])):
@@ -318,13 +290,13 @@ def reconstructed_entries(tg, keys, api, now, mv=None, log=print):
     """-> ({match_key: entry}, errors): the current model over the point-in-time
     input of each target, folded day by day like build_viewer.build_data."""
     import backtest as bt
-    import build_viewer as BV
+    import publish as PUB
     import ledger_record as LR
     import predictor
     mv = mv or LC.model_version()
     all_matches = sorted(bt.load_matches(), key=lambda m: m["date"])
     lower = bt.read_lower() if bt.LOWER_TIER_ELO_WEIGHT else []
-    tl = BV.Timeline(all_matches, lower)
+    tl = PUB.Timeline(all_matches, lower)
     day_of = {k: min(date.fromisoformat(tg[k]["match"]["day"]), date.fromisoformat(tg[k]["series"]["date"]))
               for k in keys}
     out, errors = {}, []
@@ -333,9 +305,9 @@ def reconstructed_entries(tg, keys, api, now, mv=None, log=print):
         m, e = t["match"], t["event"]
         h = tl.at(d)
         keep = {}
-        pred = BV.predict(h, m["t1"], m["t2"], d, e.get("title"), t["bo"], elo=True, pool=e.get("pool"),
+        pred = PUB.predict(h, m["t1"], m["t2"], d, e.get("title"), t["bo"], elo=True, pool=e.get("pool"),
                           recs=True, keep=keep)
-        BV.VD_JOBS.clear()
+        PUB.VD_JOBS.clear()
         inp = keep["input"]
         prob_a = LC.engine_prob_a(predictor.predict_match(json.loads(json.dumps(inp))), t["bo"])
         if t["bo"] == 3 and prob_a != pred["p"]:
@@ -383,13 +355,13 @@ def run(ledger=LC.LEDGER, now=None, dry_run=False, log=print):
     import backtest as bt
     import events as E
     import ledger_record as LR
-    import pgsync
+    import series_ids
     if (git(["rev-parse", "--is-shallow-repository"]) or "").strip() != "false":
         raise BackfillError("the published source needs the full git history: run git fetch --unshallow first")
     now = now or datetime.now(timezone.utc)
     matches = bt.load_matches()
     events = E.discover()
-    index = pgsync.series_index()
+    index = series_ids.series_index()
     api = LR.context_api()
     if LS.is_db(ledger):
         import ledger_refresh

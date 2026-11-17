@@ -50,7 +50,7 @@ Engine options (`model/predictor.py`, both off):
   1 + 0.5 x thin-evidence + 0.25 x back-from-a-gap + 0.25 x form-disagrees, and the
   reliability tier follows the band.
 
-## 4. Ablation (`evaluation/form_ablation.py`; writes `data/form_ablation_report.json`, gitignored, so every number is copied here)
+## 4. Ablation (`research/form_ablation.py`; writes `data/form_ablation_report.json`, gitignored, so every number is copied here)
 
 Walk-forward over the same rows and 91-day blocks as `evaluation/walkforward.py`
 (out-of-fold n = 1,284, 2024-11-02 to 2026-10-20). (a): per block, on earlier rows,
@@ -108,7 +108,7 @@ prints it.
 ## 6. Reproduce
 
 ```
-python evaluation/form_ablation.py         # data/form_ablation_report.json (~30 min)
+python research/form_ablation.py         # data/form_ablation_report.json (~30 min)
 python evaluation/leakage_check.py         # form evidence is in every row's meta: tests 1-2 cover it
 python -m unittest tests.test_form_windows
 ```

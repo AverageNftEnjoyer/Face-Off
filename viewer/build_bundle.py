@@ -22,7 +22,7 @@ Envelope:
 Beside it, ledger-inputs.json: the engine input behind each unplayed match's
 call (build_viewer.PUBLISHED_INPUTS), stamped with the bundle's generated_at,
 data_hash and the calibration version its calls were published under
-(build_viewer.CALIBRATION, ADR-L5); the prediction ledger records from the pair
+(publish.CALIBRATION, ADR-L5); the prediction ledger records from the pair
 (pipeline/ledger_refresh.py). Not part of the site.
 
 Determinism: identical inputs produce byte-identical output when
@@ -50,6 +50,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import build_viewer as bv  # noqa: E402
+import publish as PUB  # noqa: E402  (FACTORS, veto codes, the build's calibration version)
 import notes_data as ND  # noqa: E402
 
 BUNDLE_VERSION = 4
@@ -79,7 +80,7 @@ def expand_pred(p, bo=3, vmaps=None):
     never feeds the published, given-played marginals back into a simulation.
     The default remains BO3 for callers that expand a hypothetical BO3 call.
     """
-    vmaps = bv.VMAPS if vmaps is None else vmaps
+    vmaps = PUB.VMAPS if vmaps is None else vmaps
     pf, bf = p.get("pf") or [], p.get("bf") or []
     if bo == 1:
         probability = pf[0] if pf else bv.pr.flat_map_prob(p["p"], 3)
@@ -116,7 +117,7 @@ def expand_pred(p, bo=3, vmaps=None):
         # Per-slot marginals are display values, not independent simulation inputs.
         "map_slot_latent_a": latent,
         "map_probability_semantics": "conditional_on_map_played",
-        "factors": {name: pp for name, pp in zip(bv.FACTORS, p["f"])},
+        "factors": {name: pp for name, pp in zip(PUB.FACTORS, p["f"])},
         "warnings": list(p["w"]),
         "reliability": p["r"],
         "pre_match_elo": p.get("e"),
@@ -128,11 +129,11 @@ def decode_format_veto(code, vmaps):
     out = []
     for i in range(0, len(code or "") - 1, 2):
         kind, c = code[i:i + 2]
-        if c not in bv._VCODE or bv._VCODE.index(c) >= len(vmaps):
+        if c not in PUB._VCODE or PUB._VCODE.index(c) >= len(vmaps):
             continue
         out.append({"team": None if kind == "D" else "A" if kind in "aAx" else "B",
                     "action": "decider" if kind == "D" else "pick" if kind in "AB" else "ban",
-                    "map": vmaps[bv._VCODE.index(c)]})
+                    "map": vmaps[PUB._VCODE.index(c)]})
     return out
 
 
@@ -246,7 +247,7 @@ def main(out_path=None):
     # the prediction ledger's inputs, from the same build (ledger/ledger_record.py)
     with open(os.path.join(os.path.dirname(os.path.abspath(out_path)), "ledger-inputs.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": bundle["generated_at"], "data_hash": bundle["data_hash"],
-                   "calibration_version": bv.CALIBRATION["calibration_version"],
+                   "calibration_version": PUB.CALIBRATION["calibration_version"],
                    "inputs": bv.PUBLISHED_INPUTS}, f, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     kb = os.path.getsize(out_path) // 1024
     print(f"wrote {out_path}: bundle v{BUNDLE_VERSION}, data through {info['data_through']}, "

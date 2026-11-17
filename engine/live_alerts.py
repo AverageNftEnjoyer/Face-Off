@@ -45,7 +45,7 @@ WORD = {"green": "Green", "amber": "Monitor"}   # the word readers see; the site
 
 
 def read_calls(opener=None):
-    """The published chance and range of each mapped match, from the site's own build (build_viewer.market_calls): the
+    """The published chance and range of each mapped match, from the site's own build (market_index.market_calls): the
     model's input to the pre-match estimate. -> {match_key: {"a", "b", "p", "lo", "hi"}}. Raises on failure; the caller
     keeps what it has, and a match with no call simply has no model input."""
     with (opener or netsafe.open)(f"{SITE}/mkt-calls.json", {"faceoffcs.com"},

@@ -2,8 +2,8 @@
 """
 round_dist.py -- the round model: the exact final-score distribution of one CS2 map given the chance
 that team A wins it. One implementation, shared by the simulator (model/sim.py) and the props
-pricer (edge/props_rounds.py, which imports everything below back). Moved here from
-edge/props_rounds.py on 2026-11-10 so model/ never imports edge/; the numbers are unchanged.
+pricer (props/props_rounds.py, which imports everything below back). Moved here from
+props/props_rounds.py on 2026-11-10 so model/ never imports edge/; the numbers are unchanged.
 Research and evidence: docs/research/props-rounds-2026-11-09.md. Stdlib only, no network, no write.
 
   RoundModel (the default, `default_model()`): the empirical score distribution conditional on
@@ -21,7 +21,7 @@ Research and evidence: docs/research/props-rounds-2026-11-09.md. Stdlib only, no
     Structural, needs no history; under-states overtime and 13-11 by 1 to 3 points (doc).
 
   markets_from_dist(final, half, lines) reads every per-map round market off one distribution
-  (keys: edge/props_rounds.py's docstring). Growth: none stored; the kernel holds one point per
+  (keys: props/props_rounds.py's docstring). Growth: none stored; the kernel holds one point per
   past S/A map (x2 mirrored), in memory only.
 """
 import math
@@ -347,7 +347,7 @@ def default_model():
 def history_rows():
     """Every finished S/A map with round scores, with t1's point-in-time map chance:
     {"match_id", "date", "tier", "bo", "idx", "map", "t1", "t2", "s1", "s2", "side1", "side2",
-    "ot", "first1", "h1", "p1", "ps1"}. Rounds: viewer/events.discover over every cached event
+    "ot", "first1", "h1", "p1", "ps1"}. Rounds: collectors/events.discover over every cached event
     page (its calendar-year window lifted for the call); map chances: the predictor on
     model/backtest.build_dataset's point-in-time inputs (pool_map_probs_exact, the raw BO3 level;
     a map outside the pool gets the flat per-map chance). Raw level: calibrate_map_p shrinks it."""

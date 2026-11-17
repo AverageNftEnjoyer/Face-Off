@@ -97,7 +97,6 @@ PUBLIC_ENDPOINTS = {
 }
 API_FILES = {                       # rule 8: everything api/ may hold, besides _*.py helpers
     "_beta.py",                     # the beta-key gate (a helper: Vercel serves no _*.py)
-    "edge_api.py",                  # GET /api/edge_api, gated
     "notes_api.py",                 # GET /api/notes_api, public
     "oddslog_api.py",               # GET /api/oddslog_api, gated (relays the engine's /v1/oddslog)
     "requirements.txt",             # keeps the root requirements out of the functions

@@ -1,0 +1,101 @@
+/* Layout: a CS2-HUD style event hub. Dark slate panels like the in-game menus;
+   the two sides of every matchup are coloured by CS2's own factions
+   (first team = Counter-Terrorist blue, second team = Terrorist gold).
+   One typeface (Saira) in two widths: condensed + heavy for team names, scores
+   and map names; normal width for everything you read. Single dark theme by
+   design, because the subject's own UI is dark. */
+:root {
+  color-scheme: dark;
+  /* v8: a deep teal-black base. The accent is a turf green-teal for "where you
+     are" (current section, current tab, selected map, focus), never for a team.
+     Teams keep their own logo colours (--ct first team, --t second team). */
+  --bg: #0C1618;         /* wells inside panels, rows */
+  --panel: #101C1F;      /* cards, panels */
+  --raise: #172A2E;      /* hover / selected */
+  --line: #1E3236;       /* hairlines */
+  --line2: #2A4448;      /* stronger hairline: inputs, outline buttons */
+  --text: #E4EEEC;
+  --dim: #8BA09E;
+  --acc: #2FD4A2;        /* turf teal */
+  --acc-deep: #0E3A31;
+  --ct: #6E9DE2;         /* first team (set per matchup from its logo) */
+  --t: #E7AB3F;          /* second team */
+  --ct-deep: #23405A;
+  --t-deep: #4E3B18;
+  --win: #4FCB8A;
+  --loss: #E8644E;
+  --scrim: rgba(5, 11, 13, .84);
+  --hatch: rgba(232, 236, 241, .45);
+  --face: "Saira", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --s-1: .8125rem;
+  --s0: 1rem;
+  --s1: 1.25rem;
+  --s2: 1.75rem;
+  --s3: 2.5rem;
+  --s4: clamp(2.75rem, 8vw, 4.5rem);
+  --r: 6px;              /* small things: buttons, chips, rows */
+  --rp: 12px;            /* panels and the court */
+  --amber: #E5C45A;      /* Stats: 50-60% shares (between --win and --loss) */
+  --page: #070F11;       /* the page itself, a shade under the panels */
+  --pagew: 150rem;       /* content width; the matchup desk narrows it (body[data-w]) */
+  /* the side gutter also clears the notch in landscape (viewport-fit=cover lets the page run under it) */
+  --gut: max(16px, 3vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --toph: 4rem;          /* header bar height */
+}
+
+* { box-sizing: border-box; }
+/* Page background: the base colour on html; the site background (body::after, z-index -2,
+   theme-layers.css) and a faint overview-map grid (body::before, z-index -1, as on a CS2 radar)
+   that fades out down the page sit above it and below the content. Fixed, nothing moves. */
+html {
+  color: var(--text);
+  background: #06121A;
+}
+body { margin: 0; color: var(--text); }
+/* the site palette (teal-navy) over :root's first values; --brand1-3 are the logo's own gradient.
+   Panels let the site background through faintly (no backdrop-filter: re-rendering a blur under
+   every panel on every scroll frame made scrolling lag). */
+body {
+  --acc: #2FD4A2; --acc-deep: #0E3A31;
+  --page: #06121A; --bg: #0A1820; --raise: #132833; --line: #17303C; --line2: #22414E; --dim: #8EA4AE;
+  --brand1: #8FF7D6; --brand2: #2FD4A2; --brand3: #1A9DBF;
+  --panel: rgba(12, 28, 37, .95);
+}
+/* the body paints nothing of its own: the fixed layer body::after covers the screen (no repaint on scroll) */
+body { background: none; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(120, 170, 165, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 165, .04) 1px, transparent 1px),
+    linear-gradient(rgba(120, 170, 165, .02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 165, .02) 1px, transparent 1px);
+  background-size: 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+  background-position: -1px -1px;
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3) 55%, transparent);
+  mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3) 55%, transparent);
+}
+body {
+  font-family: var(--face);
+  font-size: var(--s0);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  font-stretch: 100%;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--text); }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* the page, tab panels and scroll areas can take focus (skip link, keyboard scrolling) but are not controls */
+#view:focus, .ho-body:focus, .bracket:focus, .ev-scroll:focus, .ho-ovr:focus, .tm-scroll:focus { outline: none; }
+.cond { font-stretch: 62.5%; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+.dim { color: var(--dim); }
+.small { font-size: var(--s-1); }
+.win { color: var(--win); }
+.loss { color: var(--loss); }
+.ct { color: var(--ct); }
+.t { color: var(--t); }
+.ico { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+

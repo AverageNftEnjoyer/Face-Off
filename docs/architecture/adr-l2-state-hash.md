@@ -87,7 +87,7 @@ the probability rightly stayed put:
 - **vrs:** VRS is a reference signal only, never a model input.
 - **five:** the active five changed without a stand-in or missing-IGL flag.
   Squad changes enter the model only through those flags; tenure failed its
-  held-out test (`model/tenure.py`).
+  held-out test (`insights/tenure.py`).
 - **state_day:** the state's day moved, but nothing the engine reads changed.
 
 An `outside_model` flag on a part not listed here gets no standing

@@ -49,8 +49,8 @@ plant files. Closing that means checking those paths as well, the same way the r
 - No request value is used as a path. `_answer` (`api/notes_api.py:120-159`) reads `v, team, a, b, asof, day,
   event, limit`. Every one is capped at 80 characters (`_param`, `:102-110`). `v` must match `^[0-9a-f]{12}$`
   (`:53`, `:124`), and `asof`/`day` must match `^\d{4}-\d{2}-\d{2}$` (`:52`, `:130`, `:138`).
-- Team names are resolved against the in-memory snapshot only (`model/notes.py:506-521` `_resolve`: set
-  membership, case-folded dict, alias dict, `difflib`). `event` is compared and echoed (`model/notes.py:216`,
+- Team names are resolved against the in-memory snapshot only (`insights/notes.py:506-521` `_resolve`: set
+  membership, case-folded dict, alias dict, `difflib`). `event` is compared and echoed (`insights/notes.py:216`,
   `:576`), never opened.
 - The only files the function opens are fixed: `SNAPSHOT = viewer/notes-inputs.json` (`:49`, `:66-71`). The
   fallback fetch `https://{VERCEL_URL}/notes/inputs-{version}.json` (`:80`) uses `version` only after it
@@ -75,19 +75,19 @@ Both use `BaseHTTPRequestHandler` with a custom `do_GET` that serves JSON from t
 
 | Writer | File name from | Why it cannot escape |
 |---|---|---|
-| `viewer/build_viewer.py:1045-1049` `pair_shards` | team slug, event slug | `events.slug` = `re.sub(r"[^a-z0-9]+", "-", s.lower())` (`viewer/events.py:154-155`); slug collisions abort (`:1022-1024`) |
+| `viewer/build_viewer.py:1045-1049` `pair_shards` | team slug, event slug | `events.slug` = `re.sub(r"[^a-z0-9]+", "-", s.lower())` (`collectors/events.py:154-155`); slug collisions abort (`:1022-1024`) |
 | `viewer/sim_build.py:136-138` | `E.slug(team)` | same slug function |
 | `context/context_export.py:101-110` | index slug | explicit guard: skips a slug that is empty, contains a separator or starts with `.` |
 | `viewer/build_viewer.py:112-120` `ImageWriter.put` | SHA-256 of the bytes | content hash only |
 | `viewer/build_viewer.py:1124-1129` notes copy | `notes['v']` | the version hash |
 | `collectors/lpfetch.py:70-85`, `pipeline/lower_refresh.py:287` | SHA-1 of the query | hash only |
-| `viewer/fetch_assets.py:208-216` `download` | `teams/<file_slug>`, `maps/<file_slug>`, `events/<file_slug>`, `flags/<cc>` | `file_slug` is the same slug function; ext is taken from the URL's last segment, so it holds no `/` |
+| `collectors/fetch_assets.py:208-216` `download` | `teams/<file_slug>`, `maps/<file_slug>`, `events/<file_slug>`, `flags/<cc>` | `file_slug` is the same slug function; ext is taken from the URL's last segment, so it holds no `/` |
 
 A crafted team or player name in scraped data (e.g. a Liquipedia page called `../../api/x`) therefore cannot
 write outside `public/` or `data/raw/media/`. It becomes `api-x`.
 
 One weak spot here: **flags** use the raw scraped value. `flag = p.get("flag", "").strip().lower()`
-(`viewer/fetch_assets.py:107`) becomes `"flags/" + c` (`:369`) without slugging. Today this is safe only
+(`collectors/fetch_assets.py:107`) becomes `"flags/" + c` (`:369`) without slugging. Today this is safe only
 indirectly:
 (a) a file is downloaded only if Liquipedia returns an image URL for `File:<Cc> hd.png` (`:330`, `:348`), and
 MediaWiki rejects titles that start with `../` or contain `/../` (Manual:Page title);
@@ -101,11 +101,11 @@ The chain:
 
 1. `data/team_logos.json` lives in Neon (`db/datastore.py` `managed`; ARCHITECTURE.md data table). Each entry's
    `"file"` is a free-form path.
-2. `fetch_assets.local_logos` (`viewer/fetch_assets.py:246-253`) keeps any entry whose
+2. `fetch_assets.local_logos` (`collectors/fetch_assets.py:246-253`) keeps any entry whose
    `os.path.exists(os.path.join(ROOT, v["file"]))` is true. An absolute path (`/proc/self/environ`, `/etc/passwd`)
    or a `../` path passes, because `join` drops `ROOT` for an absolute component.
 3. That raw string is written into `viewer/assets.json` as the team's icon `path`/`dark_path`
-   (`viewer/fetch_assets.py:361-362`, `:399-401`). The daily refresh runs this (`pipeline/daily_refresh.py:593-595`)
+   (`collectors/fetch_assets.py:361-362`, `:399-401`). The daily refresh runs this (`pipeline/daily_refresh.py:593-595`)
    and **commits and pushes `viewer/assets.json` automatically** (`.github/workflows/daily-refresh.yml:266-279`),
    which triggers a Vercel deploy.
 4. On Vercel, `build_viewer.team_logos` calls `imw.url(path)` (`viewer/build_viewer.py:154-161`).
@@ -193,12 +193,12 @@ XSS/output-encoding item, not a traversal: the response is `application/json` wi
    *Verify:* a throwaway script calls `ImageWriter(tmp).url("/etc/passwd")`, `url("../vercel.json")` and
    `url("data/raw/media/teams/x.txt")`, and each raises. A normal build still writes the same `img/` set
    (diff the file list before and after).
-2. **Validate `team_logos.json` at the source.** In `viewer/fetch_assets.local_logos` (`:246-253`), accept only
+2. **Validate `team_logos.json` at the source.** In `collectors/fetch_assets.local_logos` (`:246-253`), accept only
    entries whose `file` matches `^data/raw/media/teams/[a-z0-9-]+\.(png|jpg|jpeg|svg|webp)$`, and warn and skip
    the rest. The same rule fits `checks/` (e.g. alongside `roster_overrides_check.py`) so CI catches a bad entry
    before the daily refresh commits `assets.json`. *Verify:* a scratch copy with `"file": "/proc/self/environ"`
    is skipped and the check fails on it.
-3. **Validate flag codes.** In `viewer/fetch_assets.py:107` (and the event-participant flags at `:329`), keep
+3. **Validate flag codes.** In `collectors/fetch_assets.py:107` (and the event-participant flags at `:329`), keep
    a flag only if it matches `^[a-z]{2,3}(-[a-z]{2,3})?$` (or slug it with `file_slug`), so the download name
    never depends on MediaWiki's title rules. *Verify:* a scratch call with `flag="../x"` or `"c:x"` yields no
    download and no path outside `data/raw/media/flags/`.

@@ -3,6 +3,8 @@
     ".",
     "model",
     "evaluation",
+    "research",
+    "insights",
     "collectors",
     "pipeline",
     "checks",
@@ -12,6 +14,7 @@
     "context",
     "ledger",
     "edge",
+    "props",
     "engine"
   ]
 }

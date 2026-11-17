@@ -70,7 +70,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402  (puts every code folder on sys.path)
 
 import backtest as bt  # noqa: E402
-import fit_weights as fw  # noqa: E402
 import predictor as pr  # noqa: E402
 
 FACTORS = ["base_strength", "form_30d", "form_last5", "head_to_head", "map_veto"]
@@ -135,12 +134,63 @@ def design(rows, w):
     return with_config(engine_cfg(w), run)
 
 
+# the penalised logistic solver: the one fitting path (evaluation/fit_weights.py's by-hand
+# train-split fit uses it too)
+def solve(A, b):
+    """Gaussian elimination with partial pivoting (small dense systems)."""
+    n = len(b)
+    M = [row[:] + [b[i]] for i, row in enumerate(A)]
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(M[r][col]))
+        if abs(M[piv][col]) < 1e-12:
+            raise ValueError("singular system")
+        M[col], M[piv] = M[piv], M[col]
+        for r in range(col + 1, n):
+            f = M[r][col] / M[col][col]
+            for cc in range(col, n + 1):
+                M[r][cc] -= f * M[col][cc]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        x[r] = (M[r][n] - sum(M[r][cc] * x[cc] for cc in range(r + 1, n))) / M[r][r]
+    return x
+
+
+def fit_logistic(X, off, y, lam, prior=None, iters=50):
+    """Newton-Raphson for penalised logistic regression without intercept."""
+    p_n = len(X[0])
+    prior = prior or [1.0] * p_n
+    c = prior[:]
+    for _ in range(iters):
+        g = [lam * (c[i] - prior[i]) for i in range(p_n)]
+        H = [[lam if i == j else 0.0 for j in range(p_n)] for i in range(p_n)]
+        for x, o, t in zip(X, off, y):
+            z = o + sum(ci * xi for ci, xi in zip(c, x))
+            p = bt.sigmoid(z)
+            w = p * (1 - p)
+            for i in range(p_n):
+                g[i] += (p - t) * x[i]
+                if x[i] == 0.0:
+                    continue
+                for j in range(p_n):
+                    H[i][j] += w * x[i] * x[j]
+        # columns with no signal at all (e.g. no stand-ins in a split) keep their prior
+        for i in range(p_n):
+            if all(x[i] == 0.0 for x in X) and lam == 0.0:
+                H[i][i] = 1.0
+                g[i] = 0.0
+        step = solve(H, g)
+        c = [ci - si for ci, si in zip(c, step)]
+        if max(abs(s) for s in step) < 1e-8:
+            break
+    return c
+
+
 def fit_nonneg(X, off, y, lam, prior):
     """Penalised logistic fit toward `prior`, every weight >= 0 (active set)."""
     active = list(range(len(prior)))
     while active:
-        sub = fw.fit_logistic([[x[i] for i in active] for x in X], off, y, lam,
-                              prior=[prior[i] for i in active])
+        sub = fit_logistic([[x[i] for i in active] for x in X], off, y, lam,
+                           prior=[prior[i] for i in active])
         c = [0.0] * len(prior)
         for i, v in zip(active, sub):
             c[i] = v

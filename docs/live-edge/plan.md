@@ -173,7 +173,7 @@ prices only, the beta-only display rule of sections 3 and 5 (Sub-prompt G):
    sandbox, and docs.polymarket.com has no legal text). Jack decided to show the data publicly anyway,
    relying on the public, keyless Gamma / CLOB API. This is an owner decision, **not a confirmed
    permission**; the site's Terms give attribution and state no affiliation, and claim nothing more.
-4. The beta gate (`api/_beta.py`, `api/edge_api.py`, `#beta`) stays for future gated features. The
+4. The beta gate (`api/_beta.py`, `#beta`; checked through `api/oddslog_api.py` since `api/edge_api.py` was retired on 2026-11-16) stays for future gated features. The
    Sub-prompt F gate (the model must beat the market) still governs any "edge" claim and alerts; the
    public tab makes no such claim.
 

@@ -96,7 +96,7 @@ called `edge_api.answer()`:
   request.
 - `asof` and `day` must be `YYYY-MM-DD` (`api/notes_api.py:129-131,138-139`).
 - `limit` must be digits (`api/notes_api.py:133-137`), **and** the engine enforces 1 to 24 on its side
-  (`model/notes.py:497-502`). The client cannot ask for an unbounded amount of work.
+  (`insights/notes.py:497-502`). The client cannot ask for an unbounded amount of work.
 - Nothing it trusts is sensitive. The snapshot it reads is the same public data the page build
   publishes (`public/notes/inputs-<v>.json`, `api/notes_api.py:20-24`). `asof` only narrows what is
   shown: a future `asof` just gives the latest view (local check: `team=x&asof=2099-01-01` returns

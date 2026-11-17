@@ -69,7 +69,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 SLA_DAYS = 2
-SCOPE_DAYS = 14          # the daily refresh's look-ahead (daily_refresh.AHEAD_DAYS)
+SCOPE_DAYS = 14          # the daily refresh's look-ahead (refresh_scope.AHEAD_DAYS)
 STATUS = os.path.join(paths.DATA, "roster_status.json")
 
 

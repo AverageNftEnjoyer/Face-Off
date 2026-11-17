@@ -20,9 +20,11 @@ enforcement real before anything exists to show, and drafts the Terms change
   never from a query string (access logs would keep it). Its hash is compared with every entry
   in constant time. A missing, malformed, wrong or revoked key, or an empty or missing
   allowlist, is refused: the gate fails closed.
-- **The endpoint** `GET /api/edge_api` (`api/edge_api.py`) answers 401 with no data to anyone
-  without a valid key, and an empty comparison (`"edges": []`) to a beta key. It never carries
-  +EV data in this sub-prompt. Responses are `private, no-store` with `Vary: Authorization`,
+- **The endpoint** `GET /api/oddslog_api` (`api/oddslog_api.py`) answers 401 with no data to anyone
+  without a valid key, and the odds log's aggregate summary to a beta key (relayed from the live
+  engine; 502 with an `UNAVAILABLE` body when the engine cannot be reached). Until 2026-11-16 the
+  key was checked by a placeholder `GET /api/edge_api` that always answered an empty comparison;
+  it was retired and the page now checks the key with this request. Responses are `private, no-store` with `Vary: Authorization`,
   so no browser or CDN cache can hand one person's answer to another; browsers may call it
   only from the site's origin (`FACEOFF_SITE_ORIGIN`). `api/_beta.py` starts with an
   underscore so Vercel never serves it as an endpoint.
@@ -30,8 +32,8 @@ enforcement real before anything exists to show, and drafts the Terms change
 ## The beta page (`#beta`, added 2026-10-26)
 
 `faceoffcs.com/#beta` is linked from nowhere. It shows a key form; the key is sent to
-`/api/edge_api`, and only a 200 shows anything ("Connected as a beta tester" and what the
-endpoint returns). A valid key is kept in the browser (`faceoff.beta`, Privacy Policy Section 3)
+`/api/oddslog_api`, and only a 200 (or the endpoint's own 502 for an accepted key whose odds log
+cannot be reached) shows anything ("Connected as a beta tester" and the Odds log panel). A valid key is kept in the browser (`faceoff.beta`, Privacy Policy Section 3)
 so the device stays connected; a rejected key is cleared; "Forget this key" removes it. No beta
 data is ever in the page's own data: someone who finds `#beta` without a key sees only the form.
 

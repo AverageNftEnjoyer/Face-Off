@@ -4,7 +4,7 @@ lower_refresh.py -- daily refresh of data/matches_lower.json.
 
 Lower-tier results (B-tier main events and their stages, closed qualifiers of
 tracked S/A events) are RATING DATA and team-page results only: they never
-become tournaments, fixtures or predictions on the site (viewer/events.py
+become tournaments, fixtures or predictions on the site (collectors/events.py
 reads lp_titles_selected.txt, never the lower-tier list). This keeps the file
 current; backtest.LOWER_TIER_ELO_WEIGHT decides whether it moves Elo.
 
@@ -18,7 +18,7 @@ next run: everything fetched is cached).
 Steps
   1. Discovery: the newest 500 additions to each tier category in LOWER_TIERS
      (one request per tier). A title is a candidate under the same rule as the
-     S/A discovery (daily_refresh.tier_candidates: names this year or next, or
+     S/A discovery (refresh_scope.tier_candidates: names this year or next, or
      no year and added in the last NEW_SINCE_DAYS days). Its own infobox
      decides: tier in LOWER_TIERS, not a qualifier / showmatch / weekly /
      monthly / misc / points page, starts this year or next, at most
@@ -28,10 +28,10 @@ Steps
   2. Closed qualifiers of tracked S/A events: sub-pages found in the cached
      `allpages` listings (the S/A run refreshes the series listings every run,
      so this costs no listing request) whose path is a region / "Qualifier"
-     (backfill_lower.is_qualifier_path), open qualifiers included; a C-tier
+     (is_qualifier_path), open qualifiers included; a C-tier
      one is left out by the builder's tier rule.
   3. Re-read the pages of lower-tier events that are on now or ended in the
-     last daily_refresh.REFRESH_DAYS days (20 per request). Their stage
+     last refresh_scope.REFRESH_DAYS days (20 per request). Their stage
      listing is read again when the cached one is older than RELIST_DAYS.
   4. Rebuild with collect_liquipedia.build_lower (from the cache; new team
      codes cost one expandtemplates request per 100). The new file is written
@@ -58,6 +58,7 @@ Stdlib only.
 """
 import json
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -68,7 +69,7 @@ import paths  # noqa: E402,F401  (puts every code folder on sys.path)
 
 import lpfetch  # noqa: E402
 import events as E  # noqa: E402
-import daily_refresh as DR  # noqa: E402
+import refresh_scope as RS  # noqa: E402
 
 # B-tier only: the 2026-10-08 test (lower_tier_check, removed 2026-10-13, in git history) covers B-tier
 # events and closed qualifiers.
@@ -100,7 +101,7 @@ SWEEP_SECONDS = 300
 SWEEP_ENV = "FACEOFF_LOWER_SWEEP"
 # backoff for this step: one short retry, then the cache (never the S/A run's long waits)
 LOWER_RETRY_BACKOFF = [30]
-# infobox tier types a qualifier page (backfill_lower.is_qualifier_path) may carry
+# infobox tier types a qualifier page (is_qualifier_path) may carry
 QUALIFIER_TYPES = ("qualifier", "", "online stage")
 
 TITLES = os.path.join(ROOT, "data", "raw", "lp_titles_lower.txt")
@@ -163,7 +164,7 @@ def texts_within(titles, budget, batch=20):
         need = any(t in lpfetch.FRESH_TITLES or (t not in idx and t not in lpfetch._MISSING) for t in part)
         if need and budget.left() <= 0:
             break
-        out.update(DR.page_texts(part, batch=batch))
+        out.update(RS.page_texts(part, batch=batch))
     return out
 
 
@@ -198,7 +199,7 @@ def discover_events(today, have, budget, full=False):
     for tier, cat in LOWER_TIER_CATEGORIES.items():
         members += [(tier, t, ts) for t, ts in category_members(cat, budget, full, back_to)]
     budget.note("category listings")
-    cands = [t for t in DR.tier_candidates(members, years, since) if t not in have]
+    cands = [t for t in RS.tier_candidates(members, years, since) if t not in have]
     idx = lpfetch.cached_pages()
     # a candidate cached while still undated is read again (it may have dates now)
     lpfetch.FRESH_TITLES |= {t for t in cands if t in idx and not E.event_info(idx[t][1])[2]}
@@ -211,7 +212,7 @@ def discover_events(today, have, budget, full=False):
         anc = [t[:i] for i in range(len(t) - 1, 0, -1) if t[i] == "/" and t[:i] in parents]
         if anc:
             tail = t[len(anc[0]) + 1:].split("/")
-            if any(x in DR.SKIP_SEGMENTS for x in tail) and all(x in DR.SKIP_SEGMENTS or x.isdigit() for x in tail):
+            if any(x in RS.SKIP_SEGMENTS for x in tail) and all(x in RS.SKIP_SEGMENTS or x.isdigit() for x in tail):
                 continue          # a regional sub-page: a qualifier of its parent
             ptxt = texts.get(anc[0]) or (idx[anc[0]][1] if anc[0] in idx else "")
             pinfo = E.event_info(ptxt)
@@ -220,26 +221,65 @@ def discover_events(today, have, budget, full=False):
         keep.append(t)
     stages = []
     if keep and budget.left() > 0:
-        stages = DR.stage_pages(keep, have | set(keep), refresh=True)
+        stages = RS.stage_pages(keep, have | set(keep), refresh=True)
     budget.note("stage listings + pages")
     return keep, stages
+
+
+# region / qualifier path names of an S/A event's closed and open qualifier pages
+# ("PGL/2025/Astana/Europe", ".../Closed Qualifier"); once shared with the retired 2025 backfill (backfill_lower.py)
+REGION = RS.SKIP_SEGMENTS - {"Open"} | {
+    "Closed Qualifier", "China", "MENA", "Rest of Asia", "Asia-Pacific", "Oceania and Southeast Asia",
+    "Mongolia and West Asia", "Middle East", "Southeast Asia", "CIS", "Eastern Europe", "Western Europe",
+    "Northern Europe", "Turkey", "Brazil", "Africa", "Mongolia", "India", "Japan", "Korea"}
+
+
+def cached_listings():
+    """{apprefix: [titles]} of every cached allpages listing (no request)."""
+    import urllib.parse as up
+    out = {}
+    for fn in sorted(os.listdir(lpfetch.CACHE)):
+        with open(os.path.join(lpfetch.CACHE, fn), encoding="utf-8") as f:
+            rec = json.load(f)
+        q = rec["response"].get("query", {})
+        if "allpages" in q:
+            m = re.search(r"apprefix=([^&]*)", rec["url"])
+            assert m is not None
+            out[up.unquote_plus(m.group(1))] = [p["title"] for p in q["allpages"]]
+    return out
+
+
+def sa_events():
+    """S/A main events tracked in lp_titles_selected.txt, with their infobox."""
+    sel = [l.strip() for l in open(RS.TITLES_FILE, encoding="utf-8") if l.strip()]
+    idx = lpfetch.cached_pages()
+    texts = {t: idx[t][1] for t in sel if t in idx}
+    own = E.owners(sel, texts)
+    return [t for t in sel if own[t] == t], texts
+
+
+def is_qualifier_path(event, title):
+    rest = [s for s in title[len(event):].strip("/").split("/") if s]
+    if not rest:
+        return False
+    if any("Showmatch" in s or "Stage" in s or "Playoff" in s for s in rest):
+        return False
+    return (all(s in REGION or "Qualifier" in s or "Open" in s.split() or s.isdigit() for s in rest)
+            and not all(s.isdigit() for s in rest))
 
 
 def discover_qualifiers(today, have, budget):
     """Closed qualifier pages of tracked S/A main events, from the cached
     allpages listings (no listing request)."""
-    gap = lpfetch.MIN_GAP
-    import backfill_lower as BL      # its import sets the backfill's own 5 s gap: keep the run's
-    lpfetch.MIN_GAP = gap
     years = (str(today.year), str(today.year + 1))
-    mains, texts = BL.sa_events()
+    mains, texts = sa_events()
     events = [t for t in mains if E.event_info(texts.get(t))[2][:4] in years]
-    listings = BL.cached_listings()
+    listings = cached_listings()
     found = set()
     for e in events:
         for p, ts in listings.items():
             if (e + "/").startswith(p) or p.startswith(e + "/"):
-                found |= {t for t in ts if t.startswith(e + "/") and BL.is_qualifier_path(e, t)}
+                found |= {t for t in ts if t.startswith(e + "/") and is_qualifier_path(e, t)}
     found = sorted(t for t in found - have if not lpfetch.excluded(t))
     qtexts = texts_within(found, budget)
     budget.note("qualifier pages")
@@ -326,7 +366,7 @@ def refresh_live(titles, today, have, budget, sweep=False):
         parent = e.rsplit("/", 1)[0] + "/" if "/" in e else e + "/"
         age = listing_age_days(parent, today)
         if age is None or age >= RELIST_DAYS or sweep:
-            new_stages += [s for s in DR.stage_pages([e], have | set(new_stages), refresh=True)
+            new_stages += [s for s in RS.stage_pages([e], have | set(new_stages), refresh=True)
                            if s not in new_stages]
     budget.note("stage listings (running events)")
     idx = lpfetch.cached_pages()
@@ -387,7 +427,7 @@ def run(today=None, dry=False, out_path=OUT, sweep=None):
             new_mains, stages, quals, live, live_stages, stale = [], [], [], [], [], []
         else:
             have_titles = read_lines(TITLES)
-            have = set(have_titles) | set(read_lines(DR.TITLES_FILE))
+            have = set(have_titles) | set(read_lines(RS.TITLES_FILE))
             new_mains, stages = discover_events(today, have, budget, full=sweep)
             have |= set(new_mains) | set(stages)
             quals = discover_qualifiers(today, have, budget) if budget.left() > 0 else []

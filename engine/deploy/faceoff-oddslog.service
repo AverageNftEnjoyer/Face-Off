@@ -1,4 +1,4 @@
-# The props odds forward log (edge/props_oddslog.py) as a one-shot systemd job on the Lightsail instance, started
+# The props odds forward log (props/props_oddslog.py) as a one-shot systemd job on the Lightsail instance, started
 # once a day by faceoff-oddslog.timer. Its own unit: it shares no process, port or state with faceoff-live (the
 # engine). Installed by engine/deploy/oddslog-install.sh to /etc/systemd/system/.
 # Secrets from /etc/faceoff/engine.env (root:root, mode 600; read by systemd before it drops to the faceoff user):
@@ -20,7 +20,7 @@ Environment=FACEOFF_ODDS_DIR=/var/lib/faceoff-oddslog
 StateDirectory=faceoff-oddslog
 StateDirectoryMode=0700
 # -I: ignore PYTHON* variables and the user site; -B: no .pyc writes (the app is read-only)
-ExecStart=/opt/faceoff/venv/bin/python -I -B /opt/faceoff/app/edge/props_oddslog.py run
+ExecStart=/opt/faceoff/venv/bin/python -I -B /opt/faceoff/app/props/props_oddslog.py run
 TimeoutStartSec=45min
 Nice=10
 IOSchedulingClass=idle

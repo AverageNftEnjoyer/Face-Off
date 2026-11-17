@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 notes_data.py -- the bundle's `notes` section (docs/site/bundle-schema.md, "notes"):
-the inputs the notes engine (model/notes.py) reads, the web facts, the
+the inputs the notes engine (insights/notes.py) reads, the web facts, the
 freshness signal, and the notes pre-rendered for every team page and every
 event match. Called by build_bundle.py; reads data files, so it is the I/O
 half of the notes feature (notes.py itself reads nothing).
@@ -39,7 +39,7 @@ import notes_facts as NF  # noqa: E402
 
 FACTS_PATH = os.path.join(paths.DATA, "notes_facts.json")
 SUMMARIES_PATH = os.path.join(paths.DATA, "notes_summaries.json")
-# AI pre-match reads written by an older prompt (collectors/notes_summarize.PROMPT_VERSION) restated the
+# AI pre-match reads written by an older prompt (insights/notes_summarize.PROMPT_VERSION) restated the
 # page's own numbers: they are not shown (the page falls back to its plain text) until they are rewritten
 MIN_READ_PROMPT = 4
 def _load(path, default):
@@ -79,7 +79,7 @@ def _txt(v):
     return " ".join(str(v or "").split())[:_MAX_TEXT]
 
 
-_VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # build_viewer._VCODE
+_VCODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   # publish._VCODE
 
 
 def _map_chance(pred, mp, codes):
@@ -104,10 +104,10 @@ def _map_chance(pred, mp, codes):
 
 def map_rows(events, vmaps=None):
     """[date, event, t1, t2, map, s1, s2, p1] for every map with round scores of a finished
-    series between two named teams at a tracked S/A event (viewer/events.py map rows;
+    series between two named teams at a tracked S/A event (collectors/events.py map rows;
     forfeits and maps without round data have s1 / s2 None and are skipped); p1 is t1's
     point-in-time chance on that map from the match's own call (_map_chance; None without
-    one), read only by model/round_tendencies.py. Date order; a day's maps keep the event's
+    one), read only by insights/round_tendencies.py. Date order; a day's maps keep the event's
     match order and play order. Grows per map played at a tracked event (~2,500 a year,
     ~95 KB a year packed; published in the quarter shards)."""
     codes = {m: _VCODE[i] for i, m in enumerate(vmaps or []) if i < len(_VCODE)}
@@ -163,7 +163,7 @@ def live_cutoff(as_of, facts):
 
 
 def tenure_squads(squads, lineups, overrides):
-    """The Liquipedia squad spells model/tenure.py can ever read, in their order.
+    """The Liquipedia squad spells insights/tenure.py can ever read, in their order.
     Tenure asks a team's squad only about players in that team's lineup rows
     (or its hand-entered overrides), and only on a day after some readable row,
     so a spell of a player never fielded by the team, or one that ended by the
@@ -276,7 +276,7 @@ def build(data, fixtures, facts_path=None):
             nxt.setdefault(a, {"day": d, "event": ev, "opp": bb})
             nxt.setdefault(bb, {"day": d, "event": ev, "opp": a})
     sec["next"] = {t: nxt[t] for t in sorted(nxt) if t in data["teams"]}
-    # AI summaries of the model's calls (collectors/notes_summarize.py), for this build's matches
+    # AI summaries of the model's calls (insights/notes_summarize.py), for this build's matches
     ids = {m["id"] for e in data["events"] for m in e["matches"]}
     store = _load(SUMMARIES_PATH, {}) or {}
     sums, recs = store.get("summaries") or {}, store.get("recaps") or {}

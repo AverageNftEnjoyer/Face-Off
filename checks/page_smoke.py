@@ -10,7 +10,8 @@ Checks:
   * the page exists and is a plausible size, and stays under MAX_BYTES: data that
     grows with the number of teams or pairs is served as files, never inlined
     (CLAUDE.md, "Build for scale");
-  * every build placeholder was filled (no /*__X__*/ left) and the data
+  * every build placeholder was filled (no /*__X__*/ left, no <!--#include
+    line of the page source left) and the data
     constants the page cannot start without are not null (DATA, FIXTURES,
     RESULTS, META), and the page's bundle version is set;
   * every <script> body ends where the build meant it to: the page is walked
@@ -23,7 +24,8 @@ Checks:
     market kinds, Polymarket event slugs), never a price or a token;
   * the page script parses: `node --check` on the inline script. This is
     the check that catches a typo or a duplicate declaration, which would
-    otherwise ship a blank page. Node is present on Vercel and GitHub's
+    otherwise ship a blank page. When it fails, each source part in
+    viewer/web/js/ is checked alone, so the message names the file. Node is present on Vercel and GitHub's
     runners; where it is missing the check is skipped with a warning, and
     in CI / on Vercel a missing node is itself a failure;
   * every event participant counts as a team on the page: the page's own
@@ -82,6 +84,9 @@ def check(path):
     left = sorted(set(re.findall(r"/\*__([A-Z]+)__\*/", html)))
     if left:
         errs.append(f"unfilled build placeholders: {left}")
+    if "<!--#include" in html:
+        errs.append("an <!--#include ...--> line of the page source is left in the page "
+                    "(build_viewer.read_template puts every part in place)")
     for name in REQUIRED:
         m = re.search(rf"const {name} = (.)", html)
         if not m:
@@ -115,8 +120,23 @@ def check(path):
             if r.returncode:
                 detail = (r.stderr or r.stdout).strip().replace(tmp, "<page>")
                 errs.append(f"page script {i} does not parse:\n{detail[:1500]}")
+                errs += part_errors(node)
         if not errs:
             errs += team_slots(html, node, tmp)
+    return errs
+
+
+JS_PARTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "viewer", "web", "js")
+
+
+def part_errors(node):
+    """When the page script does not parse: the source parts (viewer/web/js/; each holds whole
+    top-level statements, so each parses alone) that fail on their own, so the message names a file."""
+    errs = []
+    for fn in sorted(os.listdir(JS_PARTS)) if os.path.isdir(JS_PARTS) else ():
+        r = subprocess.run([node, "--check", os.path.join(JS_PARTS, fn)], capture_output=True, text=True)
+        if r.returncode:
+            errs.append(f"source part viewer/web/js/{fn} does not parse:\n{(r.stderr or r.stdout).strip()[:800]}")
     return errs
 
 
@@ -214,7 +234,7 @@ def asset_names(html):
                                 if sub not in _IMG_NOT_URL else f"IMG.{sub}[{k[:60]!r}] = {str(v)[:80]!r} is malformed")
     data = const("DATA")
     if isinstance(data, dict) and isinstance(data.get("mkt"), dict):
-        # the Market tab's index (build_viewer.market_index): its engine origin is approved, and it holds
+        # the Market tab's index (market_index.market_index): its engine origin is approved, and it holds
         # identity only (a match key and market kinds per page match), never a price or a token
         mk = data["mkt"]
         if mk.get("o") and mk["o"] not in ALLOWED_ORIGINS and not _LOCAL_ORIGIN.fullmatch(str(mk["o"])):
