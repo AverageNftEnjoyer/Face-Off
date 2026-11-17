@@ -40,7 +40,6 @@
   "stake-ranked-episode-4": "data/raw/media/events/stake-ranked-episode-4.png",
   "1win-private-club-2": "data/raw/media/events/1win-private-club-2.png",
   "stake-ranked-episode-5": "data/raw/media/events/stake-ranked-episode-5.png",
-  "yalla-compass-uae-2026": "data/raw/media/events/yalla-compass-uae-2026.png",
   "stake-ranked-episode-6": "data/raw/media/events/stake-ranked-episode-6.png",
   "extremesland-2026": "data/raw/media/events/extremesland-2026.png"
  },
@@ -4691,6 +4690,11 @@
   }
  },
  "icons": {
+  "100RA": {
+   "file": "100RA allmode.png",
+   "path": "data/raw/media/teams/100ra.png",
+   "dark_path": "data/raw/media/teams/100ra.png"
+  },
   "2Game Esports": {
    "file": "2GAME Esports 2024 allmode.png",
    "path": "data/raw/media/teams/2game-esports.png",
@@ -5510,11 +5514,6 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/team-zevs-light.png",
    "dark_path": "data/raw/media/teams/team-zevs-dark.png"
-  },
-  "The Audacity": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/the-audacity.png",
-   "dark_path": "data/raw/media/teams/the-audacity.png"
   },
   "The MongolZ Academy": {
    "file": "The MongolZ 2024 03 allmode.png",
