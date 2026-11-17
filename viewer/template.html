@@ -4620,10 +4620,12 @@ button.mj-pt2:hover span { color: var(--acc); }
 .mi-top-r .hbtn { color:var(--mi-dim); background:transparent; border:0; border-radius:0; width:2.1rem; height:2.1rem; }
 .mi-top-r .hbtn:hover { color:#fff; }
 .mi-hero { display:grid; gap:1rem; padding:0 1.6rem 1.15rem; }
-.mi-banner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:0; min-width:0; isolation:isolate; }
+.mi-banner { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:0; min-width:0; isolation:isolate; }
+/* VS: a solid disc on the seam between the two team colours, ringed so it reads on any pair (desktop: between the pick buttons) */
+.mi-banner::after { content:"VS"; position:absolute; bottom:1.05rem; left:50%; z-index:3; transform:translateX(-50%); display:grid; place-items:center; width:3.4rem; height:3.4rem; border-radius:50%; background:#100b0d; box-shadow:0 0 0 1px rgba(255,255,255,.24), 0 0 0 6px rgba(16,11,13,.5), 0 10px 26px rgba(0,0,0,.6); color:#F6EDE4; font-size:1rem; font-stretch:75%; font-weight:800; letter-spacing:.08em; text-indent:.08em; line-height:1; pointer-events:none; }
 .mi-side { position:relative; display:grid; grid-template-rows:1fr auto; gap:.75rem; min-width:0; min-height:10.4rem; padding:1.2rem 1.6rem 1rem; overflow:hidden; }
-.mi-side.a { background:linear-gradient(105deg, #D83628 0%, #A01F1A 38%, #5A1214 72%, #2A0A0C 100%); clip-path:polygon(0 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%); z-index:1; padding-right:2.5rem; }
-.mi-side.b { background:linear-gradient(255deg, #28C46A 0%, #159A52 38%, #0C5A34 72%, #0A2216 100%); clip-path:polygon(0 0, 100% 0, 100% 100%, 1.5rem 100%); margin-left:-1.5rem; padding-left:2.9rem; z-index:0; }
+.mi-side.a { background:linear-gradient(105deg, color-mix(in srgb, var(--ct) 88%, #000) 0%, color-mix(in srgb, var(--ct) 58%, #000) 38%, color-mix(in srgb, var(--ct) 26%, #0b0607) 72%, #0d0709 100%); clip-path:polygon(0 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%); z-index:1; padding-right:2.5rem; }
+.mi-side.b { background:linear-gradient(255deg, color-mix(in srgb, var(--t) 88%, #000) 0%, color-mix(in srgb, var(--t) 58%, #000) 38%, color-mix(in srgb, var(--t) 26%, #0b0607) 72%, #0d0709 100%); clip-path:polygon(0 0, 100% 0, 100% 100%, 1.5rem 100%); margin-left:-1.5rem; padding-left:2.9rem; z-index:0; }
 .mi-side-top { display:flex; align-items:center; gap:1rem; min-width:0; }
 .mi-side.b .mi-side-top { flex-direction:row-reverse; }
 .mi-side-id { display:flex; align-items:center; gap:1rem; min-width:0; flex:1; }
@@ -4637,8 +4639,8 @@ button.mj-pt2:hover span { color: var(--acc); }
 .mi-side.b .mi-chance { margin-right:auto; }
 .mi-chance b { font-size:4rem; font-stretch:70%; font-weight:800; line-height:.9; font-variant-numeric:tabular-nums; }
 .mi-chance small { font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(246,237,228,.78); font-weight:700; }
-.mi-side.a .mi-chance b { color:#FF7A68; }
-.mi-side.b .mi-chance b { color:#6AFFB0; }
+.mi-side.a .mi-chance b { color:color-mix(in srgb, var(--ct) 28%, #fff); text-shadow:0 2px 18px rgba(0,0,0,.45); }
+.mi-side.b .mi-chance b { color:color-mix(in srgb, var(--t) 28%, #fff); text-shadow:0 2px 18px rgba(0,0,0,.45); }
 .mi-slash { display:none; }
 .mi-side .mi-pick { justify-self:start; }
 .mi-side.b .mi-pick { justify-self:end; }
@@ -4685,8 +4687,8 @@ button.mj-pt2:hover span { color: var(--acc); }
 .mi-map-split { display:grid; grid-template-columns:2.4rem minmax(0,1fr) 2.4rem; align-items:center; gap:.35rem; font-size:.78rem; font-weight:700; color:var(--mi-dim); }
 .mi-map-split i { display:block; height:.38rem; border-radius:0; background:rgba(255,255,255,.08); overflow:hidden; min-width:0; }
 .mi-map-split i > b { display:grid; grid-template-columns:var(--pa,50%) minmax(0,1fr); height:100%; width:100%; }
-.mi-map-split i > b::before { content:""; background:var(--mi-red); }
-.mi-map-split i > b::after { content:""; background:var(--mi-green); }
+.mi-map-split i > b::before { content:""; background:var(--ct, var(--mi-red)); }
+.mi-map-split i > b::after { content:""; background:var(--t, var(--mi-green)); }
 .mi-card:has(.mi-maps), .mi-card:has(.mi-scores) { flex:0 0 auto; overflow:visible; min-height:0; }
 .mi-card:has(.mi-scores) { margin-top:auto; }
 .mi-scores { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.2rem,1fr)); gap:.65rem; align-content:center; flex:1; }
@@ -4741,8 +4743,8 @@ button.mj-pt2:hover span { color: var(--acc); }
   .mi-top-r > span { grid-column:1 / -1; font-size:.75rem; line-height:1.5; color:var(--mi-dim); }
   .mi-top-r .hbtn { grid-column:2; grid-row:1; align-self:center; width:44px; height:44px; margin:0; }
   .mi-hero { padding:1.4rem max(1rem,env(safe-area-inset-right,0px)) 1.25rem max(1rem,env(safe-area-inset-left,0px)); }
-  .mi-banner { position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.5rem; row-gap:.45rem; padding:1rem .75rem .85rem; background:linear-gradient(100deg,#c92f25 0%,#8d1d1c 31%,#4a1215 48.8%,#0b291b 51.2%,#0d713e 69%,#24c76d 100%); }
-  .mi-banner::after { content:"VS"; position:absolute; top:1.95rem; left:50%; transform:translate(-50%,-50%) skewX(-8deg); padding:.22rem .42rem; border-left:1px solid rgba(255,255,255,.3); border-right:1px solid rgba(255,255,255,.3); background:rgba(12,6,8,.76); font-size:.82rem; font-style:italic; font-weight:800; letter-spacing:.08em; color:#fff; text-shadow:0 1px 10px #000; }
+  .mi-banner { position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.5rem; row-gap:.45rem; padding:1rem .75rem .85rem; background:linear-gradient(100deg, color-mix(in srgb, var(--ct) 88%, #000) 0%, color-mix(in srgb, var(--ct) 55%, #000) 31%, color-mix(in srgb, var(--ct) 20%, #0b0607) 48.8%, color-mix(in srgb, var(--t) 20%, #0b0607) 51.2%, color-mix(in srgb, var(--t) 55%, #000) 69%, color-mix(in srgb, var(--t) 88%, #000) 100%); }
+  .mi-banner::after { top:2.2rem; bottom:auto; transform:translate(-50%,-50%); width:2.7rem; height:2.7rem; font-size:.84rem; box-shadow:0 0 0 1px rgba(255,255,255,.24), 0 0 0 4px rgba(16,11,13,.5), 0 6px 18px rgba(0,0,0,.55); }
   .mi-side.a, .mi-side.b, .mi-side-top, .mi-side.b .mi-side-top, .mi-side-id, .mi-side.b .mi-side-id, .mi-side-id > span { display:contents; }
   .mi-side-id > :first-child { display:flex; justify-content:center; align-items:center; justify-self:center; grid-column:1; grid-row:1; }
   .mi-side-id .logo { width:3.5rem; height:3.5rem; }

@@ -636,6 +636,7 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 ## Change log
 
+- **2026-11-17**: Major matchup dialog: both sides, the phone banner, the win-chance numbers and the map-split bars now use each team's own colours (the same `pairColors` the home page uses; two same-colour teams get a light and a deep shade) instead of fixed red and green. The VS marker is rebuilt as a ringed disc on the seam (between the pick buttons on desktop, where it had none). Display only.
 - **2026-11-16**: Major Upcoming matches on phones uses one uninterrupted heading (no slash or “— Bo1” suffix); the card also omits the repeated format suffix and centers the matchup name and date/time between the two logos. Desktop and the underlying fixture format remain unchanged.
 
 - **2026-11-16**: On phones (≤640px) the top bar no longer stays pinned while scrolling: the whole header scrolls away with the page, and pins again only while the search row is open.
