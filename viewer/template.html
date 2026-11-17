@@ -4744,7 +4744,7 @@ button.mj-pt2:hover span { color: var(--acc); }
   .mi-top-r .hbtn { grid-column:2; grid-row:1; align-self:center; width:44px; height:44px; margin:0; }
   .mi-hero { padding:1.4rem max(1rem,env(safe-area-inset-right,0px)) 1.25rem max(1rem,env(safe-area-inset-left,0px)); }
   .mi-banner { position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.5rem; row-gap:.45rem; padding:1rem .75rem .85rem; background:linear-gradient(100deg, color-mix(in srgb, var(--ct) 88%, #000) 0%, color-mix(in srgb, var(--ct) 55%, #000) 31%, color-mix(in srgb, var(--ct) 20%, #0b0607) 48.8%, color-mix(in srgb, var(--t) 20%, #0b0607) 51.2%, color-mix(in srgb, var(--t) 55%, #000) 69%, color-mix(in srgb, var(--t) 88%, #000) 100%); }
-  .mi-banner::after { top:2.2rem; bottom:auto; transform:translate(-50%,-50%); width:2.7rem; height:2.7rem; font-size:.84rem; box-shadow:0 0 0 1px rgba(255,255,255,.24), 0 0 0 4px rgba(16,11,13,.5), 0 6px 18px rgba(0,0,0,.55); }
+  .mi-banner::after { display:none; }   /* no VS on phones: the stacked layout reads as a pair without it */
   .mi-side.a, .mi-side.b, .mi-side-top, .mi-side.b .mi-side-top, .mi-side-id, .mi-side.b .mi-side-id, .mi-side-id > span { display:contents; }
   .mi-side-id > :first-child { display:flex; justify-content:center; align-items:center; justify-self:center; grid-column:1; grid-row:1; }
   .mi-side-id .logo { width:3.5rem; height:3.5rem; }
