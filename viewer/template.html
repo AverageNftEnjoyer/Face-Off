@@ -4670,10 +4670,43 @@ button.mj-pt2:hover span { color: var(--acc); }
 .mi-form-res i em { font-family:Inter,system-ui,sans-serif; font-style:normal; font-size:.76rem; font-weight:700; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; }
 .mi-form-res i.W em { color:color-mix(in srgb, var(--win) 75%, #fff); }
 .mi-form-res i.L em { color:color-mix(in srgb, var(--loss) 80%, #fff); }
-.mi-h2h { display:grid; gap:.55rem; align-content:start; flex:1; min-height:0; overflow:hidden; max-height:8.5rem; }
+.mi-h2h { display:grid; gap:0; align-content:start; flex:1; min-height:0; overflow:hidden; max-height:9.5rem; }
 .mi-h2h-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.85rem; align-items:center; font-size:1.02rem; font-weight:400; }
 .mi-h2h-row small { color:var(--mi-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; }
 .mi-h2h-row .sc { font-weight:400; font-variant-numeric:tabular-nums; font-size:1.02rem; }
+/* past matches (one column per team) and the head-to-head summary + meetings, analytics style */
+.mi-past { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; align-content:start; }
+.mi-past-t { display:grid; gap:.1rem; align-content:start; min-width:0; }
+.mi-past-t header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.55rem; align-items:center; padding-bottom:.45rem; margin-bottom:.2rem; border-bottom:1px solid var(--mi-rule); }
+.mi-past-t header .logo { width:1.6rem; height:1.6rem; }
+.mi-past-t header b { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-past-t header span { color:var(--mi-dim); font-size:.86rem; font-variant-numeric:tabular-nums; }
+.mi-pm { display:grid; grid-template-columns:1.25rem minmax(0,1fr) auto; gap:.55rem; align-items:center; min-height:1.9rem; font-size:.9rem; }
+.mi-pm .logo { width:1.25rem; height:1.25rem; }
+.mi-pm b { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-pm em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; }
+.mi-pm.W em { color:color-mix(in srgb, var(--win) 75%, #fff); }
+.mi-pm.L em { color:color-mix(in srgb, var(--loss) 80%, #fff); }
+.mi-h2s { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.3rem .7rem; align-items:center; margin-bottom:.55rem; }
+.mi-h2s-t { display:flex; align-items:center; gap:.45rem; }
+.mi-h2s-t .logo { width:1.6rem; height:1.6rem; }
+.mi-h2s-t b { font-size:1.5rem; font-weight:800; font-stretch:75%; font-variant-numeric:tabular-nums; }
+.mi-h2s-bar { display:block; height:.38rem; background:var(--t, var(--mi-green)); overflow:hidden; }
+.mi-h2s-bar i { display:block; height:100%; background:var(--ct, var(--mi-red)); }
+.mi-h2s small { grid-column:1 / -1; justify-self:center; color:var(--mi-dim); font-size:.78rem; }
+.mi-h2h-row { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto minmax(0,1fr); gap:.6rem; padding:.3rem 0; border-top:1px solid var(--mi-rule); font-size:.9rem; }
+.mi-h2d { display:grid; min-width:0; line-height:1.25; }
+.mi-h2d b { font-weight:600; font-size:.84rem; }
+.mi-h2d small { color:var(--mi-dim); font-size:.74rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-h2t { display:flex; align-items:center; justify-content:flex-end; gap:.4rem; min-width:0; color:var(--mi-dim); }
+.mi-h2t.r { justify-content:flex-start; }
+.mi-h2t.won { color:#fff; }
+.mi-h2t b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mi-h2t .logo { width:1.1rem; height:1.1rem; flex:none; }
+.mi-h2t:not(.won) .logo { opacity:.55; }
+.mi-h2h-row .sc { display:flex; gap:.2rem; color:var(--mi-dim); font-weight:700; }
+.mi-h2h-row .sc i { font-style:normal; color:var(--mi-dim); }
+.mi-h2h-row .sc i.w { color:#fff; }
 .mi-muted { margin:0; color:var(--mi-dim); font-size:1rem; line-height:1.45; }
 .mi-maps { display:grid; gap:.55rem; align-content:start; min-height:0; }
 .mi-map { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; gap:.2rem .75rem; align-items:center; min-width:0; }
@@ -4777,8 +4810,11 @@ button.mj-pt2:hover span { color: var(--acc); }
   .mi-form-res i .logo { width:1.75rem; height:1.75rem; }
   .mi-form-res i em { font-size:.94rem; font-weight:750; }
   .mi-h2h { max-height:none; overflow:visible; gap:.75rem; }
-  .mi-h2h-row { gap:.5rem; font-size:.78rem; }
-  .mi-h2h-row .sc { font-size:.78rem; }
+  .mi-h2h-row { grid-template-columns:4.4rem minmax(0,1fr) auto minmax(0,1fr); gap:.4rem; font-size:.8rem; }
+  .mi-h2h-row .sc { font-size:.8rem; }
+  .mi-h2d small { display:none; }
+  .mi-past { gap:.9rem; }
+  .mi-pm { font-size:.82rem; gap:.45rem; }
   .mi-maps { gap:1rem; }
   .mi-map { grid-template-columns:auto minmax(0,1fr); }
   .mi-map-bars { grid-column:2; }
@@ -11818,22 +11854,28 @@ function mjInfoHtml(e, k, key) {
   const crest = (IMG.site && IMG.site.crest) || (IMG.events || {})[e.slug];
   const h = h2hOf(A, B);
   if (h === undefined) MJ.iw = true;
+  // past matches, analytics style: one column per team, newest first, opponent + series score
   const recent = t => {
-    const rs = formRows(t).slice(0, 5).reverse();
-    if (!rs.length) return `<span class="mi-muted">—</span>`;
-    return `<span class="mi-form-res" role="list" aria-label="${esc(`Last ${rs.length} series, oldest first`)}">${rs.map(x => {
-      const sc = /^\d+-\d+$/.test(x.score || "") ? x.score : "â€”";
-      return `<i class="${x.won ? "W" : "L"}" role="listitem" title="${esc(`${x.won ? "Won" : "Lost"} ${sc} vs ${x.opp}, ${fmtDay(x.date)}${x.event ? ` · ${x.event}` : ""}`)}">${logo(x.opp, "xs")}<em>${esc(sc)}</em></i>`;
-    }).join("")}</span>`;
+    const rs = formRows(t).slice(0, 5);
+    if (!rs.length) return `<p class="mi-muted">No rated series yet.</p>`;
+    const w = rs.filter(x => x.won).length;
+    return `<div class="mi-past-t"><header>${logo(t, "sm")}<b>${esc(shortName(t))}</b><span title="Last ${rs.length} series">${w}–${rs.length - w}</span></header>${rs.map(x => {
+      const sc = /^\d+-\d+$/.test(x.score || "") ? x.score : (x.won ? "W" : "L");
+      return `<div class="mi-pm ${x.won ? "W" : "L"}" title="${esc(`${x.won ? "Won" : "Lost"} vs ${x.opp}, ${fmtDay(x.date)}${x.event ? ` · ${x.event}` : ""}`)}">${logo(x.opp, "xs")}<b>${esc(shortName(x.opp))}</b><em>${esc(sc)}</em></div>`;
+    }).join("")}</div>`;
   };
-  const formRow = t => `<div class="mi-form-row">${logo(t, "sm")}<b>${esc(shortName(t))}</b>${recent(t)}</div>`;
+  const formRow = t => recent(t);
+  // head-to-head, analytics style: wins each side over a bar in the team colours, then the meetings (left = A)
   const h2h = (() => {
     if (h === undefined) return `<p class="mi-muted">Loading meetings…</p>`;
-    if (!h || !h.length) return `<p class="mi-muted">${h === null ? "Head-to-head unavailable." : "No meetings in the data."}</p>`;
-    return `<div class="mi-h2h">${h.slice(0, 4).map(r => {
+    if (!h || !h.length) return `<p class="mi-muted">${h === null ? "Head-to-head unavailable." : "These two have not met in the data."}</p>`;
+    const list = h.slice(0, 6), aw = list.filter(r => r.winner === A).length, bw = list.length - aw;
+    const sum = `<div class="mi-h2s"><span class="mi-h2s-t">${logo(A, "sm")}<b>${aw}</b></span><span class="mi-h2s-bar" aria-hidden="true"><i style="width:${(aw / list.length * 100).toFixed(1)}%"></i></span><span class="mi-h2s-t r"><b>${bw}</b>${logo(B, "sm")}</span><small>${plural(list.length, "meeting")}</small></div>`;
+    return `${sum}<div class="mi-h2h">${list.map(r => {
       const wa = r.winner === A;
-      const parts = r.score ? (r.a === A ? r.score : String(r.score).split("-").reverse().join("-")) : (wa ? "1-0" : "0-1");
-      return `<div class="mi-h2h-row"><span>${esc(fmtDate(r.date))}</span><small title="${esc(r.event || "")}">${esc(r.event ? shortEv(r.event) : "")}</small><span class="sc">${esc(shortName(A))} ${esc(parts)}</span></div>`;
+      const sc = (r.score ? (r.a === A ? String(r.score) : String(r.score).split("-").reverse().join("-")) : (wa ? "1-0" : "0-1")).split("-");
+      const side = (t, won, right) => `<span class="mi-h2t${right ? " r" : ""}${won ? " won" : ""}">${right ? `${logo(t, "xs")}<b>${esc(shortName(t))}</b>` : `<b>${esc(shortName(t))}</b>${logo(t, "xs")}`}</span>`;
+      return `<div class="mi-h2h-row"><span class="mi-h2d"><b>${esc(fmtDate(r.date))}</b><small title="${esc(r.event || "")}">${esc(r.event ? shortEv(r.event) : "")}</small></span>${side(A, wa, false)}<span class="sc"><i${wa ? ' class="w"' : ""}>${esc(sc[0])}</i>:<i${wa ? "" : ' class="w"'}>${esc(sc[1])}</i></span>${side(B, !wa, true)}</div>`;
     }).join("")}</div>`;
   })();
   const mapsHtml = mjInfoMapCards(pred, A, B, bo);
@@ -11865,7 +11907,7 @@ function mjInfoHtml(e, k, key) {
     <div class="mi-body mi-evidence" aria-label="Match evidence">
       <div class="mi-col">
         <section class="mi-card"><h3>Match outlook</h3><div class="mi-statgrid"><div class="mi-stat"><span>Model confidence</span><b>${conf == null ? "—" : `${conf}%`}</b></div><div class="mi-stat"><span>Model range</span><b>${validBand ? `${Math.round(band[0] * 100)}–${Math.round(band[1] * 100)}%` : "—"}</b></div><div class="mi-stat"><span>Elo differential</span><b>${eloDiff == null ? "—" : `${eloDiff > 0 ? "+" : ""}${eloDiff}`}</b></div></div></section>
-        <section class="mi-card"><h3>Recent form</h3><div class="mi-form">${formRow(A)}${formRow(B)}</div></section>
+        <section class="mi-card"><h3>Past matches</h3><div class="mi-past">${formRow(A)}${formRow(B)}</div></section>
         <section class="mi-card"><h3>Head-to-head</h3>${h2h}</section>
       </div>
       <div class="mi-col">
