@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-16",
+ "fetched_for": "2026-11-18",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4972,11 +4972,6 @@
    "path": "data/raw/media/teams/esport-academy-copenhagen.png",
    "dark_path": "data/raw/media/teams/esport-academy-copenhagen.png"
   },
-  "FAVBET Team": {
-   "file": "FAVBET Team allmode.png",
-   "path": "data/raw/media/teams/favbet-team.png",
-   "dark_path": "data/raw/media/teams/favbet-team.png"
-  },
   "FORZE Esports": {
    "file": "FORZE Esports 2023 february darkmode.png",
    "path": "data/raw/media/teams/forze-esports-light.png",
@@ -5306,6 +5301,11 @@
    "file": "OG 2026 allmode.png",
    "path": "data/raw/media/teams/og.png",
    "dark_path": "data/raw/media/teams/og.png"
+  },
+  "OMEGA": {
+   "file": "OMEGA team darkmode.png",
+   "path": "data/raw/media/teams/omega-light.png",
+   "dark_path": "data/raw/media/teams/omega-dark.png"
   },
   "Oasis Gaming": {
    "file": "Flag of Philippines 4 by 3.png",
