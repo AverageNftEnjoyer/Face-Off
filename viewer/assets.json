@@ -5480,11 +5480,6 @@
    "path": "data/raw/media/teams/team-spirit-academy-light.png",
    "dark_path": "data/raw/media/teams/team-spirit-academy-dark.png"
   },
-  "Team Spirit Academy Black": {
-   "file": "Team Spirit Academy 2021 darkmode.png",
-   "path": "data/raw/media/teams/team-spirit-academy-black-light.png",
-   "dark_path": "data/raw/media/teams/team-spirit-academy-black-dark.png"
-  },
   "Team Unitronic": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/team-unitronic-light.png",
@@ -5639,11 +5634,6 @@
    "file": "data/team_logos.json",
    "path": "data/raw/media/teams/cswalkers.jpg",
    "dark_path": "data/raw/media/teams/cswalkers.jpg"
-  },
-  "eSuba": {
-   "file": "ESuba 2021 darkmode.png",
-   "path": "data/raw/media/teams/esuba-light.png",
-   "dark_path": "data/raw/media/teams/esuba-dark.png"
   },
   "ex-6666 Esports": {
    "file": "Counter-Strike 2 default darkmode.png",
