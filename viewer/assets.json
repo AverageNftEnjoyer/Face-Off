@@ -28,6 +28,7 @@
   "blast-bounty-winter-2027": "data/raw/media/events/blast-bounty-winter-2027.png",
   "pgl-bucharest-2027": "data/raw/media/events/pgl-bucharest-2027.png",
   "pgl-cluj-napoca-2027": "data/raw/media/events/pgl-cluj-napoca-2027.png",
+  "pgl-d-2027": "data/raw/media/events/pgl-d-2027.png",
   "stake-ranked-episode-1": "data/raw/media/events/stake-ranked-episode-1.png",
   "asian-champions-league-2026": "data/raw/media/events/asian-champions-league-2026.png",
   "cs-asia-championships-2026": "data/raw/media/events/cs-asia-championships-2026.png",
@@ -503,14 +504,6 @@
      "name": "Kamil Szkaradek",
      "flag": "pl",
      "igl": true,
-     "role": "",
-     "joined": "2026-10-13"
-    },
-    {
-     "id": "cmtry",
-     "name": "Mykyta Samolotov",
-     "flag": "ua",
-     "igl": false,
      "role": "",
      "joined": "2026-10-13"
     },
