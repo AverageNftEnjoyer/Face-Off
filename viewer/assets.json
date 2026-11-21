@@ -188,14 +188,6 @@
    "region": "Asia",
    "roster": [
     {
-     "id": "hoolig4n",
-     "name": "Dulguun Batsaikhan",
-     "flag": "mn",
-     "igl": false,
-     "role": "",
-     "joined": "2024-07-??"
-    },
-    {
      "id": "clouden",
      "name": "Gerelt-Od Jargal",
      "flag": "mn",
@@ -218,14 +210,6 @@
      "igl": true,
      "role": "",
      "joined": "2026-02-??"
-    },
-    {
-     "id": "rate",
-     "name": "Tengis Boldbaatar",
-     "flag": "mn",
-     "igl": false,
-     "role": "",
-     "joined": "2026-03-??"
     },
     {
      "id": "shinobi",
@@ -989,12 +973,12 @@
      "joined": "2026-07-22"
     },
     {
-     "id": "ultimate",
-     "name": "Roland Tomkowiak",
+     "id": "Brain",
+     "name": "Oliwier Dychus",
      "flag": "pl",
      "igl": false,
-     "role": "",
-     "joined": "2026-08-11"
+     "role": "Loan",
+     "joined": "2026-11-21"
     },
     {
      "id": "SZPERO",
@@ -1984,14 +1968,6 @@
    "location": "United Kingdom",
    "region": "eu",
    "roster": [
-    {
-     "id": "onic",
-     "name": "Viktor Babii",
-     "flag": "ua",
-     "igl": true,
-     "role": "",
-     "joined": "2025-09-25"
-    },
     {
      "id": "Dawy",
      "name": "Davyd Bibik",
