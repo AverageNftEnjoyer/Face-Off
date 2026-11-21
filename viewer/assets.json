@@ -5596,11 +5596,6 @@
    "path": "data/raw/media/teams/yawara-e-sports-light.png",
    "dark_path": "data/raw/media/teams/yawara-e-sports-dark.png"
   },
-  "Younglings": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/younglings-light.png",
-   "dark_path": "data/raw/media/teams/younglings-dark.png"
-  },
   "Zero Tenacity": {
    "file": "Zero Tenacity 2025 darkmode.png",
    "path": "data/raw/media/teams/zero-tenacity-light.png",
