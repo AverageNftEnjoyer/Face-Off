@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-21",
+ "fetched_for": "2026-11-25",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -1266,14 +1266,6 @@
      "name": "Matias Kivistö",
      "flag": "fi",
      "igl": false,
-     "role": "",
-     "joined": "2026-02-12"
-    },
-    {
-     "id": "ztr",
-     "name": "Erik Gustafsson",
-     "flag": "se",
-     "igl": true,
      "role": "",
      "joined": "2026-02-12"
     },
@@ -4929,6 +4921,11 @@
    "path": "data/raw/media/teams/forze-esports-light.png",
    "dark_path": "data/raw/media/teams/forze-esports-dark.png"
   },
+  "FORZE Reload": {
+   "file": "FORZE Reload allmode.png",
+   "path": "data/raw/media/teams/forze-reload.png",
+   "dark_path": "data/raw/media/teams/forze-reload.png"
+  },
   "FURIA Female": {
    "file": "FURIA Esports allmode.png",
    "path": "data/raw/media/teams/furia-female.png",
@@ -5223,6 +5220,11 @@
    "file": "Nexus Gaming 2020.png",
    "path": "data/raw/media/teams/nexus-gaming.png",
    "dark_path": "data/raw/media/teams/nexus-gaming.png"
+  },
+  "Nice Try": {
+   "file": "Nice Try September 2026 allmode.png",
+   "path": "data/raw/media/teams/nice-try.png",
+   "dark_path": "data/raw/media/teams/nice-try.png"
   },
   "Nora Gaming": {
    "file": "Nora Gaming lightmode.png",
