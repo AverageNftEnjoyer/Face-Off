@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-11-25",
+ "fetched_for": "2026-11-26",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -3806,14 +3806,6 @@
     {
      "id": "JamYoung",
      "name": "Yang Yi",
-     "flag": "cn",
-     "igl": false,
-     "role": "",
-     "joined": "2023-10-02"
-    },
-    {
-     "id": "Moseyuh",
-     "name": "Chen Qianhao",
      "flag": "cn",
      "igl": false,
      "role": "",
