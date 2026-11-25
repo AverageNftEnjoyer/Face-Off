@@ -9,9 +9,9 @@ const deep = h => { const c = rgbOf(h); return `rgb(${c.map((v, i) => Math.round
 const mixHex = (h, to, w) => "#" + rgbOf(h).map((v, i) => Math.round(v * (1 - w) + rgbOf(to)[i] * w).toString(16).padStart(2, "0")).join("");
 const lumOf = h => { const [r, g, b] = rgbOf(h); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
 const SAME_COLOUR = 45;   // RGB distance under which two colours read as one
-function pairColors(a, b) {
-  const ca = (T[a]?.color || [])[0] || DEFAULT_A;
-  const cb = (T[b]?.color || [])[0] || DEFAULT_B;
+function pairColors(a, b, colorOf = t => (T[t]?.color || [])[0]) {   // colorOf: the Major's aliases (mjColor)
+  const ca = colorOf(a) || DEFAULT_A;
+  const cb = colorOf(b) || DEFAULT_B;
   if (dist(ca, cb) >= SAME_COLOUR) return [ca, cb];
   if (lumOf(ca) > .8 && lumOf(cb) > .8) return [ca, "#8D98A2"];          // white and white: white and grey
   // same colour family: team 1 a lighter shade, team 2 a deeper one, both still readable on the dark page

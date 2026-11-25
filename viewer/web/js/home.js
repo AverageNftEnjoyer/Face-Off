@@ -25,17 +25,19 @@ function hoComingOrPlayed(up, done, e, all) {
   return up.length || !done.length ? hoComing(up, `Coming up at ${shortEv(e.name)}`, all) : hoComing(done, `Played at ${shortEv(e.name)}`, all, true);
 }
 // one coming (or played) match as Home's card: both logos, names, time, the split win bar and both percents
-function hoFxCard(m, fin = false) {
+// d: how a team is shown (the Major passes MJ_SHOW, its display aliases); every other view the defaults
+const HO_SHOW = { name: shortName, full: t => t, logo, color: undefined };
+function hoFxCard(m, fin = false, d = HO_SHOW) {
     const e = EV_BY[m.ev], bo = [1, 3, 5].includes(m.bo) ? m.bo : 3, pred = m.pred ? decode(m.pred) : null;
     let bar = `<span class="ho-fxbar none" aria-hidden="true"></span>`, na = "", nb = "";
     if (pred) {
-      const p = pFor(pred, bo).p, [sa, sb] = displayPercent([p, 1 - p], 0), [c1, c2] = pairColors(m.t1, m.t2);
-      bar = `<span class="ho-fxbar" style="--c1:${c1};--c2:${c2};--p:${(p * 100).toFixed(1)}%" role="img" aria-label="${esc(`${m.t1} ${sa}%, ${m.t2} ${sb}% to win`)}"><i></i><i></i></span>`;
+      const p = pFor(pred, bo).p, [sa, sb] = displayPercent([p, 1 - p], 0), [c1, c2] = pairColors(m.t1, m.t2, d.color);
+      bar = `<span class="ho-fxbar" style="--c1:${c1};--c2:${c2};--p:${(p * 100).toFixed(1)}%" role="img" aria-label="${esc(`${d.full(m.t1)} ${sa}%, ${d.full(m.t2)} ${sb}% to win`)}"><i></i><i></i></span>`;
       na = `<span style="color:color-mix(in srgb, ${c1} 80%, #fff)">${sa}%</span>`;
       nb = `<span style="color:color-mix(in srgb, ${c2} 80%, #fff)">${sb}%</span>`;
     }
     return `<article class="ho-fx">
-      ${logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${m.t1} vs ${m.t2}, ${e.name}, ${m.stage}`)}"><b>${esc(shortName(m.t1))} <i>vs</i> ${esc(shortName(m.t2))}</b><span>${fin ? `${mxHidden(m) ? "Score hidden" : `<strong class="ho-fxs">${m.w1}–${m.w2}</strong>`} · ${esc(fmtDate(m.day))}` : esc(dayTime(m))}</span></a>${logo(m.t2)}
+      ${d.logo(m.t1)}<a class="ho-fxl" href="#m-${m.id}" title="${esc(`${d.full(m.t1)} vs ${d.full(m.t2)}, ${e.name}, ${m.stage}`)}"><b>${esc(d.name(m.t1))} <i>vs</i> ${esc(d.name(m.t2))}</b><span>${fin ? `${mxHidden(m) ? "Score hidden" : `<strong class="ho-fxs">${m.w1}–${m.w2}</strong>`} · ${esc(fmtDate(m.day))}` : esc(dayTime(m))}</span></a>${d.logo(m.t2)}
       ${bar}
       <span class="ho-fxn">${na || "<span></span>"}<span class="ho-fxe">${favBtn(e)}<span>${esc(fin ? m.stage || shortEv(e.name) : shortEv(e.name))}${m.bo !== 3 ? `<span class="ho-fxbo">, Bo${m.bo}</span>` : ""}</span></span>${nb || "<span></span>"}</span>
     </article>`;

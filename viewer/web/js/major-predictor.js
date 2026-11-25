@@ -294,15 +294,15 @@ function mjbX(md, x, sel) {
   const real = x.fx && x.fx.m, done = x.lock && real;
   const side = (t, i, o) => {
     if (!t) return `<span class="mj-xt ph" title="To be decided">${MJ_Q}</span>`;
-    const st = x.win == null ? "" : x.win === i ? " won" : " lost", sd = md.seedOf(t), tip = `${t}${sd ? ` · seed ${sd}` : ""}${md.proj && md.proj[sd - 1] ? " (from your bracket)" : ""}`;
-    const body = `${logo(t)}<span class="mj-xn">${esc(shortName(t))}</span>`;
+    const st = x.win == null ? "" : x.win === i ? " won" : " lost", sd = md.seedOf(t), tip = `${mjFull(t)}${sd ? ` · seed ${sd}` : ""}${md.proj && md.proj[sd - 1] ? " (from your bracket)" : ""}`;
+    const body = `${mjLogo(t)}<span class="mj-xn">${esc(mjName(t))}</span>`;
     return `<span class="mj-xt${st}" title="${esc(tip)}">${body}</span>`;
   };
   const sc = done ? (real.t1 === x.a ? `${real.w1}-${real.w2}` : `${real.w2}-${real.w1}`) : "vs";
   const lv = real && !real.fin && (real.w1 || real.w2 || (real.maps || []).length) ? " live" : "";
-  return `<div class="mj-x${x.lock ? " real" : ""}${lv}${sel === x.key ? " sel" : ""}" data-mjx="${esc(x.key)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(`Review ${x.a || "To be decided"} versus ${x.b || "To be decided"}${done ? `, played ${sc}` : ", then choose the winner"}`)}">${side(x.a, x.hi, x.b)}<span class="mj-xv">${sc}</span>${side(x.b, x.lo, x.a)}</div>`;
+  return `<div class="mj-x${x.lock ? " real" : ""}${lv}${sel === x.key ? " sel" : ""}" data-mjx="${esc(x.key)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(`Review ${x.a ? mjFull(x.a) : "To be decided"} versus ${x.b ? mjFull(x.b) : "To be decided"}${done ? `, played ${sc}` : ", then choose the winner"}`)}">${side(x.a, x.hi, x.b)}<span class="mj-xv">${sc}</span>${side(x.b, x.lo, x.a)}</div>`;
 }
-const mjbSlot = t => t ? `<a class="mj-rt" href="#t-${esc(teamSlug(t))}" title="${esc(t)}" aria-label="${esc(t)} team profile">${logo(t)}</a>` : `<span class="mj-rt ph" title="To be decided">${MJ_Q}</span>`;
+const mjbSlot = t => t ? `<a class="mj-rt" href="#t-${esc(teamSlug(t))}" title="${esc(mjFull(t))}" aria-label="${esc(mjFull(t))} team profile">${mjLogo(t)}</a>` : `<span class="mj-rt ph" title="To be decided">${MJ_Q}</span>`;
 function mjbCol(e, md, ci, sel, on) {
   const r = ci + 1, R = md.run.rounds[ci], open = R && R.paired && R.ms.some(x => x.win == null && x.a && x.b);
   const has = Object.keys(mjbGet(e, md.k)).some(q => +q.split("|")[0] >= r);
@@ -339,7 +339,8 @@ function mjbStage(e, st) {
   const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${open ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${open ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset stage</button></span>`;
   const nproj = md.proj.filter(Boolean).length, unk = md.names.filter(x => !x).length;
   const lead = unk ? `<p class="mj-lead mj-warn">Seeds 9-16 come from Stage ${st.n - 1}: ${md.wait ? "loading it…" : `finish your <a href="#major.stage${st.n - 1}">Stage ${st.n - 1} bracket</a> to seed them here.`}</p>`
-    : nproj ? `<p class="mj-lead">Seeds 9-16 are <b>your Stage ${st.n - 1} qualifiers</b>, by your final standing; the real ones replace them once they are known.</p>` : "";
+    : nproj ? `<p class="mj-lead">Seeds 9-16 are <b>your Stage ${st.n - 1} qualifiers</b>, by your final standing; the real ones replace them once they are known.</p>`
+    : `<p class="mj-lead mj-lead-ph" aria-hidden="true">Seeds 9-16 come from Stage 1: finish your Stage 1 bracket to seed them here.</p>`;   // keeps the note's line: switching stages never moves the page
   const sw = `<div class="mj-rsw" role="group" aria-label="Round"><button type="button" class="mj-btn" data-mjcol="-1" aria-label="Previous round"${on ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>Round ${on + 1}</b><small>${MJ_COLNAME[on]}</small></span><button type="button" class="mj-btn" data-mjcol="1" aria-label="Next round"${on < 4 ? "" : " disabled"}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
   const cols = MJ_COLS.map((_, i) => mjbCol(e, md, i, sel, i === on)).join("");
   const body = `${sw}<div class="mj-sx" data-mjk="${k}"><svg class="mj-ln" aria-hidden="true"></svg>${cols}</div>`;

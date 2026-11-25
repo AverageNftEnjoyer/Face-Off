@@ -21,7 +21,7 @@ function mjInfoHtml(e, k, key) {
   const band = pred && pFor(pred, bo).band;
   const validBand = band && band.length === 2 && band.every(Number.isFinite);
   const conf = validBand ? Math.round(Math.min(99, Math.max(1, (1 - (band[1] - band[0])) * 100))) : null;
-  const [ca, cb] = pairColors(A, B);
+  const [ca, cb] = pairColors(A, B, mjColor);
   const crest = (IMG.site && IMG.site.crest) || (IMG.events || {})[e.slug];
   const h = h2hOf(A, B);
   if (h === undefined) MJ.iw = true;
@@ -30,9 +30,9 @@ function mjInfoHtml(e, k, key) {
     const rs = formRows(t).slice(0, 5);
     if (!rs.length) return `<p class="mi-muted">No rated series yet.</p>`;
     const w = rs.filter(x => x.won).length;
-    return `<div class="mi-past-t"><header>${logo(t, "sm")}<b>${esc(shortName(t))}</b><span title="Last ${rs.length} series">${w}–${rs.length - w}</span></header>${rs.map(x => {
+    return `<div class="mi-past-t"><header>${teamA(t, mjLogo(t, "sm"))}<b>${teamA(t, esc(mjName(t)))}</b><span title="Last ${rs.length} series">${w}–${rs.length - w}</span></header>${rs.map(x => {
       const sc = /^\d+-\d+$/.test(x.score || "") ? x.score : (x.won ? "W" : "L");
-      return `<div class="mi-pm ${x.won ? "W" : "L"}" title="${esc(`${x.won ? "Won" : "Lost"} vs ${x.opp}, ${fmtDay(x.date)}${x.event ? ` · ${x.event}` : ""}`)}">${logo(x.opp, "xs")}<b>${esc(shortName(x.opp))}</b><em>${esc(sc)}</em></div>`;
+      return `<div class="mi-pm ${x.won ? "W" : "L"}" title="${esc(`${x.won ? "Won" : "Lost"} vs ${mjFull(x.opp)}, ${fmtDay(x.date)}${x.event ? ` · ${x.event}` : ""}`)}">${teamA(x.opp, mjLogo(x.opp, "xs"))}<b>${teamA(x.opp, esc(mjName(x.opp)))}</b><em>${esc(sc)}</em></div>`;
     }).join("")}</div>`;
   };
   const formRow = t => recent(t);
@@ -41,11 +41,11 @@ function mjInfoHtml(e, k, key) {
     if (h === undefined) return `<p class="mi-muted">Loading meetings…</p>`;
     if (!h || !h.length) return `<p class="mi-muted">${h === null ? "Head-to-head unavailable." : "These two have not met in the data."}</p>`;
     const list = h.slice(0, 6), aw = list.filter(r => r.winner === A).length, bw = list.length - aw;
-    const sum = `<div class="mi-h2s"><span class="mi-h2s-t">${logo(A, "sm")}<b>${aw}</b></span><span class="mi-h2s-bar" aria-hidden="true"><i style="width:${(aw / list.length * 100).toFixed(1)}%"></i></span><span class="mi-h2s-t r"><b>${bw}</b>${logo(B, "sm")}</span><small>${plural(list.length, "meeting")}</small></div>`;
+    const sum = `<div class="mi-h2s"><span class="mi-h2s-t">${mjLogo(A, "sm")}<b>${aw}</b></span><span class="mi-h2s-bar" aria-hidden="true"><i style="width:${(aw / list.length * 100).toFixed(1)}%"></i></span><span class="mi-h2s-t r"><b>${bw}</b>${mjLogo(B, "sm")}</span><small>${plural(list.length, "meeting")}</small></div>`;
     return `${sum}<div class="mi-h2h">${list.map(r => {
       const wa = r.winner === A;
       const sc = (r.score ? (r.a === A ? String(r.score) : String(r.score).split("-").reverse().join("-")) : (wa ? "1-0" : "0-1")).split("-");
-      const side = (t, won, right) => `<span class="mi-h2t${right ? " r" : ""}${won ? " won" : ""}">${right ? `${logo(t, "xs")}<b>${esc(shortName(t))}</b>` : `<b>${esc(shortName(t))}</b>${logo(t, "xs")}`}</span>`;
+      const side = (t, won, right) => `<span class="mi-h2t${right ? " r" : ""}${won ? " won" : ""}">${right ? `${teamA(t, mjLogo(t, "xs"))}<b>${teamA(t, esc(mjName(t)))}</b>` : `<b>${teamA(t, esc(mjName(t)))}</b>${teamA(t, mjLogo(t, "xs"))}`}</span>`;
       return `<div class="mi-h2h-row"><span class="mi-h2d"><b>${esc(fmtDate(r.date))}</b><small title="${esc(r.event || "")}">${esc(r.event ? shortEv(r.event) : "")}</small></span>${side(A, wa, false)}<span class="sc"><i${wa ? ' class="w"' : ""}>${esc(sc[0])}</i>:<i${wa ? "" : ' class="w"'}>${esc(sc[1])}</i></span>${side(B, !wa, true)}</div>`;
     }).join("")}</div>`;
   })();
@@ -61,12 +61,12 @@ function mjInfoHtml(e, k, key) {
   const metaA = [(T[A] || {}).rank ? `#${T[A].rank} World` : "", eloA != null ? `${eloA} Elo` : ""].filter(Boolean).join(" · ");
   const metaB = [(T[B] || {}).rank ? `#${T[B].rank} World` : "", eloB != null ? `${eloB} Elo` : ""].filter(Boolean).join(" · ");
   const pick = (t, side) => x.lock
-    ? `<button type="button" class="mi-pick ${side}" disabled aria-pressed="${wn === t}">${wn === t ? `Winner · ${esc(shortName(t))}` : esc(shortName(t))}${sc && wn === t ? ` ${sc[0]}–${sc[1]}` : ""}</button>`
-    : `<button type="button" class="mi-pick ${side}" data-mjdlg-pick="${esc(t)}" aria-pressed="${wn === t}" aria-label="${esc(`Pick ${t} to win`)}">Pick ${esc(shortName(t))}</button>`;
+    ? `<button type="button" class="mi-pick ${side}" disabled aria-pressed="${wn === t}">${wn === t ? `Winner · ${esc(mjName(t))}` : esc(mjName(t))}${sc && wn === t ? ` ${sc[0]}–${sc[1]}` : ""}</button>`
+    : `<button type="button" class="mi-pick ${side}" data-mjdlg-pick="${esc(t)}" aria-pressed="${wn === t}" aria-label="${esc(`Pick ${mjFull(t)} to win`)}">Pick ${esc(mjName(t))}</button>`;
   const chance = (pct, side) => `<div class="mi-chance" aria-label="${esc(pct == null ? "No model call" : `${pct} percent win chance`)}"><b>${pct == null ? "—" : `${pct}%`}</b><small>Win chance</small></div>`;
   const stakes = mjInfoStakes(md, k, x).replace(/^<p class="mj-dsk"><span>Stakes<\/span>/, "").replace(/<\/p>$/, "");
   const full = real && real.id ? `<a class="mi-full" href="#m-${real.id}">Full match analysis →</a>` : `<a class="mi-full" href="#e-${esc(e.slug)}">Tournament page →</a>`;
-  const side = (t, s, pct, meta) => `<div class="mi-side ${s}"><div class="mi-side-top"><div class="mi-side-id">${teamA(t, logo(t, "lg"))}<span><b>${teamA(t, esc(shortName(t)))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span></div>${chance(pct, s)}</div>${pick(t, s)}</div>`;
+  const side = (t, s, pct, meta) => `<div class="mi-side ${s}"><div class="mi-side-top"><div class="mi-side-id">${teamA(t, mjLogo(t, "lg"))}<span><b>${teamA(t, esc(mjName(t)))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span></div>${chance(pct, s)}</div>${pick(t, s)}</div>`;
   return `<div class="mi-workspace" style="--ct:${ca};--t:${cb}">
     <header class="mi-top"><div class="mi-top-l">${crest ? `<img class="mi-crest" src="${crest}" alt="">` : ""}<div class="mi-top-meta"><b>${esc(e.name)}</b><span>${esc(stageLab)} <i>/</i> ${esc(roundLab)} <i>/</i> Bo${bo}</span></div></div><div class="mi-top-r">${when ? `<span>${esc(when)}</span>` : ""}${sc ? `<span>Final ${sc[0]}–${sc[1]}</span>` : ""}<button type="button" class="hbtn" data-mjdx aria-label="Close matchup details">${ICON.close}</button></div></header>
     <section class="mi-hero" aria-label="Matchup">
@@ -100,11 +100,11 @@ function mjInfoMapCards(pred, A, B, bo) {
     if (pool != null) return pool;
     return pred.pool_p && pred.pool_p[m] != null ? pred.pool_p[m] : null;
   };
-  const who = s => shortName(s.side === "A" ? A : B);
+  const who = s => mjName(s.side === "A" ? A : B);
   const recLine = (t, m) => {
     const v = mapRec(pred, t, m);
-    if (!v || !v[1]) return `<span>${esc(shortName(t))} <b>—</b></span>`;
-    return `<span>${esc(shortName(t))} <b>${Math.round(v[0] * 100)}%</b> · ${v[1]} played</span>`;
+    if (!v || !v[1]) return `<span>${esc(mjName(t))} <b>—</b></span>`;
+    return `<span>${esc(mjName(t))} <b>${Math.round(v[0] * 100)}%</b> · ${v[1]} played</span>`;
   };
   let list;
   if (bo === 1) {
@@ -128,7 +128,7 @@ function mjInfoRoster(e, A, B) {
   const team = t => {
     const L = lineupOf(t, e);
     const rows = L.players.map(p => `<li>${flag(p.flag)}${plink(p.id)}${p.igl ? "<small>IGL</small>" : ""}${p.standin ? "<small>Stand-in</small>" : ""}${p.name ? `<small>${esc(p.name)}</small>` : ""}</li>`).join("");
-    return `<div class="mj-roster"><h4>${esc(t)}</h4>${rows ? `<ul>${rows}</ul>` : `<p>Lineup not announced yet.</p>`}<p>${L.source === "event" ? "Tournament lineup" : "Current roster · tournament lineup not announced"}${L.coach.length ? ` · Coach ${L.coach.map(p => plink(p.id)).join(", ")}` : ""}${L.subs.length ? ` · Substitutes ${L.subs.map(p => plink(p.id)).join(", ")}` : ""}</p></div>`;
+    return `<div class="mj-roster"><h4>${esc(mjFull(t))}</h4>${rows ? `<ul>${rows}</ul>` : `<p>Lineup not announced yet.</p>`}<p>${L.source === "event" ? "Tournament lineup" : "Current roster · tournament lineup not announced"}${L.coach.length ? ` · Coach ${L.coach.map(p => plink(p.id)).join(", ")}` : ""}${L.subs.length ? ` · Substitutes ${L.subs.map(p => plink(p.id)).join(", ")}` : ""}</p></div>`;
   };
   return `<div class="mi-rosters">${team(A)}${team(B)}</div>`;
 }
@@ -196,7 +196,7 @@ function mjInfoImpact(e, md, x, A, B) {
   const team = t => {
     const q = im[t], now = q.w.map((v, i) => pt[t] * v + (1 - pt[t]) * q.l[i]);
     const line = (lab, i, cls) => `<div class="mj-ir2${cls}"><span>${lab}</span><b>${pc(now[i])}</b><b class="up">${pc(q.w[i])}</b><b class="dn">${pc(q.l[i])}</b></div>`;
-    return `<div class="mj-imt"><div class="mj-imn">${logo(t, "sm")}<span>${esc(shortName(t))}</span></div>${line("Advance", 0, " main")}${[now[1], q.w[1], q.l[1]].some(v => v > 0) ? line("3-0", 1, "") : ""}${[now[2], q.w[2], q.l[2]].some(v => v > 0) ? line("0-3", 2, "") : ""}</div>`;
+    return `<div class="mj-imt"><div class="mj-imn">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span></div>${line("Advance", 0, " main")}${[now[1], q.w[1], q.l[1]].some(v => v > 0) ? line("3-0", 1, "") : ""}${[now[2], q.w[2], q.l[2]].some(v => v > 0) ? line("0-3", 2, "") : ""}</div>`;
   };
   return mjInfoSec(`Pick'Em impact <small>stage chances if it wins or loses</small>`, `<div class="mj-im"><div class="mj-ir2 hd"><span></span><span>Now</span><span>If wins</span><span>If loses</span></div>${team(A)}${team(B)}</div>`);
 }
@@ -206,7 +206,7 @@ function mjInfoPoChance(e, md, A, B) {
   const g = t => { const r = ps && ps.find(x => x.team === t); if (r) return [r.final, r.win]; const q = es && es.teams[t]; return q ? [q.final, q.win] : null; };
   const a = g(A), b = g(B);
   if (!a && !b) return "";
-  const row = (t, v) => `<div class="mj-imt"><div class="mj-imn">${logo(t, "sm")}<span>${esc(shortName(t))}</span></div><div class="mj-ir2 main"><span>Final · Champion</span><b></b><b>${v ? mjPct(v[0]) : "–"}</b><b>${v ? mjPct(v[1]) : "–"}</b></div></div>`;
+  const row = (t, v) => `<div class="mj-imt"><div class="mj-imn">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span></div><div class="mj-ir2 main"><span>Final · Champion</span><b></b><b>${v ? mjPct(v[0]) : "–"}</b><b>${v ? mjPct(v[1]) : "–"}</b></div></div>`;
   return mjInfoSec("Playoff chances", `<div class="mj-im">${row(A, a)}${row(B, b)}</div>`);
 }
 // 4. the three maps most likely played: a Bo3's two picks and the decider; a Bo1's three most likely (the veto's
@@ -222,7 +222,7 @@ function mjInfoMaps(pred, A, B, bo) {
     if (pool != null) return pool;
     return pred.pool_p && pred.pool_p[m] != null ? pred.pool_p[m] : null;
   };
-  const who = s => shortName(s.side === "A" ? A : B);
+  const who = s => mjName(s.side === "A" ? A : B);
   let list;   // [map, tag, key]
   if (bo === 1) {
     const vd = vdFor(pred, 1);
@@ -233,10 +233,10 @@ function mjInfoMaps(pred, A, B, bo) {
     }
   } else list = likely.map((m, i) => { const s = steps.find(v => v.map === m); return [m, s && s.verb === "picks" ? `Map ${i + 1} · ${who(s)} pick` : "Decider", false]; });
   const rec = (t, m) => { const v = mapRec(pred, t, m); return v && v[1] ? `<span class="mi-record"><b>${Math.round(v[0] * 100)}%</b><small>${v[1]} played</small></span>` : `<span class="mi-map-na" title="No rated map record">—</span>`; };
-  const table = rows => `<table class="mi-map-table"><caption class="sr-only">Map records and model win probabilities</caption><thead><tr><th scope="col">Map / veto</th><th scope="col">${esc(shortName(A))}<br>Win / played</th><th scope="col">${esc(shortName(B))}<br>Win / played</th><th scope="col">Model<br>${esc(shortName(A))} → ${esc(shortName(B))}</th></tr></thead><tbody>${rows.map(([m, tx]) => { const q = chance(m);
+  const table = rows => `<table class="mi-map-table"><caption class="sr-only">Map records and model win probabilities</caption><thead><tr><th scope="col">Map / veto</th><th scope="col">${esc(mjName(A))}<br>Win / played</th><th scope="col">${esc(mjName(B))}<br>Win / played</th><th scope="col">Model<br>${esc(mjName(A))} → ${esc(mjName(B))}</th></tr></thead><tbody>${rows.map(([m, tx]) => { const q = chance(m);
     return `<tr><td><span class="mi-map-name"><span class="mi-map-image" style="${mapBg(m)}" aria-hidden="true"></span><span><b>${esc(m)}</b><small>${esc(tx)}</small></span></span></td><td>${rec(A, m)}</td><td>${rec(B, m)}</td><td>${q == null ? `<span class="mi-map-na">No estimate</span>` : `<span class="mi-map-odds"><span class="${q >= .5 ? "edge" : ""}">${Math.round(q*100)}%</span><span class="${q < .5 ? "edge" : ""}">${100-Math.round(q*100)}%</span></span><span class="mi-map-line" aria-hidden="true"><i style="width:${(q*100).toFixed(1)}%"></i></span>`}</td></tr>`; }).join("")}</tbody></table>`;
   const shown = new Set(list.map(r => r[0])), remaining = steps.filter(s => !shown.has(s.map)).map(s => [s.map, `${who(s)} ${s.verb} · hypothetical`]);
-  return `${table(list)}${remaining.length ? `<details class="mi-method" id="mi-map-rest"><summary>Remaining map pool (${remaining.length})</summary>${table(remaining)}</details>` : ""}<details class="mi-method" id="mi-map-method"><summary>Sources & interpretation</summary><p>Historical S/A records · 90 days before ${esc(mapDay(pred))}. Model values are ${esc(shortName(A))} then ${esc(shortName(B))}${bo === 1 ? ". Play probability comes from the veto simulation" : ", conditional on reaching each selected map"}. Remaining maps are hypothetical forced-play estimates; insufficient evidence shows no estimate. History is context, not a direct win probability.</p></details>`;
+  return `${table(list)}${remaining.length ? `<details class="mi-method" id="mi-map-rest"><summary>Remaining map pool (${remaining.length})</summary>${table(remaining)}</details>` : ""}<details class="mi-method" id="mi-map-method"><summary>Sources & interpretation</summary><p>Historical S/A records · 90 days before ${esc(mapDay(pred))}. Model values are ${esc(mjName(A))} then ${esc(mjName(B))}${bo === 1 ? ". Play probability comes from the veto simulation" : ", conditional on reaching each selected map"}. Remaining maps are hypothetical forced-play estimates; insufficient evidence shows no estimate. History is context, not a direct win probability.</p></details>`;
 }
 // 7. round tendencies, only when a team is flagged for leaning long or short against its map odds
 function mjInfoRt(pred, A, B, bo) {
@@ -255,7 +255,7 @@ function mjInfoRf(e, A, B) {
     const seen = new Set();
     for (const k of [...MJ_SWISS, "playoffs"]) {
       const f = mjStageFile(e, k), r = f && Array.isArray(f.teams) ? f.teams.find(x => x && x.n === t) : null;
-      for (const s of (r && r.rf) || []) if (!seen.has(s)) { seen.add(s); ls.push(`${esc(shortName(t))}: ${esc(s)}`); }
+      for (const s of (r && r.rf) || []) if (!seen.has(s)) { seen.add(s); ls.push(`${esc(mjName(t))}: ${esc(s)}`); }
     }
   }
   return ls.length ? `<p><span class="rfi">${ICON.caution}</span>${ls.join(" · ")}</p>` : "";
@@ -356,7 +356,7 @@ function mjInfoPaint(e, k, key, tries = 0, token = MJ_DIALOG.token) {
     if (restore) restore.focus({ preventScroll: true });
     else if (hadFocus) d.querySelector("#mjDlgTitle").focus({ preventScroll: true });
   }
-  d.querySelector("#mjDlgTitle").textContent = `${x.a ? shortName(x.a) : "To be decided"} vs ${x.b ? shortName(x.b) : "To be decided"}`;
+  d.querySelector("#mjDlgTitle").textContent = `${x.a ? mjName(x.a) : "To be decided"} vs ${x.b ? mjName(x.b) : "To be decided"}`;
   if (MJ.iw && tries < 15) {
     clearTimeout(MJ_DIALOG.timer);
     MJ_DIALOG.timer = setTimeout(() => mjInfoPaint(e, k, key, tries + 1, token), 400);

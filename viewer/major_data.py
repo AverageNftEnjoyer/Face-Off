@@ -46,6 +46,59 @@ PICKEM_RULES = {
     "coin": {"Bronze": 1, "Silver": 4, "Gold": 8, "Diamond": 11},
 }
 
+# Major-only display aliases, dated by hand: the name and / or logo a team plays one Major under, shown only
+# in the #major section (stages, Pick'Em, bracket, matchup dialog, simulator). The team's identity (its name
+# in the data, Elo, every prediction, its team page and every other view) is unchanged: this is display only.
+# event slug -> {team as in the data -> {"name": shown name (optional), "logo": a file under
+# data/raw/media/teams/, "source", "added"}}. Growth: per Major, a handful of teams at most; inlined in the
+# DATA.major index (~100 bytes a team) by lazy_shards.major_shards, the logo published as img/<hash>.png.
+DISPLAY_ALIASES = {
+    "pgl-major-singapore-2026": {
+        "BC.Game Esports": {
+            "name": "GOSH", "logo": "data/raw/media/teams/gosh.png",
+            "source": "https://liquipedia.net/commons/images/d/d5/GOSH_allmode.png "
+                      "(the icon Liquipedia's PGL/2026/Singapore page shows for the team)",
+            "added": "2026-11-17"},
+        "Imperial Esports": {
+            "logo": "data/raw/media/teams/imperial-esports-2022.png",
+            "source": "https://liquipedia.net/commons/images/9/93/Imperial_Esports_2022_allmode.png "
+                      "(the icon Liquipedia's PGL/2026/Singapore page shows for the team)",
+            "added": "2026-11-17"},
+    },
+}
+_ALIAS_LOGO = re.compile(r"^data/raw/media/teams/[a-z0-9][a-z0-9._-]*\.(png|jpe?g|svg|webp)$")
+
+
+def display_aliases(logo_url, majors_=None, aliases=None):
+    """{event slug: {team: {"n": shown name, "lg": logo url}}} for the DATA.major index, from
+    DISPLAY_ALIASES; logo_url maps a repo-relative image to its published url (ImageWriter.url).
+    Only events in `majors_` (the Majors in the index) when given; a missing or badly named
+    logo file is skipped with a warning (the team keeps its own logo)."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = {}
+    for ev, teams in (DISPLAY_ALIASES if aliases is None else aliases).items():
+        if majors_ is not None and ev not in majors_:
+            continue
+        for t, a in teams.items():
+            row = {}
+            if a.get("name"):
+                row["n"] = str(a["name"])
+            p = a.get("logo")
+            if p and _ALIAS_LOGO.match(p) and os.path.exists(os.path.join(root, p)):
+                row["lg"] = logo_url(p)
+                # the logo's main colour (team_colors, as for every team), so the matchup dialog's
+                # team colours follow the logo shown
+                import team_colors as TC
+                c = TC.logo_colors(os.path.join(root, p))[0] if p.endswith(".png") else None
+                if c:
+                    row["c"] = c
+            elif p:
+                print(f"::warning::major_data: alias logo for {t!r} at {ev} skipped: {p!r}", file=sys.stderr)
+            if row:
+                out.setdefault(ev, {})[t] = row
+    return out
+
+
 _POOL = {"High": 0, "Mid": 1, "Low": 2}
 
 

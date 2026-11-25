@@ -196,14 +196,20 @@ def vd_shards(data, out_dir):
 MAJOR_DIR = "major"   # the Major section's event and stage files (major_data.py), next to the page
 
 
-def major_shards(data, out_dir):
+def major_shards(data, out_dir, aliases=None):
     """Move the Major section (data["major"], major_data.build) out of the page: the #major view reads it
     only after the visitor opens it. major/<v>/<event slug>.event.json and <event slug>.<stage key>.json
-    (contract 3.1 / 3.2); DATA.major = {"v", "e": [{"s": event slug, "k": [[stage key, status]], "now"}]}
-    (contract 2), which the page builds every URL from. Growth: per Major in the window (2-3), one event
-    file and one per stage (4), each bounded by a stage's 16 teams and 33 series (~15-25 KB before the
-    simulation, which is fixed size); the index ~150 bytes an event. -> lazy_files' stats."""
+    (contract 3.1 / 3.2); DATA.major = {"v", "e": [{"s": event slug, "k": [[stage key, status]], "now",
+    "a": Major-only display aliases (optional)}]} (contract 2), which the page builds every URL from.
+    aliases: {event slug: {team: {"n", "lg", "c"}}} (major_data.display_aliases, the name / logo a team
+    plays that Major under; display only, inline because every Major view and first #major paint reads it).
+    Growth: per Major in the window (2-3), one event file and one per stage (4), each bounded by a stage's
+    16 teams and 33 series (~15-25 KB before the simulation, which is fixed size); the index ~150 bytes an
+    event plus ~100 bytes an aliased team. -> lazy_files' stats."""
     files, idx = MJ.files_and_index(data.pop("major", None) or {})
+    for x in idx:
+        if (aliases or {}).get(x["s"]):
+            x["a"] = aliases[x["s"]]
     st = lazy_files(out_dir, MAJOR_DIR, files)
     data["major"] = {"v": st["version"], "e": idx}
     return st

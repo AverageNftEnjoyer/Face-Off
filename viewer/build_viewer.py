@@ -815,6 +815,9 @@ def main(out_path):
         # crest: the gold lion beside the stage title, fetched when that tab renders
         "site": {k: imw.url(p) for k, p in (("bg", SITE_BG), ("major", MAJOR_BG), ("crest", MAJOR_CREST)) if os.path.exists(os.path.join(ROOT, p))},
     }
+    # Major-only display aliases (major_data.DISPLAY_ALIASES: GOSH for BC.Game at Singapore 2026), their logos
+    # written before imw.prune; inlined in the DATA.major index by major_shards
+    mj_alias = MJ.display_aliases(imw.url, set((data.get("major") or {})))
     fonts = font_faces(imw)
     og = og_tags(imw.url(OG_CARD) if os.path.exists(os.path.join(ROOT, OG_CARD)) else None)
     pruned = imw.prune()
@@ -822,7 +825,7 @@ def main(out_path):
     h2st = h2h_shards(data, out_dir)    # after pair_shards: Home's example matchups read DATA.h2h
     vdst = vd_shards(data, out_dir)
     rtst = rt_shards(data, out_dir)
-    mjst = major_shards(data, out_dir)
+    mjst = major_shards(data, out_dir, mj_alias)
     print(f"major section in {MAJOR_DIR}/{mjst['version']}/: {mjst['files']} files, {mjst['bytes'] // 1024} KB, "
           f"largest {mjst['largest'] // 1024} KB; index {len(json.dumps(data['major'], separators=(',', ':')))} bytes")
     # correlated maps (predictor.correlated_scorelines): the shared shock's fixed quantile nodes, so the page's one

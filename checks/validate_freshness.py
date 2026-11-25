@@ -122,13 +122,15 @@ def _live_pages_behind(live, current=None):
 
 def report_problems(data_dir=None):
     """Evaluation reports the site shows that end more than REPORT_LAG_DAYS before
-    the newest series in data/matches.json (2026-10-19: both had sat at 10-07 for
+    the newest Bo3 series in data/matches.json (2026-10-19: both had sat at 10-07 for
     twelve days while results kept coming in). A missing or unreadable report is a
     problem too: the Stats page would lose its panel."""
     data_dir = data_dir or os.path.join(ROOT, "data")
     try:
         with open(os.path.join(data_dir, "matches.json"), encoding="utf-8") as f:
-            newest = max(m["date"] for m in json.load(f))
+            # the reports score Bo3 series only (backtest.select_eval): a run of Bo1-only days
+            # (2026-11-24/25, the Major's Stage 1) leaves them rightly behind the newest series
+            newest = max(m["date"] for m in json.load(f) if m.get("best_of") == 3)
     except (OSError, ValueError, KeyError):
         return []          # no series data: the data gates report that, not this check
     out = []

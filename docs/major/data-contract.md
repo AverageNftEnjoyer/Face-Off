@@ -33,12 +33,18 @@ DATA.major = {
   "e": [                          // one entry per Major in DATA.events (calendar year + 120 days ahead)
     {"s": "pgl-major-singapore-2026",   // event slug (DATA.events[i].slug)
      "k": [["stage-1", "live"], ["stage-2", "upcoming"], ["stage-3", "upcoming"], ["playoffs", "upcoming"]],
-     "now": "stage-1"}            // the stage in play (or next to play; the last one once finished)
+     "now": "stage-1",            // the stage in play (or next to play; the last one once finished)
+     "a": {"BC.Game Esports": {"n": "GOSH", "lg": "img/<hash>.png", "c": "#ff6a00"}}}
+                                  // optional: Major-only display aliases (major_data.DISPLAY_ALIASES):
+                                  // shown name / logo / logo colour; every key stays the data's name
   ]
 }
 ```
 
-Growth: one entry per Major in the window (2 to 3), each about 150 bytes. Fixed per event.
+Growth: one entry per Major in the window (2 to 3), each about 150 bytes, plus ~100 bytes per
+aliased team (a handful at most). Fixed per event.
+The page shows an alias only in the #major section (`mjName`, `mjFull`, `mjLogo`, `mjColor` in
+`viewer/web/js/major-data.js`); team pages, rankings, matches and every prediction keep the team's own name.
 The page builds a URL only from this index: `major/${v}/${s}.event.json` and
 `major/${v}/${s}.${k}.json`; it never guesses one.
 

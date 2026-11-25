@@ -4,14 +4,14 @@ function mjMatch(m) {
   const live = isLive(m), w = winnerOf(m), bo = boOf(m), both = isTeamSlot(m.t1) && isTeamSlot(m.t2);
   const pred = both && m.pred ? decode(m.pred) : null, p = pred ? pFor(pred, bo).p : null;
   const pp = p == null ? null : displayPercent([p, 1 - p], 0);
-  const row = (t, sc, i) => `<div class="mj-t${!isTeamSlot(t) ? " tbd" : w ? (t === w ? " won" : " lost") : ""}">${isTeamSlot(t) ? logo(t, "sm") : `<span class="logo sm logo-ph" aria-hidden="true"></span>`}<span class="nm">${esc(isTeamSlot(t) ? shortName(t) : "To be decided")}</span>${m.finished || live ? `<b>${sc}</b>` : pp ? `<em>${pp[i]}%</em>` : ""}</div>`;
+  const row = (t, sc, i) => `<div class="mj-t${!isTeamSlot(t) ? " tbd" : w ? (t === w ? " won" : " lost") : ""}">${isTeamSlot(t) ? mjLogo(t, "sm") : `<span class="logo sm logo-ph" aria-hidden="true"></span>`}<span class="nm">${esc(isTeamSlot(t) ? mjName(t) : "To be decided")}</span>${m.finished || live ? `<b>${sc}</b>` : pp ? `<em>${pp[i]}%</em>` : ""}</div>`;
   const cur = live ? m.maps.find(x => !x.w) || m.maps[m.maps.length - 1] : null;
   const day = localDay(m.when) || m.day;
   const call = m.finished && both ? callOf(m) : null;
   const foot = live ? `<span class="mj-live">Live</span>${cur ? `<span>${esc(cur.map || "")} ${cur.s1 ?? ""}-${cur.s2 ?? ""}</span>` : ""}`
-    : m.finished ? (call ? `<span title="${esc(`The model's pre-match pick: ${call.fav} at ${call.favPct}%`)}">Model ${esc(shortName(call.fav))} ${call.favPct}%</span>${verdict(call.hit, call.fp)}` : "")
+    : m.finished ? (call ? `<span title="${esc(`The model's pre-match pick: ${call.fav} at ${call.favPct}%`)}">Model ${esc(mjName(call.fav))} ${call.favPct}%</span>${verdict(call.hit, call.fp)}` : "")
     : `<span>${esc(day ? `${wday(day)} ${fmtDay(day)}${m.when ? ` ${clock(m.when)}` : ""}` : "Time to be set")}</span>`;
-  const tip = pp ? `Model's pre-match chances: ${m.t1} ${pp[0]}%, ${m.t2} ${pp[1]}%` : "";
+  const tip = pp ? `Model's pre-match chances: ${mjFull(m.t1)} ${pp[0]}%, ${mjFull(m.t2)} ${pp[1]}%` : "";
   const mk = both && mktEntry(m) ? `<a class="mj-mk" href="#m-${m.id}" data-mkgo="${esc(m.id)}" title="Polymarket prices on the match's Market tab">Market</a>` : "";
   const teams = `${row(m.t1, m.w1, 0)}${row(m.t2, m.w2, 1)}`;
   return `<div class="mj-m${live ? " live" : ""}${m.finished ? " done" : ""}${both ? "" : " open"}">${both ? `<a class="mj-ma" href="#m-${m.id}"${tip ? ` title="${esc(tip)}"` : ""}>${teams}</a>` : teams}<div class="mj-f"><span class="mj-bo">Bo${bo}</span>${foot}${mk}</div></div>`;
@@ -32,7 +32,7 @@ function mjRounds(st, e) {
 function mjBuckets(st, sf) {
   const rows = mjOrder(st), by = {};
   if (!rows.length) return "";
-  const link = t => `<a href="${T[t] ? `#t-${T[t].slug}` : "#major"}" title="${esc(t)}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a>`;
+  const link = t => `<a href="${T[t] ? `#t-${T[t].slug}` : "#major"}" title="${esc(mjFull(t))}">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span></a>`;
   // before the first result: the seeds (the stage file's, else the round 1 order)
   if (!rows.some(r => r.w || r.l)) {
     const seeds = sf && Array.isArray(sf.teams) && sf.teams.length && sf.teams.every(x => x.n) ? sf.teams.map(x => x.n) : st.teams;
@@ -57,7 +57,7 @@ function mjOdds(st, sim, e) {
     ${list.map(r => {
       const t = r.team, adv = P(t, ["3-0", "3-1", "3-2"]);
       const st8 = r.w === 3 ? " up" : r.l === 3 ? " out" : "";
-      return `<tr class="${st8 ? `mj${st8.trim()}` : ""}"><td><a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a></td><td class="n mj-wl${st8}">${mjRecTxt(r)}</td><td class="n mj-xd dim">${r.diff > 0 ? "+" : ""}${r.diff}</td>${cell(P(t, ["3-0"]))}${cell(P(t, ["3-1", "3-2"]))}${cell(P(t, ["0-3"]))}${cell(adv, true)}</tr>`;
+      return `<tr class="${st8 ? `mj${st8.trim()}` : ""}"><td><a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span></a></td><td class="n mj-wl${st8}">${mjRecTxt(r)}</td><td class="n mj-xd dim">${r.diff > 0 ? "+" : ""}${r.diff}</td>${cell(P(t, ["3-0"]))}${cell(P(t, ["3-1", "3-2"]))}${cell(P(t, ["0-3"]))}${cell(adv, true)}</tr>`;
     }).join("")}</tbody></table></div>`;
   return evSec(HI.bars, "Chances", sub, `${st.started ? mjBuckets(st) : ""}${tbl}<p class="mj-note">From the model's simulation of the rest of the stage with Valve's pairing rules. Statistics, not advice: do your own research.</p>`, "mj-odds");
 }
@@ -75,7 +75,7 @@ function mjDay(e) {
     const bo = boOf(m), pred = m.pred ? decode(m.pred) : null, p = pred ? pFor(pred, bo).p : null, lv = isLive(m), w = winnerOf(m);
     const pp = p == null ? null : displayPercent([p, 1 - p], 0);
     const cur = lv ? m.maps.find(x => !x.w) || m.maps[m.maps.length - 1] : null;
-    const side = (t, i) => `<span class="mj-ns${w ? (t === w ? " won" : " lost") : ""}">${logo(t, "sm")}<b>${esc(shortName(t))}</b></span>`;
+    const side = (t, i) => `<span class="mj-ns${w ? (t === w ? " won" : " lost") : ""}">${mjLogo(t, "sm")}<b>${esc(mjName(t))}</b></span>`;
     const mid = lv || m.finished ? `<span class="mj-nsc">${m.w1}<i>-</i>${m.w2}</span>` : pp ? `<span class="mj-nvs"><span class="mj-pp"><b class="${p > .5 ? "fav" : ""}">${pp[0]}%</b> · <b class="${p < .5 ? "fav" : ""}">${pp[1]}%</b></span><span class="mj-vs">vs</span></span>` : `<span class="mj-nvs">vs</span>`;
     const st = m.stage.replace(/^Stage (\d+) Round \d.*/, "Stage $1");
     return `<li class="${lv ? "live" : ""}"><span class="mj-dt">${lv ? `<span class="mj-live">Live</span>` : esc(m.when ? clock(m.when) : "")}<small>${esc(st)} · Bo${bo}${cur ? ` · ${esc(cur.map || "")} ${cur.s1 ?? ""}-${cur.s2 ?? ""}` : ""}</small></span>
@@ -99,7 +99,7 @@ function mjTimeline(e, stages, cur) {
   });
   if (po.length) {
     const fin = finalOf(e), poStarted = po.some(m => m.finished || isLive(m));
-    items.push(["playoffs", "Playoffs", mjStageDates(e, "Playoffs", null), fin ? `${shortName(fin.w)} won` : "8 teams, single elimination", fin ? "Done" : poStarted ? "In play" : cur === "playoffs" ? "Next" : "To come"]);
+    items.push(["playoffs", "Playoffs", mjStageDates(e, "Playoffs", null), fin ? `${mjName(fin.w)} won` : "8 teams, single elimination", fin ? "Done" : poStarted ? "In play" : cur === "playoffs" ? "Next" : "To come"]);
   }
   return `<ol class="mj-tl">${items.map(([k, l, d, s, state]) => `<li class="${k === cur ? "on" : ""}${state === "Done" ? " done" : ""}"><a href="#major.${k}"><span class="mj-tls">${esc(state)}</span><b>${esc(l)}</b><span>${esc(d)}</span><small>${esc(s)}</small></a></li>`).join("")}</ol>`;
 }
@@ -146,7 +146,7 @@ function mjEvSim(e) {
   if (f === undefined) return undefined;
   return f && f.sim && f.sim.teams && typeof f.sim.teams === "object" ? f.sim : null;
 }
-const mjTLink = t => `<a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${logo(t, "sm")}<span>${esc(shortName(t))}</span></a>`;
+const mjTLink = t => `<a class="mj-tn" href="${T[t] ? `#t-${T[t].slug}` : "#major"}">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span></a>`;
 function mjProjected(e, n) {
   const es = mjEvSim(e), s = `s${n}`, a = `a${n}`;
   const rows = es ? Object.entries(es.teams).filter(([, x]) => (x[s] || 0) > 0).sort((p, q) => (q[1][s] - p[1][s]) || (q[1][a] - p[1][a])) : [];
@@ -227,7 +227,7 @@ function mjPickem(e, stages, cur, want) {
   // the slots: each pick with its hit chance; an empty place says what goes there
   const slots = sim.rules.slots.map(s => `<div class="mj-sl mj-sl-${s.k}"><h4>${esc(s.label)} <small>${picks[s.k].length}/${s.n}</small></h4><ul>${Array.from({ length: s.n }, (_, i) => {
     const t = picks[s.k][i];
-    return t ? `<li><button type="button" class="mj-pt" data-mjpick="${esc(t)}" data-mjslot="${s.k}" title="Remove ${esc(t)} from ${esc(s.label)}">${logo(t, "sm")}<span>${esc(shortName(t))}</span><b>${mjPct(mjHitP(sim, t, s))}</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>` : `<li class="mj-empty">Empty</li>`;
+    return t ? `<li><button type="button" class="mj-pt" data-mjpick="${esc(t)}" data-mjslot="${s.k}" title="Remove ${esc(t)} from ${esc(s.label)}">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span><b>${mjPct(mjHitP(sim, t, s))}</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>` : `<li class="mj-empty">Empty</li>`;
   }).join("")}</ul></div>`).join("");
   // the set: expected correct, the chance of the stage's Pick'Em point (need+), and the whole distribution
   const full = sc.total === sc.max;
@@ -255,7 +255,7 @@ function mjPickem(e, stages, cur, want) {
     };
     const open = MJ.open === t;
     return `<li class="${on ? "picked" : ""}${open ? " open" : ""}"><div class="mj-tr">
-      <button type="button" class="mj-tx" data-mjopen="${esc(t)}" aria-expanded="${open}">${logo(t, "sm")}<span>${esc(shortName(t))}</span>${r && (r.w || r.l) ? `<small>${mjRecTxt(r)}</small>` : ""}</button>
+      <button type="button" class="mj-tx" data-mjopen="${esc(t)}" aria-expanded="${open}">${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span>${r && (r.w || r.l) ? `<small>${mjRecTxt(r)}</small>` : ""}</button>
       <span class="mj-sbs">${sim.rules.slots.map(btn).join("")}</span></div>${open ? mjWhy(t, sim, st) : ""}</li>`;
   };
   return `<div class="mj-pk">
@@ -274,8 +274,8 @@ function mjWhy(t, sim, st) {
   // each round still to play (the file's rounds: {r: {team: {play, win, opp: [[team, share of runs]]}}}):
   // the chance it plays it, its likeliest opponents when it does, its chance to win that match
   const rs = Object.keys(sim.rounds).map(Number).sort((a, b) => a - b).map(r => [r, (sim.rounds[r] || {})[t]]).filter(([, x]) => x && x.play > 0);
-  const steps = rs.length ? `<ol class="mj-path">${rs.map(([r, x]) => `<li><span class="mj-pr">Round ${r}${x.play < .995 ? ` <small>${mjPct(x.play)}</small>` : ""}</span><span>${(x.opp || []).slice(0, 3).map(([o, q]) => `${esc(shortName(o))} <span class="dim">${mjPct(q / (x.play || 1))}</span>`).join(", ") || "-"}</span><b title="Chance to win that match">${mjPct(x.win)}</b></li>`).join("")}</ol><p class="mj-note">Each round still to play: the chance it gets there (when not certain), its likeliest opponents and its chance to win that match.</p>` : "";
-  const r = st.rec[t], played = r ? r.opp.map(o => `${esc(shortName(o))}`).join(", ") : "";
+  const steps = rs.length ? `<ol class="mj-path">${rs.map(([r, x]) => `<li><span class="mj-pr">Round ${r}${x.play < .995 ? ` <small>${mjPct(x.play)}</small>` : ""}</span><span>${(x.opp || []).slice(0, 3).map(([o, q]) => `${esc(mjName(o))} <span class="dim">${mjPct(q / (x.play || 1))}</span>`).join(", ") || "-"}</span><b title="Chance to win that match">${mjPct(x.win)}</b></li>`).join("")}</ol><p class="mj-note">Each round still to play: the chance it gets there (when not certain), its likeliest opponents and its chance to win that match.</p>` : "";
+  const r = st.rec[t], played = r ? r.opp.map(o => `${esc(mjName(o))}`).join(", ") : "";
   const lose = MJ_FINAL.slice(3).reduce((s, k) => s + (p[k] || 0), 0);
   const top = [...MJ_FINAL].sort((a, b) => (p[b] || 0) - (p[a] || 0))[0];
   const end = `${lose >= .5 ? `Out in ${mjPct(lose)} of runs` : `Through in ${mjPct(1 - lose)} of runs`}; the likeliest finish is ${top} (${mjPct(p[top] || 0)}).`;

@@ -396,13 +396,14 @@ REPORTS_MAX_LAG_DAYS = 1                # ...more than this many days behind the
 
 
 def reports_lag_days(data_dir=None):
-    """Days the evaluation reports trail the newest series in data/matches.json
+    """Days the evaluation reports trail the newest Bo3 series in data/matches.json
     (the larger of the two; None when a report or the data cannot be read)."""
     import json
     data_dir = data_dir or os.path.join(ROOT, "data")
     try:
         with open(os.path.join(data_dir, "matches.json"), encoding="utf-8") as f:
-            newest = date.fromisoformat(max(m["date"] for m in json.load(f)))
+            # the reports score Bo3 series only (backtest.select_eval), so the newest Bo3 is the bar
+            newest = date.fromisoformat(max(m["date"] for m in json.load(f) if m.get("best_of") == 3))
         lags = []
         for name, field in (("backtest_report.json", lambda r: r["data"]["test_range"][1]),
                             ("walkforward_report.json", lambda r: r["oof_range"][1])):

@@ -87,6 +87,9 @@
   .mj-ug .ho-fx:nth-child(n+3) { display: none; }
   .mj-shell .mj-pb > .ho-h { margin-top: 0; padding-left: 0; }
   .mj-shell .mj-ha { position: static; }
+  /* the stage note always has a line of its own under the buttons, whatever its length */
+  .mj-shell .mj-pb > .ho-h { flex-wrap: wrap; }
+  .mj-shell .mj-pb > .ho-h .mj-lead { flex: 1 0 100%; order: 2; margin-left: 0; }
 }
 @media (max-width: 600px) {
   .mj-ug.ho-cards { grid-template-columns: minmax(0, 1fr); }

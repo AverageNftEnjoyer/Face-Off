@@ -140,6 +140,7 @@
 .mj-lead a { color: var(--acc); }
 .mj-lead a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .mj-warn { color: var(--amber); }
+.mj-lead-ph { visibility: hidden; }   /* a stage with no note keeps the note's line, so switching stages never moves the page */
 .mj-sx { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 13.5rem)); justify-content: space-evenly; column-gap: clamp(1.1rem, 2.4vw, 3rem); padding: .2rem .4rem .3rem 0; }
 .mj-ln { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
 .mj-ln path { fill: none; stroke-width: 1.1; stroke-dasharray: 3 3; }

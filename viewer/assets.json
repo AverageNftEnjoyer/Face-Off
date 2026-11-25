@@ -102,10 +102,10 @@
      "joined": "2025-12-19"
     }
    ],
-   "icon": "100 Thieves lightmode.png",
-   "icon_dark": "100 Thieves darkmode.png",
-   "logo_path": "data/raw/media/teams/100-thieves-light.png",
-   "logo_dark_path": "data/raw/media/teams/100-thieves-dark.png"
+   "icon": "100 Thieves Roobet allmode.png",
+   "icon_dark": "100 Thieves Roobet allmode.png",
+   "logo_path": "data/raw/media/teams/100-thieves.png",
+   "logo_dark_path": "data/raw/media/teams/100-thieves.png"
   },
   "1w Team": {
    "page": "1w Team",

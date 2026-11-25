@@ -103,7 +103,7 @@ class TestReportFreshnessCheck(unittest.TestCase):
 
     def write(self, d, matches_to, bt_to, wf_to):
         import json
-        files = {"matches.json": [{"date": "2026-10-01"}, {"date": matches_to}],
+        files = {"matches.json": [{"date": "2026-10-01", "best_of": 3}, {"date": matches_to, "best_of": 3}],
                  "backtest_report.json": {"data": {"test_range": ["2025-11-01", bt_to]}},
                  "walkforward_report.json": {"oof_range": ["2024-11-02", wf_to]}}
         for name, obj in files.items():

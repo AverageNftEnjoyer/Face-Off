@@ -87,6 +87,19 @@ function mjCurrent(stages, e) {
    index. Each reader -> the file, null (not in the index, or it failed) or undefined (on its way). */
 const mjKey = k => k === "playoffs" ? k : k.replace(/^stage(\d)$/, "stage-$1");
 const mjIx = e => (((DATA.major || {}).e) || []).find(x => x.s === e.slug) || null;
+// Major-only display aliases (index "a", viewer/major_data.py DISPLAY_ALIASES): the name ("n"), logo ("lg") and
+// logo colour ("c") a team plays the followed Major under (GOSH for BC.Game at Singapore 2026). Display only:
+// every key, link, pick and lookup keeps the team's own name; every other view keeps its own name and logo.
+const mjAlias = t => { const e = mjEvent(), a = e && (mjIx(e) || {}).a; return (a && a[t]) || null; };
+const mjName = t => (mjAlias(t) || {}).n || shortName(t);          // the short name the Major shows
+const mjFull = t => (mjAlias(t) || {}).n || t;                     // tooltips and labels: the full name
+function mjLogo(t, cls = "") {
+  const a = mjAlias(t);
+  if (!a || !a.lg) return logo(t, cls);
+  return `<img class="logo ${cls}" src="${a.lg}" alt=""${/\b(xl|lg)\b/.test(cls) ? ` decoding="sync"` : ` loading="lazy"`}>`;
+}
+const mjColor = t => (mjAlias(t) || {}).c || (T[t]?.color || [])[0];
+const MJ_SHOW = { name: mjName, full: mjFull, logo: mjLogo, color: mjColor };   // shared cards (hoFxCard) shown in the Major
 // the stage files (a lazyStore, lazy-data.js); a file that did not come is kept in MJ.fail: gone with an older build,
 // the views say so once STALE.on
 const MJF = lazyStore({ done: (url, f, asked) => {

@@ -17,16 +17,16 @@ function mjbPoView(e) {
   const team = (x, t, o) => {
     if (!t) return `<span class="mj-pt2 ph">${MJ_Q}<span>To be decided</span></span>`;
     const st = x.win ? (x.win === t ? " won" : " lost") : "", sd = md.seedOf(t);
-    const body = `${logo(t, "sm")}<span>${esc(shortName(t))}</span>${sd ? `<small>${sd}</small>` : ""}`;
-    return `<span class="mj-pt2${st}" title="${esc(t)}">${body}</span>`;
+    const body = `${mjLogo(t, "sm")}<span>${esc(mjName(t))}</span>${sd ? `<small>${sd}</small>` : ""}`;
+    return `<span class="mj-pt2${st}" title="${esc(mjFull(t))}">${body}</span>`;
   };
   const to = (c, i) => c === "q" ? `s${i >> 1}` : c === "s" ? "f0" : "ch";
   const col = R => `<div class="mj-poc"><h4>${esc(R.name === "Grand final" ? "Grand final" : R.name + "s")} <small>Bo${R.list[0].bo}</small></h4><div class="mj-pcg">${R.list.map(x => {
     const real = x.fx && x.fx.m, sc = x.lock && real ? `<span class="mj-psc">${real.t1 === x.a ? `${real.w1}-${real.w2}` : `${real.w2}-${real.w1}`}</span>` : "";
-    return `<div class="mj-pm${x.lock ? " real" : ""}${sel === x.key ? " sel" : ""}" data-mjid="${x.c}${x.i}" data-mjto="${to(x.c, x.i)}," data-mjx="${esc(x.key)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(`Review ${x.a || "To be decided"} versus ${x.b || "To be decided"}${x.lock ? ", played result" : ", then choose the winner"}`)}">${team(x, x.a, x.b)}${team(x, x.b, x.a)}${sc}</div>`;
+    return `<div class="mj-pm${x.lock ? " real" : ""}${sel === x.key ? " sel" : ""}" data-mjid="${x.c}${x.i}" data-mjto="${to(x.c, x.i)}," data-mjx="${esc(x.key)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(`Review ${x.a ? mjFull(x.a) : "To be decided"} versus ${x.b ? mjFull(x.b) : "To be decided"}${x.lock ? ", played result" : ", then choose the winner"}`)}">${team(x, x.a, x.b)}${team(x, x.b, x.a)}${sc}</div>`;
   }).join("")}</div></div>`;
   const ch = md.champ;
-  const champ = `<div class="mj-poc mj-pch"><h4>Champion</h4><div class="mj-pcg"><div class="mj-pcb" data-mjid="ch">${ch ? `${logo(ch, "lg")}<b>${esc(shortName(ch))}</b>` : `${MJ_Q}<span class="dim">To be decided</span>`}</div></div></div>`;
+  const champ = `<div class="mj-poc mj-pch"><h4>Champion</h4><div class="mj-pcg"><div class="mj-pcb" data-mjid="ch">${ch ? `${mjLogo(ch, "lg")}<b>${esc(mjName(ch))}</b>` : `${MJ_Q}<span class="dim">To be decided</span>`}</div></div></div>`;
   const acts = `<span class="mj-ha"><button type="button" class="mj-btn" data-mjact="seed" data-mjr="all"${md.qf ? "" : " disabled"}>Higher seeds</button><button type="button" class="mj-btn" data-mjact="rand" data-mjr="all"${md.qf ? "" : " disabled"}>${MJ_SHUF}Shuffle all</button><button type="button" class="mj-btn" data-mjact="reset" data-mjr="all"${any ? "" : " disabled"}>Reset</button></span>`;
   const ctl = c => `<div class="mj-cc" role="group"><button type="button" class="mj-btn" data-mjact="reset" data-mjr="${c}"${any ? "" : " disabled"}>Reset</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="rand" data-mjr="${c}"${open(c) ? "" : " disabled"} aria-label="Shuffle, weighted by the model">${MJ_SHUF}</button><i aria-hidden="true">|</i><button type="button" class="mj-btn" data-mjact="seed" data-mjr="${c}"${open(c) ? "" : " disabled"}>Higher seed</button></div>`;
   const cols = md.rounds.map(R => `<div class="mj-c on">${ctl(R.c)}${col(R)}</div>`).join("") + `<div class="mj-c on"><div class="mj-cc"></div>${champ}</div>`;
@@ -159,10 +159,10 @@ function mjWatchCard(list) {
   if (!list || !list.rows || !list.rows.length) return "";
   const rows = list.rows.filter(w => w && w.t && T[w.t]).map(w => {
     const tt = T[w.t], meta = [tt.rank ? `#${tt.rank}` : "", tt.elo ? `${tt.elo} Elo` : ""].filter(Boolean).join(" · ");
-    const inner = `${logo(w.t, "sm")}<span><b>${esc(shortName(w.t))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span><span><b>${mjPct(w.p)}</b></span>`;
+    const inner = `${mjLogo(w.t, "sm")}<span><b>${esc(mjName(w.t))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span><span><b>${mjPct(w.p)}</b></span>`;
     const slug = teamSlug(w.t);
     return slug
-      ? `<a class="mj-watch" href="#t-${slug}" aria-label="${esc(`${shortName(w.t)} team page`)}">${inner}</a>`
+      ? `<a class="mj-watch" href="#t-${slug}" aria-label="${esc(`${mjName(w.t)} team page`)}">${inner}</a>`
       : `<div class="mj-watch">${inner}</div>`;
   }).join("");
   return rows ? `<section class="mj-yw"><h3>Teams to watch <small>${esc(list.label)}</small></h3><div class="mj-ywlist">${rows}</div></section>` : "";
@@ -191,7 +191,7 @@ function mjSlotGroup(sl, teams) {
   const adv = sl.k === "adv" || sl.label === "Advances";
   const lab = adv ? "Advance" : sl.label;
   const cells = Array.from({ length: sl.n }, (_, i) => teams[i] || "");
-  const body = cells.map(t => t ? `<a class="mj-ypi" href="#t-${esc(teamSlug(t))}" title="${esc(t)}" aria-label="${esc(t)} team profile">${logo(t, "sm")}</a>` : `<span class="mj-ypi dim">Open</span>`).join("");
+  const body = cells.map(t => t ? `<a class="mj-ypi" href="#t-${esc(teamSlug(t))}" title="${esc(mjFull(t))}" aria-label="${esc(mjFull(t))} team profile">${mjLogo(t, "sm")}</a>` : `<span class="mj-ypi dim">Open</span>`).join("");
   return `<div class="mj-ypg"><span class="mj-ypl">${esc(lab)}</span><div class="mj-ypv mj-logos${adv ? " mj-advance-slots" : ""}">${body}</div></div>`;
 }
 function mjYours(e, sub) {
@@ -202,7 +202,7 @@ function mjYours(e, sub) {
   if (k === "playoffs") {
     const md = MJ.mdl[`${e.slug}|playoffs`];
     if (!md) return `<aside class="mj-yours">${head}<p class="mj-ynote">${mjbPo(e) === undefined ? "Loading the bracket…" : "The quarterfinals appear once Stage 3 has a final standing."}</p></aside>`;
-    const line = (label, teams) => `<div class="mj-ypg"><span class="mj-ypl">${esc(label)}</span><div class="mj-ypv${teams.length > 1 ? " mj-logos" : ""}">${teams.length ? teams.map(t => `<span class="mj-ypi"${teams.length > 1 ? ` title="${esc(t)}"` : ""}>${logo(t, "sm")}${teams.length > 1 ? "" : `<b>${esc(shortName(t))}</b>`}</span>`).join("") : `<span class="mj-ypi dim">Open</span>`}</div></div>`;
+    const line = (label, teams) => `<div class="mj-ypg"><span class="mj-ypl">${esc(label)}</span><div class="mj-ypv${teams.length > 1 ? " mj-logos" : ""}">${teams.length ? teams.map(t => `<span class="mj-ypi"${teams.length > 1 ? ` title="${esc(mjFull(t))}"` : ""}>${mjLogo(t, "sm")}${teams.length > 1 ? "" : `<b>${esc(mjName(t))}</b>`}</span>`).join("") : `<span class="mj-ypi dim">Open</span>`}</div></div>`;
     const wins = R => (R ? R.list.map(x => x.win).filter(Boolean) : []);
     const q = md.rounds.find(R => R.c === "q"), s = md.rounds.find(R => R.c === "s");
     const ps = md.pf && md.pf.sim && Array.isArray(md.pf.sim.teams) ? md.pf.sim.teams.find(t => t.team === md.champ) : null;
@@ -223,7 +223,7 @@ function mjUpcoming(e) {
     .sort((a, b) => ((a.day || "9999") + (a.when || "")).localeCompare((b.day || "9999") + (b.when || ""))).slice(0, 8);
   const bos = [...new Set(next.map(m => [1, 3, 5].includes(m.bo) ? m.bo : 0).filter(Boolean))];
   const tag = bos.length === 1 ? ` — Bo${bos[0]}` : "";
-  return `<section class="mj-up"><header class="mj-uh"><h2><i class="mj-slash" aria-hidden="true"></i>Upcoming matches${tag ? `<span>${esc(tag)}</span>` : ""}</h2><a href="#matches">Full schedule →</a></header>${next.length ? `<div class="ho-cards mj-ug">${next.map(m => hoFxCard(m)).join("")}</div>` : `<p class="empty">No matches coming up.</p>`}</section>`;
+  return `<section class="mj-up"><header class="mj-uh"><h2><i class="mj-slash" aria-hidden="true"></i>Upcoming matches${tag ? `<span>${esc(tag)}</span>` : ""}</h2><a href="#matches">Full schedule →</a></header>${next.length ? `<div class="ho-cards mj-ug">${next.map(m => hoFxCard(m, false, MJ_SHOW)).join("")}</div>` : `<p class="empty">No matches coming up.</p>`}</section>`;
 }
 function viewMajor(rest) {
   const e = mjEvent();

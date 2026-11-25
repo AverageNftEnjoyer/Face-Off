@@ -60,6 +60,9 @@ ICON_OVERRIDES = {
     "Luminosity Gaming": "Luminosity Gaming 2018 allmode.png",
     "BC.Game Esports": "BC.Game Esports nov 2025 allmode.png",
     "Nemiga Gaming": "Nemiga Gaming 2020logo.png",
+    # the CS2 team plays as "100 Thieves Roobet" (Liquipedia); its own mark, not the 100T template icon
+    # (Jack, 2026-11-17: "their new logo"), one file for both themes
+    "100 Thieves": "100 Thieves Roobet allmode.png",
 }
 # Hand-picked logos (data/team_logos.json: team -> file in data/raw/media/teams/ +
 # where it came from) replace whatever Liquipedia gives that team, in both themes:
