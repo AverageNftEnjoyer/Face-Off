@@ -20,8 +20,8 @@ Neon and Polymarket's Gamma) through the code that now decides the posts, and fa
   * the plays grader grades only a confirmed result (ledger/plays_record.settle).
 
 --db (Neon, read only): every alert of the last --days days: its logged price against its own rated moment (ask +
-fee) and the books stored around it; every results post against our own data (a wrong one is reported, with
-whether its correction went out). Exit 1 on a mismatch.
+fee) and the books stored around it; every results post and play grade (rule "playresult") against our own data (a
+wrong one is reported, with whether its correction went out). Exit 1 on a mismatch.
 
 USAGE (repo root):
   python checks/engine_posts.py                 the offline replay (no network)
@@ -177,7 +177,7 @@ def replay(fx):
                      "points": logged[5], "ev": .1, "limit_now": .17, "stake": 0}}
     snap = {"start": "2026-11-11T06:30:00Z", "sit": {"label": "Map 2"}, "mid": "blast-rivals-fall-2026-3"}
     text = LA.message(play, snap, _dt(obs))
-    ok("FUT Esports at 15.6¢ (best ask 15.0¢ + 0.6¢ fee)" in text, f"FUT alert reads {text.splitlines()[0]!r}")
+    ok("FUT Esports to beat Team Spirit · 15.6¢" in text, f"FUT alert reads {text.splitlines()[0]!r}")
 
     # the plays grader: one source alone grades nothing
     mk = {"team_a": "Team Spirit", "team_b": "FUT Esports", "start": "2026-11-11T06:30:00+00:00"}
@@ -193,8 +193,20 @@ def audit(days):
     got = queries.posts_audit_inputs(days)["alerts"]
     bad, notes = [], []
     corrected = {(a["match_key"]) for a in got if a["rule"] == LA.CORRECTION}
+    play_fixed = {(a["match_key"], a["side"]) for a in got if a["rule"] == LA.PLAY_CORRECTION}
     for a in got:
         tag = f"{a['alert_at']:%Y-%m-%d %H:%M} {a['match_key']} {a['side']} {a['rule']}"
+        if a["rule"] in (LA.PLAY_RESULT, LA.PLAY_CORRECTION):   # a play's grade: HIT iff our data's winner is its side
+            team = a["team_a"] if a["side"] == "a" else a["team_b"]
+            said = "HIT" if a["gap"] + a["market_price"] > .5 else "MISS"
+            ours = queries.our_series_result(a["team_a"], a["team_b"], a["start"]) if a["start"] else None
+            if not ours:
+                notes.append(f"{tag}: {said} on {team} - not in our data yet")
+            elif (ours["winner"] == team) != (said == "HIT"):
+                fixed = a["rule"] == LA.PLAY_RESULT and (a["match_key"], a["side"]) in play_fixed
+                (notes if fixed else bad).append(f"{tag}: posted {said} on {team}, our data has {ours['winner']}"
+                                                 + (" (corrected)" if fixed else " (NOT corrected)"))
+            continue
         if a["rule"] in ("result", LA.CORRECTION):
             team = a["team_a"] if a["side"] == "a" else a["team_b"]
             ours = queries.our_series_result(a["team_a"], a["team_b"], a["start"]) if a["start"] else None

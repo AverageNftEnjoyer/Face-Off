@@ -341,6 +341,25 @@ def result_posts(match_key, conn=None):
         return [tuple(r) for r in cur.fetchall()]
 
 
+PLAY_POST_KEYS = ("alert_at", "market_kind", "side", "model_prob", "market_price", "gap", "rule", "rating")
+
+
+def play_posts(match_key, conn=None):
+    """Every edge_alerts row of one match, oldest first, each with the rating of its own rated moment (ev_moments
+    'alert_<rule>_<side>'; None for results posts and grades): what engine/live_alerts.py play_grades reads to grade the
+    match's plays once its result is posted. -> [{PLAY_POST_KEYS}]. Growth: per alert of one match (a handful); index
+    edge_alerts_match, then one ev_moments key probe a row.
+
+    SQL: SELECT a.<cols>, e.rating FROM edge_alerts a LEFT JOIN LATERAL (SELECT rating FROM ev_moments WHERE match_key =
+    a.match_key AND moment = 'alert_' || a.rule || '_' || a.side AND side = a.side LIMIT 1) e ON TRUE WHERE a.match_key = k."""
+    with _session(conn) as c, c.cursor() as cur:
+        cur.execute("SELECT a.alert_at, a.market_kind, a.side, a.model_prob, a.market_price, a.gap, a.rule, e.rating "
+                    "FROM edge_alerts a LEFT JOIN LATERAL (SELECT x.rating FROM ev_moments x WHERE x.match_key = a.match_key "
+                    "AND x.moment = 'alert_' || a.rule || '_' || a.side AND x.side = a.side LIMIT 1) e ON TRUE "
+                    "WHERE a.match_key = %s ORDER BY a.alert_at, a.alert_id", (match_key,))
+        return [dict(zip(PLAY_POST_KEYS, r)) for r in cur.fetchall()]
+
+
 def posts_audit_inputs(days=30, conn=None):
     """What checks/engine_posts.py --db compares (read only): every edge_alerts row of the last `days` days with its
     market's teams, start and fee schedule, the alert's own ev_moments row (moment 'alert_<situation>_<side>'), and the
@@ -349,12 +368,12 @@ def posts_audit_inputs(days=30, conn=None):
     an index (edge_alerts by time, ev_moments and market_prices by key)."""
     out = []
     with _session(conn) as c, c.cursor() as cur:
-        cur.execute("SELECT a.alert_at, a.match_key, a.market_kind, a.side, a.model_prob, a.market_price, a.rule, m.team_a, "
-                    "m.team_b, COALESCE(m.pm_start, m.match_start), m.fee_schedule FROM edge_alerts a LEFT JOIN market_map m "
+        cur.execute("SELECT a.alert_at, a.match_key, a.market_kind, a.side, a.model_prob, a.market_price, a.gap, a.rule, "
+                    "m.team_a, m.team_b, COALESCE(m.pm_start, m.match_start), m.fee_schedule FROM edge_alerts a LEFT JOIN market_map m "
                     "ON m.match_key = a.match_key AND m.market_kind = a.market_kind "
                     "WHERE a.alert_at > now() - make_interval(days => %s) ORDER BY a.alert_at, a.alert_id", (days,))
-        keys = ("alert_at", "match_key", "market_kind", "side", "model_prob", "market_price", "rule", "team_a", "team_b",
-                "start", "fee_schedule")
+        keys = ("alert_at", "match_key", "market_kind", "side", "model_prob", "market_price", "gap", "rule", "team_a",
+                "team_b", "start", "fee_schedule")
         rows = [dict(zip(keys, r)) for r in cur.fetchall()]
         for a in rows:
             sit = a["rule"].split(":", 1)[1] if a["rule"].startswith("upgrade:") else a["rule"]

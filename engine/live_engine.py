@@ -22,7 +22,7 @@ tab, kept fresh by this one process. It:
   6. results posts, in the database cycle when a webhook is set (results_pass): a match's result as soon as Polymarket
      has settled it (held while our own result, Neon series / maps, names the other winner), then one correction if
      our result, once in, names the other winner (engine/live_alerts.py settled_result, check_post;
-     docs/live-edge/g-market-tab.md).
+     docs/live-edge/g-market-tab.md); right after each, one graded post per play on the match (play_grades).
 
 WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdlib has no
 websocket client, and a hand-written RFC 6455 client would need a raw TLS socket outside
@@ -91,6 +91,7 @@ import live_alerts  # noqa: E402
 import live_ev  # noqa: E402
 import live_http  # noqa: E402
 import live_state as LS  # noqa: E402
+import market_queries as MQ  # noqa: E402
 import pgconn  # noqa: E402
 import polymarket as PM  # noqa: E402
 import queries  # noqa: E402
@@ -355,7 +356,8 @@ class Engine:
                         continue
                     row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(play, snap)
                 else:
-                    row, text = live_alerts.row(play, snap, now), live_alerts.message(play, snap, now)
+                    call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the published call's reasons, if any
+                    row, text = live_alerts.row(play, snap, now), live_alerts.message(play, snap, now, call)
                     self.entry_rating[pk] = play["rate"]["rating"]
                 row["rules_version"] = live_ev.rules_version(getattr(self.state, "table", None))
                 queries.edge_alert_insert(row)   # logged first: at most one post
@@ -393,7 +395,9 @@ class Engine:
         """One post per match as soon as Polymarket has settled its series market (live_alerts.settled_result; held
         only while our match data, when already in, names the other winner). A posted match is then checked against
         our match data until it is in (live_alerts.check_post): the other winner gets one correction (rule
-        "correction"). Up to RESULT_HOLD_H after the start. Logged in edge_alerts first, like the alerts.
+        "correction"). Right after either, each play on the match gets its graded post (rule "playresult"; after a
+        correction, "playcorrection" for a grade that named the other result), counted in the same hourly cap. Up to
+        RESULT_HOLD_H after the start. Logged in edge_alerts first, like the alerts.
         Requests: one Gamma /markets read per 100 markets of the matches not posted yet, per cycle."""
         if self.raised is None:
             self.raised = queries.edge_alerts_raised(conn=conn)
@@ -444,6 +448,12 @@ class Engine:
                 call = live_alerts.call_from_post(queries.result_posts(k, conn=conn), c)
                 conn.commit()
             r["call_known"] = call is not None or (self.state.started is not None and self.state.started <= LS._aware(c["start"]))
+            # the plays on this match, graded by the same winner, post right after it (live_alerts.play_grades): room
+            # for all of them under the hourly cap, or the match waits for the next cycle
+            grades = live_alerts.play_grades(MQ.play_posts(k, conn=conn), got["side"])
+            conn.commit()
+            if len(self.result_times) + 1 + len(grades) > live_alerts.RESULTS_PER_HOUR:
+                return
             if sides:
                 rule = live_alerts.CORRECTION
                 text, hit = live_alerts.correction_message(r, call, sorted(sides)[0])
@@ -458,6 +468,15 @@ class Engine:
             self.result_times.append(time.time())
             ok = live_alerts.send(self.alert_hook, text)
             log(f"{rule} {k} {got['side']} hit={hit}: {'posted' if ok else 'NOT posted'}")
+            for p, prule, phit in grades:
+                ptext = (live_alerts.play_result_message if prule == live_alerts.PLAY_RESULT
+                         else live_alerts.play_correction_message)(p, r, phit)
+                queries.edge_alert_insert(live_alerts.play_result_row(p, r, phit, now, prule), conn)   # logged first
+                conn.commit()
+                self.raised.add((k, p["side"], prule))
+                self.result_times.append(time.time())
+                ok = live_alerts.send(self.alert_hook, ptext)
+                log(f"{prule} {k} {p['side']} hit={phit}: {'posted' if ok else 'NOT posted'}")
 
     def rate_pass(self, now):
         """One pass: the calls when due, the alerts when a webhook is set, the ev_moments rows. One failing never stops the others."""

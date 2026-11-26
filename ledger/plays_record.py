@@ -8,7 +8,8 @@ every match's ratings at fixed moments to ev_moments, posted or not. Nothing gra
 
   * a play is ONE per (match, market, side) (owner, 2026-11-09): the first alert is the entry (its time and its
     price); a later alert on the same market and side (amber -> green, a second situation, an "upgrade" note) is an
-    annotation on that play, never a second play. Results posts (rule "result") are not plays.
+    annotation on that play, never a second play. Results posts (rule "result" / "correction") and the engine's
+    Discord grade of a play (rule "playresult" / "playcorrection") are not plays; this module grades on its own.
   * the price taken is edge_alerts.market_price: the ask after Polymarket's taker fee (live_alerts.row: the rating's
     `net`; the paused 2026-11-03 rules logged the same ask_net). Per $1 staked at that price a win returns
     1 / price - 1 and a loss -1; outcome minus price is (1 won, 0 lost) - price.
@@ -51,7 +52,8 @@ import paths  # noqa: E402  (puts every code folder on sys.path)
 import ledger_contract as LC  # noqa: E402
 
 SCHEMA = 1
-NOT_PLAYS = {"result", "correction"}      # the engine's results posts and their corrections (live_alerts.result_row)
+# the engine's results posts, their corrections (live_alerts.result_row) and its play grades (play_result_row)
+NOT_PLAYS = {"result", "correction", "playresult", "playcorrection"}
 UPGRADE = "upgrade"                       # rule prefix of an "upgraded to green" note (live_alerts.upgrade_row)
 LEGACY_RULES = {"model", "A", "B"}        # the 2026-11-03 rules, paused 2026-11-04 (ev-program-2026-11-04.md)
 LEGACY_VERSION = "2026-11-03"

@@ -1,5 +1,5 @@
 .ho-ov2 .ho-veto { grid-template-rows: auto auto; }
-.ho-ov2 .ho-maps { align-items: start; }
+.ho-ov2 .ho-maps { align-items: stretch; }
 .ho-ov2 .ho-map { grid-template-rows: 5.8rem auto; }
 @media (min-width: 1101px) {
   .ho > .ho-tabs { border-radius: 8px 8px 0 0; }

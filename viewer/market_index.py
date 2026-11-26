@@ -12,7 +12,8 @@ name below for one release.
   * market_index(events, rows, origin): DATA.mkt, which page matches have a mapped
     Polymarket market (identity only, never a price or a token).
   * market_calls(events, index): mkt-calls.json, each mapped match's published
-    chance and range (engine/live_alerts.py reads it); predicted_score.
+    chance and range (engine/live_alerts.py reads it); predicted_score; call_reasons
+    (each team's short plain reasons, for the engine's Discord play post).
 
 Stdlib only (psycopg only through db/pgconn.py, imported lazily).
 """
@@ -98,8 +99,9 @@ def market_calls(events, index):
     """mkt-calls.json: each mapped match's published chance and likely range, the model's input to the live engine's
     pre-match estimate (engine/live_ev.py, read by engine/live_engine.py), the same numbers the page shows, for its own
     format. {"v": 1, "calls": {match_key:
-    {"a", "b", "p", "lo", "hi", "score", "event"}}}, for team a; score is the page's predicted series score for the
-    pick (winner's maps first) and event its tournament, both for the engine's results post. No price. Growth: per upcoming mapped match, ~100 bytes each, bounded
+    {"a", "b", "p", "lo", "hi", "score", "event", "why"}}}, for team a; score is the page's predicted series score for the
+    pick (winner's maps first) and event its tournament, both for the engine's results post; why each team's short
+    reasons (call_reasons) for the engine's play post. No price. Growth: per upcoming mapped match, ~350 bytes each, bounded
     by market_map's 14-day horizon, never by history."""
     keyed = LC.bundle_match_keys(events)
     by_key = {k: m for k, _e, m in keyed}
@@ -116,5 +118,61 @@ def market_calls(events, index):
             continue
         p, band = (c["p"], c["b"]) if i is None else (c["pf"][i], c["bf"][i])
         calls[ent["k"]] = {"a": m["t1"], "b": m["t2"], "p": p, "lo": band[0], "hi": band[1],
-                           "score": predicted_score(c, bo, p), "event": _e.get("name") if (_e := by_ev.get(ent["k"])) else None}
+                           "score": predicted_score(c, bo, p), "event": _e.get("name") if (_e := by_ev.get(ent["k"])) else None,
+                           "why": call_reasons(c, m["t1"], m["t2"], bo)}
     return {"v": 1, "calls": calls}
+
+
+ROSTER_WORDS = ("", "play with a stand-in", "are missing their IGL", "play with a stand-in for their IGL")  # widgets ROSTER_TXT
+MAX_REASONS = 2
+
+
+def call_reasons(c, a, b, bo):
+    """mkt-calls.json "why": up to MAX_REASONS short plain facts in each team's favour, [[for a], [for b]], for the
+    engine's Discord play post (engine/live_alerts.py message). Each one is a fact the page already shows for this
+    call (the "What moves the number" evidence `fx`, model/publish.evidence, and the BO3 veto maps `v` / `vp`), never
+    free text, never a price. A side with nothing in its favour gets []. Growth: per mapped match, at most 4 strings of
+    ~60 bytes (~250 bytes), bounded like the call itself by market_map's 14-day horizon."""
+    x = c.get("fx")
+    if not isinstance(x, list) or len(x) < 17:
+        return [[], []]
+    out = []
+    for me, them, i in ((a, b, 0), (b, a, 1)):
+        got = []
+        rc = (x[16] % 4) if i == 0 else (x[16] // 4)            # the other team's roster code
+        if rc:
+            got.append(f"{them} {ROSTER_WORDS[rc]}")
+        w5, l5, ow5, ol5 = (x[7], x[8], x[9], x[10]) if i == 0 else (x[9], x[10], x[7], x[8])
+        if w5 >= 3 and w5 > ow5 and w5 + l5 >= 4:
+            got.append(f"won {w5} of their last {w5 + l5} series ({them}: {ow5} of {ow5 + ol5})")
+        w30, l30, exp = (x[1], x[2], x[3]) if i == 0 else (x[4], x[5], x[6])
+        if w30 + l30 >= 3 and w30 * 10 - exp >= 10:
+            got.append(f"{w30}-{l30} in the last 30 days, better than their rating expected")
+        hw, hl = (x[11], x[12]) if i == 0 else (x[12], x[11])
+        if hw > hl:
+            got.append(f"lead the head-to-head {hw}-{hl} over the past year")
+        best = _best_map(c, i) if bo == 3 else None
+        if best:
+            got.append(f"favoured on {best[0]} ({best[1] * 100:.0f}%), {best[2]}")
+        gap = x[0] if i == 0 else -x[0]
+        if gap >= 25:
+            got.append("rated the stronger team")
+        out.append(got[:MAX_REASONS])
+    return out
+
+
+def _best_map(c, i):
+    """The BO3 veto map where team i (0 = a) is most favoured, at 52% or more: (map, chance, "their pick" / "the
+    opponent's pick" / "the likely decider"), else None. The veto `v` and its map chances `vp` (team a) are the page's."""
+    played = [s for s in c.get("v") or [] if s[:1] == "D" or s[1:2] == "+"]
+    vp = c.get("vp") or []
+    if len(played) != len(vp):
+        return None
+    mine = "AB"[i]
+    best = None
+    for s, q in zip(played, vp):
+        p = q if i == 0 else 1 - q
+        if p >= .52 and (best is None or p > best[1]):
+            who = "the likely decider" if s[0] == "D" else "their pick" if s[0] == mine else "the other team's pick"
+            best = (s[1:] if s[0] == "D" else s[2:], p, who)
+    return best

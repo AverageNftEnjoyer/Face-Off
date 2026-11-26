@@ -99,12 +99,30 @@ result once it is in (`live_alerts.check_post`):
   already in and names the other winner, holds the post (logged, retried each cycle).
 - Map score: from Polymarket's settled map markets, read from map 1 up to the first one not settled (a map 3 market
   still open never holds a 2-0), else from our maps; when both give a score and they differ, no score.
-- The post's last line says which: "Confirmed by Polymarket's settlement and our match data." or "From Polymarket's
-  settlement; checked against our match data when it is in."
 - Once our result is in: the same winner closes the match; the other winner gets one `⚠️ CORRECTION` naming our
   data's winner and score (`edge_alerts` rule `correction`). Checked each database cycle up to 48 h after the start.
+- **Short text (owner, 2026-11-26)**: no source line, the call on one short line, the two prices alone (no line when
+  the price failed its checks):
 
-The rule below (2026-11-11) held every post until both sources agreed; it is kept for the record.
+      ✅ HIT | PGL Major Singapore 2026: PARIVISION 1-0 FaZe Clan
+      Called PARIVISION 1-0 (58%) · exact score
+      PARIVISION 61.5¢, FaZe Clan 38.5¢
+      <https://faceoffcs.com/#m-...>
+
+- **Play grades (owner, 2026-11-26)**: right after a match's results post, each Green / Monitor play posted on that
+  match gets its own short post, graded by the same series winner (`live_alerts.play_grades`), with no call text:
+
+      ✅ HIT | Green: Chinggis Warriors at 18.7¢ vs BC.Game Esports
+      Chinggis Warriors won 2-1.
+      <https://faceoffcs.com/#m-...>
+
+  Logged first in `edge_alerts` (rule `playresult`: the play's side, estimate and price, gap won minus price), once
+  per play ever, inside the same 30-an-hour cap (a match waits a cycle when its result and grades do not all fit) and
+  `FACEOFF_ALERT_RESULTS=off`. When the match's result is corrected, a grade that named the other result gets one
+  `⚠️ CORRECTION` (rule `playcorrection`). Neither is a play (`live_alerts.NOT_PLAYS`, `plays_record.NOT_PLAYS`).
+
+The rule below (2026-11-11) held every post until both sources agreed; it is kept for the record (its example is the
+text of the time; the short text above replaced it on 2026-11-26).
 
 When a mapped match's result is **confirmed by two sources**, the engine posts it to the same Discord channel
 (`live_alerts.confirm_result`, `live_alerts.result_message`, `live_engine.results_pass` in the database cycle):
@@ -137,7 +155,7 @@ post said "MOUZ 2-0". The same rule had posted Vitality vs Falcons 17 minutes be
   Each side's last book the engine stored (`market_prices` source `book`) within 15 min before it; each side's mid
   (bid + ask) / 2; the two mids sum to 1 within 2 points; normalised (a = mid_a / (mid_a + mid_b), b = 1 - a); and
   within 3 points of Polymarket's chart (`history`) for side a when it has a point in the same window. Any check failing:
-  "No checked Polymarket price before the start." instead of a number.
+  no price line (until 2026-11-26: "No checked Polymarket price before the start.").
 - **Corrections**: when a later confirmed result names the other winner than an earlier `result` post (the pre-2026-11-11
   rule), one `⚠️ CORRECTION` post names the earlier claim, the confirmed result and the call's real HIT / MISS (`edge_alerts`
   rule `correction`). A post whose winner was right but whose score was wrong cannot be detected (old rows hold no score).
@@ -152,14 +170,39 @@ every 15 s, from memory, reading the snapshot's own rating:
 
 - **Posts** green, and amber at **+2 points or more after costs** on the central estimate. Old rules (model +5%, case B, past returns) are gone.
 - **The price must be real**: not stale, a spread of 3 cents or less, $500 offered within 2 cents; before the start, within 3 h of it.
-- **The price posted** is the best ask of the side you would buy plus Polymarket's taker fee (the rating's `net`), shown as
-  "at 15.6¢ (best ask 15.0¢ + 0.6¢ fee)" since 2026-11-11, so it reads higher than Polymarket's chart (a mid or last trade).
+- **The price posted** is the best ask of the side you would buy plus Polymarket's taker fee (the rating's `net`), so it
+  reads higher than Polymarket's chart (a mid or last trade); since 2026-11-26 the ask and the fee are no longer shown apart.
   `edge_alerts.market_price` and the alert's own `ev_moments` row record the same book; `checks/engine_posts.py --db`
   compares them with the stored books around the post.
 - **One post per match, team and situation, ever**: a rating that flips and flips back does not post again. 12 an hour at most. Logged in
   `edge_alerts` first, so a restart never repeats one (`rule` is the situation).
-- **Copy** leads with points and range, EV second; a circle and the colour word only on green or amber; "at this moment", limits untested,
-  not proven, do your own research, 18+. Never bet, lock, pick, guaranteed or wager.
+- **Copy** (plain words since 2026-11-26, Jack: "a human-to-understand quick prompt of why it's a good buy"): four short lines, a circle
+  and the colour word only on green or amber (Green / Monitor), never bet, lock, pick, trade, guaranteed or wager:
+  1. the colour, the team, "to beat" the opponent, the price;
+  2. **Why**: our estimate against the price ("we give them 25% to win, the market only 18.7%"); in play the situation first, named
+     for its team (`_situation`, from the engine's own situation key and label); before the start up to two facts in the team's favour
+     from the published call (`mkt-calls.json` `why`, `market_index.call_reasons`: the opponent's stand-in or missing IGL, last-5 form,
+     30-day results above the rating's expectation, a head-to-head lead, a BO3 veto map where they are favoured, the stronger rating),
+     else the model's own pre-match chance when it is above the price;
+  3. **Decision**: the limit price (`limit_now`, "right now"), worded apart: Green "clear value up to X. Above that, skip."; Monitor
+     "worth watching, a small edge that could still be wrong. Value only up to X right now; above that, skip.";
+  4. the start, "Unproven, do your own research · 18+" and the link. The range, EV, points, spread and depth and the stake guide are
+     not in the post (the Market tab still shows them).
+
+  ```
+  🟡 Monitor · Chinggis Warriors to beat BC.Game Esports · 18.7¢
+  Why: we give them 25% to win, the market only 18.7%. Won 4 of their last 5 series (BC.Game Esports: 2 of 5).
+  Decision: worth watching, a small edge that could still be wrong. Value only up to 24.9¢ right now; above that, skip.
+  Starts in 2h 59m · Unproven, do your own research · 18+ · <https://faceoffcs.com/#m-...>
+
+  🟢 Green · FURIA to beat Team Liquid · 81.6¢
+  Why: FURIA won map 1 as the underdog. We give them 85% to win from here, the market only 81.6%.
+  Decision: clear value up to 83.8¢ right now. Above that, skip.
+  In play · Unproven, do your own research · 18+ · <https://faceoffcs.com/#m-...>
+  ```
+
+  The amber-then-green note reads "🟢 Now Green · <team> to beat <opponent> · <price>", "Same play as posted earlier, now clear
+  value: ..." with its limit, then the tag and the link.
 
 Settings: `FACEOFF_ALERT_RULES` (default `green,amber`; `none` posts nothing), `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`. The published calls
 (`mkt-calls.json`) feed the pre-match estimate and are read every 10 minutes **whether or not a webhook is set**; no call means no model

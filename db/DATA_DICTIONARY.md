@@ -547,7 +547,10 @@ costs; `result`: a results post (side the winner, `model_prob` the published cha
 price before the start, 0.5 when unknown; since 2026-11-11 written only once Polymarket's settlement and our own result
 agree); `correction`: the one correction of an earlier `result` post that named the other winner (same columns, side
 the confirmed winner); `upgrade:<situation>`: the one "upgraded to green" note on a play first posted
-amber (an annotation, never a second play); older rows: `model`, `A` or `B`. Graded by `ledger/plays_record.py` (one play per
+amber (an annotation, never a second play); `playresult` (since 2026-11-26): the Discord HIT / MISS post of a play,
+right after its match's results post (side the play's side, `model_prob` its estimate, `market_price` its posted price,
+`gap` won (1 / 0) minus that price); `playcorrection`: that grade's one correction after the match's `correction` (same
+columns); older rows: `model`, `A` or `B`. Graded by `ledger/plays_record.py` (one play per
 match, market and side), which leaves `outcome` unfilled: the grade is computed, not written back.
 
 - **PK**: `alert_id` (identity)

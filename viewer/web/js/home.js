@@ -194,15 +194,14 @@ function hoVeto(pred, a, b, bo) {
     const cls = s.verb === "bans" ? "k-ban" : s.verb === "picks" ? "k-pick" : "k-dec";
     const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
     const st = (t, c) => {
-      const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN, rec = mapLog(t, mapDay(pred));
-      const tip = mapTip(t, s.map, v, rec, when);
-      const n = v ? plural(v[1], "map") : "";
-      // The main rate has the same population as the full veto. Other tiers remain a separate reference.
-      const all = rec.all[s.map], counted = rec.counted[s.map];
-      const reference = all && all[1] > (counted ? counted[1] : 0)
-        ? `<small class="ref">All events ${all[0]}/${all[1]} won · reference only</small>` : "";
-      const body = (!v ? `<b>N/A</b><i class="wb"></i><small>No tracked maps</small>`
-        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${n}</small>`) + reference;
+      const rec = mapLog(t, mapDay(pred)), tracked = mapRec(pred, t, s.map);
+      const tip = mapTip(t, s.map, tracked, rec, when);
+      // The S/A-tier rate when the team has one; otherwise its all-events record on the map, shown the same way
+      // (display only: the veto simulation still uses the S/A rate). The tooltip says which one it is.
+      const all = rec.all[s.map];
+      const v = tracked || (all && all[1] ? [all[0] / all[1], all[1]] : null), few = v && v[1] < MAP_MIN;
+      const body = !v ? `<b>N/A</b><i class="wb"></i><small>No maps</small>`
+        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${plural(v[1], "map")}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it
       const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
       return `<span class="${v && !few ? c : ""}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(tip)}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
