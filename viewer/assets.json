@@ -992,7 +992,40 @@
    "logo_dark": "Change The Game darkmode.png",
    "location": "China",
    "region": "China",
-   "roster": [],
+   "roster": [
+    {
+     "id": "LaiKeXu",
+     "name": "Lai Kexu",
+     "flag": "cn",
+     "igl": false,
+     "role": "",
+     "joined": "2023-03-??"
+    },
+    {
+     "id": "957",
+     "name": "Zhu Jianping",
+     "flag": "cn",
+     "igl": false,
+     "role": "",
+     "joined": "2023-03-??"
+    },
+    {
+     "id": "Hack1ng",
+     "name": "Chen Zhijie",
+     "flag": "cn",
+     "igl": false,
+     "role": "",
+     "joined": "2024-08-??"
+    },
+    {
+     "id": "VanceKK",
+     "name": "Wan Jingyu",
+     "flag": "cn",
+     "igl": false,
+     "role": "",
+     "joined": "2025-06-26"
+    }
+   ],
    "icon": "Change The Game lightmode.png",
    "icon_dark": "Change The Game darkmode.png",
    "logo_path": "data/raw/media/teams/change-the-game-light.png",
