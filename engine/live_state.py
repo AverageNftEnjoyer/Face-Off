@@ -481,6 +481,14 @@ class State:
         with self.lock:
             return [m.row.get("pm_market_id") for m in self.markets.values() if tier(m.start, now) is not None]
 
+    def in_play_series(self, now, after_s=0):
+        """[(match_key, series pm_market_id)] of the series markets in play at least `after_s` seconds past their start
+        (the engine's results watch, live_engine.results_watch)."""
+        with self.lock:
+            return [(m.key, m.row.get("pm_market_id")) for m in self.markets.values()
+                    if m.kind == "series" and m.row.get("pm_market_id") and m.start is not None
+                    and (now - m.start).total_seconds() >= after_s and now <= m.start + IN_PLAY]
+
     def set_gamma(self, got):
         """Fold one Gamma read (polymarket.market_status) in: each market's volumes and Polymarket's current game start.
         The start can move after the mapping was written (2026-11-11: Vitality vs Falcons was brought forward from 04:30

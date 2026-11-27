@@ -101,7 +101,7 @@ def market_calls(events, index):
     format. {"v": 1, "calls": {match_key:
     {"a", "b", "p", "lo", "hi", "score", "event", "why"}}}, for team a; score is the page's predicted series score for the
     pick (winner's maps first) and event its tournament, both for the engine's results post; why each team's short
-    reasons (call_reasons) for the engine's play post. No price. Growth: per upcoming mapped match, ~350 bytes each, bounded
+    reasons (call_reasons) for the engine's play post. No price. Growth: per upcoming mapped match, ~800 bytes each, bounded
     by market_map's 14-day horizon, never by history."""
     keyed = LC.bundle_match_keys(events)
     by_key = {k: m for k, _e, m in keyed}
@@ -124,18 +124,22 @@ def market_calls(events, index):
 
 
 ROSTER_WORDS = ("", "play with a stand-in", "are missing their IGL", "play with a stand-in for their IGL")  # widgets ROSTER_TXT
-MAX_REASONS = 2
+MAX_REASONS = 4
 
 
 def call_reasons(c, a, b, bo):
-    """mkt-calls.json "why": up to MAX_REASONS short plain facts in each team's favour, [[for a], [for b]], for the
-    engine's Discord play post (engine/live_alerts.py message). Each one is a fact the page already shows for this
-    call (the "What moves the number" evidence `fx`, model/publish.evidence, and the BO3 veto maps `v` / `vp`), never
-    free text, never a price. A side with nothing in its favour gets []. Growth: per mapped match, at most 4 strings of
-    ~60 bytes (~250 bytes), bounded like the call itself by market_map's 14-day horizon."""
+    """mkt-calls.json "why": up to MAX_REASONS short plain facts in each team's favour, [[for a], [for b]], strongest
+    first, for the engine's Discord play post (engine/live_alerts.py message). Each one is a fact the page already shows
+    for this call, never free text, never a price: the "What moves the number" evidence `fx` (model/publish.evidence:
+    the opponent's roster, last-5 form, 30-day results against the rating's expectation, the head-to-head, strong maps
+    in the pool, the Elo gap), the form evidence `ev` (days since the last series), the BO3 veto maps `v` / `vp` and
+    the 90-day map records `mr` beside the veto. A side with nothing in its favour gets []. Growth: per mapped match, at
+    most 8 strings of ~70 bytes (~600 bytes), bounded like the call itself by market_map's 14-day horizon."""
     x = c.get("fx")
     if not isinstance(x, list) or len(x) < 17:
         return [[], []]
+    ev = c.get("ev") if isinstance(c.get("ev"), list) and len(c["ev"]) == 2 else [None, None]
+    mr = c.get("mr") if isinstance(c.get("mr"), dict) else {}
     out = []
     for me, them, i in ((a, b, 0), (b, a, 1)):
         got = []
@@ -147,23 +151,58 @@ def call_reasons(c, a, b, bo):
             got.append(f"won {w5} of their last {w5 + l5} series ({them}: {ow5} of {ow5 + ol5})")
         w30, l30, exp = (x[1], x[2], x[3]) if i == 0 else (x[4], x[5], x[6])
         if w30 + l30 >= 3 and w30 * 10 - exp >= 10:
-            got.append(f"{w30}-{l30} in the last 30 days, better than their rating expected")
+            got.append(f"{w30}-{l30} in the last 30 days, {(w30 * 10 - exp) / 10:.1f} more wins than their rating expected")
         hw, hl = (x[11], x[12]) if i == 0 else (x[12], x[11])
         if hw > hl:
-            got.append(f"lead the head-to-head {hw}-{hl} over the past year")
+            got.append(f"ahead {hw}-{hl} in the head-to-head over the past year")
         best = _best_map(c, i) if bo == 3 else None
         if best:
-            got.append(f"favoured on {best[0]} ({best[1] * 100:.0f}%), {best[2]}")
+            who = best[2] or f"{them}'s map choice"
+            got.append(f"favoured on {best[0]} ({best[1] * 100:.0f}%), {who}")
+        rec = _map_record(c, mr.get(me), mr.get(them), {best[0]} if best else set()) if bo == 3 else None
+        if rec:
+            got.append(f"won {rec[1]} of {rec[2]} maps on {rec[0]} in the last 90 days ({them}: {rec[3]} of {rec[4]})")
+        sa, sb, pool = (x[13], x[14], x[15]) if i == 0 else (x[14], x[13], x[15])
+        if sa >= 2 and sa > sb and pool:
+            got.append(f"strong on {sa} of the {pool} maps in the pool ({them}: {sb})")
         gap = x[0] if i == 0 else -x[0]
         if gap >= 25:
-            got.append("rated the stronger team")
+            got.append(f"rated {gap} Elo higher")
+        rest = [r[1] if isinstance(r, list) and len(r) > 1 and isinstance(r[1], int) else None for r in ev]
+        mine, theirs = (rest[0], rest[1]) if i == 0 else (rest[1], rest[0])
+        if mine is not None and theirs is not None and theirs <= 1 and mine - theirs >= 2:
+            got.append(f"more rest: last played {mine} days ago ({them}: {'today' if theirs == 0 else 'yesterday'})")
+        if (w5, l5) == (ow5, ol5) and w5 >= 2 and w5 + l5 >= 4 and gap < 0:
+            got.append(f"level on form with {them}: {w5}-{l5} in the last {w5 + l5} series each")
         out.append(got[:MAX_REASONS])
     return out
 
 
+def _map_record(c, mine, theirs, skip):
+    """The BO3 veto map (from `v`) where the team's 90-day map record (`mr`: {map: [win rate, maps]}) is best, at 3 maps
+    or more and a win rate of 60% or more and above the opponent's there: (map, wins, maps, their wins, their maps),
+    else None. A map in `skip` (already named) is left out."""
+    if not isinstance(mine, dict):
+        return None
+    theirs = theirs if isinstance(theirs, dict) else {}
+    played = [s[1:] if s[:1] == "D" else s[2:] for s in c.get("v") or [] if s[:1] == "D" or s[1:2] == "+"]
+    best = None
+    for mp in played:
+        r, t = mine.get(mp), theirs.get(mp) or [0, 0]
+        try:
+            rate, n, trate, tn = float(r[0]), int(r[1]), float(t[0]), int(t[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if mp in skip or n < 3 or rate < .6 or (tn and trate >= rate):
+            continue
+        if best is None or (rate, n) > (best[1] / best[2], best[2]):
+            best = (mp, round(rate * n), n, round(trate * tn), tn)
+    return best
+
+
 def _best_map(c, i):
-    """The BO3 veto map where team i (0 = a) is most favoured, at 52% or more: (map, chance, "their pick" / "the
-    opponent's pick" / "the likely decider"), else None. The veto `v` and its map chances `vp` (team a) are the page's."""
+    """The BO3 veto map where team i (0 = a) is most favoured, at 52% or more: (map, chance, "the likely decider" /
+    "their map choice" / None for the opponent's), else None. The veto `v` and its map chances `vp` (team a) are the page's."""
     played = [s for s in c.get("v") or [] if s[:1] == "D" or s[1:2] == "+"]
     vp = c.get("vp") or []
     if len(played) != len(vp):
@@ -173,6 +212,6 @@ def _best_map(c, i):
     for s, q in zip(played, vp):
         p = q if i == 0 else 1 - q
         if p >= .52 and (best is None or p > best[1]):
-            who = "the likely decider" if s[0] == "D" else "their pick" if s[0] == mine else "the other team's pick"
+            who = "the likely decider" if s[0] == "D" else "their map choice" if s[0] == mine else None
             best = (s[1:] if s[0] == "D" else s[2:], p, who)
     return best

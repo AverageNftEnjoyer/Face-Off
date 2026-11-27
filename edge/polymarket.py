@@ -156,14 +156,42 @@ def settled_token(m):
     return str(toks[px.index(1.0)])
 
 
+def event_final(m):
+    """Polymarket's own word that the match is over, from its sports feed (not a price): the market's event (Gamma
+    embeds it in /markets) has ended (`ended` true, `live` false) and its series score ("000-000|2-1|Bo3": the current
+    map's rounds, the maps, the best-of) is a finished series, the winner at bo // 2 + 1 maps and the loser below.
+    -> (maps of outcome 0, maps of outcome 1, best-of) or None. The score's first number belongs to the first outcome
+    (and clobTokenIds[0]): checked on 187 settled CS2 series 2026-11-24..27, every one agreeing with the settlement.
+    A 0-0 "ended" (a walkover or a cancelled match, resolved 50 / 50) is not final."""
+    ev = (m or {}).get("events") or []
+    e = ev[0] if isinstance(ev, list) and ev and isinstance(ev[0], dict) else {}
+    if e.get("ended") is not True or e.get("live") is not False:
+        return None
+    parts = str(e.get("score") or "").split("|")
+    if len(parts) < 3 or not parts[2].lower().startswith("bo"):
+        return None
+    try:
+        x, y = (int(v) for v in parts[1].split("-"))
+        bo = int(parts[2][2:])
+    except ValueError:
+        return None
+    need = bo // 2 + 1
+    if bo < 1 or max(x, y) != need or min(x, y) >= need or min(x, y) < 0:
+        return None
+    return x, y, bo
+
+
 def market_status(market_ids, closed=False):
-    """{Gamma market id: {"volume", "volume_24h", "game_start", "settled_token", "void"}}, a request per 100 ids.
+    """{Gamma market id: {"volume", "volume_24h", "game_start", "settled_token", "void", "kind", "tokens", "final"}},
+    a request per 100 ids.
     Gamma answers an id list with open markets only, or with closed ones only when asked (closed=True: checked
     2026-11-11), so the live read (volumes, game start) asks for open markets and the results pass for closed ones; a
     market missing from the answer is not in that state.
     game_start is Polymarket's current gameStartTime (ISO; it can move after the mapping was written, and the book is
     cleared at it); settled_token the winning token once resolved (settled_token), else None; void True when the
-    market resolved 50 / 50 (a map that was not played)."""
+    market resolved 50 / 50 (a map that was not played); kind Gamma's sportsMarketType ("moneyline" is the series
+    market, "child_moneyline" a map); tokens the two clobTokenIds in outcome order; final the event's finished series
+    score (event_final) or None. final describes the whole series, so only the series market's is ever read."""
     ids = list(dict.fromkeys(str(i) for i in market_ids if i))
     out = {}
     for i in range(0, len(ids), 100):
@@ -178,7 +206,10 @@ def market_status(market_ids, closed=False):
             void = bool(m.get("closed")) and str(m.get("umaResolutionStatus") or "").lower() == "resolved" and                 [str(x) for x in px] == ["0.5", "0.5"]
             out[str(m.get("id"))] = {"volume": m.get("volumeNum"), "volume_24h": m.get("volume24hr"),
                                      "game_start": m.get("gameStartTime") or m.get("eventStartTime"),
-                                     "settled_token": settled_token(m), "void": void}
+                                     "settled_token": settled_token(m), "void": void,
+                                     "kind": m.get("sportsMarketType"),
+                                     "tokens": [str(t) for t in _json_list(m.get("clobTokenIds"))],
+                                     "final": event_final(m)}
     return out
 
 

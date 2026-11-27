@@ -14,12 +14,14 @@ The rating is the snapshot's own (engine/live_ev.py, on the server), the same on
     logged in edge_alerts with rule "upgrade:<situation>", graded as a note on the play by ledger/plays_record.py).
     At most MAX_PER_HOUR an hour. FACEOFF_ALERT_RULES (default "green,amber"; "none" posts nothing).
   * the price in a post is the best ask of the side you would buy plus the taker fee the rating uses (the rating's
-    `net`); the post reads in plain words (owner, 2026-11-26: why, then a decision with its limit price, `message`);
+    `net`); the post reads in plain words (owner, 2026-11-26: why, then a decision with its limit price, `message`;
+    2026-11-27: the chance is the site's own number, `_chance`, and no start time or tag);
     edge_alerts.market_price and the alert's ev_moments row record the
     same book (checks/engine_posts.py --db compares them with the stored books).
-  * results posts (settled_result, below): as soon as Polymarket has settled the series market, held only while our
-    own match data names the other winner; once our data is in, a post naming the other winner gets one correction
-    (check_post, correction_message). Right after each, one short graded post per play on that match (play_grades:
+  * results posts (settled_result, below): as soon as Polymarket says the match is over (its sports feed's finished
+    series score on the series market's event, or its settlement of the series market; never a price), held only
+    while our own match data names the other winner; Polymarket's settlement, then our data once in, naming the other
+    winner gets one correction (check_post, correction_message). Right after each, one short graded post per play on that match (play_grades:
     HIT / MISS by the series winner; rule "playresult", a later "playcorrection").
 Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
 channel. Stdlib only; the webhook URL is a secret and is never logged.
@@ -96,14 +98,17 @@ def upgrade_due(raised, pk, entry_rating, play):
             and not any(k == pk[0] and s == pk[1] and str(r).startswith(UPGRADE) for k, s, r in raised or ()))
 
 
-def upgrade_message(play, snap):
-    """The short note: the same play, now rated green. Not a new play. Plain words, like `message`."""
+def upgrade_message(play, snap, call=None):
+    """The short note: the same play, now rated green. Not a new play. Plain words, like `message`: the in-play
+    situation if any, the same chance line (_chance: the site's own number), the new limit and the link. call: the
+    match's raw published call (read_calls), or None."""
     b = play["rate"]
-    lim = b.get("limit_now")
-    up = f" Good value up to {_cents(lim)} right now; above that, skip." if lim else ""
-    return (f"{CIRCLE['green']} Now {WORD['green']} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}\n"
-            f"Same play as posted earlier, now clear value: {_chance(b, snap)}.{up}\n"
-            f"{TAG} · <{SITE}/#m-{snap['mid']}>")
+    sit = _situation(snap)
+    return "\n".join([f"{CIRCLE['green']} Now {WORD['green']} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}",
+                      "Same play as posted earlier, now clear value." + (f" In play: {sit}." if sit else ""),
+                      _chance(b, snap, call, play["team"]),
+                      f"Decision: {_decide('green', b.get('limit_now'))}",
+                      f"<{SITE}/#m-{snap['mid']}>"])
 
 
 def upgrade_row(play, snap, now):
@@ -115,19 +120,60 @@ def _cents(x):
     return f"{x * 100:.1f}¢"
 
 
-TAG = "Unproven, do your own research · 18+"   # every play post and note ends with it
-REASON_MAX = 2                                   # facts from the published call in one post (market_index.call_reasons)
-REASON_LEN = 90
+REASON_MAX = 3      # facts from the published call in one post (market_index.call_reasons); the range fact makes 4
+REASON_LEN = 120
 
 
-def _chance(b, snap, team=None):
-    """Our chance against the market's: "we give them 25% to win, the market only 18.7%". The market's number is the
-    posted price (ask + fee, the rating's `net`); ours is whole unless the two are within a point. team: named instead
-    of "them" when the situation before it is about the other team."""
+def _share(x):
+    """A chance as the Market tab writes it (template mkShare): one decimal, a trailing .0 dropped."""
+    s = f"{x * 100:.1f}"
+    return s[:-2] if s.endswith(".0") else s
+
+
+def _page_pct(call, team):
+    """The match page's own number for the team, as it renders it (template hoCourt: displayPercent([p, 1 - p]), two
+    places, largest remainder, a tie to team a), from the published call (mkt-calls.json "p", the page's call for the
+    match's format), or None without one."""
+    try:
+        pa = float(call["p"])
+        i = 0 if call["a"] == team else 1 if call["b"] == team else None
+    except (KeyError, TypeError, ValueError):
+        return None
+    if i is None or not 0 <= pa <= 1:
+        return None
+    raw = [pa * 10000, (1 - pa) * 10000]
+    base = [int(x + 1e-9) for x in raw]
+    order = sorted((0, 1), key=lambda j: (-(raw[j] - base[j]), j))
+    for j in order[:10000 - sum(base)]:
+        base[j] += 1
+    return f"{base[i] / 100:.2f}"
+
+
+def _chance(b, snap, call, team):
+    """The chance line, never two "our" numbers for the same thing (owner, 2026-11-27: the post said 26% while the
+    match page said 41.93%). Before the start: the model's own chance, the number the match page shows (_page_pct),
+    against the market's (the posted price, ask + fee, the rating's `net`); when the rating's estimate, which still
+    weighs the market's price (engine/live_ev.py) and sets the limit, differs from it, it is named as fair value. In
+    play: the in-play estimate, the number the Market tab shows as "Our chance", with the pre-match call named as such.
+    No call: the estimate alone."""
     est, net = b["estimate"], b["net"]
-    ours = f"{est * 100:.1f}%" if abs(est - net) < .01 else f"{est * 100:.0f}%"
-    here = " from here" if snap.get("state") == "live" else ""
-    return f"we give {team or 'them'} {ours} to win{here}, the market only {net * 100:.1f}%"
+    mkt = f"Market: {net * 100:.1f}%."
+    model = _page_pct(call, team)
+    if snap.get("state") == "live":
+        pre = f" Before the start our model had them at {model}%." if model else ""
+        return f"Our chance from here: {_share(est)}%. {mkt}{pre}"
+    if model is None:
+        return f"Our chance: {_share(est)}% to win. {mkt}"
+    fair = (f" We still weigh the market's price, so fair value is about {_share(est)}¢."
+            if abs(float(model) - est * 100) >= .5 else "")
+    return f"Our model: {model}% to win. {mkt}{fair}"
+
+
+def _decide(word, lim):
+    """The decision with its limit price (`limit_now`, "right now"), worded apart for Green and Monitor."""
+    if word == "green":
+        return f"clear value up to {_cents(lim)} right now." if lim else "clear value at this price."
+    return "worth watching, a small edge that could still be wrong." + (f" Value up to {_cents(lim)} right now." if lim else "")
 
 
 DIP = re.compile(r"down (\d+)¢ from (\d+)¢")
@@ -168,37 +214,27 @@ def _reasons(call, team):
 
 
 def message(play, snap, now, call=None):
-    """The play in plain words (owner, 2026-11-26): the colour word, the team, its opponent and the price; why (our
-    chance against the market's, then the in-play situation, or before the start up to two facts in the team's favour
-    from the published call); the decision (the limit price, worded apart for Green and Monitor); the start, the tag
-    and the link. call: the match's raw published call (read_calls), or None."""
+    """The play in plain words (owner, 2026-11-26; 2026-11-27: the site's own number, more facts, no start time or
+    tag): the colour word, the team, its opponent and the price; in play, the situation; the chance line (_chance);
+    why: up to REASON_MAX facts in the team's favour from the published call, plus, before the start, the low end of
+    the model's range when it is above the price; the decision with its limit price (_decide); the link. A line with
+    nothing to say is left out. call: the match's raw published call (read_calls), or None. now: kept for the caller."""
     b = play["rate"]
     word = b["rating"]
-    start = datetime.fromisoformat(snap["start"].replace("Z", "+00:00"))
-    mins = int((start - now).total_seconds() // 60)
-    when = "In play" if mins <= 0 else f"Starts in {mins // 60}h {mins % 60}m" if mins >= 60 else f"Starts in {mins}m"
     sit = _situation(snap)
-    other = (snap.get("sit") or {}).get("team") not in (None, play["team"])
-    chance = _chance(b, snap, play["team"] if sit and other else None)
+    facts = _reasons(call, play["team"])
+    model = live_ev.call_for(call, play["team"], play["opp"]) if call else None
+    if model and snap.get("state") != "live" and model["lo"] > b["net"]:
+        facts.append(f"even the low end of our model's range ({model['lo'] * 100:.0f}%) is above the market's price")
+    lines = [f"{CIRCLE[word]} {WORD[word]} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}"]
     if sit:
-        why = f"{sit}. {chance[0].upper()}{chance[1:]}."
-    else:
-        facts = _reasons(call, play["team"]) if snap.get("state") != "live" else []
-        model = live_ev.call_for(call, play["team"], play["opp"]) if call and not facts and snap.get("state") != "live" else None
-        if model and model["p"] > b["net"] + .005:   # nothing in the call's facts: the model's own pre-match chance
-            facts = [f"our pre-match model alone has them at {model['p'] * 100:.0f}%"]
-        why = f"{chance}." + (f" {facts[0][0].upper()}{'; '.join(facts)[1:]}." if facts else "")
-    lim = b.get("limit_now")
-    if word == "green":
-        decide = (f"clear value up to {_cents(lim)} right now. Above that, skip." if lim
-                  else "clear value at this price. If it rises, skip.")
-    else:
-        decide = ("worth watching, a small edge that could still be wrong. "
-                  + (f"Value only up to {_cents(lim)} right now; above that, skip." if lim else "If the price rises, skip."))
-    return (f"{CIRCLE[word]} {WORD[word]} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}\n"
-            f"Why: {why}\n"
-            f"Decision: {decide}\n"
-            f"{when} · {TAG} · <{SITE}/#m-{snap['mid']}>")
+        lines.append(f"In play: {sit}.")
+    lines.append(_chance(b, snap, call, play["team"]))
+    if facts:
+        lines.append("Why: " + " ".join(f"{x[0].upper()}{x[1:]}." for x in facts))
+    lines.append(f"Decision: {_decide(word, b.get('limit_now'))}")
+    lines.append(f"<{SITE}/#m-{snap['mid']}>")
+    return "\n".join(lines)
 
 
 def _event_name(slug):
@@ -211,13 +247,19 @@ def _score(x):
 
 
 # ---- results posts (owner, 2026-11-11, after the MOUZ vs G2 post read an in-play 99c bid as the result; 2026-11-13,
-# after posts waited hours for our data) ----
-# A result is posted once Polymarket has SETTLED the series market (Gamma: closed and resolved, the winning token,
-# polymarket.settled_token), never from a live price. Our own match data (Neon `series` / `maps`, written by the
-# refreshes' db/pgsync.py from Liquipedia) holds the post only when it is already in and names the other winner. Map
-# scores come only from SETTLED map markets, else our data. Once our data is in, a post naming the other winner gets
-# one correction. Re-checked each database cycle for up to RESULT_HOLD_H after the start.
+# after posts waited hours for our data; 2026-11-27, "results must show much quicker, faster after the call finishes") --
+# A result is posted as soon as Polymarket itself says the match is over, never from a live price: either its sports
+# feed marks the series market's event ended with a finished series score (polymarket.event_final; source "ended",
+# 3 to 4 minutes after the last map, before the oracle's proposal and its 15-minute liveness), or it has SETTLED the
+# series market (Gamma: closed and resolved, the winning token, polymarket.settled_token; source "settled", ~17 to 20
+# minutes after the last map). The winner's token is read by index (score / outcome order), never by name. Our own
+# match data (Neon `series` / `maps`, written by the refreshes' db/pgsync.py from Liquipedia) holds the post only when
+# it is already in and names the other winner. Map scores come only from SETTLED map markets, else the feed's score,
+# else our data. A post is then checked: against Polymarket's settlement while our data is not in, and against our data
+# once it is; the first source naming the other winner gets one correction. Re-checked each database cycle (woken by
+# the engine's results watch the moment a match ends) for up to RESULT_HOLD_H after the start.
 RESULT_HOLD_H = 48
+ENDED, SETTLED = "ended", "settled"   # the source a result was read from (settled_result)
 CORRECTION = "correction"     # rule of a correction post's edge_alerts row
 PLAY_RESULT = "playresult"    # rule of a play's graded note (play_grades; owner 2026-11-26)
 PLAY_CORRECTION = "playcorrection"   # rule of a play grade's one correction, after the match's correction
@@ -294,35 +336,69 @@ def settled_score(bo, side, maps):
     return ps if state == "ok" else None
 
 
+def feed_winner(g, bo):
+    """The series winner's token by Polymarket's sports feed (polymarket.event_final), read from the SERIES market's
+    status row g only (its kind "moneyline"; a map market's row carries the same event but its tokens are the map's).
+    -> (token, (winner's maps, loser's maps)) or (None, None) when the feed has no finished series, the row is not the
+    series market's, or the feed's best-of is not the match's. Never a price."""
+    fin = (g or {}).get("final")
+    won = (g or {}).get("tokens") or []
+    if not fin or g.get("kind") != "moneyline" or len(won) != 2 or len(fin) != 3:
+        return None, None
+    x, y, fbo = fin
+    if bo and fbo != bo:
+        return None, None
+    return str(won[0] if x > y else won[1]), (max(x, y), min(x, y))
+
+
 def settled_result(c, gamma, ours):
-    """The result to post, as soon as Polymarket has settled the series market (owner, 2026-11-13: posts had waited
-    hours for our data). c: a candidate (queries.results_candidates: k, bo, team_a, team_b, the series market's
-    pm_market_id / token_a / token_b, and maps {n: {pm_market_id, token_a, token_b}}); gamma: market_status rows by
-    market id (settled markets only); ours: our match data {"winner", "score"} or None (not in yet).
-    Our data already in and naming the other winner holds the post. The score: Polymarket's settled map markets
-    (settled_score), else ours; when both give one and they differ, no score.
-    -> {"ok": True, "side", "winner", "loser", "score", "checked": our data agrees} or {"ok": False, "state", "why"}."""
+    """The result to post, as soon as Polymarket says the match is over (owner, 2026-11-13: posts had waited hours for
+    our data; 2026-11-27: faster after the match). c: a candidate (queries.results_candidates: k, bo, team_a, team_b,
+    the series market's pm_market_id / token_a / token_b, and maps {n: {pm_market_id, token_a, token_b}}); gamma:
+    market_status rows by market id (settled markets, and the open ones the results pass also read: an unsettled
+    market has no settled_token); ours: our match data {"winner", "score"} or None (not in yet).
+    The winner: Polymarket's settlement of the series market (source SETTLED), else its sports feed's finished series
+    on the series market's event (feed_winner; source ENDED; held while a settled map market contradicts it). Our data
+    already in and naming the other winner holds the post. The score: Polymarket's settled map markets
+    (settled_score), the feed's series score, ours; when two of them differ, no score.
+    -> {"ok": True, "side", "winner", "loser", "score", "checked": our data agrees, "source"} or
+    {"ok": False, "state", "why"}."""
     g = gamma.get(str(c["pm_market_id"])) or {}
-    tok = g.get("settled_token")
+    bo = c.get("bo") or 3
+    tok, source = g.get("settled_token"), SETTLED
+    ftok, fscore = feed_winner(g, bo)
     if tok is None:
-        return {"ok": False, "state": WAIT, "why": "Polymarket has not settled the series market"}
+        tok, source = ftok, ENDED
+    if tok is None:
+        return {"ok": False, "state": WAIT, "why": "Polymarket has neither ended nor settled the series"}
     side = "a" if tok == str(c["token_a"]) else "b" if tok == str(c["token_b"]) else None
     if side is None:
-        return {"ok": False, "state": DISAGREE, "why": "the settled token is neither mapped side"}
+        return {"ok": False, "state": DISAGREE, "why": f"the {source} token is neither mapped side"}
     winner, loser = (c["team_a"], c["team_b"]) if side == "a" else (c["team_b"], c["team_a"])
     checked = bool(ours and ours.get("winner"))
     if checked and ours["winner"] != winner:
-        return {"ok": False, "state": DISAGREE, "why": f"Polymarket settled {winner}, our data has {ours['winner']}"}
+        return {"ok": False, "state": DISAGREE, "why": f"Polymarket {source} {winner}, our data has {ours['winner']}"}
     maps = {}
     for n, mm in (c.get("maps") or {}).items():
         gm = gamma.get(str(mm["pm_market_id"])) or {}
         t = gm.get("settled_token")
         maps[int(n)] = ("void" if gm.get("void") else "a" if t == str(mm["token_a"]) else "b" if t == str(mm["token_b"])
                         else None)
-    ps = settled_score(c.get("bo") or 3, side, maps)
+    if source == ENDED:
+        known = {}
+        for n in sorted(maps):
+            if maps[n] is None or n != len(known) + 1:
+                break
+            known[n] = maps[n]
+        if pm_score(bo, side, known)[0] == DISAGREE:
+            return {"ok": False, "state": WAIT, "why": "Polymarket's settled map markets contradict its feed"}
+    ps = settled_score(bo, side, maps)
+    fs = fscore if fscore and ftok == tok else None
     os_ = tuple(ours["score"]) if checked and ours.get("score") else None
-    score = None if ps and os_ and ps != os_ else ps or os_
-    return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": score, "checked": checked}
+    got = [s for s in (ps, fs, os_) if s]
+    score = got[0] if got and all(s == got[0] for s in got) else None
+    return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": score, "checked": checked,
+            "source": source}
 
 
 def check_post(sides, ours, team_a, team_b):
@@ -401,8 +477,8 @@ def _price_line(r):
 
 
 def result_message(r, call):
-    """The results post, sent once Polymarket has settled the series market (settled_result): who won, the map score
-    (settled map markets, else our data), Faceoff's published call and whether it hit, and each team's Polymarket price
+    """The results post, sent once Polymarket says the match is over (settled_result): who won, the map score
+    (settled map markets, else Polymarket's feed, else our data), Faceoff's published call and whether it hit, and each team's Polymarket price
     before the start (pre_start_price; left out when the price fails its checks). -> (text, hit) where hit is True,
     False or None (no call). r: {k, mid, event, a, b, side, winner, loser, score, close, checked}."""
     w, l_ = r["winner"], r["loser"]

@@ -20,9 +20,12 @@ tab, kept fresh by this one process. It:
   5. rate loop, every ALERT_PASS_S: queues the fixed ev_moments rows (written in the database cycle), and posts the
      alerts when a webhook is set (engine/live_alerts.py).
   6. results posts, in the database cycle when a webhook is set (results_pass): a match's result as soon as Polymarket
-     has settled it (held while our own result, Neon series / maps, names the other winner), then one correction if
-     our result, once in, names the other winner (engine/live_alerts.py settled_result, check_post;
-     docs/live-edge/g-market-tab.md); right after each, one graded post per play on the match (play_grades).
+     says it is over, by its sports feed (the event ended with a finished series score) or its settlement, never a
+     price (held while our own result, Neon series / maps, names the other winner), then one correction if
+     Polymarket's settlement or our result, once in, names the other winner (engine/live_alerts.py settled_result,
+     check_post; docs/live-edge/g-market-tab.md); right after each, one graded post per play on the match
+     (play_grades). The history loop's results_watch (every RESULT_WATCH_S, Gamma only) wakes the database cycle the
+     moment a match in play ends, so a post goes out ~4 to 5 minutes after the last map, not on the next cycle.
 
 WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdlib has no
 websocket client, and a hand-written RFC 6455 client would need a raw TLS socket outside
@@ -46,7 +49,9 @@ fastest tier present, not by the number of markets:
   per HIST_PASS_S (~36 markets: ~110 requests over 90 s after a restart);
   volumes and game starts (Gamma /markets, open markets): 1 per 100 markets, every VOLUME_ACTIVE_S while a
   market is near, else hourly; results (Gamma /markets?closed=true): 1 per 100 markets of the unconfirmed matches of
-  the last 48 h, once a database cycle (results_pass);
+  the last 48 h, plus 1 open read per 100 of the unposted ones not settled, once a database cycle (results_pass);
+  the results watch (Gamma /markets, open): 1 per RESULT_WATCH_S while a series market is in play with no results
+  post yet (~120 an hour at most, 0 otherwise), plus one extra database cycle per match end;
   per match: its hot window (4 h 15 min) is ~3,060 polls, shared with every match live at the
   same time; per day of a tournament with matches over ~10 h: ~7,200 + ~150 + ~48 = ~7,400.
   After three failed requests in a row (each already retried 3 times) the poller backs off
@@ -104,6 +109,8 @@ HIST_PASS_S = 15                 # the history / volume loop's pace
 SEED_PER_PASS = 6                # markets whose chart history is read per pass
 VOLUME_ACTIVE_S, VOLUME_IDLE_S = 600, 3600
 ALERT_PASS_S = 15
+RESULT_WATCH_S = 30              # results_watch's pace: a match's end wakes the results pass within this (+ Gamma's lag)
+RESULT_SETTLE_MIN = 20           # no match is over this soon after its start (results_candidates' settle_min)
 CALLS_S = 600                    # how often the site's published calls are re-read
 CALLS_KEEP_S = (live_alerts.RESULT_HOLD_H + 24) * 3600   # a call is kept this long after it was last published
 POLL_DEAD_S = 180                        # /health is 503 when the poller has not run for this long
@@ -134,6 +141,7 @@ class Engine:
         self.calls_seen = {}            # match_key -> (call, when read): a call stays after mkt-calls.json drops it
         self.results_ok = set()         # match_keys whose (earlier) results post the confirmed result agrees with
         self.result_why = {}            # match_key -> why its result is not posted yet (logged when it changes)
+        self.result_woken = set()       # match_keys results_watch has woken the database cycle for (once each)
         self.stop = threading.Event()
         self.poll_beat = time.monotonic()
         self.db_wake = threading.Event()
@@ -301,7 +309,7 @@ class Engine:
         self.state.seed_history(key, sorted(points.items()))
 
     def hist_loop(self):
-        volumes_at = 0.0
+        volumes_at = watch_at = 0.0
         while not self.stop.is_set():
             now = now_utc()
             for key, token, start in self.state.seed_due(now, SEED_PER_PASS):
@@ -318,7 +326,36 @@ class Engine:
                     self.state.set_gamma(PM.market_status(ids))
                 except PM.PolymarketError as e:
                     log(f"volumes and game starts not read ({str(e)[:120]})")
+            if time.monotonic() - watch_at >= RESULT_WATCH_S:
+                watch_at = time.monotonic()
+                self.results_watch(now)
             self.stop.wait(HIST_PASS_S)
+
+    def results_watch(self, now):
+        """Wake the database cycle (and its results_pass) the moment Polymarket says a match is over, instead of up to
+        DB_ACTIVE_MIN (or DB_IDLE_MIN) later. Every RESULT_WATCH_S: one open Gamma /markets read (per 100) of the series
+        markets in play and RESULT_SETTLE_MIN past their start whose match has no results post yet; a market whose
+        event the feed has ended with a finished series (live_alerts.feed_winner), or that is no longer open (settled),
+        wakes the cycle once per match. Only wakes: the post is decided in results_pass, from Neon and Gamma again.
+        No Neon read here. Only with a webhook and results posts on, never in a dry run."""
+        if not (self.alert_hook and live_alerts.RESULTS) or self.dry_run:
+            return
+        posted = {k for k, _s, r in list(self.raised or ()) if r == "result"}
+        watch = {str(i): k for k, i in self.state.in_play_series(now, RESULT_SETTLE_MIN * 60) if k not in posted}
+        self.result_woken &= set(watch.values())
+        ids = [i for i, k in watch.items() if k not in self.result_woken]
+        if not ids:
+            return
+        try:
+            got = PM.market_status(ids)
+        except PM.PolymarketError as e:
+            log(f"results watch not read ({str(e)[:120]})")
+            return
+        due = [watch[i] for i in ids if i not in got or live_alerts.feed_winner(got[i], None)[0]]
+        if due:
+            self.result_woken.update(due)
+            log(f"results watch: {len(due)} match(es) over; waking the database cycle")
+            self.db_wake.set()
 
     # ---- the published calls: the model's input to the pre-match estimate, webhook or not ----
     def read_calls(self):
@@ -354,9 +391,10 @@ class Engine:
                     # posts one short note (only when this process posted the amber: after a restart, nothing)
                     if not live_alerts.upgrade_due(self.raised, pk, self.entry_rating.get(pk), play):
                         continue
-                    row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(play, snap)
+                    call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the site's chance for the match, if any
+                    row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(play, snap, call)
                 else:
-                    call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the published call's reasons, if any
+                    call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the site's chance and reasons, if any
                     row, text = live_alerts.row(play, snap, now), live_alerts.message(play, snap, now, call)
                     self.entry_rating[pk] = play["rate"]["rating"]
                 row["rules_version"] = live_ev.rules_version(getattr(self.state, "table", None))
@@ -392,24 +430,33 @@ class Engine:
             log(f"result {k}: {why}")
 
     def results_pass(self, conn, now):
-        """One post per match as soon as Polymarket has settled its series market (live_alerts.settled_result; held
-        only while our match data, when already in, names the other winner). A posted match is then checked against
-        our match data until it is in (live_alerts.check_post): the other winner gets one correction (rule
-        "correction"). Right after either, each play on the match gets its graded post (rule "playresult"; after a
-        correction, "playcorrection" for a grade that named the other result), counted in the same hourly cap. Up to
-        RESULT_HOLD_H after the start. Logged in edge_alerts first, like the alerts.
-        Requests: one Gamma /markets read per 100 markets of the matches not posted yet, per cycle."""
+        """One post per match as soon as Polymarket says it is over (live_alerts.settled_result: its sports feed's
+        finished series on the series market's event, or its settlement of the series market; never a price; held only
+        while our match data, when already in, names the other winner). A posted match is then checked until our match
+        data is in (live_alerts.check_post): meanwhile against Polymarket's settlement, then against our data; the
+        first naming the other winner gets one correction (rule "correction"). Right after either, each play on the
+        match gets its graded post (rule "playresult"; after a correction, "playcorrection" for a grade that named the
+        other result), counted in the same hourly cap. Up to RESULT_HOLD_H after the start. Logged in edge_alerts
+        first, like the alerts. Runs in every database cycle; results_watch wakes the cycle the moment a match ends.
+        Requests: one Gamma /markets?closed=true read per 100 markets of the matches not confirmed yet, plus one open
+        read per 100 markets of the unposted matches Polymarket has not settled, per cycle."""
         if self.raised is None:
             self.raised = queries.edge_alerts_raised(conn=conn)
         self.result_times = [t for t in self.result_times if time.time() - t < 3600]
-        cands = live_alerts.candidates(queries.results_candidates(hours_back=live_alerts.RESULT_HOLD_H, conn=conn))
+        cands = live_alerts.candidates(queries.results_candidates(hours_back=live_alerts.RESULT_HOLD_H,
+                                                                  settle_min=RESULT_SETTLE_MIN, conn=conn))
         conn.commit()
         todo = [c for k, c in cands.items() if k not in self.results_ok and not live_alerts.posted_results(self.raised, k)[1]]
         if not todo:
             return
         new = [c for c in todo if not live_alerts.posted_results(self.raised, c["k"])[0]]
-        ids = [c["pm_market_id"] for c in new] + [mm["pm_market_id"] for c in new for mm in c["maps"].values()]
-        gamma = PM.market_status(ids, closed=True) if ids else {}   # settled markets only: an unsettled one is absent
+        ids = [c["pm_market_id"] for c in todo] + [mm["pm_market_id"] for c in new for mm in c["maps"].values()]
+        gamma = PM.market_status(ids, closed=True) if ids else {}   # settled markets: an unsettled one is absent
+        # the unposted matches' markets Polymarket has not settled yet: the open read carries its feed's "ended" score
+        rest = [i for c in new for i in [c["pm_market_id"]] + [mm["pm_market_id"] for mm in c["maps"].values()]
+                if str(i) not in gamma]
+        for i, v in (PM.market_status(rest) if rest else {}).items():
+            gamma.setdefault(i, v)
         for c in todo:
             k = c["k"]
             if len(self.result_times) >= live_alerts.RESULTS_PER_HOUR:
@@ -420,15 +467,22 @@ class Engine:
                 ours = self._ours(c, conn)
                 state, side = live_alerts.check_post(sides, ours, c["team_a"], c["team_b"])
                 if state == live_alerts.WAIT:
-                    self._why(k, "posted; our match data not in yet")
-                if state != live_alerts.DISAGREE:
-                    if state == "ok":
-                        self.results_ok.add(k)
+                    # our data not in yet: Polymarket's settlement, once in, checks a post read from its feed
+                    pm = live_alerts.settled_result(c, gamma, None) if g.get("settled_token") else None
+                    if not (pm and pm["ok"] and pm["side"] not in sides):
+                        self._why(k, "posted; our match data not in yet")
+                        continue
+                    got = pm
+                elif state == "ok":
+                    self.results_ok.add(k)
                     continue
-                got = {"side": side, "winner": ours["winner"], "loser": c["team_b"] if side == "a" else c["team_a"],
-                       "score": ours.get("score"), "checked": True}
+                else:
+                    got = {"side": side, "winner": ours["winner"], "loser": c["team_b"] if side == "a" else c["team_a"],
+                           "score": ours.get("score"), "checked": True}
             else:
-                ours = self._ours(c, conn) if g.get("settled_token") else None   # read once Polymarket has settled
+                # our data read once Polymarket has ended or settled the series
+                ended = g.get("settled_token") or live_alerts.feed_winner(g, c["bo"])[0]
+                ours = self._ours(c, conn) if ended else None
                 got = live_alerts.settled_result(c, gamma, ours)
                 if not got["ok"]:
                     self._why(k, f"not posted ({got['state']}): {got['why']}")
@@ -467,7 +521,8 @@ class Engine:
                 self.results_ok.add(k)
             self.result_times.append(time.time())
             ok = live_alerts.send(self.alert_hook, text)
-            log(f"{rule} {k} {got['side']} hit={hit}: {'posted' if ok else 'NOT posted'}")
+            log(f"{rule} {k} {got['side']} hit={hit} from {got.get('source') or 'our data'}: "
+                f"{'posted' if ok else 'NOT posted'}")
             for p, prule, phit in grades:
                 ptext = (live_alerts.play_result_message if prule == live_alerts.PLAY_RESULT
                          else live_alerts.play_correction_message)(p, r, phit)

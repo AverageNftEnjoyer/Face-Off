@@ -11,7 +11,10 @@ Neon and Polymarket's Gamma) through the code that now decides the posts, and fa
   * results (2026-11-13 rule): each match posts on Polymarket's settlement with the right winner, alone or with our
     data, and never a wrong score (an unsettled map market leaves the score out); the in-play 99c moment, an unsettled
     series or our data naming the other winner post nothing (live_alerts.settled_result); once our data is in, a
-    right post passes and a wrong one gets the correction (live_alerts.check_post);
+    right post passes and a wrong one gets the correction (live_alerts.check_post); since 2026-11-27 also on
+    Polymarket's sports feed (the series market open, its event ended with a finished series score: the right winner
+    in either outcome order, nothing on a live or unfinished score, a map market's row or another best-of;
+    polymarket.event_final, live_alerts.feed_winner);
   * the price before the start: the documented rule at Polymarket's game start (live_alerts.pre_start_price), and the
     engine's start follows Polymarket's moved gameStartTime (live_state.State.set_gamma);
   * the correction of the wrong MOUZ vs G2 post (live_alerts.correction_message);
@@ -149,6 +152,40 @@ def replay(fx):
     spike = [b for b in m["in_play_books"] if b[0] == "series" and b[1] == "a" and b[3] is not None and b[3] >= .99]
     ok(bool(spike), "fixture: the 99c moment is missing")
     ok(LA.settled_result(c, at_1120, None)["state"] == LA.WAIT, "MOUZ vs G2: a result at the in-play 99c moment")
+
+    # Polymarket's sports feed (2026-11-27): the series market still open, its event ended with a finished series score
+    # (polymarket.event_final); the winner by token index, in either outcome order, never from a live score or a map
+    for k, m in fx["matches"].items():
+        c = LA.candidates([dict(r, start=_dt(r["start"])) for r in m["market_map"]])[k]
+        want, sid, bo = EXPECT[k], str(c["pm_market_id"]), c["bo"]
+        wa = want["winner"] == c["team_a"]
+        sa, sb = want["score"] if wa else want["score"][::-1]
+        open_ = {i: g for i, g in m["gamma"].items() if i != sid}
+        for order in ("ab", "ba"):
+            toks = [str(c["token_a"]), str(c["token_b"])] if order == "ab" else [str(c["token_b"]), str(c["token_a"])]
+            fin = (sa, sb, bo) if order == "ab" else (sb, sa, bo)
+            g = dict(open_, **{sid: {"kind": "moneyline", "tokens": toks, "final": fin}})
+            got = LA.settled_result(c, g, None)
+            ok(got["ok"] and got["source"] == LA.ENDED and got["winner"] == want["winner"]
+               and got["score"] in (want["score"], None), f"{k}: feed ended ({order}) gives {got}")
+            ok(LA.settled_result(c, g, {"winner": c["team_b"] if wa else c["team_a"], "score": None})["state"]
+               == LA.DISAGREE, f"{k}: feed post when our data names the other winner")
+        live = dict(open_, **{sid: {"kind": "moneyline", "tokens": [str(c["token_a"]), str(c["token_b"])], "final": None}})
+        ok(LA.settled_result(c, live, None)["state"] == LA.WAIT, f"{k}: posts while the feed has no finished series")
+        a_map = dict(open_, **{sid: {"kind": "child_moneyline", "tokens": [str(c["token_a"]), str(c["token_b"])],
+                                     "final": (sa, sb, bo)}})
+        ok(LA.settled_result(c, a_map, None)["state"] == LA.WAIT, f"{k}: the feed read from a map market's row")
+        other_bo = dict(open_, **{sid: {"kind": "moneyline", "tokens": [str(c["token_a"]), str(c["token_b"])],
+                                        "final": (sa, sb, bo + 2)}})
+        ok(LA.settled_result(c, other_bo, None)["state"] == LA.WAIT, f"{k}: the feed's best-of is not the match's")
+    for score, final in (("000-000|2-1|Bo3", (2, 1, 3)), ("000-000|1-1|Bo3", None), ("000-000|0-0|Bo3", None),
+                         ("12-4|0-1|Bo1", (0, 1, 1)), ("000-000|3-1|Bo3", None), ("bad", None)):
+        ev = {"events": [{"ended": True, "live": False, "score": score}]}
+        ok(PM.event_final(ev) == final, f"event_final({score!r}) = {PM.event_final(ev)}, want {final}")
+    ok(PM.event_final({"events": [{"ended": True, "live": True, "score": "000-000|2-0|Bo3"}]}) is None,
+       "event_final on a live event")
+    ok(PM.event_final({"events": [{"ended": False, "live": False, "score": "000-000|2-0|Bo3"}]}) is None,
+       "event_final before the event ended")
 
     # Polymarket moved Vitality vs Falcons to 04:15; the engine's start (tier, pre / live, close, moments) follows
     k = "a4c5a809cc33363e"

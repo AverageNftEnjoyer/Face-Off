@@ -89,7 +89,36 @@ The dashed model line stays on the chart up to the start, for the team with more
 
 **UI**: the tab bar's own flat underlines, no pills or hover boxes. Colour always comes with the word.
 
-## Results posts (owner decision 2026-11-07; confirmation rule 2026-11-11; settlement first 2026-11-13)
+## Results posts (owner decision 2026-11-07; confirmation rule 2026-11-11; settlement first 2026-11-13; feed first 2026-11-27)
+
+**Since 2026-11-27** (owner: "results must show much quicker, faster after the call finishes"). Measured on
+100 Thieves 2-1 M80 (PGL Major Singapore, 2026-11-27): the last map ended about 14:57 UTC (the series book sat at
+99.95c from then), Polymarket's oracle settled the series market at 15:16 (its CS2 markets resolve automatically: a
+proposal, then a 15-minute liveness; map 1 ended ~12:48 and settled 13:07, map 2 ~14:02 and settled 14:19), and the
+engine read Gamma only in its database cycle, every 10 minutes while a market is near (hourly when none is). So a post
+came 20 to 30 minutes after the match, and later when a proposal stalled (some smaller CS2 series stay "ended" with no
+proposal for a long while: of 200 recent ones, several settled 7 to 14 hours after a BO3's start). Now:
+
+- **Polymarket's sports feed first**: Gamma embeds the market's event in `/markets`, and the event says `ended: true`,
+  `live: false` and the series score (`"000-000|2-1|Bo3"`: the current map's rounds, the maps, the best-of) a few
+  minutes after the last map. A finished series (the winner at best-of // 2 + 1 maps, the loser below, the best-of the
+  match's own) on the **series** market's event posts the result (`polymarket.event_final`,
+  `live_alerts.feed_winner`, source `ended`). It is Polymarket's match data, not a price: an in-play 99c, a 1-1 or a
+  live event never posts (`checks/engine_posts.py`). The winner's token is read by index: the score's first number is
+  the first outcome and `clobTokenIds[0]` (checked on 187 settled CS2 series 2026-11-24..27, all agreeing with the
+  settlement), never by name. A settled map market that contradicts the feed holds the post. A 0-0 "ended" (walkover,
+  cancelled, resolved 50 / 50) never posts.
+- **Settlement still counts**: a settled series market (below) posts too, when the feed had nothing.
+- **Watched every 30 s**: the engine's results watch (`live_engine.results_watch`, history loop, Gamma only, no Neon)
+  reads the series markets in play with no post yet and wakes the database cycle once per match the moment the feed
+  says it ended or the market closed; the post and the play grades go out in that cycle. Expected: about 4 to 5
+  minutes after the last map (Gamma flags the event ended 3 to 4 minutes after it, plus at most 30 s), down from
+  20 to 30. Seen live 2026-11-27: Rune Eaters 2-1 LPH Gaming ended ~15:48 UTC (series book at 99.95c), Gamma said
+  `ended` with 2-1 between 15:51:40 and 15:52:10, together with the series market's proposal.
+- **Checked twice**: a post read from the feed is checked against Polymarket's settlement while our data is not in,
+  then against our data; the first naming the other winner gets the one `⚠️ CORRECTION` (and the play grades their
+  `playcorrection`).
+- Score: Polymarket's settled map markets, the feed's series score and our maps; when two of them differ, no score.
 
 **Since 2026-11-13** (owner: posts waited hours for our data, which lands only with a refresh): the engine posts as soon
 as Polymarket has **settled** the series market (`live_alerts.settled_result`), and checks the post against our own
@@ -176,33 +205,43 @@ every 15 s, from memory, reading the snapshot's own rating:
   compares them with the stored books around the post.
 - **One post per match, team and situation, ever**: a rating that flips and flips back does not post again. 12 an hour at most. Logged in
   `edge_alerts` first, so a restart never repeats one (`rule` is the situation).
-- **Copy** (plain words since 2026-11-26, Jack: "a human-to-understand quick prompt of why it's a good buy"): four short lines, a circle
-  and the colour word only on green or amber (Green / Monitor), never bet, lock, pick, trade, guaranteed or wager:
+- **Copy** (plain words since 2026-11-26, Jack: "a human-to-understand quick prompt of why it's a good buy"; 2026-11-27, Jack: the
+  post must show the same chance as the site, with richer reasons, and no start time, "above that, skip", "Unproven", "do your own
+  research" or "18+"; those go from Discord only, the Market tab keeps its wording). Four to six short lines, a circle and the colour word
+  only on green or amber (Green / Monitor), never bet, lock, pick, trade, guaranteed or wager; a line with nothing to say is left out:
   1. the colour, the team, "to beat" the opponent, the price;
-  2. **Why**: our estimate against the price ("we give them 25% to win, the market only 18.7%"); in play the situation first, named
-     for its team (`_situation`, from the engine's own situation key and label); before the start up to two facts in the team's favour
-     from the published call (`mkt-calls.json` `why`, `market_index.call_reasons`: the opponent's stand-in or missing IGL, last-5 form,
-     30-day results above the rating's expectation, a head-to-head lead, a BO3 veto map where they are favoured, the stronger rating),
-     else the model's own pre-match chance when it is above the price;
-  3. **Decision**: the limit price (`limit_now`, "right now"), worded apart: Green "clear value up to X. Above that, skip."; Monitor
-     "worth watching, a small edge that could still be wrong. Value only up to X right now; above that, skip.";
-  4. the start, "Unproven, do your own research · 18+" and the link. The range, EV, points, spread and depth and the stake guide are
-     not in the post (the Market tab still shows them).
+  2. in play only, the situation, named for its team (`_situation`, from the engine's own situation key and label);
+  3. **the chance line** (`_chance`), one number per thing, never two "our" numbers: before the start "Our model: X% to win", the match
+     page's own number for that side (the published call `p` in `mkt-calls.json`, rendered as the page renders it: `_page_pct`, the
+     page's `displayPercent`, two places), then "Market: Y%" (the posted price). The rating's estimate blends the model with the market
+     (`engine/live_ev.py`) and sets the limit; when it differs from the model by half a point or more the line adds "We still weigh the
+     market's price, so fair value is about Z¢." In play: "Our chance from here: Z%" (the Market tab's "Our chance") and "Before the start
+     our model had them at X%". No call: "Our chance: Z% to win" alone;
+  4. **Why**: up to three facts in the team's favour from the published call (`why`, `market_index.call_reasons`, up to four per team,
+     strongest first: the opponent's stand-in or missing IGL, last-5 form, 30-day wins above the rating's expectation, a head-to-head lead,
+     a favoured BO3 veto map with its chance, the 90-day record on a veto map, strong maps in the pool, the Elo gap, more rest, level form
+     for the underdog; facts the page shows, no price), and before the start the low end of the model's range when it is above the price;
+  5. **Decision**: the limit price (`limit_now`, "right now", `_decide`): Green "clear value up to X right now."; Monitor "worth watching,
+     a small edge that could still be wrong. Value up to X right now.";
+  6. the link. The range, EV, points, spread and depth and the stake guide are not in the post (the Market tab still shows them).
 
   ```
-  🟡 Monitor · Chinggis Warriors to beat BC.Game Esports · 18.7¢
-  Why: we give them 25% to win, the market only 18.7%. Won 4 of their last 5 series (BC.Game Esports: 2 of 5).
-  Decision: worth watching, a small edge that could still be wrong. Value only up to 24.9¢ right now; above that, skip.
-  Starts in 2h 59m · Unproven, do your own research · 18+ · <https://faceoffcs.com/#m-...>
+  🟡 Monitor · Lynn Vision Gaming to beat HEROIC · 23.9¢
+  Our model: 41.93% to win. Market: 23.9%. We still weigh the market's price, so fair value is about 26.1¢.
+  Why: Ahead 1-0 in the head-to-head over the past year. Won 2 of 3 maps on Dust2 in the last 90 days (HEROIC: 1 of 2). Level on form with HEROIC: 2-3 in the last 5 series each. Even the low end of our model's range (30%) is above the market's price.
+  Decision: worth watching, a small edge that could still be wrong. Value up to 26.1¢ right now.
+  <https://faceoffcs.com/#m-...>
 
-  🟢 Green · FURIA to beat Team Liquid · 81.6¢
-  Why: FURIA won map 1 as the underdog. We give them 85% to win from here, the market only 81.6%.
-  Decision: clear value up to 83.8¢ right now. Above that, skip.
-  In play · Unproven, do your own research · 18+ · <https://faceoffcs.com/#m-...>
+  🟢 Green · Lynn Vision Gaming to beat HEROIC · 45.2¢
+  In play: Lynn Vision Gaming won map 1 as the underdog.
+  Our chance from here: 50.3%. Market: 45.2%. Before the start our model had them at 41.93%.
+  Why: Ahead 1-0 in the head-to-head over the past year. Won 2 of 3 maps on Dust2 in the last 90 days (HEROIC: 1 of 2). Level on form with HEROIC: 2-3 in the last 5 series each.
+  Decision: clear value up to 48.1¢ right now.
+  <https://faceoffcs.com/#m-...>
   ```
 
   The amber-then-green note reads "🟢 Now Green · <team> to beat <opponent> · <price>", "Same play as posted earlier, now clear
-  value: ..." with its limit, then the tag and the link.
+  value." (with the in-play situation if any), the same chance line, the decision with its limit, then the link.
 
 Settings: `FACEOFF_ALERT_RULES` (default `green,amber`; `none` posts nothing), `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`. The published calls
 (`mkt-calls.json`) feed the pre-match estimate and are read every 10 minutes **whether or not a webhook is set**; no call means no model
