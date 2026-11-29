@@ -282,14 +282,19 @@ def results_candidates(hours_back=48, settle_min=20, conn=None):
 def our_series_result(team_a, team_b, start, conn=None):
     """Our own result of a match (Neon `series` / `maps`, written from Liquipedia by every refresh's db/pgsync.py):
     the series between the two teams dated within a day of `start`. -> {"winner", "maps": [map winners in play order],
-    "series_id"} or None (not in our data yet, or two such series: ambiguous, so nothing is confirmed). Probes the
-    series_team_a_date index; one row a match.
+    "map_rows": [{"n", "name", "winner", "rounds": (winner's rounds, loser's) or None}] in play order (the play grades'
+    map-by-map line, engine/live_alerts.py), "series_id"} or None (not in our data yet, or two such series: ambiguous,
+    so nothing is confirmed). Probes the series_team_a_date index, then the maps primary key; one row a match (a
+    handful of maps).
 
-    SQL: SELECT series_id, date, winner, (SELECT array_agg(winner ORDER BY map_number) FROM maps ...) FROM series WHERE
+    SQL: SELECT series_id, date, winner, team_a, m.* FROM series s LEFT JOIN LATERAL (SELECT array_agg(winner),
+    array_agg(map_name), array_agg(score_a), array_agg(score_b) ORDER BY map_number FROM maps ...) m WHERE
     {team_a, team_b} = {a, b} AND date BETWEEN start::date - 1 AND start::date + 1."""
     with _session(conn) as c, c.cursor() as cur:
-        cur.execute("SELECT s.series_id, s.date, s.winner, (SELECT array_agg(x.winner ORDER BY x.map_number) FROM maps x "
-                    "WHERE x.series_id = s.series_id) FROM series s WHERE ((s.team_a = %s AND s.team_b = %s) OR "
+        cur.execute("SELECT s.series_id, s.date, s.winner, s.team_a, m.w, m.n, m.sa, m.sb FROM series s LEFT JOIN LATERAL "
+                    "(SELECT array_agg(x.winner ORDER BY x.map_number) w, array_agg(x.map_name ORDER BY x.map_number) n, "
+                    "array_agg(x.score_a ORDER BY x.map_number) sa, array_agg(x.score_b ORDER BY x.map_number) sb "
+                    "FROM maps x WHERE x.series_id = s.series_id) m ON TRUE WHERE ((s.team_a = %s AND s.team_b = %s) OR "
                     "(s.team_a = %s AND s.team_b = %s)) AND s.date BETWEEN (%s::timestamptz AT TIME ZONE 'UTC')::date - 1 "
                     "AND (%s::timestamptz AT TIME ZONE 'UTC')::date + 1",
                     (team_a, team_b, team_b, team_a, start, start))
@@ -302,8 +307,15 @@ def our_series_result(team_a, team_b, start, conn=None):
     pick = same if same else rows
     if len(pick) != 1:
         return None
-    sid, _d, winner, maps = pick[0]
-    return {"series_id": sid, "winner": winner, "maps": list(maps or [])}
+    sid, _d, winner, sa_team, maps, names, sa, sb = pick[0]
+    maps = list(maps or [])
+    names, sa, sb = list(names or []), list(sa or []), list(sb or [])
+    detail = []
+    for i, w in enumerate(maps):
+        a_, b_ = (sa[i] if i < len(sa) else None), (sb[i] if i < len(sb) else None)
+        rounds = None if a_ is None or b_ is None else (a_, b_) if w == sa_team else (b_, a_)
+        detail.append({"n": i + 1, "name": names[i] if i < len(names) else None, "winner": w, "rounds": rounds})
+    return {"series_id": sid, "winner": winner, "maps": maps, "map_rows": detail}
 
 
 def pre_start_rows(match_key, start, window_min=15, conn=None):

@@ -392,10 +392,12 @@ class Engine:
                     if not live_alerts.upgrade_due(self.raised, pk, self.entry_rating.get(pk), play):
                         continue
                     call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the site's chance for the match, if any
-                    row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(play, snap, call)
+                    row, text = live_alerts.upgrade_row(play, snap, now), live_alerts.upgrade_message(
+                        play, snap, call, getattr(self.state, "table", None))
                 else:
                     call = (self.calls_seen.get(b["k"]) or (None, 0))[0]   # the site's chance and reasons, if any
-                    row, text = live_alerts.row(play, snap, now), live_alerts.message(play, snap, now, call)
+                    row, text = live_alerts.row(play, snap, now), live_alerts.message(
+                        play, snap, now, call, getattr(self.state, "table", None))
                     self.entry_rating[pk] = play["rate"]["rating"]
                 row["rules_version"] = live_ev.rules_version(getattr(self.state, "table", None))
                 queries.edge_alert_insert(row)   # logged first: at most one post
@@ -478,7 +480,7 @@ class Engine:
                     continue
                 else:
                     got = {"side": side, "winner": ours["winner"], "loser": c["team_b"] if side == "a" else c["team_a"],
-                           "score": ours.get("score"), "checked": True}
+                           "score": ours.get("score"), "checked": True, "maps": ours.get("maps")}
             else:
                 # our data read once Polymarket has ended or settled the series
                 ended = g.get("settled_token") or live_alerts.feed_winner(g, c["bo"])[0]
@@ -494,7 +496,7 @@ class Engine:
                 log(f"result {k}: no price line ({why})")
             r = {"k": k, "mid": c["mid"], "event": c["event"], "a": c["team_a"], "b": c["team_b"], "side": got["side"],
                  "winner": got["winner"], "loser": got["loser"], "score": got["score"], "close": close,
-                 "checked": got["checked"]}
+                 "checked": got["checked"], "maps": got.get("maps")}
             call = (self.calls_seen.get(k) or (None, 0))[0]
             # no call held: the page had none if this process read the calls while the match was listed (it was up
             # before the start); a correction falls back to the call the earlier post was logged with

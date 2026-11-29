@@ -102,8 +102,8 @@ LOG_PATH = os.path.join(paths.ROOT, ".claude", "props", "props_log.jsonl")
 from price_rules import SAFETY, DEFAULT_SAFETY, RELIABILITY, ev_per_dollar, safety_for, rate  # noqa: E402,F401
 BIG_EDGE = .10   # model minus no-vig at or past this: the row is marked "check" (rating unchanged; nothing is dropped)
 
-# The words a reader sees for the internal ratings (owner, 2026-11-10; the site's MK_WORD and engine/live_alerts.WORD
-# say the same): green stays Green, amber is Monitor, red is Pass. Keys in the log and --json stay green/amber/red.
+# The words a reader sees for the internal ratings (owner, 2026-11-10; the site's MK_WORD says the same; Discord posts
+# use their own labels, engine/live_alerts.LABEL): green stays Green, amber is Monitor, red is Pass. Keys in the log and --json stay green/amber/red.
 WORD = {"green": "Green", "amber": "Monitor", "red": "Pass"}
 
 # --- the Stake backtest (docs/research/props-stake-backtest-2026-11-10.md) ------------------------------------------

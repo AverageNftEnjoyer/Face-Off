@@ -15,14 +15,16 @@ The rating is the snapshot's own (engine/live_ev.py, on the server), the same on
     At most MAX_PER_HOUR an hour. FACEOFF_ALERT_RULES (default "green,amber"; "none" posts nothing).
   * the price in a post is the best ask of the side you would buy plus the taker fee the rating uses (the rating's
     `net`); the post reads in plain words (owner, 2026-11-26: why, then a decision with its limit price, `message`;
-    2026-11-27: the chance is the site's own number, `_chance`, and no start time or tag);
+    2026-11-27: the chance is the site's own number, `_chance_line`, and no start time or tag; 2026-11-29: a real
+    description anyone can read, labelled "Live Call" / "Monitor" with a lightning bolt, `LABEL`);
     edge_alerts.market_price and the alert's ev_moments row record the
     same book (checks/engine_posts.py --db compares them with the stored books).
   * results posts (settled_result, below): as soon as Polymarket says the match is over (its sports feed's finished
     series score on the series market's event, or its settlement of the series market; never a price), held only
     while our own match data names the other winner; Polymarket's settlement, then our data once in, naming the other
-    winner gets one correction (check_post, correction_message). Right after each, one short graded post per play on that match (play_grades:
-    HIT / MISS by the series winner; rule "playresult", a later "playcorrection").
+    winner gets one correction (check_post, correction_message). Right after each, one graded post per play on that match (play_grades:
+    HIT / MISS by the series winner, with when the call was made and how the maps went after it, `_what_happened`; rule
+    "playresult", a later "playcorrection").
 Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
 channel. Stdlib only; the webhook URL is a secret and is never logged.
 """
@@ -46,7 +48,9 @@ MAX_PER_HOUR = 12
 RESULTS = (os.environ.get("FACEOFF_ALERT_RESULTS") or "on").strip().lower() != "off"   # results posts
 RESULTS_PER_HOUR = 30
 CIRCLE = {"green": "\U0001F7E2", "amber": "\U0001F7E1"}
-WORD = {"green": "Green", "amber": "Monitor"}   # the word readers see; the site says the same (template MK_WORD)
+# The label Discord readers see (owner, 2026-11-29: a lightning bolt marks a live call, so a grade is never read as the
+# pre-match model's call). Discord only: the Market tab keeps its own words (template MK_WORD: Green / Monitor).
+LABEL = {"green": CIRCLE["green"] + "\u26A1 Live Call", "amber": CIRCLE["amber"] + "\u26A1 Monitor"}
 
 
 def read_calls(opener=None):
@@ -98,17 +102,21 @@ def upgrade_due(raised, pk, entry_rating, play):
             and not any(k == pk[0] and s == pk[1] and str(r).startswith(UPGRADE) for k, s, r in raised or ()))
 
 
-def upgrade_message(play, snap, call=None):
+def upgrade_message(play, snap, call=None, table=None):
     """The short note: the same play, now rated green. Not a new play. Plain words, like `message`: the in-play
-    situation if any, the same chance line (_chance: the site's own number), the new limit and the link. call: the
-    match's raw published call (read_calls), or None."""
+    situation if any, the same chance sentence (_chance_line: the site's own number; the pre-match call is left to the
+    play's own post), the new limit and the link. call: the match's raw published call (read_calls), or None;
+    table: the engine's ev table (live_ev.load_table), or None."""
     b = play["rate"]
+    lines = [f"{CIRCLE['green']}⚡ Now a Live Call · {play['team']} to beat {play['opp']} · {_cents(b['net'])}",
+             "Same team as the Monitor posted earlier; at this price the edge is now big enough for a Live Call."]
     sit = _situation(snap)
-    return "\n".join([f"{CIRCLE['green']} Now {WORD['green']} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}",
-                      "Same play as posted earlier, now clear value." + (f" In play: {sit}." if sit else ""),
-                      _chance(b, snap, call, play["team"]),
-                      f"Decision: {_decide('green', b.get('limit_now'))}",
-                      f"<{SITE}/#m-{snap['mid']}>"])
+    if sit:
+        lines.append(f"{sit}.")
+    lines.append(_chance_line(b, snap, call, play, table))
+    lines.append(_decide("green", b.get("limit_now"), _gap_clause(b, snap, call, play["team"])))
+    lines.append(f"<{SITE}/#m-{snap['mid']}>")
+    return "\n".join(lines)
 
 
 def upgrade_row(play, snap, now):
@@ -120,7 +128,7 @@ def _cents(x):
     return f"{x * 100:.1f}¢"
 
 
-REASON_MAX = 3      # facts from the published call in one post (market_index.call_reasons); the range fact makes 4
+REASON_MAX = 2      # facts from the published call in one post (market_index.call_reasons), strongest first
 REASON_LEN = 120
 
 
@@ -149,31 +157,106 @@ def _page_pct(call, team):
     return f"{base[i] / 100:.2f}"
 
 
-def _chance(b, snap, call, team):
-    """The chance line, never two "our" numbers for the same thing (owner, 2026-11-27: the post said 26% while the
-    match page said 41.93%). Before the start: the model's own chance, the number the match page shows (_page_pct),
-    against the market's (the posted price, ask + fee, the rating's `net`); when the rating's estimate, which still
-    weighs the market's price (engine/live_ev.py) and sets the limit, differs from it, it is named as fair value. In
-    play: the in-play estimate, the number the Market tab shows as "Our chance", with the pre-match call named as such.
-    No call: the estimate alone."""
+SUFFIX = (" Esports", " eSports", " Gaming", " Esport", " Club")
+
+
+def _short(name):
+    """A team's name in a post's body: a trailing "Esports" / "Gaming" / "Club" dropped (Imperial Esports ->
+    Imperial); the head line keeps the full name."""
+    n = str(name or "")
+    for x in SUFFIX:
+        if n.endswith(x) and len(n) > len(x) + 1:
+            return n[:-len(x)]
+    return n
+
+
+def _vs_price(chance, net):
+    """"more than the 64.2¢ price suggests" when the chance is above the price, else "against a price of 64.2¢"."""
+    return f"more than the {_cents(net)} price suggests" if chance > net else f"against a price of {_cents(net)}"
+
+
+# What an in-play estimate rests on, by situation: engine/live_ev.py starts from the live price and shifts it by what
+# past BO3s in the same situation did (ev_table.json "sits"); the pre-match model is not an input once the match is live.
+SIT_EVENT = {"dog_won_m1": "the map 1 result", "after_m1": "the map 1 result", "decider": "the 1-1 score",
+             "map1_dip": "the price drop in map 1", "map2": "the price drop in map 2",
+             "decider_dip": "the price drop in the decider"}
+
+
+def _sit_n(table, key):
+    """How many past BO3s the table's situation was fitted on (ev_table.json sits[key].n), or None."""
+    try:
+        n = int(table["sits"][key]["n"])
+        return n if n > 0 else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _dog_fact(table, play, snap):
+    """dog_won_m1 only, and only for the map 1 winner: what the table's case found in past matches (ev_table.json
+    cases.dog_won_m1: n, won, avg_price, the data the situation's shift was fitted on), one sentence, or None."""
+    sit = snap.get("sit") or {}
+    case = sit.get("key")
+    if case != "dog_won_m1" or sit.get("team") != play["team"]:
+        return None
+    try:
+        c = table["cases"]["dog_won_m1"]
+        n, won, avg = int(c["n"]), float(c["won"]), float(c["avg_price"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if n <= 0 or not 0 < avg < won < 1:
+        return None
+    return (f"In {n} past BO3s, underdogs who won map 1 went on to take the series {won * 100:.0f}% of the time, "
+            f"while the market had them at about {avg * 100:.0f}%.")
+
+
+def _chance_line(b, snap, call, play, table=None):
+    """The chance sentence, one "our" number for each thing (owner, 2026-11-27: the post said 26% while the match page
+    said 41.93%). Before the start: the model's own chance, the number the match page shows (_page_pct), against the
+    posted price (ask + fee, the rating's `net`). In play: the in-play estimate, the number the Market tab shows as
+    "Our chance", with what it rests on when the situation line has not said it (_dog_fact, else the table's count of
+    past BO3s in the situation). No call before the start: the estimate alone."""
     est, net = b["estimate"], b["net"]
-    mkt = f"Market: {net * 100:.1f}%."
-    model = _page_pct(call, team)
+    team = _short(play["team"])
     if snap.get("state") == "live":
-        pre = f" Before the start our model had them at {model}%." if model else ""
-        return f"Our chance from here: {_share(est)}%. {mkt}{pre}"
+        core = f"give {team} a {_share(est)}% chance to win from here, {_vs_price(est, net)}."
+        n = None if _dog_fact(table, play, snap) else _sit_n(table, (snap.get("sit") or {}).get("key"))
+        return f"Going by {n} past BO3s at this point, we {core}" if n else f"We {core}"
+    model = _page_pct(call, play["team"])
     if model is None:
-        return f"Our chance: {_share(est)}% to win. {mkt}"
-    fair = (f" We still weigh the market's price, so fair value is about {_share(est)}¢."
-            if abs(float(model) - est * 100) >= .5 else "")
-    return f"Our model: {model}% to win. {mkt}{fair}"
+        return f"We give {team} a {_share(est)}% chance to win, {_vs_price(est, net)}."
+    return f"Our model gives {team} a {model}% chance to win, {_vs_price(float(model) / 100, net)}."
 
 
-def _decide(word, lim):
-    """The decision with its limit price (`limit_now`, "right now"), worded apart for Green and Monitor."""
+def _pre_clause(b, snap, call, play):
+    """In play only: the pre-match call, named as such, and why it differs from the in-play number, in one sentence
+    (never 36% before and 70% now with nothing between them). None before the start or without a call."""
+    model = _page_pct(call, play["team"]) if snap.get("state") == "live" else None
+    if model is None:
+        return None
+    team = _short(play["team"])
+    what = SIT_EVENT.get((snap.get("sit") or {}).get("key"), "the live score")
+    if float(model) < 50 <= b["estimate"] * 100:
+        return (f"Before the match our model had {team} at {model}%, so this call rests on {what}, "
+                f"not on {team} being the better team.")
+    return f"Before the match our model had {team} at {model}%; this number comes from {what} and the live price instead."
+
+
+def _gap_clause(b, snap, call, team):
+    """Before the start, when the estimate (which sets the limit) is half a point or more under the model's number:
+    why, in one clause. The rating starts from the market's price and moves only part of the way to the model
+    (engine/live_ev.py "pre")."""
+    model = _page_pct(call, team) if snap.get("state") != "live" else None
+    if model is None or float(model) - b["estimate"] * 100 < .5:
+        return ""
+    return f" We stop short of our {model}% because the market is often right."
+
+
+def _decide(word, lim, why=""):
+    """The most worth paying (`limit_now`, at this moment), worded apart for Live Call and Monitor."""
     if word == "green":
-        return f"clear value up to {_cents(lim)} right now." if lim else "clear value at this price."
-    return "worth watching, a small edge that could still be wrong." + (f" Value up to {_cents(lim)} right now." if lim else "")
+        return (f"Worth it up to {_cents(lim)}." if lim else "Worth it at this price.") + why
+    return (f"One to watch, the edge is thin: worth it only up to {_cents(lim)}." if lim
+            else "One to watch, the edge is thin.") + why
 
 
 DIP = re.compile(r"down (\d+)¢ from (\d+)¢")
@@ -190,18 +273,36 @@ def _situation(snap):
     if case == "decider":
         return "It is 1-1, going to the decider"
     if t and case == "dog_won_m1":
-        return f"{t} won map 1 as the underdog"
+        return f"{_short(t)} won map 1 as the underdog"
     if t and case == "after_m1":
-        return f"{t} won map 1"
+        return f"{_short(t)} won map 1"
     d = DIP.search(label)
     if t and d and case in DIP_WHEN:
-        return f"{t}'s price fell {d.group(1)}¢ (from {d.group(2)}¢) {DIP_WHEN[case]}"
+        return f"{_short(t)}'s price fell {d.group(1)}¢ (from {d.group(2)}¢) {DIP_WHEN[case]}"
     return label.replace(" (unproven)", "") or None
+
+
+ARE = ("ahead ", "favoured ", "strong ", "rated ", "level ")
+
+
+def _sentence(x, team):
+    """One published reason (market_index.call_reasons: a phrase with no subject) as a sentence about the team: "won 4
+    of their last 5 series (NAVI: 3 of 5)" -> "NiP won 4 of their last 5 series (NAVI: 3 of 5)." A phrase that
+    already starts with a name (the opponent's stand-in) is kept as it is."""
+    if x[:1].isupper():
+        s = x
+    elif x[:1].isdigit() or x.startswith(ARE):
+        s = f"{team} are {x}"
+    elif x.startswith("more rest"):
+        s = f"{team} have {x}"
+    else:
+        s = f"{team} {x}"
+    return s if s.endswith(".") else s + "."
 
 
 def _reasons(call, team):
     """Up to REASON_MAX short facts in the team's favour from the published call ("why", market_index.call_reasons,
-    our own build): kept only as plain short strings, one line each, never a link."""
+    our own build, strongest first): kept only as plain short strings, never a link."""
     try:
         why = call["why"][0 if call["a"] == team else 1 if call["b"] == team else 2]
     except (KeyError, IndexError, TypeError):
@@ -213,26 +314,35 @@ def _reasons(call, team):
     return out[:REASON_MAX]
 
 
-def message(play, snap, now, call=None):
-    """The play in plain words (owner, 2026-11-26; 2026-11-27: the site's own number, more facts, no start time or
-    tag): the colour word, the team, its opponent and the price; in play, the situation; the chance line (_chance);
-    why: up to REASON_MAX facts in the team's favour from the published call, plus, before the start, the low end of
-    the model's range when it is above the price; the decision with its limit price (_decide); the link. A line with
-    nothing to say is left out. call: the match's raw published call (read_calls), or None. now: kept for the caller."""
+def message(play, snap, now, call=None, table=None):
+    """The play in plain words anyone can read (owner, 2026-11-26; 2026-11-27: the site's own number; 2026-11-29: a
+    real description, no stiff phrasing, the Live Call / Monitor label): the label, the team, its opponent and the
+    price; then before the start the strongest reasons as sentences (up to REASON_MAX facts from the published call,
+    plus the low end of the model's range when it is above the price), or in play the situation; the chance sentence
+    (_chance_line); in play the pre-match call and why it differs (_pre_clause); the most worth paying (_decide, with
+    _gap_clause before the start); the link. A line with nothing to say is left out. call: the match's raw published
+    call (read_calls), or None; table: the engine's ev table (live_ev.load_table), or None. now: kept for the caller."""
     b = play["rate"]
     word = b["rating"]
-    sit = _situation(snap)
-    facts = _reasons(call, play["team"])
-    model = live_ev.call_for(call, play["team"], play["opp"]) if call else None
-    if model and snap.get("state") != "live" and model["lo"] > b["net"]:
-        facts.append(f"even the low end of our model's range ({model['lo'] * 100:.0f}%) is above the market's price")
-    lines = [f"{CIRCLE[word]} {WORD[word]} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}"]
-    if sit:
-        lines.append(f"In play: {sit}.")
-    lines.append(_chance(b, snap, call, play["team"]))
-    if facts:
-        lines.append("Why: " + " ".join(f"{x[0].upper()}{x[1:]}." for x in facts))
-    lines.append(f"Decision: {_decide(word, b.get('limit_now'))}")
+    team = _short(play["team"])
+    lines = [f"{LABEL[word]} · {play['team']} to beat {play['opp']} · {_cents(b['net'])}"]
+    if snap.get("state") == "live":
+        sit = _situation(snap)
+        fact = _dog_fact(table, play, snap)
+        if sit or fact:
+            lines.append(" ".join(x for x in (f"{sit}." if sit else None, fact) if x))
+    else:
+        facts = [_sentence(x, team if i == 0 else "They") for i, x in enumerate(_reasons(call, play["team"]))]
+        model = live_ev.call_for(call, play["team"], play["opp"]) if call else None
+        if model and model["lo"] > b["net"]:
+            facts.append(f"Even the low end of our model's range for {team} ({model['lo'] * 100:.0f}%) is above the price.")
+        if facts:
+            lines.append(" ".join(facts))
+    lines.append(_chance_line(b, snap, call, play, table))
+    pre = _pre_clause(b, snap, call, play)
+    if pre:
+        lines.append(pre)
+    lines.append(_decide(word, b.get("limit_now"), _gap_clause(b, snap, call, play["team"])))
     lines.append(f"<{SITE}/#m-{snap['mid']}>")
     return "\n".join(lines)
 
@@ -287,9 +397,10 @@ def candidates(rows):
 
 
 def our_result(row, team_a, team_b, bo):
-    """Our match data (queries.our_series_result) as settled_result and check_post read it: {"winner", "score"}, score (winner's
-    maps, loser's maps) from the map winners when they settle the series, else None. None when the winner is neither
-    team (a name we cannot match: nothing is confirmed)."""
+    """Our match data (queries.our_series_result) as settled_result and check_post read it: {"winner", "score", "maps"},
+    score (winner's maps, loser's maps) from the map winners when they settle the series, else None; maps the
+    map-by-map detail [{"winner", "name", "rounds"}] in play order when the score is set, else None. None when the
+    winner is neither team (a name we cannot match: nothing is confirmed)."""
     if not row or row.get("winner") not in (team_a, team_b):
         return None
     w = row["winner"]
@@ -297,7 +408,13 @@ def our_result(row, team_a, team_b, bo):
     maps = row.get("maps") or []
     wm, lm = sum(1 for x in maps if x == w), sum(1 for x in maps if x == l_)
     need = (bo or 3) // 2 + 1
-    return {"winner": w, "score": (wm, lm) if wm == need and lm < need and wm + lm == len(maps) else None}
+    score = (wm, lm) if wm == need and lm < need and wm + lm == len(maps) else None
+    rows = row.get("map_rows") or []
+    detail = None
+    if score and len(rows) == len(maps) and [m.get("winner") for m in rows] == list(maps):
+        detail = [{"winner": m["winner"], "name": m.get("name"), "rounds": tuple(m["rounds"]) if m.get("rounds") else None}
+                  for m in rows]
+    return {"winner": w, "score": score, "maps": detail}
 
 
 def pm_score(bo, side, maps):
@@ -398,7 +515,29 @@ def settled_result(c, gamma, ours):
     got = [s for s in (ps, fs, os_) if s]
     score = got[0] if got and all(s == got[0] for s in got) else None
     return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": score, "checked": checked,
-            "source": source}
+            "source": source, "maps": map_detail(c, side, maps, score, ours if checked else None)}
+
+
+def map_detail(c, side, maps, score, ours):
+    """Who won each map, in play order, for the play grades: our data's maps (names and rounds) when their score is
+    the result's, else Polymarket's settled map markets from map 1 up (a BO3 at 1-1 with no map-3 market: map 3 was
+    the series winner's), numbers only. Only when the winners add up to the result's score; never from a price.
+    -> [{"winner", "name", "rounds"}] or None."""
+    if not score:
+        return None
+    if ours and ours.get("maps") and tuple(ours.get("score") or ()) == tuple(score):
+        return ours["maps"]
+    team = {"a": c["team_a"], "b": c["team_b"]}
+    seq = []
+    for n in sorted(maps):
+        if maps[n] not in ("a", "b") or n != len(seq) + 1:
+            break
+        seq.append(maps[n])
+    if (c.get("bo") or 3) == 3 and len(seq) == 2 and seq[0] != seq[1] and 3 not in maps and tuple(score) == (2, 1):
+        seq.append(side)
+    if (seq.count(side), len(seq) - seq.count(side)) != tuple(score):
+        return None
+    return [{"winner": team[x], "name": None, "rounds": None} for x in seq]
 
 
 def check_post(sides, ours, team_a, team_b):
@@ -574,16 +713,90 @@ def play_grades(rows, win_side):
 
 
 def _play_head(p, r):
+    """The play as posted: its label (Live Call / Monitor, with the lightning bolt), team, price and opponent."""
     team, opp = (r["a"], r["b"]) if p["side"] == "a" else (r["b"], r["a"])
-    return f"{WORD.get(p['rating'], 'Play')}: {team} at {_cents(p['price'])} vs {opp}"
+    return f"{LABEL.get(p['rating'], chr(0x26A1) + ' Play')}: {team} at {_cents(p['price'])} vs {opp}"
+
+
+def _map_bit(m):
+    """A map's name and rounds as " (Ancient 13-9)", winner's first, as far as our data has them, else ""."""
+    name, rounds = m.get("name"), m.get("rounds")
+    if name and rounds:
+        return f" ({name} {rounds[0]}-{rounds[1]})"
+    return f" ({name})" if name else ""
+
+
+def _underdog(r):
+    """The team Polymarket priced under 50¢ before the start (pre_start_price), or None."""
+    c = r.get("close") or {}
+    if c.get("a") is not None and c["a"] < .5:
+        return r["a"]
+    if c.get("b") is not None and c["b"] < .5:
+        return r["b"]
+    return None
+
+
+def _called(p, r):
+    """When the play was posted, in plain words, from its logged situation (edge_alerts.rule) and the map winners:
+    -> (sentence, maps it already names). Never more than the data says."""
+    case, maps = p.get("sit"), r.get("maps") or []
+    if case == "pre":
+        return "Called before the start.", 0
+    if case in ("dog_won_m1", "after_m1"):
+        dog = " as the underdog" if case == "dog_won_m1" else ""
+        if maps:
+            return f"Called after {_short(maps[0]['winner'])} won map 1{_map_bit(maps[0])}{dog}.", 1
+        if case == "dog_won_m1":
+            t = _underdog(r)
+            return (f"Called after {_short(t)} won map 1 as the underdog." if t
+                    else "Called after the underdog won map 1."), 0
+        return "Called just after map 1.", 0
+    return {"decider": "Called at 1-1, before the decider.",
+            "map1_dip": "Called during map 1, after a price drop.",
+            "map2": "Called during map 2, after a price drop.",
+            "decider_dip": "Called in the decider, after a price drop."}.get(case, "Called in play."), 0
+
+
+def _story(maps, skip, winner):
+    """The maps after the ones the call's sentence names, by who took them: "PARIVISION then took map 2 (Mirage 13-7)
+    and map 3 (Nuke 13-11)." / "Imperial closed it out on map 2." -> a sentence, or "" when the maps are not known."""
+    rest = list(enumerate(maps or [], 1))[skip:]
+    groups = []
+    for n, m in rest:
+        if groups and groups[-1][0] == m["winner"]:
+            groups[-1][1].append((n, m))
+        else:
+            groups.append((m["winner"], [(n, m)]))
+    parts = []
+    for gi, (w, items) in enumerate(groups):
+        if len(items) > 1 and not any(_map_bit(m) for _n, m in items):
+            said = f"maps {', '.join(str(n) for n, _m in items[:-1])} and {items[-1][0]}"
+        else:
+            said = " and ".join(f"map {n}{_map_bit(m)}" for n, m in items)
+        if gi == len(groups) - 1 and w == winner and len(items) == 1 and (skip or gi):
+            verb = f"closed it out on {said}"
+        else:
+            verb = f"{'then ' if skip and gi == 0 else ''}took {said}"
+        parts.append(f"{_short(w)} {verb}")
+    return ", then ".join(parts) + "." if parts else ""
+
+
+def _what_happened(p, r):
+    """The grade's description line: when the call was made, then how the maps went from there (owner, 2026-11-29:
+    what happened and why the call did or did not come through, from the data only)."""
+    called, skip = _called(p, r)
+    story = _story(r.get("maps"), skip, r["winner"])
+    return f"{called} {story}" if story else called
 
 
 def play_result_message(p, r, hit):
-    """The graded post of one play: HIT / MISS, the play as posted (word, team, price, opponent), who won.
-    r: the results post's {mid, a, b, winner, score}."""
+    """The graded post of one play: HIT / MISS, the play as posted (label, team, price, opponent), who won and the
+    score, then what happened (_what_happened: the situation the call was made in and the maps after it).
+    r: the results post's {mid, a, b, winner, score, close, maps}."""
     score = _score(r["score"])
     return (f"{'✅ HIT' if hit else '❌ MISS'} | {_play_head(p, r)}\n"
-            f"{r['winner']} won{' ' + score if score else ''}.\n<{SITE}/#m-{r['mid']}>")
+            f"{r['winner']} won{' ' + score if score else ''}.\n"
+            f"{_what_happened(p, r)}\n<{SITE}/#m-{r['mid']}>")
 
 
 def play_correction_message(p, r, hit):
@@ -591,7 +804,8 @@ def play_correction_message(p, r, hit):
     score = _score(r["score"])
     return (f"⚠️ CORRECTION | {_play_head(p, r)}\n"
             f"Now a {'HIT' if hit else 'MISS'}: {r['winner']} won{' ' + score if score else ''} "
-            f"(our earlier post had it a {'MISS' if hit else 'HIT'}).\n<{SITE}/#m-{r['mid']}>")
+            f"(our earlier post had it a {'MISS' if hit else 'HIT'}).\n"
+            f"{_what_happened(p, r)}\n<{SITE}/#m-{r['mid']}>")
 
 
 def play_result_row(p, r, hit, now, rule=PLAY_RESULT):

@@ -69,7 +69,8 @@ past-return cases on 2026-11-04.
 
 **Ratings (owner decision 2026-11-04; rules, numbers and caveats in `docs/research/ev-program-2026-11-04.md`).** The engine works them out
 (`engine/live_ev.py`, `engine/ev_table.json`) and the tab only shows them, so the page and the alerts cannot disagree. Every match gets one. The engine's values stay `green` / `amber` / `red`; readers see Green, Monitor (since
-2026-11-10, Jack) and Pass, on the page and in Discord:
+2026-11-10, Jack) and Pass on the page; Discord posts label them "🟢⚡ Live Call" and "🟡⚡ Monitor" (2026-11-29, Jack:
+the bolt marks a live call, so a grade is never read as the pre-match model's call; `live_alerts.LABEL`, Discord only):
 
 | Word | Means | The tab shows |
 |---|---|---|
@@ -138,11 +139,20 @@ result once it is in (`live_alerts.check_post`):
       PARIVISION 61.5¢, FaZe Clan 38.5¢
       <https://faceoffcs.com/#m-...>
 
-- **Play grades (owner, 2026-11-26)**: right after a match's results post, each Green / Monitor play posted on that
-  match gets its own short post, graded by the same series winner (`live_alerts.play_grades`), with no call text:
+- **Play grades (owner, 2026-11-26; described 2026-11-29)**: right after a match's results post, each Live Call /
+  Monitor play posted on that match gets its own post, graded by the same series winner (`live_alerts.play_grades`),
+  with no call text: the play as posted (label with the bolt, team, price, opponent), who won and the score, then what
+  happened, from data only (`_what_happened`): when the call was made, from its logged situation (`edge_alerts.rule`:
+  "Called before the start.", "Called after Imperial won map 1 as the underdog.", "Called during map 2, after a price
+  drop.", ...), then who took each map after that. The map winners (`live_alerts.map_detail`) are our data's maps with
+  names and rounds (`queries.our_series_result` `map_rows`) when their score is the result's, else Polymarket's settled
+  map markets (numbers only); when neither is in yet (a feed post goes out minutes after the match, before both), the
+  line names only when the call was made. The underdog of a `dog_won_m1` call without map data is the side priced
+  under 50¢ before the start.
 
-      ✅ HIT | Green: Chinggis Warriors at 18.7¢ vs BC.Game Esports
-      Chinggis Warriors won 2-1.
+      ❌ MISS | 🟢⚡ Live Call: Imperial Esports at 64.2¢ vs PARIVISION
+      PARIVISION won 2-1.
+      Called after Imperial won map 1 (Ancient 13-9) as the underdog. PARIVISION then took map 2 (Mirage 13-7) and map 3 (Nuke 13-11).
       <https://faceoffcs.com/#m-...>
 
   Logged first in `edge_alerts` (rule `playresult`: the play's side, estimate and price, gap won minus price), once
@@ -207,41 +217,49 @@ every 15 s, from memory, reading the snapshot's own rating:
   `edge_alerts` first, so a restart never repeats one (`rule` is the situation).
 - **Copy** (plain words since 2026-11-26, Jack: "a human-to-understand quick prompt of why it's a good buy"; 2026-11-27, Jack: the
   post must show the same chance as the site, with richer reasons, and no start time, "above that, skip", "Unproven", "do your own
-  research" or "18+"; those go from Discord only, the Market tab keeps its wording). Four to six short lines, a circle and the colour word
-  only on green or amber (Green / Monitor), never bet, lock, pick, trade, guaranteed or wager; a line with nothing to say is left out:
-  1. the colour, the team, "to beat" the opponent, the price;
-  2. in play only, the situation, named for its team (`_situation`, from the engine's own situation key and label);
-  3. **the chance line** (`_chance`), one number per thing, never two "our" numbers: before the start "Our model: X% to win", the match
-     page's own number for that side (the published call `p` in `mkt-calls.json`, rendered as the page renders it: `_page_pct`, the
-     page's `displayPercent`, two places), then "Market: Y%" (the posted price). The rating's estimate blends the model with the market
-     (`engine/live_ev.py`) and sets the limit; when it differs from the model by half a point or more the line adds "We still weigh the
-     market's price, so fair value is about Z¢." In play: "Our chance from here: Z%" (the Market tab's "Our chance") and "Before the start
-     our model had them at X%". No call: "Our chance: Z% to win" alone;
-  4. **Why**: up to three facts in the team's favour from the published call (`why`, `market_index.call_reasons`, up to four per team,
-     strongest first: the opponent's stand-in or missing IGL, last-5 form, 30-day wins above the rating's expectation, a head-to-head lead,
-     a favoured BO3 veto map with its chance, the 90-day record on a veto map, strong maps in the pool, the Elo gap, more rest, level form
-     for the underdog; facts the page shows, no price), and before the start the low end of the model's range when it is above the price;
-  5. **Decision**: the limit price (`limit_now`, "right now", `_decide`): Green "clear value up to X right now."; Monitor "worth watching,
-     a small edge that could still be wrong. Value up to X right now.";
+  research" or "18+"; 2026-11-29, Jack: "a real description anyone can read and get", no stiff phrasing such as "Our chance from here",
+  "fair value", "Decision:", "clear value"; those go from Discord only, the Market tab keeps its wording). Three to five short lines and
+  the link, never bet, lock, pick, trade, guaranteed or wager; a line with nothing to say is left out:
+  1. the label (`LABEL`: "🟢⚡ Live Call" or "🟡⚡ Monitor"), the team, "to beat" the opponent, the price;
+  2. before the start, the strongest reasons as sentences: up to two facts in the team's favour from the published call (`why`,
+     `market_index.call_reasons`, strongest first: the opponent's stand-in or missing IGL, last-5 form, 30-day wins above the rating's
+     expectation, a head-to-head lead, a favoured BO3 veto map with its chance, the 90-day record on a veto map, strong maps in the pool,
+     the Elo gap, more rest, level form for the underdog; facts the page shows, no price), each given its subject (`_sentence`: the team,
+     then "They"), plus the low end of the model's range when it is above the price. In play instead: the situation, named for its team
+     (`_situation`, from the engine's own situation key and label), and for an underdog that won map 1 what the table found in past
+     matches (`_dog_fact`, `ev_table.json` `cases.dog_won_m1`: n, won, avg_price);
+  3. **the chance sentence** (`_chance_line`), one number per thing: before the start "Our model gives X a Y% chance to win, more than the
+     Z¢ price suggests", Y the match page's own number for that side (the published call `p` in `mkt-calls.json`, rendered as the page
+     renders it: `_page_pct`, two places); in play "We give X a Y% chance to win from here" (the Market tab's "Our chance"), with "Going by
+     N past BO3s at this point" when the situation line has not said what it rests on (`ev_table.json` `sits[...].n`). No call: our
+     estimate alone;
+  4. in play, the pre-match call named as such and why it differs, in one sentence (`_pre_clause`): the in-play estimate is the live price
+     shifted by what past BO3s in the same situation did (`engine/live_ev.py`), and the pre-match model is not an input, so a call that
+     was under 50% before and over 50% now reads "Before the match our model had X at 36.27%, so this call rests on the map 1 result, not
+     on X being the better team.";
+  5. the most worth paying (`limit_now`, `_decide`): Live Call "Worth it up to X."; Monitor "One to watch, the edge is thin: worth it only
+     up to X."; before the start, when the rating's estimate (which starts from the market's price and moves only part of the way to the
+     model) is half a point or more under the model's number, "We stop short of our Y% because the market is often right." (`_gap_clause`);
   6. the link. The range, EV, points, spread and depth and the stake guide are not in the post (the Market tab still shows them).
 
   ```
-  🟡 Monitor · Lynn Vision Gaming to beat HEROIC · 23.9¢
-  Our model: 41.93% to win. Market: 23.9%. We still weigh the market's price, so fair value is about 26.1¢.
-  Why: Ahead 1-0 in the head-to-head over the past year. Won 2 of 3 maps on Dust2 in the last 90 days (HEROIC: 1 of 2). Level on form with HEROIC: 2-3 in the last 5 series each. Even the low end of our model's range (30%) is above the market's price.
-  Decision: worth watching, a small edge that could still be wrong. Value up to 26.1¢ right now.
+  🟢⚡ Live Call · Ninjas in Pyjamas to beat Natus Vincere · 21.4¢
+  Ninjas in Pyjamas won 4 of their last 5 series (Natus Vincere: 3 of 5). They are 6-3 in the last 30 days, 1.3 more wins than their rating expected.
+  Our model gives Ninjas in Pyjamas a 25.10% chance to win, more than the 21.4¢ price suggests.
+  Worth it up to 23.9¢. We stop short of our 25.10% because the market is often right.
   <https://faceoffcs.com/#m-...>
 
-  🟢 Green · Lynn Vision Gaming to beat HEROIC · 45.2¢
-  In play: Lynn Vision Gaming won map 1 as the underdog.
-  Our chance from here: 50.3%. Market: 45.2%. Before the start our model had them at 41.93%.
-  Why: Ahead 1-0 in the head-to-head over the past year. Won 2 of 3 maps on Dust2 in the last 90 days (HEROIC: 1 of 2). Level on form with HEROIC: 2-3 in the last 5 series each.
-  Decision: clear value up to 48.1¢ right now.
+  🟢⚡ Live Call · Imperial Esports to beat PARIVISION · 64.2¢
+  Imperial won map 1 as the underdog. In 283 past BO3s, underdogs who won map 1 went on to take the series 69% of the time, while the market had them at about 62%.
+  We give Imperial a 69.5% chance to win from here, more than the 64.2¢ price suggests.
+  Before the match our model had Imperial at 36.27%, so this call rests on the map 1 result, not on Imperial being the better team.
+  Worth it up to 69.5¢.
   <https://faceoffcs.com/#m-...>
   ```
 
-  The amber-then-green note reads "🟢 Now Green · <team> to beat <opponent> · <price>", "Same play as posted earlier, now clear
-  value." (with the in-play situation if any), the same chance line, the decision with its limit, then the link.
+  The amber-then-green note reads "🟢⚡ Now a Live Call · <team> to beat <opponent> · <price>", "Same team as the Monitor posted
+  earlier; at this price the edge is now big enough for a Live Call.", the in-play situation if any, the same chance sentence, the
+  limit, then the link.
 
 Settings: `FACEOFF_ALERT_RULES` (default `green,amber`; `none` posts nothing), `_WINDOW_H`, `_MAX_SPREAD`, `_MIN_DEPTH`. The published calls
 (`mkt-calls.json`) feed the pre-match estimate and are read every 10 minutes **whether or not a webhook is set**; no call means no model
