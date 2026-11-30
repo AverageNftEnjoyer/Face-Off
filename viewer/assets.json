@@ -3251,6 +3251,59 @@
    "logo_path": "data/raw/media/teams/parivision.png",
    "logo_dark_path": "data/raw/media/teams/parivision.png"
   },
+  "PRIVATE": {
+   "page": "PRIVATE",
+   "logo": "PRIVATE_darkmode.png",
+   "logo_dark": "PRIVATE_darkmode.png",
+   "location": "Russia",
+   "region": "CIS",
+   "roster": [
+    {
+     "id": "1eeR",
+     "name": "Aliaksandr Nahorny",
+     "flag": "by",
+     "igl": true,
+     "role": "",
+     "joined": "2026-09-24"
+    },
+    {
+     "id": "sh1nejezzz",
+     "name": "Maksim Vinogradov",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-25"
+    },
+    {
+     "id": "H4SAN4TOR",
+     "name": "Vladyslav Tuchin",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-26"
+    },
+    {
+     "id": "sowalio",
+     "name": "Maksim Beketov",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-25"
+    },
+    {
+     "id": "z1k4",
+     "name": "Timur Askhadulin",
+     "flag": "ru",
+     "igl": false,
+     "role": "",
+     "joined": "2026-09-26"
+    }
+   ],
+   "icon": "PRIVATE_darkmode.png",
+   "icon_dark": "PRIVATE_darkmode.png",
+   "logo_path": "data/raw/media/teams/private.png",
+   "logo_dark_path": "data/raw/media/teams/private.png"
+  },
   "Passion UA": {
    "page": "Passion UA",
    "logo": "Passion UA 2025 lightmode.png",
@@ -5310,11 +5363,6 @@
    "file": "POLteam darkmode.png",
    "path": "data/raw/media/teams/polteam-red-light.png",
    "dark_path": "data/raw/media/teams/polteam-red-dark.png"
-  },
-  "PRIVATE": {
-   "file": "data/team_logos.json",
-   "path": "data/raw/media/teams/private.png",
-   "dark_path": "data/raw/media/teams/private.png"
   },
   "PURE": {
    "file": "PURE allmode.png",
