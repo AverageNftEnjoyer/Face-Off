@@ -604,7 +604,8 @@ def _call_line(call, w, l_, score, known=True):
         hit = pick == w
         said = f"{pick} {call['score']}" if call.get("score") else pick
         exact = " · exact score" if hit and score and call.get("score") == score else ""
-        return f"Called {said} ({chance * 100:.0f}%){exact}", "✅ HIT" if hit else "❌ MISS", hit
+        # "Official call": the site's pre-match model call, told apart from the ⚡ Live Call / Monitor plays
+        return f"🎯 Official call: {said} ({chance * 100:.0f}%){exact}", "✅ HIT" if hit else "❌ MISS", hit
     return "No call on this match.", "⚪ RESULT", None
 
 
