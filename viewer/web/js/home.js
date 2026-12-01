@@ -187,19 +187,16 @@ function hoTabs(bo, fixed = false, results = false, m = null) {
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
-  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>historical map records · ${esc(pred.map_basis || "S/A official maps")}</small></h2></div></header>`;
+  const head = `<header class="ho-h">${HI.veto}<div><h2>Simulated veto <small>historical map records · every map played, 90 days</small></h2></div></header>`;
   if (!V) return `<section class="ho-p ho-veto">${head}<p class="empty">This map pool has fewer than five maps, so there is no best-of-five veto to simulate.</p></section>`;
   const cards = V.veto.map((s, i) => {
     const who = s.side === "A" ? a : s.side === "B" ? b : null;
     const cls = s.verb === "bans" ? "k-ban" : s.verb === "picks" ? "k-pick" : "k-dec";
     const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
     const st = (t, c) => {
-      const rec = mapLog(t, mapDay(pred)), tracked = mapRec(pred, t, s.map);
-      const tip = mapTip(t, s.map, tracked, rec, when);
-      // The S/A-tier rate when the team has one; otherwise its all-events record on the map, shown the same way
-      // (display only: the veto simulation still uses the S/A rate). The tooltip says which one it is.
-      const all = rec.all[s.map];
-      const v = tracked || (all && all[1] ? [all[0] / all[1], all[1]] : null), few = v && v[1] < MAP_MIN;
+      // every map played counts the same, whatever the event's tier (mapShown; display only)
+      const v = mapShown(pred, t, s.map), few = v && v[1] < MAP_MIN;
+      const tip = mapTip(t, s.map, v, null, when);
       const body = !v ? `<b>N/A</b><i class="wb"></i><small>No maps</small>`
         : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${plural(v[1], "map")}</small>`;
       // the team that took this step: red when it banned the map, green when it picked it

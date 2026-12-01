@@ -102,7 +102,7 @@ function mjInfoMapCards(pred, A, B, bo) {
   };
   const who = s => mjName(s.side === "A" ? A : B);
   const recLine = (t, m) => {
-    const v = mapRec(pred, t, m);
+    const v = mapShown(pred, t, m);
     if (!v || !v[1]) return `<span>${esc(mjName(t))} <b>—</b></span>`;
     return `<span>${esc(mjName(t))} <b>${Math.round(v[0] * 100)}%</b> · ${v[1]} played</span>`;
   };
@@ -232,7 +232,7 @@ function mjInfoMaps(pred, A, B, bo) {
       list = [[dec.map, "Most likely · decider", true], ...bans.map(s => [s.map, `last ${who(s)} ban`, false])];
     }
   } else list = likely.map((m, i) => { const s = steps.find(v => v.map === m); return [m, s && s.verb === "picks" ? `Map ${i + 1} · ${who(s)} pick` : "Decider", false]; });
-  const rec = (t, m) => { const v = mapRec(pred, t, m); return v && v[1] ? `<span class="mi-record"><b>${Math.round(v[0] * 100)}%</b><small>${v[1]} played</small></span>` : `<span class="mi-map-na" title="No rated map record">—</span>`; };
+  const rec = (t, m) => { const v = mapShown(pred, t, m); return v && v[1] ? `<span class="mi-record"><b>${Math.round(v[0] * 100)}%</b><small>${v[1]} played</small></span>` : `<span class="mi-map-na" title="No rated map record">—</span>`; };
   const table = rows => `<table class="mi-map-table"><caption class="sr-only">Map records and model win probabilities</caption><thead><tr><th scope="col">Map / veto</th><th scope="col">${esc(mjName(A))}<br>Win / played</th><th scope="col">${esc(mjName(B))}<br>Win / played</th><th scope="col">Model<br>${esc(mjName(A))} → ${esc(mjName(B))}</th></tr></thead><tbody>${rows.map(([m, tx]) => { const q = chance(m);
     return `<tr><td><span class="mi-map-name"><span class="mi-map-image" style="${mapBg(m)}" aria-hidden="true"></span><span><b>${esc(m)}</b><small>${esc(tx)}</small></span></span></td><td>${rec(A, m)}</td><td>${rec(B, m)}</td><td>${q == null ? `<span class="mi-map-na">No estimate</span>` : `<span class="mi-map-odds"><span class="${q >= .5 ? "edge" : ""}">${Math.round(q*100)}%</span><span class="${q < .5 ? "edge" : ""}">${100-Math.round(q*100)}%</span></span><span class="mi-map-line" aria-hidden="true"><i style="width:${(q*100).toFixed(1)}%"></i></span>`}</td></tr>`; }).join("")}</tbody></table>`;
   const shown = new Set(list.map(r => r[0])), remaining = steps.filter(s => !shown.has(s.map)).map(s => [s.map, `${who(s)} ${s.verb} · hypothetical`]);

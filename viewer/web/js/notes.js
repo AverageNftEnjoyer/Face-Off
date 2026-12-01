@@ -68,7 +68,7 @@ function whyModel(pred, a, b, bo) {
 // the cautions under the rule-written read: thin data, roster flags, low map coverage
 const plainText = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 function whyFacts(pred, a, b, m) {
-  const caution = [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ...(pred ? mapLowItems(pred, a, b) : [])].map(plainText);
+  const caution = [...thinItems(a, b), ...rfItems(rfSides(m && m.rf, a, b), a, b), ].map(plainText);
   return { caution };
 }
 /* Post-match recap at the top of a finished match's Notes tab: the AI-written one
@@ -122,7 +122,7 @@ function rwTeam(t, m, e) {
     home: !!(e && loc && e.country && loc === e.country && e.type !== "Online" && !/online/i.test(m.stage || "")) };
 }
 // a team's 90-day record on a map as [won, played], from the call's own day
-const rwRec = (pred, t, mp) => { const r = mapRec(pred, t, mp); return r ? [Math.round(r[0] * r[1]), r[1]] : null; };
+const rwRec = (pred, t, mp) => { const r = mapShown(pred, t, mp); return r ? [Math.round(r[0] * r[1]), r[1]] : null; };
 /* The post-match recap from the match data: {head, paras}, or null when no map has a winner. */
 function recapRule(m, pred, a, b) {
   const id = m.id, P = (s, xs) => rwPick(id, s, xs), bo = m.bo || 3, e = EV_BY[m.ev], evS = e ? shortEv(e.name) : "";

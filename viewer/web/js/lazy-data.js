@@ -1,10 +1,7 @@
 // ---- map data provenance (map_record.py, docs/fixes/fix-map-data-provenance.md) ----
-// Every map number says what it counts: maps from tracked S/A main events (the model's
-// map records). Liquipedia's lower-tier maps (qualifiers, online cups) are shown beside
-// it as a reference record, labelled, never counted. Records are point in time: maps
-// dated before the day only.
-const MAP_REF = "All events (incl. qualifiers, online cups)";
-const MAP_REF_NOTE = "ref only";
+// The model counts maps from tracked S/A main events only (mapRec). What the site SHOWS counts every
+// map in the 90 days, every tier the same (mapShown, owner 2026-12-01). Records are point in time:
+// maps dated before the day only.
 const [MAP_WIN, MAP_LOW_COV, MAP_MIN] = DATA.mapcfg || [90, 0.7, 5];
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const mapDay = pred => (pred && pred.dy) || DATA.as_of;
@@ -35,6 +32,13 @@ function mapLog(t, day, win = MAP_WIN) {
   }
   return (MAPLOG_CACHE[key] = out);
 }
+// What the site SHOWS for a team on a map (owner, 2026-12-01): every map played in the 90 days, whatever the event's
+// tier, one record, so a team that plays more lower-tier events simply shows more maps. -> [win rate, maps] or null.
+// Display only: the veto simulation and the win chances still use the counted record (mapRec).
+function mapShown(pred, t, mp) {
+  const a = mapLog(t, mapDay(pred)).all[mp];
+  return a && a[1] ? [a[0] / a[1], a[1]] : mapRec(pred, t, mp);
+}
 // the counted record in words, sample first, always with the percentage; N/A when the map was never played
 function mapCountedText(v) {
   if (!v || !v[1]) return `N/A: no maps played`;
@@ -42,10 +46,8 @@ function mapCountedText(v) {
   return `${plural(n, "map")} · ${w}-${n - w} · ${Math.round(w / n * 100)}%`;
 }
 // the reference record, only when it adds maps the counted record does not have
-function mapRefText(rec, mp) {
-  const c = rec.counted[mp] || [0, 0], a = rec.all[mp];
-  if (!a || a[1] <= c[1]) return "";
-  return `${MAP_REF}: ${plural(a[1], "map")} · ${a[0]}-${a[1] - a[0]} · ${MAP_REF_NOTE}`;
+function mapRefText() {
+  return "";   // every event counts the same in what the site shows (mapShown): no separate reference record
 }
 // which tournaments a map's games came from, the one played most recently first
 const covPct = c => c == null ? "no maps" : `${Math.round(c * 100)}%`;
@@ -55,9 +57,8 @@ function mapLowItems(pred, a, b) {
   return [a, b].map(t => [t, mapLog(t, mapDay(pred))]).filter(([, r]) => r.coverage != null && r.coverage < MAP_LOW_COV)
     .map(([t, r]) => `<b>${esc(shortName(t))}</b> low map coverage: map rates use ${r.maps[0]} of ${r.maps[1]} maps, so they are partial`);
 }
-function mapCoverage(pred, a, b) {
-  const low = mapLowItems(pred, a, b);
-  return low.length ? `<p class="warn mcov-low">${low.join(" · ")}.</p>` : "";
+function mapCoverage() {
+  return "";   // the rates shown now cover every map played (mapShown), so there is no partial-coverage warning
 }
 // a map number in a small slot: sample first; "few" below MAP_MIN (no percentage)
 function mapSlot(v) {
@@ -65,8 +66,7 @@ function mapSlot(v) {
   return v[1] < MAP_MIN ? `${plural(v[1], "map")}` : `${v[1]} · ${Math.round(v[0] * 100)}%`;
 }
 function mapTip(t, mp, v, rec, when) {
-  const ref = mapRefText(rec, mp);
-  return `${t}, ${mp} (${when}): ${mapCountedText(v ? [Math.round(v[0] * v[1]), v[1]] : null)}${ref ? `\n${ref}` : ""}`;
+  return `${t}, ${mp} (${when}): ${mapCountedText(v ? [Math.round(v[0] * v[1]), v[1]] : null)}`;
 }
 
 // Pick and ban chances for a format (the build's compact form, see build_viewer.vd_encode):

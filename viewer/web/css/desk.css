@@ -157,7 +157,6 @@
 .si-t .ev ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .si-t .ev li { display: flex; justify-content: space-between; gap: .6rem; font-size: .8rem; line-height: 1.3; }
 .si-t .ev li span { color: var(--text); min-width: 0; } .si-t .ev li b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-.si-t .ev li.ref { opacity: .7; font-style: italic; }
 .si-t .ev p { margin: 0; font-size: .8rem; color: var(--dim); }
 .si-t .n { display: flex; align-items: center; gap: .5rem; }
 .si-t .n b { font-weight: 700; }
@@ -168,7 +167,6 @@
 .si-t .bar b { position: absolute; inset: 0 auto 0 0; background: var(--side); border-radius: inherit; }
 .si-t .bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .35); }
 .si-t .cnt { font-size: .82rem; color: var(--dim); }
-.si-t .cnt.ref { font-style: italic; font-size: .76rem; }
 @media (max-width: 1100px) { .vt-tab { height: auto; } .vt-tab > .spot { flex: none; } .vt-tab > .spot .img { min-height: 12rem; } .vt-tab .si-t { overflow: visible; } }
 .spot .info { container-type: inline-size; }
 /* a narrower detail panel stacks each card: the numbers, then the tournaments under them (scrolling inside the card) */

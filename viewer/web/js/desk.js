@@ -15,7 +15,7 @@ function tape(pred, a, b, bo = 3) {
     const verb = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
     const role = s.verb === "decider" ? "Decider" : `${who} ${verb.toLowerCase()}`;
     const stat = (t, c) => {
-      const v = mapRec(pred, t, s.map), few = v && v[1] < MAP_MIN;
+      const v = mapShown(pred, t, s.map), few = v && v[1] < MAP_MIN;
       return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, mapLog(t, mapDay(pred)), win90))}">${logo(t, "xs")}<span>${v ? `${Math.round(v[0] * 100)}%` : "N/A"}</span></span>`;
     };
     return `<button type="button" class="tm ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-spot="${esc(s.map)}" aria-pressed="${s.map === desk.spot}" style="${mapBg(s.map)}" title="${esc(role)}">
@@ -25,6 +25,7 @@ function tape(pred, a, b, bo = 3) {
   }).join("")}</div>`;
 }
 
+const MAP_BARE = 2;   // fewer maps than this on a map in 90 days (every event) = barely played: no hypothetical chance
 function spotlight(pred, a, b, bo = 3) {
   const V = vetoFor(pred, bo);
   if (!V) return "";
@@ -37,14 +38,17 @@ function spotlight(pred, a, b, bo = 3) {
   const pm = k >= 0 ? V.map_p[k] : ((pred.pool_by_format || {})[String(bo)] || {})[m];
   const evidence = [[a, "a"], [b, "b"]].map(([team, side]) => {
     const v = mapRec(pred, team, m), e = pred.map_evidence && pred.map_evidence[side] && pred.map_evidence[side][m];
-    return { team, count: e ? e[0] : v ? v[1] : 0, opportunities: e ? e[1] : null, avoided: !!(e && e[2]) };
+    const shown = mapShown(pred, team, m);
+    return { team, count: e ? e[0] : v ? v[1] : 0, shown: shown ? shown[1] : 0, opportunities: e ? e[1] : null, avoided: !!(e && e[2]) };
   });
-  const missing = evidence.filter(e => !e.count || e.avoided), withheld = k < 0 && missing.length > 0;
-  const sampleNotes = evidence.filter(e => e.count < MAP_MIN || e.avoided).map(e => {
+  // a banned map's hypothetical chance is held back only when a team has barely played it at all (every event, 90
+  // days; owner 2026-12-01), not when its maps simply come from lower-tier events
+  const withheld = k < 0 && evidence.some(e => e.shown < MAP_BARE);
+  // the notes speak of the maps the cards show (every event), so they never contradict them
+  const sampleNotes = withheld ? [] : evidence.filter(e => e.shown < MAP_BARE).map(e => {
     const name = shortName(e.team);
-    return e.avoided ? `${name} appears to avoid ${m}: no tracked maps${e.opportunities ? ` across ${e.opportunities} recent series` : ""}.`
-      : !e.count ? `${name} has no tracked ${m} maps in the last 90 days.`
-      : `${name} has only ${plural(e.count, "tracked map")} on ${m} in the last 90 days.`;
+    return !e.shown ? `${name} has no ${m} maps in the last 90 days.`
+      : `${name} has only ${plural(e.shown, "map")} on ${m} in the last 90 days.`;
   });
   const nth = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] || `number ${n}`;
   const pair = !withheld && Number.isFinite(pm) ? displayPercent([pm, 1 - pm]) : null;
@@ -53,19 +57,19 @@ function spotlight(pred, a, b, bo = 3) {
       <div class="nums"><span class="cond ct">${pair[0]}%</span><span class="cond t">${pair[1]}%</span></div>
       <div class="odds" role="img" aria-label="${esc(`${a} ${pair[0]}%, ${b} ${pair[1]}% on ${m}`)}"><b style="width:${(pm * 100).toFixed(2)}%"></b></div>
       <p class="small dim">${k >= 0 ? "Model estimate if this map is reached." : "Hypothetical model estimate if this banned map were played."} Historical win rates are shown below.</p></div>`
-    : withheld ? `<div class="si-none">${HI.veto}<span><b>Insufficient map evidence</b><br>This map is banned in the simulated veto. There are too few recorded outcomes to give a reliable hypothetical win chance.</span></div>`
+    : withheld ? `<div class="si-none">${HI.veto}<span><b>Barely played</b><br>This map is banned in the simulated veto, and ${esc(evidence.filter(e => e.shown < MAP_BARE).map(e => shortName(e.team)).join(" and "))} barely played it in the last 90 days (under ${MAP_BARE} maps), so there is no hypothetical win chance.</span></div>`
     : `<div class="si-none">${HI.veto}<span>No estimate for this map and format in this call's data yet.</span></div>`;
   // one card per team: its win rate on this map over the 90 days before the series, how many maps that is, the record
   const when = pred.mr ? "90 days before this series" : "last 90 days";
   const card = (t, cls) => {
-    const v = mapRec(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
-    const w = v ? Math.round(v[0] * n) : 0, ref = mapRefText(lg, m), evs = (lg.events || {})[m] || [];
-    const cnt = !n ? "No tracked maps in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
+    const v = mapShown(pred, t, m), n = v ? v[1] : 0, few = !v || n < MAP_MIN, lg = mapLog(t, mapDay(pred));
+    const w = v ? Math.round(v[0] * n) : 0, evs = (lg.events || {})[m] || [];
+    const cnt = !n ? "No maps in the 90 days" : `${plural(n, "map")} · won ${w}, lost ${n - w}`;
     return `<div class="si-t ${cls}${few ? " few" : ""}"><div class="st"><div class="n">${logo(t, "sm")}<b>${esc(shortName(t))}</b></div>
       <div class="pct">${n ? `${Math.round(v[0] * 100)}<small>%</small>` : "N/A"}</div>
       <div class="bar" aria-hidden="true">${n ? `<b style="width:${(v[0] * 100).toFixed(1)}%"></b>` : ""}<i></i></div>
-      <div class="cnt">${esc(cnt)}</div>${ref ? `<div class="cnt ref">${esc(ref)}</div>` : ""}</div>
-      <div class="ev"><h4>Tournaments</h4>${evs.length ? `<ul>${evs.map(([e, w, nn, rf]) => `<li class="${rf ? "ref" : ""}"><span>${esc(e)}</span><b>Won ${w}/${nn}</b></li>`).join("")}</ul>` : `<p>None in the ${esc(when)}</p>`}</div></div>`;
+      <div class="cnt">${esc(cnt)}</div></div>
+      <div class="ev"><h4>Tournaments</h4>${evs.length ? `<ul>${evs.map(([e, w, nn]) => `<li><span>${esc(e)}</span><b>Won ${w}/${nn}</b></li>`).join("")}</ul>` : `<p>None in the ${esc(when)}</p>`}</div></div>`;
   };
   const poss = t => /s$/i.test(t) ? `${t}'` : `${t}'s`;
   const caption = s.verb === "decider" ? "Decider" : `${poss(who)} ${s.verb === "picks" ? "pick" : "ban"}`;
@@ -78,7 +82,7 @@ function spotlight(pred, a, b, bo = 3) {
       <header class="si-h"><span class="si-step">Step ${i + 1} of ${V.veto.length}</span><span class="si-chip ${chip[0]}">${chip[1]}</span>${who ? `<span class="si-who">${logo(who, "sm")}${esc(shortName(who))}</span>` : ""}<h2 class="si-title">Map win chance</h2></header>
       <div class="si-read">${chance}
         ${sampleNotes.length ? `<p class="warn">${sampleNotes.map(esc).join(" ")} Practice and scrims are not recorded here.</p>` : ""}
-        <p class="small dim">Historical record · ${esc(pred.map_basis || "S/A official maps")} · 90 days before ${esc(mapDay(pred))}</p>
+        <p class="small dim">Historical record · every map played · 90 days before ${esc(mapDay(pred))}</p>
       </div>
       <div class="si-teams">${card(a, "a")}${card(b, "b")}</div>
       ${mapCoverage(pred, a, b, when)}

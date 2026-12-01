@@ -206,9 +206,8 @@ function lineup(team, side, e, rs) {
 }
 
 function poolCompare(a, b, pool) {
-  const ma = T[a]?.maps || {}, mb = T[b]?.maps || {};
   const cell = (m, side) => {
-    const t = side === "l" ? a : b, v0 = (side === "l" ? ma : mb)[m], v = v0 && v0[1] ? v0 : null, few = v && v[1] < MAP_MIN, w = v && !few ? v[0] * 100 : 0;
+    const t = side === "l" ? a : b, v = mapShown(null, t, m), few = v && v[1] < MAP_MIN, w = v && !few ? v[0] * 100 : 0;
     return `<div class="half ${side}${few ? " few" : ""}" title="${esc(mapTip(t, m, v, mapLog(t, mapDay(null)), "last 90 days"))}"><span>${mapSlot(v)}</span><span class="trk"><b style="width:${w.toFixed(1)}%"></b></span></div>`;
   };
   return `<div class="panel"><h2>Map pool <span class="dim">maps · win rate, 90 days</span></h2>${mapCoverage(null, a, b, "last 90 days")}

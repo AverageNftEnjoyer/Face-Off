@@ -289,7 +289,7 @@ a.ho-tr:hover { background: var(--raise); }
 .ho-mst .ct .wb u { background: var(--ct); } .ho-mst .t .wb u { background: var(--t); }
 .ho-mst small { grid-column: 1 / -1; font-size: .66rem; color: var(--dim); line-height: 1; }
 .ho-mst .na b { color: var(--dim); font-weight: 500; font-size: .76rem; }
-.ho-mst .ref b { color: var(--dim); } .ho-mst .ref .wb u { background: var(--dim); opacity: .7; }
+
 .ho-veto .warn { margin-top: -.2rem; }
 .ho-veto.ho-p { grid-template-rows: auto 1fr; align-content: stretch; }
 
