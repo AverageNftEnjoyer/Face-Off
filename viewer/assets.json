@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-02",
+ "fetched_for": "2026-12-03",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4589,14 +4589,6 @@
      "joined": "2026-09-04"
     },
     {
-     "id": "Tatu",
-     "name": "Lucas Santana",
-     "flag": "br",
-     "igl": false,
-     "role": "",
-     "joined": "2026-09-14"
-    },
-    {
      "id": "rikz",
      "name": "Henrique Waku",
      "flag": "br",
@@ -5351,11 +5343,6 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/skele-light.png",
    "dark_path": "data/raw/media/teams/skele-dark.png"
-  },
-  "SportsBetExpert": {
-   "file": "SportsBetExpert allmode.png",
-   "path": "data/raw/media/teams/sportsbetexpert.png",
-   "dark_path": "data/raw/media/teams/sportsbetexpert.png"
   },
   "StaQued": {
    "file": "StaQued allmode.png",
