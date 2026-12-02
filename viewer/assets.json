@@ -3584,14 +3584,6 @@
    "region": "Europe",
    "roster": [
     {
-     "id": "Zyphon",
-     "name": "Rasmus Nordfoss",
-     "flag": "dk",
-     "igl": false,
-     "role": "",
-     "joined": "2025-01-03"
-    },
-    {
      "id": "Anlelele",
      "name": "Anton Huynh",
      "flag": "vn",
@@ -5534,11 +5526,6 @@
    "file": "Without a Roof darkmode.png",
    "path": "data/raw/media/teams/without-a-roof-light.png",
    "dark_path": "data/raw/media/teams/without-a-roof-dark.png"
-  },
-  "Xept": {
-   "file": "Xept allmode.png",
-   "path": "data/raw/media/teams/xept.png",
-   "dark_path": "data/raw/media/teams/xept.png"
   },
   "Xi'anTaiChangGui": {
    "file": "XianTaiChangGui logo.png",
