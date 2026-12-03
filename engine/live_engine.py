@@ -23,8 +23,8 @@ tab, kept fresh by this one process. It:
      says it is over, by its sports feed (the event ended with a finished series score) or its settlement, never a
      price (held while our own result, Neon series / maps, names the other winner), then one correction if
      Polymarket's settlement or our result, once in, names the other winner (engine/live_alerts.py settled_result,
-     check_post; docs/live-edge/g-market-tab.md); right after each, one graded post per play on the match
-     (play_grades). The history loop's results_watch (every RESULT_WATCH_S, Gamma only) wakes the database cycle the
+     check_post; docs/live-edge/g-market-tab.md); then one graded post per Live Call on the match (never a Monitor;
+     grades_pass: held for our map data up to live_alerts.GRADE_HOLD_H after the results post). The history loop's results_watch (every RESULT_WATCH_S, Gamma only) wakes the database cycle the
      moment a match in play ends, so a post goes out ~4 to 5 minutes after the last map, not on the next cycle.
 
 WHY POLLING, NOT THE WEBSOCKET (plan section 8 prefers a subscription): the stdlib has no
@@ -142,6 +142,7 @@ class Engine:
         self.results_ok = set()         # match_keys whose (earlier) results post the confirmed result agrees with
         self.result_why = {}            # match_key -> why its result is not posted yet (logged when it changes)
         self.result_woken = set()       # match_keys results_watch has woken the database cycle for (once each)
+        self.grades_done = set()        # match_keys with no Live Call grade left to post (grades_pass)
         self.stop = threading.Event()
         self.poll_beat = time.monotonic()
         self.db_wake = threading.Event()
@@ -411,14 +412,15 @@ class Engine:
         """The results posts, inside the database cycle (no extra Neon wake-up). Never fails the cycle."""
         if not (self.alert_hook and live_alerts.RESULTS) or self.dry_run:
             return
-        try:
-            self.results_pass(conn, now_utc())
-        except (pgconn.DBError, PM.PolymarketError, OSError, ValueError, KeyError, TypeError) as e:
+        for name, step in (("results", self.results_pass), ("grades", self.grades_pass)):
             try:
-                conn.rollback()
-            except Exception:  # noqa: BLE001
-                pass
-            log(f"results pass failed ({pgconn.redact(type(e).__name__)})")
+                step(conn, now_utc())
+            except (pgconn.DBError, PM.PolymarketError, OSError, ValueError, KeyError, TypeError) as e:
+                try:
+                    conn.rollback()
+                except Exception:  # noqa: BLE001
+                    pass
+                log(f"{name} pass failed ({pgconn.redact(type(e).__name__)})")
 
     def _ours(self, c, conn):
         ours = live_alerts.our_result(queries.our_series_result(c["team_a"], c["team_b"], c["start"], conn=conn),
@@ -436,9 +438,9 @@ class Engine:
         finished series on the series market's event, or its settlement of the series market; never a price; held only
         while our match data, when already in, names the other winner). A posted match is then checked until our match
         data is in (live_alerts.check_post): meanwhile against Polymarket's settlement, then against our data; the
-        first naming the other winner gets one correction (rule "correction"). Right after either, each play on the
-        match gets its graded post (rule "playresult"; after a correction, "playcorrection" for a grade that named the
-        other result), counted in the same hourly cap. Up to RESULT_HOLD_H after the start. Logged in edge_alerts
+        first naming the other winner gets one correction (rule "correction"). Right after a correction, the Live Calls
+        on the match get their grades ("playcorrection" for a grade that named the other result, "playresult" for one
+        still held), counted in the same hourly cap; after a first results post they wait in grades_pass. Up to RESULT_HOLD_H after the start. Logged in edge_alerts
         first, like the alerts. Runs in every database cycle; results_watch wakes the cycle the moment a match ends.
         Requests: one Gamma /markets?closed=true read per 100 markets of the matches not confirmed yet, plus one open
         read per 100 markets of the unposted matches Polymarket has not settled, per cycle."""
@@ -504,10 +506,13 @@ class Engine:
                 call = live_alerts.call_from_post(queries.result_posts(k, conn=conn), c)
                 conn.commit()
             r["call_known"] = call is not None or (self.state.started is not None and self.state.started <= LS._aware(c["start"]))
-            # the plays on this match, graded by the same winner, post right after it (live_alerts.play_grades): room
-            # for all of them under the hourly cap, or the match waits for the next cycle
-            grades = live_alerts.play_grades(MQ.play_posts(k, conn=conn), got["side"])
-            conn.commit()
+            # after a correction, the Live Calls on this match, graded by the same winner, post right after it
+            # (live_alerts.play_grades: a corrected grade, or one still held): room for all of them under the hourly
+            # cap, or the match waits for the next cycle. After a first results post the grades wait in grades_pass.
+            grades = []
+            if sides:
+                grades = live_alerts.play_grades(MQ.play_posts(k, conn=conn), got["side"])
+                conn.commit()
             if len(self.result_times) + 1 + len(grades) > live_alerts.RESULTS_PER_HOUR:
                 return
             if sides:
@@ -534,6 +539,80 @@ class Engine:
                 self.result_times.append(time.time())
                 ok = live_alerts.send(self.alert_hook, ptext)
                 log(f"{prule} {k} {p['side']} hit={phit}: {'posted' if ok else 'NOT posted'}")
+
+    def _status(self, c):
+        """Polymarket's word on one match's markets (series and maps): the settled ones, then the open ones (its feed)."""
+        ids = [c["pm_market_id"]] + [mm["pm_market_id"] for mm in c["maps"].values()]
+        gamma = PM.market_status(ids, closed=True)
+        rest = [i for i in ids if str(i) not in gamma]
+        for i, v in (PM.market_status(rest) if rest else {}).items():
+            gamma.setdefault(i, v)
+        return gamma
+
+    def grades_pass(self, conn, now):
+        """The Live Call grades (live_alerts.play_grades; never a Monitor, owner 2026-12-03), after the match's results
+        post: each waits until our match data has the maps (names and rounds; live_alerts.our_result "maps"), at most
+        live_alerts.GRADE_HOLD_H after the results post, then posts with what is known (Polymarket's feed rounds or
+        settled map markets, else the result alone). Graded by the winner the posts named (posted_win: the correction's
+        when one went out); held while our data names the other winner (results_pass corrects first). Logged in
+        edge_alerts first; inside the results posts' hourly cap. Reads: edge_alerts (in memory) for the matches with a
+        results post and a play not graded; per such match its edge_alerts rows and our result each cycle, and Gamma (1
+        to 2 requests) only when a grade posts. A match with nothing left to grade (its plays were Monitors) is not read
+        again in this process."""
+        if self.raised is None:
+            self.raised = queries.edge_alerts_raised(conn=conn)
+        raised = list(self.raised)          # a copy: the rate loop adds to the set meanwhile
+        posted = {k for k, _s, r in raised if r == "result"}
+        graded = {(k, s) for k, s, r in raised if r == live_alerts.PLAY_RESULT}
+        due = {k for k, s in live_alerts.played(raised) if k in posted and (k, s) not in graded} - self.grades_done
+        if not due:
+            return
+        cands = live_alerts.candidates(queries.results_candidates(hours_back=live_alerts.RESULT_HOLD_H,
+                                                                  settle_min=RESULT_SETTLE_MIN, conn=conn))
+        conn.commit()
+        for k in sorted(due):
+            c = cands.get(k)
+            if c is None:                      # past the results window: nothing more is posted for it
+                self.grades_done.add(k)
+                continue
+            rows = MQ.play_posts(k, conn=conn)
+            conn.commit()
+            side, posted_at = live_alerts.posted_win(rows)
+            grades = [g for g in live_alerts.play_grades(rows, side) if g[1] == live_alerts.PLAY_RESULT] if side else []
+            if not grades:
+                self.grades_done.add(k)        # Monitors only (no grade post), or already graded
+                continue
+            ours = self._ours(c, conn)
+            win = c["team_a"] if side == "a" else c["team_b"]
+            if ours and ours["winner"] != win:
+                self._why(k, "grades held: our data names the other winner (the correction goes first)")
+                continue
+            held = (now - posted_at).total_seconds() < live_alerts.GRADE_HOLD_H * 3600 if posted_at else False
+            if not (ours and ours.get("maps")) and held:
+                self._why(k, "grades held: waiting for our map data")
+                continue
+            if len(self.result_times) + len(grades) > live_alerts.RESULTS_PER_HOUR:
+                return
+            gamma = self._status(c)
+            got = live_alerts.settled_result(c, gamma, ours)
+            if not (got.get("ok") and got["side"] == side):
+                got = {}
+            got = {"score": got.get("score") or (ours or {}).get("score"), "maps": got.get("maps") or (ours or {}).get("maps")}
+            g = gamma.get(str(c["pm_market_id"])) or {}
+            start = LS._aware(g.get("game_start")) or LS._aware(c["start"])
+            close, _why = live_alerts.pre_start_price(queries.pre_start_rows(k, start, conn=conn), start)
+            conn.commit()
+            r = {"k": k, "mid": c["mid"], "a": c["team_a"], "b": c["team_b"], "side": side, "winner": win,
+                 "loser": c["team_b"] if side == "a" else c["team_a"], "score": got.get("score"), "close": close,
+                 "maps": got.get("maps")}
+            for p, prule, phit in grades:
+                queries.edge_alert_insert(live_alerts.play_result_row(p, r, phit, now, prule), conn)   # logged first
+                conn.commit()
+                self.raised.add((k, p["side"], prule))
+                self.result_times.append(time.time())
+                ok = live_alerts.send(self.alert_hook, live_alerts.play_result_message(p, r, phit))
+                log(f"{prule} {k} {p['side']} hit={phit} maps={'ours' if ours and ours.get('maps') else 'polymarket' if r['maps'] else 'none'}: "
+                    f"{'posted' if ok else 'NOT posted'}")
 
     def rate_pass(self, now):
         """One pass: the calls when due, the alerts when a webhook is set, the ev_moments rows. One failing never stops the others."""

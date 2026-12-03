@@ -22,9 +22,11 @@ The rating is the snapshot's own (engine/live_ev.py, on the server), the same on
   * results posts (settled_result, below): as soon as Polymarket says the match is over (its sports feed's finished
     series score on the series market's event, or its settlement of the series market; never a price), held only
     while our own match data names the other winner; Polymarket's settlement, then our data once in, naming the other
-    winner gets one correction (check_post, correction_message). Right after each, one graded post per play on that match (play_grades:
-    HIT / MISS by the series winner, with when the call was made and how the maps went after it, `_what_happened`; rule
-    "playresult", a later "playcorrection").
+    winner gets one correction (check_post, correction_message); the map-by-map line when the rounds are already known.
+    Then one graded post per Live Call on that match (play_grades; never a Monitor, owner 2026-12-03): HIT / MISS by
+    the series winner, with the map scorelines, when the call was made, how the maps went after it and what that meant
+    (`_grade_body`), held for our map data up to GRADE_HOLD_H (live_engine.grades_pass); rule "playresult", a later
+    "playcorrection".
 Growth: edge_alerts, one row per alert (a few a day at most). Nothing is stored per reader: the webhook only posts to the
 channel. Stdlib only; the webhook URL is a secret and is never logged.
 """
@@ -514,20 +516,47 @@ def settled_result(c, gamma, ours):
     os_ = tuple(ours["score"]) if checked and ours.get("score") else None
     got = [s for s in (ps, fs, os_) if s]
     score = got[0] if got and all(s == got[0] for s in got) else None
+    feed = _feed_rounds(c, g) if fs else None
     return {"ok": True, "side": side, "winner": winner, "loser": loser, "score": score, "checked": checked,
-            "source": source, "maps": map_detail(c, side, maps, score, ours if checked else None)}
+            "source": source, "maps": map_detail(c, side, maps, score, ours if checked else None, feed)}
 
 
-def map_detail(c, side, maps, score, ours):
-    """Who won each map, in play order, for the play grades: our data's maps (names and rounds) when their score is
-    the result's, else Polymarket's settled map markets from map 1 up (a BO3 at 1-1 with no map-3 market: map 3 was
-    the series winner's), numbers only. Only when the winners add up to the result's score; never from a price.
-    -> [{"winner", "name", "rounds"}] or None."""
+def _feed_rounds(c, g):
+    """The series market's feed rounds (polymarket.event_maps, outcome order) turned to [(a's rounds, b's rounds)] by
+    its token order, or None."""
+    fr, toks = g.get("map_rounds"), [str(t) for t in g.get("tokens") or ()]
+    if not fr or g.get("kind") != "moneyline" or len(toks) != 2:
+        return None
+    if toks == [str(c["token_a"]), str(c["token_b"])]:
+        return [tuple(x) for x in fr]
+    if toks == [str(c["token_b"]), str(c["token_a"])]:
+        return [tuple(x)[::-1] for x in fr]
+    return None
+
+
+def map_detail(c, side, maps, score, ours, feed=None):
+    """Who won each map, in play order, for the grades and the results post: our data's maps (names and rounds) when
+    their score is the result's (a map without rounds takes the feed's when its winner agrees), else Polymarket's
+    sports feed's rounds (feed: [(a's rounds, b's rounds)], _feed_rounds; numbers, no names) when they agree with its
+    settled map markets, else its settled map markets from map 1 up (a BO3 at 1-1 with no map-3 market: map 3 was the
+    series winner's), winners only. Only when the winners add up to the result's score; never from a price.
+    -> [{"winner", "name", "rounds" (winner's first)}] or None."""
     if not score:
         return None
-    if ours and ours.get("maps") and tuple(ours.get("score") or ()) == tuple(score):
-        return ours["maps"]
     team = {"a": c["team_a"], "b": c["team_b"]}
+    fseq = [("a" if ra > rb else "b") for ra, rb in feed] if feed else None
+    if fseq and ((fseq.count(side), len(fseq) - fseq.count(side)) != tuple(score)
+                 or any(maps.get(n) in ("a", "b") and maps[n] != w for n, w in enumerate(fseq, 1))):
+        feed = fseq = None
+    if ours and ours.get("maps") and tuple(ours.get("score") or ()) == tuple(score):
+        out = [dict(m) for m in ours["maps"]]
+        if fseq and len(fseq) == len(out):
+            for m, w, (ra, rb) in zip(out, fseq, feed):
+                if not m.get("rounds") and m.get("winner") == team[w]:
+                    m["rounds"] = (max(ra, rb), min(ra, rb))
+        return out
+    if fseq:
+        return [{"winner": team[w], "name": None, "rounds": (max(ra, rb), min(ra, rb))} for w, (ra, rb) in zip(fseq, feed)]
     seq = []
     for n in sorted(maps):
         if maps[n] not in ("a", "b") or n != len(seq) + 1:
@@ -626,7 +655,17 @@ def result_message(r, call):
     head = f"{w} {score} {l_}" if score else f"{w} beat {l_}"
     line, mark, hit = _call_line(call, w, l_, score, r.get("call_known", True))
     ev = (call or {}).get("event") or _event_name(r["event"])
-    return f"{mark} | {ev + ': ' if ev else ''}{head}\n{line}\n{_price_line(r)}<{SITE}/#m-{r['mid']}>", hit
+    maps = _maps_line(r)
+    return f"{mark} | {ev + ': ' if ev else ''}{head}\n{maps}{line}\n{_price_line(r)}<{SITE}/#m-{r['mid']}>", hit
+
+
+def _maps_line(r):
+    """The map-by-map line of a results post when every map's rounds are known at that moment (our data, else
+    Polymarket's feed): "Mirage 13-9 MOUZ, Nuke 13-11 100 Thieves, Ancient 13-7 MOUZ\n", else "" (never waited for)."""
+    maps = r.get("maps") or []
+    if not maps or not all(m.get("rounds") for m in maps):
+        return ""
+    return _scoreline(dict(r, score=None)).split(" · ", 1)[1] + "\n"
 
 
 def correction_message(r, call, posted_side):
@@ -665,26 +704,47 @@ def result_row(r, call, now, rule="result"):
             "model_prob": p, "market_price": m, "gap": p - m, "rule": rule}
 
 
-# ---- play grades (owner, 2026-11-26: "I need to know if these hit or not by sending another discord notification") ----
-# Right after a match's results post (or its correction), each Green / Monitor play on that match gets one short graded
-# post of its own: HIT when the side it named won the series (the plays are series-market plays; plays() never posts a
-# map market), MISS otherwise, graded by the same winner the results post names. No call text. Logged in edge_alerts
-# first with rule PLAY_RESULT (side the play's side, model_prob the play's estimate, market_price the price it was
-# posted at, gap won (1 / 0) minus that price), so it posts once ever and is never read as a play (NOT_PLAYS). When the
-# match's result is corrected later, a grade posted the other way gets one PLAY_CORRECTION (same columns, the new
-# grade). Growth: one or two rows per play (a few a day).
+# ---- play grades (owner, 2026-11-26: "I need to know if these hit or not by sending another discord notification";
+# 2026-12-03: "never send a miss for just a monitor call ... we need map scorelines, feedback, any important info") ----
+# Each Live Call on a finished match gets one graded post of its own: HIT when the side it named won the series (the
+# plays are series-market plays; plays() never posts a map market), MISS otherwise, graded by the same winner the
+# results post names. A Monitor gets NO grade post, neither HIT nor MISS (posting only its hits would be cherry-picking);
+# the plays record (ledger/plays_record.py) still grades every play from edge_alerts on its own. A Monitor later
+# upgraded to a Live Call is graded as the Live Call at the price its upgrade note posted (the upgrade row's
+# market_price: the note "Now a Live Call · ... · <price>" is where the Live Call was made), its first price named.
+# The grade waits for our match data's maps (names and rounds) up to GRADE_HOLD_H after the results post, then posts
+# with what is known (live_engine.grades_pass): one good post rather than a fast thin one. Logged in edge_alerts first
+# with rule PLAY_RESULT (side the play's side, model_prob the play's estimate, market_price the price it is graded at,
+# gap won (1 / 0) minus that price), so it posts once ever and is never read as a play (NOT_PLAYS). When the match's
+# result is corrected later, a grade posted the other way gets one PLAY_CORRECTION (same columns, the new grade); an
+# ungraded Monitor gets none. Growth: one or two rows per Live Call (a few a day).
+# Why the hold (measured 2026-12-03 on 239 closed CS2 events, 2026-11-26..12-03): map names come only from our data
+# (Liquipedia), which lands with the scheduled refreshes (01:07, 06:17, 12:17, 18:17 UTC; the box's live refresh is
+# off); its next run finishes within 3 h of a match's end for 49% of matches, 4 h 64%, 6 h 96%. Polymarket's feed has
+# per-map rounds (no names) for 45 of 108 events since 2026-11-30 (7 of 21 tier 1), 4 of them malformed.
+GRADE_HOLD_H = float(os.environ.get("FACEOFF_GRADE_HOLD_H") or 6)
 
 
 def match_plays(rows):
     """The match's plays among its edge_alerts rows (market_queries.play_posts, oldest first): the first series-market
     row per side whose rule is a situation (not a result, a grade or an upgrade note), as ledger/plays_record.grade
-    groups them. -> {side: {"side", "price", "estimate", "rating" (green / amber / None), "sit"}}."""
+    groups them; an upgrade note on it ("upgrade:<situation>") makes it a Live Call from the note's moment and price.
+    -> {side: {"side", "price", "estimate", "rating" (green / amber / None), "sit", "live" (graded on Discord),
+    "first" (the Monitor's first price when upgraded, else None)}}."""
     out = {}
     for a in rows or ():
-        if a["market_kind"] != "series" or a["rule"] in NOT_PLAYS or str(a["rule"]).startswith(UPGRADE):
+        if a["market_kind"] != "series" or a["rule"] in NOT_PLAYS:
+            continue
+        rule = str(a["rule"])
+        if rule.startswith(UPGRADE):
+            p = out.get(a["side"])
+            if p is not None and p["first"] is None and p["rating"] == "amber":
+                p.update(first=p["price"], price=float(a["market_price"]), estimate=float(a["model_prob"]),
+                         sit=rule.split(":", 1)[-1], rating="green", live=True)
             continue
         out.setdefault(a["side"], {"side": a["side"], "price": float(a["market_price"]),
-                                   "estimate": float(a["model_prob"]), "rating": a.get("rating"), "sit": a["rule"]})
+                                   "estimate": float(a["model_prob"]), "rating": a.get("rating"), "sit": rule,
+                                   "live": a.get("rating") == "green", "first": None})
     return out
 
 
@@ -693,10 +753,23 @@ def _graded_won(a):
     return float(a["gap"]) + float(a["market_price"]) > .5
 
 
+def posted_win(rows):
+    """The series winner's side the match's posts name: the correction's when one went out, else the results post's;
+    and when the results post went out. -> (side or None, alert_at or None)."""
+    side, at = None, None
+    for a in rows or ():
+        if a["rule"] == "result" and at is None:
+            side, at = a["side"], a["alert_at"]
+    for a in rows or ():
+        if a["rule"] == CORRECTION:
+            side = a["side"]
+    return side, at
+
+
 def play_grades(rows, win_side):
     """The grades still to post for one match. rows: its edge_alerts rows (market_queries.play_posts); win_side: the
     series winner ('a' / 'b') the results post (or its correction) names. -> [(play, rule, hit)]: PLAY_RESULT for a
-    play not graded yet; PLAY_CORRECTION, once, for a play whose grade named the other result."""
+    Live Call not graded yet (never a Monitor); PLAY_CORRECTION, once, for a posted grade that named the other result."""
     graded, fixed = {}, set()
     for a in rows or ():
         if a["rule"] == PLAY_RESULT:
@@ -707,7 +780,8 @@ def play_grades(rows, win_side):
     for side, p in sorted(match_plays(rows).items()):
         hit = side == win_side
         if side not in graded:
-            out.append((p, PLAY_RESULT, hit))
+            if p["live"]:
+                out.append((p, PLAY_RESULT, hit))
         elif side not in fixed and graded[side] != hit:
             out.append((p, PLAY_CORRECTION, hit))
     return out
@@ -717,14 +791,6 @@ def _play_head(p, r):
     """The play as posted: its label (Live Call / Monitor, with the lightning bolt), team, price and opponent."""
     team, opp = (r["a"], r["b"]) if p["side"] == "a" else (r["b"], r["a"])
     return f"{LABEL.get(p['rating'], chr(0x26A1) + ' Play')}: {team} at {_cents(p['price'])} vs {opp}"
-
-
-def _map_bit(m):
-    """A map's name and rounds as " (Ancient 13-9)", winner's first, as far as our data has them, else ""."""
-    name, rounds = m.get("name"), m.get("rounds")
-    if name and rounds:
-        return f" ({name} {rounds[0]}-{rounds[1]})"
-    return f" ({name})" if name else ""
 
 
 def _underdog(r):
@@ -737,76 +803,188 @@ def _underdog(r):
     return None
 
 
-def _called(p, r):
-    """When the play was posted, in plain words, from its logged situation (edge_alerts.rule) and the map winners:
-    -> (sentence, maps it already names). Never more than the data says."""
-    case, maps = p.get("sit"), r.get("maps") or []
-    if case == "pre":
-        return "Called before the start.", 0
-    if case in ("dog_won_m1", "after_m1"):
-        dog = " as the underdog" if case == "dog_won_m1" else ""
+def _ot(rd):
+    return bool(rd) and rd[0] > 13
+
+
+def _close(rd):
+    return bool(rd) and rd[0] == 13 and rd[1] >= 10
+
+
+def _rout(rd):
+    return bool(rd) and rd[0] == 13 and rd[1] <= 5
+
+
+def _map_name(m, n):
+    return m.get("name") or f"map {n}"
+
+
+def _scoreline(r):
+    """The result and each map: "MOUZ won 2-1 · Mirage 13-9 MOUZ, Nuke 13-11 100 Thieves (OT), ...": the map's name
+    (else "Map n"), the winner's rounds first, the winner; only what the data has."""
+    score = _score(r["score"])
+    head = f"{r['winner']} won{' ' + score if score else ''}"
+    maps = r.get("maps") or []
+    if not maps:
+        return head + "."
+    bits = []
+    for n, m in enumerate(maps, 1):
+        rd = m.get("rounds")
+        name = m.get("name") or f"Map {n}"
+        bits.append(f"{name} {rd[0]}-{rd[1]} {_short(m['winner'])}{' (OT)' if _ot(rd) else ''}" if rd
+                    else f"{name} {_short(m['winner'])}")
+    return f"{head} · {', '.join(bits)}"
+
+
+# The call's moment by its logged situation (edge_alerts.rule, engine/live_state.case_for): its words and how many
+# maps were already over when it was made.
+CALL_AT = {"pre": ("before the start", 0), "map1_dip": ("during map 1, after a price drop", 0),
+           "after_m1": ("after map 1", 1), "dog_won_m1": ("after map 1", 1),
+           "map2": ("during map 2, after a price drop", 1), "decider": ("at 1-1, before the decider", 2),
+           "decider_dip": ("in the decider, after a price drop", 2)}
+
+
+def _call_at(p, maps):
+    """(when, maps over at the call or None): the call's moment in words, with the map(s) already over named from
+    the data (who won map 1, on which map; the series score)."""
+    when, done = CALL_AT.get(p.get("sit"), ("in play", None))
+    if done is None or (maps and done >= len(maps)):
+        return when, None
+    if p.get("sit") in ("after_m1", "dog_won_m1"):
+        dog = " as the underdog" if p["sit"] == "dog_won_m1" else ""
         if maps:
-            return f"Called after {_short(maps[0]['winner'])} won map 1{_map_bit(maps[0])}{dog}.", 1
-        if case == "dog_won_m1":
-            t = _underdog(r)
-            return (f"Called after {_short(t)} won map 1 as the underdog." if t
-                    else "Called after the underdog won map 1."), 0
-        return "Called just after map 1.", 0
-    return {"decider": "Called at 1-1, before the decider.",
-            "map1_dip": "Called during map 1, after a price drop.",
-            "map2": "Called during map 2, after a price drop.",
-            "decider_dip": "Called in the decider, after a price drop."}.get(case, "Called in play."), 0
+            m = maps[0]
+            on = f" on {m['name']}" if m.get("name") else ""
+            return f"after {_short(m['winner'])} won map 1{on}{dog}", done
+        return ("after the underdog won map 1" if dog else when), done
+    if p.get("sit") == "map2" and maps:
+        return f"{when}, with {_short(maps[0]['winner'])} 1-0 up", done
+    return when, done
 
 
-def _story(maps, skip, winner):
-    """The maps after the ones the call's sentence names, by who took them: "PARIVISION then took map 2 (Mirage 13-7)
-    and map 3 (Nuke 13-11)." / "Imperial closed it out on map 2." -> a sentence, or "" when the maps are not known."""
-    rest = list(enumerate(maps or [], 1))[skip:]
-    groups = []
-    for n, m in rest:
-        if groups and groups[-1][0] == m["winner"]:
-            groups[-1][1].append((n, m))
+def _when_line(p, r, maps):
+    """When the call was made: "Called during map 2, after a price drop, with MOUZ 1-0 up." An upgraded Monitor: "First
+    posted as a Monitor at 31.0¢; a Live Call from 25.9¢, during map 2 ..."."""
+    when, done = _call_at(p, maps)
+    if p.get("sit") == "dog_won_m1" and not maps:
+        t = _underdog(r)
+        when = f"after {_short(t)} won map 1 as the underdog" if t else when
+    if p.get("first") is not None:
+        return f"First posted as a Monitor at {_cents(p['first'])}; made a Live Call {when}.", done
+    return f"Called {when}.", done
+
+
+def _verb(won, lost, need, n):
+    """What taking a map did to the series, from its winner's side: won / lost the maps it had before the map."""
+    if won + 1 == need:
+        return "won the decider" if lost == need - 1 and need > 1 else "closed it out"
+    if won + 1 == lost:
+        return "levelled it"
+    if won < lost:
+        return "pulled one back"
+    return "took the opener" if n == 1 else f"went {won + 1}-{lost} up"
+
+
+WORD = {1: "one", 2: "two", 3: "three"}
+
+
+def _story(p, r, maps, done):
+    """How the maps after the call went, one sentence, from the data only: who took each, what it did to the series
+    (opener, levelled, closed out, decider), a map that went to overtime, a close one (13-10, 13-11), a one-sided one
+    (13-5 or wider); "but" when the call's team took a map and the other side still won. "" when the maps are not
+    known."""
+    if not maps or done is None:
+        return ""
+    need = (r["score"] or (0,))[0] or len(maps) // 2 + 1
+    team = r["a"] if p["side"] == "a" else r["b"]
+    cnt = {r["a"]: 0, r["b"]: 0}
+    clauses = []
+    for n, m in enumerate(maps, 1):
+        w = m["winner"]
+        lost = cnt[r["b"] if w == r["a"] else r["a"]]
+        won = cnt[w]
+        cnt[w] = won + 1
+        if n <= done:
+            continue
+        rd = m.get("rounds")
+        verb = _verb(won, lost, need, n)
+        where = f" on {m['name']}" if m.get("name") else "" if verb == "took the opener" else f" on map {n}"
+        if verb == "took the opener" and not m.get("name"):
+            verb = "took map 1"
+        adv = "narrowly " if _close(rd) else ""
+        tag = " in overtime" if _ot(rd) else " with ease" if _rout(rd) else ""
+        clauses.append((w, f"{adv}{verb}{where}{tag}"))
+    out = ""
+    for i, (w, text) in enumerate(clauses):
+        if i == 0:
+            out = f"{_short(w)} {text}"
+        elif clauses[i - 1][0] == w:            # the same team again: "..., then closed it out on Inferno"
+            out += f", then {text}"
         else:
-            groups.append((m["winner"], [(n, m)]))
-    parts = []
-    for gi, (w, items) in enumerate(groups):
-        if len(items) > 1 and not any(_map_bit(m) for _n, m in items):
-            said = f"maps {', '.join(str(n) for n, _m in items[:-1])} and {items[-1][0]}"
-        else:
-            said = " and ".join(f"map {n}{_map_bit(m)}" for n, m in items)
-        if gi == len(groups) - 1 and w == winner and len(items) == 1 and (skip or gi):
-            verb = f"closed it out on {said}"
-        else:
-            verb = f"{'then ' if skip and gi == 0 else ''}took {said}"
-        parts.append(f"{_short(w)} {verb}")
-    return ", then ".join(parts) + "." if parts else ""
+            out += f"{', but ' if clauses[i - 1][0] == team else ', then '}{_short(w)} {text}"
+    return out + "." if out else ""
 
 
-def _what_happened(p, r):
-    """The grade's description line: when the call was made, then how the maps went from there (owner, 2026-11-29:
-    what happened and why the call did or did not come through, from the data only)."""
-    called, skip = _called(p, r)
-    story = _story(r.get("maps"), skip, r["winner"])
-    return f"{called} {story}" if story else called
+def _verdict(p, r, hit, maps, done):
+    """What it means for the call, plainly: HIT "The 25.9¢ price paid out." (from behind, said so); MISS "The 25.9¢
+    price did not pay out: <why, from the maps>"."""
+    price = _cents(p["price"])
+    team = r["a"] if p["side"] == "a" else r["b"]
+    t = _short(team)
+    if not maps or done is None:
+        return f"The {price} price {'paid out' if hit else 'did not pay out'}."
+    need = (r["score"] or (0,))[0] or len(maps) // 2 + 1
+    mine = sum(1 for m in maps[:done] if m["winner"] == team)
+    theirs = done - mine
+    after = sum(1 for m in maps[done:] if m["winner"] == team)
+    if hit:
+        return f"The {price} price paid out{f', from {mine}-{theirs} down' if theirs > mine else ''}."
+    last = maps[-1].get("rounds")
+    decider = len(maps) == 2 * need - 1
+    gap = " in overtime" if _ot(last) else f" by {last[0] - last[1]} rounds" if _close(last) else ""
+    if decider and done == 2 * need - 2:
+        why = f"{t} lost the decider{gap}"
+    else:
+        if after == 0:
+            why = f"{t} did not win a map{' after the call' if done else ''}"
+        elif done == 0:
+            why = f"{t} took {WORD.get(after, after)} map{'s' if after > 1 else ''} but needed {WORD.get(need, need)}"
+        else:
+            left, rem = need - mine, 2 * need - 1 - done
+            want = "both remaining maps" if left == rem == 2 else f"{WORD.get(left, left)} of the {rem} remaining maps"
+            why = f"{t} needed {want} and won {WORD.get(after, after)}"
+        if decider and gap and after:
+            why += f"; the decider was lost{gap}"
+    return f"The {price} price did not pay out: {why}."
+
+
+def _grade_body(p, r, hit):
+    """The grade's lines after its head: the scoreline, when the call was made, how it played out, what it means;
+    without map data a line saying so (posted at the hold's end)."""
+    maps = r.get("maps") or []
+    when, done = _when_line(p, r, maps)
+    lines = [_scoreline(r), when]
+    story = _story(p, r, maps, done)
+    if story:
+        lines.append(story)
+    lines.append(_verdict(p, r, hit, maps, done))
+    if not maps:
+        lines.append("Map scores were not in our data when this was posted.")
+    return lines
 
 
 def play_result_message(p, r, hit):
-    """The graded post of one play: HIT / MISS, the play as posted (label, team, price, opponent), who won and the
-    score, then what happened (_what_happened: the situation the call was made in and the maps after it).
-    r: the results post's {mid, a, b, winner, score, close, maps}."""
-    score = _score(r["score"])
-    return (f"{'✅ HIT' if hit else '❌ MISS'} | {_play_head(p, r)}\n"
-            f"{r['winner']} won{' ' + score if score else ''}.\n"
-            f"{_what_happened(p, r)}\n<{SITE}/#m-{r['mid']}>")
+    """The graded post of one Live Call (owner, 2026-12-03: map scorelines, feedback, not one template): HIT / MISS
+    and the play as posted, then _grade_body. r: {mid, a, b, winner, score, close, maps}."""
+    lines = [f"{'✅ HIT' if hit else '❌ MISS'} | {_play_head(p, r)}"] + _grade_body(p, r, hit)
+    return "\n".join(lines + [f"<{SITE}/#m-{r['mid']}>"])
 
 
 def play_correction_message(p, r, hit):
-    """The one correction of a play's grade, after the match's results post was corrected."""
-    score = _score(r["score"])
-    return (f"⚠️ CORRECTION | {_play_head(p, r)}\n"
-            f"Now a {'HIT' if hit else 'MISS'}: {r['winner']} won{' ' + score if score else ''} "
-            f"(our earlier post had it a {'MISS' if hit else 'HIT'}).\n"
-            f"{_what_happened(p, r)}\n<{SITE}/#m-{r['mid']}>")
+    """The one correction of a posted grade, after the match's results post was corrected."""
+    lines = [f"⚠️ CORRECTION | {_play_head(p, r)}",
+             f"Now a {'HIT' if hit else 'MISS'}; our earlier post had it a {'MISS' if hit else 'HIT'}."]
+    return "\n".join(lines + _grade_body(p, r, hit) + [f"<{SITE}/#m-{r['mid']}>"])
 
 
 def play_result_row(p, r, hit, now, rule=PLAY_RESULT):

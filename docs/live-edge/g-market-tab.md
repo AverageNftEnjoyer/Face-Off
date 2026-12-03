@@ -112,7 +112,7 @@ proposal for a long while: of 200 recent ones, several settled 7 to 14 hours aft
 - **Settlement still counts**: a settled series market (below) posts too, when the feed had nothing.
 - **Watched every 30 s**: the engine's results watch (`live_engine.results_watch`, history loop, Gamma only, no Neon)
   reads the series markets in play with no post yet and wakes the database cycle once per match the moment the feed
-  says it ended or the market closed; the post and the play grades go out in that cycle. Expected: about 4 to 5
+  says it ended or the market closed; the post goes out in that cycle (the Live Call grades follow, below). Expected: about 4 to 5
   minutes after the last map (Gamma flags the event ended 3 to 4 minutes after it, plus at most 30 s), down from
   20 to 30. Seen live 2026-11-27: Rune Eaters 2-1 LPH Gaming ended ~15:48 UTC (series book at 99.95c), Gamma said
   `ended` with 2-1 between 15:51:40 and 15:52:10, together with the series market's proposal.
@@ -139,26 +139,42 @@ result once it is in (`live_alerts.check_post`):
       PARIVISION 61.5¢, FaZe Clan 38.5¢
       <https://faceoffcs.com/#m-...>
 
-- **Play grades (owner, 2026-11-26; described 2026-11-29)**: right after a match's results post, each Live Call /
-  Monitor play posted on that match gets its own post, graded by the same series winner (`live_alerts.play_grades`),
-  with no call text: the play as posted (label with the bolt, team, price, opponent), who won and the score, then what
-  happened, from data only (`_what_happened`): when the call was made, from its logged situation (`edge_alerts.rule`:
-  "Called before the start.", "Called after Imperial won map 1 as the underdog.", "Called during map 2, after a price
-  drop.", ...), then who took each map after that. The map winners (`live_alerts.map_detail`) are our data's maps with
-  names and rounds (`queries.our_series_result` `map_rows`) when their score is the result's, else Polymarket's settled
-  map markets (numbers only); when neither is in yet (a feed post goes out minutes after the match, before both), the
-  line names only when the call was made. The underdog of a `dog_won_m1` call without map data is the side priced
-  under 50¢ before the start.
+- **Play grades (owner, 2026-11-26; described 2026-11-29; Live Calls only, with map scorelines, 2026-12-03)**: each
+  🟢⚡ Live Call posted on a finished match gets its own post, graded by the same series winner the results post names
+  (`live_alerts.play_grades`). A 🟡⚡ Monitor gets **no grade post**, neither HIT nor MISS (owner: "never send a miss for
+  just a monitor call, that's DYOR type of stuff"; posting only its hits would be cherry-picking). The plays record
+  (`ledger/plays_record.py`) still grades every play, Monitors included, from `edge_alerts`. A Monitor later upgraded
+  ("🟢⚡ Now a Live Call") is graded as the Live Call at the price of its upgrade note (the `upgrade:<situation>`
+  row's `market_price`: the note is where the Live Call was made), the Monitor's first price named.
+  The post, from data only (`_grade_body`): the result with each map ("MOUZ won 2-1 · Mirage 13-9 MOUZ, Nuke 16-14
+  100 Thieves (OT), Ancient 13-7 MOUZ"), when the call was made (its logged situation, with the map already over named:
+  "Called during map 2, after a price drop, with MOUZ 1-0 up."), how the maps went after it (opener, levelled,
+  closed out, decider; overtime, a close 13-10 / 13-11 map, a one-sided 13-5 or wider), and what it meant ("The 25.9¢
+  price paid out, from 0-1 down." / "did not pay out: 100 Thieves needed both remaining maps and won one."):
 
-      ❌ MISS | 🟢⚡ Live Call: Imperial Esports at 64.2¢ vs PARIVISION
-      PARIVISION won 2-1.
-      Called after Imperial won map 1 (Ancient 13-9) as the underdog. PARIVISION then took map 2 (Mirage 13-7) and map 3 (Nuke 13-11).
+      ❌ MISS | 🟢⚡ Live Call: 100 Thieves at 25.9¢ vs MOUZ
+      MOUZ won 2-1 · Mirage 13-9 MOUZ, Nuke 16-14 100 Thieves (OT), Ancient 13-7 MOUZ
+      Called during map 2, after a price drop, with MOUZ 1-0 up.
+      100 Thieves levelled it on Nuke in overtime, but MOUZ won the decider on Ancient.
+      The 25.9¢ price did not pay out: 100 Thieves needed both remaining maps and won one.
       <https://faceoffcs.com/#m-...>
 
-  Logged first in `edge_alerts` (rule `playresult`: the play's side, estimate and price, gap won minus price), once
-  per play ever, inside the same 30-an-hour cap (a match waits a cycle when its result and grades do not all fit) and
-  `FACEOFF_ALERT_RESULTS=off`. When the match's result is corrected, a grade that named the other result gets one
-  `⚠️ CORRECTION` (rule `playcorrection`). Neither is a play (`live_alerts.NOT_PLAYS`, `plays_record.NOT_PLAYS`).
+  **The hold** (`live_engine.grades_pass`): a grade waits until our match data has the maps (names and rounds,
+  `queries.our_series_result` `map_rows`), at most `GRADE_HOLD_H` (6 h, env `FACEOFF_GRADE_HOLD_H`) after the results
+  post, then posts with what is known: Polymarket's feed rounds (`polymarket.event_maps`, numbers, no names: "Map 2
+  16-14 100 Thieves"), else the settled map markets' winners, else the result alone with "Map scores were not in our
+  data when this was posted." The results post itself never waits; it adds the map line when every map's rounds are
+  known at that moment. Why (measured 2026-12-03 on Gamma's closed CS2 events): map **names** exist only in our data
+  (Liquipedia), which lands with the scheduled refreshes (01:07, 06:17, 12:17, 18:17 UTC; the box's live refresh is
+  off), whose next run finishes within 3 h of a match's end for 49% of 239 matches, 4 h 64%, 6 h 96%. Polymarket's
+  feed has had per-map rounds since 2026-11-30 for 45 of 108 events (7 of 21 tier 1); 4 were malformed ("5-2,5-13,13-6",
+  "13-4,missing,NA") and are refused (each map a finished MR12 / overtime score, the winners adding up to the series).
+  Neither the feed nor the map markets' titles name the map.
+  Logged first in `edge_alerts` (rule `playresult`: the play's side, estimate and graded price, gap won minus price),
+  once per play ever, inside the same 30-an-hour cap and `FACEOFF_ALERT_RESULTS=off`. When the match's result is
+  corrected, a grade that went out the other way gets one `⚠️ CORRECTION` (rule `playcorrection`) right after the
+  match's correction (a Live Call still held posts with it); an ungraded Monitor gets none. Neither is a play
+  (`live_alerts.NOT_PLAYS`, `plays_record.NOT_PLAYS`).
 
 The rule below (2026-11-11) held every post until both sources agreed; it is kept for the record (its example is the
 text of the time; the short text above replaced it on 2026-11-26).

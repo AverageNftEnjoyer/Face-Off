@@ -28,7 +28,8 @@ price window it fills (2 sides; 5-minute points before the start, 1-minute in pl
 
   cs2_events(since)         -> [event]: CS2 events whose markets end after `since`, by start
   books(token_ids)          -> {token_id: book}
-  market_status(ids)        -> {market id: volumes, gameStartTime, the settled winning token}: Gamma /markets
+  market_status(ids)        -> {market id: volumes, gameStartTime, the settled winning token, the sports feed's
+                            finished series and map rounds}: Gamma /markets
   price_history(token, a, b, fidelity) -> [(unix seconds, price)]: CLOB /prices-history, one
                             point per `fidelity` minutes (1 and 5 checked 2026-10-27: 240 points in
                             4 h at 1, 72 in 6 h at 5; the two grids do not share timestamps)
@@ -158,8 +159,9 @@ def settled_token(m):
 
 def event_final(m):
     """Polymarket's own word that the match is over, from its sports feed (not a price): the market's event (Gamma
-    embeds it in /markets) has ended (`ended` true, `live` false) and its series score ("000-000|2-1|Bo3": the current
-    map's rounds, the maps, the best-of) is a finished series, the winner at bo // 2 + 1 maps and the loser below.
+    embeds it in /markets) has ended (`ended` true, `live` false) and its series score ("000-000|2-1|Bo3", or since
+    2026-11-30 often "13-9,11-13,13-7|2-1|Bo3": the rounds, then the maps, the best-of; event_maps reads the rounds)
+    is a finished series, the winner at bo // 2 + 1 maps and the loser below.
     -> (maps of outcome 0, maps of outcome 1, best-of) or None. The score's first number belongs to the first outcome
     (and clobTokenIds[0]): checked on 187 settled CS2 series 2026-11-24..27, every one agreeing with the settlement.
     A 0-0 "ended" (a walkover or a cancelled match, resolved 50 / 50) is not final."""
@@ -181,6 +183,42 @@ def event_final(m):
     return x, y, bo
 
 
+def _finished_map(w, l_):
+    """True for the rounds of a finished CS2 map (MR12), winner's first: 13 to at most 11, or an overtime win (MR3
+    halves: 16, 19, ... with a 2 to 4 round lead, e.g. 16-14, 19-17)."""
+    return (w == 13 and 0 <= l_ <= 11) or (w >= 16 and (w - 13) % 3 == 0 and 2 <= w - l_ <= 4)
+
+
+def event_maps(m):
+    """The rounds of each map played, from the same sports feed as event_final (owner, 2026-12-03: grades need map
+    scorelines; Polymarket's feed has carried them for about 4 in 10 CS2 events since 2026-11-30, the rest read
+    "000-000"): [(rounds of outcome 0, rounds of outcome 1)] in play order, or None. Only for a finished series
+    (event_final) whose every played map is a finished map score and whose map winners add up to the series score;
+    the maps not played read "NA". Seen malformed and refused: "5-2,5-13,13-6|2-1" (a stale map 1),
+    "13-4,missing,NA", "13-3,6-13,12-8|1-2". Never a price; no map names (the feed has none)."""
+    fin = event_final(m)
+    if not fin:
+        return None
+    x, y, bo = fin
+    e = (m.get("events") or [{}])[0]
+    cells = str(e.get("score") or "").split("|")[0].split(",")
+    n = x + y
+    if len(cells) not in (n, bo) or any(c.strip().upper() != "NA" for c in cells[n:]):
+        return None
+    out = []
+    for c in cells[:n]:
+        try:
+            a, b = (int(v) for v in c.split("-"))
+        except ValueError:
+            return None
+        if not _finished_map(max(a, b), min(a, b)) or a == b:
+            return None
+        out.append((a, b))
+    if sum(1 for a, b in out if a > b) != x or sum(1 for a, b in out if b > a) != y:
+        return None
+    return out
+
+
 def market_status(market_ids, closed=False):
     """{Gamma market id: {"volume", "volume_24h", "game_start", "settled_token", "void", "kind", "tokens", "final"}},
     a request per 100 ids.
@@ -191,7 +229,8 @@ def market_status(market_ids, closed=False):
     cleared at it); settled_token the winning token once resolved (settled_token), else None; void True when the
     market resolved 50 / 50 (a map that was not played); kind Gamma's sportsMarketType ("moneyline" is the series
     market, "child_moneyline" a map); tokens the two clobTokenIds in outcome order; final the event's finished series
-    score (event_final) or None. final describes the whole series, so only the series market's is ever read."""
+    score (event_final) or None; map_rounds each played map's rounds in outcome order (event_maps) or None. final and
+    map_rounds describe the whole series, so only the series market's are ever read."""
     ids = list(dict.fromkeys(str(i) for i in market_ids if i))
     out = {}
     for i in range(0, len(ids), 100):
@@ -209,7 +248,7 @@ def market_status(market_ids, closed=False):
                                      "settled_token": settled_token(m), "void": void,
                                      "kind": m.get("sportsMarketType"),
                                      "tokens": [str(t) for t in _json_list(m.get("clobTokenIds"))],
-                                     "final": event_final(m)}
+                                     "final": event_final(m), "map_rounds": event_maps(m)}
     return out
 
 
