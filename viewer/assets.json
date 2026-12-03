@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-03",
+ "fetched_for": "2026-12-04",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -382,56 +382,7 @@
    "logo_dark": "Alter Ego 2022 allmode.png",
    "location": "Indonesia",
    "region": "Asia",
-   "roster": [
-    {
-     "id": "PokemoN",
-     "name": "Saad Ahmed",
-     "flag": "pk",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-28"
-    },
-    {
-     "id": "laxiee",
-     "name": "Maks Andryei",
-     "flag": "mn",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-28"
-    },
-    {
-     "id": "adeX",
-     "name": "Adelin Nica",
-     "flag": "ro",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-28"
-    },
-    {
-     "id": "shadiy",
-     "name": "Martins Gütmanis",
-     "flag": "lv",
-     "igl": false,
-     "role": "",
-     "joined": "2026-08-28"
-    },
-    {
-     "id": "Bloody",
-     "name": "Zain Talha",
-     "flag": "pk",
-     "igl": false,
-     "role": "",
-     "joined": "2026-10-06"
-    },
-    {
-     "id": "bali",
-     "name": "Andrew Joseph",
-     "flag": "id",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2025-07-31"
-    }
-   ],
+   "roster": [],
    "icon": "Alter Ego 2022 allmode.png",
    "icon_dark": "Alter Ego 2022 allmode.png",
    "logo_path": "data/raw/media/teams/alter-ego.png",
@@ -4467,14 +4418,6 @@
      "joined": "2026-04-15"
     },
     {
-     "id": "fr3nd",
-     "name": "Sebastian Kuśmier",
-     "flag": "pl",
-     "igl": false,
-     "role": "Loan",
-     "joined": "2026-09-18"
-    },
-    {
      "id": "splawik",
      "name": "Łukasz Jahns",
      "flag": "pl",
@@ -5129,6 +5072,11 @@
    "path": "data/raw/media/teams/mantra.png",
    "dark_path": "data/raw/media/teams/mantra.png"
   },
+  "MAYBE (Ukrainian team)": {
+   "file": "MAYBE (Ukrainian team) allmode.png",
+   "path": "data/raw/media/teams/maybe-ukrainian-team.png",
+   "dark_path": "data/raw/media/teams/maybe-ukrainian-team.png"
+  },
   "MEIA NOITE": {
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/meia-noite-light.png",
@@ -5163,11 +5111,6 @@
    "file": "Morningstar 2026 July allmode.png",
    "path": "data/raw/media/teams/morningstar.png",
    "dark_path": "data/raw/media/teams/morningstar.png"
-  },
-  "NIO Esports": {
-   "file": "NIO Esports darkmode.png",
-   "path": "data/raw/media/teams/nio-esports-light.png",
-   "dark_path": "data/raw/media/teams/nio-esports-dark.png"
   },
   "NIP Impact": {
    "file": "Ninjas in Pyjamas 2021 darkmode.png",
@@ -5715,7 +5658,6 @@
   "gt": "data/raw/media/flags/gt.png",
   "hr": "data/raw/media/flags/hr.png",
   "hu": "data/raw/media/flags/hu.png",
-  "id": "data/raw/media/flags/id.png",
   "il": "data/raw/media/flags/il.png",
   "in": "data/raw/media/flags/in.png",
   "iq": "data/raw/media/flags/iq.png",
@@ -5732,7 +5674,6 @@
   "no": "data/raw/media/flags/no.png",
   "nz": "data/raw/media/flags/nz.png",
   "ph": "data/raw/media/flags/ph.png",
-  "pk": "data/raw/media/flags/pk.png",
   "pl": "data/raw/media/flags/pl.png",
   "ps": "data/raw/media/flags/ps.png",
   "pt": "data/raw/media/flags/pt.png",
