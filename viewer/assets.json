@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-04",
+ "fetched_for": "2026-12-05",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -3027,18 +3027,6 @@
    "logo_path": "data/raw/media/teams/ninjas-in-pyjamas-light.png",
    "logo_dark_path": "data/raw/media/teams/ninjas-in-pyjamas-dark.png"
   },
-  "ODDIK": {
-   "page": "ODDIK",
-   "logo": "ODDIK full lightmode.png",
-   "logo_dark": "ODDIK full darkmode.png",
-   "location": "Brazil",
-   "region": "South America",
-   "roster": [],
-   "icon": "ODDIK lightmode.png",
-   "icon_dark": "ODDIK full darkmode.png",
-   "logo_path": "data/raw/media/teams/oddik-light.png",
-   "logo_dark_path": "data/raw/media/teams/oddik-dark.png"
-  },
   "OG": {
    "page": "OG",
    "logo": "",
@@ -3262,36 +3250,12 @@
      "joined": "2023-10-10"
     },
     {
-     "id": "L1haNg",
-     "name": "Li Yihang",
-     "flag": "cn",
-     "igl": false,
-     "role": "",
-     "joined": "2024-04-08"
-    },
-    {
-     "id": "ChildKing",
-     "name": "Peng Junhao",
-     "flag": "cn",
-     "igl": false,
-     "role": "",
-     "joined": "2024-04-08"
-    },
-    {
      "id": "chengking",
      "name": "Zu Shengxuan",
      "flag": "cn",
      "igl": false,
      "role": "",
      "joined": "2025-12-11"
-    },
-    {
-     "id": "3gl",
-     "name": "Wang Guoliang",
-     "flag": "cn",
-     "igl": false,
-     "role": "",
-     "joined": "2026-05-09"
     },
     {
      "id": "Trash",
@@ -4685,6 +4649,11 @@
    "path": "data/raw/media/teams/bmz.png",
    "dark_path": "data/raw/media/teams/bmz.png"
   },
+  "BORRACHEIROS": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/borracheiros-light.png",
+   "dark_path": "data/raw/media/teams/borracheiros-dark.png"
+  },
   "BOSS": {
    "file": "Boss CS2 allmode.png",
    "path": "data/raw/media/teams/boss.png",
@@ -4709,11 +4678,6 @@
    "file": "Bad News Kangaroos allmode.png",
    "path": "data/raw/media/teams/bad-news-kangaroos.png",
    "dark_path": "data/raw/media/teams/bad-news-kangaroos.png"
-  },
-  "Bayankhongor": {
-   "file": "Bayankhongor_allmode.png",
-   "path": "data/raw/media/teams/bayankhongor.png",
-   "dark_path": "data/raw/media/teams/bayankhongor.png"
   },
   "Black Phoenix": {
    "file": "Black Phoenix 2026 allmode.png",
@@ -5169,6 +5133,11 @@
    "file": "Nuclear TigeRES darkmode.png",
    "path": "data/raw/media/teams/nuclear-tigeres-light.png",
    "dark_path": "data/raw/media/teams/nuclear-tigeres-dark.png"
+  },
+  "ODDIK": {
+   "file": "ODDIK allmode.png",
+   "path": "data/raw/media/teams/oddik.png",
+   "dark_path": "data/raw/media/teams/oddik.png"
   },
   "OG": {
    "file": "OG 2026 allmode.png",
