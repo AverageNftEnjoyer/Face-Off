@@ -722,7 +722,9 @@ def result_row(r, call, now, rule="result"):
 # (Liquipedia), which lands with the scheduled refreshes (01:07, 06:17, 12:17, 18:17 UTC; the box's live refresh is
 # off); its next run finishes within 3 h of a match's end for 49% of matches, 4 h 64%, 6 h 96%. Polymarket's feed has
 # per-map rounds (no names) for 45 of 108 events since 2026-11-30 (7 of 21 tier 1), 4 of them malformed.
-GRADE_HOLD_H = float(os.environ.get("FACEOFF_GRADE_HOLD_H") or 6)
+# Owner, 2026-12-04: the grade must be fast, so by default it does not wait at all: it posts right after the results
+# post with what is known then (Polymarket's feed rounds or settled map markets; map names when our data is in).
+GRADE_HOLD_H = float(os.environ.get("FACEOFF_GRADE_HOLD_H") or 0)
 
 
 def match_plays(rows):
@@ -968,8 +970,6 @@ def _grade_body(p, r, hit):
     if story:
         lines.append(story)
     lines.append(_verdict(p, r, hit, maps, done))
-    if not maps:
-        lines.append("Map scores were not in our data when this was posted.")
     return lines
 
 

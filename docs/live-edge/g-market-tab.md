@@ -159,11 +159,11 @@ result once it is in (`live_alerts.check_post`):
       The 25.9¢ price did not pay out: 100 Thieves needed both remaining maps and won one.
       <https://faceoffcs.com/#m-...>
 
-  **The hold** (`live_engine.grades_pass`): a grade waits until our match data has the maps (names and rounds,
-  `queries.our_series_result` `map_rows`), at most `GRADE_HOLD_H` (6 h, env `FACEOFF_GRADE_HOLD_H`) after the results
-  post, then posts with what is known: Polymarket's feed rounds (`polymarket.event_maps`, numbers, no names: "Map 2
-  16-14 100 Thieves"), else the settled map markets' winners, else the result alone with "Map scores were not in our
-  data when this was posted." The results post itself never waits; it adds the map line when every map's rounds are
+  **No hold** (owner, 2026-12-04; `live_engine.grades_pass`): a grade posts right after the match's results post, with
+  what is known then: map names and rounds when our match data is in, else Polymarket's feed rounds
+  (`polymarket.event_maps`, numbers, no names: "Map 2 16-14 100 Thieves"), else the settled map markets' winners, else
+  the result alone. `GRADE_HOLD_H` (env `FACEOFF_GRADE_HOLD_H`, default 0) can make it wait for our map data again.
+  The results post itself never waits; it adds the map line when every map's rounds are
   known at that moment. Why (measured 2026-12-03 on Gamma's closed CS2 events): map **names** exist only in our data
   (Liquipedia), which lands with the scheduled refreshes (01:07, 06:17, 12:17, 18:17 UTC; the box's live refresh is
   off), whose next run finishes within 3 h of a match's end for 49% of 239 matches, 4 h 64%, 6 h 96%. Polymarket's

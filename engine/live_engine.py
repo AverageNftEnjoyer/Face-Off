@@ -132,7 +132,8 @@ class Engine:
         self.state = LS.State()
         self.state.started = now_utc()
         self.dry_run, self.map_file = dry_run, map_file
-        self.alert_hook = os.environ.get("FACEOFF_DISCORD_WEBHOOK") or ""
+        self.result_hook = os.environ.get("FACEOFF_DISCORD_WEBHOOK") or ""
+        self.alert_hook = os.environ.get("FACEOFF_DISCORD_LIVE_WEBHOOK") or self.result_hook
         self.calls_at = 0.0
         self.raised = None              # (match_key, side, rule) already posted; read once from Neon
         self.entry_rating = {}          # (match_key, side) -> the rating its one play posted at (this process only)
@@ -339,7 +340,7 @@ class Engine:
         event the feed has ended with a finished series (live_alerts.feed_winner), or that is no longer open (settled),
         wakes the cycle once per match. Only wakes: the post is decided in results_pass, from Neon and Gamma again.
         No Neon read here. Only with a webhook and results posts on, never in a dry run."""
-        if not (self.alert_hook and live_alerts.RESULTS) or self.dry_run:
+        if not (self.result_hook and live_alerts.RESULTS) or self.dry_run:
             return
         posted = {k for k, _s, r in list(self.raised or ()) if r == "result"}
         watch = {str(i): k for k, i in self.state.in_play_series(now, RESULT_SETTLE_MIN * 60) if k not in posted}
@@ -410,7 +411,7 @@ class Engine:
 
     def _results(self, conn):
         """The results posts, inside the database cycle (no extra Neon wake-up). Never fails the cycle."""
-        if not (self.alert_hook and live_alerts.RESULTS) or self.dry_run:
+        if not (self.result_hook and live_alerts.RESULTS) or self.dry_run:
             return
         for name, step in (("results", self.results_pass), ("grades", self.grades_pass)):
             try:
@@ -527,7 +528,7 @@ class Engine:
             if got["checked"]:                       # otherwise checked against our data on the next cycles
                 self.results_ok.add(k)
             self.result_times.append(time.time())
-            ok = live_alerts.send(self.alert_hook, text)
+            ok = live_alerts.send(self.result_hook, text)
             log(f"{rule} {k} {got['side']} hit={hit} from {got.get('source') or 'our data'}: "
                 f"{'posted' if ok else 'NOT posted'}")
             for p, prule, phit in grades:
@@ -537,7 +538,7 @@ class Engine:
                 conn.commit()
                 self.raised.add((k, p["side"], prule))
                 self.result_times.append(time.time())
-                ok = live_alerts.send(self.alert_hook, ptext)
+                ok = live_alerts.send(self.result_hook, ptext)
                 log(f"{prule} {k} {p['side']} hit={phit}: {'posted' if ok else 'NOT posted'}")
 
     def _status(self, c):
@@ -610,7 +611,7 @@ class Engine:
                 conn.commit()
                 self.raised.add((k, p["side"], prule))
                 self.result_times.append(time.time())
-                ok = live_alerts.send(self.alert_hook, live_alerts.play_result_message(p, r, phit))
+                ok = live_alerts.send(self.result_hook, live_alerts.play_result_message(p, r, phit))
                 log(f"{prule} {k} {p['side']} hit={phit} maps={'ours' if ours and ours.get('maps') else 'polymarket' if r['maps'] else 'none'}: "
                     f"{'posted' if ok else 'NOT posted'}")
 
