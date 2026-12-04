@@ -5419,6 +5419,11 @@
    "path": "data/raw/media/teams/walczaki-light.png",
    "dark_path": "data/raw/media/teams/walczaki-dark.png"
   },
+  "Wanted Goons": {
+   "file": "Wanted Goons 2023 darkmode.png",
+   "path": "data/raw/media/teams/wanted-goons-light.png",
+   "dark_path": "data/raw/media/teams/wanted-goons-dark.png"
+  },
   "WhiteBIT Academy": {
    "file": "WhiteBit Academy allmode.png",
    "path": "data/raw/media/teams/whitebit-academy.png",
