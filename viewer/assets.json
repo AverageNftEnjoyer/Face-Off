@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-05",
+ "fetched_for": "2026-12-06",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4564,11 +4564,6 @@
    "path": "data/raw/media/teams/arcred.png",
    "dark_path": "data/raw/media/teams/arcred.png"
   },
-  "ASTRAL Esports": {
-   "file": "ASTRAL Esports darkmode.png",
-   "path": "data/raw/media/teams/astral-esports-light.png",
-   "dark_path": "data/raw/media/teams/astral-esports-dark.png"
-  },
   "ATOX Esports": {
    "file": "ATOX Esports 2024 darkmode.png",
    "path": "data/raw/media/teams/atox-esports-light.png",
@@ -4744,6 +4739,11 @@
    "path": "data/raw/media/teams/dinero-light.png",
    "dark_path": "data/raw/media/teams/dinero-dark.png"
   },
+  "DONSTU Esports": {
+   "file": "Donstu Esports darkmode.png",
+   "path": "data/raw/media/teams/donstu-esports-light.png",
+   "dark_path": "data/raw/media/teams/donstu-esports-dark.png"
+  },
   "DashSkins": {
    "file": "DashSkins darkmode.png",
    "path": "data/raw/media/teams/dashskins-light.png",
@@ -4793,11 +4793,6 @@
    "file": "Elevate 2020 darkmode.png",
    "path": "data/raw/media/teams/elevate-light.png",
    "dark_path": "data/raw/media/teams/elevate-dark.png"
-  },
-  "Esport Academy Copenhagen": {
-   "file": "Esport Academy Copenhagen allmode.png",
-   "path": "data/raw/media/teams/esport-academy-copenhagen.png",
-   "dark_path": "data/raw/media/teams/esport-academy-copenhagen.png"
   },
   "FORZE Esports": {
    "file": "FORZE Esports 2023 february darkmode.png",
@@ -5548,11 +5543,6 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/y23-light.png",
    "dark_path": "data/raw/media/teams/y23-dark.png"
-  },
-  "z to forward": {
-   "file": "Counter-Strike 2 default darkmode.png",
-   "path": "data/raw/media/teams/z-to-forward-light.png",
-   "dark_path": "data/raw/media/teams/z-to-forward-dark.png"
   }
  },
  "maps": {
