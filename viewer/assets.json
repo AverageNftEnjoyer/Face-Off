@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-06",
+ "fetched_for": "2026-12-07",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -4610,6 +4610,11 @@
    "path": "data/raw/media/teams/aurora-young-blud.png",
    "dark_path": "data/raw/media/teams/aurora-young-blud.png"
   },
+  "Axorfy Gaming": {
+   "file": "Axorfy Gaming darkmode.png",
+   "path": "data/raw/media/teams/axorfy-gaming-light.png",
+   "dark_path": "data/raw/media/teams/axorfy-gaming-dark.png"
+  },
   "BAKS Esports": {
    "file": "BAKS Esports 2025 darkmode.png",
    "path": "data/raw/media/teams/baks-esports-light.png",
@@ -4945,11 +4950,6 @@
    "path": "data/raw/media/teams/imperial-female.png",
    "dark_path": "data/raw/media/teams/imperial-female.png"
   },
-  "Insiders Esport": {
-   "file": "Insiders Esport darkmode.png",
-   "path": "data/raw/media/teams/insiders-esport-light.png",
-   "dark_path": "data/raw/media/teams/insiders-esport-dark.png"
-  },
   "Isurus": {
    "file": "Isurus 2025 allmode.png",
    "path": "data/raw/media/teams/isurus.png",
@@ -5109,6 +5109,11 @@
    "file": "Nice Try September 2026 allmode.png",
    "path": "data/raw/media/teams/nice-try.png",
    "dark_path": "data/raw/media/teams/nice-try.png"
+  },
+  "Noir Verse": {
+   "file": "Noir Verse allmode.png",
+   "path": "data/raw/media/teams/noir-verse.png",
+   "dark_path": "data/raw/media/teams/noir-verse.png"
   },
   "Nora Gaming": {
    "file": "Nora Gaming lightmode.png",
