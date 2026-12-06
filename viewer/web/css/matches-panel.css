@@ -18,12 +18,10 @@
 .ho-one .ho-p { background: none; border: 0; border-radius: 0; box-shadow: none; padding: .75rem .9rem .8rem; gap: .6rem; }
 /* compact cards: a short picture band, no stretching */
 .ho-one .ho-maps { align-items: start; gap: .45rem; }
-.ho-one .ho-map { grid-template-rows: 5.8rem auto; }
 /* the overview fills whatever height the tab panel has: map pictures and factor rows grow with it */
 @media (min-width: 1101px) {
   .ho > .ho-body > .ho-one { flex: 1 0 auto; grid-template-rows: minmax(0, 1fr); }
   .ho-one .ho-veto { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
   .ho-one .ho-maps { align-items: stretch; }
-  .ho-one .ho-map { grid-template-rows: minmax(5.8rem, 1fr) auto; }
   .ho-one .ho-fac { align-content: space-between; }
 }

@@ -678,6 +678,8 @@ FACEOFF_DATA_SOURCE=postgres python viewer/build_bundle.py   # build from Postgr
 
 ## Change log
 
+- **2026-12-05**: Veto map cards redesigned (owner): one card look (`vetoFace`, home.js; `.vc` in home.css) on the matchup overview and the Veto tab: the map art fills the card, a slanted BAN / PICK / DECIDER badge with an icon and the acting team's logo on top, the map's name large in the middle, both teams' logo and win rate in a bar along the bottom (map counts in the tooltip); the border is red for a ban, green for a pick, silver for the decider. Values unchanged.
+
 - **2026-12-04**: Discord channel routing: Live Calls, Monitors and upgrade notes can use a separate `FACEOFF_DISCORD_LIVE_WEBHOOK`; results, corrections and grades keep using the existing `FACEOFF_DISCORD_WEBHOOK`. Set the live webhook in the server environment and restart the updated engine to activate.
 
 - **2026-12-04**: Discord Live Call grades no longer wait for our map data (`live_alerts.GRADE_HOLD_H` default 6 h → 0, owner): they post right after the match's results post with the map scores known then.

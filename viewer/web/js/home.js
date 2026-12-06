@@ -184,6 +184,21 @@ function hoTabs(bo, fixed = false, results = false, m = null) {
     <div class="ho-tr2"><span class="lbl">Format</span>${fmt}${fixed ? "" : `<button type="button" class="ho-swap" id="exSwap" aria-label="Swap the two teams" title="Swap teams">${ICON.swap}</button>`}</div></div>`;
 }
 
+// One veto step drawn as a map card, the same on the overview (hoVeto) and the Veto tab (desk.js tape): the step's
+// badge (ban red, pick green, decider silver) and the team that took it, the map's name, and each team's win rate on
+// it. stat(team, cls) draws one team's figure.
+const VC_ICO = {
+  bans: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.1 11.9 11.9 4.1" stroke="currentColor" stroke-width="2"/></svg>`,
+  picks: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 8.6 6.3 12.2 13.6 4.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  decider: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v10.6M4.6 13.4h6.8M2.8 4.4h10.4M2.8 4.4 1 9h3.6zM13.2 4.4 11.4 9H15z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+};
+function vetoFace(s, who, a, b, stat) {
+  const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
+  return `<span class="vc-top"><i class="vc-tag">${VC_ICO[s.verb] || ""}${tag}</i>${who ? `<span class="vc-who">${logo(who, "xs")}<em>${esc(shortName(who))}</em></span>` : ""}</span>
+    <b class="vc-nm">${esc(s.map)}</b>
+    <span class="vc-foot">${stat(a, "ct")}<i class="vc-sep" aria-hidden="true"></i>${stat(b, "t")}</span>`;
+}
+
 function hoVeto(pred, a, b, bo) {
   const V = vetoFor(pred, bo);
   const when = pred.mr ? "90 days before this series" : "last 90 days";
@@ -194,18 +209,12 @@ function hoVeto(pred, a, b, bo) {
     const cls = s.verb === "bans" ? "k-ban" : s.verb === "picks" ? "k-pick" : "k-dec";
     const tag = s.verb === "decider" ? "Decider" : s.verb === "bans" ? "Ban" : "Pick";
     const st = (t, c) => {
-      // every map played counts the same, whatever the event's tier (mapShown; display only)
+      // every map played counts the same, whatever the event's tier (mapShown; display only); the count is in the tip
       const v = mapShown(pred, t, s.map), few = v && v[1] < MAP_MIN;
-      const tip = mapTip(t, s.map, v, null, when);
-      const body = !v ? `<b>N/A</b><i class="wb"></i><small>No maps</small>`
-        : `<b>${Math.round(v[0] * 100)}%</b><i class="wb"><u style="width:${Math.round(v[0] * 100)}%"></u></i><small>${plural(v[1], "map")}</small>`;
-      // the team that took this step: red when it banned the map, green when it picked it
-      const mine = who === t && s.verb !== "decider" ? (s.verb === "bans" ? "vt-ban" : "vt-pick") : "";
-      return `<span class="${v && !few ? c : ""}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(tip)}"><em${mine ? ` class="${mine}"` : ""}>${esc(shortName(t))}</em>${body}</span>`;
+      return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, null, when))}">${logo(t, "xs")}<b>${v ? `${Math.round(v[0] * 100)}%` : "N/A"}</b></span>`;
     };
-    return `<button type="button" class="ho-map ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-vspot="${esc(s.map)}" title="${esc(`${s.map}: ${s.verb === "decider" ? "decider" : `${shortName(who)} ${tag.toLowerCase()}`}`)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
-      <span class="ho-mart" style="${mapBg(s.map)}"><b>${esc(s.map)}</b></span>
-      <span class="ho-mst">${st(a, "ct")}${st(b, "t")}</span></button>`;
+    return `<button type="button" class="ho-map vc ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" style="${mapBg(s.map)}" data-vspot="${esc(s.map)}" title="${esc(`${s.map}: ${s.verb === "decider" ? "decider" : `${shortName(who)} ${tag.toLowerCase()}`}`)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${s.verb === "decider" ? "decider" : `${who} ${tag.toLowerCase()}`}. Open the full veto`)}">
+      ${vetoFace(s, who, a, b, st)}</button>`;
   }).join("");
   return `<section class="ho-p ho-veto">${head}<div class="ho-maps" style="--n:${V.veto.length}" role="group" aria-label="Veto, in order">${cards}</div></section>`;
 }

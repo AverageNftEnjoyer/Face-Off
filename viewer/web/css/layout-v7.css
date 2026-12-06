@@ -24,10 +24,6 @@
 /* phones */
 @media (max-width: 520px) {
   .tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tm { padding-inline: .45rem; }
-  .tm .tnm { font-size: 1.25rem; }
-  .tm .tst { gap: .6rem; font-size: .66rem; }
-  .tm .tst .logo.xs { width: .8rem; height: .8rem; }
   .tdlg .pick .logo.lg { width: 3rem; height: 3rem; }
   .log td, .log th { padding-inline: .3rem; }
   .tablewrap:has(> .log)::before { content: "Swipe the table sideways for the pick, the prediction and the result."; display: block; font-size: var(--s-1); color: var(--dim); padding-bottom: .4rem; position: sticky; left: 0; }

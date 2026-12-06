@@ -16,12 +16,10 @@ function tape(pred, a, b, bo = 3) {
     const role = s.verb === "decider" ? "Decider" : `${who} ${verb.toLowerCase()}`;
     const stat = (t, c) => {
       const v = mapShown(pred, t, s.map), few = v && v[1] < MAP_MIN;
-      return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, mapLog(t, mapDay(pred)), win90))}">${logo(t, "xs")}<span>${v ? `${Math.round(v[0] * 100)}%` : "N/A"}</span></span>`;
+      return `<span class="${c}${v ? "" : " na"}${few ? " few" : ""}" title="${esc(mapTip(t, s.map, v, mapLog(t, mapDay(pred)), win90))}">${logo(t, "xs")}<b>${v ? `${Math.round(v[0] * 100)}%` : "N/A"}</b></span>`;
     };
-    return `<button type="button" class="tm ${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-spot="${esc(s.map)}" aria-pressed="${s.map === desk.spot}" style="${mapBg(s.map)}" title="${esc(role)}">
-      <span class="tn">${i + 1}</span><span class="tchip"><i>${verb}</i>${s.verb === "decider" ? "" : `<em>${esc(shortName(who))}</em>`}</span>
-      <span class="tnm cond">${esc(s.map)}</span>
-      <span class="tst">${stat(a, "ct")}${stat(b, "t")}</span></button>`;
+    return `<button type="button" class="tm vc k-${cls} ${s.side === "A" ? "sa" : s.side === "B" ? "sb" : ""}" data-spot="${esc(s.map)}" aria-pressed="${s.map === desk.spot}" style="${mapBg(s.map)}" title="${esc(role)}" aria-label="${esc(`Step ${i + 1}, ${s.map}: ${role}`)}">
+      ${vetoFace(s, who, a, b, stat)}</button>`;
   }).join("")}</div>`;
 }
 

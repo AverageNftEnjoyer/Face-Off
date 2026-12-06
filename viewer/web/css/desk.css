@@ -83,27 +83,8 @@
 
 /* veto tape: every map of the pool in veto order */
 .tape { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: .45rem; }
-.tm {
-  position: relative; overflow: hidden; min-height: 6.4rem; padding: .45rem .55rem .5rem;
-  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; text-align: center; cursor: pointer;
-  background: var(--raise) center / cover no-repeat; border: 1px solid var(--line2); border-radius: 9px;
-}
-.tm::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 11, 13, .4), rgba(5, 11, 13, .22) 45%, rgba(5, 11, 13, .8)); }
-.tm > * { position: relative; }
-.tm .tn { align-self: start; justify-self: start; font-weight: 800; font-size: .72rem; color: rgba(228, 238, 236, .8); }
-.tm .tchip { align-self: start; justify-self: end; display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .68rem; font-weight: 700; color: var(--text); }
-.tm .tchip i { flex: none; font-style: normal; font-weight: 800; font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; padding: 0 .32rem; border-radius: 3px; line-height: 1.55; }
-.tm .tchip em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm.ban .tchip i { background: var(--loss); color: #fff; }
-.tm.pick .tchip i { background: var(--win); color: #06100c; }
-.tm.dec .tchip i { background: var(--text); color: var(--bg); }
-.tm .tnm { grid-column: 1 / -1; align-self: center; font-stretch: 62.5%; font-weight: 800; font-size: 1.45rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); }
-.tm .tst { grid-column: 1 / -1; display: flex; justify-content: center; gap: .9rem; font-size: .72rem; font-weight: 700; }
-.tm .tst > span { display: flex; align-items: center; gap: .3rem; min-width: 0; white-space: nowrap; }
-.tm .tst .na { color: var(--dim); font-weight: 600; }
-.tm:hover { border-color: var(--dim); }
-.tm:hover::before { background: linear-gradient(180deg, rgba(5, 11, 13, .25), rgba(5, 11, 13, .1) 45%, rgba(5, 11, 13, .72)); }
-.tm[aria-pressed="true"] { border-color: var(--acc); }
+/* each step is a .vc card (home.css); the selected one, shown in the spotlight below, has a white border */
+.tm.vc[aria-pressed="true"] { border-color: #fff; }
 
 .spot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 1.1rem; align-items: stretch; }
 .spot .img {
@@ -176,7 +157,6 @@
 .spot .role { font-size: var(--s-1); color: var(--dim); }
 /* map data provenance: basis at the number, reference record dimmed, tournaments on demand */
 .mcov-low { margin: 0 0 .5rem; font-size: .76rem; }
-.tm .tst .few, .ho-mst .few b { color: var(--dim); font-weight: 600; }
 
 /* pick and ban chances: one row per pool map, a bar split by who picks it / the decider */
 .vch { margin-top: 1.4rem; display: grid; gap: .6rem; }
