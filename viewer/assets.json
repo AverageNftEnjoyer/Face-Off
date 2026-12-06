@@ -25,6 +25,7 @@
   "thunderpick-world-championship-2026": "data/raw/media/events/thunderpick-world-championship-2026.png",
   "esports-world-cup-2026": "data/raw/media/events/esports-world-cup-2026.png",
   "intel-extreme-masters-krak-w-2027": "data/raw/media/events/intel-extreme-masters-krak-w-2027.png",
+  "intel-extreme-masters-usa-2027": "data/raw/media/events/intel-extreme-masters-usa-2027.png",
   "blast-open-spring-2027": "data/raw/media/events/blast-open-spring-2027.png",
   "blast-bounty-winter-2027": "data/raw/media/events/blast-bounty-winter-2027.png",
   "pgl-bucharest-2027": "data/raw/media/events/pgl-bucharest-2027.png",
@@ -4733,6 +4734,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/desempregueidos-light.png",
    "dark_path": "data/raw/media/teams/desempregueidos-dark.png"
+  },
+  "DETONATE": {
+   "file": "DETONATE 2024 allmode.png",
+   "path": "data/raw/media/teams/detonate.png",
+   "dark_path": "data/raw/media/teams/detonate.png"
   },
   "DINERO": {
    "file": "Counter-Strike 2 default darkmode.png",
