@@ -330,48 +330,7 @@
    "logo_dark": "Alliance 2024 full allmode.png",
    "location": "Sweden",
    "region": "Europe",
-   "roster": [
-    {
-     "id": "avid",
-     "name": "Arvid Åberg",
-     "flag": "se",
-     "igl": false,
-     "role": "",
-     "joined": "2023-09-28"
-    },
-    {
-     "id": "twist",
-     "name": "Simon Eliasson",
-     "flag": "se",
-     "igl": true,
-     "role": "",
-     "joined": "2023-09-28"
-    },
-    {
-     "id": "upE",
-     "name": "Markus Johansson",
-     "flag": "se",
-     "igl": false,
-     "role": "",
-     "joined": "2024-07-26"
-    },
-    {
-     "id": "eraa",
-     "name": "Sean Knutsson",
-     "flag": "se",
-     "igl": false,
-     "role": "",
-     "joined": "2025-01-18"
-    },
-    {
-     "id": "bobeksde",
-     "name": "Jonatan Persson",
-     "flag": "se",
-     "igl": false,
-     "role": "",
-     "joined": "2026-06-12"
-    }
-   ],
+   "roster": [],
    "icon": "Alliance 2024 allmode.png",
    "icon_dark": "Alliance 2024 allmode.png",
    "logo_path": "data/raw/media/teams/alliance.png",
@@ -1927,6 +1886,14 @@
      "igl": false,
      "role": "",
      "joined": "2026-03-14"
+    },
+    {
+     "id": "jR",
+     "name": "Dmytro Chervak",
+     "flag": "ua",
+     "igl": false,
+     "role": "Coach",
+     "joined": "2026-12-09"
     }
    ],
    "icon": "Inner Circle 2025 allmode.png",
@@ -2102,14 +2069,6 @@
      "igl": false,
      "role": "",
      "joined": "2026-04-??"
-    },
-    {
-     "id": "mithR",
-     "name": "Torbjørn Nyborg",
-     "flag": "dk",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2026-02-04"
     }
    ],
    "icon": "JiJieHao International allmode.png",
@@ -2830,14 +2789,6 @@
      "igl": false,
      "role": "",
      "joined": "2026-07-09"
-    },
-    {
-     "id": "daps",
-     "name": "Damian Steele",
-     "flag": "ca",
-     "igl": false,
-     "role": "Coach",
-     "joined": "2024-03-06"
     }
    ],
    "icon": "NRG 2024 lightmode.png",
@@ -3760,7 +3711,7 @@
      "id": "NiKo",
      "name": "Nikola Kovač",
      "flag": "ba",
-     "igl": false,
+     "igl": true,
      "role": "",
      "joined": "2025-01-03"
     },
@@ -3779,22 +3730,6 @@
      "igl": false,
      "role": "",
      "joined": "2025-04-14"
-    },
-    {
-     "id": "kyousuke",
-     "name": "Maksim Lukin",
-     "flag": "ru",
-     "igl": false,
-     "role": "",
-     "joined": "2025-06-23"
-    },
-    {
-     "id": "karrigan",
-     "name": "Finn Andersen",
-     "flag": "dk",
-     "igl": true,
-     "role": "",
-     "joined": "2026-04-20"
     },
     {
      "id": "zonic",
@@ -5174,6 +5109,11 @@
    "file": "Outfit 49 darkmode.png",
    "path": "data/raw/media/teams/outfit-49-light.png",
    "dark_path": "data/raw/media/teams/outfit-49-dark.png"
+  },
+  "Overtake Sector": {
+   "file": "Overtake darkmode.png",
+   "path": "data/raw/media/teams/overtake-sector-light.png",
+   "dark_path": "data/raw/media/teams/overtake-sector-dark.png"
   },
   "POLteam RED": {
    "file": "POLteam darkmode.png",
