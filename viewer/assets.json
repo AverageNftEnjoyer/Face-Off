@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-11",
+ "fetched_for": "2026-12-12",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -47,7 +47,8 @@
   "extremesland-2026": "data/raw/media/events/extremesland-2026.png",
   "blast-bounty-season-2-2026": "data/raw/media/events/blast-bounty-season-2-2026.png",
   "blast-rivals-fort-worth-2026": "data/raw/media/events/blast-rivals-fort-worth-2026.png",
-  "blast-bounty-season-1-2026": "data/raw/media/events/blast-bounty-season-1-2026.png"
+  "blast-bounty-season-1-2026": "data/raw/media/events/blast-bounty-season-1-2026.png",
+  "blast-open-singapore-2027": "data/raw/media/events/blast-open-singapore-2027.png"
  },
  "teams": {
   "100 Thieves": {
@@ -5427,6 +5428,11 @@
    "file": "Counter-Strike 2 default darkmode.png",
    "path": "data/raw/media/teams/ex-6666-esports-light.png",
    "dark_path": "data/raw/media/teams/ex-6666-esports-dark.png"
+  },
+  "ex-ASTRAL Esports": {
+   "file": "Counter-Strike 2 default darkmode.png",
+   "path": "data/raw/media/teams/ex-astral-esports-light.png",
+   "dark_path": "data/raw/media/teams/ex-astral-esports-dark.png"
   },
   "ex-MIBR Academy": {
    "file": "data/team_logos.json",
