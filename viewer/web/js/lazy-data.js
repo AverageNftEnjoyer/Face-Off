@@ -190,6 +190,7 @@ const LAZY = lazyStore({ done: () => {
   // the matchup tabs that read these files (Home, a match page, a tournament's Matchup tab)
   if (/^#?(home|compare)?$|^#[em]-/.test(location.hash) && ["h2h", "analytics", "veto"].includes(desk.tab)) rerender();
   else if (/^#record(\.\w+)?$/.test(location.hash)) rerender();   // the Stats page: the live calls (Calls tab)
+  else if (/^#matches(\.results)?$/.test(location.hash)) rerender();   // Match Center's Results: the Live Calls
 } });
 function lazyFile(url) { return LAZY.read(url, url); }
 // head-to-head meetings, newest first (build_viewer h2h_shards: one file per team, every pair it is in):

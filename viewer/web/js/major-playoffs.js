@@ -223,7 +223,7 @@ function mjUpcoming(e) {
     .sort((a, b) => ((a.day || "9999") + (a.when || "")).localeCompare((b.day || "9999") + (b.when || ""))).slice(0, 8);
   const bos = [...new Set(next.map(m => [1, 3, 5].includes(m.bo) ? m.bo : 0).filter(Boolean))];
   const tag = bos.length === 1 ? ` — Bo${bos[0]}` : "";
-  return `<section class="mj-up"><header class="mj-uh"><h2><i class="mj-slash" aria-hidden="true"></i>Upcoming matches${tag ? `<span>${esc(tag)}</span>` : ""}</h2><a href="#matches">Full schedule →</a></header>${next.length ? `<div class="ho-cards mj-ug">${next.map(m => hoFxCard(m, false, MJ_SHOW)).join("")}</div>` : `<p class="empty">No matches coming up.</p>`}</section>`;
+  return `<section class="mj-up"><header class="mj-uh"><h2><i class="mj-slash" aria-hidden="true"></i>Upcoming matches${tag ? `<span>${esc(tag)}</span>` : ""}</h2><a href="#matches.upcoming">Full schedule →</a></header>${next.length ? `<div class="ho-cards mj-ug">${next.map(m => hoFxCard(m, false, MJ_SHOW)).join("")}</div>` : `<p class="empty">No matches coming up.</p>`}</section>`;
 }
 function viewMajor(rest) {
   const e = mjEvent();

@@ -351,3 +351,155 @@ a.mc-r:hover .mc-chv, .mc-r.rs:hover .mc-chv { color: var(--acc); transform: tra
 .sm-pk:hover:not(:disabled):not(.on) { border-color: var(--acc); background: linear-gradient(180deg, rgba(47, 212, 162, .08), transparent), var(--bg); }
 .sm-sc button { transition: border-color .12s, color .12s; }
 .sm-sc button:hover:not(:disabled):not(.on) { border-color: var(--acc); color: var(--acc); }
+
+/* ---- Match Center Results (the default view, 2026-12-11): the window's numbers with the tabs, the highlights,
+   the result cards. Hover: team names underline and the chevron turns white; no row wash. ---- */
+.mr-top { grid-template-columns: minmax(0, 1fr) auto; }
+.mr-bolt { width: .85rem; height: .85rem; flex: none; fill: currentColor; }
+.mr-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-width: 0; }
+.mr-k { display: grid; align-content: center; gap: .12rem; min-width: 0; padding: .75rem 1.1rem; border-right: 1px solid var(--line); }
+.mr-k > span { display: flex; align-items: center; gap: .3rem; font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-k > b { font-family: var(--face); font-size: 1.65rem; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr-k > b small { margin-left: .3rem; font-size: .8rem; font-weight: 600; color: var(--dim); }
+.mr-k > em { font-style: normal; font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-k.c > b { color: var(--acc); } .mr-k.g > b, .mr-k.g > span { color: var(--win); } .mr-k.a > b { color: var(--amber); }
+
+.mr-hl { display: grid; gap: .75rem; padding: .9rem 1rem 1rem; }
+.mr-hh { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem; }
+.mr-hh h2 { margin: 0; font-size: .92rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mr-hh p { margin: 0; font-size: .74rem; color: var(--dim); }
+.mr-hs { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .65rem; }
+.mr-hc { --k: var(--acc); display: grid; gap: .5rem; align-content: start; min-width: 0; padding: .75rem .85rem .8rem; color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--k) 10%, transparent), transparent 75%), var(--bg);
+  border: 1px solid color-mix(in srgb, var(--k) 38%, var(--line)); border-top: 2px solid var(--k); border-radius: 8px; }
+.mr-hc.k-live { --k: var(--win); } .mr-hc.k-upset { --k: var(--amber); } .mr-hc.k-strong { --k: var(--acc); }
+.mr-hc:hover .mr-t b { text-decoration: underline; text-underline-offset: 2px; }
+.mr-hk { display: flex; align-items: center; gap: .3rem; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--k); }
+.mr-hmu, .mr-mu { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .6rem; min-width: 0; }
+.mr-hc .mr-t i { display: none; }
+.mr-hc .mr-t .logo { width: 1.35rem; height: 1.35rem; }
+.mr-hc .mr-hmu { gap: .45rem; }
+.mr-hc .mr-sc { font-size: 1.15rem; }
+.mr-hd { font-size: .8rem; line-height: 1.35; color: rgba(230, 240, 242, .9); }
+.mr-hf { font-size: .7rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mr-t { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.mr-t.r { flex-direction: row-reverse; }
+.mr-t .logo { flex: none; width: 1.5rem; height: 1.5rem; }
+.mr-t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-t i { flex: none; font-style: normal; font-size: .68rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mr-t.won b { font-weight: 800; }
+.mr-t.lost { opacity: .55; }
+.mr-sc { display: inline-flex; align-items: center; gap: .25rem; font-family: var(--face); font-size: 1.3rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--dim); }
+.mr-sc b { font-weight: 700; } .mr-sc b.w { color: var(--text); } .mr-sc i { font-style: normal; }
+
+.mr-list { display: grid; overflow: hidden; }
+.mr-b { display: inline-flex; align-items: center; gap: .3rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.mr-b.live.w { color: var(--win); } .mr-b.live.l { color: var(--loss); } .mr-b.up { color: var(--amber); }
+.mr-b .mr-bolt { width: .78rem; height: .78rem; }
+.mr-more { display: flex; justify-content: center; padding: .8rem; border-top: 1px solid var(--line); }
+
+
+@media (max-width: 1100px) { .mr-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mr-k { border-bottom: 1px solid var(--line); } }
+@media (max-width: 760px) {
+  .mr-top { grid-template-columns: minmax(0, 1fr); }
+  .mr-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mr-sum > .mr-k:first-child { grid-column: 1 / -1; }
+  .mr-k { padding: .6rem .8rem; } .mr-k > b { font-size: 1.35rem; }
+  .mr-hs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: .2rem; }
+  .mr-hc { scroll-snap-align: start; }
+}
+
+/* Next up: the next series by day, each matchup centred on its start time */
+.mr-t2 { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; min-width: 0; }
+.mr-t2.b { flex-direction: row-reverse; }
+.mr-t2 b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-t2 .logo { flex: none; }
+.mr-nxs { align-content: start; }
+.mr-nl { display: grid; }
+.mr-nd { padding: .7rem 0 .35rem; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); text-align: center; }
+.mr-nd:not(:first-child) { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); margin-top: .25rem; }
+.mr-nx { display: grid; grid-template-columns: minmax(0, 1fr) 4.4rem minmax(0, 1fr); align-items: center; gap: .55rem; padding: .42rem 0; color: var(--text); font-size: .82rem; }
+.mr-nx .mr-t2 .logo { width: 1.35rem; height: 1.35rem; }
+.mr-nx:hover .mr-t2 b { text-decoration: underline; text-underline-offset: 2px; }
+.mr-nt { justify-self: center; font-size: .74rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.mr-nt.lv { color: var(--loss); font-weight: 800; }
+
+
+/* Results board (2026-12-11, v4). One line per series: time, team, the series score with its map scores under it,
+   team, the model's favourite and chance (a Live Call under it), the verdict badge. One face (Saira), even digits. */
+.tb { --tbc: 4.4rem minmax(0, 1fr) 7.6rem minmax(0, 1fr) 8rem 7.6rem; overflow: hidden; font-variant-numeric: tabular-nums; }
+.tb-hd { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1.5rem; padding: 1rem 1.25rem .8rem; border-bottom: 1px solid var(--line); }
+.tb-hd h2 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.tb-hd p { margin: .15rem 0 0; font-size: .78rem; color: var(--dim); }
+.tb-tabs { display: flex; gap: 1.4rem; }
+.tb-tabs button { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem 0; background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--dim); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.tb-tabs button:hover { color: #fff; }
+.tb-tabs button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--acc); }
+.tb-tabs em { font-style: normal; font-size: .74rem; font-weight: 500; color: var(--dim); }
+.tb-tabs .mr-bolt { width: .75rem; height: .75rem; color: var(--win); }
+.tb-dh { display: flex; align-items: baseline; gap: .45rem; padding: .7rem 1.25rem .35rem; }
+.tb-dh b { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tb-dh span { font-size: .8rem; color: var(--dim); }
+.tb-dh em { margin-left: auto; font-style: normal; font-size: .76rem; color: var(--dim); }
+.tb-r { display: grid; grid-template-columns: var(--tbc); column-gap: 1rem; align-items: center; padding: .7rem 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); color: var(--text); text-decoration: none; }
+.tb-dh + .tb-r { border-top-color: transparent; }
+.tb-r:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.tb-r.hl-live { box-shadow: inset 2px 0 0 var(--win); } .tb-r.hl-up { box-shadow: inset 2px 0 0 var(--amber); }
+.tb-r:hover .tb-tm b { text-decoration: underline; text-underline-offset: 3px; }
+.tb-when { display: grid; gap: .05rem; white-space: nowrap; font-size: .8rem; font-weight: 500; color: var(--dim); }
+.tb-when small { font-size: .66rem; letter-spacing: .06em; opacity: .75; }
+/* the teams sit against the score: the left one right-aligned, logo nearest the score */
+.tb-tm { display: flex; align-items: center; gap: .55rem; min-width: 0; color: rgba(230, 240, 242, .5); }
+.tb-tm.a { flex-direction: row-reverse; text-align: right; }
+.tb-tm .logo { flex: none; width: 1.5rem; height: 1.5rem; }
+.tb-tm.won .logo, .tb-tm .logo { opacity: 1; }
+.tb-tm:not(.won) .logo { opacity: .6; }
+.tb-tm b { font-size: .98rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-tm.won { color: #fff; } .tb-tm.won b { font-weight: 700; }
+.tb-tm i { flex: none; font-style: normal; font-size: .7rem; color: var(--dim); }
+.tb-mid { display: grid; justify-items: center; gap: .15rem; }
+.tb-sc { display: flex; align-items: baseline; gap: .4rem; font-size: 1.3rem; font-weight: 700; line-height: 1; }
+.tb-sc b { min-width: .8rem; text-align: center; color: rgba(230, 240, 242, .38); }
+.tb-sc b.w { color: #fff; }
+.tb-sc i { font-style: normal; font-weight: 500; color: rgba(230, 240, 242, .25); }
+.tb-maps { display: flex; gap: .55rem; font-size: .7rem; color: rgba(230, 240, 242, .38); white-space: nowrap; }
+.tb-maps b { font-weight: 500; } .tb-maps b.w { color: rgba(230, 240, 242, .78); font-weight: 600; }
+/* the model: its favourite's logo and chance; a Live Call under it */
+.tb-mdl { display: grid; justify-items: end; gap: .3rem; }
+.tb-fv { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; font-weight: 700; color: #fff; }
+.tb-fv .logo { width: 1.05rem; height: 1.05rem; }
+.tb-fv.none { color: var(--dim); font-weight: 500; }
+.tb-lb { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 600; color: var(--win); white-space: nowrap; }
+.tb-lb.l { color: #E5484D; }
+.tb-lb .mr-bolt { width: .7rem; height: .7rem; }
+.tb-vc { display: grid; justify-items: end; gap: .3rem; }
+/* the verdict badge: the veto cards' BAN / PICK badge (.vc-tag, home.css), green Correct, red Incorrect */
+.tb-v { --vc: #2FD47E; display: inline-flex; align-items: center; gap: .28rem; padding: .24rem .72rem .24rem .45rem; border-radius: 4px 0 0 4px;
+  font-style: italic; font-weight: 900; font-size: .7rem; line-height: 1; letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vc) 88%, #fff), color-mix(in srgb, var(--vc) 72%, #000));
+  clip-path: polygon(0 0, 100% 0, calc(100% - .38rem) 100%, 0 100%); }
+.tb-v svg { flex: none; width: .74rem; height: .74rem; }
+.tb-v.miss { --vc: #E5484D; }
+.tb-v.none { color: var(--dim); background: rgba(255, 255, 255, .06); text-shadow: none; font-style: normal; font-weight: 600; }
+.tb-up { font-size: .66rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amber); }
+
+@media (max-width: 760px) {
+  /* phone: the versus line fills the width; the model and verdict drop to a line under it */
+  .tb-hd { padding: .9rem 1rem .7rem; }
+  .tb-tabs { gap: 1rem; overflow-x: auto; scrollbar-width: none; }
+  .tb-tabs button { flex: none; }
+  .tb-dh { padding: .65rem 1rem .3rem; }
+  .tb-r { grid-template-columns: minmax(0, 1fr) 5.4rem minmax(0, 1fr); grid-template-areas: "a s b" "m m v"; row-gap: .55rem; column-gap: .6rem; padding: .7rem 1rem; }
+  .tb-when { display: none; }
+  .tb-tm.a { grid-area: a; } .tb-mid { grid-area: s; } .tb-tm.b { grid-area: b; }
+  .tb-mdl { grid-area: m; display: flex; align-items: center; gap: .8rem; justify-self: start; }
+  .tb-vc { grid-area: v; display: flex; align-items: center; gap: .5rem; justify-self: end; }
+  .tb-tm b { font-size: .88rem; } .tb-tm .logo { width: 1.25rem; height: 1.25rem; } .tb-tm i { display: none; }
+  .tb-sc { font-size: 1.15rem; }
+  .tb-maps { gap: .4rem; font-size: .62rem; }
+  .tb-fv { font-size: .85rem; }
+  .tb-v { font-size: .6rem; padding: .2rem .55rem .2rem .35rem; }
+}

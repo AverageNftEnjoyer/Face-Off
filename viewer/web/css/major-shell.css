@@ -46,7 +46,9 @@
 .mj-shell .mj-sx { width: 86%; margin-inline: auto; }
 .mj-shell .mj-x { height: 3.8rem; min-height: 3.8rem; }
 .mj-shell .mj-xt .logo { width: 2.45rem; height: 2.45rem; }
-.mj-shell .mj-xn, .mj-shell .mj-pt2 > span, .mj-shell .mj-pcb > b { display: none; }
+.mj-shell .mj-xn { display: none; }
+/* the playoffs bracket and the champion box name their teams (owner, 2026-12-11) */
+.mj-shell .mj-pt2 > span { font-size: .95rem; }
 .mj-shell .mj-pt2 { min-height: 3rem; }
 .mj-shell .mj-pt2 .logo { width: 2rem; height: 2rem; }
 .mj-shell .mj-x[role="button"], .mj-shell .mj-pm[role="button"] { transition: background-color 140ms ease; }
