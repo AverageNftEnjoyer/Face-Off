@@ -1,5 +1,5 @@
 {
- "fetched_for": "2026-12-13",
+ "fetched_for": "2026-12-14",
  "event": "ESL/Pro League/Season 24",
  "event_logos": {
   "intel-extreme-masters-atlanta-2026": "data/raw/media/events/intel-extreme-masters-atlanta-2026.png",
@@ -237,14 +237,6 @@
    "location": "Sweden",
    "region": "eu",
    "roster": [
-    {
-     "id": "raalz",
-     "name": "Rasmus Steensborg",
-     "flag": "dk",
-     "igl": true,
-     "role": "",
-     "joined": "2024-05-22"
-    },
     {
      "id": "Flayy",
      "name": "Alan Krupa",
@@ -4963,11 +4955,6 @@
    "file": "Legion Pakistani 2025 allmode.png",
    "path": "data/raw/media/teams/legion-pakistani-team.png",
    "dark_path": "data/raw/media/teams/legion-pakistani-team.png"
-  },
-  "Leo Team": {
-   "file": "L&G 2023 allmode.png",
-   "path": "data/raw/media/teams/leo-team.png",
-   "dark_path": "data/raw/media/teams/leo-team.png"
   },
   "Life's A Game": {
    "file": "LAG Gaming US darkmode.png",
