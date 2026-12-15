@@ -86,7 +86,11 @@ function homeMatchup() {
       && !(m.when && Date.parse(m.when) < now - 3 * 36e5))
     .sort((x, y) => ((x.day || "") + (x.when || "")).localeCompare((y.day || "") + (y.when || "")))[0];
   if (soon) { loadMatch(soon); return; }
-  // nothing live or scheduled: the first of Home's example matchups (DATA.showcase, calls inline, so no fetch)
+  // nothing live or scheduled (between tournaments): the last series the model called, with its final score
+  const last = all.filter(m => m.finished && m.day)
+    .sort((x, y) => ((y.day || "") + (y.when || "")).localeCompare((x.day || "") + (x.when || "")))[0];
+  if (last) { loadMatch(last); return; }
+  // no finished series either: the first of Home's example matchups (DATA.showcase, calls inline, so no fetch)
   if (SHOWCASE.length) { showPair(0); return; }
   const ok = n => CMP_NAMES.includes(n);
   let [a, b] = HOME_PAIR;
