@@ -6,13 +6,14 @@ name: Daily data refresh
 
 on:
   schedule:
-    - cron: "17 6,12,18 * * *"   # 06:17, 12:17, 18:17 UTC: results and schedules reach the site same day
-    # the end-of-day run at 8 pm New York all year (GitHub cron is UTC and ignores daylight
-    # saving): both fire, and the gate job below lets only the one that is 8 pm in New York
-    # today run the refresh (the other costs one billed minute instead of a full run).
-    # The evening run also rebuilds the evaluation reports (once a day; FACEOFF_EVAL_REPORTS).
-    - cron: "7 0 * * *"      # 00:07 UTC = 8:07 pm EDT (summer); 7:07 pm EST in winter
-    - cron: "7 1 * * *"      # 01:07 UTC = 8:07 pm EST (winter); 9:07 pm EDT in summer
+    # Off-season weekly schedule (2026-12-15): no S/A-tier CS2 tournament until the next one is
+    # announced, so the refresh runs once a week (Mondays 12:17 UTC) to wake Neon as rarely as
+    # possible and save Actions minutes. Every run is a full run (evaluation reports rebuilt,
+    # B-tier sweep and coverage audit). To restore the event-time schedule, take this file from
+    # the commit before this change: crons "17 6,12,18 * * *" plus the New York evening run
+    # "7 0 * * *" / "7 1 * * *", of which the old `gate` job let only the one at 8 pm in New
+    # York run (and only the evening run and manual runs did the eval reports and B-tier sweep).
+    - cron: "17 12 * * 1"    # Mondays 12:17 UTC
     # GitHub often starts scheduled runs late (sometimes hours on busy days); "Run workflow" is instant.
   workflow_dispatch: {}      # "Run workflow" button in the Actions tab
 
@@ -25,32 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The two 8 pm crons only (the 06:17 / 12:17 / 18:17 runs and manual runs skip this job):
-  # the one that is 8 pm in New York today (by daylight saving, not by the clock, so a
-  # late start cannot skip both) runs the refresh, the other stops here. The evening run
-  # and manual runs rebuild the evaluation reports; the other runs leave them to it.
-  gate:
-    if: github.event_name == 'schedule' && (github.event.schedule == '7 0 * * *' || github.event.schedule == '7 1 * * *')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    outputs:
-      run: ${{ steps.when.outputs.run }}
-    steps:
-      - id: when
-        env:
-          CRON: ${{ github.event.schedule }}
-        run: |
-          evening="7 1 * * *"
-          [ "$(TZ=America/New_York date +%Z)" = "EDT" ] && evening="7 0 * * *"
-          run=false
-          [ "$CRON" = "$evening" ] && run=true
-          echo "schedule '$CRON', New York evening cron '$evening': run=$run"
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-
   refresh:
-    needs: gate
-    # runs when the gate was skipped (not an 8 pm cron) or let this 8 pm cron through
-    if: ${{ !cancelled() && (needs.gate.result == 'skipped' || needs.gate.outputs.run == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -107,12 +83,10 @@ jobs:
           python pipeline/daily_refresh.py 2>&1 | tee /tmp/steplog-refresh.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # the GitHub API calls in collectors/valve_repo.py (tree of live/; lineups and the results cross-check)
-          # "daily" on the 06:17 / 12:17 / 18:17 runs: the evaluation reports are rebuilt only when behind;
-          # the evening run (it passed the gate) and manual runs rebuild them
-          FACEOFF_EVAL_REPORTS: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && 'daily' || 'always' }}
-          # the B-tier daily sweep + completeness audit (pipeline/lower_refresh.py, checks/lower_coverage.py):
-          # the evening run and manual runs; the other runs do the normal lower-tier refresh
-          FACEOFF_LOWER_SWEEP: ${{ (github.event_name == 'schedule' && needs.gate.result == 'skipped') && '0' || '1' }}
+          # every run (the weekly run and manual runs) rebuilds the evaluation reports and does the
+          # B-tier daily sweep + completeness audit (pipeline/lower_refresh.py, checks/lower_coverage.py)
+          FACEOFF_EVAL_REPORTS: always
+          FACEOFF_LOWER_SWEEP: "1"
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # the context store lives in Postgres (context/context_store.py)
 
       # Quality gates run BEFORE anything is published: a red gate blocks the
